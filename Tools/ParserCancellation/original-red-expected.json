@@ -1,0 +1,263 @@
+{
+  "auditCommit": "4c946206b0b4f95ff55c292a2a8a1a1687d1c0ad",
+  "rows": [
+    {
+      "phase": "before_admission",
+      "mode": "lax",
+      "sourceBytes": null,
+      "historicalOutcome": "cancellation"
+    },
+    {
+      "phase": "quoted_scan",
+      "mode": "lax",
+      "sourceBytes": 4102,
+      "historicalOutcome": "syntax"
+    },
+    {
+      "phase": "quoted_scan",
+      "mode": "lax",
+      "sourceBytes": 4104,
+      "historicalOutcome": "cancellation"
+    },
+    {
+      "phase": "whitespace_inner",
+      "mode": "lax",
+      "sourceBytes": 4103,
+      "historicalOutcome": "cancellation"
+    },
+    {
+      "phase": "raw_scan",
+      "mode": "lax",
+      "sourceBytes": 4117,
+      "historicalOutcome": "cancellation"
+    },
+    {
+      "phase": "comment_suffix_bytes",
+      "mode": "lax",
+      "sourceBytes": 541,
+      "historicalOutcome": "cancellation"
+    },
+    {
+      "phase": "parser_advance",
+      "mode": "lax",
+      "sourceBytes": 1555,
+      "historicalOutcome": "cancellation"
+    },
+    {
+      "phase": "validation_expression",
+      "mode": "lax",
+      "sourceBytes": 1555,
+      "historicalOutcome": "success"
+    },
+    {
+      "phase": "before_template_return",
+      "mode": "lax",
+      "sourceBytes": 5,
+      "historicalOutcome": "success"
+    },
+    {
+      "phase": "public_inspect_root",
+      "mode": "lax",
+      "sourceBytes": 4102,
+      "historicalOutcome": "syntax"
+    },
+    {
+      "phase": "public_dependency_root",
+      "mode": "lax",
+      "sourceBytes": 4102,
+      "historicalOutcome": "syntax"
+    },
+    {
+      "phase": "public_dependency_partial",
+      "mode": "lax",
+      "sourceBytes": 4102,
+      "historicalOutcome": "syntax"
+    },
+    {
+      "phase": "public_render_partial",
+      "mode": "lax",
+      "sourceBytes": 4102,
+      "historicalOutcome": "syntax"
+    },
+    {
+      "phase": "public_recovering_partial",
+      "mode": "lax",
+      "sourceBytes": 4102,
+      "historicalOutcome": "syntax"
+    },
+    {
+      "phase": "before_admission",
+      "mode": "strict",
+      "sourceBytes": null,
+      "historicalOutcome": "cancellation"
+    },
+    {
+      "phase": "quoted_scan",
+      "mode": "strict",
+      "sourceBytes": 4102,
+      "historicalOutcome": "syntax"
+    },
+    {
+      "phase": "quoted_scan",
+      "mode": "strict",
+      "sourceBytes": 4104,
+      "historicalOutcome": "cancellation"
+    },
+    {
+      "phase": "whitespace_inner",
+      "mode": "strict",
+      "sourceBytes": 4103,
+      "historicalOutcome": "cancellation"
+    },
+    {
+      "phase": "raw_scan",
+      "mode": "strict",
+      "sourceBytes": 4117,
+      "historicalOutcome": "cancellation"
+    },
+    {
+      "phase": "comment_suffix_bytes",
+      "mode": "strict",
+      "sourceBytes": 541,
+      "historicalOutcome": "cancellation"
+    },
+    {
+      "phase": "parser_advance",
+      "mode": "strict",
+      "sourceBytes": 1555,
+      "historicalOutcome": "cancellation"
+    },
+    {
+      "phase": "validation_expression",
+      "mode": "strict",
+      "sourceBytes": 1555,
+      "historicalOutcome": "success"
+    },
+    {
+      "phase": "before_template_return",
+      "mode": "strict",
+      "sourceBytes": 5,
+      "historicalOutcome": "success"
+    },
+    {
+      "phase": "public_inspect_root",
+      "mode": "strict",
+      "sourceBytes": 4102,
+      "historicalOutcome": "syntax"
+    },
+    {
+      "phase": "public_dependency_root",
+      "mode": "strict",
+      "sourceBytes": 4102,
+      "historicalOutcome": "syntax"
+    },
+    {
+      "phase": "public_dependency_partial",
+      "mode": "strict",
+      "sourceBytes": 4102,
+      "historicalOutcome": "syntax"
+    },
+    {
+      "phase": "public_render_partial",
+      "mode": "strict",
+      "sourceBytes": 4102,
+      "historicalOutcome": "syntax"
+    },
+    {
+      "phase": "public_recovering_partial",
+      "mode": "strict",
+      "sourceBytes": 4102,
+      "historicalOutcome": "syntax"
+    },
+    {
+      "phase": "before_admission",
+      "mode": "strict2",
+      "sourceBytes": null,
+      "historicalOutcome": "cancellation"
+    },
+    {
+      "phase": "quoted_scan",
+      "mode": "strict2",
+      "sourceBytes": 4102,
+      "historicalOutcome": "cancellation"
+    },
+    {
+      "phase": "quoted_scan",
+      "mode": "strict2",
+      "sourceBytes": 4104,
+      "historicalOutcome": "cancellation"
+    },
+    {
+      "phase": "whitespace_inner",
+      "mode": "strict2",
+      "sourceBytes": 4103,
+      "historicalOutcome": "cancellation"
+    },
+    {
+      "phase": "raw_scan",
+      "mode": "strict2",
+      "sourceBytes": 4117,
+      "historicalOutcome": "cancellation"
+    },
+    {
+      "phase": "comment_suffix_bytes",
+      "mode": "strict2",
+      "sourceBytes": 541,
+      "historicalOutcome": "cancellation"
+    },
+    {
+      "phase": "parser_advance",
+      "mode": "strict2",
+      "sourceBytes": 1555,
+      "historicalOutcome": "cancellation"
+    },
+    {
+      "phase": "validation_expression",
+      "mode": "strict2",
+      "sourceBytes": 1555,
+      "historicalOutcome": "success"
+    },
+    {
+      "phase": "before_template_return",
+      "mode": "strict2",
+      "sourceBytes": 5,
+      "historicalOutcome": "success"
+    },
+    {
+      "phase": "diagnostic_reconstruction",
+      "mode": "strict2",
+      "sourceBytes": 12,
+      "historicalOutcome": "cancellation"
+    },
+    {
+      "phase": "public_inspect_root",
+      "mode": "strict2",
+      "sourceBytes": 4102,
+      "historicalOutcome": "cancellation"
+    },
+    {
+      "phase": "public_dependency_root",
+      "mode": "strict2",
+      "sourceBytes": 4102,
+      "historicalOutcome": "cancellation"
+    },
+    {
+      "phase": "public_dependency_partial",
+      "mode": "strict2",
+      "sourceBytes": 4102,
+      "historicalOutcome": "cancellation"
+    },
+    {
+      "phase": "public_render_partial",
+      "mode": "strict2",
+      "sourceBytes": 4102,
+      "historicalOutcome": "cancellation"
+    },
+    {
+      "phase": "public_recovering_partial",
+      "mode": "strict2",
+      "sourceBytes": 4102,
+      "historicalOutcome": "cancellation"
+    }
+  ]
+}
