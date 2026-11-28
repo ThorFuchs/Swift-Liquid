@@ -2290,6 +2290,8 @@ internal final class Parser {
         let nestedTokens: [Token]
         do {
             nestedTokens = try Lexer(rewrittenTemplate, syntaxMode: syntaxMode, extensionProfile: extensionProfile).tokenize()
+        } catch let error as CancellationError {
+            throw error
         } catch {
             throw ParserError.unsupportedFeature("Lexer error in liquid tag body: \(error)")
         }

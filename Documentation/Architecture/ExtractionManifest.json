@@ -3175,6 +3175,26 @@
         "Documentation/ControlTower/SL21-01B.md"
       ],
       "qualification": "Exact-source raw and reviewed results and source-bound materialization evidence remain separate; no release or complete-conformance claim."
+    },
+    {
+      "area": "SL21-02C.2a cooperative parser cancellation",
+      "scopeDecision": "Preserve parser cancellation through quoted scanning, validation and successful publication without changing non-cancelled source ownership or adding a public quota.",
+      "changes": [
+        "Poll cancellation in quoted scans and expression validation, preserving the original quote and syntax behavior.",
+        "Propagate CancellationError across rewritten liquid-body lexing and check before successful template, inspection and render publication.",
+        "Retain synchronized RED and GREEN controls, allowed post-checkpoint races and the separate unchanged comment-work finding."
+      ],
+      "files": [
+        "Sources/Liquid/Syntax/Lexer.swift",
+        "Sources/Liquid/Syntax/Parser.swift",
+        "Sources/Liquid/Support/TemplateValidation.swift",
+        "Sources/Liquid/LiquidTemplate.swift",
+        "Sources/Liquid/LiquidTemplateInspection.swift",
+        "Sources/Liquid/LiquidEngine.swift",
+        "Tools/ParserCancellation/",
+        "Documentation/ControlTower/SL21-02C2a-CANCELLATION.md"
+      ],
+      "qualification": "Cooperative checkpoints do not imply wall-clock latency or atomic cancellation; raw reference differences and C2b comment-work RED remain separate."
     }
   ]
 }

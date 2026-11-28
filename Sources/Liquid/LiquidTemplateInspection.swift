@@ -72,6 +72,8 @@ internal func inspectTemplate(_ ast: ASTNode, limits: LiquidLimits) throws -> Li
         values.map(\.string).sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
     }
     try Task.checkCancellation()
-    return LiquidTemplateInspection(variableRoots: sorted(variables), filterNames: sorted(filters),
+    let result = LiquidTemplateInspection(variableRoots: sorted(variables), filterNames: sorted(filters),
         literalPartialNames: sorted(partials), hasDynamicPartials: dynamic)
+    try Task.checkCancellation()
+    return result
 }

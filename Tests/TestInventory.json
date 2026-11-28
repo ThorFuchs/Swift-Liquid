@@ -1,6 +1,9 @@
 {
   "schemaVersion": 1,
   "functions": {
+    "LiquidTests.ParserCancellationClosureTests/noncancelledLongQuotesAndWideValidation(mode:)": 3,
+    "LiquidTests.ParserCancellationClosureTests/preCancelledSourceOperationsStayTerminal(mode:)": 3,
+    "LiquidTests.ParserCancellationClosureTests/invalidLimitsRetainAdmissionPrecedence()": null,
     "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()": null,
     "LiquidTests.QuotedLiteralReviewedTests/hostJSONRawAndExplicitEscapingRemainIndependent(mode:)": 3,
     "LiquidTests.QuotedLiteralReviewedTests/allRawAndReviewedObservations(profile:mode:)": 6,

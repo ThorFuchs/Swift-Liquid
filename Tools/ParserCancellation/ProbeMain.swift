@@ -240,6 +240,125 @@ func extended() async -> Bool {
           "syntheticNote":"nested synthetic rows inject a real Task.checkCancellation in the shadow to test catch behavior; not a baseline reachability claim"])
     return failed.isEmpty && normalFailed.isEmpty
 }
+final class SemanticCounts: @unchecked Sendable {
+    private let lock = NSLock(); private var values: [String:Int] = [:]
+    func hit(_ key: String) { lock.withLock { values[key,default:0] += 1 } }
+    func snapshot() -> [String:Int] { lock.withLock { values } }
+}
+func semantics() async -> Bool {
+    var rows: [[String: Any]] = [], operational = 0
+    for (profile,file) in [("original","QuotedStringReferenceCases"),("expanded","LaxQuoteRecoveryCases")] {
+        let url = URL(fileURLWithPath:"Tests/LiquidTests/Fixtures/" + file + ".json")
+        let data: Data
+        do { data = try Data(contentsOf:url) } catch { print("fixture read failed"); return false }
+        guard let root = try? JSONSerialization.jsonObject(with:data) as? [String:Any],
+              let cases = root["cases"] as? [[String:Any]] else { print("fixture decode failed"); return false }
+        for item in cases {
+            guard let name=item["name"] as? String, let modeName=item["mode"] as? String,
+                  let bytes=item["sourceBytes"] as? [UInt8], let source=String(bytes:bytes,encoding:.utf8),
+                  let mode=LiquidSyntaxMode(rawValue:modeName) else { return false }
+            let counts=SemanticCounts()
+            let host=LiquidHostObject("h", properties:[LiquidHostProperty("v") { counts.hit("host"); return "host" }])
+            let filter=LiquidFilter("review_probe") { _,_,_ in counts.hit("filter"); return "host" }
+            let engine: LiquidEngine
+            do { engine = try LiquidEngine(filters:[filter],strictFilters:true) } catch { return false }
+            let resolver=LiquidTemplateNameResolver(select:{ value in counts.hit("resolve"); return value },missing:{ _ in "missing" })
+            let context: LiquidObject = profile == "original" ? [:] : ["unterminated":"FOUND", "a":["n":"NESTED"], "value":"ok"]
+            var row: [String:Any] = ["profile":profile,"name":name,"mode":modeName,"sourceBytes":bytes]
+            do {
+                let parsed=try LiquidTemplate(source,syntaxMode:mode)
+                let inspection=try engine.inspect(parsed)
+                let deps=try engine.inspectDependencies(template:source,templates:["p":"P"],syntaxMode:mode)
+                let result=try await engine.renderWithDiagnostics(parsed,context:context,hostObjects:[host],partialSources:["p":"P"],resolver:resolver)
+                row["outcome"]="output";row["outputBytes"]=Array(result.output.utf8)
+                row["roots"]=inspection.variableRoots;row["filters"]=inspection.filterNames;row["partials"]=inspection.literalPartialNames
+                row["dependencyEdges"]=deps.edges.count
+                row["diagnostics"]=result.diagnostics.map { ["message":$0.message,"line":$0.line as Any,"template":$0.templateName as Any] }
+            } catch LiquidError.syntax(let message,let line,let column) {
+                row["outcome"]="syntax";row["message"]=message;row["line"]=line ?? NSNull();row["column"]=column ?? NSNull()
+            } catch { row["outcome"]="operational";row["error"]=String(describing:error);operational += 1 }
+            row["calls"]=counts.snapshot();rows.append(row)
+        }
+    }
+    json(["kind":"noncancelled-semantics","rows":rows,"operationalFailures":operational])
+    return rows.count==171 && operational==0
+}
+func boundaryOutcome(_ operation: String, mode: LiquidSyntaxMode) async -> AuditOutcome {
+    do {
+        let engine = LiquidEngine()
+        switch operation {
+        case "inspect": _ = try engine.inspect(template:"hello", syntaxMode:mode)
+        case "dependency": _ = try engine.inspectDependencies(template:"hello", syntaxMode:mode)
+        case "dependency_exact":
+            let registry = try LiquidTemplateRegistry([])
+            _ = try engine.inspectDependencies(template:"hello", registry:registry, syntaxMode:mode)
+        case "render": _ = try await engine.render(template:"hello", syntaxMode:mode)
+        case "recovering": _ = try await engine.renderWithDiagnostics(template:"hello", syntaxMode:mode)
+        default: return .other
+        }
+        return .success
+    } catch is CancellationError { return .cancellation }
+      catch LiquidError.syntax { return .syntax }
+      catch LiquidError.limitExceeded { return .limit }
+      catch { return .other }
+}
+func boundaryProbe(_ operation: String, phase: String, mode: LiquidSyntaxMode) async -> [String: Any] {
+    let prefix: String
+    switch operation {
+    case "inspect": prefix = "inspect"
+    case "dependency": prefix = "dependency"
+    case "dependency_exact": prefix = "dependency_exact"
+    default: prefix = "render"
+    }
+    let label = prefix + "_" + phase + "_final"
+    let probe = ParserAuditProbe.shared; probe.arm(label, at:1)
+    let task = Task.detached { await boundaryOutcome(operation, mode:mode) }
+    let reached = probe.waitForGate(); if reached { task.cancel() }; probe.releaseGate()
+    return ["operation":operation,"phase":phase,"mode":mode.rawValue,"gateReached":reached,"outcome":await task.value.rawValue]
+}
+func publicBoundaries() async -> Bool {
+    var rows: [[String: Any]] = []
+    for mode in [LiquidSyntaxMode.lax, .strict, .strict2] {
+        for operation in ["inspect", "dependency", "dependency_exact", "render", "recovering"] {
+            for phase in ["before", "after"] { rows.append(await boundaryProbe(operation,phase:phase,mode:mode)) }
+        }
+    }
+    let failures = rows.filter { row in
+        let expected = (row["phase"] as? String) == "before" ? "cancellation" : "success"
+        return (row["gateReached"] as? Bool) != true || (row["outcome"] as? String) != expected
+    }
+    json(["kind":"public-final-boundaries","rows":rows,"failureCount":failures.count,
+          "contract":"after-checkpoint cancellation may race with return"])
+    return failures.isEmpty
+}
+func quoteLookaheads() async -> Bool {
+    var rows: [[String: Any]] = []
+    for mode in [LiquidSyntaxMode.lax, .strict, .strict2] {
+        for quote in ["'", "\""] {
+            let spaced = "{{ " + quote + String(repeating:" ",count:4096) + "a" + quote + " }}"
+            let separator = "{{ " + quote + "|" + String(repeating:"a",count:4096) + quote + " }}"
+            rows.append(await synchronizedExtended("quote_probe_" + quote, label:"quote_probe", at:256, source:spaced, mode:mode))
+            rows.append(await synchronizedExtended("quote_lookahead_" + quote, label:"quote_lookahead", at:256, source:separator, mode:mode))
+        }
+    }
+    let failures = rows.filter { row in
+        let label = (row["kind"] as! String).hasPrefix("quote_probe") ? "quote_probe" : "quote_lookahead"
+        let count = (row["counters"] as? [String:Int])?[label] ?? 0
+        return (row["gateReached"] as? Bool) != true || (row["outcome"] as? String) != "cancellation" || count < 256 || count > 512
+    }
+    json(["kind":"quote-lookahead-cancellation","rows":rows,"failureCount":failures.count])
+    return failures.isEmpty
+}
+func publicationRace() async -> Bool {
+    var rows: [[String: Any]] = []
+    for mode in [LiquidSyntaxMode.lax, .strict, .strict2] {
+        rows.append(await synchronizedExtended("post_final_checkpoint", label:"after_final_checkpoint", at:1, source:"hello", mode:mode))
+    }
+    let failures = rows.filter { ($0["gateReached"] as? Bool) != true || ($0["outcome"] as? String) != "success" }
+    json(["kind":"allowed-post-checkpoint-race", "rows":rows, "failureCount":failures.count,
+          "contract":"cancellation after the final checkpoint may race with synchronous return"])
+    return failures.isEmpty
+}
 @main struct Main {
     static func main() async {
         let result: Bool
@@ -247,6 +366,10 @@ func extended() async -> Bool {
         case "work": result = work()
         case "cancellation": result = await cancellation()
         case "extended": result = await extended()
+        case "race": result = await publicationRace()
+        case "boundaries": result = await publicBoundaries()
+        case "semantics": result = await semantics()
+        case "lookaheads": result = await quoteLookaheads()
         default: print("usage: probe work|cancellation"); exit(2)
         }
         if !result { exit(1) }
