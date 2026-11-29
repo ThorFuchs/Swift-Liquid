@@ -85,19 +85,24 @@ private func observe(_ fixture: Input, variant: String) async throws -> [String:
     let host = LiquidHostObject("h", properties: [LiquidHostProperty("v") { calls.hit("host"); return "H" }])
     let filter = LiquidFilter("review_probe") { _, _, _ in calls.hit("filter"); return "F" }
     let resolver = LiquidTemplateNameResolver(select: { name in calls.hit("resolve"); return name }, missing: { _ in "missing" })
-    let engine = try LiquidEngine(filters: [filter], strictFilters: true)
+    let hidden = LiquidHostObject("hidden", properties: [LiquidHostProperty("v") { calls.hit("protectedHost"); return "X" }])
+    let visible = LiquidHostObject("visible", properties: [LiquidHostProperty("v") { calls.hit("independentHost"); return "V" }])
+    let hiddenFilter = LiquidFilter("hidden_probe") { _, _, _ in calls.hit("protectedFilter"); return "X" }
+    let visibleFilter = LiquidFilter("visible_probe") { _, _, _ in calls.hit("independentFilter"); return "V" }
+    let engine = try LiquidEngine(filters: [filter, hiddenFilter, visibleFilter], strictFilters: true)
     var row: [String: Any] = ["id": fixture.id, "mode": fixture.mode, "phase": "parse"]
     do {
         let template: LiquidTemplate
-        if variant == "slice" {
-            var parser = try SPParser(source, mode: mode)
-            let result = try parser.parse()
-            template = result.template
-            row["frames"] = result.frames.map { frame -> [String: Any] in
-                ["kind": frame.kind, "span": [frame.span.range.lowerBound, frame.span.range.upperBound],
-                 "body": [frame.body.range.lowerBound, frame.body.range.upperBound],
-                 "parent": frame.parent as Any? ?? NSNull()]
+        if variant == "slice" || variant == "structural" {
+            var parser = try SPParser(source, mode: mode, policy: variant == "structural" ? .structural : .compatibility)
+            let result: SPResult
+            do { result = try parser.parse() }
+            catch {
+                row["work"] = parser.observedWork
+                throw error
             }
+            template = result.template
+            row["frames"] = frameRecords(result.frames)
             row["work"] = result.work
         } else {
             template = try LiquidTemplate(source, syntaxMode: mode)
@@ -110,8 +115,8 @@ private func observe(_ fixture: Input, variant: String) async throws -> [String:
                              "partials": inspection.literalPartialNames]
         row["dependencies"] = dependencies.edges.count
         row["phase"] = "render"
-        let result = try await engine.renderWithDiagnostics(template, context: ["name": "Swift", "unterminated": "FOUND", "a": ["n": "NESTED"], "value": "ok"],
-            hostObjects: [host], partialSources: ["p": "P"], resolver: resolver)
+        let result = try await engine.renderWithDiagnostics(template, context: ["name": "Swift", "unterminated": "FOUND", "a": ["n": "NESTED"], "value": "ok", "one": 1, "zero": 0, "λ": ["κ": "Unicode"]],
+            hostObjects: [host, hidden, visible], partialSources: ["p": "P"], resolver: resolver)
         row["outcome"] = "output"
         row["bytes"] = Array(result.output.utf8)
         row["diagnostics"] = result.diagnostics.map { diagnostic -> [String: Any] in
@@ -132,6 +137,14 @@ private func observe(_ fixture: Input, variant: String) async throws -> [String:
     return row
 }
 
+private func frameRecords(_ frames: [SPOwnedFrame]) -> [[String: Any]] {
+    frames.map { frame in
+        ["kind": frame.kind, "span": [frame.span.start.offset, frame.span.end.offset],
+         "body": [frame.body.start.offset, frame.body.end.offset],
+         "parent": frame.parent as Any? ?? NSNull(), "executable": frame.executable]
+    }
+}
+
 private final class Gate: @unchecked Sendable {
     // Semaphores coordinate an authored test worker. The worker cannot proceed
     // past the checkpoint until cancellation has been requested.
@@ -148,9 +161,26 @@ private func controls() async throws {
     let newline = Array("é😀\r\n".utf8).count
     try require(parsed.source.line(at: newline) == 2 && parsed.source.column(at: newline) == 1, "CRLF coordinates")
     try require(parsed.source.column(at: 6) == 3, "scalar columns")
-    var other = try SPParser(source, mode: .strict2, name: "same bytes, different registration")
+    try require(parsed.source.span(-1, 0) == nil && parsed.source.span(3, 0) == nil &&
+                parsed.source.span(0, parsed.source.bytes.count + 1) == nil, "invalid span admitted")
+    let sourceWithLongLine = String(repeating: "😀", count: 1025) + "\rλ"
+    var long = try SPParser(sourceWithLongLine, mode: .lax)
+    let coordinates = try long.parse().source
+    try require(coordinates.column(at: coordinates.bytes.count) == 1028 &&
+                coordinates.line(at: coordinates.bytes.count) == 1, "bounded long-line scalar prefix")
+    var cursor = try parsed.source.cursor(in: parsed.source.span(0, 2)!)
+    try cursor.advance(to: 2)
+    try require(cursor.current == nil, "cursor escaped")
+    do { try cursor.advance(); throw ProbeFailure(detail: "advanced beyond span") }
+    catch SPFailure.invalidOwnership {}
+    evidence.append(["outcome": "coordinates and invalid spans checked"])
+    var other = try SPParser(source, mode: .strict2, name: "root")
     let otherResult = try other.parse()
     try require(!parsed.frames[0].span.contains(otherResult.frames[0].span), "cross-source ownership")
+    do {
+        _ = try parsed.source.cursor(in: otherResult.frames[0].span)
+        throw ProbeFailure(detail: "cross-source cursor admitted")
+    } catch SPFailure.invalidOwnership {}
     let child = parsed.frames.first { $0.kind == "echo" }!
     try require(parsed.source.line(at: child.span.range.lowerBound) == 4, "liquid body line")
     let authorized = "{{ \"}} {% render 'p' %} {{ h.v | review_probe }}\" }}{% raw %}{{ h.v | review_probe }}{% endraw %}{% comment %}{% raw %}{% endcomment %}{% endraw %}{{ h.v | review_probe }}{% endcomment %}{{ h.v | review_probe }}"
@@ -175,12 +205,12 @@ private func controls() async throws {
             if phase == .markers { input = "{% comment %}{{" + String(repeating: "x", count: 1024) + "}}{% endcomment %}" }
             if phase == .validation { input = String(repeating: "{{ 'x' }}", count: 600) }
             let task = Task.detached { [input] in
-                var parser = try SPParser(input, mode: mode) { current, work in
+                var parser = try SPParser(input, mode: mode, checkpoint: { current, work in
                     if current == phase && work >= workThreshold {
                         gate.reached.signal()
                         gate.resume.wait()
                     }
-                }
+                })
                 return try parser.parse().work
             }
             let reached = await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
@@ -199,7 +229,7 @@ private func controls() async throws {
                 _ = try await task.value
                 throw ProbeFailure(detail: "cancelled parse returned")
             } catch is CancellationError {
-                evidence.append(["mode": mode.rawValue, "phase": phase.rawValue, "outcome": "CancellationError"])
+                evidence.append(["mode": mode.rawValue, "phase": phase.label, "outcome": "CancellationError"])
             }
         }
     }
@@ -209,12 +239,96 @@ private func controls() async throws {
     } catch LiquidError.limitExceeded(let limit) {
         try require(limit == "sourceBytes", "changed capacity identity")
     }
-    try output(["phaseOrder": SPPhase.allCases.map(\.rawValue), "rows": evidence])
+    do {
+        let input = "{{ visible.v | visible_probe }}"
+        var parser = try SPParser(input, mode: .strict2, workCeiling: input.utf8.count + 4)
+        _ = try parser.parse()
+        throw ProbeFailure(detail: "work exhaustion published AST")
+    } catch LiquidError.limitExceeded(let limit) {
+        try require(limit == "parseWork", "work exhaustion error identity")
+        evidence.append(["outcome": "parseWork", "publishedAST": false, "calls": [:] as [String: Int]])
+    }
+    let protected = "{{ hidden.v | hidden_probe }}{% render 'p' %}"
+    let literal = "{{ \"x " + protected + " \" }}"
+    let raw = "{% raw %}" + protected + "{% endraw %}"
+    let comment = "{% comment %}{% comment %}" + protected + "{% endcomment %}{% raw %}{% endcomment %}" + protected + "{% endraw %}{% endcomment %}"
+    let doc = "{% doc %}" + protected + "{% enddoc %}"
+    let inlineOnly = "{% # don't evaluate {{ hidden.v | hidden_probe }} %}"
+    let positive = "{{ visible.v | visible_probe }}"
+    for mode in ["lax", "strict", "strict2"] {
+        for variant in ["slice", "structural"] {
+            let input = literal + raw + comment + doc + inlineOnly + positive
+            let row = try await observe(Input(id: "distinct-ownership/" + variant, sourceBytes: Array(input.utf8), mode: mode), variant: variant)
+            try require(row["calls"] as? [String: Int] == ["independentHost": 1, "independentFilter": 1], "wrong capability identity")
+            try require(row["bytes"] as? [UInt8] == Array(("x " + protected + " " + protected + "V").utf8), "protected output bytes")
+            let inspection = row["inspection"] as? [String: [String]]
+            try require(inspection?["roots"] == ["visible"] && inspection?["filters"] == ["visible_probe"] &&
+                        inspection?["partials"] == [] && row["dependencies"] as? Int == 0, "protected inspection")
+            let frames = row["frames"] as! [[String: Any]]
+            try require(frames.filter { $0["executable"] as? Bool == true }.count == 2, "unexpected executable frame")
+            try require((frames.last?["span"] as? [Int]) == [input.utf8.count - positive.utf8.count, input.utf8.count], "positive frame span")
+            evidence.append(row)
+            let crossing = "{% comment %}{{ ' {% endcomment %}{{ hidden.v | hidden_probe }}"
+            let rejected = try await observe(Input(id: "ambiguous-comment/" + variant, sourceBytes: Array(crossing.utf8), mode: mode), variant: variant)
+            try require(rejected["outcome"] as? String == "syntax" && rejected["calls"] as? [String: Int] == [:], "ambiguous comment gained authority")
+            evidence.append(rejected)
+        }
+    }
+    let unknown = "{% if x %}{{ visible.v }}{% endif %}"
+    var frameOnly = try SPParser(unknown, mode: .strict2)
+    let framed = try frameOnly.frame()
+    try require(framed.frames.map(\.kind) == ["if", "output", "endif"], "unknown grammar failed to frame")
+    evidence.append(["outcome": "framed-only", "frames": frameRecords(framed.frames)])
+    var projectsUnknown = try SPParser(unknown, mode: .strict2)
+    do { _ = try projectsUnknown.parse(); throw ProbeFailure(detail: "unsupported AST published") }
+    catch SPFailure.unsupported {}
+    for mode in ["lax", "strict", "strict2"] {
+        let witness = "start\r\n{% liquid\r\n  assign x = one | divided_by: zero\r\n  echo one | divided_by: zero\r\n%}"
+        let row = try await observe(Input(id: "projection-errors", sourceBytes: Array(witness.utf8), mode: mode), variant: "structural")
+        let diagnostics = row["diagnostics"] as? [[String: Any]]
+        try require(diagnostics?.compactMap { $0["line"] as? Int } == [3, 4], "assignment or echo lost original source")
+        let rendered = String(decoding: row["bytes"] as? [UInt8] ?? [], as: UTF8.self)
+        try require(rendered.contains("line 4") && (rendered.contains("line 3") == (mode == "strict2")), "assignment suppression or echo rendering policy")
+        evidence.append(row)
+        let unicode = try await observe(Input(id: "unicode-identifier", sourceBytes: Array("{{ λ.κ }}".utf8), mode: mode), variant: "structural")
+        try require(unicode["bytes"] as? [UInt8] == Array("Unicode".utf8), "Unicode identifier or key changed")
+        evidence.append(unicode)
+    }
+    let admission = Task.detached {
+        withUnsafeCurrentTask { $0?.cancel() }
+        _ = try SPParser("", mode: .strict2)
+    }
+    do { _ = try await admission.value; throw ProbeFailure(detail: "cancelled admission succeeded") }
+    catch is CancellationError { evidence.append(["outcome": "admission cancelled", "publishedAST": false]) }
+    let race = Gate()
+    let waiter = Task.detached {
+        var parser = try SPParser("text", mode: .strict2, afterCompletion: {
+            race.reached.signal()
+            race.resume.wait()
+        })
+        return try parser.parse().work
+    }
+    let reachedCompletion = await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
+        DispatchQueue.global().async {
+            continuation.resume(returning: race.reached.wait(timeout: .now() + 5) == .success)
+        }
+    }
+    waiter.cancel()
+    race.resume.signal()
+    try require(reachedCompletion, "post-checkpoint control unreachable")
+    let completed = try await waiter.value
+    try require(completed.last == 1, "final checkpoint was not counted")
+    evidence.append(["outcome": "post-checkpoint race permitted"])
+    try output(["phaseOrder": SPPhase.allCases.map(\.label), "rows": evidence])
 }
 
 private func benchmarkSource(_ kind: String, _ n: Int) throws -> String {
     switch kind {
     case "combining": return "A{% comment %}{{x}}" + String(repeating: "\u{0301}", count: n) + " endcomment {% endcomment %}B"
+    case "combining-accepted":
+        return "A{% comment %}{{x" + String(repeating: "\u{0301}", count: n) + "}}{% endcomment %}B"
+    case "combining-rejected":
+        return "A{% comment %}" + String(repeating: "\u{0301}", count: n) + "{% endcommentExtra %}"
     case "two-region":
         let marks = String(repeating: "\u{0301}", count: n)
         return "A{% comment %}{{x}}" + marks + " x " + marks + " endcomment {% endcomment %}B"
@@ -234,9 +348,14 @@ private func benchmark(_ args: [String]) throws {
     var row: [String: Any] = [:]
     do {
         let template: LiquidTemplate
-        if variant == "slice" {
-            var parser = try SPParser(source, mode: .lax)
-            let result = try parser.parse()
+        if variant == "slice" || variant == "structural" {
+            var parser = try SPParser(source, mode: .lax, policy: variant == "structural" ? .structural : .compatibility)
+            let result: SPResult
+            do { result = try parser.parse() }
+            catch {
+                row["work"] = parser.observedWork
+                throw error
+            }
             template = result.template
             row["work"] = result.work
         } else {
@@ -269,7 +388,7 @@ private func benchmark(_ args: [String]) throws {
     static func main() async {
         do { try await run() }
         catch {
-            FileHandle.standardError.write(Data("SP00 probe failed: \(error)\n".utf8))
+            FileHandle.standardError.write(Data("SP01 probe failed: \(error)\n".utf8))
             exit(1)
         }
     }

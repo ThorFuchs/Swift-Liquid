@@ -11,11 +11,21 @@ final class SPSourceIdentity: Sendable {
 struct SPSourceIndex: Sendable {
     let identity: SPSourceIdentity
     let offset: Int
+
+    fileprivate init(identity: SPSourceIdentity, offset: Int) {
+        self.identity = identity
+        self.offset = offset
+    }
 }
 
 struct SPSourceSpan: Sendable {
     let start: SPSourceIndex
     let end: SPSourceIndex
+
+    fileprivate init(start: SPSourceIndex, end: SPSourceIndex) {
+        self.start = start
+        self.end = end
+    }
 
     var range: Range<Int> { start.offset..<end.offset }
 
@@ -25,28 +35,45 @@ struct SPSourceSpan: Sendable {
     }
 }
 
-enum SPPhase: String, CaseIterable, Sendable {
+enum SPPhase: Int, CaseIterable, Sendable {
     case source, framing, markers, expression, validation, completion
+
+    var label: String {
+        switch self {
+        case .source: "source"
+        case .framing: "framing"
+        case .markers: "markers"
+        case .expression: "expression"
+        case .validation: "validation"
+        case .completion: "completion"
+        }
+    }
 }
 
 struct SPBudget {
     private(set) var work = [Int](repeating: 0, count: SPPhase.allCases.count)
+    private var remaining: Int
     let checkpoint: (@Sendable (SPPhase, Int) -> Void)?
 
-    // Separate phase counts make repeated traversal visible in receipts.
+    init(bytes: Int, ceiling: Int?, checkpoint: (@Sendable (SPPhase, Int) -> Void)?) {
+        let (scaled, overflow) = bytes.multipliedReportingOverflow(by: 32)
+        let derived = overflow || scaled > Int.max - 4096 ? Int.max : scaled + 4096
+        remaining = min(ceiling ?? derived, derived)
+        self.checkpoint = checkpoint
+    }
+
     mutating func step(_ phase: SPPhase, by amount: Int = 1) throws {
-        let index: Int
-        switch phase {
-        case .source: index = 0
-        case .framing: index = 1
-        case .markers: index = 2
-        case .expression: index = 3
-        case .validation: index = 4
-        case .completion: index = 5
+        precondition((1...256).contains(amount))
+        guard remaining >= amount else {
+            try Task.checkCancellation()
+            throw LiquidError.limitExceeded("parseWork")
         }
+        let index = phase.rawValue
         let previous = work[index]
-        work[index] += amount
-        if previous / 256 != work[index] / 256 || previous == 0 {
+        remaining -= amount
+        // The sum of all counters cannot exceed the initial finite ceiling.
+        work[index] = previous + amount
+        if previous == 0 || previous / 256 != work[index] / 256 {
             checkpoint?(phase, work[index])
             try Task.checkCancellation()
         }
@@ -54,28 +81,42 @@ struct SPBudget {
 }
 
 struct SPSourceBuffer: Sendable {
+    private struct Line: Sendable {
+        let offset: Int
+        let scalars: Int
+    }
+
     let identity: SPSourceIdentity
     let text: String
     let bytes: [UInt8]
-    let lineStarts: [Int]
+    private let lines: [Line]
+    private let blockScalars: [Int]
 
-    init(_ text: String, name: String, limits: LiquidLimits, budget: inout SPBudget) throws {
-        try limits.validate()
-        try Task.checkCancellation()
-        guard text.utf8.count <= limits.sourceBytes else { throw LiquidError.limitExceeded("sourceBytes") }
+    init(_ text: String, name: String, budget: inout SPBudget) throws {
+        identity = SPSourceIdentity(name)
         self.text = text
-        self.identity = SPSourceIdentity(name)
-        let bytes = Array(text.utf8)
-        self.bytes = bytes
-        var lines = [0]
-        var lower = 0
-        while lower < bytes.count {
-            let upper = min(lower + 256, bytes.count)
-            try budget.step(.source, by: upper - lower)
-            for index in lower..<upper where bytes[index] == 10 { lines.append(index + 1) }
-            lower = upper
+        let byteCount = text.utf8.count
+        var bytes: [UInt8] = []
+        bytes.reserveCapacity(byteCount)
+        var lines = [Line(offset: 0, scalars: 0)]
+        var blocks = [0]
+        var scalars = 0
+        var charged = 0
+        for byte in text.utf8 {
+            if charged == 0 {
+                let amount = min(256, byteCount - bytes.count)
+                try budget.step(.source, by: amount)
+                charged = amount
+            }
+            charged -= 1
+            bytes.append(byte)
+            if (byte & 0xC0) != 0x80 { scalars += 1 }
+            if byte == 10 { lines.append(Line(offset: bytes.count, scalars: scalars)) }
+            if bytes.count % 256 == 0 { blocks.append(scalars) }
         }
-        lineStarts = lines
+        self.bytes = bytes
+        self.lines = lines
+        blockScalars = blocks
     }
 
     func span(_ lower: Int, _ upper: Int) -> SPSourceSpan? {
@@ -89,24 +130,55 @@ struct SPSourceBuffer: Sendable {
         offset == bytes.count || (bytes[offset] & 0xC0) != 0x80
     }
 
+    func cursor(in span: SPSourceSpan) throws -> SPBoundedCursor {
+        guard span.start.identity === identity else { throw SPFailure.invalidOwnership }
+        return SPBoundedCursor(source: self, span: span)
+    }
+
     func line(at offset: Int) -> Int {
         var lower = 0
-        var upper = lineStarts.count
+        var upper = lines.count
         while lower < upper {
             let middle = lower + (upper - lower) / 2
-            if lineStarts[middle] <= offset { lower = middle + 1 } else { upper = middle }
+            if lines[middle].offset <= offset { lower = middle + 1 } else { upper = middle }
         }
         return lower
     }
 
     func column(at offset: Int) -> Int {
-        bytes[lineStarts[line(at: offset) - 1]..<offset].reduce(1) { count, byte in
+        let block = offset / 256
+        let count = bytes[(block * 256)..<offset].reduce(blockScalars[block]) { count, byte in
             count + ((byte & 0xC0) == 0x80 ? 0 : 1)
         }
+        return 1 + count - lines[line(at: offset) - 1].scalars
     }
 
     func value(_ range: Range<Int>) -> InlineString {
         InlineString(String(decoding: bytes[range], as: UTF8.self))
+    }
+}
+
+struct SPBoundedCursor {
+    let source: SPSourceBuffer
+    let span: SPSourceSpan
+    private(set) var offset: Int
+
+    fileprivate init(source: SPSourceBuffer, span: SPSourceSpan) {
+        self.source = source
+        self.span = span
+        offset = span.start.offset
+    }
+
+    var current: UInt8? { offset < span.end.offset ? source.bytes[offset] : nil }
+
+    mutating func advance() throws {
+        guard current != nil else { throw SPFailure.invalidOwnership }
+        offset += 1
+    }
+
+    mutating func advance(to next: Int) throws {
+        guard next >= offset && next <= span.end.offset else { throw SPFailure.invalidOwnership }
+        offset = next
     }
 }
 
@@ -115,6 +187,7 @@ struct SPOwnedFrame: Sendable {
     let span: SPSourceSpan
     let body: SPSourceSpan
     let parent: Int?
+    let executable: Bool
 }
 
 enum SPFailure: Error {
@@ -144,16 +217,24 @@ struct SPParser {
     private let mode: LiquidSyntaxMode
     private let limits: LiquidLimits
     private var budget: SPBudget
-    private var frames: [SPOwnedFrame] = []
-    private var markerCursor = 0
-    private var marker: (offset: Int, close: Bool)?
+    private let policy: SPCommentPolicy
+    private let afterCompletion: (@Sendable () -> Void)?
+    var observedWork: [Int] { budget.work }
 
     init(_ source: String, mode: LiquidSyntaxMode, name: String = "root",
-         limits: LiquidLimits = .default, checkpoint: (@Sendable (SPPhase, Int) -> Void)? = nil) throws {
-        var budget = SPBudget(checkpoint: checkpoint)
-        self.source = try SPSourceBuffer(source, name: name, limits: limits, budget: &budget)
+         limits: LiquidLimits = .default, policy: SPCommentPolicy = .compatibility,
+         workCeiling: Int? = nil, afterCompletion: (@Sendable () -> Void)? = nil,
+         checkpoint: (@Sendable (SPPhase, Int) -> Void)? = nil) throws {
+        try limits.validate()
+        try Task.checkCancellation()
+        let size = source.utf8.count
+        guard size <= limits.sourceBytes else { throw LiquidError.limitExceeded("sourceBytes") }
+        var budget = SPBudget(bytes: size, ceiling: workCeiling, checkpoint: checkpoint)
+        self.source = try SPSourceBuffer(source, name: name, budget: &budget)
         self.mode = mode
         self.limits = limits
+        self.policy = policy
+        self.afterCompletion = afterCompletion
         self.budget = budget
     }
 
@@ -164,257 +245,58 @@ struct SPParser {
         }
     }
 
-    private mutating func project() throws -> SPResult {
-        var nodes: [ASTNode] = []
-        var position = 0
-        var trimNext = false
-        var previousText: Range<Int>?
-        while position < source.bytes.count {
-            if pair(position, 123, 123) || pair(position, 123, 37) {
-                let output = source.bytes[position + 1] == 123
-                let framed = try header(at: position, output: output)
-                if framed.leftTrim, let previousText {
-                    let visible = try trimmed(previousText, left: false, right: true)
-                    nodes[nodes.count - 1] = .text(source.value(visible))
-                }
-                previousText = nil
-                if output {
-                    _ = try retain("output", framed.full, framed.body)
-                    nodes.append(.output(try expression(framed.body), location: location(position)))
-                    position = framed.full.upperBound
-                    trimNext = framed.rightTrim
-                    continue
-                }
-                let parts = try tagParts(framed.body)
-                switch parts.name {
-                case "assign", "echo":
-                    _ = try retain(parts.name, framed.full, framed.body)
-                    nodes.append(try statement(parts, at: position))
-                    position = framed.full.upperBound
-                    trimNext = framed.rightTrim
-                case "liquid":
-                    let frame = try retain("liquid", framed.full, parts.rest)
-                    nodes.append(.liquid(body: try liquidBody(parts.rest, parent: frame)))
-                    position = framed.full.upperBound
-                    trimNext = framed.rightTrim
-                case "raw", "comment":
-                    guard try isBlank(parts.rest, phase: .framing) else {
-                        throw SPFailure.unsupported("opaque tag markup", position)
-                    }
-                    let closing = try opaque(from: framed.full.upperBound, raw: parts.name == "raw")
-                    let content = framed.full.upperBound..<closing.full.lowerBound
-                    _ = try retain(parts.name, position..<closing.full.upperBound, content)
-                    if parts.name == "raw" {
-                        let value = try trimmed(content, left: framed.rightTrim, right: closing.leftTrim)
-                        nodes.append(.raw(source.value(value)))
-                    } else {
-                        nodes.append(.comment)
-                    }
-                    position = closing.full.upperBound
-                    trimNext = closing.rightTrim
-                case "#":
-                    _ = try retain("inline comment", framed.full, framed.body)
-                    nodes.append(.comment)
-                    position = framed.full.upperBound
-                    trimNext = framed.rightTrim
-                default:
-                    throw SPFailure.unsupported("tag \(parts.name)", position)
-                }
-            } else {
-                let start = position
-                repeat {
-                    try budget.step(.framing)
-                    position += 1
-                } while position < source.bytes.count && !pair(position, 123, 123) && !pair(position, 123, 37)
-                _ = try retain("text", start..<position, start..<position)
-                let visible = try trimmed(start..<position, left: trimNext, right: false)
-                nodes.append(.text(source.value(visible)))
-                previousText = visible
-                trimNext = false
-            }
-        }
+    mutating func frame() throws -> SPFramedDocument {
+        var framer = SPFramer(source: source, policy: policy, maxDepth: limits.nestingDepth, budget: budget)
+        defer { budget = framer.budget }
+        return try framer.frame()
+    }
 
-        for frame in frames {
+    private mutating func project() throws -> SPResult {
+        let document = try frame()
+        var nodes: [ASTNode] = []
+        var statements: [ASTNode] = []
+        var liquidParent: Int?
+        for part in document.parts {
             try budget.step(.validation)
-            guard frame.span.contains(frame.body),
-                  frame.parent.map({ frames[$0].body.contains(frame.span) }) ?? true else {
-                throw SPFailure.invalidOwnership
+            let frame = document.frames[part.frame]
+            if let parent = liquidParent, frame.parent != parent {
+                nodes.append(.liquid(body: statements))
+                statements.removeAll()
+                liquidParent = nil
+            }
+            let body = frame.body.range
+            let opening = frame.span.start.offset
+            switch part.kind {
+            case .text:
+                nodes.append(.text(source.value(part.visible ?? body)))
+            case .raw:
+                nodes.append(.raw(source.value(part.visible ?? body)))
+            case .opaque:
+                if liquidParent == nil { nodes.append(.comment) }
+            case .output:
+                guard frame.executable else { throw SPFailure.invalidOwnership }
+                nodes.append(.output(try expression(body), location: location(opening)))
+            case .tag, .statement:
+                guard frame.executable else { throw SPFailure.invalidOwnership }
+                let parts = try tagParts(body)
+                let node = try statement(parts, at: opening)
+                if liquidParent != nil { statements.append(node) } else { nodes.append(node) }
+            case .liquid:
+                guard frame.executable else { throw SPFailure.invalidOwnership }
+                liquidParent = part.frame
             }
         }
+        if liquidParent != nil { nodes.append(.liquid(body: statements)) }
         let ast = ASTNode.template(nodes)
         try validateTemplate(ast, limits: limits)
-        let result = SPResult(template: LiquidTemplate(spAst: ast, original: source.text, mode: mode),
-                              source: source, frames: frames, work: budget.work)
         try budget.step(.completion)
-        return result
+        afterCompletion?()
+        return SPResult(template: LiquidTemplate(spAst: ast, original: source.text, mode: mode),
+                        source: source, frames: document.frames, work: budget.work)
     }
 
     private func location(_ offset: Int, suppressErrorText: Bool = false) -> RenderLocation {
         RenderLocation(line: source.line(at: offset), suppressErrorText: suppressErrorText, hasOriginalSource: true)
-    }
-
-    private mutating func retain(_ kind: String, _ full: Range<Int>, _ body: Range<Int>,
-                                 parent: Int? = nil) throws -> Int {
-        guard let fullSpan = source.span(full.lowerBound, full.upperBound),
-              let bodySpan = source.span(body.lowerBound, body.upperBound),
-              fullSpan.contains(bodySpan) else { throw SPFailure.invalidOwnership }
-        let id = frames.count
-        frames.append(SPOwnedFrame(kind: kind, span: fullSpan, body: bodySpan, parent: parent))
-        return id
-    }
-
-    private func pair(_ at: Int, _ a: UInt8, _ b: UInt8) -> Bool {
-        at + 1 < source.bytes.count && source.bytes[at] == a && source.bytes[at + 1] == b
-    }
-
-    private struct Header {
-        let full: Range<Int>
-        let body: Range<Int>
-        let leftTrim: Bool
-        let rightTrim: Bool
-    }
-
-    private mutating func header(at start: Int, output: Bool) throws -> Header {
-        let leftTrim = start + 2 < source.bytes.count && source.bytes[start + 2] == 45
-        let bodyStart = start + (leftTrim ? 3 : 2)
-        var index = bodyStart
-        var quote: UInt8?
-        while index < source.bytes.count {
-            try budget.step(.framing)
-            let byte = source.bytes[index]
-            if let active = quote {
-                if byte == active { quote = nil }
-            } else if byte == 39 || byte == 34 {
-                quote = byte
-            } else if pair(index, output ? 125 : 37, 125) {
-                let trim = index > bodyStart && source.bytes[index - 1] == 45
-                return Header(full: start..<(index + 2), body: bodyStart..<(index - (trim ? 1 : 0)),
-                              leftTrim: leftTrim, rightTrim: trim)
-            } else if pair(index, 123, 123) || pair(index, 123, 37) {
-                throw SPFailure.syntax("Ambiguous nested opener", index)
-            }
-            index += 1
-        }
-        throw SPFailure.syntax("Unclosed owned frame", start)
-    }
-
-    // Opaque data recognizes only structural directives. Internal comment
-    // lookahead performs the historical ordering test under the proposed marker policy.
-    private mutating func opaque(from start: Int, raw: Bool) throws -> Header {
-        var cursor = start
-        var depth = 1
-        while cursor < source.bytes.count {
-            try budget.step(.framing)
-            if !raw, pair(cursor, 123, 123), try !commentCloseBeforeWord(at: cursor) {
-                throw SPFailure.syntax("Unclosed delimiter '{{'", cursor)
-            }
-            if pair(cursor, 123, 37) {
-                let leftTrim = cursor + 2 < source.bytes.count && source.bytes[cursor + 2] == 45
-                let bodyStart = cursor + (leftTrim ? 3 : 2)
-                var word = bodyStart
-                try skipSpace(&word, end: source.bytes.count, phase: .framing)
-                let candidates = raw ? [Self.endraw] : [Self.endcomment, Self.comment, Self.raw]
-                if let name = candidates.first(where: { fixed($0, at: word) }) {
-                    var end = word + name.count
-                    try skipSpace(&end, end: source.bytes.count, phase: .framing)
-                    let rightTrim = end < source.bytes.count && source.bytes[end] == 45
-                    let delimiter = end + (rightTrim ? 1 : 0)
-                    if pair(delimiter, 37, 125) {
-                        let frame = Header(full: cursor..<(delimiter + 2), body: bodyStart..<end,
-                                           leftTrim: leftTrim, rightTrim: rightTrim)
-                        if raw { return frame }
-                        if name == Self.endcomment {
-                            depth -= 1
-                            if depth == 0 { return frame }
-                        } else if name == Self.comment {
-                            depth += 1
-                            guard depth <= limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
-                        } else {
-                            cursor = try opaque(from: frame.full.upperBound, raw: true).full.upperBound
-                            continue
-                        }
-                        cursor = frame.full.upperBound
-                        continue
-                    }
-                    if end > word + name.count || end == source.bytes.count {
-                        throw SPFailure.unsupported("opaque directive markup", cursor)
-                    }
-                }
-                if !raw {
-                    // A tag-like region in comment data may not authorize a
-                    // closing directive through an embedded unowned opener.
-                    let inert = try header(at: cursor, output: false)
-                    cursor = inert.full.upperBound
-                    continue
-                }
-                // A failed raw sentinel may have traversed a whitespace run.
-                // No sentinel begins inside it.
-                cursor = word
-                continue
-            }
-            cursor += 1
-        }
-        throw SPFailure.syntax(raw ? "Unclosed raw block" : "Unclosed comment block", start)
-    }
-
-    private static let endcomment = Array("endcomment".utf8)
-    private static let comment = Array("comment".utf8)
-    private static let raw = Array("raw".utf8)
-    private static let endraw = Array("endraw".utf8)
-
-    private func fixed(_ value: [UInt8], at index: Int) -> Bool {
-        value.count <= source.bytes.count - index &&
-        source.bytes[index..<(index + value.count)].elementsEqual(value)
-    }
-
-    private mutating func commentCloseBeforeWord(at query: Int) throws -> Bool {
-        if let marker, marker.offset >= query { return marker.close }
-        marker = nil
-        markerCursor = max(markerCursor, query)
-        while markerCursor < source.bytes.count {
-            try budget.step(.markers)
-            let index = markerCursor
-            markerCursor += 1
-            if pair(index, 125, 125) {
-                marker = (index, true)
-                return true
-            }
-            if source.bytes[index] == 101 && fixed(Self.endcomment, at: index) {
-                marker = (index, false)
-                return false
-            }
-        }
-        return false
-    }
-
-    private mutating func liquidBody(_ body: Range<Int>, parent: Int) throws -> [ASTNode] {
-        var start = body.lowerBound
-        var index = start
-        var quote: UInt8?
-        var nodes: [ASTNode] = []
-        while index <= body.upperBound {
-            try budget.step(.framing)
-            if index == body.upperBound || (source.bytes[index] == 10 && quote == nil) {
-                let line = start..<index
-                if try !isBlank(line, phase: .expression) {
-                    let parts = try tagParts(line)
-                    if parts.name != "#" {
-                        _ = try retain(parts.name, line, parts.rest, parent: parent)
-                        nodes.append(try statement(parts, at: start))
-                    }
-                }
-                start = index + 1
-            } else {
-                let byte = source.bytes[index]
-                if let quoteByte = quote {
-                    if quoteByte == byte { quote = nil }
-                } else if byte == 39 || byte == 34 {
-                    quote = byte
-                }
-            }
-            index += 1
-        }
-        return nodes
     }
 
     private typealias TagParts = (name: String, rest: Range<Int>)
@@ -515,8 +397,8 @@ struct SPParser {
         }
         while cursor < end {
             let byte = source.bytes[cursor]
-            guard identifierStart(byte) || (48...57).contains(byte) || byte == 45 else { break }
-            // '-' before a closing delimiter was removed during framing.
+            let internalDash = byte == 45 && end - cursor > 1 && identifierStart(source.bytes[cursor + 1])
+            guard identifierStart(byte) || (48...57).contains(byte) || internalDash else { break }
             try budget.step(.expression)
             cursor += 1
         }
@@ -530,31 +412,14 @@ struct SPParser {
         }
     }
 
-    private mutating func isBlank(_ range: Range<Int>, phase: SPPhase) throws -> Bool {
-        var cursor = range.lowerBound
-        try skipSpace(&cursor, end: range.upperBound, phase: phase)
-        return cursor == range.upperBound
-    }
 
-    private mutating func trimmed(_ range: Range<Int>, left: Bool, right: Bool) throws -> Range<Int> {
-        var start = range.lowerBound
-        var end = range.upperBound
-        if left { try skipSpace(&start, end: end, phase: .framing) }
-        if right {
-            while end > start && isASCIISpace(source.bytes[end - 1]) {
-                try budget.step(.framing)
-                end -= 1
-            }
-        }
-        return start..<end
-    }
 }
 
-private func identifierStart(_ byte: UInt8) -> Bool {
-    (65...90).contains(byte) || (97...122).contains(byte) || byte == 95
+func identifierStart(_ byte: UInt8) -> Bool {
+    (65...90).contains(byte) || (97...122).contains(byte) || byte == 95 || byte >= 128
 }
 
-private func isASCIISpace(_ byte: UInt8) -> Bool {
+func isASCIISpace(_ byte: UInt8) -> Bool {
     byte == 32 || byte == 9 || byte == 10 || byte == 13
 }
 

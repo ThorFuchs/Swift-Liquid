@@ -122,6 +122,19 @@
   ],
   "adaptations": [
     {
+      "area": "SP01 source-owned framing qualification",
+      "files": [
+        "Tools/SourceParser/SourceParser.swift",
+        "Tools/SourceParser/Framing.swift",
+        "Tools/SourceParser/SourceParserProbe.swift",
+        "Documentation/Architecture/SourceParser/SP01.md"
+      ],
+      "changes": [
+        "Qualify checked UTF-8 spans and independent structural framing without changing production parser sources.",
+        "Compare compatibility-veto and structural comment policies before grammar adoption."
+      ]
+    },
+    {
       "area": "SP00 isolated source parser feasibility",
       "files": [
         "Tools/SourceParser/SourceParser.swift",

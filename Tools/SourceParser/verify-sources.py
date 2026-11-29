@@ -22,7 +22,7 @@ if sys.argv[1] == "print":
             files[path] = oid
         manifest[name] = dict(commit=commit, files=files)
     manifest["tools"] = {name: hashlib.sha256((repo / "Tools/SourceParser" / name).read_bytes()).hexdigest()
-                         for name in ["SourceParser.swift", "SourceParserProbe.swift", "build.sh"]}
+                         for name in ["SourceParser.swift", "SourceParserProbe.swift", "Framing.swift", "build.sh", "qualify.sh"]}
     print(json.dumps(manifest, indent=2))
 else:
     manifest = json.loads(Path(sys.argv[2]).read_text())
