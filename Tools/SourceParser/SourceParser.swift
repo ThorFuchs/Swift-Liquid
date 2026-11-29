@@ -273,7 +273,7 @@ struct SPParser {
                 if liquidParent == nil { nodes.append(.comment) }
             case .output:
                 guard frame.executable else { throw SPFailure.invalidOwnership }
-                nodes.append(.output(try expression(frame.body), location: location(opening)))
+                nodes.append(.output(try expression(frame.body, allowEmpty: true), location: location(opening)))
             case .tag, .statement:
                 guard frame.executable else { throw SPFailure.invalidOwnership }
                 let parts = try tagParts(body)
@@ -333,11 +333,11 @@ struct SPParser {
         return span
     }
 
-    private mutating func expression(_ span: SPSourceSpan) throws -> LiquidExpression {
+    private mutating func expression(_ span: SPSourceSpan, allowEmpty: Bool = false) throws -> LiquidExpression {
         var expression = try SPExpressionReader(source: source, span: span, mode: mode,
                                                 depthLimit: limits.nestingDepth, budget: budget)
         defer { budget = expression.budget }
-        return try expression.expression()
+        return try expression.expression(allowEmpty: allowEmpty)
     }
 
     private mutating func identifier(_ cursor: inout Int, end: Int) throws -> InlineString {

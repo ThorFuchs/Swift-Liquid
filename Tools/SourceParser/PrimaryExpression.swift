@@ -25,7 +25,11 @@ struct SPExpressionReader {
         }
     }
 
-    mutating func expression() throws -> LiquidExpression {
+    mutating func expression(allowEmpty: Bool = false) throws -> LiquidExpression {
+        if allowEmpty {
+            try skipSpace()
+            if cursor.current == nil { return try make(.literal(.null)).expression }
+        }
         let base = try primary(remaining: depthLimit).expression
         var filters: [Filter] = []
         while let byte = cursor.current {
