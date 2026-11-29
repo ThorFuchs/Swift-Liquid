@@ -28,6 +28,8 @@ class SPPartials
 end
 
 Liquid::Template.register_filter(SPFilter)
+primary = ARGV.first == '--primary'
+ARGV.shift if primary
 rows = ARGV.flat_map { |path| JSON.parse(File.read(path)) }
 observations = rows.map do |row|
   id, bytes, mode = row.values_at('id', 'sourceBytes', 'mode')
@@ -39,8 +41,21 @@ observations = rows.map do |row|
   begin
     template = Liquid::Template.parse(source, error_mode: mode.to_sym, line_numbers: true)
     observed[:phase] = 'render'
-    rendered = template.render({ 'h' => SPHost.new, 'name' => 'Swift',
-      'unterminated' => 'FOUND', 'a' => { 'n' => 'NESTED' }, 'value' => 'ok' },
+    bindings = { 'h' => SPHost.new, 'name' => 'Swift',
+      'unterminated' => 'FOUND', 'a' => { 'n' => 'NESTED' }, 'value' => 'ok' }
+    if primary
+      bindings = {
+        'h' => SPHost.new,
+        'obj' => { 'color' => 'red', 'child' => { 'seq' => [{ 'leaf' => 'nested' }] },
+          'é' => 'composed', 'é' => 'decomposed', 'a.b' => 'literal dot', '' => 'empty key',
+          'size' => 'stored size', '}} {{ h.v }}' => 'protected key' },
+        'seq' => ['first', 'last'], 'key' => 'color', 'selectors' => { 'index' => 'color' },
+        'slot' => 'index', 'true' => { 'color' => 'red' }, 'some-thing' => 'dash',
+        'predicate?' => 'predicate', 'λ' => { 'κ' => 'Unicode' }, 'literal.name' => 'self slot',
+        '123abc' => 'digit-root', '1e3' => 'exponent-root', 'a-1' => 'dash-digit', 'a--b' => 'double-dash',
+      }
+    end
+    rendered = template.render(bindings,
       registers: { file_system: SPPartials.new }, strict_filters: true)
     observed[:outcome] = 'output'
     observed[:outputBytes] = rendered.bytes

@@ -37,47 +37,50 @@ private func output(_ value: Any) throws {
     print(String(decoding: data, as: UTF8.self))
 }
 
-private func astShape(_ ast: ASTNode) -> Any {
+private func astShape(_ ast: ASTNode, primaries: Bool) -> Any {
     func loc(_ location: RenderLocation?) -> Any {
         guard let location else { return NSNull() }
         return ["line": location.line, "suppressErrorText": location.suppressErrorText,
                 "original": location.hasOriginalSource] as [String: Any]
     }
     switch ast {
-    case .template(let nodes): return ["template", nodes.map(astShape)] as [Any]
-    case .liquid(let nodes): return ["liquid", nodes.map(astShape)] as [Any]
+    case .template(let nodes): return ["template", nodes.map { astShape($0, primaries: primaries) }] as [Any]
+    case .liquid(let nodes): return ["liquid", nodes.map { astShape($0, primaries: primaries) }] as [Any]
     case .text(let value): return ["text", Array(value.string.utf8)] as [Any]
     case .raw(let value): return ["raw", Array(value.string.utf8)] as [Any]
     case .comment: return ["comment"]
     case .output(let expression, let location):
-        return ["output", expressionShape(expression), loc(location)] as [Any]
+        return ["output", expressionShape(expression, primaries: primaries), loc(location)] as [Any]
     case .echo(let expression, let location):
-        return ["echo", expressionShape(expression), loc(location)] as [Any]
+        return ["echo", expressionShape(expression, primaries: primaries), loc(location)] as [Any]
     case .assign(let name, let value, let location):
-        return ["assign", Array(name.string.utf8), expressionShape(value), loc(location)] as [Any]
+        return ["assign", Array(name.string.utf8), expressionShape(value, primaries: primaries), loc(location)] as [Any]
     default: return ["oracle AST family outside slice"]
     }
 }
 
-private func expressionShape(_ expression: LiquidExpression) -> Any {
+private func expressionShape(_ expression: LiquidExpression, primaries: Bool) -> Any {
     switch expression {
     case .variable(let name): return ["variable", Array(name.string.utf8)] as [Any]
     case .literal(.string(let value)): return ["string", Array(value.string.utf8)] as [Any]
     case .literal(.boolean(let value)): return ["boolean", value] as [Any]
     case .literal(.null): return ["nil"]
+    case .literal(.integer(let value)) where primaries: return ["integer", String(value)]
+    case .literal(.number(let value, let float)) where primaries: return ["number", String(value), float] as [Any]
+    case .literal(.special(let value)) where primaries: return ["special", String(describing: value)]
     case .access(let base, let key, let command):
-        return ["access", expressionShape(base), expressionShape(key), command] as [Any]
+        return ["access", expressionShape(base, primaries: primaries), expressionShape(key, primaries: primaries), command] as [Any]
     case .filtered(let base, let filters):
         let calls = filters.map { filter -> [String: Any] in
-            ["name": Array(filter.name.string.utf8), "arguments": filter.arguments.map(expressionShape),
-             "namedArguments": filter.namedArguments.map { [$0.name, expressionShape($0.value)] as [Any] }]
+            ["name": Array(filter.name.string.utf8), "arguments": filter.arguments.map { expressionShape($0, primaries: primaries) },
+             "namedArguments": filter.namedArguments.map { [$0.name, expressionShape($0.value, primaries: primaries)] as [Any] }]
         }
-        return ["pipeline", expressionShape(base), calls] as [Any]
+        return ["pipeline", expressionShape(base, primaries: primaries), calls] as [Any]
     default: return ["oracle expression family outside slice"]
     }
 }
 
-private func observe(_ fixture: Input, variant: String) async throws -> [String: Any] {
+private func observe(_ fixture: Input, variant: String, primaryBindings: Bool = false) async throws -> [String: Any] {
     try require(variant == "oracle" || variant == "combined", "unknown SP01.1 observation variant")
     guard let mode = LiquidSyntaxMode(rawValue: fixture.mode) else { throw ProbeFailure(detail: "invalid mode") }
     let source = String(decoding: fixture.sourceBytes, as: UTF8.self)
@@ -108,7 +111,7 @@ private func observe(_ fixture: Input, variant: String) async throws -> [String:
         } else {
             template = try LiquidTemplate(source, syntaxMode: mode)
         }
-        row["ast"] = astShape(template.ast)
+        row["ast"] = astShape(template.ast, primaries: primaryBindings)
         let inspection = try engine.inspect(template)
         let partial = try LiquidTemplate("P", syntaxMode: mode)
         let dependencies = try engine.inspectDependencies(template, templates: ["p": partial])
@@ -116,7 +119,18 @@ private func observe(_ fixture: Input, variant: String) async throws -> [String:
                              "partials": inspection.literalPartialNames]
         row["dependencies"] = dependencies.edges.count
         row["phase"] = "render"
-        let result = try await engine.renderWithDiagnostics(template, context: ["name": "Swift", "unterminated": "FOUND", "a": ["n": "NESTED"], "value": "ok", "one": 1, "zero": 0, "λ": ["κ": "Unicode"]],
+        var context: LiquidObject = ["name": "Swift", "unterminated": "FOUND", "a": ["n": "NESTED"],
+                                     "value": "ok", "one": 1, "zero": 0, "λ": ["κ": "Unicode"]]
+        if primaryBindings {
+            context = ["obj": ["color": "red", "child": ["seq": [["leaf": "nested"]]],
+                                "é": "composed", "é": "decomposed", "a.b": "literal dot",
+                                "": "empty key", "size": "stored size", "}} {{ h.v }}": "protected key"],
+                       "seq": ["first", "last"], "key": "color", "selectors": ["index": "color"],
+                       "slot": "index", "true": ["color": "red"], "some-thing": "dash",
+                       "predicate?": "predicate", "λ": ["κ": "Unicode"], "literal.name": "self slot",
+                       "123abc": "digit-root", "1e3": "exponent-root", "a-1": "dash-digit", "a--b": "double-dash"]
+        }
+        let result = try await engine.renderWithDiagnostics(template, context: context,
             hostObjects: [host, hidden, visible], partialSources: ["p": "P"], resolver: resolver)
         row["outcome"] = "output"
         row["bytes"] = Array(result.output.utf8)
@@ -491,6 +505,34 @@ private func benchmark(_ args: [String]) throws {
     try output(row)
 }
 
+
+private struct PrimaryFixture: Decodable {
+    let id: String
+    let sourceBytes: [UInt8]
+    let mode: String
+    let expected: String
+    let expectedBytes: [UInt8]?
+    let expectedCalls: [String: Int]
+}
+
+private func primaryControls(_ variant: String, path: String) async throws {
+    let fixtures = try JSONDecoder().decode([PrimaryFixture].self, from: Data(contentsOf: URL(fileURLWithPath: path)))
+    var rows: [[String: Any]] = []
+    var failures: [String] = []
+    for fixture in fixtures {
+        var row = try await observe(Input(id: fixture.id, sourceBytes: fixture.sourceBytes, mode: fixture.mode),
+                                    variant: variant, primaryBindings: true)
+        let passed = row["outcome"] as? String == fixture.expected &&
+            row["bytes"] as? [UInt8] == fixture.expectedBytes && row["calls"] as? [String: Int] == fixture.expectedCalls
+        if !passed { failures.append(fixture.id) }
+        row["expected"] = fixture.expected
+        row["passed"] = passed
+        rows.append(row)
+    }
+    try output(["rows": rows, "failures": failures])
+    if variant == "combined" { try require(failures.isEmpty, "SP02.1 primary assertions failed") }
+}
+
 @main struct SourceParserProbe {
     static func main() async {
         do { try await run() }
@@ -510,6 +552,9 @@ private func benchmark(_ args: [String]) throws {
             var rows: [[String: Any]] = []
             for fixture in inputs { rows.append(try await observe(fixture, variant: args[1])) }
             try output(rows)
+        case "primary":
+            try require(args.count == 3, "expected primary <variant> <fixtures>")
+            try await primaryControls(args[1], path: args[2])
         case "comment-cancellation":
             try await commentScannerCancellation()
         case "comment-work":
