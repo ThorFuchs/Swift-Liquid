@@ -92,16 +92,11 @@ struct SPExpressionReader {
                 let property = try identifier()
                 value = try access(value, key: make(.literal(.string(property))), command: true, limit: remaining)
             case 91 where allowBracket:
-                let opening = cursor.offset
                 guard remaining > 1 else { throw LiquidError.limitExceeded("nestingDepth") }
                 try advance()
                 let key = try primary(remaining: remaining - 1)
                 guard cursor.current == 93 else {
                     throw SPFailure.syntax("Expected closing ']'", cursor.offset)
-                }
-                if case .literal(.string(let text)) = key.expression, text.isEmpty {
-                    // The existing static-path fast path loses an empty path component.
-                    throw SPFailure.unsupported("empty literal lookup key", opening)
                 }
                 try advance()
                 value = try access(value, key: key, command: false, limit: remaining)

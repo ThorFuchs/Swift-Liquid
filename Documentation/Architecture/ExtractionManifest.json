@@ -122,6 +122,17 @@
   ],
   "adaptations": [
     {
+      "area": "SP02.1a lossless static lookup eligibility",
+      "scopeDecision": "Route literal empty bracket keys through existing structured access and admit those exact expressions in the experimental frontend.",
+      "files": [
+        "Sources/Liquid/Syntax/Expression.swift",
+        "Tools/SourceParser/PrimaryExpression.swift",
+        "Tests/LiquidTests/LosslessStaticLookupTests.swift",
+        "Documentation/Releases/3.0-Change-Register.md"
+      ],
+      "qualification": "Retain the frozen production and experimental oracles, compare 5,112 corpus identities, and report numeric-looking key behavior independently."
+    },
+    {
       "area": "SP02.1 source-owned primary expressions",
       "scopeDecision": "Parse portable primary values and lookup paths only inside validated experimental source ownership. Keep production source and the shared evaluator unchanged.",
       "files": [
