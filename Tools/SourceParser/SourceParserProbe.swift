@@ -322,6 +322,49 @@ private func controls() async throws {
     try output(["phaseOrder": SPPhase.allCases.map(\.label), "rows": evidence])
 }
 
+private struct CommentBoundaryCase: Decodable {
+    let id: String
+    let sourceBytes: [UInt8]
+    let mode: String
+    let expected: String
+    let expectedBytes: [UInt8]?
+}
+
+private func commentBoundaryControls(variant: String, path: String) async throws {
+    let data = try Data(contentsOf: URL(fileURLWithPath: path))
+    let fixtures = try JSONDecoder().decode([CommentBoundaryCase].self, from: data)
+    try require(Set(fixtures.map(\.id)).count == fixtures.count, "duplicate comment boundary fixture")
+    var observations: [[String: Any]] = []
+    var failures: [String] = []
+    for fixture in fixtures {
+        let input = Input(id: fixture.id, sourceBytes: fixture.sourceBytes, mode: fixture.mode)
+        var row = try await observe(input, variant: variant)
+        let expectedPhase = fixture.expected == "syntax" ? "parse" : "render"
+        var passed = row["outcome"] as? String == fixture.expected &&
+            row["phase"] as? String == expectedPhase && row["calls"] as? [String: Int] == [:]
+        if fixture.expected == "syntax" {
+            passed = passed && row["ast"] == nil && row["frames"] == nil
+            if fixture.id.contains("/unclosed-before-real-close/") {
+                passed = passed && row["reason"] as? String == "Unclosed delimiter '{{'" &&
+                    row["line"] as? Int == 1 && row["column"] as? Int == 15
+            }
+        } else {
+            passed = passed && row["bytes"] as? [UInt8] == fixture.expectedBytes &&
+                row["dependencies"] as? Int == 0 &&
+                (row["diagnostics"] as? [[String: Any]])?.isEmpty == true
+            let inspection = row["inspection"] as? [String: [String]]
+            passed = passed && inspection?["roots"] == [] && inspection?["filters"] == [] &&
+                inspection?["partials"] == []
+        }
+        if !passed { failures.append(fixture.id) }
+        row["expected"] = fixture.expected
+        row["passed"] = passed
+        observations.append(row)
+    }
+    try output(["rows": observations, "failures": failures])
+    try require(failures.isEmpty, "comment boundary regressions: \(failures.joined(separator: ", "))")
+}
+
 private func benchmarkSource(_ kind: String, _ n: Int) throws -> String {
     switch kind {
     case "combining": return "A{% comment %}{{x}}" + String(repeating: "\u{0301}", count: n) + " endcomment {% endcomment %}B"
@@ -403,6 +446,9 @@ private func benchmark(_ args: [String]) throws {
             var rows: [[String: Any]] = []
             for fixture in inputs { rows.append(try await observe(fixture, variant: args[1])) }
             try output(rows)
+        case "comment-boundaries":
+            try require(args.count == 3, "expected comment-boundaries <variant> <fixtures>")
+            try await commentBoundaryControls(variant: args[1], path: args[2])
         case "benchmark":
             try benchmark(Array(args.dropFirst()))
         default:
