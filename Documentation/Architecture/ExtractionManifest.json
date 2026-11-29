@@ -122,6 +122,17 @@
   ],
   "adaptations": [
     {
+      "area": "SP02.2 source-owned range and filter grammar",
+      "scopeDecision": "Admit owned range operands, mode-aware ordered filter pipelines, and empty output frames in the experimental frontend.",
+      "files": [
+        "Tools/SourceParser/PrimaryExpression.swift",
+        "Tools/SourceParser/SourceParser.swift",
+        "Tools/SourceParser/RangeFilterCases.json",
+        "Documentation/Architecture/SourceParser/SP022.md"
+      ],
+      "qualification": "Compare the exact raw observations with pinned Ruby, retain recovery and shared range conversion dispositions, and verify work, cancellation and original source ownership."
+    },
+    {
       "area": "SP02.1b numeric-looking literal string keys",
       "scopeDecision": "Keep each literal string component lossless using the existing structured evaluator when the cached dotted decoder would classify it as an integer.",
       "files": [
