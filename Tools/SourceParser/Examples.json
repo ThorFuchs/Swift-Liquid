@@ -1,0 +1,16 @@
+{
+  "unicode-text": "Aλ😀\\nB",
+  "literal": "{{ 'a\\n😀' }}",
+  "property": "{{ h.v }}",
+  "pipeline": "{{ name | upcase | append: '!' }}",
+  "assign": "{% assign x = 'λ' %}{{ x }}",
+  "nested-comment": "A{% comment %}{{ h.v | review_probe }}{% comment %}{% render 'p' %}{% endcomment %}{% endcomment %}B",
+  "raw": "A{% raw %}{{ h.v | review_probe }}{% render 'p' %}{% endraw %}B",
+  "liquid": "👩‍🚀\r\n{% liquid\r\n  assign x = 'λ'\r\n  echo x\r\n%}",
+  "template-trim": "A  {{- 'λ' -}}  B",
+  "name-data": "{{ \"}} {% render 'p' %} {{ h.v | review_probe }}\" }}{{ h.v | review_probe }}",
+  "crossing": "{{ 'hello {{ h.v | review_probe }}",
+  "nested-opener": "{{ value {{ h.v | review_probe }}",
+  "unsupported-include": "{% render 'p' %}",
+  "unsupported-condition": "{% if x %}x{% endif %}"
+}

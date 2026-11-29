@@ -122,6 +122,18 @@
   ],
   "adaptations": [
     {
+      "area": "SP00 isolated source parser feasibility",
+      "files": [
+        "Tools/SourceParser/SourceParser.swift",
+        "Tools/SourceParser/SourceParserProbe.swift",
+        "Documentation/Architecture/SourceParser/SP00.md"
+      ],
+      "changes": [
+        "Project a deliberately bounded source-owned slice into the unchanged evaluator AST.",
+        "Compile the experiment outside the product targets and preserve the historical and corrected parsers as separate evidence oracles."
+      ]
+    },
+    {
       "area": "Date compatibility qualification",
       "files": [
         "Sources/Liquid/Rendering/Renderer+FilterHelpers.swift",
