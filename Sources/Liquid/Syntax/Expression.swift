@@ -312,7 +312,8 @@ extension LiquidExpression {
 
             switch key {
             case .literal(.string(let keyName)):
-                guard !keyName.string.contains(".") else { return nil }
+                // Dotted paths discard empty components and split literal dots.
+                guard !keyName.isEmpty, !keyName.string.contains(".") else { return nil }
                 components.append(keyName.string)
                 return components
             case .literal(.number(let number, _)):
