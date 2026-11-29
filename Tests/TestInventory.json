@@ -282,6 +282,8 @@
     "LiquidTests.LiquidSpecRegressionTests/unnamedVariableCyclesUseParsedSiteIdentity(mode:)": 3,
     "LiquidTests.LosslessStaticLookupTests/emptyKeysPreserveHostAdmissionAndErrors(mode:)": 3,
     "LiquidTests.LosslessStaticLookupTests/literalAndComputedEmptyKeysUseTheSameLookup(mode:)": 3,
+    "LiquidTests.LosslessStaticLookupTests/numericKeysPreserveExplicitHostDispatch(mode:)": 3,
+    "LiquidTests.LosslessStaticLookupTests/numericStringsKeepTheirExactKeySpelling(mode:)": 3,
     "LiquidTests.MetricsTests/cancellationSurvivesSuspendingHostCode(recovering:)": 2,
     "LiquidTests.MetricsTests/concurrentRendersKeepMetricsInvocationOwned()": null,
     "LiquidTests.MetricsTests/logicalCountsMatchEnforcedCapacities()": null,

@@ -10,6 +10,55 @@ private actor LookupCalls {
 @Suite("Lossless static lookup")
 struct LosslessStaticLookupTests {
     @Test(arguments: [LiquidSyntaxMode.lax, .strict, .strict2])
+    func numericStringsKeepTheirExactKeySpelling(mode: LiquidSyntaxMode) async throws {
+        let keys = ["0", "1", "01", "001", "+1", "-1", "-0",
+                    "9223372036854775807", "9223372036854775808", "-9223372036854775809"]
+        let obj = LiquidObject(keys.map { .init($0, .string("key-" + $0)) })
+        let context: LiquidObject = ["obj": .object(obj), "array": ["first", "second"],
+            "scalar": 7, "self": .object(obj), "tree": ["01": ["-0": "nested"]],
+            "exact": ["": "empty", "a.b": "dot", "é": "accent"]]
+        let engine = LiquidEngine()
+        for key in keys {
+            let input = LiquidObject(context.entries + [.init("selected", .string(key))])
+            let source = "{{ obj['\(key)'] }}|{{ obj[selected] }}|{{ self['\(key)'] }}|[{{ array['\(key)'] }}]|[{{ scalar['\(key)'] }}]"
+            let parsed = try LiquidTemplate(source, syntaxMode: mode)
+            let expected = "key-\(key)|key-\(key)|key-\(key)|[]|[]"
+            let rendered = try await engine.renderWithDiagnostics(parsed, context: input)
+            #expect(rendered.output == expected, "\(key)")
+            #expect(rendered.diagnostics.isEmpty)
+        }
+        let source = "{{ array[0] }}|[{{ array['0'] }}]|{{ array[0] }}|[{{ array['+1'] }}]|{{ array[-1] }}|[{{ obj['02'] }}]|{{ tree['01']['-0'] }}"
+        let result = try await engine.render(template: source, context: context, syntaxMode: mode)
+        #expect(result == "first|[]|first|[]|second|[]|nested")
+        let literal = try LiquidTemplate("{{ obj['01'] }}", syntaxMode: mode)
+        let computed = try LiquidTemplate("{{ obj[selected] }}", syntaxMode: mode)
+        let scope = LiquidObject(context.entries + [.init("selected", "01")])
+        let a = try await engine.renderWithMetrics(literal, context: scope)
+        let b = try await engine.renderWithMetrics(computed, context: scope)
+        #expect(a.output == "key-01" && a.output == b.output)
+        #expect(a.metrics.renderSteps + 1 == b.metrics.renderSteps)
+        let conservation = "{{ exact[''] }}|{{ exact['a.b'] }}|{{ exact['é'] }}|{{ array.size }}|[{{ array['size'] }}]"
+        #expect(try await engine.render(template: conservation, context: context, syntaxMode: mode) == "empty|dot|accent|2|[]")
+    }
+
+    @Test(arguments: [LiquidSyntaxMode.lax, .strict, .strict2])
+    func numericKeysPreserveExplicitHostDispatch(mode: LiquidSyntaxMode) async throws {
+        let calls = LookupCalls()
+        let host = LiquidHostObject("h", indexer: LiquidHostIndexer { key in
+            switch key {
+            case .string("01"): await calls.hit("string-01"); return "literal"
+            case .integer(1): await calls.hit("integer-1"); return "index"
+            default: await calls.hit("unexpected"); return nil
+            }
+        })
+        let template = try LiquidTemplate("{{ h['01'] }}|{{ h[1] }}|{{ h[key] }}", syntaxMode: mode)
+        let result = try await LiquidEngine().renderWithDiagnostics(template, context: ["key": "01"], hostObjects: [host])
+        #expect(result.output == "literal|index|literal")
+        #expect(result.diagnostics.isEmpty)
+        #expect(await calls.keys == ["string-01", "integer-1", "string-01"])
+    }
+
+    @Test(arguments: [LiquidSyntaxMode.lax, .strict, .strict2])
     func literalAndComputedEmptyKeysUseTheSameLookup(mode: LiquidSyntaxMode) async throws {
         let context: LiquidObject = [
             "": "scope", "key": "", "obj": ["": "stored", "other": "wrong"],
