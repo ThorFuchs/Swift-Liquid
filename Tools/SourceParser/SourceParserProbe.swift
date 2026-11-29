@@ -80,7 +80,7 @@ private func expressionShape(_ expression: LiquidExpression, primaries: Bool) ->
     }
 }
 
-private func observe(_ fixture: Input, variant: String, primaryBindings: Bool = false) async throws -> [String: Any] {
+private func observe(_ fixture: Input, variant: String, primaryBindings: Bool = false, lookupBindings: Bool = false) async throws -> [String: Any] {
     try require(variant == "oracle" || variant == "combined", "unknown SP01.1 observation variant")
     guard let mode = LiquidSyntaxMode(rawValue: fixture.mode) else { throw ProbeFailure(detail: "invalid mode") }
     let source = String(decoding: fixture.sourceBytes, as: UTF8.self)
@@ -130,8 +130,26 @@ private func observe(_ fixture: Input, variant: String, primaryBindings: Bool = 
                        "predicate?": "predicate", "λ": ["κ": "Unicode"], "literal.name": "self slot",
                        "123abc": "digit-root", "1e3": "exponent-root", "a-1": "dash-digit", "a--b": "double-dash"]
         }
+        var hosts = [host, hidden, visible]
+        if lookupBindings {
+            context = ["": "scope", "key": "", "obj": ["": "stored", "other": "wrong"],
+                       "tree": ["": ["": ["leaf": "nested"], "leaf": "green"], "leaf": "wrong"],
+                       "holder": ["child": ["": "terminal", "other": "wrong"]],
+                       "missing": ["other": "wrong"], "nullValue": ["": nil], "falseValue": ["": false],
+                       "array": ["x", "y"], "text": "str", "number": 5, "boolean": false,
+                       "exact": ["a.b": "dot", "é": "composed", "é": "decomposed", "01": "leading"], "numeric": "01"]
+            hosts.append(LiquidHostObject("indexed", indexer: LiquidHostIndexer { key in
+                calls.hit(key == .string("") ? "indexed.empty" : "unexpected")
+                return key == .string("") ? "index" : nil
+            }))
+            hosts.append(LiquidHostObject("failure", indexer: LiquidHostIndexer { key in
+                calls.hit(key == .string("") ? "failure.empty" : "unexpected")
+                throw LiquidHostFailure("empty key failed")
+            }))
+            hosts.append(LiquidHostObject("boxed", stringValue: "box"))
+        }
         let result = try await engine.renderWithDiagnostics(template, context: context,
-            hostObjects: [host, hidden, visible], partialSources: ["p": "P"], resolver: resolver)
+            hostObjects: hosts, partialSources: ["p": "P"], resolver: resolver)
         row["outcome"] = "output"
         row["bytes"] = Array(result.output.utf8)
         row["diagnostics"] = result.diagnostics.map { diagnostic -> [String: Any] in
@@ -593,24 +611,69 @@ private struct PrimaryFixture: Decodable {
     let expected: String
     let expectedBytes: [UInt8]?
     let expectedCalls: [String: Int]
+    let observationOnly: Bool?
+    let legacyOnly: Bool?
 }
 
-private func primaryControls(_ variant: String, path: String) async throws {
+private func primaryControls(_ variant: String, path: String, lookup: Bool = false) async throws {
     let fixtures = try JSONDecoder().decode([PrimaryFixture].self, from: Data(contentsOf: URL(fileURLWithPath: path)))
     var rows: [[String: Any]] = []
     var failures: [String] = []
     for fixture in fixtures {
+        if lookup && variant == "combined" && fixture.legacyOnly == true {
+            rows.append(["id": fixture.id, "mode": fixture.mode, "outcome": "not-executed",
+                         "reason": "legacy conditional grammar"])
+            continue
+        }
         var row = try await observe(Input(id: fixture.id, sourceBytes: fixture.sourceBytes, mode: fixture.mode),
-                                    variant: variant, primaryBindings: true)
+                                    variant: variant, primaryBindings: true, lookupBindings: lookup)
         let passed = row["outcome"] as? String == fixture.expected &&
             row["bytes"] as? [UInt8] == fixture.expectedBytes && row["calls"] as? [String: Int] == fixture.expectedCalls
-        if !passed { failures.append(fixture.id) }
+        if lookup && fixture.observationOnly == true {
+            row["observationOnly"] = true
+        } else if !passed {
+            failures.append(fixture.id)
+        }
         row["expected"] = fixture.expected
         row["passed"] = passed
         rows.append(row)
     }
     try output(["rows": rows, "failures": failures])
-    if variant == "combined" { try require(failures.isEmpty, "SP02.1 primary assertions failed") }
+    if variant == "combined" || lookup { try require(failures.isEmpty, "primary or lookup assertions failed") }
+}
+
+
+private func lookupBenchmark(_ args: [String]) async throws {
+    try require(args.count >= 2, "expected lookup-benchmark <workload> <count>")
+    guard let count = Int(args[1]), (1...4_096).contains(count) else { throw ProbeFailure(detail: "invalid lookup workload size") }
+    let fragment: String
+    switch args[0] {
+    case "standard": fragment = "{{ obj.color }}{{ obj.child.leaf }}{{ obj['a.b'] }}"
+    case "computed-empty": fragment = "{{ obj[key] }}"
+    case "literal-empty": fragment = "{{ obj[''] }}"
+    default: throw ProbeFailure(detail: "unknown lookup timing workload")
+    }
+    let source = String(repeating: fragment, count: count)
+    let parsed = try LiquidTemplate(source, syntaxMode: .strict2)
+    let engine = LiquidEngine()
+    let context: LiquidObject = ["obj": ["": "v", "color": "c", "child": ["leaf": "l"], "a.b": "d"], "key": ""]
+    let clocked = args.last != "unclocked"
+    let start = clocked ? DispatchTime.now().uptimeNanoseconds : 0
+    let result = try await engine.renderWithMetrics(parsed, context: context)
+    let elapsed = clocked ? DispatchTime.now().uptimeNanoseconds - start : nil
+    var usage = rusage()
+    #if os(Linux)
+    let measured = getrusage(Int32(RUSAGE_SELF.rawValue), &usage)
+    let unit = "KiB"
+    #else
+    let measured = getrusage(RUSAGE_SELF, &usage)
+    let unit = "bytes"
+    #endif
+    try require(measured == 0, "getrusage failed")
+    var row: [String: Any] = ["sourceBytes": source.utf8.count, "outputBytes": Array(result.output.utf8),
+                              "renderSteps": result.metrics.renderSteps, "maxRSS": usage.ru_maxrss, "maxRSSUnit": unit]
+    if let elapsed { row["elapsedNanoseconds"] = elapsed }
+    try output(row)
 }
 
 @main struct SourceParserProbe {
@@ -634,6 +697,11 @@ private func primaryControls(_ variant: String, path: String) async throws {
             try output(rows)
         case "expression-resources":
             try await expressionResourceControls()
+        case "lookup":
+            try require(args.count == 3, "expected lookup <variant> <fixtures>")
+            try await primaryControls(args[1], path: args[2], lookup: true)
+        case "lookup-benchmark":
+            try await lookupBenchmark(Array(args.dropFirst()))
         case "primary":
             try require(args.count == 3, "expected primary <variant> <fixtures>")
             try await primaryControls(args[1], path: args[2])

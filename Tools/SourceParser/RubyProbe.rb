@@ -29,7 +29,8 @@ end
 
 Liquid::Template.register_filter(SPFilter)
 primary = ARGV.first == '--primary'
-ARGV.shift if primary
+lookup = ARGV.first == '--lookup'
+ARGV.shift if primary || lookup
 rows = ARGV.flat_map { |path| JSON.parse(File.read(path)) }
 observations = rows.map do |row|
   id, bytes, mode = row.values_at('id', 'sourceBytes', 'mode')
@@ -53,6 +54,17 @@ observations = rows.map do |row|
         'slot' => 'index', 'true' => { 'color' => 'red' }, 'some-thing' => 'dash',
         'predicate?' => 'predicate', 'λ' => { 'κ' => 'Unicode' }, 'literal.name' => 'self slot',
         '123abc' => 'digit-root', '1e3' => 'exponent-root', 'a-1' => 'dash-digit', 'a--b' => 'double-dash',
+      }
+    end
+    if lookup
+      bindings = {
+        '' => 'scope', 'key' => '', 'obj' => { '' => 'stored', 'other' => 'wrong' },
+        'tree' => { '' => { '' => { 'leaf' => 'nested' }, 'leaf' => 'green' }, 'leaf' => 'wrong' },
+        'holder' => { 'child' => { '' => 'terminal', 'other' => 'wrong' } },
+        'missing' => { 'other' => 'wrong' }, 'nullValue' => { '' => nil }, 'falseValue' => { '' => false },
+        'array' => %w[x y], 'text' => 'str', 'number' => 5, 'boolean' => false,
+        'exact' => { 'a.b' => 'dot', 'é' => 'composed', 'é' => 'decomposed', '01' => 'leading' },
+        'numeric' => '01',
       }
     end
     rendered = template.render(bindings,
