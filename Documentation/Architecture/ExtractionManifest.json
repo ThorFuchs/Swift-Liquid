@@ -122,6 +122,16 @@
   ],
   "adaptations": [
     {
+      "area": "SP02.1 source-owned primary expressions",
+      "scopeDecision": "Parse portable primary values and lookup paths only inside validated experimental source ownership. Keep production source and the shared evaluator unchanged.",
+      "files": [
+        "Tools/SourceParser/PrimaryExpression.swift",
+        "Tools/SourceParser/SourceParser.swift",
+        "Documentation/Architecture/SourceParser/SP021.md"
+      ],
+      "qualification": "Compare authored literal and lookup observations with frozen Swift and pinned Ruby. Preserve unresolved scalar-key, malformed spelling and successor grammar dispositions separately."
+    },
+    {
       "area": "SP01.1 portable structural comments",
       "files": [
         "Tools/SourceParser/Framing.swift",

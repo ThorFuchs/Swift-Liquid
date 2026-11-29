@@ -442,6 +442,80 @@ private func commentBoundaryControls(variant: String, path: String) async throws
     try require(failures.isEmpty, "comment boundary regressions: \(failures.joined(separator: ", "))")
 }
 
+
+private func expressionResourceControls() async throws {
+    var rows: [[String: Any]] = []
+    for mode in [LiquidSyntaxMode.lax, .strict, .strict2] {
+        for kind in ["identifier", "literal", "integer", "wide-args", "overflow"] {
+            for size in [32, 256, 2048] {
+                let source = try benchmarkSource(kind, size)
+                var parser = try SPParser(source, mode: mode)
+                let bytes = source.utf8.count
+                var outcome = "accepted"
+                do { _ = try parser.parse() }
+                catch LiquidError.syntax { outcome = "syntax" }
+                try require(outcome == (kind == "overflow" && size > 308 ? "syntax" : "accepted"),
+                            "unexpected expression scaling outcome")
+                let work = parser.observedWork
+                try require(work[0] == bytes && work[3] <= 8 * bytes + 16, "expression work escaped bound")
+                rows.append(["kind": kind, "mode": mode.rawValue, "sourceBytes": bytes,
+                             "size": size, "work": work, "outcome": outcome])
+            }
+        }
+        for depth in [4, 14, 15, 16, 32, 63, 64, 127, 128, 130] {
+            let source = try benchmarkSource("deep-keys", depth)
+            for capacity in [16, 64, 128] {
+                var parser = try SPParser(source, mode: mode, limits: LiquidLimits(nestingDepth: capacity))
+                var outcome = "accepted"
+                do { _ = try parser.parse() }
+                catch LiquidError.limitExceeded("nestingDepth") { outcome = "nestingDepth" }
+                try require(outcome == (depth + 1 > capacity ? "nestingDepth" : "accepted"),
+                            "wrong bounded expression depth")
+                rows.append(["kind": "deep-keys", "mode": mode.rawValue, "depth": depth,
+                             "maxDepth": capacity, "work": parser.observedWork, "outcome": outcome])
+            }
+        }
+        let input = try benchmarkSource("identifier", 2048)
+        var baseline = try SPParser(input, mode: mode)
+        let work = try baseline.parse().work
+        var exhausted = try SPParser(input, mode: mode,
+                                     workCeiling: work[0] + work[1] + 65)
+        do { _ = try exhausted.parse(); throw ProbeFailure(detail: "work exhaustion published AST") }
+        catch LiquidError.limitExceeded("parseWork") {
+            try require(exhausted.observedWork[3] > 0, "work control never entered expression")
+            rows.append(["kind": "exhaustion", "mode": mode.rawValue, "work": exhausted.observedWork,
+                         "outcome": "parseWork", "publishedAST": false])
+        }
+        for kind in ["identifier", "literal", "integer", "wide-args", "overflow"] {
+            let source = try benchmarkSource(kind, 2048)
+            let gate = Gate()
+            let task = Task.detached {
+                var parser = try SPParser(source, mode: mode, checkpoint: { phase, work in
+                    if phase == .expression && work == 512 {
+                        gate.reached.signal()
+                        gate.resume.wait()
+                    }
+                })
+                return try parser.parse().work
+            }
+            let reached = await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
+                DispatchQueue.global().async {
+                    continuation.resume(returning: gate.reached.wait(timeout: .now() + 5) == .success)
+                }
+            }
+            task.cancel()
+            gate.resume.signal()
+            try require(reached, "expression cancellation checkpoint unreachable")
+            do { _ = try await task.value; throw ProbeFailure(detail: "cancelled expression published AST") }
+            catch is CancellationError {
+                rows.append(["kind": kind, "mode": mode.rawValue, "work": 512,
+                             "outcome": "CancellationError", "publishedAST": false])
+            }
+        }
+    }
+    try output(rows)
+}
+
 private func benchmarkSource(_ kind: String, _ n: Int) throws -> String {
     switch kind {
     case "combining": return "A{% comment %}{{x}}" + String(repeating: "\u{0301}", count: n) + " endcomment {% endcomment %}B"
@@ -456,6 +530,12 @@ private func benchmarkSource(_ kind: String, _ n: Int) throws -> String {
     case "marker-free": return "A{% comment %}{{x " + String(repeating: "é", count: n) + "{% endcomment %}B"
     case "independent": return String(repeating: "A{% comment %}{{x}}{% endcomment %}B", count: n)
     case "ordinary": return String(repeating: "Hello {{ name | upcase }}! ", count: n)
+    case "identifier": return "{{ " + String(repeating: "identifier", count: n) + " }}"
+    case "literal": return "{{ '" + String(repeating: "é", count: n) + "' }}"
+    case "integer": return "{{ " + String(repeating: "0", count: n) + "17 }}"
+    case "wide-args": return "{{ 's' | append: key" + String(repeating: ", keys[k]", count: n) + " }}"
+    case "overflow": return "{{ " + String(repeating: "9", count: n) + ".5 }}"
+    case "deep-keys": return "{{ " + String(repeating: "a[", count: n) + "'k'" + String(repeating: "]", count: n) + " }}"
     default: throw ProbeFailure(detail: "unknown benchmark case")
     }
 }
@@ -537,7 +617,7 @@ private func primaryControls(_ variant: String, path: String) async throws {
     static func main() async {
         do { try await run() }
         catch {
-            FileHandle.standardError.write(Data("SP01.1 probe failed: \(error)\n".utf8))
+            FileHandle.standardError.write(Data("SP02.1 probe failed: \(error)\n".utf8))
             exit(1)
         }
     }
@@ -552,6 +632,8 @@ private func primaryControls(_ variant: String, path: String) async throws {
             var rows: [[String: Any]] = []
             for fixture in inputs { rows.append(try await observe(fixture, variant: args[1])) }
             try output(rows)
+        case "expression-resources":
+            try await expressionResourceControls()
         case "primary":
             try require(args.count == 3, "expected primary <variant> <fixtures>")
             try await primaryControls(args[1], path: args[2])

@@ -6,6 +6,7 @@ platform=$2
 out="$root/qualified"
 bin="$3/build-sp01-v3"
 current="$root/green-build/probe"
+previous="$root/sp011-probe"
 tools=$(cd "$(dirname "$0")" && pwd)
 repeat=${4:-}
 if [ -n "$repeat" ]; then out="$root/repeat-$repeat"; fi
@@ -22,7 +23,8 @@ test -x "$bin/corrected/probe"
 test -x "$bin/preserved/probe"
 test -x "$bin/integrated/probe"
 test -x "$current"
-if [ "$platform" = linux ]; then sha256sum "$bin/"*/probe "$current"; else shasum -a 256 "$bin/"*/probe "$current"; fi > "$out/binaries.sha256"
+test -x "$previous"
+if [ "$platform" = linux ]; then sha256sum "$bin/"*/probe "$previous" "$current"; else shasum -a 256 "$bin/"*/probe "$previous" "$current"; fi > "$out/binaries.sha256"
 swift --version > "$out/swift-version.txt"
 date -u '+%FT%TZ' > "$out/calibration-start.utc"
 run() {
@@ -56,6 +58,8 @@ if [ -z "$repeat" ]; then
   run comment-cancellation "$current" comment-cancellation
   run comment-work "$current" comment-work
   run observe "$current" observe combined "$root/inputs.json"
+  run primary "$current" primary combined "$root/primary-inputs.json"
+  run expression-resources "$current" expression-resources
   run approvals "$current" observe combined "$root/approved-policy-inputs.json"
 fi
 date -u '+%FT%TZ' > "$out/benchmark-start.utc"
@@ -66,20 +70,30 @@ for row in combining:500000 combining-accepted:500000 combining-rejected:500000 
   else continue
   fi
   for round in $rounds; do
-    case $(( round % 5 )) in
-      0) order='historical preserved corrected slice combined';;
-      1) order='preserved corrected slice combined historical';;
-      2) order='corrected slice combined historical preserved';;
-      3) order='slice combined historical preserved corrected';;
-      4) order='combined historical preserved corrected slice';;
-    esac
-    for name in $order; do
+    variants=(historical preserved corrected slice sp011 combined)
+    for ((slot=0;slot<6;slot++)); do
+      name=${variants[$(((round+slot)%6))]}
+      variant="$name"
       case "$name" in
        slice) exe="$bin/integrated/probe";;
+       sp011) exe="$previous"; variant=combined;;
        combined) exe="$current";;
        *) exe="$bin/$name/probe";;
      esac
-      run "bench-${kind}-${size}-${round}-${name}" "$exe" benchmark "$name" "$kind" "$size"
+      run "bench-${kind}-${size}-${round}-${name}" "$exe" benchmark "$variant" "$kind" "$size"
+    done
+  done
+done
+for row in identifier:4096 literal:4096 integer:4096 wide-args:512 overflow:2048 deep-keys:32; do
+  kind=${row%:*}; size=${row#*:}
+  if [ -z "$repeat" ]; then rounds="0 1 2 3 4 5 6"
+  elif [ "$repeat" = "$kind-$size" ]; then rounds="7 8 9 10 11 12 13"
+  else continue
+  fi
+  for round in $rounds; do
+    if ((round % 2 == 0)); then order='oracle combined'; else order='combined oracle'; fi
+    for variant in $order; do
+      run "expr-$kind-$size-$round-$variant" "$current" benchmark "$variant" "$kind" "$size"
     done
   done
 done

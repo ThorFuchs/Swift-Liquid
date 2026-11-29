@@ -273,11 +273,11 @@ struct SPParser {
                 if liquidParent == nil { nodes.append(.comment) }
             case .output:
                 guard frame.executable else { throw SPFailure.invalidOwnership }
-                nodes.append(.output(try expression(body), location: location(opening)))
+                nodes.append(.output(try expression(frame.body), location: location(opening)))
             case .tag, .statement:
                 guard frame.executable else { throw SPFailure.invalidOwnership }
                 let parts = try tagParts(body)
-                let node = try statement(parts, at: opening)
+                let node = try statement(parts, in: frame.body, at: opening)
                 if liquidParent != nil { statements.append(node) } else { nodes.append(node) }
             case .liquid:
                 guard frame.executable else { throw SPFailure.invalidOwnership }
@@ -306,7 +306,7 @@ struct SPParser {
         return (name.string, cursor..<range.upperBound)
     }
 
-    private mutating func statement(_ parts: TagParts, at position: Int) throws -> ASTNode {
+    private mutating func statement(_ parts: TagParts, in owner: SPSourceSpan, at position: Int) throws -> ASTNode {
         switch parts.name {
         case "assign":
             var cursor = parts.rest.lowerBound
@@ -316,76 +316,28 @@ struct SPParser {
             guard cursor < parts.rest.upperBound, source.bytes[cursor] == 61 else {
                 throw SPFailure.syntax("Expected assignment '='", cursor)
             }
-            return .assign(variable: name, value: try expression((cursor + 1)..<parts.rest.upperBound),
+            try budget.step(.expression) // Assignment separator.
+            return .assign(variable: name, value: try expression(child((cursor + 1)..<parts.rest.upperBound, of: owner)),
                            location: location(position, suppressErrorText: mode != .strict2))
         case "echo":
-            return .echo(expression: try expression(parts.rest), location: location(position))
+            return .echo(expression: try expression(child(parts.rest, of: owner)), location: location(position))
         default:
             throw SPFailure.unsupported("liquid statement \(parts.name)", position)
         }
     }
 
-    private mutating func expression(_ range: Range<Int>) throws -> LiquidExpression {
-        var index = range.lowerBound
-        let end = range.upperBound
-        let base = try primary(&index, end: end)
-        var filters: [Filter] = []
-        while index < end {
-            guard source.bytes[index] == 124 else { throw SPFailure.unsupported("expression suffix", index) }
-            try budget.step(.expression)
-            index += 1
-            try skipSpace(&index, end: end, phase: .expression)
-            let name = try identifier(&index, end: end)
-            try skipSpace(&index, end: end, phase: .expression)
-            var arguments: [LiquidExpression] = []
-            if index < end, source.bytes[index] == 58 {
-                repeat {
-                    try budget.step(.expression)
-                    index += 1
-                    arguments.append(try primary(&index, end: end))
-                } while index < end && source.bytes[index] == 44
-            }
-            filters.append(Filter(name: name, arguments: arguments))
+    private func child(_ range: Range<Int>, of owner: SPSourceSpan) throws -> SPSourceSpan {
+        guard let span = source.span(range.lowerBound, range.upperBound), owner.contains(span) else {
+            throw SPFailure.invalidOwnership
         }
-        return filters.isEmpty ? base : .filtered(expr: base, filters: filters)
+        return span
     }
 
-    private mutating func primary(_ cursor: inout Int, end: Int) throws -> LiquidExpression {
-        try skipSpace(&cursor, end: end, phase: .expression)
-        guard cursor < end else { throw SPFailure.syntax("Expected expression", cursor) }
-        let first = source.bytes[cursor]
-        var value: LiquidExpression
-        if first == 39 || first == 34 {
-            cursor += 1
-            let start = cursor
-            while cursor < end && source.bytes[cursor] != first {
-                try budget.step(.expression)
-                cursor += 1
-            }
-            guard cursor < end else { throw SPFailure.syntax("Unclosed literal", start - 1) }
-            value = .literal(.string(source.value(start..<cursor)))
-            cursor += 1
-        } else {
-            let name = try identifier(&cursor, end: end)
-            switch name.string {
-            case "true": value = .literal(.boolean(true))
-            case "false": value = .literal(.boolean(false))
-            case "nil", "null": value = .literal(.null)
-            case "empty", "blank": throw SPFailure.unsupported("special literal", cursor)
-            default: value = .variable(name)
-            }
-        }
-        var depth = 0
-        while cursor < end && source.bytes[cursor] == 46 {
-            try budget.step(.expression)
-            depth += 1
-            guard depth < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
-            cursor += 1
-            let key = try identifier(&cursor, end: end)
-            value = .access(expr: value, key: .literal(.string(key)), command: true)
-        }
-        try skipSpace(&cursor, end: end, phase: .expression)
-        return value
+    private mutating func expression(_ span: SPSourceSpan) throws -> LiquidExpression {
+        var expression = try SPExpressionReader(source: source, span: span, mode: mode,
+                                                depthLimit: limits.nestingDepth, budget: budget)
+        defer { budget = expression.budget }
+        return try expression.expression()
     }
 
     private mutating func identifier(_ cursor: inout Int, end: Int) throws -> InlineString {
