@@ -122,6 +122,16 @@
   ],
   "adaptations": [
     {
+      "area": "SP02.1b numeric-looking literal string keys",
+      "scopeDecision": "Keep each literal string component lossless using the existing structured evaluator when the cached dotted decoder would classify it as an integer.",
+      "files": [
+        "Sources/Liquid/Syntax/Expression.swift",
+        "Tests/LiquidTests/LosslessStaticLookupTests.swift",
+        "Documentation/Releases/3.0-Change-Register.md"
+      ],
+      "qualification": "Compare both frontends in all modes, record string and integer dispatch and the exact historical identity differences."
+    },
+    {
       "area": "SP02.1a lossless static lookup eligibility",
       "scopeDecision": "Route literal empty bracket keys through existing structured access and admit those exact expressions in the experimental frontend.",
       "files": [

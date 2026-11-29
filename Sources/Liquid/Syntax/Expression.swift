@@ -312,9 +312,11 @@ extension LiquidExpression {
 
             switch key {
             case .literal(.string(let keyName)):
-                // Dotted paths discard empty components and split literal dots.
-                guard !keyName.isEmpty, !keyName.string.contains(".") else { return nil }
-                components.append(keyName.string)
+                let spelling = keyName.string
+                // The dotted decoder drops empty components, splits dots, and
+                // interprets any Int-representable component as an index.
+                guard !keyName.isEmpty, !spelling.contains("."), Int(spelling) == nil else { return nil }
+                components.append(spelling)
                 return components
             case .literal(.number(let number, _)):
                 guard number.rounded(.towardZero) == number, number >= 0 else {
