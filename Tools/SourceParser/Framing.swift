@@ -1,11 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Internal experiment outside the production package targets.
 
-enum SPCommentPolicy {
-    case compatibility
-    case structural
-}
-
 enum SPPartKind {
     case text, output, tag, raw, opaque, liquid, statement
 }
@@ -23,17 +18,13 @@ struct SPFramedDocument {
 
 struct SPFramer {
     let source: SPSourceBuffer
-    let policy: SPCommentPolicy
     let maxDepth: Int
     var budget: SPBudget
     private var ledger: [SPOwnedFrame?] = []
     private var parts: [SPPart] = []
-    private var markerCursor = 0
-    private var marker: (offset: Int, close: Bool)?
 
-    init(source: SPSourceBuffer, policy: SPCommentPolicy, maxDepth: Int, budget: SPBudget) {
+    init(source: SPSourceBuffer, maxDepth: Int, budget: SPBudget) {
         self.source = source
-        self.policy = policy
         self.maxDepth = maxDepth
         self.budget = budget
     }
@@ -252,39 +243,43 @@ struct SPFramer {
         let index: Int
     }
 
-    // Actual directives alone change depth. A compatibility guard can veto a
-    // parse, but its cached marker never moves the framing cursor.
+    // Actual directives alone change depth. Apparent outputs are inert
+    // lexical regions, with no grammar, projection or capability lookup.
     private mutating func opaque(_ initial: Header, word: String, parent: Int) throws -> Header {
         let end = source.bytes.count
         var blocks = [Block(word: word, opening: initial, index: parent)]
         var cursor = initial.full.upperBound
-        var apparentOutput = false
+        var apparentOutputStart: Int?
         while cursor < end {
             try budget.step(.framing)
             let active = blocks[blocks.count - 1]
-            if active.word == "comment" && pair(cursor, 123, 123) {
-                if policy == .compatibility, try !guardAllowsOutput(at: cursor) {
-                    throw SPFailure.syntax("Unclosed delimiter '{{'", cursor)
-                }
-                apparentOutput = true
-                cursor += 1
-                continue
-            }
-            if active.word == "comment" && apparentOutput {
-                let byte = source.bytes[cursor]
-                if byte == 39 || byte == 34 {
-                    let lower = cursor
-                    cursor += 1
-                    while cursor < end && source.bytes[cursor] != byte {
-                        try budget.step(.framing)
-                        cursor += 1
+            if active.word == "comment" {
+                if let opening = apparentOutputStart {
+                    try budget.step(.markers)
+                    if pair(cursor, 123, 37) {
+                        // The reference would absorb a tag into the output
+                        // token. It cannot act as an independent directive.
+                        throw SPFailure.syntax("Unclosed delimiter '{{'", opening)
                     }
-                    guard cursor < end else { throw SPFailure.syntax("Unclosed quoted comment text", lower) }
+                    let byte = source.bytes[cursor]
+                    if byte == 39 || byte == 34 {
+                        cursor = try shieldCommentQuote(at: cursor, parent: active.index)
+                        continue
+                    }
+                    // A single unquoted brace ends a Ruby outer output
+                    // token. No expression grammar applies to this data.
+                    if byte == 125 { apparentOutputStart = nil }
                     cursor += 1
-                    try addQuotes([lower..<cursor], parent: active.index)
                     continue
                 }
-                if pair(cursor, 125, 125) { apparentOutput = false }
+                if pair(cursor, 123, 123) {
+                    if pair(cursor + 1, 123, 37) {
+                        throw SPFailure.syntax("Ambiguous overlapping opener in comment", cursor)
+                    }
+                    apparentOutputStart = cursor
+                    cursor += 2
+                    continue
+                }
             }
             guard pair(cursor, 123, 37) else { cursor += 1; continue }
             let tagStart = cursor
@@ -299,7 +294,6 @@ struct SPFramer {
             }
             if isClose || (active.word == "comment" && (tag.word == "comment" || tag.word == "raw")) {
                 let directive = try opaqueDirective(at: tagStart, after: tag.end, end: end)
-                apparentOutput = false
                 cursor = directive.full.upperBound
                 if isClose {
                     blocks.removeLast()
@@ -347,28 +341,20 @@ struct SPFramer {
         throw SPFailure.syntax("Unclosed opaque directive", start)
     }
 
-    private static let endcomment = Array("endcomment".utf8)
-
-    private mutating func guardAllowsOutput(at query: Int) throws -> Bool {
-        if let marker, marker.offset >= query { return marker.close }
-        marker = nil
-        markerCursor = max(markerCursor, query)
+    private mutating func shieldCommentQuote(at lower: Int, parent: Int) throws -> Int {
+        let delimiter = source.bytes[lower]
         let end = source.bytes.count
-        while markerCursor < end {
+        var cursor = lower + 1
+        while cursor < end {
             try budget.step(.markers)
-            let index = markerCursor
-            markerCursor += 1
-            if pair(index, 125, 125) {
-                marker = (index, true)
-                return true
+            if source.bytes[cursor] == delimiter {
+                let upper = cursor + 1
+                try addQuotes([lower..<upper], parent: parent)
+                return upper
             }
-            if source.bytes[index] == 101 && end - index >= Self.endcomment.count &&
-                source.bytes[index..<(index + Self.endcomment.count)].elementsEqual(Self.endcomment) {
-                marker = (index, false)
-                return false
-            }
+            cursor += 1
         }
-        return false
+        throw SPFailure.syntax("Unclosed quoted comment text", lower)
     }
 
     private mutating func liquid(_ body: Range<Int>, parent: Int) throws {

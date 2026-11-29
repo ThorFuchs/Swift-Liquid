@@ -122,6 +122,18 @@
   ],
   "adaptations": [
     {
+      "area": "SP01.1 portable structural comments",
+      "files": [
+        "Tools/SourceParser/Framing.swift",
+        "Tools/SourceParser/SourceParser.swift",
+        "Documentation/Architecture/SourceParser/SP011.md"
+      ],
+      "changes": [
+        "Remove arbitrary-word comment lookahead and retain a bounded inert lexical state for incomplete apparent outputs.",
+        "Keep the legacy parser and quoted-source fixtures at their integrated identity."
+      ]
+    },
+    {
       "area": "SP01 source-owned framing qualification",
       "files": [
         "Tools/SourceParser/SourceParser.swift",

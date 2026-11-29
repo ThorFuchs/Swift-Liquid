@@ -217,12 +217,11 @@ struct SPParser {
     private let mode: LiquidSyntaxMode
     private let limits: LiquidLimits
     private var budget: SPBudget
-    private let policy: SPCommentPolicy
     private let afterCompletion: (@Sendable () -> Void)?
     var observedWork: [Int] { budget.work }
 
     init(_ source: String, mode: LiquidSyntaxMode, name: String = "root",
-         limits: LiquidLimits = .default, policy: SPCommentPolicy = .compatibility,
+         limits: LiquidLimits = .default,
          workCeiling: Int? = nil, afterCompletion: (@Sendable () -> Void)? = nil,
          checkpoint: (@Sendable (SPPhase, Int) -> Void)? = nil) throws {
         try limits.validate()
@@ -233,7 +232,6 @@ struct SPParser {
         self.source = try SPSourceBuffer(source, name: name, budget: &budget)
         self.mode = mode
         self.limits = limits
-        self.policy = policy
         self.afterCompletion = afterCompletion
         self.budget = budget
     }
@@ -246,7 +244,7 @@ struct SPParser {
     }
 
     mutating func frame() throws -> SPFramedDocument {
-        var framer = SPFramer(source: source, policy: policy, maxDepth: limits.nestingDepth, budget: budget)
+        var framer = SPFramer(source: source, maxDepth: limits.nestingDepth, budget: budget)
         defer { budget = framer.budget }
         return try framer.frame()
     }

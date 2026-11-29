@@ -3,9 +3,11 @@
 set -euo pipefail
 root=$1
 platform=$2
-out="$root/sp01-receipts"
-bin="$root/build-sp01-v3"
-repeat=${3:-}
+out="$root/qualified"
+bin="$3/build-sp01-v3"
+current="$root/green-build/probe"
+tools=$(cd "$(dirname "$0")" && pwd)
+repeat=${4:-}
 if [ -n "$repeat" ]; then out="$root/repeat-$repeat"; fi
 mkdir "$out"
 clock() {
@@ -17,8 +19,10 @@ clock() {
 }
 test -x "$bin/historical/probe"
 test -x "$bin/corrected/probe"
+test -x "$bin/preserved/probe"
 test -x "$bin/integrated/probe"
-if [ "$platform" = linux ]; then sha256sum "$bin/"*/probe; else shasum -a 256 "$bin/"*/probe; fi > "$out/binaries.sha256"
+test -x "$current"
+if [ "$platform" = linux ]; then sha256sum "$bin/"*/probe "$current"; else shasum -a 256 "$bin/"*/probe "$current"; fi > "$out/binaries.sha256"
 swift --version > "$out/swift-version.txt"
 date -u '+%FT%TZ' > "$out/calibration-start.utc"
 run() {
@@ -47,11 +51,12 @@ if [ -z "$repeat" ]; then
     done
   done
   date -u '+%FT%TZ' > "$out/calibration-end.utc"
-  run controls "$bin/integrated/probe" controls
-  for variant in slice structural; do
-    run "compare-$variant" "$bin/integrated/probe" observe "$variant" "$root/inputs.json"
-    run "approval-$variant" "$bin/integrated/probe" observe "$variant" "$root/approved-policy-inputs.json"
-  done
+  run controls "$current" controls
+  run comment-boundaries "$current" comment-boundaries combined "$tools/CommentBoundaryCases.json"
+  run comment-cancellation "$current" comment-cancellation
+  run comment-work "$current" comment-work
+  run observe "$current" observe combined "$root/inputs.json"
+  run approvals "$current" observe combined "$root/approved-policy-inputs.json"
 fi
 date -u '+%FT%TZ' > "$out/benchmark-start.utc"
 for row in combining:500000 combining-accepted:500000 combining-rejected:500000 combining-accepted:65536 dense:128 dense:256 dense:512 dense:1024 dense:4096 marker-free:250000 independent:512 ordinary:512; do
@@ -61,14 +66,19 @@ for row in combining:500000 combining-accepted:500000 combining-rejected:500000 
   else continue
   fi
   for round in $rounds; do
-    case $(( round % 4 )) in
-      0) order='historical corrected slice structural';;
-      1) order='corrected slice structural historical';;
-      2) order='slice structural historical corrected';;
-      3) order='structural historical corrected slice';;
+    case $(( round % 5 )) in
+      0) order='historical preserved corrected slice combined';;
+      1) order='preserved corrected slice combined historical';;
+      2) order='corrected slice combined historical preserved';;
+      3) order='slice combined historical preserved corrected';;
+      4) order='combined historical preserved corrected slice';;
     esac
     for name in $order; do
-      case "$name" in slice|structural) exe="$bin/integrated/probe";; *) exe="$bin/$name/probe";; esac
+      case "$name" in
+       slice) exe="$bin/integrated/probe";;
+       combined) exe="$current";;
+       *) exe="$bin/$name/probe";;
+     esac
       run "bench-${kind}-${size}-${round}-${name}" "$exe" benchmark "$name" "$kind" "$size"
     done
   done
