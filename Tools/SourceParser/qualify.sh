@@ -3,8 +3,11 @@
 set -euo pipefail
 root=$1
 platform=$2
-out="$root/final-receipts"
-bin="$root/build-v3"
+out="$root/qualified-receipts"
+bin="$root/build-v4"
+if [ "${3:-}" = repeat-dense ]; then
+  out="$root/qualified-dense-repeat"
+fi
 mkdir "$out"
 clock() {
   if [ "$platform" = linux ]; then
@@ -37,6 +40,20 @@ run() {
   printf '%s\n' "$((after-before))" > "$out/$name.external-ns"
   test "$status" = 0
 }
+if [ "${3:-}" = repeat-dense ]; then
+  for round in {7..13}; do
+    case $(( round % 3 )) in
+      0) order='historical corrected slice';;
+      1) order='corrected slice historical';;
+      2) order='slice historical corrected';;
+    esac
+    for name in $order; do
+      if [ "$name" = slice ]; then exe="$bin/integrated/probe"; else exe="$bin/$name/probe"; fi
+      run "bench-dense-512-${round}-${name}" "$exe" benchmark "$name" dense 512
+    done
+  done
+  exit 0
+fi
 for round in {0..6}; do
   if (( round % 2 == 0 )); then order='clocked unclocked'; else order='unclocked clocked'; fi
   for flag in $order; do

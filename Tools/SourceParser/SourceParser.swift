@@ -249,8 +249,8 @@ struct SPParser {
         return result
     }
 
-    private func location(_ offset: Int) -> RenderLocation {
-        RenderLocation(line: source.line(at: offset), suppressErrorText: false, hasOriginalSource: true)
+    private func location(_ offset: Int, suppressErrorText: Bool = false) -> RenderLocation {
+        RenderLocation(line: source.line(at: offset), suppressErrorText: suppressErrorText, hasOriginalSource: true)
     }
 
     private mutating func retain(_ kind: String, _ full: Range<Int>, _ body: Range<Int>,
@@ -437,7 +437,7 @@ struct SPParser {
                 throw SPFailure.syntax("Expected assignment '='", cursor)
             }
             return .assign(variable: name, value: try expression((cursor + 1)..<parts.rest.upperBound),
-                           location: location(position))
+                           location: location(position, suppressErrorText: mode != .strict2))
         case "echo":
             return .echo(expression: try expression(parts.rest), location: location(position))
         default:

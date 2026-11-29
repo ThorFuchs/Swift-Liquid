@@ -91,11 +91,16 @@ for platform in ("macos", "linux"):
             else:
                 assert observed["outcome"] == "syntax" and not observed["calls"], identity
 
+ruby_run = read(out / "ruby-comparison.json")
+assert ruby_run["version"] == "5.14.0"
+ruby_fresh = indexed(ruby_run["rows"])
+assert set(ruby_fresh) == set(inputs) | {r["id"] for r in read(out / "policy/inputs.json")}
+
 rows = []
 for identity, source in inputs.items():
     prior_row = old.get(identity, {})
     ruby = reference.get(identity, prior_row.get("rubyReference", {"status": "not-executed"}))
-    row = {**source, "ruby": ruby,
+    row = {**source, "ruby": ruby, "freshRuby": ruby_fresh[identity],
            "previousByteChanged": old_byte.get(identity, {}).get("byteChanged", False),
            "historicalPlatformDifference": prior_row.get("preexistingPlatformDifference", False)}
     for platform, observations in platforms.items():
@@ -107,11 +112,35 @@ for identity, source in inputs.items():
             record[f"{variant}Changes"] = changed
             record[f"{variant}Disposition"] = disposition(slice_row, record[variant], changed)
         record["rubyDisposition"] = ruby_difference(slice_row, ruby)
+        record["freshRubyDisposition"] = ruby_difference(slice_row, ruby_fresh[identity])
         row[platform] = record
     rows.append(row)
 counts = {plat: dict(Counter(r[plat]["correctedDisposition"] for r in rows)) for plat in platforms}
 write(out / "DIFFERENTIAL.json", {"counts": counts, "rows": rows})
 print("Differential dispositions against corrected C2b", counts)
+
+policy = indexed(read(out / "policy/inputs.json"))
+policy_result = []
+for identity, source in policy.items():
+    item = {**source, "ruby": ruby_fresh[identity]}
+    for platform in platforms:
+        observations = {variant: indexed(read(out / "policy" / platform / f"{variant}.json"))[identity]
+                        for variant in ("historical", "corrected", "slice")}
+        observed = observations["slice"]
+        assert observed["outcome"] == "output"
+        expected = {} if "shield" in identity else {"host": 1, "filter": 1}
+        assert observed["calls"] == expected
+        if expected:
+            comments = [f for f in observed["frames"] if f["kind"] == "comment"]
+            outputs = [f for f in observed["frames"] if f["kind"] == "output"]
+            assert len(comments) == len(outputs) == 1
+            assert comments[0]["span"][1] == outputs[0]["span"][0]
+        observed["disposition"] = disposition(observed, observations["corrected"],
+                                               differences(observed, observations["corrected"]))
+        item[platform] = observations
+    policy_result.append(item)
+write(out / "PORTABLE-POLICY-WITNESSES.json", {"rows": policy_result})
+
 
 def series(values):
     median = statistics.median(values)
@@ -134,7 +163,10 @@ for platform in platforms:
     cal["differencePercent"] = 100 * (cal["clocked"]["medianMs"] / cal["unclocked"]["medianMs"] - 1)
     calibration[platform] = cal
     trials = {}
-    for file in root.glob("bench-*.json"):
+    files = list(root.glob("bench-*.json"))
+    if platform == "linux":
+        files.extend((out / "dense-repeat").glob("bench-*.json"))
+    for file in files:
         workload, size, ordinal, variant = file.stem[6:].rsplit("-", 3)
         assert file.with_suffix(".exit").read_text().strip() == "0"
         assert not file.with_suffix(".stderr").read_text()
@@ -152,11 +184,19 @@ for platform in platforms:
                 "phase": obs[0]["outcome"], "sourceBytes": obs[0]["sourceBytes"],
                 "medianPeakRSS": statistics.median(x["maxRSS"] for x in obs), "rssUnit": obs[0]["maxRSSUnit"],
             }
+            if len(obs) == 14:
+                initial = [x["elapsedNanoseconds"] / 1e6 for k, x in by_round.items() if int(k) < 7]
+                repeated = [x["elapsedNanoseconds"] / 1e6 for k, x in by_round.items() if int(k) >= 7]
+                variant_stats[name]["originalSeries"] = series(initial)
+                variant_stats[name]["repeatSeries"] = series(repeated)
             if name == "slice" and "work" in obs[0]:
                 assert all(x["work"] == obs[0]["work"] for x in obs)
                 variant_stats[name]["work"] = obs[0]["work"]
         h, c = variant_stats["historical"], variant_stats["slice"]
         assert h["sourceBytes"] == c["sourceBytes"]
+        if workload == "dense":
+            assert c["work"][0] == c["sourceBytes"] and c["work"][2] == 3 * size
+            assert c["work"][1] <= c["sourceBytes"]
         timing_trigger = c["medianMs"] > 1.2 * h["medianMs"] and c["medianMs"] - h["medianMs"] > (5 if workload == "ordinary" else 10)
         measurements.append({"platform": platform, "workload": workload, "size": size, "variants": variant_stats,
                              "phaseEquivalent": h["phase"] == c["phase"], "materialTimingTrigger": timing_trigger})
