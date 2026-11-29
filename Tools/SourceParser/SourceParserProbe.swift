@@ -105,7 +105,7 @@ private func expressionShape(_ expression: LiquidExpression, primaries: Bool) ->
     }
 }
 
-private func observe(_ fixture: Input, variant: String, primaryBindings: Bool = false, lookupBindings: Bool = false, profile: ProbeProfile = .standard) async throws -> [String: Any] {
+private func observe(_ fixture: Input, variant: String, primaryBindings: Bool = false, lookupBindings: Bool = false, profile: ProbeProfile = .standard, contextJSON: String? = nil) async throws -> [String: Any] {
     try require(variant == "oracle" || variant == "combined", "unknown SP01.1 observation variant")
     guard let mode = LiquidSyntaxMode(rawValue: fixture.mode) else { throw ProbeFailure(detail: "invalid mode") }
     let source = String(decoding: fixture.sourceBytes, as: UTF8.self)
@@ -208,6 +208,14 @@ private func observe(_ fixture: Input, variant: String, primaryBindings: Bool = 
                     return .string(value)
                 }]))
             }
+        }
+        if let contextJSON {
+            try require(contextJSON.utf8.count <= 4096, "pinned primitive profile exceeds context bound")
+            guard case .object(let exact) = try LiquidValue(json: contextJSON) else {
+                throw ProbeFailure(detail: "pinned primitive context must be an object")
+            }
+            context = exact
+            hosts.removeAll()
         }
         let result = try await engine.renderWithDiagnostics(template, context: context,
             hostObjects: hosts, partialSources: ["p": "P"], resolver: resolver)
@@ -596,8 +604,79 @@ private func expressionResourceControls() async throws {
     try output(rows)
 }
 
+
+private func grammarResourceControls() async throws {
+    var rows: [[String: Any]] = []
+    for mode in [LiquidSyntaxMode.lax, .strict, .strict2] {
+        for kind in ["range-endpoint", "wide-named", "long-pipeline"] {
+            for size in [64, 256, 1024] {
+                let source = try benchmarkSource(kind, size)
+                var complete = try SPParser(source, mode: mode)
+                let work = try complete.parse().work
+                let bytes = source.utf8.count
+                try require(work[0] == bytes && work[3] <= 8 * bytes + 16, "grammar work bound")
+                rows.append(["kind": kind, "mode": mode.rawValue, "size": size, "sourceBytes": bytes,
+                             "outcome": "accepted", "work": work])
+                if size != 1024 { continue }
+
+                var exhausted = try SPParser(source, mode: mode, workCeiling: work[0] + work[1] + work[2] + work[4] + 64)
+                do { _ = try exhausted.parse(); throw ProbeFailure(detail: "grammar exhaustion published AST") }
+                catch LiquidError.limitExceeded("parseWork") {
+                    try require(exhausted.observedWork[3] > 0, "exhaustion did not enter grammar")
+                    rows.append(["kind": kind, "mode": mode.rawValue, "outcome": "parseWork",
+                                 "work": exhausted.observedWork, "publishedAST": false])
+                }
+
+                let gate = Gate()
+                let task = Task.detached {
+                    var parsed = try SPParser(source, mode: mode, checkpoint: { phase, work in
+                        if phase == .expression && work == 512 {
+                            gate.reached.signal()
+                            gate.resume.wait()
+                        }
+                    })
+                    return try parsed.parse().work
+                }
+                let reached = await withCheckedContinuation { (resume: CheckedContinuation<Bool, Never>) in
+                    DispatchQueue.global().async {
+                        resume.resume(returning: gate.reached.wait(timeout: .now() + 5) == .success)
+                    }
+                }
+                task.cancel()
+                gate.resume.signal()
+                try require(reached, "grammar cancellation checkpoint unreachable")
+                do { _ = try await task.value; throw ProbeFailure(detail: "cancelled grammar published AST") }
+                catch is CancellationError {
+                    rows.append(["kind": kind, "mode": mode.rawValue, "outcome": "CancellationError",
+                                 "work": 512, "publishedAST": false])
+                }
+            }
+        }
+        let deep = "{{ (bounds" + String(repeating: "['lo']", count: 40) + "..1) }}"
+        var constrained = try SPParser(deep, mode: mode, limits: LiquidLimits(nestingDepth: 32))
+        do { _ = try constrained.parse(); throw ProbeFailure(detail: "deep endpoint published AST") }
+        catch LiquidError.limitExceeded("nestingDepth") {
+            rows.append(["kind": "deep-range", "mode": mode.rawValue, "outcome": "nestingDepth",
+                         "work": constrained.observedWork, "publishedAST": false])
+        }
+        let malformed = "{{ 'x' | grammar_probe: key: 1" + String(repeating: ", key: 2", count: 1024) + ",, }}"
+        var invalid = try SPParser(malformed, mode: mode)
+        do { _ = try invalid.parse(); throw ProbeFailure(detail: "malformed pipeline published AST") }
+        catch LiquidError.syntax {
+            rows.append(["kind": "wide-invalid", "mode": mode.rawValue, "outcome": "syntax",
+                         "work": invalid.observedWork, "publishedAST": false])
+        }
+    }
+    try output(rows)
+}
+
 private func benchmarkSource(_ kind: String, _ n: Int) throws -> String {
     switch kind {
+    case "range-endpoint": return "{{ (" + String(repeating: "z", count: n) + ".lo..b.hi) }}"
+    case "wide-named": return "{{ 'x' | grammar_probe: p: 1" + (0..<n).map { ", n" + String($0) + ": bounds[left]" }.joined() + " }}"
+    case "long-pipeline": return "{{ 'x'" + String(repeating: " | append: 'a'", count: n) + " }}"
+    case "range-match": return String(repeating: "{{ (-2..2) | size }}", count: n)
+    case "filter-match": return String(repeating: "{{ false | default: 'x', allow_false: true | append: 'y' }}", count: n)
     case "combining": return "A{% comment %}{{x}}" + String(repeating: "\u{0301}", count: n) + " endcomment {% endcomment %}B"
     case "combining-accepted":
         return "A{% comment %}{{x" + String(repeating: "\u{0301}", count: n) + "}}{% endcomment %}B"
@@ -676,6 +755,7 @@ private struct PrimaryFixture: Decodable {
     let observationOnly: Bool?
     let legacyOnly: Bool?
     let trace: [String]?
+    let contextJSON: String?
 }
 
 private func primaryControls(_ variant: String, path: String, lookup: Bool = false, profile: ProbeProfile = .standard) async throws {
@@ -689,7 +769,7 @@ private func primaryControls(_ variant: String, path: String, lookup: Bool = fal
             continue
         }
         var row = try await observe(Input(id: fixture.id, sourceBytes: fixture.sourceBytes, mode: fixture.mode),
-                                    variant: variant, primaryBindings: true, lookupBindings: lookup, profile: profile)
+                                    variant: variant, primaryBindings: true, lookupBindings: lookup, profile: profile, contextJSON: fixture.contextJSON)
         let passed = row["outcome"] as? String == fixture.expected &&
             row["bytes"] as? [UInt8] == fixture.expectedBytes && row["calls"] as? [String: Int] == fixture.expectedCalls &&
             (fixture.trace == nil || row["trace"] as? [String] == fixture.trace)
@@ -759,6 +839,8 @@ private func lookupBenchmark(_ args: [String]) async throws {
             var rows: [[String: Any]] = []
             for fixture in inputs { rows.append(try await observe(fixture, variant: args[1])) }
             try output(rows)
+        case "grammar-resources":
+            try await grammarResourceControls()
         case "expression-resources":
             try await expressionResourceControls()
         case "numeric", "grammar":

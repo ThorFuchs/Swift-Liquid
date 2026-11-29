@@ -112,6 +112,12 @@ observations = rows.map do |row|
         bindings[name] = SPHost.new(name, value)
       end
     end
+    if row.key?('contextJSON')
+      json = row.fetch('contextJSON')
+      abort 'primitive context exceeds bound' if json.bytesize > 4096
+      bindings = JSON.parse(json)
+      abort 'primitive context must be an object' unless bindings.is_a?(Hash)
+    end
     rendered = template.render(bindings,
       registers: { file_system: SPPartials.new }, strict_filters: true)
     observed[:outcome] = 'output'
