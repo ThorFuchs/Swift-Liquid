@@ -25,7 +25,6 @@ struct SPExpressionReader {
         }
     }
 
-    // Keep the SP01.1 positional pipeline until SP02.2 migrates its policies.
     mutating func expression() throws -> LiquidExpression {
         let base = try primary(remaining: depthLimit).expression
         var filters: [Filter] = []
@@ -35,26 +34,79 @@ struct SPExpressionReader {
             try skipSpace()
             let name = try identifier(predicate: false)
             try skipSpace()
-            var args: [LiquidExpression] = []
+            var arguments: [LiquidExpression] = []
+            var namedArguments: [NamedFilterArgument] = []
             if cursor.current == 58 {
-                repeat {
-                    try advance()
-                    args.append(try primary(remaining: depthLimit).expression)
-                } while cursor.current == 44
+                try advance()
+                try skipSpace()
+                try filterArguments(positional: &arguments, named: &namedArguments)
             }
             try budget.step(.expression)
-            filters.append(Filter(name: name, arguments: args))
+            filters.append(Filter(name: name, arguments: arguments, namedArguments: namedArguments))
         }
         guard !filters.isEmpty else { return base }
         try budget.step(.expression)
         return .filtered(expr: base, filters: filters)
     }
 
-    private mutating func primary(remaining: Int) throws -> Term {
+    private mutating func filterArguments(positional: inout [LiquidExpression],
+                                          named: inout [NamedFilterArgument]) throws {
+        var positions: [ScalarKey: Int] = [:]
+        while true {
+            // Pinned Variable accepts an absent list and a terminal comma
+            // in strict2 and in the admitted lax forms.
+            if cursor.current == nil || cursor.current == 124 {
+                guard mode != .strict else { throw SPFailure.syntax("Expected filter argument", cursor.offset) }
+                return
+            }
+            try budget.step(.expression)
+            if let first = cursor.current, identifierStart(first) {
+                let name = try identifier()
+                try skipSpace()
+                if cursor.current == 58 {
+                    try advance()
+                    try requireArgument()
+                    let argument = NamedFilterArgument(name: name.string,
+                                                       value: try primary(remaining: depthLimit).expression)
+                    let key = ScalarKey(argument.name)
+                    if let index = positions[key] {
+                        named[index] = argument
+                    } else {
+                        positions[key] = named.count
+                        named.append(argument)
+                    }
+                } else {
+                    positional.append(try namedPrimary(name, remaining: depthLimit).expression)
+                }
+            } else {
+                try requireArgument()
+                positional.append(try primary(remaining: depthLimit).expression)
+            }
+            guard cursor.current == 44 else { return }
+            try advance()
+            try skipSpace()
+        }
+    }
+
+    private mutating func requireArgument() throws {
+        try skipSpace()
+        guard let byte = cursor.current, byte != 44, byte != 58, byte != 124 else {
+            throw SPFailure.syntax("Expected filter argument", cursor.offset)
+        }
+    }
+
+    private mutating func primary(remaining: Int, rangeEndpoint: Bool = false) throws -> Term {
         guard remaining > 0 else { throw LiquidError.limitExceeded("nestingDepth") }
         try skipSpace()
         let start = cursor.offset
         guard let first = cursor.current else { throw SPFailure.syntax("Expected expression", start) }
+        if first == 40 {
+            guard !rangeEndpoint else { throw SPFailure.syntax("Expected range endpoint", start) }
+            return try range(remaining: remaining)
+        }
+        if rangeEndpoint && (first == 46 || first == 41 || first == 124 || first == 44) {
+            throw SPFailure.syntax("Expected range endpoint", start)
+        }
         let signedNumber = first == 45 ? try nextIsDigit() : false
         if isDigit(first) || signedNumber {
             let value = try number()
@@ -64,29 +116,57 @@ struct SPExpressionReader {
         if first == 39 || first == 34 {
             let value = try quoted(delimiter: first)
             // Preserve the existing explicitly framed quoted-value dot path.
-            return try lookups(from: value, remaining: remaining, allowBracket: false)
+            return try lookups(from: value, remaining: remaining, allowBracket: false, rangeEndpoint: rangeEndpoint)
         }
         if first == 91 {
             if mode == .strict2 {
                 throw SPFailure.syntax("Bare bracket access is not allowed. Use self['...'] instead", start)
             }
-            return try lookups(from: make(.variable(InlineString(""))), remaining: remaining)
+            return try lookups(from: make(.variable(InlineString(""))), remaining: remaining, rangeEndpoint: rangeEndpoint)
         }
         if first == 93 { throw SPFailure.syntax("Expected expression", start) }
         let name = try identifier()
         try skipSpace()
-        if cursor.current != 46 && cursor.current != 91, let literal = literal(named: name) {
-            return try make(.literal(literal))
-        }
-        return try lookups(from: make(.variable(name)), remaining: remaining)
+        return try namedPrimary(name, remaining: remaining, rangeEndpoint: rangeEndpoint)
     }
 
-    private mutating func lookups(from root: Term, remaining: Int, allowBracket: Bool = true) throws -> Term {
+    private mutating func namedPrimary(_ name: InlineString, remaining: Int, rangeEndpoint: Bool = false) throws -> Term {
+        let hasLookup: Bool
+        if cursor.current == 46 {
+            hasLookup = rangeEndpoint ? try following() != 46 : true
+        } else {
+            hasLookup = cursor.current == 91
+        }
+        if !hasLookup, let literal = literal(named: name) { return try make(.literal(literal)) }
+        return try lookups(from: make(.variable(name)), remaining: remaining, rangeEndpoint: rangeEndpoint)
+    }
+
+    private mutating func range(remaining: Int) throws -> Term {
+        guard remaining > 1 else { throw LiquidError.limitExceeded("nestingDepth") }
+        try advance()
+        let start = try primary(remaining: remaining - 1, rangeEndpoint: true)
+        guard cursor.current == 46, try following() == 46 else {
+            throw SPFailure.syntax("Expected range separator '..'", cursor.offset)
+        }
+        try advance()
+        try advance()
+        let end = try primary(remaining: remaining - 1, rangeEndpoint: true)
+        guard cursor.current == 41 else { throw SPFailure.syntax("Expected closing ')'", cursor.offset) }
+        try advance()
+        try skipSpace()
+        try budget.step(.validation)
+        try budget.step(.expression)
+        return Term(.range(start: start.expression, end: end.expression), depth: 1 + max(start.depth, end.depth))
+    }
+
+    private mutating func lookups(from root: Term, remaining: Int, allowBracket: Bool = true,
+                                  rangeEndpoint: Bool = false) throws -> Term {
         var value = root
         try skipSpace()
         while let marker = cursor.current {
             switch marker {
             case 46:
+                if rangeEndpoint, try following() == 46 { return value }
                 try advance()
                 try skipSpace()
                 let property = try identifier()
