@@ -15,13 +15,20 @@ private struct Input: Decodable {
 private final class Calls: Sendable {
     private let state = NSLock()
     private let host = NSMutableCounter()
-    func hit(_ name: String) { state.withLock { host.values[name, default: 0] += 1 } }
+    func hit(_ name: String) {
+        state.withLock {
+            host.values[name, default: 0] += 1
+            host.trace.append(name)
+        }
+    }
+    func trace() -> [String] { state.withLock { host.trace } }
     func snapshot() -> [String: Int] { state.withLock { host.values } }
 }
 
 private final class NSMutableCounter: @unchecked Sendable {
     // Access is confined to Calls' lock.
     var values: [String: Int] = [:]
+    var trace: [String] = []
 }
 
 private struct ProbeFailure: Error {
@@ -59,6 +66,22 @@ private func astShape(_ ast: ASTNode, primaries: Bool) -> Any {
     }
 }
 
+private enum ProbeProfile {
+    case standard, numeric, grammar
+}
+
+private func argumentValue(_ value: LiquidValue) throws -> String {
+    switch value {
+    case .string(let text): return text
+    case .integer(let integer): return String(integer)
+    case .number(let number): return String(number)
+    case .bool(let value): return String(value)
+    case .null: return "nil"
+    case .array(let values): return "[" + (try values.map(argumentValue)).joined(separator: ",") + "]"
+    case .object: throw ProbeFailure(detail: "unexpected object in argument probe")
+    }
+}
+
 private func expressionShape(_ expression: LiquidExpression, primaries: Bool) -> Any {
     switch expression {
     case .variable(let name): return ["variable", Array(name.string.utf8)] as [Any]
@@ -70,6 +93,8 @@ private func expressionShape(_ expression: LiquidExpression, primaries: Bool) ->
     case .literal(.special(let value)) where primaries: return ["special", String(describing: value)]
     case .access(let base, let key, let command):
         return ["access", expressionShape(base, primaries: primaries), expressionShape(key, primaries: primaries), command] as [Any]
+    case .range(let start, let end) where primaries:
+        return ["range", expressionShape(start, primaries: primaries), expressionShape(end, primaries: primaries)] as [Any]
     case .filtered(let base, let filters):
         let calls = filters.map { filter -> [String: Any] in
             ["name": Array(filter.name.string.utf8), "arguments": filter.arguments.map { expressionShape($0, primaries: primaries) },
@@ -80,7 +105,7 @@ private func expressionShape(_ expression: LiquidExpression, primaries: Bool) ->
     }
 }
 
-private func observe(_ fixture: Input, variant: String, primaryBindings: Bool = false, lookupBindings: Bool = false) async throws -> [String: Any] {
+private func observe(_ fixture: Input, variant: String, primaryBindings: Bool = false, lookupBindings: Bool = false, profile: ProbeProfile = .standard) async throws -> [String: Any] {
     try require(variant == "oracle" || variant == "combined", "unknown SP01.1 observation variant")
     guard let mode = LiquidSyntaxMode(rawValue: fixture.mode) else { throw ProbeFailure(detail: "invalid mode") }
     let source = String(decoding: fixture.sourceBytes, as: UTF8.self)
@@ -93,7 +118,16 @@ private func observe(_ fixture: Input, variant: String, primaryBindings: Bool = 
     let visible = LiquidHostObject("visible", properties: [LiquidHostProperty("v") { calls.hit("independentHost"); return "V" }])
     let hiddenFilter = LiquidFilter("hidden_probe") { _, _, _ in calls.hit("protectedFilter"); return "X" }
     let visibleFilter = LiquidFilter("visible_probe") { _, _, _ in calls.hit("independentFilter"); return "V" }
-    let engine = try LiquidEngine(filters: [filter, hiddenFilter, visibleFilter], strictFilters: true)
+    var filters = [filter, hiddenFilter, visibleFilter]
+    if profile == .grammar {
+        filters.append(LiquidFilter("grammar_probe") { value, positional, named in
+            calls.hit("grammar-probe")
+            let pos = try positional.map(argumentValue).joined(separator: ",")
+            let names = try named.entries.map { try $0.key + "=" + argumentValue($0.value) }.joined(separator: ",")
+            return .string(try argumentValue(value) + ";pos[" + pos + "];named[" + names + "]")
+        })
+    }
+    let engine = try LiquidEngine(filters: filters, strictFilters: true)
     var row: [String: Any] = ["id": fixture.id, "mode": fixture.mode, "phase": "parse"]
     do {
         let template: LiquidTemplate
@@ -131,7 +165,7 @@ private func observe(_ fixture: Input, variant: String, primaryBindings: Bool = 
                        "123abc": "digit-root", "1e3": "exponent-root", "a-1": "dash-digit", "a--b": "double-dash"]
         }
         var hosts = [host, hidden, visible]
-        if lookupBindings {
+        if lookupBindings || profile == .numeric {
             context = ["": "scope", "key": "", "obj": ["": "stored", "other": "wrong"],
                        "tree": ["": ["": ["leaf": "nested"], "leaf": "green"], "leaf": "wrong"],
                        "holder": ["child": ["": "terminal", "other": "wrong"]],
@@ -147,6 +181,33 @@ private func observe(_ fixture: Input, variant: String, primaryBindings: Bool = 
                 throw LiquidHostFailure("empty key failed")
             }))
             hosts.append(LiquidHostObject("boxed", stringValue: "box"))
+        }
+        if profile == .numeric {
+            let extra: LiquidObject = ["01": "root-lead",
+                "numbers": ["0": "z", "1": "o", "01": "lead", "001": "double", "+1": "plus", "-1": "minus",
+                            "-0": "neg-zero", "9223372036854775807": "max", "-9223372036854775808": "min",
+                            "9223372036854775808": "above", "-9223372036854775809": "below"],
+                "numericTree": ["01": ["-0": "nested"]]]
+            context = LiquidObject(context.entries + extra.entries)
+            hosts.append(LiquidHostObject("numericHost", indexer: LiquidHostIndexer { key in
+                switch key {
+                case .string("01"): calls.hit("string-01"); return "literal"
+                case .integer(1): calls.hit("integer-1"); return "index"
+                default: calls.hit("unexpected"); return nil
+                }
+            }))
+        }
+        if profile == .grammar {
+            let extra: LiquidObject = ["lower": -2, "upper": 4, "textLo": "2", "textHi": "4", "fraction": 2.5,
+                "bounds": ["lo": 2, "hi": 4], "left": "lo", "right": "hi",
+                "selectors": ["left": "lo", "right": "hi"]]
+            context = LiquidObject(context.entries + extra.entries)
+            for (name, value) in [("gh1", "A"), ("gh2", "B"), ("gh3", "C"), ("gh4", "D")] {
+                hosts.append(LiquidHostObject(name, properties: [LiquidHostProperty("v") {
+                    calls.hit(name)
+                    return .string(value)
+                }]))
+            }
         }
         let result = try await engine.renderWithDiagnostics(template, context: context,
             hostObjects: hosts, partialSources: ["p": "P"], resolver: resolver)
@@ -167,6 +228,7 @@ private func observe(_ fixture: Input, variant: String, primaryBindings: Bool = 
         row["column"] = column as Any? ?? NSNull()
     }
     row["calls"] = calls.snapshot()
+    if profile != .standard { row["trace"] = calls.trace() }
     return row
 }
 
@@ -613,9 +675,10 @@ private struct PrimaryFixture: Decodable {
     let expectedCalls: [String: Int]
     let observationOnly: Bool?
     let legacyOnly: Bool?
+    let trace: [String]?
 }
 
-private func primaryControls(_ variant: String, path: String, lookup: Bool = false) async throws {
+private func primaryControls(_ variant: String, path: String, lookup: Bool = false, profile: ProbeProfile = .standard) async throws {
     let fixtures = try JSONDecoder().decode([PrimaryFixture].self, from: Data(contentsOf: URL(fileURLWithPath: path)))
     var rows: [[String: Any]] = []
     var failures: [String] = []
@@ -626,10 +689,11 @@ private func primaryControls(_ variant: String, path: String, lookup: Bool = fal
             continue
         }
         var row = try await observe(Input(id: fixture.id, sourceBytes: fixture.sourceBytes, mode: fixture.mode),
-                                    variant: variant, primaryBindings: true, lookupBindings: lookup)
+                                    variant: variant, primaryBindings: true, lookupBindings: lookup, profile: profile)
         let passed = row["outcome"] as? String == fixture.expected &&
-            row["bytes"] as? [UInt8] == fixture.expectedBytes && row["calls"] as? [String: Int] == fixture.expectedCalls
-        if lookup && fixture.observationOnly == true {
+            row["bytes"] as? [UInt8] == fixture.expectedBytes && row["calls"] as? [String: Int] == fixture.expectedCalls &&
+            (fixture.trace == nil || row["trace"] as? [String] == fixture.trace)
+        if fixture.observationOnly == true {
             row["observationOnly"] = true
         } else if !passed {
             failures.append(fixture.id)
@@ -639,7 +703,7 @@ private func primaryControls(_ variant: String, path: String, lookup: Bool = fal
         rows.append(row)
     }
     try output(["rows": rows, "failures": failures])
-    if variant == "combined" || lookup { try require(failures.isEmpty, "primary or lookup assertions failed") }
+    if variant == "combined" || lookup || profile == .numeric { try require(failures.isEmpty, "primary or lookup assertions failed") }
 }
 
 
@@ -697,6 +761,9 @@ private func lookupBenchmark(_ args: [String]) async throws {
             try output(rows)
         case "expression-resources":
             try await expressionResourceControls()
+        case "numeric", "grammar":
+            try require(args.count == 3, "expected profile <variant> <fixtures>")
+            try await primaryControls(args[1], path: args[2], profile: args[0] == "numeric" ? .numeric : .grammar)
         case "lookup":
             try require(args.count == 3, "expected lookup <variant> <fixtures>")
             try await primaryControls(args[1], path: args[2], lookup: true)

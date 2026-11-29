@@ -1,0 +1,13 @@
+[
+  {"name":"zero","source":"{{ numbers['0'] }}|[{{ array['0'] }}]|{{ array[0] }}","output":"z|[]|x"},
+  {"name":"one","source":"{{ numbers['1'] }}|[{{ array['1'] }}]|{{ array[1] }}","output":"o|[]|y"},
+  {"name":"leading","source":"{{ numbers['01'] }}|{{ numbers[numeric] }}|{{ self['01'] }}","output":"lead|lead|root-lead"},
+  {"name":"doubled-leading","source":"{{ numbers['001'] }}","output":"double"},
+  {"name":"signed","source":"{{ numbers['+1'] }}|{{ numbers['-1'] }}|{{ numbers['-0'] }}","output":"plus|minus|neg-zero"},
+  {"name":"bounds","source":"{{ numbers['9223372036854775807'] }}|{{ numbers['-9223372036854775808'] }}|{{ numbers['9223372036854775808'] }}|{{ numbers['-9223372036854775809'] }}","output":"max|min|above|below"},
+  {"name":"nested","source":"{{ numericTree['01']['-0'] }}","output":"nested"},
+  {"name":"collision","source":"{{ array[0] }}|[{{ array['0'] }}]|{{ array[0] }}|[{{ array['+1'] }}]|{{ array[-1] }}","output":"x|[]|x|[]|y"},
+  {"name":"scalar","source":"[{{ number['0'] }}]|[{{ text['01'] }}]|[{{ numbers['02'] }}]","output":"[]|[]|[]"},
+  {"name":"conserve","source":"{{ exact['a.b'] }}|{{ exact['é'] }}|{{ exact['é'] }}|{{ array.size }}|[{{ array['size'] }}]|{{ obj[''] }}","output":"dot|composed|decomposed|2|[]|stored"},
+  {"name":"host","source":"{{ numericHost['01'] }}|{{ numericHost[1] }}|{{ numericHost[numeric] }}","output":"literal|index|literal","calls":{"string-01":2,"integer-1":1},"swiftOnly":true}
+]

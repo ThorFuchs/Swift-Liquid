@@ -6,9 +6,15 @@ require 'json'
 abort 'Expected pinned Liquid 5.14.0' unless Liquid::VERSION == '5.14.0'
 
 class SPHost < Liquid::Drop
+  def initialize(name = 'host', value = 'H')
+    @name = name
+    @value = value
+  end
+
   def v
-    $sp_calls['host'] += 1
-    'H'
+    $sp_calls[@name] += 1
+    $sp_trace << @name
+    @value
   end
 end
 
@@ -16,6 +22,27 @@ module SPFilter
   def review_probe(_)
     $sp_calls['filter'] += 1
     'F'
+  end
+
+  def grammar_probe(input, *args)
+    $sp_calls['grammar-probe'] += 1
+    $sp_trace << 'grammar-probe'
+    named = args.last.is_a?(Hash) ? args.pop : {}
+    value = sp_argument(input)
+    pos = args.map { |entry| sp_argument(entry) }.join(',')
+    keys = named.map { |key, entry| "#{key}=#{sp_argument(entry)}" }.join(',')
+    "#{value};pos[#{pos}];named[#{keys}]"
+  end
+
+  private
+
+  def sp_argument(value)
+    if value.is_a?(Range)
+      raise 'reference argument range exceeds authored control bound' unless value.size && value.size <= 32
+      value = value.to_a
+    end
+    return '[' + value.map { |entry| sp_argument(entry) }.join(',') + ']' if value.is_a?(Array)
+    value.nil? ? 'nil' : value.to_s
   end
 end
 
@@ -29,8 +56,10 @@ end
 
 Liquid::Template.register_filter(SPFilter)
 primary = ARGV.first == '--primary'
-lookup = ARGV.first == '--lookup'
-ARGV.shift if primary || lookup
+numeric = ARGV.first == '--numeric'
+grammar = ARGV.first == '--grammar'
+lookup = ARGV.first == '--lookup' || numeric
+ARGV.shift if primary || lookup || grammar
 rows = ARGV.flat_map { |path| JSON.parse(File.read(path)) }
 observations = rows.map do |row|
   id, bytes, mode = row.values_at('id', 'sourceBytes', 'mode')
@@ -38,6 +67,7 @@ observations = rows.map do |row|
   source = bytes.pack('C*').force_encoding(Encoding::UTF_8)
   abort 'Invalid input bytes' unless source.valid_encoding?
   $sp_calls = Hash.new(0)
+  $sp_trace = []
   observed = { id: id, mode: mode, phase: 'parse' }
   begin
     template = Liquid::Template.parse(source, error_mode: mode.to_sym, line_numbers: true)
@@ -67,6 +97,21 @@ observations = rows.map do |row|
         'numeric' => '01',
       }
     end
+    if numeric
+      bindings.merge!('01' => 'root-lead',
+        'numbers' => { '0' => 'z', '1' => 'o', '01' => 'lead', '001' => 'double', '+1' => 'plus', '-1' => 'minus',
+          '-0' => 'neg-zero', '9223372036854775807' => 'max', '-9223372036854775808' => 'min',
+          '9223372036854775808' => 'above', '-9223372036854775809' => 'below' },
+        'numericTree' => { '01' => { '-0' => 'nested' } })
+    end
+    if grammar
+      bindings.merge!('lower' => -2, 'upper' => 4, 'textLo' => '2', 'textHi' => '4', 'fraction' => 2.5,
+        'bounds' => { 'lo' => 2, 'hi' => 4 }, 'left' => 'lo', 'right' => 'hi',
+        'selectors' => { 'left' => 'lo', 'right' => 'hi' })
+      { 'gh1' => 'A', 'gh2' => 'B', 'gh3' => 'C', 'gh4' => 'D' }.each do |name, value|
+        bindings[name] = SPHost.new(name, value)
+      end
+    end
     rendered = template.render(bindings,
       registers: { file_system: SPPartials.new }, strict_filters: true)
     observed[:outcome] = 'output'
@@ -81,6 +126,7 @@ observations = rows.map do |row|
     observed[:errorClass] = error.class.name
     observed[:message] = error.message
   end
+  observed[:trace] = $sp_trace if numeric || grammar
   observed.merge(calls: $sp_calls)
 end
 
