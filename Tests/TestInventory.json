@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "functions": {
+    "LiquidTests.ExactScalarSortTests/mixedIntegersAndFloatsRetainOrder(mode:)": 3,
     "LiquidTests.ExactPropertySortTests/signedLimitsAndFractions(mode:)": 3,
     "LiquidTests.ExactPropertySortTests/mixedIntegerFloatKeysRetainOrder(mode:)": 3,
     "LiquidTests.RangeIntegerDomainTests/preservesFallbackAndErrorPrecedence(mode:)": 3,
