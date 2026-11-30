@@ -3221,6 +3221,20 @@
       "qualification": "Raw and reviewed verdicts, security reference differences, deferred recovery and exact-source receipts remain separate; no complete-conformance or release claim."
     },
     {
+      "area": "SP02.2a exact range endpoint conversion",
+      "scopeDecision": "Preserve admitted exact Swift integers and directly representable integer text in the range evaluator while retaining existing numeric fallback and range limits.",
+      "changes": [
+        "Avoid converting exact range integers through binary floating point.",
+        "Retain upper-bound presence and error precedence and avoid changing global numeric coercion."
+      ],
+      "files": [
+        "Sources/Liquid/Rendering/Renderer+Expressions.swift",
+        "Tests/LiquidTests/ExactRangeTests.swift",
+        "Documentation/Releases/3.0-Change-Register.md"
+      ],
+      "qualification": "In progress; retain all predecessor results and independently qualify both frontends, endpoint populations and range consumers."
+    },
+    {
       "area": "SL21-01B guarded standard Drop fixture materialization",
       "scopeDecision": "Qualify exact pinned standard Drop cases using existing host-object transport; preserve the global Drop exclusion and do not add runtime capabilities.",
       "changes": [

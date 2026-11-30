@@ -20,5 +20,16 @@ struct ExactRangeTests {
             #expect(result.output == "\(number)..\(number)", "\(number) in \(mode)")
             #expect(result.diagnostics.isEmpty, "\(number) in \(mode)")
         }
+        let context: LiquidObject = [
+            "lower": .integer(9007199254740993),
+            "bounds": ["upper": .integer(9007199254740993)],
+            "wide": "9007199254740993",
+        ]
+        let computed = "{{ (lower..bounds.upper) }}|{{ (wide..wide) }}"
+        #expect(try await engine.render(template: computed, context: context, syntaxMode: mode) ==
+                "9007199254740993..9007199254740993|9007199254740993..9007199254740993")
+        let nearMax = "{% for n in (9223372036854775806..9223372036854775807) %}{{ n }}|{% endfor %}"
+        #expect(try await engine.render(template: nearMax, syntaxMode: mode) ==
+                "9223372036854775806|9223372036854775807|")
     }
 }

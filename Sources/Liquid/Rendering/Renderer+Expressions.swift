@@ -395,16 +395,11 @@ extension Renderer {
     
     internal func evaluateRangeValues(startValue: Any, endValue: Any) async throws -> Any {
         // Coerce to numeric: non-numeric strings → 0, nil → 0
-        let startNum = numericValue(startValue) ?? 0
-        let endNum = numericValue(endValue)
-
-        // If end is not a number (e.g., "foo"), return empty array
-        guard let endNum else {
-            return [Any]()
-        }
-
-        guard let startInt = Int(exactly: startNum.rounded(.towardZero)),
-              let endInt = Int(exactly: endNum.rounded(.towardZero)) else { throw RenderError.custom("Range bound exceeds integer range") }
+        // Check upper-bound presence before converting either value so an
+        // absent upper bound keeps its established error precedence.
+        guard numericValue(endValue) != nil else { return [Any]() }
+        let startInt = try rangeInteger(startValue) ?? 0
+        guard let endInt = try rangeInteger(endValue) else { return [Any]() }
 
         if startInt > endInt {
             return RuntimeRange(start: startInt, end: endInt)
@@ -414,6 +409,29 @@ extension Renderer {
         return RuntimeRange(start: startInt, end: endInt)
     }
     
+    private func rangeInteger(_ input: Any) throws -> Int? {
+        let value = systemPrimary(input)
+        // Dynamic casts from NSNumber can make booleans and floats look like
+        // integers, so the native integer fast path requires exact type identity.
+        if type(of: value) == Int.self, let integer = value as? Int {
+            return integer
+        }
+        if let string = value as? String, let integer = Int(string) {
+            return integer
+        }
+        if let string = value as? InlineString, let integer = Int(string.string) {
+            return integer
+        }
+        if let string = value as? SafeHTML, let integer = Int(string.value) {
+            return integer
+        }
+        guard let number = numericValue(value) else { return nil }
+        guard let integer = Int(exactly: number.rounded(.towardZero)) else {
+            throw RenderError.custom("Range bound exceeds integer range")
+        }
+        return integer
+    }
+
     internal func evaluateTest(expr: LiquidExpression, test: TestOp) async throws -> Any {
         let value = try await evaluateExpression(expr)
         return try await evaluateTestValue(exprValue: value, test: test)
