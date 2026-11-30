@@ -1,6 +1,10 @@
 {
   "schemaVersion": 1,
   "functions": {
+    "LiquidTests.SystemPrimaryOrderingTests/decoratedValuesOrderAsTheirPrimaries(mode:)": 3,
+    "LiquidTests.SystemPrimaryOrderingTests/admittedHostWrappersUseTheirPrimary(mode:)": 3,
+    "LiquidTests.SystemPrimaryOrderingTests/onlyAuthorizedBranchInvokesCapability(mode:)": 3,
+    "LiquidTests.SystemPrimaryOrderingTests/nonfiniteAdmissionAndInternalClassificationRemainBounded()": null,
     "LiquidTests.ExactMixedNumericOrderingTests/exactBoundariesAndFractions()": null,
     "LiquidTests.ExactMixedNumericOrderingTests/comparisonOperators(mode:)": 3,
     "LiquidTests.ExactMixedNumericOrderingTests/hostSequenceExtremaAndSort()": null,
