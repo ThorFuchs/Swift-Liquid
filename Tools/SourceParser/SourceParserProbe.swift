@@ -712,7 +712,7 @@ private func benchmark(_ args: [String]) throws {
         if variant == "combined" {
             var parser = try SPParser(source, mode: .lax)
             let result: SPResult
-            do { result = try profile == .condition ? parser.conditionHarness() : parser.parse() }
+            do { result = try parser.parse() }
             catch {
                 row["work"] = parser.observedWork
                 throw error
