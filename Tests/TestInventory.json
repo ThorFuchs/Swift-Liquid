@@ -280,6 +280,7 @@
     "LiquidTests.LiquidSpecRegressionTests/forModifiersPrecedeNamedAttributes(mode:)": 3,
     "LiquidTests.LiquidSpecRegressionTests/truncateRetainsEndingAtNonpositiveLength(mode:)": 3,
     "LiquidTests.LiquidSpecRegressionTests/unnamedVariableCyclesUseParsedSiteIdentity(mode:)": 3,
+    "LiquidTests.ExactRangeTests/integerEndpointsRetainPrecision(mode:)": 3,
     "LiquidTests.LosslessStaticLookupTests/emptyKeysPreserveHostAdmissionAndErrors(mode:)": 3,
     "LiquidTests.LosslessStaticLookupTests/literalAndComputedEmptyKeysUseTheSameLookup(mode:)": 3,
     "LiquidTests.LosslessStaticLookupTests/numericKeysPreserveExplicitHostDispatch(mode:)": 3,
