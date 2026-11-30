@@ -53,4 +53,31 @@ struct ExactMixedNumericOrderingTests {
         let result = try await LiquidEngine().render(template: source, hostObjects: [host])
         #expect(result == "9007199254740991|9007199254740993|9007199254740991,9007199254740992.0,9007199254740993,")
     }
+
+    @Test func equalityAndTypeBoundaries() throws {
+        let renderer = Renderer()
+        #expect(try !renderer.isEqual(true, 1))
+        #expect(try !renderer.isEqual(false, 0))
+        #expect(try !renderer.isEqual("1", 1))
+        #expect(try !renderer.isLess(true, 1))
+        #expect(try !renderer.isGreaterEqual(false, 0))
+        #expect(throws: (any Error).self) { try renderer.compareValues(1, "1") }
+        #expect(try renderer.isEqual([1, "é"] as [Any], [1.0, "é"] as [Any]))
+        #expect(try !renderer.isEqual([1, "é"] as [Any], [1.0, "e\u{301}"] as [Any]))
+        #expect(RuntimeEqualityKey.make([1, "x"] as [Any]) == RuntimeEqualityKey.make([1.0, "x"] as [Any]))
+        #expect(Set([RuntimeEqualityKey.make([1, "x"] as [Any])!, RuntimeEqualityKey.make([1.0, "x"] as [Any])!]).count == 1)
+    }
+
+    @Test func existingNonFiniteBehavior() throws {
+        let renderer = Renderer()
+        let positive = RuntimeNonFinite(value: .infinity)
+        let negative = RuntimeNonFinite(value: -.infinity)
+        let nan = RuntimeNonFinite(value: .nan)
+        #expect(try renderer.isGreater(positive, Int.max))
+        #expect(try renderer.isLess(negative, Int.min))
+        #expect(try !renderer.isLess(nan, 0))
+        #expect(try !renderer.isGreaterEqual(nan, 0))
+        #expect(try !renderer.isEqual(nan, nan))
+    }
+
 }
