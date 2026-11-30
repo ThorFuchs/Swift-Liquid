@@ -33,6 +33,11 @@ struct ExactRangeTests {
         let computed = "{{ (lower..bounds.upper) }}|{{ (wide..wide) }}"
         #expect(try await engine.render(template: computed, context: context, syntaxMode: mode) ==
                 "9007199254740993..9007199254740993|9007199254740993..9007199254740993")
+        for text in [" 9007199254740993", "9007199254740993x", "  -9007199254740993tail"] {
+            let expected = text.contains("-") ? "-9007199254740993" : "9007199254740993"
+            let rendered = try await engine.render(template: "{{ (n..n) }}", context: ["n": .string(text)], syntaxMode: mode)
+            #expect(rendered == "\(expected)..\(expected)")
+        }
         let nearMax = "{% for n in (9223372036854775806..9223372036854775807) %}{{ n }}|{% endfor %}"
         #expect(try await engine.render(template: nearMax, syntaxMode: mode) ==
                 "9223372036854775806|9223372036854775807|")
