@@ -153,6 +153,13 @@
       "qualification": "Test-only and documentation increment; preserve predecessor qualification and execute source-bound cross-platform controls."
     },
     {
+      "area": "SP02.3b exact property-sort mixed ordering",
+      "scopeDecision": "Use the existing exact mixed Int/Double comparison only for native finite numeric property keys, retaining all other sort paths.",
+      "changes": ["Keep integer precision and correctly reverse mixed comparisons without changing property admission or nonfinite handling."],
+      "files": ["Sources/Liquid/Rendering/Renderer+FilterHelpers.swift", "Tests/LiquidTests/ExactPropertySortTests.swift", "Documentation/Architecture/SourceParser/SP023B.md"],
+      "qualification": "Independent source-bound property-sort regression and qualification; reconcile separately with SP02.5."
+    },
+    {
       "area": "SP02.4 bounded source-owned expression recovery",
       "scopeDecision": "Select parser mode directly and admit only explicitly bounded recovery within already owned output spans; preserve all operational errors and protected source regions.",
       "changes": [

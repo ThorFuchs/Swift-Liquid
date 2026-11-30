@@ -295,6 +295,14 @@ extension Renderer {
                 if bValue == nil { return true }
                 let left = aValue!, right = bValue!
                 if let a = left as? Int, let b = right as? Int { return a < b }
+                // Preserve exact native integers when the other key is a finite
+                // native Double. Other property types retain their existing path.
+                if type(of: left) == Int.self, type(of: right) == Double.self,
+                   let a = left as? Int, let b = right as? Double,
+                   let order = compareInteger(a, toFiniteDouble: b) { return order < 0 }
+                if type(of: left) == Double.self, type(of: right) == Int.self,
+                   let a = left as? Double, let b = right as? Int,
+                   let order = compareInteger(b, toFiniteDouble: a) { return order > 0 }
                 if (left is Int || left is Double), (right is Int || right is Double),
                    let a = numericValue(left), let b = numericValue(right) { return a < b }
                 return stringify(left) < stringify(right)
