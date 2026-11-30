@@ -1,0 +1,6435 @@
+{
+  "sourceCommit": "bd08c8f1e603914fc2c51b41362540c9cd50dae1",
+  "sourceTree": "d6d442c68bd58d8f30d958dfb6ecbc1f1a5b6169",
+  "scope": "SP02.5 policy overlay; inherited macOS and Linux observations are historical SP02.4 candidate evidence, not current outcome claims. Verify current expectations against independently retained SP02.5 receipts.",
+  "counts": {
+    "ACCEPTED_BOUNDED_RECOVERY": 5,
+    "ACCEPTED_ORDINARY_IDENTIFIER": 6,
+    "EXPLICITLY_DEFERRED_OUTSIDE_SWIFT_LIQUID_3_0": 2,
+    "TERMINAL_SYNTAX_REJECTION": 23
+  },
+  "linuxEvidenceIncluded": true,
+  "rows": [
+    {
+      "id": "quoted/LaxQuoteRecoveryCases/30/lax",
+      "groups": [
+        "predecessorSuffixes"
+      ],
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        39,
+        97,
+        98,
+        99,
+        39,
+        32,
+        124,
+        32,
+        97,
+        112,
+        112,
+        101,
+        110,
+        100,
+        58,
+        34,
+        120,
+        34,
+        34,
+        32,
+        124,
+        32,
+        122,
+        34,
+        32,
+        124,
+        32,
+        97,
+        112,
+        112,
+        101,
+        110,
+        100,
+        58,
+        32,
+        34,
+        113,
+        34,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "c1561b13a58ad7d0ae7eba9feb78103e65b0218b48de87de5c45d488d3e25ce1",
+      "pinnedRuby": {
+        "id": "quoted/LaxQuoteRecoveryCases/30/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          97,
+          98,
+          99,
+          120,
+          113
+        ],
+        "diagnostics": [],
+        "calls": {}
+      },
+      "historicalSwift": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "pipeline",
+                [
+                  "string",
+                  [
+                    97,
+                    98,
+                    99
+                  ]
+                ],
+                [
+                  {
+                    "arguments": [
+                      [
+                        "string",
+                        [
+                          120
+                        ]
+                      ]
+                    ],
+                    "name": [
+                      97,
+                      112,
+                      112,
+                      101,
+                      110,
+                      100
+                    ],
+                    "namedArguments": []
+                  },
+                  {
+                    "arguments": [
+                      [
+                        "string",
+                        [
+                          113
+                        ]
+                      ]
+                    ],
+                    "name": [
+                      97,
+                      112,
+                      112,
+                      101,
+                      110,
+                      100
+                    ],
+                    "namedArguments": []
+                  }
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          97,
+          98,
+          99,
+          120,
+          113
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "id": "quoted/LaxQuoteRecoveryCases/30/lax",
+        "inspection": {
+          "filters": [
+            "append"
+          ],
+          "partials": [],
+          "roots": []
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "phase": "render"
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "id": "quoted/LaxQuoteRecoveryCases/30/lax",
+          "mode": "lax",
+          "offset": 21,
+          "outcome": "unsupported",
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            44,
+            46,
+            0,
+            26,
+            6,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "id": "quoted/LaxQuoteRecoveryCases/30/lax",
+          "mode": "lax",
+          "offset": 21,
+          "outcome": "unsupported",
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            44,
+            46,
+            0,
+            26,
+            6,
+            0
+          ]
+        }
+      },
+      "status": "TERMINAL_SYNTAX_REJECTION",
+      "reason": "SP02.5 specifies terminal syntax at the original suffix byte without scanning or publishing an AST; retain the earlier unsupported observation as historical.",
+      "macOS": {
+        "calls": {},
+        "id": "quoted/LaxQuoteRecoveryCases/30/lax",
+        "mode": "lax",
+        "offset": 21,
+        "outcome": "unsupported",
+        "phase": "parse",
+        "reason": "expression suffix",
+        "work": [
+          44,
+          46,
+          0,
+          26,
+          6,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "id": "quoted/LaxQuoteRecoveryCases/30/lax",
+        "mode": "lax",
+        "offset": 21,
+        "outcome": "unsupported",
+        "phase": "parse",
+        "reason": "expression suffix",
+        "work": [
+          44,
+          46,
+          0,
+          26,
+          6,
+          0
+        ]
+      },
+      "policyProposal": "B: terminal syntax rejection in the 3.0 production frontend; current experimental outcome is unsupported.",
+      "candidatePolicy": {
+        "expectedOutcome": "syntax",
+        "offset": 21,
+        "message": "Unexpected quoted token after filter"
+      }
+    },
+    {
+      "id": "quoted/LaxQuoteRecoveryCases/31/strict",
+      "groups": [
+        "predecessorSuffixes"
+      ],
+      "mode": "strict",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        39,
+        97,
+        98,
+        99,
+        39,
+        32,
+        124,
+        32,
+        97,
+        112,
+        112,
+        101,
+        110,
+        100,
+        58,
+        34,
+        120,
+        34,
+        34,
+        32,
+        124,
+        32,
+        122,
+        34,
+        32,
+        124,
+        32,
+        97,
+        112,
+        112,
+        101,
+        110,
+        100,
+        58,
+        32,
+        34,
+        113,
+        34,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "c1561b13a58ad7d0ae7eba9feb78103e65b0218b48de87de5c45d488d3e25ce1",
+      "pinnedRuby": {
+        "id": "quoted/LaxQuoteRecoveryCases/31/strict",
+        "mode": "strict",
+        "phase": "parse",
+        "outcome": "parse-error",
+        "errorClass": "Liquid::SyntaxError",
+        "message": "Liquid syntax error (line 1): Expected end_of_string but found string in \"{{ 'abc' | append:\"x\"\" | z\" | append: \"q\" }}\"",
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 22,
+        "id": "quoted/LaxQuoteRecoveryCases/31/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Unexpected token: string( | z)"
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "id": "quoted/LaxQuoteRecoveryCases/31/strict",
+          "mode": "strict",
+          "offset": 21,
+          "outcome": "unsupported",
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            44,
+            46,
+            0,
+            26,
+            6,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "id": "quoted/LaxQuoteRecoveryCases/31/strict",
+          "mode": "strict",
+          "offset": 21,
+          "outcome": "unsupported",
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            44,
+            46,
+            0,
+            26,
+            6,
+            0
+          ]
+        }
+      },
+      "status": "TERMINAL_SYNTAX_REJECTION",
+      "reason": "Mode-specific parser rejects the malformed expression before executable AST publication.",
+      "macOS": {
+        "calls": {},
+        "column": 22,
+        "id": "quoted/LaxQuoteRecoveryCases/31/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Expected end_of_string but found string",
+        "work": [
+          44,
+          46,
+          0,
+          26,
+          6,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "column": 22,
+        "id": "quoted/LaxQuoteRecoveryCases/31/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Expected end_of_string but found string",
+        "work": [
+          44,
+          46,
+          0,
+          26,
+          6,
+          0
+        ]
+      }
+    },
+    {
+      "id": "quoted/LaxQuoteRecoveryCases/32/strict2",
+      "groups": [
+        "predecessorSuffixes"
+      ],
+      "mode": "strict2",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        39,
+        97,
+        98,
+        99,
+        39,
+        32,
+        124,
+        32,
+        97,
+        112,
+        112,
+        101,
+        110,
+        100,
+        58,
+        34,
+        120,
+        34,
+        34,
+        32,
+        124,
+        32,
+        122,
+        34,
+        32,
+        124,
+        32,
+        97,
+        112,
+        112,
+        101,
+        110,
+        100,
+        58,
+        32,
+        34,
+        113,
+        34,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "c1561b13a58ad7d0ae7eba9feb78103e65b0218b48de87de5c45d488d3e25ce1",
+      "pinnedRuby": {
+        "id": "quoted/LaxQuoteRecoveryCases/32/strict2",
+        "mode": "strict2",
+        "phase": "parse",
+        "outcome": "parse-error",
+        "errorClass": "Liquid::SyntaxError",
+        "message": "Liquid syntax error (line 1): Expected end_of_string but found string in \"{{ 'abc' | append:\"x\"\" | z\" | append: \"q\" }}\"",
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 22,
+        "id": "quoted/LaxQuoteRecoveryCases/32/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Expected end_of_string but found string"
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "id": "quoted/LaxQuoteRecoveryCases/32/strict2",
+          "mode": "strict2",
+          "offset": 21,
+          "outcome": "unsupported",
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            44,
+            46,
+            0,
+            26,
+            6,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "id": "quoted/LaxQuoteRecoveryCases/32/strict2",
+          "mode": "strict2",
+          "offset": 21,
+          "outcome": "unsupported",
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            44,
+            46,
+            0,
+            26,
+            6,
+            0
+          ]
+        }
+      },
+      "status": "TERMINAL_SYNTAX_REJECTION",
+      "reason": "Mode-specific parser rejects the malformed expression before executable AST publication.",
+      "macOS": {
+        "calls": {},
+        "column": 22,
+        "id": "quoted/LaxQuoteRecoveryCases/32/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Expected end_of_string but found string",
+        "work": [
+          44,
+          46,
+          0,
+          26,
+          6,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "column": 22,
+        "id": "quoted/LaxQuoteRecoveryCases/32/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Expected end_of_string but found string",
+        "work": [
+          44,
+          46,
+          0,
+          26,
+          6,
+          0
+        ]
+      }
+    },
+    {
+      "id": "quoted/LaxQuoteRecoveryCases/36/lax",
+      "groups": [
+        "predecessorSuffixes"
+      ],
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        118,
+        97,
+        108,
+        117,
+        101,
+        32,
+        33,
+        32,
+        116,
+        114,
+        117,
+        101,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "be5e324de0e145a0a7523703fe644d955f211f360c37a2e55655a1989aa74572",
+      "pinnedRuby": {
+        "id": "quoted/LaxQuoteRecoveryCases/36/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          111,
+          107
+        ],
+        "diagnostics": [],
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 1,
+        "id": "quoted/LaxQuoteRecoveryCases/36/lax",
+        "line": 1,
+        "mode": "lax",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Unexpected character ! in \"{{ value ! true }}\""
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "id": "quoted/LaxQuoteRecoveryCases/36/lax",
+          "mode": "lax",
+          "offset": 9,
+          "outcome": "unsupported",
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            18,
+            16,
+            0,
+            9,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "id": "quoted/LaxQuoteRecoveryCases/36/lax",
+          "mode": "lax",
+          "offset": 9,
+          "outcome": "unsupported",
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            18,
+            16,
+            0,
+            9,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "ACCEPTED_BOUNDED_RECOVERY",
+      "reason": "Output frame recovery is restricted to the explicitly validated suffix or complete digit-leading token.",
+      "macOS": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "variable",
+                [
+                  118,
+                  97,
+                  108,
+                  117,
+                  101
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          111,
+          107
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "frames": [
+          {
+            "body": [
+              2,
+              16
+            ],
+            "executable": true,
+            "kind": "output",
+            "parent": null,
+            "span": [
+              0,
+              18
+            ]
+          }
+        ],
+        "id": "quoted/LaxQuoteRecoveryCases/36/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "value"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "phase": "render",
+        "recoveries": [
+          {
+            "column": 10,
+            "diagnostic": "Ignored standalone exclamation suffix",
+            "line": 1,
+            "sourceBytes": [
+              33,
+              32,
+              116,
+              114,
+              117,
+              101,
+              32
+            ],
+            "span": [
+              9,
+              16
+            ]
+          }
+        ],
+        "work": [
+          18,
+          16,
+          0,
+          22,
+          8,
+          1
+        ]
+      },
+      "linux": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "variable",
+                [
+                  118,
+                  97,
+                  108,
+                  117,
+                  101
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          111,
+          107
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "frames": [
+          {
+            "body": [
+              2,
+              16
+            ],
+            "executable": true,
+            "kind": "output",
+            "parent": null,
+            "span": [
+              0,
+              18
+            ]
+          }
+        ],
+        "id": "quoted/LaxQuoteRecoveryCases/36/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "value"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "phase": "render",
+        "recoveries": [
+          {
+            "column": 10,
+            "diagnostic": "Ignored standalone exclamation suffix",
+            "line": 1,
+            "sourceBytes": [
+              33,
+              32,
+              116,
+              114,
+              117,
+              101,
+              32
+            ],
+            "span": [
+              9,
+              16
+            ]
+          }
+        ],
+        "work": [
+          18,
+          16,
+          0,
+          22,
+          8,
+          1
+        ]
+      }
+    },
+    {
+      "id": "quoted/LaxQuoteRecoveryCases/37/strict",
+      "groups": [
+        "predecessorSuffixes"
+      ],
+      "mode": "strict",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        118,
+        97,
+        108,
+        117,
+        101,
+        32,
+        33,
+        32,
+        116,
+        114,
+        117,
+        101,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "be5e324de0e145a0a7523703fe644d955f211f360c37a2e55655a1989aa74572",
+      "pinnedRuby": {
+        "id": "quoted/LaxQuoteRecoveryCases/37/strict",
+        "mode": "strict",
+        "phase": "parse",
+        "outcome": "parse-error",
+        "errorClass": "Liquid::SyntaxError",
+        "message": "Liquid syntax error (line 1): Unexpected character ! in \"{{ value ! true }}\"",
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 1,
+        "id": "quoted/LaxQuoteRecoveryCases/37/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Unexpected character ! in \"{{ value ! true }}\""
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "id": "quoted/LaxQuoteRecoveryCases/37/strict",
+          "mode": "strict",
+          "offset": 9,
+          "outcome": "unsupported",
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            18,
+            16,
+            0,
+            9,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "id": "quoted/LaxQuoteRecoveryCases/37/strict",
+          "mode": "strict",
+          "offset": 9,
+          "outcome": "unsupported",
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            18,
+            16,
+            0,
+            9,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "TERMINAL_SYNTAX_REJECTION",
+      "reason": "Mode-specific parser rejects the malformed expression before executable AST publication.",
+      "macOS": {
+        "calls": {},
+        "column": 10,
+        "id": "quoted/LaxQuoteRecoveryCases/37/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Unexpected character !",
+        "work": [
+          18,
+          16,
+          0,
+          9,
+          2,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "column": 10,
+        "id": "quoted/LaxQuoteRecoveryCases/37/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Unexpected character !",
+        "work": [
+          18,
+          16,
+          0,
+          9,
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "id": "quoted/LaxQuoteRecoveryCases/38/strict2",
+      "groups": [
+        "predecessorSuffixes"
+      ],
+      "mode": "strict2",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        118,
+        97,
+        108,
+        117,
+        101,
+        32,
+        33,
+        32,
+        116,
+        114,
+        117,
+        101,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "be5e324de0e145a0a7523703fe644d955f211f360c37a2e55655a1989aa74572",
+      "pinnedRuby": {
+        "id": "quoted/LaxQuoteRecoveryCases/38/strict2",
+        "mode": "strict2",
+        "phase": "parse",
+        "outcome": "parse-error",
+        "errorClass": "Liquid::SyntaxError",
+        "message": "Liquid syntax error (line 1): Unexpected character ! in \"{{ value ! true }}\"",
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 1,
+        "id": "quoted/LaxQuoteRecoveryCases/38/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Unexpected character ! in \"{{ value ! true }}\""
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "id": "quoted/LaxQuoteRecoveryCases/38/strict2",
+          "mode": "strict2",
+          "offset": 9,
+          "outcome": "unsupported",
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            18,
+            16,
+            0,
+            9,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "id": "quoted/LaxQuoteRecoveryCases/38/strict2",
+          "mode": "strict2",
+          "offset": 9,
+          "outcome": "unsupported",
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            18,
+            16,
+            0,
+            9,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "TERMINAL_SYNTAX_REJECTION",
+      "reason": "Mode-specific parser rejects the malformed expression before executable AST publication.",
+      "macOS": {
+        "calls": {},
+        "column": 10,
+        "id": "quoted/LaxQuoteRecoveryCases/38/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Unexpected character !",
+        "work": [
+          18,
+          16,
+          0,
+          9,
+          2,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "column": 10,
+        "id": "quoted/LaxQuoteRecoveryCases/38/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Unexpected character !",
+        "work": [
+          18,
+          16,
+          0,
+          9,
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "id": "quoted/LaxQuoteRecoveryCases/39/lax",
+      "groups": [
+        "predecessorSuffixes"
+      ],
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        118,
+        97,
+        108,
+        117,
+        101,
+        32,
+        33,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "465e186e5b4ae8ee2c6059d9c8ada162a49f93d84c1e705e3bf17ba90d4cd0cc",
+      "pinnedRuby": {
+        "id": "quoted/LaxQuoteRecoveryCases/39/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          111,
+          107
+        ],
+        "diagnostics": [],
+        "calls": {}
+      },
+      "historicalSwift": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "variable",
+                [
+                  118,
+                  97,
+                  108,
+                  117,
+                  101
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          111,
+          107
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "id": "quoted/LaxQuoteRecoveryCases/39/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "value"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "phase": "render"
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "id": "quoted/LaxQuoteRecoveryCases/39/lax",
+          "mode": "lax",
+          "offset": 9,
+          "outcome": "unsupported",
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            13,
+            11,
+            0,
+            9,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "id": "quoted/LaxQuoteRecoveryCases/39/lax",
+          "mode": "lax",
+          "offset": 9,
+          "outcome": "unsupported",
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            13,
+            11,
+            0,
+            9,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "ACCEPTED_BOUNDED_RECOVERY",
+      "reason": "Output frame recovery is restricted to the explicitly validated suffix or complete digit-leading token.",
+      "macOS": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "variable",
+                [
+                  118,
+                  97,
+                  108,
+                  117,
+                  101
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          111,
+          107
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "frames": [
+          {
+            "body": [
+              2,
+              11
+            ],
+            "executable": true,
+            "kind": "output",
+            "parent": null,
+            "span": [
+              0,
+              13
+            ]
+          }
+        ],
+        "id": "quoted/LaxQuoteRecoveryCases/39/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "value"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "phase": "render",
+        "recoveries": [
+          {
+            "column": 10,
+            "diagnostic": "Ignored standalone exclamation suffix",
+            "line": 1,
+            "sourceBytes": [
+              33,
+              32
+            ],
+            "span": [
+              9,
+              11
+            ]
+          }
+        ],
+        "work": [
+          13,
+          11,
+          0,
+          12,
+          8,
+          1
+        ]
+      },
+      "linux": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "variable",
+                [
+                  118,
+                  97,
+                  108,
+                  117,
+                  101
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          111,
+          107
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "frames": [
+          {
+            "body": [
+              2,
+              11
+            ],
+            "executable": true,
+            "kind": "output",
+            "parent": null,
+            "span": [
+              0,
+              13
+            ]
+          }
+        ],
+        "id": "quoted/LaxQuoteRecoveryCases/39/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "value"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "phase": "render",
+        "recoveries": [
+          {
+            "column": 10,
+            "diagnostic": "Ignored standalone exclamation suffix",
+            "line": 1,
+            "sourceBytes": [
+              33,
+              32
+            ],
+            "span": [
+              9,
+              11
+            ]
+          }
+        ],
+        "work": [
+          13,
+          11,
+          0,
+          12,
+          8,
+          1
+        ]
+      }
+    },
+    {
+      "id": "quoted/LaxQuoteRecoveryCases/40/strict",
+      "groups": [
+        "predecessorSuffixes"
+      ],
+      "mode": "strict",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        118,
+        97,
+        108,
+        117,
+        101,
+        32,
+        33,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "465e186e5b4ae8ee2c6059d9c8ada162a49f93d84c1e705e3bf17ba90d4cd0cc",
+      "pinnedRuby": {
+        "id": "quoted/LaxQuoteRecoveryCases/40/strict",
+        "mode": "strict",
+        "phase": "parse",
+        "outcome": "parse-error",
+        "errorClass": "Liquid::SyntaxError",
+        "message": "Liquid syntax error (line 1): Unexpected character ! in \"{{ value ! }}\"",
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 1,
+        "id": "quoted/LaxQuoteRecoveryCases/40/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Unexpected character ! in \"{{ value ! }}\""
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "id": "quoted/LaxQuoteRecoveryCases/40/strict",
+          "mode": "strict",
+          "offset": 9,
+          "outcome": "unsupported",
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            13,
+            11,
+            0,
+            9,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "id": "quoted/LaxQuoteRecoveryCases/40/strict",
+          "mode": "strict",
+          "offset": 9,
+          "outcome": "unsupported",
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            13,
+            11,
+            0,
+            9,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "TERMINAL_SYNTAX_REJECTION",
+      "reason": "Mode-specific parser rejects the malformed expression before executable AST publication.",
+      "macOS": {
+        "calls": {},
+        "column": 10,
+        "id": "quoted/LaxQuoteRecoveryCases/40/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Unexpected character !",
+        "work": [
+          13,
+          11,
+          0,
+          9,
+          2,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "column": 10,
+        "id": "quoted/LaxQuoteRecoveryCases/40/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Unexpected character !",
+        "work": [
+          13,
+          11,
+          0,
+          9,
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "id": "quoted/LaxQuoteRecoveryCases/41/strict2",
+      "groups": [
+        "predecessorSuffixes"
+      ],
+      "mode": "strict2",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        118,
+        97,
+        108,
+        117,
+        101,
+        32,
+        33,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "465e186e5b4ae8ee2c6059d9c8ada162a49f93d84c1e705e3bf17ba90d4cd0cc",
+      "pinnedRuby": {
+        "id": "quoted/LaxQuoteRecoveryCases/41/strict2",
+        "mode": "strict2",
+        "phase": "parse",
+        "outcome": "parse-error",
+        "errorClass": "Liquid::SyntaxError",
+        "message": "Liquid syntax error (line 1): Unexpected character ! in \"{{ value ! }}\"",
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 1,
+        "id": "quoted/LaxQuoteRecoveryCases/41/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Unexpected character ! in \"{{ value ! }}\""
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "id": "quoted/LaxQuoteRecoveryCases/41/strict2",
+          "mode": "strict2",
+          "offset": 9,
+          "outcome": "unsupported",
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            13,
+            11,
+            0,
+            9,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "id": "quoted/LaxQuoteRecoveryCases/41/strict2",
+          "mode": "strict2",
+          "offset": 9,
+          "outcome": "unsupported",
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            13,
+            11,
+            0,
+            9,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "TERMINAL_SYNTAX_REJECTION",
+      "reason": "Mode-specific parser rejects the malformed expression before executable AST publication.",
+      "macOS": {
+        "calls": {},
+        "column": 10,
+        "id": "quoted/LaxQuoteRecoveryCases/41/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Unexpected character !",
+        "work": [
+          13,
+          11,
+          0,
+          9,
+          2,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "column": 10,
+        "id": "quoted/LaxQuoteRecoveryCases/41/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Unexpected character !",
+        "work": [
+          13,
+          11,
+          0,
+          9,
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "id": "sp021/unknown-call/lax",
+      "groups": [
+        "authored"
+      ],
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        104,
+        91,
+        39,
+        118,
+        39,
+        93,
+        40,
+        41,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "3819b6339f182e4fd091eb22a52d65be882ba1a8f9496bc08dbd6659c5b34d72",
+      "pinnedRuby": {
+        "id": "sp021/unknown-call/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          72
+        ],
+        "diagnostics": [],
+        "calls": {
+          "host": 1
+        }
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 10,
+        "expected": "unsupported",
+        "id": "sp021/unknown-call/lax",
+        "line": 1,
+        "mode": "lax",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Unexpected token: ("
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/unknown-call/lax",
+          "mode": "lax",
+          "offset": 9,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            14,
+            13,
+            0,
+            12,
+            4,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/unknown-call/lax",
+          "mode": "lax",
+          "offset": 9,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            14,
+            13,
+            0,
+            12,
+            4,
+            0
+          ]
+        }
+      },
+      "status": "ACCEPTED_BOUNDED_RECOVERY",
+      "reason": "Output frame recovery is restricted to the explicitly validated suffix or complete digit-leading token.",
+      "macOS": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "access",
+                [
+                  "variable",
+                  [
+                    104
+                  ]
+                ],
+                [
+                  "string",
+                  [
+                    118
+                  ]
+                ],
+                false
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          72
+        ],
+        "calls": {
+          "host": 1
+        },
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "frames": [
+          {
+            "body": [
+              2,
+              12
+            ],
+            "executable": true,
+            "kind": "output",
+            "parent": null,
+            "span": [
+              0,
+              14
+            ]
+          },
+          {
+            "body": [
+              6,
+              7
+            ],
+            "executable": false,
+            "kind": "quoted",
+            "parent": 0,
+            "span": [
+              5,
+              8
+            ]
+          }
+        ],
+        "id": "sp021/unknown-call/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "h"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render",
+        "recoveries": [
+          {
+            "column": 10,
+            "diagnostic": "Ignored empty call suffix",
+            "line": 1,
+            "sourceBytes": [
+              40,
+              41,
+              32
+            ],
+            "span": [
+              9,
+              12
+            ]
+          }
+        ],
+        "work": [
+          14,
+          13,
+          0,
+          16,
+          14,
+          1
+        ]
+      },
+      "linux": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "access",
+                [
+                  "variable",
+                  [
+                    104
+                  ]
+                ],
+                [
+                  "string",
+                  [
+                    118
+                  ]
+                ],
+                false
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          72
+        ],
+        "calls": {
+          "host": 1
+        },
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "frames": [
+          {
+            "body": [
+              2,
+              12
+            ],
+            "executable": true,
+            "kind": "output",
+            "parent": null,
+            "span": [
+              0,
+              14
+            ]
+          },
+          {
+            "body": [
+              6,
+              7
+            ],
+            "executable": false,
+            "kind": "quoted",
+            "parent": 0,
+            "span": [
+              5,
+              8
+            ]
+          }
+        ],
+        "id": "sp021/unknown-call/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "h"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render",
+        "recoveries": [
+          {
+            "column": 10,
+            "diagnostic": "Ignored empty call suffix",
+            "line": 1,
+            "sourceBytes": [
+              40,
+              41,
+              32
+            ],
+            "span": [
+              9,
+              12
+            ]
+          }
+        ],
+        "work": [
+          14,
+          13,
+          0,
+          16,
+          14,
+          1
+        ]
+      }
+    },
+    {
+      "id": "sp021/unknown-call/strict",
+      "groups": [
+        "authored"
+      ],
+      "mode": "strict",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        104,
+        91,
+        39,
+        118,
+        39,
+        93,
+        40,
+        41,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "3819b6339f182e4fd091eb22a52d65be882ba1a8f9496bc08dbd6659c5b34d72",
+      "pinnedRuby": {
+        "id": "sp021/unknown-call/strict",
+        "mode": "strict",
+        "phase": "parse",
+        "outcome": "parse-error",
+        "errorClass": "Liquid::SyntaxError",
+        "message": "Liquid syntax error (line 1): Expected end_of_string but found open_round in \"{{ h['v']() }}\"",
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 10,
+        "expected": "unsupported",
+        "id": "sp021/unknown-call/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Unexpected token: ("
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/unknown-call/strict",
+          "mode": "strict",
+          "offset": 9,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            14,
+            13,
+            0,
+            12,
+            4,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/unknown-call/strict",
+          "mode": "strict",
+          "offset": 9,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            14,
+            13,
+            0,
+            12,
+            4,
+            0
+          ]
+        }
+      },
+      "status": "TERMINAL_SYNTAX_REJECTION",
+      "reason": "Mode-specific parser rejects the malformed expression before executable AST publication.",
+      "macOS": {
+        "calls": {},
+        "column": 10,
+        "expected": "unsupported",
+        "id": "sp021/unknown-call/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Expected end_of_string but found open_round",
+        "work": [
+          14,
+          13,
+          0,
+          12,
+          4,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "column": 10,
+        "expected": "unsupported",
+        "id": "sp021/unknown-call/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Expected end_of_string but found open_round",
+        "work": [
+          14,
+          13,
+          0,
+          12,
+          4,
+          0
+        ]
+      }
+    },
+    {
+      "id": "sp021/unknown-call/strict2",
+      "groups": [
+        "authored"
+      ],
+      "mode": "strict2",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        104,
+        91,
+        39,
+        118,
+        39,
+        93,
+        40,
+        41,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "3819b6339f182e4fd091eb22a52d65be882ba1a8f9496bc08dbd6659c5b34d72",
+      "pinnedRuby": {
+        "id": "sp021/unknown-call/strict2",
+        "mode": "strict2",
+        "phase": "parse",
+        "outcome": "parse-error",
+        "errorClass": "Liquid::SyntaxError",
+        "message": "Liquid syntax error (line 1): Expected end_of_string but found open_round in \"{{ h['v']() }}\"",
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 10,
+        "expected": "unsupported",
+        "id": "sp021/unknown-call/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Expected end_of_string but found open_round"
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/unknown-call/strict2",
+          "mode": "strict2",
+          "offset": 9,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            14,
+            13,
+            0,
+            12,
+            4,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/unknown-call/strict2",
+          "mode": "strict2",
+          "offset": 9,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            14,
+            13,
+            0,
+            12,
+            4,
+            0
+          ]
+        }
+      },
+      "status": "TERMINAL_SYNTAX_REJECTION",
+      "reason": "Mode-specific parser rejects the malformed expression before executable AST publication.",
+      "macOS": {
+        "calls": {},
+        "column": 10,
+        "expected": "unsupported",
+        "id": "sp021/unknown-call/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Expected end_of_string but found open_round",
+        "work": [
+          14,
+          13,
+          0,
+          12,
+          4,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "column": 10,
+        "expected": "unsupported",
+        "id": "sp021/unknown-call/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Expected end_of_string but found open_round",
+        "work": [
+          14,
+          13,
+          0,
+          12,
+          4,
+          0
+        ]
+      }
+    },
+    {
+      "id": "sp021/leading-plus/lax",
+      "groups": [
+        "authored"
+      ],
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        43,
+        49,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "dcd65cac59bb2f3c6acd245f453ec9b27e347f62367483ab535e33e3286a3038",
+      "pinnedRuby": {
+        "id": "sp021/leading-plus/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [],
+        "diagnostics": [],
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 1,
+        "expected": "unsupported",
+        "id": "sp021/leading-plus/lax",
+        "line": 1,
+        "mode": "lax",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Unexpected character + in \"{{ +1 }}\""
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/leading-plus/lax",
+          "mode": "lax",
+          "offset": 3,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "identifier or primary outside slice",
+          "work": [
+            8,
+            6,
+            0,
+            1,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/leading-plus/lax",
+          "mode": "lax",
+          "offset": 3,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "identifier or primary outside slice",
+          "work": [
+            8,
+            6,
+            0,
+            1,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "EXPLICITLY_DEFERRED_OUTSIDE_SWIFT_LIQUID_3_0",
+      "reason": "The numeric-looking historical fixture is distinct from the approved host-lookup witnesses; its Ruby-compatible lax recovery is explicitly outside the 3.0 compatibility profile.",
+      "macOS": {
+        "calls": {},
+        "expected": "unsupported",
+        "id": "sp021/leading-plus/lax",
+        "mode": "lax",
+        "offset": 3,
+        "outcome": "unsupported",
+        "passed": true,
+        "phase": "parse",
+        "reason": "identifier or primary outside slice",
+        "work": [
+          8,
+          6,
+          0,
+          1,
+          2,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "expected": "unsupported",
+        "id": "sp021/leading-plus/lax",
+        "mode": "lax",
+        "offset": 3,
+        "outcome": "unsupported",
+        "passed": true,
+        "phase": "parse",
+        "reason": "identifier or primary outside slice",
+        "work": [
+          8,
+          6,
+          0,
+          1,
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "id": "sp021/leading-plus/strict",
+      "groups": [
+        "authored"
+      ],
+      "mode": "strict",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        43,
+        49,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "dcd65cac59bb2f3c6acd245f453ec9b27e347f62367483ab535e33e3286a3038",
+      "pinnedRuby": {
+        "id": "sp021/leading-plus/strict",
+        "mode": "strict",
+        "phase": "parse",
+        "outcome": "parse-error",
+        "errorClass": "Liquid::SyntaxError",
+        "message": "Liquid syntax error (line 1): Unexpected character + in \"{{ +1 }}\"",
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 1,
+        "expected": "unsupported",
+        "id": "sp021/leading-plus/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Unexpected character + in \"{{ +1 }}\""
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/leading-plus/strict",
+          "mode": "strict",
+          "offset": 3,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "identifier or primary outside slice",
+          "work": [
+            8,
+            6,
+            0,
+            1,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/leading-plus/strict",
+          "mode": "strict",
+          "offset": 3,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "identifier or primary outside slice",
+          "work": [
+            8,
+            6,
+            0,
+            1,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "TERMINAL_SYNTAX_REJECTION",
+      "reason": "Mode-specific parser rejects the malformed expression before executable AST publication.",
+      "macOS": {
+        "calls": {},
+        "column": 4,
+        "expected": "unsupported",
+        "id": "sp021/leading-plus/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Unexpected character +",
+        "work": [
+          8,
+          6,
+          0,
+          1,
+          2,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "column": 4,
+        "expected": "unsupported",
+        "id": "sp021/leading-plus/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Unexpected character +",
+        "work": [
+          8,
+          6,
+          0,
+          1,
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "id": "sp021/leading-plus/strict2",
+      "groups": [
+        "authored"
+      ],
+      "mode": "strict2",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        43,
+        49,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "dcd65cac59bb2f3c6acd245f453ec9b27e347f62367483ab535e33e3286a3038",
+      "pinnedRuby": {
+        "id": "sp021/leading-plus/strict2",
+        "mode": "strict2",
+        "phase": "parse",
+        "outcome": "parse-error",
+        "errorClass": "Liquid::SyntaxError",
+        "message": "Liquid syntax error (line 1): Unexpected character + in \"{{ +1 }}\"",
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 1,
+        "expected": "unsupported",
+        "id": "sp021/leading-plus/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Unexpected character + in \"{{ +1 }}\""
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/leading-plus/strict2",
+          "mode": "strict2",
+          "offset": 3,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "identifier or primary outside slice",
+          "work": [
+            8,
+            6,
+            0,
+            1,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/leading-plus/strict2",
+          "mode": "strict2",
+          "offset": 3,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "identifier or primary outside slice",
+          "work": [
+            8,
+            6,
+            0,
+            1,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "TERMINAL_SYNTAX_REJECTION",
+      "reason": "Mode-specific parser rejects the malformed expression before executable AST publication.",
+      "macOS": {
+        "calls": {},
+        "column": 4,
+        "expected": "unsupported",
+        "id": "sp021/leading-plus/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Unexpected character +",
+        "work": [
+          8,
+          6,
+          0,
+          1,
+          2,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "column": 4,
+        "expected": "unsupported",
+        "id": "sp021/leading-plus/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Unexpected character +",
+        "work": [
+          8,
+          6,
+          0,
+          1,
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "id": "sp021/leading-dot/lax",
+      "groups": [
+        "authored"
+      ],
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        46,
+        50,
+        53,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "5c1b64b9adb72b3c8fbe4170254625114bc489ed6d4955b67b85cd32a159f0f9",
+      "pinnedRuby": {
+        "id": "sp021/leading-dot/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [],
+        "diagnostics": [],
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 4,
+        "expected": "unsupported",
+        "id": "sp021/leading-dot/lax",
+        "line": 1,
+        "mode": "lax",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Unexpected token: ."
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/leading-dot/lax",
+          "mode": "lax",
+          "offset": 3,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "identifier or primary outside slice",
+          "work": [
+            9,
+            7,
+            0,
+            1,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/leading-dot/lax",
+          "mode": "lax",
+          "offset": 3,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "identifier or primary outside slice",
+          "work": [
+            9,
+            7,
+            0,
+            1,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "EXPLICITLY_DEFERRED_OUTSIDE_SWIFT_LIQUID_3_0",
+      "reason": "The numeric-looking historical fixture is distinct from the approved host-lookup witnesses; its Ruby-compatible lax recovery is explicitly outside the 3.0 compatibility profile.",
+      "macOS": {
+        "calls": {},
+        "expected": "unsupported",
+        "id": "sp021/leading-dot/lax",
+        "mode": "lax",
+        "offset": 3,
+        "outcome": "unsupported",
+        "passed": true,
+        "phase": "parse",
+        "reason": "identifier or primary outside slice",
+        "work": [
+          9,
+          7,
+          0,
+          1,
+          2,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "expected": "unsupported",
+        "id": "sp021/leading-dot/lax",
+        "mode": "lax",
+        "offset": 3,
+        "outcome": "unsupported",
+        "passed": true,
+        "phase": "parse",
+        "reason": "identifier or primary outside slice",
+        "work": [
+          9,
+          7,
+          0,
+          1,
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "id": "sp021/leading-dot/strict",
+      "groups": [
+        "authored"
+      ],
+      "mode": "strict",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        46,
+        50,
+        53,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "5c1b64b9adb72b3c8fbe4170254625114bc489ed6d4955b67b85cd32a159f0f9",
+      "pinnedRuby": {
+        "id": "sp021/leading-dot/strict",
+        "mode": "strict",
+        "phase": "parse",
+        "outcome": "parse-error",
+        "errorClass": "Liquid::SyntaxError",
+        "message": "Liquid syntax error (line 1): [:dot, \".\"] is not a valid expression in \"{{ .25 }}\"",
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 4,
+        "expected": "unsupported",
+        "id": "sp021/leading-dot/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Unexpected token: ."
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/leading-dot/strict",
+          "mode": "strict",
+          "offset": 3,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "identifier or primary outside slice",
+          "work": [
+            9,
+            7,
+            0,
+            1,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/leading-dot/strict",
+          "mode": "strict",
+          "offset": 3,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "identifier or primary outside slice",
+          "work": [
+            9,
+            7,
+            0,
+            1,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "TERMINAL_SYNTAX_REJECTION",
+      "reason": "Mode-specific parser rejects the malformed expression before executable AST publication.",
+      "macOS": {
+        "calls": {},
+        "column": 4,
+        "expected": "unsupported",
+        "id": "sp021/leading-dot/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "[:dot, \".\"] is not a valid expression",
+        "work": [
+          9,
+          7,
+          0,
+          1,
+          2,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "column": 4,
+        "expected": "unsupported",
+        "id": "sp021/leading-dot/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "[:dot, \".\"] is not a valid expression",
+        "work": [
+          9,
+          7,
+          0,
+          1,
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "id": "sp021/leading-dot/strict2",
+      "groups": [
+        "authored"
+      ],
+      "mode": "strict2",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        46,
+        50,
+        53,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "5c1b64b9adb72b3c8fbe4170254625114bc489ed6d4955b67b85cd32a159f0f9",
+      "pinnedRuby": {
+        "id": "sp021/leading-dot/strict2",
+        "mode": "strict2",
+        "phase": "parse",
+        "outcome": "parse-error",
+        "errorClass": "Liquid::SyntaxError",
+        "message": "Liquid syntax error (line 1): [:dot, \".\"] is not a valid expression in \"{{ .25 }}\"",
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 4,
+        "expected": "unsupported",
+        "id": "sp021/leading-dot/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "[:dot, \".\"] is not a valid expression"
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/leading-dot/strict2",
+          "mode": "strict2",
+          "offset": 3,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "identifier or primary outside slice",
+          "work": [
+            9,
+            7,
+            0,
+            1,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/leading-dot/strict2",
+          "mode": "strict2",
+          "offset": 3,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "identifier or primary outside slice",
+          "work": [
+            9,
+            7,
+            0,
+            1,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "TERMINAL_SYNTAX_REJECTION",
+      "reason": "Mode-specific parser rejects the malformed expression before executable AST publication.",
+      "macOS": {
+        "calls": {},
+        "column": 4,
+        "expected": "unsupported",
+        "id": "sp021/leading-dot/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "[:dot, \".\"] is not a valid expression",
+        "work": [
+          9,
+          7,
+          0,
+          1,
+          2,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "column": 4,
+        "expected": "unsupported",
+        "id": "sp021/leading-dot/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "[:dot, \".\"] is not a valid expression",
+        "work": [
+          9,
+          7,
+          0,
+          1,
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "id": "sp021/trailing-dot/lax",
+      "groups": [
+        "authored"
+      ],
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        49,
+        46,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "3fdc02b325aba54da44e21d2b9f374df43b931af0217774d4ae35a1be2e3e357",
+      "pinnedRuby": {
+        "id": "sp021/trailing-dot/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          49,
+          46,
+          48
+        ],
+        "diagnostics": [],
+        "calls": {}
+      },
+      "historicalSwift": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "number",
+                "1.0",
+                true
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          49,
+          46,
+          48
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "id": "sp021/trailing-dot/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": []
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render"
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/trailing-dot/lax",
+          "mode": "lax",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            8,
+            6,
+            0,
+            5,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/trailing-dot/lax",
+          "mode": "lax",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            8,
+            6,
+            0,
+            5,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "TERMINAL_SYNTAX_REJECTION",
+      "reason": "SP02.5 specifies terminal syntax at the original suffix byte without scanning or publishing an AST; retain the earlier unsupported observation as historical.",
+      "macOS": {
+        "calls": {},
+        "expected": "unsupported",
+        "id": "sp021/trailing-dot/lax",
+        "mode": "lax",
+        "offset": 4,
+        "outcome": "unsupported",
+        "passed": true,
+        "phase": "parse",
+        "reason": "expression suffix",
+        "work": [
+          8,
+          6,
+          0,
+          8,
+          2,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "expected": "unsupported",
+        "id": "sp021/trailing-dot/lax",
+        "mode": "lax",
+        "offset": 4,
+        "outcome": "unsupported",
+        "passed": true,
+        "phase": "parse",
+        "reason": "expression suffix",
+        "work": [
+          8,
+          6,
+          0,
+          8,
+          2,
+          0
+        ]
+      },
+      "policyProposal": "B: terminal syntax rejection in the 3.0 production frontend; current experimental outcome is unsupported.",
+      "candidatePolicy": {
+        "expectedOutcome": "syntax",
+        "offset": 4,
+        "message": "Unexpected numeric suffix"
+      }
+    },
+    {
+      "id": "sp021/trailing-dot/strict",
+      "groups": [
+        "authored"
+      ],
+      "mode": "strict",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        49,
+        46,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "3fdc02b325aba54da44e21d2b9f374df43b931af0217774d4ae35a1be2e3e357",
+      "pinnedRuby": {
+        "id": "sp021/trailing-dot/strict",
+        "mode": "strict",
+        "phase": "parse",
+        "outcome": "parse-error",
+        "errorClass": "Liquid::SyntaxError",
+        "message": "Liquid syntax error (line 1): Expected end_of_string but found dot in \"{{ 1. }}\"",
+        "calls": {}
+      },
+      "historicalSwift": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "number",
+                "1.0",
+                true
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          49,
+          46,
+          48
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "id": "sp021/trailing-dot/strict",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": []
+        },
+        "mode": "strict",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render"
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/trailing-dot/strict",
+          "mode": "strict",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            8,
+            6,
+            0,
+            5,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/trailing-dot/strict",
+          "mode": "strict",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            8,
+            6,
+            0,
+            5,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "TERMINAL_SYNTAX_REJECTION",
+      "reason": "Mode-specific parser rejects the malformed expression before executable AST publication.",
+      "macOS": {
+        "calls": {},
+        "column": 5,
+        "expected": "unsupported",
+        "id": "sp021/trailing-dot/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Expected end_of_string but found dot",
+        "work": [
+          8,
+          6,
+          0,
+          6,
+          2,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "column": 5,
+        "expected": "unsupported",
+        "id": "sp021/trailing-dot/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Expected end_of_string but found dot",
+        "work": [
+          8,
+          6,
+          0,
+          6,
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "id": "sp021/trailing-dot/strict2",
+      "groups": [
+        "authored"
+      ],
+      "mode": "strict2",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        49,
+        46,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "3fdc02b325aba54da44e21d2b9f374df43b931af0217774d4ae35a1be2e3e357",
+      "pinnedRuby": {
+        "id": "sp021/trailing-dot/strict2",
+        "mode": "strict2",
+        "phase": "parse",
+        "outcome": "parse-error",
+        "errorClass": "Liquid::SyntaxError",
+        "message": "Liquid syntax error (line 1): Expected end_of_string but found dot in \"{{ 1. }}\"",
+        "calls": {}
+      },
+      "historicalSwift": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "number",
+                "1.0",
+                true
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          49,
+          46,
+          48
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "id": "sp021/trailing-dot/strict2",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": []
+        },
+        "mode": "strict2",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render"
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/trailing-dot/strict2",
+          "mode": "strict2",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            8,
+            6,
+            0,
+            5,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/trailing-dot/strict2",
+          "mode": "strict2",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            8,
+            6,
+            0,
+            5,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "TERMINAL_SYNTAX_REJECTION",
+      "reason": "Mode-specific parser rejects the malformed expression before executable AST publication.",
+      "macOS": {
+        "calls": {},
+        "column": 5,
+        "expected": "unsupported",
+        "id": "sp021/trailing-dot/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Expected end_of_string but found dot",
+        "work": [
+          8,
+          6,
+          0,
+          6,
+          2,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "column": 5,
+        "expected": "unsupported",
+        "id": "sp021/trailing-dot/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Expected end_of_string but found dot",
+        "work": [
+          8,
+          6,
+          0,
+          6,
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "id": "sp021/exponent/lax",
+      "groups": [
+        "authored"
+      ],
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        49,
+        101,
+        51,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "e7011d897ce58b79b940c359c2eb20a0815c29fe38ce84169880b14686fb6354",
+      "pinnedRuby": {
+        "id": "sp021/exponent/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          101,
+          120,
+          112,
+          111,
+          110,
+          101,
+          110,
+          116,
+          45,
+          114,
+          111,
+          111,
+          116
+        ],
+        "diagnostics": [],
+        "calls": {}
+      },
+      "historicalSwift": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "variable",
+                [
+                  49,
+                  101,
+                  51
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          101,
+          120,
+          112,
+          111,
+          110,
+          101,
+          110,
+          116,
+          45,
+          114,
+          111,
+          111,
+          116
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "id": "sp021/exponent/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "1e3"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render"
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/exponent/lax",
+          "mode": "lax",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            9,
+            7,
+            0,
+            4,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/exponent/lax",
+          "mode": "lax",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            9,
+            7,
+            0,
+            4,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "ACCEPTED_BOUNDED_RECOVERY",
+      "reason": "Output frame recovery is restricted to the explicitly validated suffix or complete digit-leading token.",
+      "macOS": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "variable",
+                [
+                  49,
+                  101,
+                  51
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          101,
+          120,
+          112,
+          111,
+          110,
+          101,
+          110,
+          116,
+          45,
+          114,
+          111,
+          111,
+          116
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "frames": [
+          {
+            "body": [
+              2,
+              7
+            ],
+            "executable": true,
+            "kind": "output",
+            "parent": null,
+            "span": [
+              0,
+              9
+            ]
+          }
+        ],
+        "id": "sp021/exponent/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "1e3"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render",
+        "recoveries": [
+          {
+            "column": 4,
+            "diagnostic": "Interpreted digit-leading lax root",
+            "line": 1,
+            "sourceBytes": [
+              49,
+              101,
+              51
+            ],
+            "span": [
+              3,
+              6
+            ]
+          }
+        ],
+        "work": [
+          9,
+          7,
+          0,
+          13,
+          8,
+          1
+        ]
+      },
+      "linux": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "variable",
+                [
+                  49,
+                  101,
+                  51
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          101,
+          120,
+          112,
+          111,
+          110,
+          101,
+          110,
+          116,
+          45,
+          114,
+          111,
+          111,
+          116
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "frames": [
+          {
+            "body": [
+              2,
+              7
+            ],
+            "executable": true,
+            "kind": "output",
+            "parent": null,
+            "span": [
+              0,
+              9
+            ]
+          }
+        ],
+        "id": "sp021/exponent/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "1e3"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render",
+        "recoveries": [
+          {
+            "column": 4,
+            "diagnostic": "Interpreted digit-leading lax root",
+            "line": 1,
+            "sourceBytes": [
+              49,
+              101,
+              51
+            ],
+            "span": [
+              3,
+              6
+            ]
+          }
+        ],
+        "work": [
+          9,
+          7,
+          0,
+          13,
+          8,
+          1
+        ]
+      }
+    },
+    {
+      "id": "sp021/exponent/strict",
+      "groups": [
+        "authored"
+      ],
+      "mode": "strict",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        49,
+        101,
+        51,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "e7011d897ce58b79b940c359c2eb20a0815c29fe38ce84169880b14686fb6354",
+      "pinnedRuby": {
+        "id": "sp021/exponent/strict",
+        "mode": "strict",
+        "phase": "parse",
+        "outcome": "parse-error",
+        "errorClass": "Liquid::SyntaxError",
+        "message": "Liquid syntax error (line 1): Expected end_of_string but found id in \"{{ 1e3 }}\"",
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 5,
+        "expected": "unsupported",
+        "id": "sp021/exponent/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Unexpected token: identifier(e3)"
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/exponent/strict",
+          "mode": "strict",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            9,
+            7,
+            0,
+            4,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/exponent/strict",
+          "mode": "strict",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            9,
+            7,
+            0,
+            4,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "TERMINAL_SYNTAX_REJECTION",
+      "reason": "Mode-specific parser rejects the malformed expression before executable AST publication.",
+      "macOS": {
+        "calls": {},
+        "column": 5,
+        "expected": "unsupported",
+        "id": "sp021/exponent/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Expected end_of_string but found id",
+        "work": [
+          9,
+          7,
+          0,
+          4,
+          2,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "column": 5,
+        "expected": "unsupported",
+        "id": "sp021/exponent/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Expected end_of_string but found id",
+        "work": [
+          9,
+          7,
+          0,
+          4,
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "id": "sp021/exponent/strict2",
+      "groups": [
+        "authored"
+      ],
+      "mode": "strict2",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        49,
+        101,
+        51,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "e7011d897ce58b79b940c359c2eb20a0815c29fe38ce84169880b14686fb6354",
+      "pinnedRuby": {
+        "id": "sp021/exponent/strict2",
+        "mode": "strict2",
+        "phase": "parse",
+        "outcome": "parse-error",
+        "errorClass": "Liquid::SyntaxError",
+        "message": "Liquid syntax error (line 1): Expected end_of_string but found id in \"{{ 1e3 }}\"",
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 5,
+        "expected": "unsupported",
+        "id": "sp021/exponent/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Expected end_of_string but found id"
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/exponent/strict2",
+          "mode": "strict2",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            9,
+            7,
+            0,
+            4,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/exponent/strict2",
+          "mode": "strict2",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            9,
+            7,
+            0,
+            4,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "TERMINAL_SYNTAX_REJECTION",
+      "reason": "Mode-specific parser rejects the malformed expression before executable AST publication.",
+      "macOS": {
+        "calls": {},
+        "column": 5,
+        "expected": "unsupported",
+        "id": "sp021/exponent/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Expected end_of_string but found id",
+        "work": [
+          9,
+          7,
+          0,
+          4,
+          2,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "column": 5,
+        "expected": "unsupported",
+        "id": "sp021/exponent/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Expected end_of_string but found id",
+        "work": [
+          9,
+          7,
+          0,
+          4,
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "id": "sp021/digit-leading-name/lax",
+      "groups": [
+        "authored"
+      ],
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        49,
+        50,
+        51,
+        97,
+        98,
+        99,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "1f495072b5ba8ef6e813b91abcd6a24463302febf610ab840da3fa30aa6fba54",
+      "pinnedRuby": {
+        "id": "sp021/digit-leading-name/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          100,
+          105,
+          103,
+          105,
+          116,
+          45,
+          114,
+          111,
+          111,
+          116
+        ],
+        "diagnostics": [],
+        "calls": {}
+      },
+      "historicalSwift": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "variable",
+                [
+                  49,
+                  50,
+                  51,
+                  97,
+                  98,
+                  99
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          100,
+          105,
+          103,
+          105,
+          116,
+          45,
+          114,
+          111,
+          111,
+          116
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "id": "sp021/digit-leading-name/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "123abc"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render"
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/digit-leading-name/lax",
+          "mode": "lax",
+          "offset": 6,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            12,
+            10,
+            0,
+            6,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/digit-leading-name/lax",
+          "mode": "lax",
+          "offset": 6,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            12,
+            10,
+            0,
+            6,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "ACCEPTED_BOUNDED_RECOVERY",
+      "reason": "Output frame recovery is restricted to the explicitly validated suffix or complete digit-leading token.",
+      "macOS": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "variable",
+                [
+                  49,
+                  50,
+                  51,
+                  97,
+                  98,
+                  99
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          100,
+          105,
+          103,
+          105,
+          116,
+          45,
+          114,
+          111,
+          111,
+          116
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "frames": [
+          {
+            "body": [
+              2,
+              10
+            ],
+            "executable": true,
+            "kind": "output",
+            "parent": null,
+            "span": [
+              0,
+              12
+            ]
+          }
+        ],
+        "id": "sp021/digit-leading-name/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "123abc"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render",
+        "recoveries": [
+          {
+            "column": 4,
+            "diagnostic": "Interpreted digit-leading lax root",
+            "line": 1,
+            "sourceBytes": [
+              49,
+              50,
+              51,
+              97,
+              98,
+              99
+            ],
+            "span": [
+              3,
+              9
+            ]
+          }
+        ],
+        "work": [
+          12,
+          10,
+          0,
+          19,
+          8,
+          1
+        ]
+      },
+      "linux": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "variable",
+                [
+                  49,
+                  50,
+                  51,
+                  97,
+                  98,
+                  99
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          100,
+          105,
+          103,
+          105,
+          116,
+          45,
+          114,
+          111,
+          111,
+          116
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "frames": [
+          {
+            "body": [
+              2,
+              10
+            ],
+            "executable": true,
+            "kind": "output",
+            "parent": null,
+            "span": [
+              0,
+              12
+            ]
+          }
+        ],
+        "id": "sp021/digit-leading-name/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "123abc"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render",
+        "recoveries": [
+          {
+            "column": 4,
+            "diagnostic": "Interpreted digit-leading lax root",
+            "line": 1,
+            "sourceBytes": [
+              49,
+              50,
+              51,
+              97,
+              98,
+              99
+            ],
+            "span": [
+              3,
+              9
+            ]
+          }
+        ],
+        "work": [
+          12,
+          10,
+          0,
+          19,
+          8,
+          1
+        ]
+      }
+    },
+    {
+      "id": "sp021/digit-leading-name/strict",
+      "groups": [
+        "authored"
+      ],
+      "mode": "strict",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        49,
+        50,
+        51,
+        97,
+        98,
+        99,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "1f495072b5ba8ef6e813b91abcd6a24463302febf610ab840da3fa30aa6fba54",
+      "pinnedRuby": {
+        "id": "sp021/digit-leading-name/strict",
+        "mode": "strict",
+        "phase": "parse",
+        "outcome": "parse-error",
+        "errorClass": "Liquid::SyntaxError",
+        "message": "Liquid syntax error (line 1): Expected end_of_string but found id in \"{{ 123abc }}\"",
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 7,
+        "expected": "unsupported",
+        "id": "sp021/digit-leading-name/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Unexpected token: identifier(abc)"
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/digit-leading-name/strict",
+          "mode": "strict",
+          "offset": 6,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            12,
+            10,
+            0,
+            6,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/digit-leading-name/strict",
+          "mode": "strict",
+          "offset": 6,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            12,
+            10,
+            0,
+            6,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "TERMINAL_SYNTAX_REJECTION",
+      "reason": "Mode-specific parser rejects the malformed expression before executable AST publication.",
+      "macOS": {
+        "calls": {},
+        "column": 7,
+        "expected": "unsupported",
+        "id": "sp021/digit-leading-name/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Expected end_of_string but found id",
+        "work": [
+          12,
+          10,
+          0,
+          6,
+          2,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "column": 7,
+        "expected": "unsupported",
+        "id": "sp021/digit-leading-name/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Expected end_of_string but found id",
+        "work": [
+          12,
+          10,
+          0,
+          6,
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "id": "sp021/digit-leading-name/strict2",
+      "groups": [
+        "authored"
+      ],
+      "mode": "strict2",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        49,
+        50,
+        51,
+        97,
+        98,
+        99,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "1f495072b5ba8ef6e813b91abcd6a24463302febf610ab840da3fa30aa6fba54",
+      "pinnedRuby": {
+        "id": "sp021/digit-leading-name/strict2",
+        "mode": "strict2",
+        "phase": "parse",
+        "outcome": "parse-error",
+        "errorClass": "Liquid::SyntaxError",
+        "message": "Liquid syntax error (line 1): Expected end_of_string but found id in \"{{ 123abc }}\"",
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 7,
+        "expected": "unsupported",
+        "id": "sp021/digit-leading-name/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Expected end_of_string but found id"
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/digit-leading-name/strict2",
+          "mode": "strict2",
+          "offset": 6,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            12,
+            10,
+            0,
+            6,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/digit-leading-name/strict2",
+          "mode": "strict2",
+          "offset": 6,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            12,
+            10,
+            0,
+            6,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "TERMINAL_SYNTAX_REJECTION",
+      "reason": "Mode-specific parser rejects the malformed expression before executable AST publication.",
+      "macOS": {
+        "calls": {},
+        "column": 7,
+        "expected": "unsupported",
+        "id": "sp021/digit-leading-name/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Expected end_of_string but found id",
+        "work": [
+          12,
+          10,
+          0,
+          6,
+          2,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "column": 7,
+        "expected": "unsupported",
+        "id": "sp021/digit-leading-name/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Expected end_of_string but found id",
+        "work": [
+          12,
+          10,
+          0,
+          6,
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "id": "sp021/dash-digit/lax",
+      "groups": [
+        "authored"
+      ],
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        97,
+        45,
+        49,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "aae360c88c78abad8d8dcd84af164e92e819ac845eabcf9752bc99a120f2b480",
+      "pinnedRuby": {
+        "id": "sp021/dash-digit/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          100,
+          97,
+          115,
+          104,
+          45,
+          100,
+          105,
+          103,
+          105,
+          116
+        ],
+        "diagnostics": [],
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 1,
+        "expected": "unsupported",
+        "id": "sp021/dash-digit/lax",
+        "line": 1,
+        "mode": "lax",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Unexpected character - in \"{{ a-1 }}\""
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/dash-digit/lax",
+          "mode": "lax",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            9,
+            7,
+            0,
+            5,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/dash-digit/lax",
+          "mode": "lax",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            9,
+            7,
+            0,
+            5,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "ACCEPTED_ORDINARY_IDENTIFIER",
+      "reason": "Complete hyphenated root token is ordinary identifier syntax, not a recovery.",
+      "macOS": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "variable",
+                [
+                  97,
+                  45,
+                  49
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          100,
+          97,
+          115,
+          104,
+          45,
+          100,
+          105,
+          103,
+          105,
+          116
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "frames": [
+          {
+            "body": [
+              2,
+              7
+            ],
+            "executable": true,
+            "kind": "output",
+            "parent": null,
+            "span": [
+              0,
+              9
+            ]
+          }
+        ],
+        "id": "sp021/dash-digit/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "a-1"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render",
+        "work": [
+          9,
+          7,
+          0,
+          7,
+          2,
+          1
+        ]
+      },
+      "linux": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "variable",
+                [
+                  97,
+                  45,
+                  49
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          100,
+          97,
+          115,
+          104,
+          45,
+          100,
+          105,
+          103,
+          105,
+          116
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "frames": [
+          {
+            "body": [
+              2,
+              7
+            ],
+            "executable": true,
+            "kind": "output",
+            "parent": null,
+            "span": [
+              0,
+              9
+            ]
+          }
+        ],
+        "id": "sp021/dash-digit/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "a-1"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render",
+        "work": [
+          9,
+          7,
+          0,
+          7,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "sp021/dash-digit/strict",
+      "groups": [
+        "authored"
+      ],
+      "mode": "strict",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        97,
+        45,
+        49,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "aae360c88c78abad8d8dcd84af164e92e819ac845eabcf9752bc99a120f2b480",
+      "pinnedRuby": {
+        "id": "sp021/dash-digit/strict",
+        "mode": "strict",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          100,
+          97,
+          115,
+          104,
+          45,
+          100,
+          105,
+          103,
+          105,
+          116
+        ],
+        "diagnostics": [],
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 1,
+        "expected": "unsupported",
+        "id": "sp021/dash-digit/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Unexpected character - in \"{{ a-1 }}\""
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/dash-digit/strict",
+          "mode": "strict",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            9,
+            7,
+            0,
+            5,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/dash-digit/strict",
+          "mode": "strict",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            9,
+            7,
+            0,
+            5,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "ACCEPTED_ORDINARY_IDENTIFIER",
+      "reason": "Complete hyphenated root token is ordinary identifier syntax, not a recovery.",
+      "macOS": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "variable",
+                [
+                  97,
+                  45,
+                  49
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          100,
+          97,
+          115,
+          104,
+          45,
+          100,
+          105,
+          103,
+          105,
+          116
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "frames": [
+          {
+            "body": [
+              2,
+              7
+            ],
+            "executable": true,
+            "kind": "output",
+            "parent": null,
+            "span": [
+              0,
+              9
+            ]
+          }
+        ],
+        "id": "sp021/dash-digit/strict",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "a-1"
+          ]
+        },
+        "mode": "strict",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render",
+        "work": [
+          9,
+          7,
+          0,
+          7,
+          2,
+          1
+        ]
+      },
+      "linux": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "variable",
+                [
+                  97,
+                  45,
+                  49
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          100,
+          97,
+          115,
+          104,
+          45,
+          100,
+          105,
+          103,
+          105,
+          116
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "frames": [
+          {
+            "body": [
+              2,
+              7
+            ],
+            "executable": true,
+            "kind": "output",
+            "parent": null,
+            "span": [
+              0,
+              9
+            ]
+          }
+        ],
+        "id": "sp021/dash-digit/strict",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "a-1"
+          ]
+        },
+        "mode": "strict",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render",
+        "work": [
+          9,
+          7,
+          0,
+          7,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "sp021/dash-digit/strict2",
+      "groups": [
+        "authored"
+      ],
+      "mode": "strict2",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        97,
+        45,
+        49,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "aae360c88c78abad8d8dcd84af164e92e819ac845eabcf9752bc99a120f2b480",
+      "pinnedRuby": {
+        "id": "sp021/dash-digit/strict2",
+        "mode": "strict2",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          100,
+          97,
+          115,
+          104,
+          45,
+          100,
+          105,
+          103,
+          105,
+          116
+        ],
+        "diagnostics": [],
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 1,
+        "expected": "unsupported",
+        "id": "sp021/dash-digit/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Unexpected character - in \"{{ a-1 }}\""
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/dash-digit/strict2",
+          "mode": "strict2",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            9,
+            7,
+            0,
+            5,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/dash-digit/strict2",
+          "mode": "strict2",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            9,
+            7,
+            0,
+            5,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "ACCEPTED_ORDINARY_IDENTIFIER",
+      "reason": "Complete hyphenated root token is ordinary identifier syntax, not a recovery.",
+      "macOS": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "variable",
+                [
+                  97,
+                  45,
+                  49
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          100,
+          97,
+          115,
+          104,
+          45,
+          100,
+          105,
+          103,
+          105,
+          116
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "frames": [
+          {
+            "body": [
+              2,
+              7
+            ],
+            "executable": true,
+            "kind": "output",
+            "parent": null,
+            "span": [
+              0,
+              9
+            ]
+          }
+        ],
+        "id": "sp021/dash-digit/strict2",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "a-1"
+          ]
+        },
+        "mode": "strict2",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render",
+        "work": [
+          9,
+          7,
+          0,
+          7,
+          2,
+          1
+        ]
+      },
+      "linux": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "variable",
+                [
+                  97,
+                  45,
+                  49
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          100,
+          97,
+          115,
+          104,
+          45,
+          100,
+          105,
+          103,
+          105,
+          116
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "frames": [
+          {
+            "body": [
+              2,
+              7
+            ],
+            "executable": true,
+            "kind": "output",
+            "parent": null,
+            "span": [
+              0,
+              9
+            ]
+          }
+        ],
+        "id": "sp021/dash-digit/strict2",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "a-1"
+          ]
+        },
+        "mode": "strict2",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render",
+        "work": [
+          9,
+          7,
+          0,
+          7,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "sp021/double-dash/lax",
+      "groups": [
+        "authored"
+      ],
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        97,
+        45,
+        45,
+        98,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "b0ee2f66077a3b6e67830b604e959513dc2e9ce2b09a4c713f9548e396b7751a",
+      "pinnedRuby": {
+        "id": "sp021/double-dash/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          100,
+          111,
+          117,
+          98,
+          108,
+          101,
+          45,
+          100,
+          97,
+          115,
+          104
+        ],
+        "diagnostics": [],
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 1,
+        "expected": "unsupported",
+        "id": "sp021/double-dash/lax",
+        "line": 1,
+        "mode": "lax",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Unexpected character - in \"{{ a--b }}\""
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/double-dash/lax",
+          "mode": "lax",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            10,
+            8,
+            0,
+            5,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/double-dash/lax",
+          "mode": "lax",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            10,
+            8,
+            0,
+            5,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "ACCEPTED_ORDINARY_IDENTIFIER",
+      "reason": "Complete hyphenated root token is ordinary identifier syntax, not a recovery.",
+      "macOS": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "variable",
+                [
+                  97,
+                  45,
+                  45,
+                  98
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          100,
+          111,
+          117,
+          98,
+          108,
+          101,
+          45,
+          100,
+          97,
+          115,
+          104
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "frames": [
+          {
+            "body": [
+              2,
+              8
+            ],
+            "executable": true,
+            "kind": "output",
+            "parent": null,
+            "span": [
+              0,
+              10
+            ]
+          }
+        ],
+        "id": "sp021/double-dash/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "a--b"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render",
+        "work": [
+          10,
+          8,
+          0,
+          8,
+          2,
+          1
+        ]
+      },
+      "linux": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "variable",
+                [
+                  97,
+                  45,
+                  45,
+                  98
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          100,
+          111,
+          117,
+          98,
+          108,
+          101,
+          45,
+          100,
+          97,
+          115,
+          104
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "frames": [
+          {
+            "body": [
+              2,
+              8
+            ],
+            "executable": true,
+            "kind": "output",
+            "parent": null,
+            "span": [
+              0,
+              10
+            ]
+          }
+        ],
+        "id": "sp021/double-dash/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "a--b"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render",
+        "work": [
+          10,
+          8,
+          0,
+          8,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "sp021/double-dash/strict",
+      "groups": [
+        "authored"
+      ],
+      "mode": "strict",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        97,
+        45,
+        45,
+        98,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "b0ee2f66077a3b6e67830b604e959513dc2e9ce2b09a4c713f9548e396b7751a",
+      "pinnedRuby": {
+        "id": "sp021/double-dash/strict",
+        "mode": "strict",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          100,
+          111,
+          117,
+          98,
+          108,
+          101,
+          45,
+          100,
+          97,
+          115,
+          104
+        ],
+        "diagnostics": [],
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 1,
+        "expected": "unsupported",
+        "id": "sp021/double-dash/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Unexpected character - in \"{{ a--b }}\""
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/double-dash/strict",
+          "mode": "strict",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            10,
+            8,
+            0,
+            5,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/double-dash/strict",
+          "mode": "strict",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            10,
+            8,
+            0,
+            5,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "ACCEPTED_ORDINARY_IDENTIFIER",
+      "reason": "Complete hyphenated root token is ordinary identifier syntax, not a recovery.",
+      "macOS": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "variable",
+                [
+                  97,
+                  45,
+                  45,
+                  98
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          100,
+          111,
+          117,
+          98,
+          108,
+          101,
+          45,
+          100,
+          97,
+          115,
+          104
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "frames": [
+          {
+            "body": [
+              2,
+              8
+            ],
+            "executable": true,
+            "kind": "output",
+            "parent": null,
+            "span": [
+              0,
+              10
+            ]
+          }
+        ],
+        "id": "sp021/double-dash/strict",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "a--b"
+          ]
+        },
+        "mode": "strict",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render",
+        "work": [
+          10,
+          8,
+          0,
+          8,
+          2,
+          1
+        ]
+      },
+      "linux": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "variable",
+                [
+                  97,
+                  45,
+                  45,
+                  98
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          100,
+          111,
+          117,
+          98,
+          108,
+          101,
+          45,
+          100,
+          97,
+          115,
+          104
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "frames": [
+          {
+            "body": [
+              2,
+              8
+            ],
+            "executable": true,
+            "kind": "output",
+            "parent": null,
+            "span": [
+              0,
+              10
+            ]
+          }
+        ],
+        "id": "sp021/double-dash/strict",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "a--b"
+          ]
+        },
+        "mode": "strict",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render",
+        "work": [
+          10,
+          8,
+          0,
+          8,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "sp021/double-dash/strict2",
+      "groups": [
+        "authored"
+      ],
+      "mode": "strict2",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        97,
+        45,
+        45,
+        98,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "b0ee2f66077a3b6e67830b604e959513dc2e9ce2b09a4c713f9548e396b7751a",
+      "pinnedRuby": {
+        "id": "sp021/double-dash/strict2",
+        "mode": "strict2",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          100,
+          111,
+          117,
+          98,
+          108,
+          101,
+          45,
+          100,
+          97,
+          115,
+          104
+        ],
+        "diagnostics": [],
+        "calls": {}
+      },
+      "historicalSwift": {
+        "calls": {},
+        "column": 5,
+        "expected": "unsupported",
+        "id": "sp021/double-dash/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Expected end_of_string but found dash"
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/double-dash/strict2",
+          "mode": "strict2",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            10,
+            8,
+            0,
+            5,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/double-dash/strict2",
+          "mode": "strict2",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            10,
+            8,
+            0,
+            5,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "ACCEPTED_ORDINARY_IDENTIFIER",
+      "reason": "Complete hyphenated root token is ordinary identifier syntax, not a recovery.",
+      "macOS": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "variable",
+                [
+                  97,
+                  45,
+                  45,
+                  98
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          100,
+          111,
+          117,
+          98,
+          108,
+          101,
+          45,
+          100,
+          97,
+          115,
+          104
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "frames": [
+          {
+            "body": [
+              2,
+              8
+            ],
+            "executable": true,
+            "kind": "output",
+            "parent": null,
+            "span": [
+              0,
+              10
+            ]
+          }
+        ],
+        "id": "sp021/double-dash/strict2",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "a--b"
+          ]
+        },
+        "mode": "strict2",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render",
+        "work": [
+          10,
+          8,
+          0,
+          8,
+          2,
+          1
+        ]
+      },
+      "linux": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "variable",
+                [
+                  97,
+                  45,
+                  45,
+                  98
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          100,
+          111,
+          117,
+          98,
+          108,
+          101,
+          45,
+          100,
+          97,
+          115,
+          104
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "frames": [
+          {
+            "body": [
+              2,
+              8
+            ],
+            "executable": true,
+            "kind": "output",
+            "parent": null,
+            "span": [
+              0,
+              10
+            ]
+          }
+        ],
+        "id": "sp021/double-dash/strict2",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "a--b"
+          ]
+        },
+        "mode": "strict2",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render",
+        "work": [
+          10,
+          8,
+          0,
+          8,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "id": "sp021/unparenthesized-range/lax",
+      "groups": [
+        "authored"
+      ],
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        49,
+        46,
+        46,
+        51,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "ffa62baa5bb00f5f9dcd2335c6d78fccea606b23d5223b88945a161924b1c0e1",
+      "pinnedRuby": {
+        "id": "sp021/unparenthesized-range/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          49,
+          46,
+          48
+        ],
+        "diagnostics": [],
+        "calls": {}
+      },
+      "historicalSwift": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "number",
+                "1.0",
+                true
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          49,
+          46,
+          48
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "id": "sp021/unparenthesized-range/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": []
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render"
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/unparenthesized-range/lax",
+          "mode": "lax",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            10,
+            8,
+            0,
+            5,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/unparenthesized-range/lax",
+          "mode": "lax",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            10,
+            8,
+            0,
+            5,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "TERMINAL_SYNTAX_REJECTION",
+      "reason": "SP02.5 specifies terminal syntax at the original suffix byte without scanning or publishing an AST; retain the earlier unsupported observation as historical.",
+      "macOS": {
+        "calls": {},
+        "expected": "unsupported",
+        "id": "sp021/unparenthesized-range/lax",
+        "mode": "lax",
+        "offset": 4,
+        "outcome": "unsupported",
+        "passed": true,
+        "phase": "parse",
+        "reason": "expression suffix",
+        "work": [
+          10,
+          8,
+          0,
+          8,
+          2,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "expected": "unsupported",
+        "id": "sp021/unparenthesized-range/lax",
+        "mode": "lax",
+        "offset": 4,
+        "outcome": "unsupported",
+        "passed": true,
+        "phase": "parse",
+        "reason": "expression suffix",
+        "work": [
+          10,
+          8,
+          0,
+          8,
+          2,
+          0
+        ]
+      },
+      "policyProposal": "B: terminal syntax rejection in the 3.0 production frontend; current experimental outcome is unsupported.",
+      "candidatePolicy": {
+        "expectedOutcome": "syntax",
+        "offset": 4,
+        "message": "Unexpected numeric suffix"
+      }
+    },
+    {
+      "id": "sp021/unparenthesized-range/strict",
+      "groups": [
+        "authored"
+      ],
+      "mode": "strict",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        49,
+        46,
+        46,
+        51,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "ffa62baa5bb00f5f9dcd2335c6d78fccea606b23d5223b88945a161924b1c0e1",
+      "pinnedRuby": {
+        "id": "sp021/unparenthesized-range/strict",
+        "mode": "strict",
+        "phase": "parse",
+        "outcome": "parse-error",
+        "errorClass": "Liquid::SyntaxError",
+        "message": "Liquid syntax error (line 1): Expected end_of_string but found dotdot in \"{{ 1..3 }}\"",
+        "calls": {}
+      },
+      "historicalSwift": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "oracle expression family outside slice"
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          49,
+          46,
+          46,
+          51
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "id": "sp021/unparenthesized-range/strict",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": []
+        },
+        "mode": "strict",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render"
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/unparenthesized-range/strict",
+          "mode": "strict",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            10,
+            8,
+            0,
+            5,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/unparenthesized-range/strict",
+          "mode": "strict",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            10,
+            8,
+            0,
+            5,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "TERMINAL_SYNTAX_REJECTION",
+      "reason": "Mode-specific parser rejects the malformed expression before executable AST publication.",
+      "macOS": {
+        "calls": {},
+        "column": 5,
+        "expected": "unsupported",
+        "id": "sp021/unparenthesized-range/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Expected end_of_string but found dotdot",
+        "work": [
+          10,
+          8,
+          0,
+          6,
+          2,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "column": 5,
+        "expected": "unsupported",
+        "id": "sp021/unparenthesized-range/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Expected end_of_string but found dotdot",
+        "work": [
+          10,
+          8,
+          0,
+          6,
+          2,
+          0
+        ]
+      }
+    },
+    {
+      "id": "sp021/unparenthesized-range/strict2",
+      "groups": [
+        "authored"
+      ],
+      "mode": "strict2",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        49,
+        46,
+        46,
+        51,
+        32,
+        125,
+        125
+      ],
+      "sourceSHA256": "ffa62baa5bb00f5f9dcd2335c6d78fccea606b23d5223b88945a161924b1c0e1",
+      "pinnedRuby": {
+        "id": "sp021/unparenthesized-range/strict2",
+        "mode": "strict2",
+        "phase": "parse",
+        "outcome": "parse-error",
+        "errorClass": "Liquid::SyntaxError",
+        "message": "Liquid syntax error (line 1): Expected end_of_string but found dotdot in \"{{ 1..3 }}\"",
+        "calls": {}
+      },
+      "historicalSwift": {
+        "ast": [
+          "template",
+          [
+            [
+              "output",
+              [
+                "oracle expression family outside slice"
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": false
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          49,
+          46,
+          46,
+          51
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "unsupported",
+        "id": "sp021/unparenthesized-range/strict2",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": []
+        },
+        "mode": "strict2",
+        "outcome": "output",
+        "passed": false,
+        "phase": "render"
+      },
+      "candidateAtIntake": {
+        "macos": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/unparenthesized-range/strict2",
+          "mode": "strict2",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            10,
+            8,
+            0,
+            5,
+            2,
+            0
+          ]
+        },
+        "linux": {
+          "calls": {},
+          "expected": "unsupported",
+          "id": "sp021/unparenthesized-range/strict2",
+          "mode": "strict2",
+          "offset": 4,
+          "outcome": "unsupported",
+          "passed": true,
+          "phase": "parse",
+          "reason": "expression suffix",
+          "work": [
+            10,
+            8,
+            0,
+            5,
+            2,
+            0
+          ]
+        }
+      },
+      "status": "TERMINAL_SYNTAX_REJECTION",
+      "reason": "Mode-specific parser rejects the malformed expression before executable AST publication.",
+      "macOS": {
+        "calls": {},
+        "column": 5,
+        "expected": "unsupported",
+        "id": "sp021/unparenthesized-range/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Expected end_of_string but found dotdot",
+        "work": [
+          10,
+          8,
+          0,
+          6,
+          2,
+          0
+        ]
+      },
+      "linux": {
+        "calls": {},
+        "column": 5,
+        "expected": "unsupported",
+        "id": "sp021/unparenthesized-range/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "passed": false,
+        "phase": "parse",
+        "reason": "Expected end_of_string but found dotdot",
+        "work": [
+          10,
+          8,
+          0,
+          6,
+          2,
+          0
+        ]
+      }
+    }
+  ],
+  "approvedSecurityWitnesses": [
+    {
+      "id": "sp0241/leading-plus-host/lax",
+      "status": "APPROVED_SWIFT_ONLY_COMPATIBILITY_DIVERGENCE",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        43,
+        104,
+        105,
+        100,
+        100,
+        101,
+        110,
+        80,
+        108,
+        117,
+        115,
+        46,
+        118,
+        32,
+        125,
+        125,
+        123,
+        123,
+        32,
+        118,
+        105,
+        115,
+        105,
+        98,
+        108,
+        101,
+        46,
+        118,
+        32,
+        125,
+        125
+      ],
+      "expectation": "Reject the owned leading-prefix expression without an AST or callback; independently parsed or protected-followed-by-visible constructs remain executable."
+    },
+    {
+      "id": "sp0241/leading-dot-host/lax",
+      "status": "APPROVED_SWIFT_ONLY_COMPATIBILITY_DIVERGENCE",
+      "sourceBytes": [
+        123,
+        123,
+        32,
+        46,
+        104,
+        105,
+        100,
+        100,
+        101,
+        110,
+        68,
+        111,
+        116,
+        46,
+        118,
+        32,
+        125,
+        125,
+        123,
+        123,
+        32,
+        118,
+        105,
+        115,
+        105,
+        98,
+        108,
+        101,
+        46,
+        118,
+        32,
+        125,
+        125
+      ],
+      "expectation": "Reject the owned leading-prefix expression without an AST or callback; independently parsed or protected-followed-by-visible constructs remain executable."
+    }
+  ]
+}

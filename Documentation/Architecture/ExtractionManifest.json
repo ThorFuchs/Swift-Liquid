@@ -122,6 +122,23 @@
   ],
   "adaptations": [
     {
+      "area": "SP02.5 owned terminal syntax qualification",
+      "scopeDecision": "Map the three characterized malformed lax output suffixes to terminal syntax within the already owned expression span, without search or runtime changes.",
+      "changes": [
+        "Inspect only adjacent, budget-charged source bytes before terminal rejection; preserve unsupported outcomes outside the specified shapes.",
+        "Retain all prior raw observations and separately record expected syntax diagnostics, ownership, cancellation and work controls."
+      ],
+      "files": [
+        "Tools/SourceParser/PrimaryExpression.swift",
+        "Tools/SourceParser/TerminalSyntaxControls.swift",
+        "Tools/SourceParser/TerminalBoundaryControls.swift",
+        "Tools/SourceParser/SP025DispositionControls.swift",
+        "Documentation/Architecture/SourceParser/SP025.md",
+        "Documentation/Architecture/SourceParser/SP025-DISPOSITIONS.json"
+      ],
+      "qualification": "In progress; preserve independent raw/reviewed outcomes and separately reconcile outstanding runtime obligations."
+    },
+    {
       "area": "SP02.4.1 lax recovery disposition",
       "scopeDecision": "Keep the source-ownership and no-search boundary for the approved leading-prefix host-lookup divergences; defer the five identified Ruby lax recovery inputs outside the 3.0 profile.",
       "changes": [

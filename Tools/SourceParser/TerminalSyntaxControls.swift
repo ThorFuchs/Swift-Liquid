@@ -18,9 +18,12 @@ private final class TerminalTrace: @unchecked Sendable {
         var failures = 0
         for (id, source, offset, message) in witnesses {
             for adjacent in [false, true] {
-                let text = source + (adjacent ? "{{ visible.v }}" : "")
+                let text = source + (adjacent ? "{{ visible.v | visible_probe }}" : "")
                 let trace = TerminalTrace()
                 let hosts = [LiquidHostObject("visible", properties: [LiquidHostProperty("v") { trace.record("visible"); return "V" }])]
+                let filter = LiquidFilter("visible_probe") { _, _, _ in trace.record("filter"); return "F" }
+                let resolver = LiquidTemplateNameResolver(select: { name in trace.record("resolver"); return name }, missing: { _ in "missing" })
+                let engine = try LiquidEngine(filters: [filter])
                 var parser = try SPParser(text, mode: .lax)
                 var outcome = ""
                 var actualMessage = ""
@@ -30,7 +33,8 @@ private final class TerminalTrace: @unchecked Sendable {
                 do {
                     let result = try parser.parse()
                     published = true
-                    _ = try await LiquidEngine().renderWithDiagnostics(result.template, hostObjects: hosts)
+                    _ = try await engine.renderWithDiagnostics(result.template, hostObjects: hosts,
+                                                               partialSources: ["p": "P"], resolver: resolver)
                     outcome = "published"
                 } catch LiquidError.syntax(let m, let line, let column) {
                     outcome = "syntax"; actualMessage = m; actualLine = line; actualColumn = column
