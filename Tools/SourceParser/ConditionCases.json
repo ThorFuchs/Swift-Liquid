@@ -256,5 +256,37 @@
     "output": "T",
     "calls": {},
     "trace": []
+  },
+  {
+    "name": "skipped-host-error-and",
+    "condition": "false and boom.v",
+    "output": "F",
+    "calls": {},
+    "trace": []
+  },
+  {
+    "name": "skipped-host-error-or",
+    "condition": "true or boom.v",
+    "output": "T",
+    "calls": {},
+    "trace": []
+  },
+  {
+    "name": "evaluated-host-error",
+    "condition": "true and boom.v",
+    "output": "Liquid error (line 1): condition host failure",
+    "calls": {
+      "boom": 1
+    },
+    "trace": [
+      "boom"
+    ]
+  },
+  {
+    "name": "protected-host-markup",
+    "condition": "'{% render boom.v %}' == '{% render boom.v %}'",
+    "output": "T",
+    "calls": {},
+    "trace": []
   }
 ]
