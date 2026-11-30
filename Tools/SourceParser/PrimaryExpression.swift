@@ -93,7 +93,7 @@ struct SPExpressionReader {
         try advance()
         try budget.step(.expression)
         let separated = cursor.current.map(isASCIISpace) ?? false
-        try skipSpace()
+        try skipRecoveryWhitespace()
         if cursor.current != nil {
             guard separated, try consumeWord("true"), cursor.current == nil else {
                 checkpoint?("rejection", cursor.offset)
@@ -178,7 +178,7 @@ struct SPExpressionReader {
             throw SPFailure.unsupported("unapproved lax suffix", start)
         }
         try advance()
-        try skipSpace()
+        try skipRecoveryWhitespace()
         guard cursor.current == nil, let span = cursor.source.span(start, cursor.offset), cursor.span.contains(span) else {
             checkpoint?("call-rejection", cursor.offset)
             try Task.checkCancellation()
@@ -188,6 +188,28 @@ struct SPExpressionReader {
         try Task.checkCancellation()
         try budget.step(.validation)
         return .recovered(base, SPRecovery(diagnostic: "Ignored empty call suffix", span: span))
+    }
+
+    // The source is immutable and the cursor remains inside its owned span.
+    // Scan at most 256 ASCII bytes between cancellation/budget checkpoints;
+    // charge every consumed byte plus each terminating inspection.
+    private mutating func skipRecoveryWhitespace() throws {
+        let end = cursor.span.end.offset
+        while cursor.offset < end {
+            let start = cursor.offset
+            let stop = min(end, start + min(256, end - start))
+            var next = start
+            while next < stop, isASCIISpace(cursor.source.bytes[next]) { next += 1 }
+            let consumed = next - start
+            if consumed > 0 {
+                try budget.step(.expression, by: consumed)
+                try cursor.advance(to: next)
+            }
+            if next < stop {
+                try budget.step(.expression)
+                return
+            }
+        }
     }
 
     private mutating func strictSuffixReason(_ byte: UInt8) throws -> String? {
