@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "functions": {
+    "LiquidTests.ExactPropertySortTests/signedLimitsAndFractions(mode:)": 3,
     "LiquidTests.ExactPropertySortTests/mixedIntegerFloatKeysRetainOrder(mode:)": 3,
     "LiquidTests.SystemPrimaryOrderingTests/decoratedValuesOrderAsTheirPrimaries(mode:)": 3,
     "LiquidTests.SystemPrimaryOrderingTests/admittedHostWrappersUseTheirPrimary(mode:)": 3,
