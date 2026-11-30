@@ -59,6 +59,10 @@ struct SPExpressionReader {
                 if lax, allowEmpty, filters.isEmpty, byte == 40 {
                     return try recoverEmptyCall(base, checkpoint: checkpoint)
                 }
+                if lax, allowEmpty,
+                   let reason = try terminalLaxSuffixReason(byte, base: base, hasFilters: !filters.isEmpty) {
+                    throw SPFailure.syntax(reason, cursor.offset)
+                }
                 if !lax, let reason = try strictSuffixReason(byte) {
                     throw SPFailure.syntax(reason, cursor.offset)
                 }
@@ -210,6 +214,27 @@ struct SPExpressionReader {
                 return
             }
         }
+    }
+
+    // Only classify a suffix at its current owned byte; do not seek or consume
+    // later source. The adjacency check binds a repeated quote to the just
+    // completed filter argument and a numeric dot to its literal token.
+    private mutating func terminalLaxSuffixReason(_ byte: UInt8, base: LiquidExpression,
+                                                  hasFilters: Bool) throws -> String? {
+        guard (hasFilters && (byte == 34 || byte == 39)) || (!hasFilters && byte == 46),
+              cursor.offset > cursor.span.start.offset else { return nil }
+        try budget.step(.expression)
+        let previous = cursor.source.bytes[cursor.offset - 1]
+        if hasFilters, (byte == 34 || byte == 39), previous == byte {
+            return "Unexpected quoted token after filter"
+        }
+        if !hasFilters, byte == 46, isDigit(previous), case .literal(.integer(_)) = base {
+            let next = try following()
+            if next == nil || next == 46 || next.map(isASCIISpace) == true {
+                return "Unexpected numeric suffix"
+            }
+        }
+        return nil
     }
 
     private mutating func strictSuffixReason(_ byte: UInt8) throws -> String? {
