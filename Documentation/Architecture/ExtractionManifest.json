@@ -122,6 +122,21 @@
   ],
   "adaptations": [
     {
+      "area": "SP02.3a exact mixed numeric ordering",
+      "scopeDecision": "Compare admitted finite Int and Double operands without losing integer precision; preserve all other numeric, equality and admission paths.",
+      "changes": [
+        "Compare mixed numeric ordering using representability checks, integral parts and fractional remainders without converting the exact integer to Double.",
+        "Retain type identity across Foundation bridging and preserve existing nonfinite behavior."
+      ],
+      "files": [
+        "Sources/Liquid/Rendering/Renderer+Utilities.swift",
+        "Tests/LiquidTests/ExactMixedNumericOrderingTests.swift",
+        "Tests/TestInventory.json",
+        "Documentation/Releases/3.0-Change-Register.md"
+      ],
+      "qualification": "In progress; retain independent exact-bit oracle, reference and source-bound consumer evidence."
+    },
+    {
       "area": "SP02.2 source-owned range and filter grammar",
       "scopeDecision": "Admit owned range operands, mode-aware ordered filter pipelines, and empty output frames in the experimental frontend.",
       "files": [

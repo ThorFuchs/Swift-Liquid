@@ -1,6 +1,11 @@
 {
   "schemaVersion": 1,
   "functions": {
+    "LiquidTests.ExactMixedNumericOrderingTests/exactBoundariesAndFractions()": null,
+    "LiquidTests.ExactMixedNumericOrderingTests/comparisonOperators(mode:)": 3,
+    "LiquidTests.ExactMixedNumericOrderingTests/hostSequenceExtremaAndSort()": null,
+    "LiquidTests.ExactMixedNumericOrderingTests/equalityAndTypeBoundaries()": null,
+    "LiquidTests.ExactMixedNumericOrderingTests/existingNonFiniteBehavior()": null,
     "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()": null,
     "LiquidTests.QuotedLiteralReviewedTests/hostJSONRawAndExplicitEscapingRemainIndependent(mode:)": 3,
     "LiquidTests.QuotedLiteralReviewedTests/allRawAndReviewedObservations(profile:mode:)": 6,
