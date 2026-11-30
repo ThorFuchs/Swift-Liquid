@@ -925,10 +925,12 @@ private func primaryControls(_ variant: String, path: String, lookup: Bool = fal
                                     variant: variant, primaryBindings: true, lookupBindings: lookup, profile: profile, contextJSON: fixture.contextJSON,
                                     representative: fixture.representative ?? false)
         let diagnostics = (row["diagnostics"] as? [[String: Any]])?.compactMap { $0["message"] as? String }
+        let expectedDiagnostics = fixture.expectedDiagnostics ??
+            (profile == .condition && fixture.expected == "output" ? [] : nil)
         let passed = row["outcome"] as? String == fixture.expected &&
             row["bytes"] as? [UInt8] == fixture.expectedBytes && row["calls"] as? [String: Int] == fixture.expectedCalls &&
             (fixture.trace == nil || row["trace"] as? [String] == fixture.trace) &&
-            (fixture.expectedDiagnostics == nil || diagnostics == fixture.expectedDiagnostics)
+            (expectedDiagnostics == nil || diagnostics == expectedDiagnostics)
         if fixture.observationOnly == true {
             row["observationOnly"] = true
         } else if !passed {

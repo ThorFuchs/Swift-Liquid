@@ -13,6 +13,8 @@ for case in cases:
                "expectedCalls": case.get("calls", {})}
         if "trace" in case:
             row["trace"] = case["trace"]
+        if "expectedDiagnostics" in case:
+            row["expectedDiagnostics"] = case["expectedDiagnostics"]
         if outcome == "output":
             row["expectedBytes"] = list(case["output"].encode())
         rows.append(row)
