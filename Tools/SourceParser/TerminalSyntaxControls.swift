@@ -43,7 +43,7 @@ private final class TerminalTrace: @unchecked Sendable {
                 if !passed { failures += 1 }
                 rows.append(["id": id, "adjacent": adjacent, "sourceBytes": Array(text.utf8), "expectedOffset": offset,
                              "expectedMessage": message, "outcome": outcome, "message": actualMessage,
-                             "line": actualLine as Any, "column": actualColumn as Any, "calls": trace.snapshot(),
+                             "line": actualLine ?? -1, "column": actualColumn ?? -1, "calls": trace.snapshot(),
                              "publishedAST": published, "passed": passed])
             }
         }
