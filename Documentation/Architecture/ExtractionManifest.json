@@ -122,6 +122,22 @@
   ],
   "adaptations": [
     {
+      "area": "SP02.4 bounded source-owned expression recovery",
+      "scopeDecision": "Select parser mode directly and admit only explicitly bounded recovery within already owned output spans; preserve all operational errors and protected source regions.",
+      "changes": [
+        "Record clean, recovered and rejected internal outcomes with source-bound recovery diagnostics and no refunded speculative work.",
+        "Keep ambiguous lax suffixes and punctuation-skipping reference behavior explicitly outside this provisional profile."
+      ],
+      "files": [
+        "Tools/SourceParser/PrimaryExpression.swift",
+        "Tools/SourceParser/SourceParser.swift",
+        "Tools/SourceParser/SourceParserProbe.swift",
+        "Tools/SourceParser/RecoveryControls.swift",
+        "Documentation/Architecture/SourceParser/SP024.md"
+      ],
+      "qualification": "In progress; preserve historical raw verdicts and individually disposition held identities."
+    },
+    {
       "area": "SP02.3a.1 system-primary ordering admission",
       "scopeDecision": "Normalize admitted system and host wrappers through systemPrimary before applying the existing ordering classification.",
       "changes": [
