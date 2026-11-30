@@ -2,6 +2,11 @@
 import Liquid
 import Testing
 
+private actor RangeVisits {
+    private(set) var count = 0
+    func record() { count += 1 }
+}
+
 @Suite("Exact range endpoints")
 struct ExactRangeTests {
     @Test(arguments: [LiquidSyntaxMode.lax, .strict, .strict2])
@@ -55,6 +60,32 @@ struct ExactRangeTests {
         #expect(try await engine.render(template: loop, context: context, syntaxMode: mode) == "-2|-1|0|")
         let singleton = "{% assign r = (missing..none) %}{{ r.first }}|{{ r.last }}|{{ r.size }}"
         #expect(try await engine.render(template: singleton, context: context, syntaxMode: mode) == "0|0|1")
+        let visits = RangeVisits()
+        let withFilter = try LiquidEngine(filters: [LiquidFilter("range_visit") { value, _, _ in
+            await visits.record()
+            return value
+        }])
+        let instrumented = "{% for n in (lower..none) %}{{ n | range_visit }}|{% endfor %}"
+        #expect(try await withFilter.render(template: instrumented, context: context, syntaxMode: mode) == "-2|-1|0|")
+        #expect(await visits.count == 3)
+        let bounded = LiquidEngine(limits: .init(loopIterations: 2))
+        await #expect(throws: LiquidError.self) {
+            try await bounded.render(template: loop, context: context, syntaxMode: mode)
+        }
+        let failure = LiquidHostObject("host", properties: [LiquidHostProperty("end") {
+            throw LiquidHostFailure("endpoint failure")
+        }])
+        let failing = try LiquidTemplate("{{ (lower..host.end) }}", syntaxMode: mode)
+        await #expect(throws: LiquidError.self) {
+            try await engine.render(failing, context: context, hostObjects: [failure])
+        }
+        let recovered = try await engine.renderWithDiagnostics(failing, context: context, hostObjects: [failure])
+        #expect(recovered.diagnostics.map(\.message) == ["endpoint failure"])
+        let cancelled = Task {
+            withUnsafeCurrentTask { $0?.cancel() }
+            return try await engine.render(template: loop, context: context, syntaxMode: mode)
+        }
+        await #expect(throws: CancellationError.self) { try await cancelled.value }
     }
 
 }
