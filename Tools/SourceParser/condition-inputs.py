@@ -9,7 +9,10 @@ for case in cases:
         source = "{% if " + case["condition"] + " %}"
         outcome = case.get("modeOutcomes", {}).get(mode, "output")
         row = {"id": "sp023/" + case["name"] + "/" + mode, "mode": mode,
-               "sourceBytes": list(source.encode()), "expected": outcome, "expectedCalls": {}}
+               "sourceBytes": list(source.encode()), "expected": outcome,
+               "expectedCalls": case.get("calls", {})}
+        if "trace" in case:
+            row["trace"] = case["trace"]
         if outcome == "output":
             row["expectedBytes"] = list(case["output"].encode())
         rows.append(row)

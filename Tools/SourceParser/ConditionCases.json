@@ -205,5 +205,56 @@
     "name": "quoted-adjacent",
     "condition": "'a'=='a'",
     "output": "T"
+  },
+  {
+    "name": "evaluated-host-chain",
+    "condition": "gh1.v == 'A' and gh2.v == 'B'",
+    "output": "T",
+    "calls": {
+      "gh1": 1,
+      "gh2": 1
+    },
+    "trace": [
+      "gh1",
+      "gh2"
+    ]
+  },
+  {
+    "name": "mixed-skip",
+    "condition": "gh1.v == 'A' or gh2.v == 'B' and gh3.v == 'C'",
+    "output": "T",
+    "calls": {
+      "gh1": 1
+    },
+    "trace": [
+      "gh1"
+    ]
+  },
+  {
+    "name": "mixed-evaluate",
+    "condition": "gh1.v == 'A' and gh2.v == 'B' or gh3.v == 'C'",
+    "output": "T",
+    "calls": {
+      "gh1": 1,
+      "gh2": 1
+    },
+    "trace": [
+      "gh1",
+      "gh2"
+    ]
+  },
+  {
+    "name": "false-skips-host",
+    "condition": "false and gh1.v == 'A' or gh2.v == 'B'",
+    "output": "F",
+    "calls": {},
+    "trace": []
+  },
+  {
+    "name": "true-skips-host",
+    "condition": "true or gh1.v == 'A' and gh2.v == 'B'",
+    "output": "T",
+    "calls": {},
+    "trace": []
   }
 ]
