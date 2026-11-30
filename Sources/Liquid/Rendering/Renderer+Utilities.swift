@@ -400,6 +400,7 @@ extension Renderer {
     }
 
     private func hasOrdering(_ value: Any) -> Bool {
+        let value = systemPrimary(value)
         if value is Bool { return false }
         if let value = value as? RuntimeNonFinite { return !value.value.isNaN }
         return value is Int || value is Double || value is String
