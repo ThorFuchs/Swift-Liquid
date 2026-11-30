@@ -836,7 +836,16 @@ extension Renderer {
 
     internal func compareForSort(_ a: Any, _ b: Any) -> Bool {
         let a = systemPrimary(a); let b = systemPrimary(b)
-        // If both are numeric, compare numerically
+        // Keep native integers exact instead of rounding through Double.
+        if type(of: a) == Int.self, type(of: b) == Int.self,
+           let left = a as? Int, let right = b as? Int { return left < right }
+        if type(of: a) == Int.self, type(of: b) == Double.self,
+           let left = a as? Int, let right = b as? Double,
+           let order = compareInteger(left, toFiniteDouble: right) { return order < 0 }
+        if type(of: a) == Double.self, type(of: b) == Int.self,
+           let left = a as? Double, let right = b as? Int,
+           let order = compareInteger(right, toFiniteDouble: left) { return order > 0 }
+        // Other admitted numeric representations keep their existing behavior.
         if let na = numericValue(a), let nb = numericValue(b),
            (a is Int || a is Double), (b is Int || b is Double) {
             return na < nb

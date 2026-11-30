@@ -122,6 +122,13 @@
   ],
   "adaptations": [
     {
+      "area": "SP02.3b primitive numeric sort precision",
+      "scopeDecision": "Keep native integer and finite mixed numeric comparisons exact in the existing scalar sort comparator; preserve other admissions and fallbacks.",
+      "changes": ["Use direct integer comparison and the established mixed Int/Double helper instead of rounding integer operands through Double."],
+      "files": ["Sources/Liquid/Rendering/Renderer+Utilities.swift", "Tests/LiquidTests/ExactScalarSortTests.swift", "Documentation/Architecture/SourceParser/SP023B-SCALAR.md"],
+      "qualification": "Separate reference-backed RED/GREEN and combined qualification required."
+    },
+    {
       "area": "SP02.5 owned terminal syntax qualification",
       "scopeDecision": "Map the three characterized malformed lax output suffixes to terminal syntax within the already owned expression span, without search or runtime changes.",
       "changes": [
