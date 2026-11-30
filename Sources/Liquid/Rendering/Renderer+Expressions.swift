@@ -423,10 +423,10 @@ extension Renderer {
         if type(of: value) == Int.self, let integer = value as? Int {
             return integer
         }
-        if let string = value as? String, let integer = Int(string) {
+        if let string = value as? String, let integer = exactRangeStringInteger(string) {
             return integer
         }
-        if let string = value as? InlineString, let integer = Int(string.string) {
+        if let string = value as? InlineString, let integer = exactRangeStringInteger(string.string) {
             return integer
         }
         if let string = value as? SafeHTML, let integer = Int(string.value) {
@@ -437,6 +437,25 @@ extension Renderer {
             throw RenderError.custom("Range bound exceeds integer range")
         }
         return integer
+    }
+
+    private func exactRangeStringInteger(_ text: String) -> Int? {
+        // Preserve the decimal path used by coercedNumericString.
+        if text.contains("."), let decimal = Double(text), decimal.isFinite {
+            return nil
+        }
+        let scalars = text.unicodeScalars.drop(while: { [9, 10, 11, 12, 13, 32].contains($0.value) })
+        var prefix = ""
+        for scalar in scalars {
+            if prefix.isEmpty && (scalar == "+" || scalar == "-") {
+                prefix.unicodeScalars.append(scalar)
+            } else if (48...57).contains(scalar.value) {
+                prefix.unicodeScalars.append(scalar)
+            } else {
+                break
+            }
+        }
+        return Int(prefix)
     }
 
     internal func evaluateTest(expr: LiquidExpression, test: TestOp) async throws -> Any {

@@ -3236,7 +3236,7 @@
     },
     {
       "area": "SP02.2a exact range endpoint conversion",
-      "scopeDecision": "Preserve admitted exact Swift integers and directly representable integer text in the range evaluator while retaining existing numeric fallback and range limits.",
+      "scopeDecision": "Preserve admitted exact Swift integers and representable integer-text prefixes in the range evaluator while retaining existing decimal fallback and range limits.",
       "changes": [
         "Avoid converting exact range integers through binary floating point.",
         "Retain upper-bound presence and error precedence and avoid changing global numeric coercion."
