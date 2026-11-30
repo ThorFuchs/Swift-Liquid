@@ -122,6 +122,20 @@
   ],
   "adaptations": [
     {
+      "area": "SP02.4.1 lax recovery disposition",
+      "scopeDecision": "Keep the source-ownership and no-search boundary for the approved leading-prefix host-lookup divergences; defer the five identified Ruby lax recovery inputs outside the 3.0 profile.",
+      "changes": [
+        "Record individual historical identity dispositions, exact retained observations and separately identified host capability witnesses.",
+        "Propose terminal syntax rejection for three malformed cases without claiming that the current experimental unsupported result is a public syntax error."
+      ],
+      "files": [
+        "Tools/SourceParser/RecoveryDispositionControls.swift",
+        "Documentation/Architecture/SourceParser/SP0241.md",
+        "Documentation/Architecture/SourceParser/SP0241-DISPOSITIONS.json"
+      ],
+      "qualification": "Test-only and documentation increment; preserve predecessor qualification and execute source-bound cross-platform controls."
+    },
+    {
       "area": "SP02.4 bounded source-owned expression recovery",
       "scopeDecision": "Select parser mode directly and admit only explicitly bounded recovery within already owned output spans; preserve all operational errors and protected source regions.",
       "changes": [
