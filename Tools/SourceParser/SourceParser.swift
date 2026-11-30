@@ -218,12 +218,14 @@ struct SPParser {
     private let limits: LiquidLimits
     private var budget: SPBudget
     private let afterCompletion: (@Sendable () -> Void)?
+    private let conditionCheckpoint: (@Sendable (String, Int) -> Void)?
     var observedWork: [Int] { budget.work }
 
     init(_ source: String, mode: LiquidSyntaxMode, name: String = "root",
          limits: LiquidLimits = .default,
          workCeiling: Int? = nil, afterCompletion: (@Sendable () -> Void)? = nil,
-         checkpoint: (@Sendable (SPPhase, Int) -> Void)? = nil) throws {
+         checkpoint: (@Sendable (SPPhase, Int) -> Void)? = nil,
+         conditionCheckpoint: (@Sendable (String, Int) -> Void)? = nil) throws {
         try limits.validate()
         try Task.checkCancellation()
         let size = source.utf8.count
@@ -233,6 +235,7 @@ struct SPParser {
         self.mode = mode
         self.limits = limits
         self.afterCompletion = afterCompletion
+        self.conditionCheckpoint = conditionCheckpoint
         self.budget = budget
     }
 
@@ -243,14 +246,101 @@ struct SPParser {
         }
     }
 
-    // Test harness entry; the source-owned condition grammar is not admitted yet.
+    // An isolated single-tag harness projects an owned condition into the
+    // shared AST. Its T/F branches are test markers, not parsed template text.
     mutating func conditionHarness() throws -> SPResult {
-        let document = try frame()
-        guard document.parts.count == 1, let part = document.parts.first,
-              part.kind == .tag, document.frames[part.frame].kind == "if" else {
-            throw SPFailure.invalidOwnership
+        do {
+            let document = try frame()
+            guard let part = document.parts.first, part.kind == .tag else {
+                throw SPFailure.invalidOwnership
+            }
+            let frame = document.frames[part.frame]
+            guard frame.kind == "if", frame.executable, frame.parent == nil,
+                  frame.span.start.offset == 0 else { throw SPFailure.invalidOwnership }
+            let thenNodes: [ASTNode]
+            let elseNodes: [ASTNode]?
+            if document.parts.count == 1, frame.span.end.offset == source.bytes.count {
+                thenNodes = [.text("T")]
+                elseNodes = [.text("F")]
+            } else {
+                let parts = document.parts
+                guard parts.count == 3 || parts.count == 5,
+                      parts[1].kind == .text, parts.last?.kind == .tag,
+                      let last = parts.last,
+                      document.frames[last.frame].kind == "endif",
+                      document.frames[last.frame].span.end.offset == source.bytes.count else {
+                    throw SPFailure.unsupported("condition harness body outside slice", frame.span.end.offset)
+                }
+                try emptyTagBody(document.frames[last.frame])
+                thenNodes = [.text(source.value(parts[1].visible ?? document.frames[parts[1].frame].body.range))]
+                if parts.count == 5 {
+                    guard parts[2].kind == .tag, document.frames[parts[2].frame].kind == "else",
+                          parts[3].kind == .text else {
+                        throw SPFailure.unsupported("condition harness branch outside slice", frame.span.end.offset)
+                    }
+                    try emptyTagBody(document.frames[parts[2].frame])
+                    elseNodes = [.text(source.value(parts[3].visible ?? document.frames[parts[3].frame].body.range))]
+                } else {
+                    elseNodes = nil
+                }
+            }
+            let parts = try tagParts(frame.body.range)
+            let span = try child(parts.rest, of: frame.body)
+            var reader = try SPExpressionReader(source: source, span: span, mode: mode,
+                                                depthLimit: limits.nestingDepth, budget: budget)
+            let expression: LiquidExpression
+            do {
+                expression = try reader.condition(checkpoint: conditionCheckpoint)
+                budget = reader.budget
+            } catch {
+                budget = reader.budget
+                throw error
+            }
+            try validateConditionWork(expression)
+            let ast = ASTNode.template([.if(condition: expression, then: thenNodes,
+                                            elsif: [], else: elseNodes,
+                                            location: location(frame.span.start.offset))])
+            try validateTemplate(ast, limits: limits)
+            try budget.step(.completion)
+            afterCompletion?()
+            return SPResult(template: LiquidTemplate(spAst: ast, original: source.text, mode: mode),
+                            source: source, frames: document.frames, work: budget.work)
+        } catch SPFailure.syntax(let message, let offset) {
+            throw LiquidError.syntax(message: message, line: source.line(at: offset), column: source.column(at: offset))
         }
-        throw SPFailure.unsupported("condition grammar not implemented", document.frames[part.frame].body.start.offset)
+    }
+
+    private mutating func emptyTagBody(_ frame: SPOwnedFrame) throws {
+        guard frame.executable, frame.parent == nil else { throw SPFailure.invalidOwnership }
+        let parts = try tagParts(frame.body.range)
+        var position = parts.rest.lowerBound
+        try skipSpace(&position, end: parts.rest.upperBound, phase: .validation)
+        guard position == parts.rest.upperBound else {
+            throw SPFailure.unsupported("condition harness tag arguments", position)
+        }
+    }
+
+    private mutating func validateConditionWork(_ expression: LiquidExpression) throws {
+        var pending = [expression]
+        var visited = 0
+        while let item = pending.popLast() {
+            if visited.isMultiple(of: 32) {
+                conditionCheckpoint?("validation", visited)
+                try Task.checkCancellation()
+            }
+            visited += 1
+            try budget.step(.validation)
+            switch item {
+            case .binary(let left, _, let right), .range(let left, let right),
+                 .access(let left, let right, _):
+                pending.append(left)
+                pending.append(right)
+            case .literal, .variable:
+                break
+            default:
+                throw SPFailure.unsupported("condition expression outside slice", 0)
+            }
+        }
     }
 
     mutating func frame() throws -> SPFramedDocument {

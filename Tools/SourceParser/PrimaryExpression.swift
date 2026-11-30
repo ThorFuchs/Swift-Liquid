@@ -53,6 +53,113 @@ struct SPExpressionReader {
         return .filtered(expr: base, filters: filters)
     }
 
+    // Each comparison is collected before building the bounded right-associated
+    // tree. No partial tree can escape on a limit or syntax failure.
+    mutating func condition(checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> LiquidExpression {
+        var terms: [Term] = [try comparison()]
+        var operators: [BinaryOp] = []
+        while cursor.current != nil {
+            if mode == .lax, !precededBySpace() {
+                throw SPFailure.unsupported("adjacent lax logical operator", cursor.offset)
+            }
+            let op: BinaryOp
+            if try consumeWord("and") {
+                op = .and
+            } else if try consumeWord("or") {
+                op = .or
+            } else {
+                throw SPFailure.unsupported("condition suffix", cursor.offset)
+            }
+            guard operators.count + 1 < depthLimit else {
+                throw LiquidError.limitExceeded("nestingDepth")
+            }
+            try budget.step(.expression)
+            operators.append(op)
+            try skipSpace()
+            terms.append(try comparison())
+        }
+        var result = terms[terms.count - 1]
+        for index in operators.indices.reversed() {
+            if index.isMultiple(of: 32) {
+                checkpoint?("construction", index)
+                try Task.checkCancellation()
+            }
+            try budget.step(.validation)
+            let depth = 1 + max(terms[index].depth, result.depth)
+            guard depth <= depthLimit else { throw LiquidError.limitExceeded("nestingDepth") }
+            try budget.step(.expression)
+            result = Term(.binary(left: terms[index].expression, op: operators[index],
+                                  right: result.expression), depth: depth)
+        }
+        return result.expression
+    }
+
+    private mutating func comparison() throws -> Term {
+        let left = try primary(remaining: depthLimit)
+        guard let op = try comparisonOperator() else { return left }
+        try skipSpace()
+        let right = try primary(remaining: depthLimit)
+        try budget.step(.validation)
+        let depth = 1 + max(left.depth, right.depth)
+        guard depth <= depthLimit else { throw LiquidError.limitExceeded("nestingDepth") }
+        try budget.step(.expression)
+        return Term(.binary(left: left.expression, op: op, right: right.expression), depth: depth)
+    }
+
+    private mutating func comparisonOperator() throws -> BinaryOp? {
+        if cursor.current == 99 {
+            if mode == .lax, !precededBySpace() {
+                throw SPFailure.unsupported("adjacent lax comparison operator", cursor.offset)
+            }
+            if try consumeWord("contains") { return .contains }
+        }
+        guard let first = cursor.current else { return nil }
+        if mode == .lax, !precededBySpace(), first == 61 || first == 33 || first == 60 || first == 62 {
+            let previous = cursor.source.bytes[cursor.offset - 1]
+            if previous != 39 && previous != 34 && previous != 41 {
+                throw SPFailure.unsupported("adjacent lax comparison operator", cursor.offset)
+            }
+        }
+        let second = try following()
+        let op: BinaryOp
+        let width: Int
+        switch (first, second) {
+        case (61, 61): op = .equals; width = 2
+        case (33, 61): op = .notEquals; width = 2
+        case (60, 62): op = .notEquals; width = 2
+        case (60, 61): op = .lessThanOrEqual; width = 2
+        case (62, 61): op = .greaterThanOrEqual; width = 2
+        case (60, _): op = .lessThan; width = 1
+        case (62, _): op = .greaterThan; width = 1
+        default: return nil
+        }
+        for _ in 0..<width { try advance() }
+        try budget.step(.expression)
+        return op
+    }
+
+    private func precededBySpace() -> Bool {
+        cursor.offset > cursor.span.start.offset && isASCIISpace(cursor.source.bytes[cursor.offset - 1])
+    }
+
+    private mutating func consumeWord(_ word: StaticString) throws -> Bool {
+        let bytes = word.utf8Start
+        let length = word.utf8CodeUnitCount
+        guard cursor.span.end.offset - cursor.offset >= length else { return false }
+        for index in 0..<length {
+            try budget.step(.expression)
+            guard cursor.source.bytes[cursor.offset + index] == bytes[index] else { return false }
+        }
+        let end = cursor.offset + length
+        if end < cursor.span.end.offset {
+            let next = cursor.source.bytes[end]
+            if identifierStart(next) || isDigit(next) || next == 45 || next == 63 { return false }
+        }
+        for _ in 0..<length { try advance() }
+        try skipSpace()
+        return true
+    }
+
     private mutating func filterArguments(positional: inout [LiquidExpression],
                                           named: inout [NamedFilterArgument]) throws {
         var positions: [ScalarKey: Int] = [:]

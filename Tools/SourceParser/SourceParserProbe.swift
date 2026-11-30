@@ -105,7 +105,22 @@ private func expressionShape(_ expression: LiquidExpression, primaries: Bool) ->
     }
 }
 
-private func observe(_ fixture: Input, variant: String, primaryBindings: Bool = false, lookupBindings: Bool = false, profile: ProbeProfile = .standard, contextJSON: String? = nil) async throws -> [String: Any] {
+private func conditionExpressionShape(_ expression: LiquidExpression) -> Any {
+    if case .binary(let left, let op, let right) = expression {
+        return ["binary", String(describing: op), conditionExpressionShape(left), conditionExpressionShape(right)] as [Any]
+    }
+    return expressionShape(expression, primaries: true)
+}
+
+private func conditionASTShape(_ ast: ASTNode) -> Any {
+    guard case .template(let nodes) = ast, nodes.count == 1,
+          case .if(let expression, _, _, _, _) = nodes[0] else {
+        return ["unexpected condition harness AST"]
+    }
+    return ["if", conditionExpressionShape(expression)] as [Any]
+}
+
+private func observe(_ fixture: Input, variant: String, primaryBindings: Bool = false, lookupBindings: Bool = false, profile: ProbeProfile = .standard, contextJSON: String? = nil, representative: Bool = false) async throws -> [String: Any] {
     try require(variant == "oracle" || variant == "combined", "unknown SP01.1 observation variant")
     guard let mode = LiquidSyntaxMode(rawValue: fixture.mode) else { throw ProbeFailure(detail: "invalid mode") }
     let source = String(decoding: fixture.sourceBytes, as: UTF8.self)
@@ -143,10 +158,11 @@ private func observe(_ fixture: Input, variant: String, primaryBindings: Bool = 
             row["frames"] = frameRecords(result.frames)
             row["work"] = result.work
         } else {
-            let oracleSource = profile == .condition ? source + "T{% else %}F{% endif %}" : source
+            let oracleSource = profile == .condition && !representative ? source + "T{% else %}F{% endif %}" : source
             template = try LiquidTemplate(oracleSource, syntaxMode: mode)
         }
-        row["ast"] = astShape(template.ast, primaries: primaryBindings)
+        row["ast"] = profile == .condition && variant == "combined"
+            ? conditionASTShape(template.ast) : astShape(template.ast, primaries: primaryBindings)
         let inspection = try engine.inspect(template)
         let partial = try LiquidTemplate("P", syntaxMode: mode)
         let dependencies = try engine.inspectDependencies(template, templates: ["p": partial])
@@ -209,6 +225,12 @@ private func observe(_ fixture: Input, variant: String, primaryBindings: Bool = 
                     return .string(value)
                 }]))
             }
+        }
+        if profile == .condition {
+            hosts.append(LiquidHostObject("boom", properties: [LiquidHostProperty("v") {
+                calls.hit("boom")
+                throw LiquidHostFailure("condition host failure")
+            }]))
         }
         if let contextJSON {
             try require(contextJSON.utf8.count <= 4096, "pinned primitive profile exceeds context bound")
@@ -671,6 +693,134 @@ private func grammarResourceControls() async throws {
     try output(rows)
 }
 
+private func conditionResourceControls() async throws {
+    var rows: [[String: Any]] = []
+    let limits = LiquidLimits(nestingDepth: 128)
+    for mode in [LiquidSyntaxMode.lax, .strict, .strict2] {
+        for size in [4, 16, 64, 128] {
+            let source = "{% if " + String(repeating: "true and ", count: size - 1) + "true %}"
+            var parser = try SPParser(source, mode: mode, limits: limits)
+            let result = try parser.conditionHarness()
+            try require(result.work[3] <= 12 * source.utf8.count + 32, "condition work bound")
+            let rendered = try await LiquidEngine(limits: limits).render(result.template)
+            try require(rendered == "T", "bounded chain rendered incorrectly")
+            rows.append(["mode": mode.rawValue, "kind": "chain", "size": size,
+                         "outcome": "accepted", "work": result.work, "outputBytes": Array(rendered.utf8)])
+        }
+        let tooDeep = "{% if " + String(repeating: "true and ", count: 128) + "true %}"
+        var constrained = try SPParser(tooDeep, mode: mode, limits: limits)
+        do { _ = try constrained.conditionHarness(); throw ProbeFailure(detail: "deep chain published AST") }
+        catch LiquidError.limitExceeded("nestingDepth") {
+            rows.append(["mode": mode.rawValue, "kind": "deep-chain", "outcome": "nestingDepth",
+                         "publishedAST": false, "work": constrained.observedWork])
+        }
+        let input = "{% if " + String(repeating: "true and ", count: 63) + "true %}"
+        let ceiling = input.utf8.count * 2 + 20
+        var exhausted = try SPParser(input, mode: mode, limits: limits, workCeiling: ceiling)
+        do { _ = try exhausted.conditionHarness(); throw ProbeFailure(detail: "condition exhaustion published AST") }
+        catch LiquidError.limitExceeded("parseWork") {
+            rows.append(["mode": mode.rawValue, "kind": "work", "outcome": "parseWork",
+                         "publishedAST": false, "work": exhausted.observedWork])
+        }
+        for stage in ["comparison", "construction", "validation"] {
+            let gate = Gate()
+            let comparison = "{% if " + String(repeating: "x", count: 1024) + " == 1 %}"
+            let conditionSource = stage == "comparison" ? comparison : input
+            let task = Task.detached {
+                var parser = try SPParser(conditionSource, mode: mode, limits: limits,
+                    checkpoint: { phase, work in
+                        if stage == "comparison" && phase == .expression && work >= 512 {
+                            gate.reached.signal()
+                            gate.resume.wait()
+                        }
+                    },
+                    conditionCheckpoint: { current, count in
+                        if current == stage && count == 32 {
+                            gate.reached.signal()
+                            gate.resume.wait()
+                        }
+                    })
+                return try parser.conditionHarness().work
+            }
+            let reached = await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
+                DispatchQueue.global().async {
+                    continuation.resume(returning: gate.reached.wait(timeout: .now() + 5) == .success)
+                }
+            }
+            task.cancel()
+            gate.resume.signal()
+            try require(reached, "condition cancellation checkpoint unreachable")
+            do { _ = try await task.value; throw ProbeFailure(detail: "cancelled condition published AST") }
+            catch is CancellationError {
+                rows.append(["mode": mode.rawValue, "kind": stage, "outcome": "CancellationError",
+                             "publishedAST": false])
+            }
+        }
+    }
+    try output(rows)
+}
+
+private func conditionRuntimeControls() async throws {
+    var rows: [[String: Any]] = []
+    for mode in [LiquidSyntaxMode.lax, .strict, .strict2] {
+        let calls = Calls()
+        let host = LiquidHostObject("cap", properties: [LiquidHostProperty("v") {
+            calls.hit("cap")
+            return true
+        }])
+        var skipped = try SPParser("{% if true or cap.v %}", mode: mode)
+        var literal = try SPParser("{% if true or false %}", mode: mode)
+        let engine = LiquidEngine()
+        let skippedTemplate = try skipped.conditionHarness().template
+        let literalTemplate = try literal.conditionHarness().template
+        let hostOutput = try await engine.render(skippedTemplate, hostObjects: [host])
+        let context: LiquidObject = ["cap": ["v": true]]
+        let a = try await engine.renderWithMetrics(skippedTemplate, context: context)
+        let b = try await engine.renderWithMetrics(literalTemplate, context: context)
+        try require(hostOutput == "T" && a.output == "T" && b.output == "T" && calls.snapshot().isEmpty,
+                    "short circuit invoked skipped host")
+        try require(a.metrics.renderSteps == b.metrics.renderSteps, "skipped operand charged work")
+        rows.append(["mode": mode.rawValue, "outcome": "skipped", "calls": calls.snapshot(),
+                     "renderSteps": a.metrics.renderSteps, "literalSteps": b.metrics.renderSteps])
+
+        let gate = Gate()
+        let paused = LiquidHostObject("pause", properties: [LiquidHostProperty("v") {
+            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                DispatchQueue.global().async {
+                    gate.reached.signal()
+                    gate.resume.wait()
+                    continuation.resume()
+                }
+            }
+            try Task.checkCancellation()
+            return true
+        }])
+        var parser = try SPParser("{% if true and pause.v %}", mode: mode)
+        let template = try parser.conditionHarness().template
+        let task = Task.detached { try await engine.renderWithDiagnostics(template, hostObjects: [paused]) }
+        let reached = await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
+            DispatchQueue.global().async {
+                continuation.resume(returning: gate.reached.wait(timeout: .now() + 5) == .success)
+            }
+        }
+        task.cancel()
+        gate.resume.signal()
+        try require(reached, "evaluated host cancellation not reached")
+        do { _ = try await task.value; throw ProbeFailure(detail: "cancelled condition rendered") }
+        catch is CancellationError {
+            rows.append(["mode": mode.rawValue, "outcome": "CancellationError", "publishedOutput": false])
+        }
+        let bounded = LiquidEngine(limits: LiquidLimits(renderSteps: 1))
+        do {
+            _ = try await bounded.render(template, hostObjects: [paused])
+            throw ProbeFailure(detail: "exhausted condition rendered")
+        } catch LiquidError.limitExceeded("renderSteps") {
+            rows.append(["mode": mode.rawValue, "outcome": "renderSteps", "publishedOutput": false])
+        }
+    }
+    try output(rows)
+}
+
 private func benchmarkSource(_ kind: String, _ n: Int) throws -> String {
     switch kind {
     case "range-endpoint": return "{{ (" + String(repeating: "z", count: n) + ".lo..b.hi) }}"
@@ -757,6 +907,8 @@ private struct PrimaryFixture: Decodable {
     let legacyOnly: Bool?
     let trace: [String]?
     let contextJSON: String?
+    let representative: Bool?
+    let expectedDiagnostics: [String]?
 }
 
 private func primaryControls(_ variant: String, path: String, lookup: Bool = false, profile: ProbeProfile = .standard) async throws {
@@ -770,10 +922,13 @@ private func primaryControls(_ variant: String, path: String, lookup: Bool = fal
             continue
         }
         var row = try await observe(Input(id: fixture.id, sourceBytes: fixture.sourceBytes, mode: fixture.mode),
-                                    variant: variant, primaryBindings: true, lookupBindings: lookup, profile: profile, contextJSON: fixture.contextJSON)
+                                    variant: variant, primaryBindings: true, lookupBindings: lookup, profile: profile, contextJSON: fixture.contextJSON,
+                                    representative: fixture.representative ?? false)
+        let diagnostics = (row["diagnostics"] as? [[String: Any]])?.compactMap { $0["message"] as? String }
         let passed = row["outcome"] as? String == fixture.expected &&
             row["bytes"] as? [UInt8] == fixture.expectedBytes && row["calls"] as? [String: Int] == fixture.expectedCalls &&
-            (fixture.trace == nil || row["trace"] as? [String] == fixture.trace)
+            (fixture.trace == nil || row["trace"] as? [String] == fixture.trace) &&
+            (fixture.expectedDiagnostics == nil || diagnostics == fixture.expectedDiagnostics)
         if fixture.observationOnly == true {
             row["observationOnly"] = true
         } else if !passed {
@@ -842,6 +997,10 @@ private func lookupBenchmark(_ args: [String]) async throws {
             try output(rows)
         case "grammar-resources":
             try await grammarResourceControls()
+        case "condition-resources":
+            try await conditionResourceControls()
+        case "condition-runtime":
+            try await conditionRuntimeControls()
         case "expression-resources":
             try await expressionResourceControls()
         case "numeric", "grammar", "condition":

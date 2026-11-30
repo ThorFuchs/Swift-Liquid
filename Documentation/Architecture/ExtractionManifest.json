@@ -3221,6 +3221,24 @@
       "qualification": "Raw and reviewed verdicts, security reference differences, deferred recovery and exact-source receipts remain separate; no complete-conformance or release claim."
     },
     {
+      "area": "SP02.3 experimental source-owned condition grammar",
+      "scopeDecision": "Qualify a bounded internal condition reader and narrow if harness over verified original-source frames while preserving the shared evaluator and production parser.",
+      "changes": [
+        "Recognize standard comparisons and construct right-associated logical chains within the existing syntax-depth and parse-work limits.",
+        "Retain separate malformed-input holds, capability observations and pinned comparison fixtures."
+      ],
+      "files": [
+        "Tools/SourceParser/PrimaryExpression.swift",
+        "Tools/SourceParser/SourceParser.swift",
+        "Tools/SourceParser/SourceParserProbe.swift",
+        "Tools/SourceParser/ConditionCases.json",
+        "Tools/SourceParser/admit-condition-fixtures.rb",
+        "Documentation/Architecture/SourceParser/SP023.md",
+        "Documentation/Architecture/SourceParser/SP022C-OBLIGATION.md"
+      ],
+      "qualification": "The experimental grammar, numeric reference differences, source-bound receipts and release obligations require separate review."
+    },
+    {
       "area": "SP02.2b null range endpoint conversion",
       "scopeDecision": "Convert successfully evaluated null range endpoints to zero without reinterpreting evaluation or operational failures.",
       "changes": [
