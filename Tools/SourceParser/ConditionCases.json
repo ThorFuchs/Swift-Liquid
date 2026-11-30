@@ -143,5 +143,67 @@
     "name": "chain-3-or-or-or",
     "condition": "true or false or true or false",
     "output": "T"
+  },
+  {
+    "name": "diamond",
+    "condition": "1 <> 2",
+    "output": "T"
+  },
+  {
+    "name": "adjacent-operator",
+    "condition": "1<2",
+    "output": "T",
+    "modeOutcomes": {
+      "lax": "unsupported"
+    }
+  },
+  {
+    "name": "adjacent-equals",
+    "condition": "1==1",
+    "output": "T",
+    "modeOutcomes": {
+      "lax": "unsupported"
+    }
+  },
+  {
+    "name": "malformed-single-equals",
+    "condition": "1 = 1",
+    "modeOutcomes": {
+      "lax": "unsupported",
+      "strict": "unsupported",
+      "strict2": "unsupported"
+    }
+  },
+  {
+    "name": "malformed-missing",
+    "condition": "1 ==",
+    "modeOutcomes": {
+      "lax": "syntax",
+      "strict": "syntax",
+      "strict2": "syntax"
+    }
+  },
+  {
+    "name": "malformed-chain",
+    "condition": "true and",
+    "modeOutcomes": {
+      "lax": "syntax",
+      "strict": "syntax",
+      "strict2": "syntax"
+    }
+  },
+  {
+    "name": "unknown-operator",
+    "condition": "1 nonsense 2",
+    "modeOutcomes": {
+      "lax": "unsupported",
+      "strict": "unsupported",
+      "strict2": "unsupported"
+    }
+  },
+  {
+    "name": "quoted-adjacent",
+    "condition": "'a'=='a'",
+    "output": "T"
   }
 ]

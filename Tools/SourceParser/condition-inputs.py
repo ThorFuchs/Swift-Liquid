@@ -7,8 +7,11 @@ rows = []
 for case in cases:
     for mode in ("lax", "strict", "strict2"):
         source = "{% if " + case["condition"] + " %}"
-        rows.append({"id": "sp023/" + case["name"] + "/" + mode, "mode": mode,
-                     "sourceBytes": list(source.encode()), "expected": "output",
-                     "expectedBytes": list(case["output"].encode()), "expectedCalls": {}})
+        outcome = case.get("modeOutcomes", {}).get(mode, "output")
+        row = {"id": "sp023/" + case["name"] + "/" + mode, "mode": mode,
+               "sourceBytes": list(source.encode()), "expected": outcome, "expectedCalls": {}}
+        if outcome == "output":
+            row["expectedBytes"] = list(case["output"].encode())
+        rows.append(row)
 assert len({row["id"] for row in rows}) == len(rows)
 print(json.dumps(rows, sort_keys=True))
