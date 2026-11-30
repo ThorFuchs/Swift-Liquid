@@ -51,6 +51,10 @@ struct ExactRangeTests {
             #expect(result.output == expected, "\(source) in \(mode)")
             #expect(result.diagnostics.isEmpty)
         }
+        let loop = "{% for n in (lower..none) %}{{ n }}|{% endfor %}"
+        #expect(try await engine.render(template: loop, context: context, syntaxMode: mode) == "-2|-1|0|")
+        let singleton = "{% assign r = (missing..none) %}{{ r.first }}|{{ r.last }}|{{ r.size }}"
+        #expect(try await engine.render(template: singleton, context: context, syntaxMode: mode) == "0|0|1")
     }
 
 }

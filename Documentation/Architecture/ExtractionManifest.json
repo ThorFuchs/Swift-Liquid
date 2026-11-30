@@ -3221,6 +3221,20 @@
       "qualification": "Raw and reviewed verdicts, security reference differences, deferred recovery and exact-source receipts remain separate; no complete-conformance or release claim."
     },
     {
+      "area": "SP02.2b null range endpoint conversion",
+      "scopeDecision": "Convert successfully evaluated null range endpoints to zero without reinterpreting evaluation or operational failures.",
+      "changes": [
+        "Convert a null upper endpoint to zero before applying the existing range limit.",
+        "Retain non-null conversion and endpoint error propagation."
+      ],
+      "files": [
+        "Sources/Liquid/Rendering/Renderer+Expressions.swift",
+        "Tests/LiquidTests/ExactRangeTests.swift",
+        "Documentation/Releases/3.0-Change-Register.md"
+      ],
+      "qualification": "In progress; independently qualify null witnesses, callback execution, limits and source-bound corpus outcomes."
+    },
+    {
       "area": "SP02.2a exact range endpoint conversion",
       "scopeDecision": "Preserve admitted exact Swift integers and directly representable integer text in the range evaluator while retaining existing numeric fallback and range limits.",
       "changes": [

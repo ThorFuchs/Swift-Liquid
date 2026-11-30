@@ -397,9 +397,16 @@ extension Renderer {
         // Coerce to numeric: non-numeric strings → 0, nil → 0
         // Check upper-bound presence before converting either value so an
         // absent upper bound keeps its established error precedence.
-        guard numericValue(endValue) != nil else { return [Any]() }
+        let endIsNull = systemPrimary(endValue) is NSNull
+        guard endIsNull || numericValue(endValue) != nil else { return [Any]() }
         let startInt = try rangeInteger(startValue) ?? 0
-        guard let endInt = try rangeInteger(endValue) else { return [Any]() }
+        let endInt: Int
+        if endIsNull {
+            endInt = 0
+        } else {
+            guard let integer = try rangeInteger(endValue) else { return [Any]() }
+            endInt = integer
+        }
 
         if startInt > endInt {
             return RuntimeRange(start: startInt, end: endInt)
