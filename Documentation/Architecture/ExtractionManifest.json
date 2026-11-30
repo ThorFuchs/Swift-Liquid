@@ -122,6 +122,22 @@
   ],
   "adaptations": [
     {
+      "area": "SP02.3a.1 system-primary ordering admission",
+      "scopeDecision": "Normalize admitted system and host wrappers through systemPrimary before applying the existing ordering classification.",
+      "changes": [
+        "Allow decorated numeric and string primary values to participate in the established ordering comparator without consulting descriptors or prepared representations.",
+        "Apply the same admission normalization to already registered host numbers, nodes, strings and booleans; retain unsupported and nonfinite classifications."
+      ],
+      "files": [
+        "Sources/Liquid/Rendering/Renderer+Utilities.swift",
+        "Tests/LiquidTests/SystemPrimaryOrderingTests.swift",
+        "Tests/TestInventory.json",
+        "Tools/SourceParser/SystemOrderingProbe.swift",
+        "Documentation/Releases/3.0-Change-Register.md"
+      ],
+      "qualification": "In progress; retain baseline, decorated-value and host-wrapper differences and requalify both frontends and shared consumers."
+    },
+    {
       "area": "SP02.3a exact mixed numeric ordering",
       "scopeDecision": "Compare admitted finite Int and Double operands without losing integer precision; preserve all other numeric, equality and admission paths.",
       "changes": [
