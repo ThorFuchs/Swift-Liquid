@@ -27,4 +27,21 @@ struct RangeIntegerDomainTests {
             #expect(try await engine.render(template: valid, context: ["n": .string(text)], syntaxMode: mode) == expected)
         }
     }
+
+    @Test(arguments: [LiquidSyntaxMode.lax, .strict, .strict2])
+    func preservesFallbackAndErrorPrecedence(mode: LiquidSyntaxMode) async throws {
+        let engine = LiquidEngine()
+        for (text, expected) in [("1.25", "1..1"), ("-1.25", "-1..-1"),
+                                 ("+", "0..0"), ("000001tail", "1..1")] {
+            #expect(try await engine.render(template: "{{ (n..n) }}", context: ["n": .string(text)], syntaxMode: mode) == expected)
+        }
+        // An unavailable upper numeric value retains precedence over a bad lower endpoint.
+        let context: LiquidObject = ["n": "-9223372036854775809", "upper": false]
+        #expect(try await engine.render(template: "{{ (n..upper) }}", context: context, syntaxMode: mode) == "")
+        let bounded = LiquidEngine(limits: .init(loopIterations: 2))
+        await #expect(throws: LiquidError.self) {
+            try await bounded.render(template: "{% for x in (1..3) %}{{ x }}{% endfor %}", syntaxMode: mode)
+        }
+    }
+
 }
