@@ -243,6 +243,16 @@ struct SPParser {
         }
     }
 
+    // Test harness entry; the source-owned condition grammar is not admitted yet.
+    mutating func conditionHarness() throws -> SPResult {
+        let document = try frame()
+        guard document.parts.count == 1, let part = document.parts.first,
+              part.kind == .tag, document.frames[part.frame].kind == "if" else {
+            throw SPFailure.invalidOwnership
+        }
+        throw SPFailure.unsupported("condition grammar not implemented", document.frames[part.frame].body.start.offset)
+    }
+
     mutating func frame() throws -> SPFramedDocument {
         var framer = SPFramer(source: source, maxDepth: limits.nestingDepth, budget: budget)
         defer { budget = framer.budget }

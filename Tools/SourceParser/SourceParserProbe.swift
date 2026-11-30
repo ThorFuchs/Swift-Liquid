@@ -67,7 +67,7 @@ private func astShape(_ ast: ASTNode, primaries: Bool) -> Any {
 }
 
 private enum ProbeProfile {
-    case standard, numeric, grammar
+    case standard, numeric, grammar, condition
 }
 
 private func argumentValue(_ value: LiquidValue) throws -> String {
@@ -134,7 +134,7 @@ private func observe(_ fixture: Input, variant: String, primaryBindings: Bool = 
         if variant == "combined" {
             var parser = try SPParser(source, mode: mode)
             let result: SPResult
-            do { result = try parser.parse() }
+            do { result = try profile == .condition ? parser.conditionHarness() : parser.parse() }
             catch {
                 row["work"] = parser.observedWork
                 throw error
@@ -143,7 +143,8 @@ private func observe(_ fixture: Input, variant: String, primaryBindings: Bool = 
             row["frames"] = frameRecords(result.frames)
             row["work"] = result.work
         } else {
-            template = try LiquidTemplate(source, syntaxMode: mode)
+            let oracleSource = profile == .condition ? source + "T{% else %}F{% endif %}" : source
+            template = try LiquidTemplate(oracleSource, syntaxMode: mode)
         }
         row["ast"] = astShape(template.ast, primaries: primaryBindings)
         let inspection = try engine.inspect(template)
@@ -197,7 +198,7 @@ private func observe(_ fixture: Input, variant: String, primaryBindings: Bool = 
                 }
             }))
         }
-        if profile == .grammar {
+        if profile == .grammar || profile == .condition {
             let extra: LiquidObject = ["lower": -2, "upper": 4, "textLo": "2", "textHi": "4", "fraction": 2.5,
                 "bounds": ["lo": 2, "hi": 4], "left": "lo", "right": "hi",
                 "selectors": ["left": "lo", "right": "hi"]]
@@ -711,7 +712,7 @@ private func benchmark(_ args: [String]) throws {
         if variant == "combined" {
             var parser = try SPParser(source, mode: .lax)
             let result: SPResult
-            do { result = try parser.parse() }
+            do { result = try profile == .condition ? parser.conditionHarness() : parser.parse() }
             catch {
                 row["work"] = parser.observedWork
                 throw error
@@ -843,9 +844,10 @@ private func lookupBenchmark(_ args: [String]) async throws {
             try await grammarResourceControls()
         case "expression-resources":
             try await expressionResourceControls()
-        case "numeric", "grammar":
+        case "numeric", "grammar", "condition":
             try require(args.count == 3, "expected profile <variant> <fixtures>")
-            try await primaryControls(args[1], path: args[2], profile: args[0] == "numeric" ? .numeric : .grammar)
+            let profile: ProbeProfile = args[0] == "numeric" ? .numeric : args[0] == "condition" ? .condition : .grammar
+            try await primaryControls(args[1], path: args[2], profile: profile)
         case "lookup":
             try require(args.count == 3, "expected lookup <variant> <fixtures>")
             try await primaryControls(args[1], path: args[2], lookup: true)
