@@ -409,7 +409,7 @@ extension Renderer {
     // Returns nil for non-finite values, whose existing ordering remains in
     // compareValues. Int.min is an exact power of two in binary floating point;
     // its negation is the exclusive upper boundary, unlike Double(Int.max).
-    private func compareInteger(_ integer: Int, toFiniteDouble floating: Double) -> Int? {
+    internal func compareInteger(_ integer: Int, toFiniteDouble floating: Double) -> Int? {
         guard floating.isFinite else { return nil }
         let upperBound = -Double(Int.min)
         if floating >= upperBound { return -1 }
