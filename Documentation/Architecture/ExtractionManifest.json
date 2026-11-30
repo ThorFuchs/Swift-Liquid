@@ -160,6 +160,13 @@
       "qualification": "Independent source-bound property-sort regression and qualification; reconcile separately with SP02.5."
     },
     {
+      "area": "SP02.2c range integer-text domain",
+      "scopeDecision": "Reject recognized overflowing signed integer prefixes in range endpoints rather than silently rounding them through Double; retain finite-decimal and nonnumeric handling.",
+      "changes": ["Distinguish a missing integer prefix from an out-of-domain prefix and preserve the existing range error and evaluation precedence."],
+      "files": ["Sources/Liquid/Rendering/Renderer+Expressions.swift", "Tests/LiquidTests/RangeIntegerDomainTests.swift", "Documentation/Architecture/SourceParser/SP022C.md"],
+      "qualification": "Independent source-bound integer-prefix regression and qualification; reconcile separately with SP02.5."
+    },
+    {
       "area": "SP02.4 bounded source-owned expression recovery",
       "scopeDecision": "Select parser mode directly and admit only explicitly bounded recovery within already owned output spans; preserve all operational errors and protected source regions.",
       "changes": [
