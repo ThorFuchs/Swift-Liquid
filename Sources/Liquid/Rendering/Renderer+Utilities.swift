@@ -405,10 +405,39 @@ extension Renderer {
         return value is Int || value is Double || value is String
     }
 
+    // Returns nil for non-finite values, whose existing ordering remains in
+    // compareValues. Int.min is an exact power of two in binary floating point;
+    // its negation is the exclusive upper boundary, unlike Double(Int.max).
+    private func compareInteger(_ integer: Int, toFiniteDouble floating: Double) -> Int? {
+        guard floating.isFinite else { return nil }
+        let upperBound = -Double(Int.min)
+        if floating >= upperBound { return -1 }
+        if floating < -upperBound { return 1 }
+        let truncated = floating.rounded(.towardZero)
+        guard let integral = Int(exactly: truncated) else { return nil }
+        if integer < integral { return -1 }
+        if integer > integral { return 1 }
+        if floating > truncated { return -1 }
+        if floating < truncated { return 1 }
+        return 0
+    }
+
     internal func compareValues(_ left: Any, _ right: Any) throws -> Int {
         let left = systemPrimary(left); let right = systemPrimary(right)
         if let left = left as? Int, let right = right as? Int {
             return left == right ? 0 : (left < right ? -1 : 1)
+        }
+        // Preserve exact Int identity: Foundation's NSNumber bridging can make
+        // an object castable to both numeric types (and even Bool).
+        if type(of: left) == Int.self, type(of: right) == Double.self,
+           let integer = left as? Int, let floating = right as? Double,
+           let comparison = compareInteger(integer, toFiniteDouble: floating) {
+            return comparison
+        }
+        if type(of: left) == Double.self, type(of: right) == Int.self,
+           let floating = left as? Double, let integer = right as? Int,
+           let comparison = compareInteger(integer, toFiniteDouble: floating) {
+            return -comparison
         }
         // Both numeric (Int or Double, but NOT String coerced to number)
         let leftIsNumeric = left is Int || left is Double || left is RuntimeNonFinite
