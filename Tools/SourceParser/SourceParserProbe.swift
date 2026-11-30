@@ -157,6 +157,15 @@ private func observe(_ fixture: Input, variant: String, primaryBindings: Bool = 
             template = result.template
             row["frames"] = frameRecords(result.frames)
             row["work"] = result.work
+            if !result.recoveries.isEmpty {
+                row["recoveries"] = result.recoveries.map { recovery in
+                    ["diagnostic": recovery.diagnostic,
+                     "span": [recovery.span.start.offset, recovery.span.end.offset],
+                     "sourceBytes": Array(result.source.bytes[recovery.span.range]),
+                     "line": result.source.line(at: recovery.span.start.offset),
+                     "column": result.source.column(at: recovery.span.start.offset)] as [String: Any]
+                }
+            }
         } else {
             let oracleSource = profile == .condition && !representative ? source + "T{% else %}F{% endif %}" : source
             template = try LiquidTemplate(oracleSource, syntaxMode: mode)

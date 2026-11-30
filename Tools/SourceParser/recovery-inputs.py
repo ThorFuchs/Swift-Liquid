@@ -9,5 +9,5 @@ for case in cases:
   row={'id':'sp024/'+case['name']+'/'+mode,'mode':mode,'sourceBytes':list(case['source'].encode()),'expected':policy['outcome'],'expectedCalls':policy.get('calls',{})}
   if 'output' in policy:row['expectedBytes']=list(policy['output'].encode())
   rows.append(row)
-assert len(rows)==len({r['id'] for r in rows})==54
+assert len(rows)==len({r['id'] for r in rows})==75
 print(json.dumps(rows,ensure_ascii=False))

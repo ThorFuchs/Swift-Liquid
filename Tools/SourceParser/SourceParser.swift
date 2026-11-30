@@ -196,11 +196,25 @@ enum SPFailure: Error {
     case invalidOwnership
 }
 
+struct SPRecovery: Sendable {
+    let diagnostic: String
+    let span: SPSourceSpan
+}
+
+// Only source-grammar failures are represented here. Cancellation, budget and
+// other operational errors remain thrown and cannot become recovery outcomes.
+enum SPExpressionOutcome {
+    case success(LiquidExpression)
+    case recovered(LiquidExpression, SPRecovery)
+    case rejected(SPFailure)
+}
+
 struct SPResult {
     let template: LiquidTemplate
     let source: SPSourceBuffer
     let frames: [SPOwnedFrame]
     let work: [Int]
+    let recoveries: [SPRecovery]
 }
 
 extension LiquidTemplate {
@@ -219,13 +233,16 @@ struct SPParser {
     private var budget: SPBudget
     private let afterCompletion: (@Sendable () -> Void)?
     private let conditionCheckpoint: (@Sendable (String, Int) -> Void)?
+    private let recoveryCheckpoint: (@Sendable (String, Int) -> Void)?
+    private var recoveries: [SPRecovery] = []
     var observedWork: [Int] { budget.work }
 
     init(_ source: String, mode: LiquidSyntaxMode, name: String = "root",
          limits: LiquidLimits = .default,
          workCeiling: Int? = nil, afterCompletion: (@Sendable () -> Void)? = nil,
          checkpoint: (@Sendable (SPPhase, Int) -> Void)? = nil,
-         conditionCheckpoint: (@Sendable (String, Int) -> Void)? = nil) throws {
+         conditionCheckpoint: (@Sendable (String, Int) -> Void)? = nil,
+         recoveryCheckpoint: (@Sendable (String, Int) -> Void)? = nil) throws {
         try limits.validate()
         try Task.checkCancellation()
         let size = source.utf8.count
@@ -236,6 +253,7 @@ struct SPParser {
         self.limits = limits
         self.afterCompletion = afterCompletion
         self.conditionCheckpoint = conditionCheckpoint
+        self.recoveryCheckpoint = recoveryCheckpoint
         self.budget = budget
     }
 
@@ -304,7 +322,7 @@ struct SPParser {
             try budget.step(.completion)
             afterCompletion?()
             return SPResult(template: LiquidTemplate(spAst: ast, original: source.text, mode: mode),
-                            source: source, frames: document.frames, work: budget.work)
+                            source: source, frames: document.frames, work: budget.work, recoveries: [])
         } catch SPFailure.syntax(let message, let offset) {
             throw LiquidError.syntax(message: message, line: source.line(at: offset), column: source.column(at: offset))
         }
@@ -350,6 +368,7 @@ struct SPParser {
     }
 
     private mutating func project() throws -> SPResult {
+        recoveries.removeAll(keepingCapacity: true)
         let document = try frame()
         var nodes: [ASTNode] = []
         var statements: [ASTNode] = []
@@ -386,11 +405,58 @@ struct SPParser {
         }
         if liquidParent != nil { nodes.append(.liquid(body: statements)) }
         let ast = ASTNode.template(nodes)
+        if !recoveries.isEmpty { try validateRecoveryASTWork(ast) }
         try validateTemplate(ast, limits: limits)
         try budget.step(.completion)
         afterCompletion?()
         return SPResult(template: LiquidTemplate(spAst: ast, original: source.text, mode: mode),
-                        source: source, frames: document.frames, work: budget.work)
+                        source: source, frames: document.frames, work: budget.work, recoveries: recoveries)
+    }
+
+    // Recovery may precede independently owned later frames. Validate the
+    // resulting tree iteratively, charging every visit and child edge before
+    // the shared validator. No tree escapes on cancellation or exhaustion.
+    private mutating func validateRecoveryASTWork(_ ast: ASTNode) throws {
+        var nodes = [ast]
+        var expressions: [LiquidExpression] = []
+        var visited = 0
+        func checkpoint(_ count: Int) throws {
+            if count.isMultiple(of: 32) {
+                recoveryCheckpoint?("ast-validation", count)
+                try Task.checkCancellation()
+            }
+        }
+        while let node = nodes.popLast() {
+            try checkpoint(visited)
+            visited += 1
+            try budget.step(.validation)
+            for child in node.children { try budget.step(.validation); nodes.append(child) }
+            for expression in node.expressions { try budget.step(.validation); expressions.append(expression) }
+        }
+        while let expression = expressions.popLast() {
+            try checkpoint(visited)
+            visited += 1
+            try budget.step(.validation)
+            func append(_ child: LiquidExpression) throws {
+                try budget.step(.validation)
+                expressions.append(child)
+            }
+            switch expression {
+            case .binary(let left, _, let right), .unknownCondition(let left, _, let right),
+                 .range(let left, let right), .access(let left, let right, _):
+                try append(left); try append(right)
+            case .unary(_, let value), .systemAccess(let value, _):
+                try append(value)
+            case .filtered(let value, let filters):
+                try append(value)
+                for filter in filters {
+                    for argument in filter.arguments { try append(argument) }
+                    for argument in filter.namedArguments { try append(argument.value) }
+                }
+            case .literal, .variable: break
+            case .call, .test: throw LiquidError.syntax(message: "Expression is outside standard Liquid", line: nil, column: nil)
+            }
+        }
     }
 
     private func location(_ offset: Int, suppressErrorText: Bool = false) -> RenderLocation {
@@ -437,7 +503,14 @@ struct SPParser {
         var expression = try SPExpressionReader(source: source, span: span, mode: mode,
                                                 depthLimit: limits.nestingDepth, budget: budget)
         defer { budget = expression.budget }
-        return try expression.expression(allowEmpty: allowEmpty)
+        switch try expression.expression(allowEmpty: allowEmpty, checkpoint: recoveryCheckpoint) {
+        case .success(let value): return value
+        case .recovered(let value, let recovery):
+            guard span.contains(recovery.span) else { throw SPFailure.invalidOwnership }
+            recoveries.append(recovery)
+            return value
+        case .rejected(let failure): throw failure
+        }
     }
 
     private mutating func identifier(_ cursor: inout Int, end: Int) throws -> InlineString {

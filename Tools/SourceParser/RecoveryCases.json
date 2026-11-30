@@ -1,20 +1,333 @@
 [
- {"name":"bang-terminal","source":"{{ obj.color ! }}","lax":{"outcome":"output","output":"red"},"strict":{"outcome":"syntax"},"strict2":{"outcome":"syntax"}},
- {"name":"bang-true","source":"{{ obj.color ! true }}","lax":{"outcome":"output","output":"red"},"strict":{"outcome":"syntax"},"strict2":{"outcome":"syntax"}},
- {"name":"bang-host-base","source":"{{ h.v ! true }}","lax":{"outcome":"output","output":"H","calls":{"host":1}},"strict":{"outcome":"syntax"},"strict2":{"outcome":"syntax"}},
- {"name":"bang-host-tail","source":"{{ h.v ! hidden.v }}","lax":{"outcome":"unsupported"},"strict":{"outcome":"syntax"},"strict2":{"outcome":"syntax"}},
- {"name":"bang-filter-tail","source":"{{ h.v ! true | visible_probe }}","lax":{"outcome":"unsupported"},"strict":{"outcome":"syntax"},"strict2":{"outcome":"syntax"}},
- {"name":"bang-adjacent-frame","source":"{{ obj.color ! true }}{{ h.v }}","lax":{"outcome":"output","output":"redH","calls":{"host":1}},"strict":{"outcome":"syntax"},"strict2":{"outcome":"syntax"}},
- {"name":"bang-protected","source":"{% comment %}{{ h.v ! true }}{% endcomment %}{% raw %}{{ h.v ! true }}{% endraw %}{{ obj.color ! true }}","lax":{"outcome":"output","output":"{{ h.v ! true }}red"},"strict":{"outcome":"syntax"},"strict2":{"outcome":"syntax"}},
- {"name":"quoted-bang-data","source":"{{ '!' }}","all":{"outcome":"output","output":"!"}},
- {"name":"dash-digit","source":"{{ a-1 }}","all":{"outcome":"output","output":"dash-digit"}},
- {"name":"double-dash","source":"{{ a--b }}","all":{"outcome":"output","output":"double-dash"}},
- {"name":"extra-quote","source":"{{ 'abc' | append:\"x\"\" | z\" | append: \"q\" }}","lax":{"outcome":"unsupported"},"strict":{"outcome":"syntax"},"strict2":{"outcome":"syntax"}},
- {"name":"unknown-call","source":"{{ h['v']() }}","lax":{"outcome":"unsupported"},"strict":{"outcome":"syntax"},"strict2":{"outcome":"syntax"}},
- {"name":"leading-plus","source":"{{ +1 }}","lax":{"outcome":"unsupported"},"strict":{"outcome":"syntax"},"strict2":{"outcome":"syntax"}},
- {"name":"leading-dot","source":"{{ .25 }}","lax":{"outcome":"unsupported"},"strict":{"outcome":"syntax"},"strict2":{"outcome":"syntax"}},
- {"name":"trailing-dot","source":"{{ 1. }}","lax":{"outcome":"unsupported"},"strict":{"outcome":"syntax"},"strict2":{"outcome":"syntax"}},
- {"name":"exponent","source":"{{ 1e3 }}","lax":{"outcome":"unsupported"},"strict":{"outcome":"syntax"},"strict2":{"outcome":"syntax"}},
- {"name":"digit-leading-name","source":"{{ 123abc }}","lax":{"outcome":"unsupported"},"strict":{"outcome":"syntax"},"strict2":{"outcome":"syntax"}},
- {"name":"unparenthesized-range","source":"{{ 1..3 }}","lax":{"outcome":"unsupported"},"strict":{"outcome":"syntax"},"strict2":{"outcome":"syntax"}}
+  {
+    "name": "bang-terminal",
+    "source": "{{ obj.color ! }}",
+    "lax": {
+      "outcome": "output",
+      "output": "red"
+    },
+    "strict": {
+      "outcome": "syntax"
+    },
+    "strict2": {
+      "outcome": "syntax"
+    }
+  },
+  {
+    "name": "bang-true",
+    "source": "{{ obj.color ! true }}",
+    "lax": {
+      "outcome": "output",
+      "output": "red"
+    },
+    "strict": {
+      "outcome": "syntax"
+    },
+    "strict2": {
+      "outcome": "syntax"
+    }
+  },
+  {
+    "name": "bang-host-base",
+    "source": "{{ h.v ! true }}",
+    "lax": {
+      "outcome": "output",
+      "output": "H",
+      "calls": {
+        "host": 1
+      }
+    },
+    "strict": {
+      "outcome": "syntax"
+    },
+    "strict2": {
+      "outcome": "syntax"
+    }
+  },
+  {
+    "name": "bang-host-tail",
+    "source": "{{ h.v ! hidden.v }}",
+    "lax": {
+      "outcome": "unsupported"
+    },
+    "strict": {
+      "outcome": "syntax"
+    },
+    "strict2": {
+      "outcome": "syntax"
+    }
+  },
+  {
+    "name": "bang-filter-tail",
+    "source": "{{ h.v ! true | visible_probe }}",
+    "lax": {
+      "outcome": "unsupported"
+    },
+    "strict": {
+      "outcome": "syntax"
+    },
+    "strict2": {
+      "outcome": "syntax"
+    }
+  },
+  {
+    "name": "bang-adjacent-frame",
+    "source": "{{ obj.color ! true }}{{ h.v }}",
+    "lax": {
+      "outcome": "output",
+      "output": "redH",
+      "calls": {
+        "host": 1
+      }
+    },
+    "strict": {
+      "outcome": "syntax"
+    },
+    "strict2": {
+      "outcome": "syntax"
+    }
+  },
+  {
+    "name": "bang-protected",
+    "source": "{% comment %}{{ h.v ! true }}{% endcomment %}{% raw %}{{ h.v ! true }}{% endraw %}{{ obj.color ! true }}",
+    "lax": {
+      "outcome": "output",
+      "output": "{{ h.v ! true }}red"
+    },
+    "strict": {
+      "outcome": "syntax"
+    },
+    "strict2": {
+      "outcome": "syntax"
+    }
+  },
+  {
+    "name": "quoted-bang-data",
+    "source": "{{ '!' }}",
+    "all": {
+      "outcome": "output",
+      "output": "!"
+    }
+  },
+  {
+    "name": "dash-digit",
+    "source": "{{ a-1 }}",
+    "all": {
+      "outcome": "output",
+      "output": "dash-digit"
+    }
+  },
+  {
+    "name": "double-dash",
+    "source": "{{ a--b }}",
+    "all": {
+      "outcome": "output",
+      "output": "double-dash"
+    }
+  },
+  {
+    "name": "extra-quote",
+    "source": "{{ 'abc' | append:\"x\"\" | z\" | append: \"q\" }}",
+    "lax": {
+      "outcome": "unsupported"
+    },
+    "strict": {
+      "outcome": "syntax"
+    },
+    "strict2": {
+      "outcome": "syntax"
+    }
+  },
+  {
+    "name": "unknown-call",
+    "source": "{{ h['v']() }}",
+    "lax": {
+      "outcome": "unsupported"
+    },
+    "strict": {
+      "outcome": "syntax"
+    },
+    "strict2": {
+      "outcome": "syntax"
+    }
+  },
+  {
+    "name": "leading-plus",
+    "source": "{{ +1 }}",
+    "lax": {
+      "outcome": "unsupported"
+    },
+    "strict": {
+      "outcome": "syntax"
+    },
+    "strict2": {
+      "outcome": "syntax"
+    }
+  },
+  {
+    "name": "leading-dot",
+    "source": "{{ .25 }}",
+    "lax": {
+      "outcome": "unsupported"
+    },
+    "strict": {
+      "outcome": "syntax"
+    },
+    "strict2": {
+      "outcome": "syntax"
+    }
+  },
+  {
+    "name": "trailing-dot",
+    "source": "{{ 1. }}",
+    "lax": {
+      "outcome": "unsupported"
+    },
+    "strict": {
+      "outcome": "syntax"
+    },
+    "strict2": {
+      "outcome": "syntax"
+    }
+  },
+  {
+    "name": "exponent",
+    "source": "{{ 1e3 }}",
+    "lax": {
+      "outcome": "unsupported"
+    },
+    "strict": {
+      "outcome": "syntax"
+    },
+    "strict2": {
+      "outcome": "syntax"
+    }
+  },
+  {
+    "name": "digit-leading-name",
+    "source": "{{ 123abc }}",
+    "lax": {
+      "outcome": "unsupported"
+    },
+    "strict": {
+      "outcome": "syntax"
+    },
+    "strict2": {
+      "outcome": "syntax"
+    }
+  },
+  {
+    "name": "unparenthesized-range",
+    "source": "{{ 1..3 }}",
+    "lax": {
+      "outcome": "unsupported"
+    },
+    "strict": {
+      "outcome": "syntax"
+    },
+    "strict2": {
+      "outcome": "syntax"
+    }
+  },
+  {
+    "name": "bang-no-left-space",
+    "source": "{{ obj.color!true }}",
+    "lax": {
+      "outcome": "unsupported"
+    },
+    "strict": {
+      "outcome": "syntax"
+    },
+    "strict2": {
+      "outcome": "syntax"
+    }
+  },
+  {
+    "name": "bang-no-right-space",
+    "source": "{{ obj.color !true }}",
+    "lax": {
+      "outcome": "unsupported"
+    },
+    "strict": {
+      "outcome": "syntax"
+    },
+    "strict2": {
+      "outcome": "syntax"
+    }
+  },
+  {
+    "name": "bang-false-tail",
+    "source": "{{ obj.color ! false }}",
+    "lax": {
+      "outcome": "unsupported"
+    },
+    "strict": {
+      "outcome": "syntax"
+    },
+    "strict2": {
+      "outcome": "syntax"
+    }
+  },
+  {
+    "name": "bang-identifier-tail",
+    "source": "{{ h.v ! truejunk }}",
+    "lax": {
+      "outcome": "unsupported"
+    },
+    "strict": {
+      "outcome": "syntax"
+    },
+    "strict2": {
+      "outcome": "syntax"
+    }
+  },
+  {
+    "name": "independent-host",
+    "source": "{{ h.v ! true }}{{ visible.v }}",
+    "lax": {
+      "outcome": "output",
+      "output": "HV",
+      "calls": {
+        "host": 1,
+        "independentHost": 1
+      }
+    },
+    "strict": {
+      "outcome": "syntax"
+    },
+    "strict2": {
+      "outcome": "syntax"
+    }
+  },
+  {
+    "name": "partial-projection-rejected",
+    "source": "{{ h.v ! true }}{% render 'p' %}",
+    "lax": {
+      "outcome": "unsupported"
+    },
+    "strict": {
+      "outcome": "syntax"
+    },
+    "strict2": {
+      "outcome": "syntax"
+    }
+  },
+  {
+    "name": "independent-liquid",
+    "source": "{{ h.v ! true }}{% liquid\n echo visible.v\n%}",
+    "lax": {
+      "outcome": "output",
+      "output": "HV",
+      "calls": {
+        "host": 1,
+        "independentHost": 1
+      }
+    },
+    "strict": {
+      "outcome": "syntax"
+    },
+    "strict2": {
+      "outcome": "syntax"
+    }
+  }
 ]

@@ -25,15 +25,45 @@ struct SPExpressionReader {
         }
     }
 
-    mutating func expression(allowEmpty: Bool = false) throws -> LiquidExpression {
+    // Select a policy directly. No strict-first retry or refund of consumed work.
+    mutating func expression(allowEmpty: Bool = false,
+                             checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> SPExpressionOutcome {
+        do {
+            switch mode {
+            case .lax: return try expressionBody(allowEmpty: allowEmpty, lax: true, checkpoint: checkpoint)
+            case .strict: return try expressionBody(allowEmpty: allowEmpty, lax: false, checkpoint: checkpoint)
+            case .strict2: return try expressionBody(allowEmpty: allowEmpty, lax: false, checkpoint: checkpoint)
+            }
+        } catch let failure as SPFailure {
+            return .rejected(failure)
+        }
+    }
+
+    private mutating func expressionBody(allowEmpty: Bool, lax: Bool,
+                                          checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPExpressionOutcome {
         if allowEmpty {
             try skipSpace()
-            if cursor.current == nil { return try make(.literal(.null)).expression }
+            if cursor.current == nil { return try .success(make(.literal(.null)).expression) }
+        }
+        if lax, allowEmpty, let byte = cursor.current, isDigit(byte),
+           let root = try laxDigitLeadingRoot(checkpoint: checkpoint) {
+            return root
         }
         let base = try primary(remaining: depthLimit).expression
         var filters: [Filter] = []
         while let byte = cursor.current {
-            guard byte == 124 else { throw SPFailure.unsupported("expression suffix", cursor.offset) }
+            if byte != 124 {
+                if lax, allowEmpty, filters.isEmpty, byte == 33, precededBySpace() {
+                    return try recoverExclamation(base, checkpoint: checkpoint)
+                }
+                if lax, allowEmpty, filters.isEmpty, byte == 40 {
+                    return try recoverEmptyCall(base, checkpoint: checkpoint)
+                }
+                if !lax, let reason = try strictSuffixReason(byte) {
+                    throw SPFailure.syntax(reason, cursor.offset)
+                }
+                throw SPFailure.unsupported("expression suffix", cursor.offset)
+            }
             try advance()
             try skipSpace()
             let name = try identifier(predicate: false)
@@ -48,9 +78,126 @@ struct SPExpressionReader {
             try budget.step(.expression)
             filters.append(Filter(name: name, arguments: arguments, namedArguments: namedArguments))
         }
-        guard !filters.isEmpty else { return base }
+        guard !filters.isEmpty else { return .success(base) }
         try budget.step(.expression)
-        return .filtered(expr: base, filters: filters)
+        return .success(.filtered(expr: base, filters: filters))
+    }
+
+    // Only the entire suffix "!" or "! true" is admitted. No later token,
+    // filter, callback, or frame can be selected by this recovery path.
+    private mutating func recoverExclamation(_ base: LiquidExpression,
+                                             checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPExpressionOutcome {
+        let start = cursor.offset
+        checkpoint?("suffix", start)
+        try Task.checkCancellation()
+        try advance()
+        try budget.step(.expression)
+        let separated = cursor.current.map(isASCIISpace) ?? false
+        try skipSpace()
+        if cursor.current != nil {
+            guard separated, try consumeWord("true"), cursor.current == nil else {
+                checkpoint?("rejection", cursor.offset)
+                try Task.checkCancellation()
+                throw SPFailure.unsupported("unapproved lax suffix", start)
+            }
+        }
+        checkpoint?("validation", cursor.offset)
+        try Task.checkCancellation()
+        guard let span = cursor.source.span(start, cursor.offset), cursor.span.contains(span) else {
+            throw SPFailure.invalidOwnership
+        }
+        try budget.step(.validation)
+        return .recovered(base, SPRecovery(diagnostic: "Ignored standalone exclamation suffix", span: span))
+    }
+
+    // A digit-leading lax root is accepted only when the entire owned output
+    // expression is one contiguous ASCII token. The lookahead does not advance
+    // the cursor and every inspection is charged even when the alternative fails.
+    private mutating func laxDigitLeadingRoot(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPExpressionOutcome? {
+        let start = cursor.offset, end = cursor.span.end.offset
+        var position = start
+        checkpoint?("digit-lookahead", position)
+        try Task.checkCancellation()
+        while position < end {
+            try budget.step(.expression)
+            guard isDigit(cursor.source.bytes[position]) else { break }
+            position += 1
+        }
+        if position < end { try budget.step(.expression) }
+        guard position < end, isASCIILetterOrUnderscore(cursor.source.bytes[position]) else {
+            checkpoint?("digit-rejection", position)
+            try Task.checkCancellation()
+            return nil
+        }
+        while position < end {
+            try budget.step(.expression)
+            let byte = cursor.source.bytes[position]
+            guard isASCIILetterOrUnderscore(byte) || isDigit(byte) || byte == 45 else { break }
+            position += 1
+        }
+        let tokenEnd = position
+        while position < end {
+            try budget.step(.expression)
+            guard isASCIISpace(cursor.source.bytes[position]) else { break }
+            position += 1
+        }
+        guard position == end else {
+            checkpoint?("digit-rejection", position)
+            try Task.checkCancellation()
+            return nil
+        }
+        let name = cursor.source.value(start..<tokenEnd)
+        while cursor.offset < end { try advance() }
+        guard let span = cursor.source.span(start, tokenEnd), cursor.span.contains(span) else {
+            throw SPFailure.invalidOwnership
+        }
+        checkpoint?("digit-validation", tokenEnd)
+        try Task.checkCancellation()
+        try budget.step(.validation)
+        return try .recovered(make(.variable(name)).expression,
+                              SPRecovery(diagnostic: "Interpreted digit-leading lax root", span: span))
+    }
+
+    private func isASCIILetterOrUnderscore(_ byte: UInt8) -> Bool {
+        (65...90).contains(byte) || (97...122).contains(byte) || byte == 95
+    }
+
+    // An empty pair of parentheses may be ignored only as the complete suffix
+    // of an already authorized output primary. Arguments and later filters
+    // remain terminal; no identifier or delimiter search is performed.
+    private mutating func recoverEmptyCall(_ base: LiquidExpression,
+                                            checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPExpressionOutcome {
+        let start = cursor.offset
+        checkpoint?("call-suffix", start)
+        try Task.checkCancellation()
+        try advance()
+        try budget.step(.expression)
+        guard cursor.current == 41 else {
+            checkpoint?("call-rejection", cursor.offset)
+            try Task.checkCancellation()
+            throw SPFailure.unsupported("unapproved lax suffix", start)
+        }
+        try advance()
+        try skipSpace()
+        guard cursor.current == nil, let span = cursor.source.span(start, cursor.offset), cursor.span.contains(span) else {
+            checkpoint?("call-rejection", cursor.offset)
+            try Task.checkCancellation()
+            throw SPFailure.unsupported("unapproved lax suffix", start)
+        }
+        checkpoint?("call-validation", cursor.offset)
+        try Task.checkCancellation()
+        try budget.step(.validation)
+        return .recovered(base, SPRecovery(diagnostic: "Ignored empty call suffix", span: span))
+    }
+
+    private mutating func strictSuffixReason(_ byte: UInt8) throws -> String? {
+        switch byte {
+        case 33: return "Unexpected character !"
+        case 34, 39: return "Expected end_of_string but found string"
+        case 40: return "Expected end_of_string but found open_round"
+        case 46: return try following() == 46 ? "Expected end_of_string but found dotdot" : "Expected end_of_string but found dot"
+        default: return identifierStart(byte) ? "Expected end_of_string but found id" : nil
+        }
     }
 
     // Each comparison is collected before building the bounded right-associated
@@ -236,6 +383,8 @@ struct SPExpressionReader {
             return try lookups(from: make(.variable(InlineString(""))), remaining: remaining, rangeEndpoint: rangeEndpoint)
         }
         if first == 93 { throw SPFailure.syntax("Expected expression", start) }
+        if mode != .lax && first == 43 { throw SPFailure.syntax("Unexpected character +", start) }
+        if mode != .lax && first == 46 { throw SPFailure.syntax("[:dot, \".\"] is not a valid expression", start) }
         let name = try identifier()
         try skipSpace()
         return try namedPrimary(name, remaining: remaining, rangeEndpoint: rangeEndpoint)
@@ -381,8 +530,7 @@ struct SPExpressionReader {
             throw SPFailure.unsupported("identifier or primary outside slice", start)
         }
         while let byte = cursor.current {
-            let internalDash = byte == 45 ? (try following()).map(identifierStart) == true : false
-            guard identifierStart(byte) || isDigit(byte) || internalDash else { break }
+            guard identifierStart(byte) || isDigit(byte) || byte == 45 else { break }
             try advance()
         }
         if predicate, cursor.current == 63 { try advance() }
