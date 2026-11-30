@@ -32,4 +32,25 @@ struct ExactRangeTests {
         #expect(try await engine.render(template: nearMax, syntaxMode: mode) ==
                 "9223372036854775806|9223372036854775807|")
     }
+    @Test(arguments: [LiquidSyntaxMode.lax, .strict, .strict2])
+    func nullEndpointsCoerceToZero(mode: LiquidSyntaxMode) async throws {
+        let engine = LiquidEngine()
+        let context: LiquidObject = ["lower": -2, "upper": 2, "none": nil, "box": ["value": nil]]
+        let cases: [(String, String)] = [
+            ("{{ (lower..missing) }}", "-2..0"),
+            ("{{ (missing..upper) }}", "0..2"),
+            ("{{ (missing..missing) }}", "0..0"),
+            ("{{ (none..none) }}", "0..0"),
+            ("{{ (box.value..upper) }}", "0..2"),
+            ("{{ (upper..none) }}", "2..0"),
+        ]
+        for (source, expected) in cases {
+            let result = try await engine.renderWithDiagnostics(
+                LiquidTemplate(source, syntaxMode: mode), context: context
+            )
+            #expect(result.output == expected, "\(source) in \(mode)")
+            #expect(result.diagnostics.isEmpty)
+        }
+    }
+
 }
