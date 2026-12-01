@@ -308,12 +308,6 @@ struct SPExpressionReader {
             if try consumeWord("contains") { return .contains }
         }
         guard let first = cursor.current else { return nil }
-        if mode == .lax, !precededBySpace(), first == 61 || first == 33 || first == 60 || first == 62 {
-            let previous = cursor.source.bytes[cursor.offset - 1]
-            if previous != 39 && previous != 34 && previous != 41 {
-                throw SPFailure.unsupported("adjacent lax comparison operator", cursor.offset)
-            }
-        }
         let second = try following()
         let op: BinaryOp
         let width: Int

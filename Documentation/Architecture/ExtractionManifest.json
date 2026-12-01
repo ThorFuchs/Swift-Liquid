@@ -122,6 +122,21 @@
   ],
   "adaptations": [
     {
+      "area": "SP02.5.1 adjacent symbolic conditions",
+      "scopeDecision": "Recognize complete symbolic comparisons at the owned cursor in every parser mode without granting suffix-search or block-parsing authority.",
+      "changes": [
+        "Remove the lax-only adjacency rejection while retaining the existing longest-token comparison production."
+      ],
+      "files": [
+        "Tools/SourceParser/PrimaryExpression.swift",
+        "Tools/SourceParser/AdjacentComparisonCases.json",
+        "Tools/SourceParser/AdjacentExtendedCases.json",
+        "Tools/SourceParser/AdjacentCapabilityControls.swift",
+        "Documentation/Architecture/SourceParser/SP0251.md"
+      ],
+      "qualification": "Retain raw reference differences and qualify the controlled operator matrix, ownership, cancellation and full source-bound lanes."
+    },
+    {
       "area": "SP02.3b primitive numeric sort precision",
       "scopeDecision": "Keep native integer and finite mixed numeric comparisons exact in the existing scalar sort comparator; preserve other admissions and fallbacks.",
       "changes": ["Use direct integer comparison and the established mixed Int/Double helper instead of rounding integer operands through Double."],
