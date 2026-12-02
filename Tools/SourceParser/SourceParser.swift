@@ -505,7 +505,10 @@ struct SPParser {
                     }
                     let expected = blocks[last].kind == .conditional ? "endif" : "endunless"
                     guard parts.name == expected else { throw SPFailure.syntax("Mismatched closing directive", opening) }
-                    try emptyBlockDirectiveBody(frame)
+                    // The matching close has already been established in the
+                    // current owned frame. Its remaining bytes are inert data,
+                    // not an expression or a source of further directives.
+                    try inertClosingSuffix(parts.rest, in: frame.body)
                     try budget.step(.validation)
                     blockCheckpoint?("close", opening)
                     try Task.checkCancellation()
@@ -662,13 +665,13 @@ struct SPParser {
         return value
     }
 
-    private mutating func emptyBlockDirectiveBody(_ frame: SPOwnedFrame) throws {
-        guard frame.executable else { throw SPFailure.invalidOwnership }
-        let parts = try tagParts(frame.body.range)
-        var position = parts.rest.lowerBound
-        try skipSpace(&position, end: parts.rest.upperBound, phase: .validation)
-        guard position == parts.rest.upperBound else {
-            throw SPFailure.syntax("Unexpected closing directive arguments", position)
+    private mutating func inertClosingSuffix(_ range: Range<Int>, in owner: SPSourceSpan) throws {
+        _ = try child(range, of: owner)
+        var position = range.lowerBound
+        while position < range.upperBound {
+            let amount = min(256, range.upperBound - position)
+            try budget.step(.validation, by: amount)
+            position += amount
         }
     }
 
