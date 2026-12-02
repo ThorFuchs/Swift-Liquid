@@ -579,6 +579,7 @@ public struct LiquidEngine: Sendable {
                     loopIterations: limits.loopIterations - renderer.budget.remainingIterations,
                     admittedValues: limits.contextValues - renderer.budget.remainingValues)
             }
+            try Task.checkCancellation()
             return (LiquidRenderResult(output: output, diagnostics: renderer.diagnostics), metrics)
         } catch {
             if locateFailures, error is RenderError, let diagnostic = renderer.firstFailure {
@@ -631,6 +632,7 @@ public struct LiquidEngine: Sendable {
         do {
             let result = try await renderer.render(prepared.root, with: RuntimeVariables(roots))
             try renderer.budget.output(result)
+            try Task.checkCancellation()
             return result
         } catch { throw publicError(error) }
     }

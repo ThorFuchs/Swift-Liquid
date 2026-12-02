@@ -595,7 +595,7 @@ internal final class Lexer {
         }
     }
 
-    private func tokenizeVariable(_ tokens: inout [Token], start: TokenPosition) throws(LexerError) {
+    private func tokenizeVariable(_ tokens: inout [Token], start: TokenPosition) throws {
         advanceASCII() // consume first {
         advanceASCII() // consume second {
 
@@ -716,13 +716,17 @@ internal final class Lexer {
 
             case Self.doubleQuote, Self.singleQuote:
                 var probe = byteIndex + 1
-                while probe < end && bytes[probe].isWhitespaceByte { probe += 1 }
+                while probe < end && bytes[probe].isWhitespaceByte {
+                    if probe & 255 == 0 { try Task.checkCancellation() }
+                    probe += 1
+                }
                 let atBoundary = probe < end && (bytes[probe] == Self.pipe ||
                     (bytes[probe] == Self.closeBrace && probe + 1 < end && bytes[probe + 1] == Self.closeBrace))
                 var laterQuote: Int?
                 if atBoundary {
                     var scan = probe
                     while scan < end {
+                        if scan & 255 == 0 { try Task.checkCancellation() }
                         if bytes[scan] == Self.closeBrace && scan + 1 < end && bytes[scan + 1] == Self.closeBrace { break }
                         if bytes[scan] == byte { laterQuote = scan; break }
                         scan += 1
@@ -1297,7 +1301,7 @@ internal final class Lexer {
         }
     }
     
-    private func tokenizeString(_ tokens: inout [Token], start: TokenPosition, quote: UInt8) throws(LexerError) {
+    private func tokenizeString(_ tokens: inout [Token], start: TokenPosition, quote: UInt8) throws {
         advance() // consume opening quote
         // Liquid strings retain backslashes verbatim; they never escape a quote.
         let content = try tokenizeSimpleStringContent(startPosition: start.position, quote: quote)
@@ -1311,13 +1315,14 @@ internal final class Lexer {
     }
 
     @inline(__always)
-    private func tokenizeSimpleStringContent(startPosition: Int, quote: UInt8) throws(LexerError) -> InlineString {
+    private func tokenizeSimpleStringContent(startPosition: Int, quote: UInt8) throws -> InlineString {
         let end = bytes.count
         var index = byteIndex
         var currentLine = line
         var currentColumn = column
 
         while index < end {
+            if index & 255 == 0 { try Task.checkCancellation() }
             let byte = bytes[index]
 
             if byte == quote {
@@ -1337,6 +1342,7 @@ internal final class Lexer {
             }
         }
 
+        try Task.checkCancellation()
         throw LexerError.unterminatedString(position: startPosition)
     }
     

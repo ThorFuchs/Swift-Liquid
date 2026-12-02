@@ -39,6 +39,7 @@ public struct LiquidTemplate: Sendable {
             let tokens = try Lexer(source, sourceProvenance: .original(.anonymous), syntaxMode: syntaxMode, extensionProfile: extensionProfile).tokenize()
             self.ast = try Parser(consuming: tokens, source: source, sourceProvenance: .original(.anonymous), syntaxMode: syntaxMode, extensionProfile: extensionProfile, maxNestingDepth: limits.nestingDepth).parse()
             try validateTemplate(ast, limits: limits)
+            try Task.checkCancellation()
         } catch { throw publicError(error) }
     }
 }
