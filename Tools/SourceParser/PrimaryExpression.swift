@@ -262,6 +262,10 @@ struct SPExpressionReader {
             } else if try consumeWord("or") {
                 op = .or
             } else {
+                if mode != .lax, let byte = cursor.current,
+                   let reason = try strictUnexpectedConditionCharacter(byte) {
+                    throw SPFailure.syntax(reason, cursor.offset)
+                }
                 // In strict modes an immediately encountered identifier or
                 // opening parenthesis is a terminal trailing token. Classify
                 // that token in place; do not scan for a later expression.
@@ -338,11 +342,10 @@ struct SPExpressionReader {
     // Recognize only the current invalid token in an owned strict condition.
     // A later token is never searched for or projected into an expression.
     private mutating func strictInvalidConditionOperand(_ byte: UInt8) throws -> String? {
+        if let reason = try strictUnexpectedConditionCharacter(byte) { return reason }
         let token: String
         let kind: String
         switch byte {
-        case 38: return "Unexpected character &"
-        case 42: return "Unexpected character *"
         case 41: kind = "close_round"; token = ")"
         case 44: kind = "comma"; token = ","
         case 58: kind = "colon"; token = ":"
@@ -366,6 +369,19 @@ struct SPExpressionReader {
         }
         try budget.step(.expression)
         return "[:\(kind), \"\(token)\"] is not a valid expression"
+    }
+
+    private mutating func strictUnexpectedConditionCharacter(_ byte: UInt8) throws -> String? {
+        switch byte {
+        case 33, 61:
+            if try following() == 61 { return nil }
+        case 35, 36, 38, 42, 59, 64, 92, 94, 96, 126:
+            break
+        default:
+            return nil
+        }
+        try budget.step(.expression)
+        return "Unexpected character \(String(decoding: [byte], as: UTF8.self))"
     }
 
     private mutating func comparisonOperator() throws -> BinaryOp? {
