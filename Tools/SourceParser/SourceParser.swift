@@ -402,7 +402,7 @@ struct SPParser {
             visited += 1
             try budget.step(.validation)
             switch item {
-            case .binary(let left, _, let right), .range(let left, let right),
+            case .binary(let left, _, let right), .unknownCondition(let left, _, let right), .range(let left, let right),
                  .access(let left, let right, _):
                 pending.append(left)
                 pending.append(right)

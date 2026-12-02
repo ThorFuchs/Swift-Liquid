@@ -373,14 +373,58 @@ struct SPExpressionReader {
 
     private mutating func comparison() throws -> Term {
         let left = try conditionOperand()
-        guard let op = try comparisonOperator() else { return left }
+        if let op = try comparisonOperator() {
+            try skipSpace()
+            let right = try conditionOperand()
+            try budget.step(.validation)
+            let depth = 1 + max(left.depth, right.depth)
+            guard depth <= depthLimit else { throw LiquidError.limitExceeded("nestingDepth") }
+            try budget.step(.expression)
+            return Term(.binary(left: left.expression, op: op, right: right.expression), depth: depth)
+        }
+        // An unknown operator is admitted only at the current, separated
+        // identifier token in a lax condition. Logical operators belong to
+        // the surrounding condition grammar; never search for an operator.
+        guard mode == .lax, precededBySpace(), let byte = cursor.current,
+              identifierStart(byte), try !atLogicalWord() else { return left }
+        let operatorStart = cursor.offset
+        let name = try identifier()
+        guard literal(named: name) == nil else {
+            throw SPFailure.unsupported("condition suffix", operatorStart)
+        }
         try skipSpace()
-        let right = try conditionOperand()
+        let right: Term
+        if try cursor.current == nil || atLogicalWord() {
+            right = try make(.literal(.null))
+        } else {
+            right = try conditionOperand()
+        }
         try budget.step(.validation)
         let depth = 1 + max(left.depth, right.depth)
         guard depth <= depthLimit else { throw LiquidError.limitExceeded("nestingDepth") }
         try budget.step(.expression)
-        return Term(.binary(left: left.expression, op: op, right: right.expression), depth: depth)
+        return Term(.unknownCondition(left: left.expression, name: name, right: right.expression), depth: depth)
+    }
+
+    // Bounded lookahead at the current token; it consumes no source and
+    // charges each inspected byte even when the candidate does not match.
+    private mutating func atLogicalWord() throws -> Bool {
+        for word: StaticString in ["and", "or"] {
+            let length = word.utf8CodeUnitCount
+            guard cursor.span.end.offset - cursor.offset >= length else { continue }
+            var matches = true
+            for index in 0..<length {
+                try budget.step(.expression)
+                if cursor.source.bytes[cursor.offset + index] != word.utf8Start[index] { matches = false; break }
+            }
+            guard matches else { continue }
+            let end = cursor.offset + length
+            if end == cursor.span.end.offset { return true }
+            try budget.step(.expression)
+            let next = cursor.source.bytes[end]
+            if !(identifierStart(next) || isDigit(next) || next == 45 || next == 63) { return true }
+        }
+        return false
     }
 
     // Strict Liquid tokenizes the complete bare `contains` word as a
