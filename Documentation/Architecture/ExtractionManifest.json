@@ -122,6 +122,22 @@
   ],
   "adaptations": [
     {
+      "area": "SP03.1 experimental source-owned conditional blocks",
+      "scopeDecision": "Migrate bounded if and unless block ownership without a production parser cutover or new public extension API.",
+      "changes": [
+        "Use a closed internal directive dispatch and invocation-owned stack with current-frame transitions and original-source spans.",
+        "Reuse the accepted condition parser and existing AST; discard unreachable branch ASTs without executing callbacks."
+      ],
+      "files": [
+        "Tools/SourceParser/SourceParser.swift",
+        "Tools/SourceParser/ConditionalBlockControls.swift",
+        "Tools/SourceParser/ConditionalBlockCases.json",
+        "Documentation/Architecture/SourceParser/SP030-TAG-INVENTORY.json",
+        "Documentation/Architecture/SourceParser/SP031.md"
+      ],
+      "qualification": "Separate RED/GREEN identity, bounded ownership, reference differences, cancellation and full source-bound lanes."
+    },
+    {
       "area": "SP02.5.1 adjacent symbolic conditions",
       "scopeDecision": "Recognize complete symbolic comparisons at the owned cursor in every parser mode without granting suffix-search or block-parsing authority.",
       "changes": [

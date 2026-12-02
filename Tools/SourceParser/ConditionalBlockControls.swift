@@ -44,6 +44,17 @@ private final class BlockFlag: @unchecked Sendable {
     try require(result.output=="B" && trace.snapshot().isEmpty && !inspection.variableRoots.contains("hidden"),"discarded branch gained authority")
     rows.append(["kind":"discarded", "mode":mode.rawValue,"output":result.output,"trace":trace.snapshot(),"inspectionRoots":inspection.variableRoots])
    }
+   do {
+    let source="before\n{% if 5 > 'x' %}{% assign y = 1 %}{% endif %}after"
+    var parser=try SPParser(source,mode:mode);let parsed=try parser.parse();let engine=LiquidEngine()
+    let result=try await engine.renderWithDiagnostics(parsed.template)
+    let message="comparison of Integer with String failed"
+    let expected=mode == .strict2 ? "before\nLiquid error (line 2): \(message)after" : "before\nafter"
+    try require(result.output==expected && result.diagnostics.count==1 && result.diagnostics[0].message==message && result.diagnostics[0].line==2,"conditional error recovery or source location")
+    do {_=try await engine.render(parsed.template);throw BlockControlFailure(message:"raising mode suppressed error")}
+    catch LiquidError.rendering(let reason) {try require(reason==message,"wrong raised error")}
+    rows.append(["kind":"diagnostic","mode":mode.rawValue,"output":result.output,"message":message,"line":2,"raised":true])
+   }
    for depth in [13,14,15,16] {
     let source=String(repeating:"{% if true %}",count:depth)+"x"+String(repeating:"{% endif %}",count:depth)
     var parser=try SPParser(source,mode:mode,limits:LiquidLimits(nestingDepth:16))

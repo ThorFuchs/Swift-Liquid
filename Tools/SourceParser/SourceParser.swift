@@ -229,6 +229,22 @@ extension LiquidTemplate {
 // Invocation-owned block construction. The frame keeps its opening source
 // identity and the enclosing liquid statement, so a close cannot search
 // outward or escape a multiline body.
+private enum SPBlockDirective {
+    case openIf, openUnless, elsif, otherwise, endIf, endUnless, ordinary
+
+    init(_ name: String) {
+        switch name {
+        case "if": self = .openIf
+        case "unless": self = .openUnless
+        case "elsif": self = .elsif
+        case "else": self = .otherwise
+        case "endif": self = .endIf
+        case "endunless": self = .endUnless
+        default: self = .ordinary
+        }
+    }
+}
+
 private struct SPConditionalBlock {
     enum Kind { case conditional, unless }
     let kind: Kind
@@ -431,7 +447,8 @@ struct SPParser {
                 statements.removeAll()
             }
             if let last = blocks.indices.last, blocks[last].liquidParent == liquidParent {
-                guard frame.span.start.offset >= blocks[last].lastEnd else { throw SPFailure.invalidOwnership }
+                guard frame.span.start.offset >= blocks[last].bodyStart,
+                      frame.span.start.offset >= blocks[last].lastEnd else { throw SPFailure.invalidOwnership }
                 blocks[last].lastEnd = frame.span.end.offset
             }
             let body = frame.body.range
@@ -449,8 +466,8 @@ struct SPParser {
             case .tag, .statement:
                 guard frame.executable else { throw SPFailure.invalidOwnership }
                 let parts = try tagParts(body)
-                switch parts.name {
-                case "if", "unless":
+                switch SPBlockDirective(parts.name) {
+                case .openIf, .openUnless:
                     guard blocks.count + 1 < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
                     try budget.step(.validation)
                     blockCheckpoint?("open", opening)
@@ -462,7 +479,7 @@ struct SPParser {
                                                      opening: frame, liquidParent: liquidParent, condition: value,
                                                      bodyStart: frame.span.end.offset, lastEnd: frame.span.end.offset))
                     sawConditional = true
-                case "elsif", "else":
+                case .elsif, .otherwise:
                     guard let last = blocks.indices.last, blocks[last].liquidParent == liquidParent else {
                         throw SPFailure.syntax("Unexpected branch directive", opening)
                     }
@@ -479,7 +496,7 @@ struct SPParser {
                         blocks[last].finishBranch()
                         blocks[last].activeCondition = try condition(child(parts.rest, of: frame.body))
                     }
-                case "endif", "endunless":
+                case .endIf, .endUnless:
                     guard let last = blocks.indices.last, blocks[last].liquidParent == liquidParent else {
                         throw SPFailure.syntax("Unexpected closing directive", opening)
                     }
@@ -491,6 +508,9 @@ struct SPParser {
                     try Task.checkCancellation()
                     blocks[last].finishBranch()
                     let block = blocks.removeLast()
+                    if let enclosing = blocks.indices.last, blocks[enclosing].liquidParent == liquidParent {
+                        blocks[enclosing].lastEnd = frame.span.end.offset
+                    }
                     let node: ASTNode
                     if block.kind == .unless && block.branches.isEmpty {
                         node = .unless(condition: block.condition, then: block.thenNodes, else: block.elseNodes,
@@ -501,7 +521,7 @@ struct SPParser {
                                    location: location(block.opening.span.start.offset, suppressErrorText: mode != .strict2))
                     }
                     try append(node)
-                default:
+                case .ordinary:
                     try append(statement(parts, in: frame.body, at: opening))
                 }
             case .liquid:
