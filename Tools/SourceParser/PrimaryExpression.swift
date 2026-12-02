@@ -265,9 +265,8 @@ struct SPExpressionReader {
             } else if try consumeWord("or") {
                 op = .or
             } else {
-                if mode != .lax, let byte = cursor.current,
-                   let reason = try strictUnexpectedConditionCharacter(byte) {
-                    throw SPFailure.syntax(reason, cursor.offset)
+                if mode != .lax, let error = try strictTrailingLexicalError() {
+                    throw SPFailure.syntax(error.reason, error.offset)
                 }
                 // In strict modes an immediately encountered identifier or
                 // opening parenthesis is a terminal trailing token. Classify
@@ -300,6 +299,58 @@ struct SPExpressionReader {
                                   right: result.expression), depth: depth)
         }
         return result.expression
+    }
+
+    // Strict Ruby tokenizes the complete owned header before reporting a
+    // parser error. Inspect only for invalid lexical bytes after a condition
+    // has already failed; quoted contents stay inert and no expression is
+    // constructed, recovered, or selected from this scan.
+    private mutating func strictTrailingLexicalError() throws -> (reason: String, offset: Int)? {
+        var index = cursor.offset
+        let end = cursor.span.end.offset
+        var quote: UInt8?
+        while index < end {
+            try budget.step(.expression)
+            let byte = cursor.source.bytes[index]
+            if let delimiter = quote {
+                if byte == delimiter { quote = nil }
+                index += 1
+                continue
+            }
+            if byte == 34 || byte == 39 {
+                quote = byte
+                index += 1
+                continue
+            }
+            switch byte {
+            case 60, 62:
+                if index + 1 < end {
+                    try budget.step(.expression)
+                    let next = cursor.source.bytes[index + 1]
+                    if next == 61 || (byte == 60 && next == 62) {
+                        index += 2
+                        continue
+                    }
+                }
+                index += 1
+                continue
+            case 33, 61:
+                if index + 1 < end {
+                    try budget.step(.expression)
+                    if cursor.source.bytes[index + 1] == 61 {
+                        index += 2
+                        continue
+                    }
+                }
+            case 35, 36, 38, 42, 43, 59, 64, 92, 94, 96, 126:
+                break
+            default:
+                index += 1
+                continue
+            }
+            return ("Unexpected character \(String(decoding: [byte], as: UTF8.self))", index)
+        }
+        return nil
     }
 
     private mutating func strictConditionSuffixReason(_ byte: UInt8) throws -> String? {
