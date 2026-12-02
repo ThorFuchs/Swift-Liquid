@@ -6,6 +6,7 @@ struct SPExpressionReader {
     private let mode: LiquidSyntaxMode
     private let depthLimit: Int
     private(set) var budget: SPBudget
+    private var parsingCondition = false
 
     init(source: SPSourceBuffer, span: SPSourceSpan, mode: LiquidSyntaxMode,
          depthLimit: Int, budget: SPBudget) throws {
@@ -250,6 +251,8 @@ struct SPExpressionReader {
     // Each comparison is collected before building the bounded right-associated
     // tree. No partial tree can escape on a limit or syntax failure.
     mutating func condition(checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> LiquidExpression {
+        parsingCondition = true
+        defer { parsingCondition = false }
         var terms: [Term] = [try comparison()]
         var operators: [BinaryOp] = []
         while cursor.current != nil {
@@ -262,12 +265,14 @@ struct SPExpressionReader {
             } else if try consumeWord("or") {
                 op = .or
             } else {
+                if mode != .lax, let error = try strictTrailingLexicalError() {
+                    throw SPFailure.syntax(error.reason, error.offset)
+                }
                 // In strict modes an immediately encountered identifier or
                 // opening parenthesis is a terminal trailing token. Classify
                 // that token in place; do not scan for a later expression.
                 if mode != .lax, let byte = cursor.current,
-                   (identifierStart(byte) || byte == 40),
-                   let reason = try strictSuffixReason(byte) {
+                   let reason = try strictConditionSuffixReason(byte) {
                     throw SPFailure.syntax(reason, cursor.offset)
                 }
                 throw SPFailure.unsupported("condition suffix", cursor.offset)
@@ -296,6 +301,76 @@ struct SPExpressionReader {
         return result.expression
     }
 
+    // Strict Ruby tokenizes the complete owned header before reporting a
+    // parser error. Inspect only for invalid lexical bytes after a condition
+    // has already failed; quoted contents stay inert and no expression is
+    // constructed, recovered, or selected from this scan.
+    private mutating func strictTrailingLexicalError() throws -> (reason: String, offset: Int)? {
+        var index = cursor.offset
+        let end = cursor.span.end.offset
+        var quote: UInt8?
+        while index < end {
+            try budget.step(.expression)
+            let byte = cursor.source.bytes[index]
+            if let delimiter = quote {
+                if byte == delimiter { quote = nil }
+                index += 1
+                continue
+            }
+            if byte == 34 || byte == 39 {
+                quote = byte
+                index += 1
+                continue
+            }
+            switch byte {
+            case 60, 62:
+                if index + 1 < end {
+                    try budget.step(.expression)
+                    let next = cursor.source.bytes[index + 1]
+                    if next == 61 || (byte == 60 && next == 62) {
+                        index += 2
+                        continue
+                    }
+                }
+                index += 1
+                continue
+            case 33, 61:
+                if index + 1 < end {
+                    try budget.step(.expression)
+                    if cursor.source.bytes[index + 1] == 61 {
+                        index += 2
+                        continue
+                    }
+                }
+            case 35, 36, 38, 42, 43, 59, 64, 92, 94, 96, 126:
+                break
+            default:
+                index += 1
+                continue
+            }
+            return ("Unexpected character \(String(decoding: [byte], as: UTF8.self))", index)
+        }
+        return nil
+    }
+
+    private mutating func strictConditionSuffixReason(_ byte: UInt8) throws -> String? {
+        if let reason = try strictSuffixReason(byte) { return reason }
+        let token: String
+        switch byte {
+        case 41: token = "close_round"
+        case 44: token = "comma"
+        case 45: token = try nextIsDigit() ? "number" : "dash"
+        case 48...57: token = "number"
+        case 58: token = "colon"
+        case 63: token = "question"
+        case 93: token = "close_square"
+        case 124: token = "pipe"
+        default: return nil
+        }
+        try budget.step(.expression)
+        return "Expected end_of_string but found \(token)"
+    }
+
     private mutating func comparison() throws -> Term {
         let left = try conditionOperand()
         guard let op = try comparisonOperator() else { return left }
@@ -313,6 +388,10 @@ struct SPExpressionReader {
     // does not reinterpret property names, quoted keys or longer names.
     private mutating func conditionOperand() throws -> Term {
         try skipSpace()
+        if mode != .lax, let byte = cursor.current,
+           let reason = try strictInvalidConditionOperand(byte) {
+            throw SPFailure.syntax(reason, cursor.offset)
+        }
         let word: StaticString = "contains"
         let length = word.utf8CodeUnitCount
         if mode != .lax, cursor.current == 99, cursor.span.end.offset - cursor.offset >= length {
@@ -329,6 +408,51 @@ struct SPExpressionReader {
             }
         }
         return try primary(remaining: depthLimit)
+    }
+
+    // Recognize only the current invalid token in an owned strict condition.
+    // A later token is never searched for or projected into an expression.
+    private mutating func strictInvalidConditionOperand(_ byte: UInt8) throws -> String? {
+        if let reason = try strictUnexpectedConditionCharacter(byte) { return reason }
+        let token: String
+        let kind: String
+        switch byte {
+        case 41: kind = "close_round"; token = ")"
+        case 44: kind = "comma"; token = ","
+        case 58: kind = "colon"; token = ":"
+        case 63: kind = "question"; token = "?"
+        case 124: kind = "pipe"; token = "|"
+        case 45:
+            if try nextIsDigit() { return nil }
+            kind = "dash"; token = "-"
+        case 33:
+            guard try following() == 61 else { return nil }
+            kind = "comparison"; token = "!="
+        case 61:
+            guard try following() == 61 else { return nil }
+            kind = "comparison"; token = "=="
+        case 60:
+            let next = try following()
+            kind = "comparison"; token = next == 61 ? "<=" : next == 62 ? "<>" : "<"
+        case 62:
+            kind = "comparison"; token = try following() == 61 ? ">=" : ">"
+        default: return nil
+        }
+        try budget.step(.expression)
+        return "[:\(kind), \"\(token)\"] is not a valid expression"
+    }
+
+    private mutating func strictUnexpectedConditionCharacter(_ byte: UInt8) throws -> String? {
+        switch byte {
+        case 33, 61:
+            if try following() == 61 { return nil }
+        case 35, 36, 38, 42, 59, 64, 92, 94, 96, 126:
+            break
+        default:
+            return nil
+        }
+        try budget.step(.expression)
+        return "Unexpected character \(String(decoding: [byte], as: UTF8.self))"
     }
 
     private mutating func comparisonOperator() throws -> BinaryOp? {
@@ -429,7 +553,14 @@ struct SPExpressionReader {
         guard remaining > 0 else { throw LiquidError.limitExceeded("nestingDepth") }
         try skipSpace()
         let start = cursor.offset
-        guard let first = cursor.current else { throw SPFailure.syntax("Expected expression", start) }
+        guard let first = cursor.current else {
+            let reason = parsingCondition && mode != .lax
+                ? "[:end_of_string] is not a valid expression" : "Expected expression"
+            throw SPFailure.syntax(reason, start)
+        }
+        if parsingCondition, mode != .lax, let reason = try strictInvalidConditionOperand(first) {
+            throw SPFailure.syntax(reason, start)
+        }
         if first == 40 {
             guard !rangeEndpoint else { throw SPFailure.syntax("Expected range endpoint", start) }
             return try range(remaining: remaining)
@@ -454,9 +585,18 @@ struct SPExpressionReader {
             }
             return try lookups(from: make(.variable(InlineString(""))), remaining: remaining, rangeEndpoint: rangeEndpoint)
         }
-        if first == 93 { throw SPFailure.syntax("Expected expression", start) }
+        if first == 93 {
+            let reason = parsingCondition && mode != .lax
+                ? "[:close_square, \"]\"] is not a valid expression" : "Expected expression"
+            throw SPFailure.syntax(reason, start)
+        }
         if mode != .lax && first == 43 { throw SPFailure.syntax("Unexpected character +", start) }
-        if mode != .lax && first == 46 { throw SPFailure.syntax("[:dot, \".\"] is not a valid expression", start) }
+        if mode != .lax && first == 46 {
+            if parsingCondition, try following() == 46 {
+                throw SPFailure.syntax("[:dotdot, \"..\"] is not a valid expression", start)
+            }
+            throw SPFailure.syntax("[:dot, \".\"] is not a valid expression", start)
+        }
         let name = try identifier()
         try skipSpace()
         return try namedPrimary(name, remaining: remaining, rangeEndpoint: rangeEndpoint)
@@ -465,7 +605,7 @@ struct SPExpressionReader {
     private mutating func namedPrimary(_ name: InlineString, remaining: Int, rangeEndpoint: Bool = false) throws -> Term {
         let hasLookup: Bool
         if cursor.current == 46 {
-            hasLookup = rangeEndpoint ? try following() != 46 : true
+            hasLookup = (rangeEndpoint || (parsingCondition && mode != .lax)) ? try following() != 46 : true
         } else {
             hasLookup = cursor.current == 91
         }
@@ -478,12 +618,19 @@ struct SPExpressionReader {
         try advance()
         let start = try primary(remaining: remaining - 1, rangeEndpoint: true)
         guard cursor.current == 46, try following() == 46 else {
+            if parsingCondition, mode != .lax, cursor.current == 44 {
+                throw SPFailure.syntax("Expected dotdot but found comma", cursor.offset)
+            }
             throw SPFailure.syntax("Expected range separator '..'", cursor.offset)
         }
         try advance()
         try advance()
         let end = try primary(remaining: remaining - 1, rangeEndpoint: true)
-        guard cursor.current == 41 else { throw SPFailure.syntax("Expected closing ')'", cursor.offset) }
+        guard cursor.current == 41 else {
+            let reason = parsingCondition && mode != .lax && cursor.current == nil
+                ? "Expected close_round but found end_of_string" : "Expected closing ')'"
+            throw SPFailure.syntax(reason, cursor.offset)
+        }
         try advance()
         try skipSpace()
         try budget.step(.validation)
@@ -498,7 +645,7 @@ struct SPExpressionReader {
         while let marker = cursor.current {
             switch marker {
             case 46:
-                if rangeEndpoint, try following() == 46 { return value }
+                if (rangeEndpoint || (parsingCondition && mode != .lax)), try following() == 46 { return value }
                 try advance()
                 try skipSpace()
                 let property = try identifier()
@@ -508,7 +655,9 @@ struct SPExpressionReader {
                 try advance()
                 let key = try primary(remaining: remaining - 1)
                 guard cursor.current == 93 else {
-                    throw SPFailure.syntax("Expected closing ']'", cursor.offset)
+                    let reason = parsingCondition && mode != .lax && cursor.current == nil
+                        ? "Expected close_square but found end_of_string" : "Expected closing ']'"
+                    throw SPFailure.syntax(reason, cursor.offset)
                 }
                 try advance()
                 value = try access(value, key: key, command: false, limit: remaining)
@@ -599,6 +748,14 @@ struct SPExpressionReader {
     private mutating func identifier(predicate: Bool = true) throws -> InlineString {
         let start = cursor.offset
         guard let first = cursor.current, identifierStart(first) else {
+            if parsingCondition, mode != .lax {
+                let found: String?
+                if cursor.current == nil { found = "end_of_string" }
+                else if cursor.current.map(isDigit) == true { found = "number" }
+                else if cursor.current == 34 || cursor.current == 39 { found = "string" }
+                else { found = nil }
+                if let found { throw SPFailure.syntax("Expected id but found \(found)", start) }
+            }
             throw SPFailure.unsupported("identifier or primary outside slice", start)
         }
         while let byte = cursor.current {
