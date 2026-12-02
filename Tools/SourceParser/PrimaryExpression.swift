@@ -289,15 +289,38 @@ struct SPExpressionReader {
     }
 
     private mutating func comparison() throws -> Term {
-        let left = try primary(remaining: depthLimit)
+        let left = try conditionOperand()
         guard let op = try comparisonOperator() else { return left }
         try skipSpace()
-        let right = try primary(remaining: depthLimit)
+        let right = try conditionOperand()
         try budget.step(.validation)
         let depth = 1 + max(left.depth, right.depth)
         guard depth <= depthLimit else { throw LiquidError.limitExceeded("nestingDepth") }
         try budget.step(.expression)
         return Term(.binary(left: left.expression, op: op, right: right.expression), depth: depth)
+    }
+
+    // Strict Liquid tokenizes the complete bare `contains` word as a
+    // comparison token, not an operand. This check is condition-only and
+    // does not reinterpret property names, quoted keys or longer names.
+    private mutating func conditionOperand() throws -> Term {
+        try skipSpace()
+        let word: StaticString = "contains"
+        let length = word.utf8CodeUnitCount
+        if mode != .lax, cursor.current == 99, cursor.span.end.offset - cursor.offset >= length {
+            var matches = true
+            for index in 0..<length {
+                try budget.step(.expression)
+                if cursor.source.bytes[cursor.offset + index] != word.utf8Start[index] { matches = false; break }
+            }
+            let end = cursor.offset + length
+            if matches, end == cursor.span.end.offset ||
+                !(identifierStart(cursor.source.bytes[end]) || isDigit(cursor.source.bytes[end]) ||
+                  cursor.source.bytes[end] == 45 || cursor.source.bytes[end] == 63) {
+                throw SPFailure.syntax("[:comparison, \"contains\"] is not a valid expression", cursor.offset)
+            }
+        }
+        return try primary(remaining: depthLimit)
     }
 
     private mutating func comparisonOperator() throws -> BinaryOp? {
