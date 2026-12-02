@@ -502,7 +502,11 @@ struct SPExpressionReader {
         guard remaining > 0 else { throw LiquidError.limitExceeded("nestingDepth") }
         try skipSpace()
         let start = cursor.offset
-        guard let first = cursor.current else { throw SPFailure.syntax("Expected expression", start) }
+        guard let first = cursor.current else {
+            let reason = parsingCondition && mode != .lax
+                ? "[:end_of_string] is not a valid expression" : "Expected expression"
+            throw SPFailure.syntax(reason, start)
+        }
         if parsingCondition, mode != .lax, let reason = try strictInvalidConditionOperand(first) {
             throw SPFailure.syntax(reason, start)
         }
@@ -530,9 +534,18 @@ struct SPExpressionReader {
             }
             return try lookups(from: make(.variable(InlineString(""))), remaining: remaining, rangeEndpoint: rangeEndpoint)
         }
-        if first == 93 { throw SPFailure.syntax("Expected expression", start) }
+        if first == 93 {
+            let reason = parsingCondition && mode != .lax
+                ? "[:close_square, \"]\"] is not a valid expression" : "Expected expression"
+            throw SPFailure.syntax(reason, start)
+        }
         if mode != .lax && first == 43 { throw SPFailure.syntax("Unexpected character +", start) }
-        if mode != .lax && first == 46 { throw SPFailure.syntax("[:dot, \".\"] is not a valid expression", start) }
+        if mode != .lax && first == 46 {
+            if parsingCondition, try following() == 46 {
+                throw SPFailure.syntax("[:dotdot, \"..\"] is not a valid expression", start)
+            }
+            throw SPFailure.syntax("[:dot, \".\"] is not a valid expression", start)
+        }
         let name = try identifier()
         try skipSpace()
         return try namedPrimary(name, remaining: remaining, rangeEndpoint: rangeEndpoint)
@@ -554,12 +567,19 @@ struct SPExpressionReader {
         try advance()
         let start = try primary(remaining: remaining - 1, rangeEndpoint: true)
         guard cursor.current == 46, try following() == 46 else {
+            if parsingCondition, mode != .lax, cursor.current == 44 {
+                throw SPFailure.syntax("Expected dotdot but found comma", cursor.offset)
+            }
             throw SPFailure.syntax("Expected range separator '..'", cursor.offset)
         }
         try advance()
         try advance()
         let end = try primary(remaining: remaining - 1, rangeEndpoint: true)
-        guard cursor.current == 41 else { throw SPFailure.syntax("Expected closing ')'", cursor.offset) }
+        guard cursor.current == 41 else {
+            let reason = parsingCondition && mode != .lax && cursor.current == nil
+                ? "Expected close_round but found end_of_string" : "Expected closing ')'"
+            throw SPFailure.syntax(reason, cursor.offset)
+        }
         try advance()
         try skipSpace()
         try budget.step(.validation)
@@ -584,7 +604,9 @@ struct SPExpressionReader {
                 try advance()
                 let key = try primary(remaining: remaining - 1)
                 guard cursor.current == 93 else {
-                    throw SPFailure.syntax("Expected closing ']'", cursor.offset)
+                    let reason = parsingCondition && mode != .lax && cursor.current == nil
+                        ? "Expected close_square but found end_of_string" : "Expected closing ']'"
+                    throw SPFailure.syntax(reason, cursor.offset)
                 }
                 try advance()
                 value = try access(value, key: key, command: false, limit: remaining)
