@@ -491,6 +491,9 @@ struct SPParser {
                         if blocks[last].elseNodes != nil || blocks[last].discarded { blocks[last].discarded = true }
                         else { blocks[last].finishBranch(); blocks[last].elseNodes = [] }
                     } else if blocks[last].elseNodes != nil || blocks[last].discarded {
+                        // Parse the owned header for errors but never append its
+                        // condition or body to the executable branch tree.
+                        _ = try condition(child(parts.rest, of: frame.body))
                         blocks[last].discarded = true
                     } else {
                         blocks[last].finishBranch()
