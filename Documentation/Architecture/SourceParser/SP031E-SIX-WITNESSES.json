@@ -1,0 +1,1399 @@
+{
+  "baseline": "eb883577df6b6644cfdcb0a64066b0d9587fd563",
+  "reference": "pinned Ruby 5.14.0 on macOS ARM64",
+  "rows": [
+    {
+      "id": "sp031/trailing-header/lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        116,
+        114,
+        117,
+        101,
+        32,
+        120,
+        121,
+        122,
+        32,
+        37,
+        125,
+        65,
+        123,
+        37,
+        32,
+        101,
+        110,
+        100,
+        105,
+        102,
+        32,
+        37,
+        125
+      ],
+      "mode": "lax",
+      "historicalSwift": {
+        "ast": [
+          "template",
+          [
+            [
+              "oracle AST family outside slice"
+            ]
+          ]
+        ],
+        "bytes": [
+          76,
+          105,
+          113,
+          117,
+          105,
+          100,
+          32,
+          101,
+          114,
+          114,
+          111,
+          114,
+          32,
+          40,
+          108,
+          105,
+          110,
+          101,
+          32,
+          49,
+          41,
+          58,
+          32,
+          85,
+          110,
+          107,
+          110,
+          111,
+          119,
+          110,
+          32,
+          111,
+          112,
+          101,
+          114,
+          97,
+          116,
+          111,
+          114,
+          32,
+          120,
+          121,
+          122
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [
+          {
+            "line": 1,
+            "message": "Unknown operator xyz",
+            "template": null
+          }
+        ],
+        "id": "sp031/trailing-header/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": []
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "phase": "render"
+      },
+      "candidateMacOS": {
+        "calls": {},
+        "id": "sp031/trailing-header/lax",
+        "mode": "lax",
+        "offset": 11,
+        "outcome": "unsupported",
+        "phase": "parse",
+        "reason": "condition suffix",
+        "work": [
+          29,
+          35,
+          0,
+          14,
+          5,
+          0
+        ]
+      },
+      "candidateLinux": {
+        "calls": {},
+        "id": "sp031/trailing-header/lax",
+        "mode": "lax",
+        "offset": 11,
+        "outcome": "unsupported",
+        "phase": "parse",
+        "reason": "condition suffix",
+        "work": [
+          29,
+          35,
+          0,
+          14,
+          5,
+          0
+        ]
+      },
+      "pinnedRubyMacOS": {
+        "id": "sp031/trailing-header/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          76,
+          105,
+          113,
+          117,
+          105,
+          100,
+          32,
+          101,
+          114,
+          114,
+          111,
+          114,
+          32,
+          40,
+          108,
+          105,
+          110,
+          101,
+          32,
+          49,
+          41,
+          58,
+          32,
+          85,
+          110,
+          107,
+          110,
+          111,
+          119,
+          110,
+          32,
+          111,
+          112,
+          101,
+          114,
+          97,
+          116,
+          111,
+          114,
+          32,
+          120,
+          121,
+          122
+        ],
+        "diagnostics": [
+          {
+            "errorClass": "Liquid::ArgumentError",
+            "message": "Liquid error (line 1): Unknown operator xyz"
+          }
+        ],
+        "calls": {}
+      }
+    },
+    {
+      "id": "sp031/elsif/lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        102,
+        97,
+        108,
+        115,
+        101,
+        32,
+        37,
+        125,
+        65,
+        123,
+        37,
+        32,
+        101,
+        108,
+        115,
+        105,
+        102,
+        32,
+        50,
+        62,
+        49,
+        32,
+        37,
+        125,
+        66,
+        123,
+        37,
+        32,
+        101,
+        108,
+        115,
+        101,
+        32,
+        37,
+        125,
+        67,
+        123,
+        37,
+        32,
+        101,
+        110,
+        100,
+        105,
+        102,
+        32,
+        37,
+        125
+      ],
+      "mode": "lax",
+      "historicalSwift": {
+        "ast": [
+          "template",
+          [
+            [
+              "oracle AST family outside slice"
+            ]
+          ]
+        ],
+        "bytes": [
+          66
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "id": "sp031/elsif/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": []
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "phase": "render"
+      },
+      "candidateMacOS": {
+        "ast": [
+          "template",
+          [
+            [
+              "if",
+              [
+                "boolean",
+                false
+              ],
+              [
+                [
+                  "text",
+                  [
+                    65
+                  ]
+                ]
+              ],
+              [
+                [
+                  [
+                    "binary",
+                    "greaterThan",
+                    [
+                      "integer",
+                      "2"
+                    ],
+                    [
+                      "integer",
+                      "1"
+                    ]
+                  ],
+                  [
+                    [
+                      "text",
+                      [
+                        66
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                [
+                  "text",
+                  [
+                    67
+                  ]
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": true
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          66
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "frames": [
+          {
+            "body": [
+              2,
+              12
+            ],
+            "executable": true,
+            "kind": "if",
+            "parent": null,
+            "span": [
+              0,
+              14
+            ]
+          },
+          {
+            "body": [
+              14,
+              15
+            ],
+            "executable": false,
+            "kind": "text",
+            "parent": null,
+            "span": [
+              14,
+              15
+            ]
+          },
+          {
+            "body": [
+              17,
+              28
+            ],
+            "executable": true,
+            "kind": "elsif",
+            "parent": null,
+            "span": [
+              15,
+              30
+            ]
+          },
+          {
+            "body": [
+              30,
+              31
+            ],
+            "executable": false,
+            "kind": "text",
+            "parent": null,
+            "span": [
+              30,
+              31
+            ]
+          },
+          {
+            "body": [
+              33,
+              39
+            ],
+            "executable": true,
+            "kind": "else",
+            "parent": null,
+            "span": [
+              31,
+              41
+            ]
+          },
+          {
+            "body": [
+              41,
+              42
+            ],
+            "executable": false,
+            "kind": "text",
+            "parent": null,
+            "span": [
+              41,
+              42
+            ]
+          },
+          {
+            "body": [
+              44,
+              51
+            ],
+            "executable": true,
+            "kind": "endif",
+            "parent": null,
+            "span": [
+              42,
+              53
+            ]
+          }
+        ],
+        "id": "sp031/elsif/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": []
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "phase": "render",
+        "work": [
+          53,
+          68,
+          0,
+          47,
+          44,
+          1
+        ]
+      },
+      "candidateLinux": {
+        "ast": [
+          "template",
+          [
+            [
+              "if",
+              [
+                "boolean",
+                false
+              ],
+              [
+                [
+                  "text",
+                  [
+                    65
+                  ]
+                ]
+              ],
+              [
+                [
+                  [
+                    "binary",
+                    "greaterThan",
+                    [
+                      "integer",
+                      "2"
+                    ],
+                    [
+                      "integer",
+                      "1"
+                    ]
+                  ],
+                  [
+                    [
+                      "text",
+                      [
+                        66
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                [
+                  "text",
+                  [
+                    67
+                  ]
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": true
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          66
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "frames": [
+          {
+            "body": [
+              2,
+              12
+            ],
+            "executable": true,
+            "kind": "if",
+            "parent": null,
+            "span": [
+              0,
+              14
+            ]
+          },
+          {
+            "body": [
+              14,
+              15
+            ],
+            "executable": false,
+            "kind": "text",
+            "parent": null,
+            "span": [
+              14,
+              15
+            ]
+          },
+          {
+            "body": [
+              17,
+              28
+            ],
+            "executable": true,
+            "kind": "elsif",
+            "parent": null,
+            "span": [
+              15,
+              30
+            ]
+          },
+          {
+            "body": [
+              30,
+              31
+            ],
+            "executable": false,
+            "kind": "text",
+            "parent": null,
+            "span": [
+              30,
+              31
+            ]
+          },
+          {
+            "body": [
+              33,
+              39
+            ],
+            "executable": true,
+            "kind": "else",
+            "parent": null,
+            "span": [
+              31,
+              41
+            ]
+          },
+          {
+            "body": [
+              41,
+              42
+            ],
+            "executable": false,
+            "kind": "text",
+            "parent": null,
+            "span": [
+              41,
+              42
+            ]
+          },
+          {
+            "body": [
+              44,
+              51
+            ],
+            "executable": true,
+            "kind": "endif",
+            "parent": null,
+            "span": [
+              42,
+              53
+            ]
+          }
+        ],
+        "id": "sp031/elsif/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": []
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "phase": "render",
+        "work": [
+          53,
+          68,
+          0,
+          47,
+          44,
+          1
+        ]
+      },
+      "pinnedRubyMacOS": {
+        "id": "sp031/elsif/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          67
+        ],
+        "diagnostics": [],
+        "calls": {}
+      }
+    },
+    {
+      "id": "sp031/unless-elsif/lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        117,
+        110,
+        108,
+        101,
+        115,
+        115,
+        32,
+        116,
+        114,
+        117,
+        101,
+        32,
+        37,
+        125,
+        65,
+        123,
+        37,
+        32,
+        101,
+        108,
+        115,
+        105,
+        102,
+        32,
+        50,
+        62,
+        49,
+        32,
+        37,
+        125,
+        66,
+        123,
+        37,
+        32,
+        101,
+        108,
+        115,
+        101,
+        32,
+        37,
+        125,
+        67,
+        123,
+        37,
+        32,
+        101,
+        110,
+        100,
+        117,
+        110,
+        108,
+        101,
+        115,
+        115,
+        32,
+        37,
+        125
+      ],
+      "mode": "lax",
+      "historicalSwift": {
+        "ast": [
+          "template",
+          [
+            [
+              "oracle AST family outside slice"
+            ]
+          ]
+        ],
+        "bytes": [
+          66
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "id": "sp031/unless-elsif/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": []
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "phase": "render"
+      },
+      "candidateMacOS": {
+        "ast": [
+          "template",
+          [
+            [
+              "if",
+              [
+                "unary",
+                "not",
+                [
+                  "boolean",
+                  true
+                ]
+              ],
+              [
+                [
+                  "text",
+                  [
+                    65
+                  ]
+                ]
+              ],
+              [
+                [
+                  [
+                    "binary",
+                    "greaterThan",
+                    [
+                      "integer",
+                      "2"
+                    ],
+                    [
+                      "integer",
+                      "1"
+                    ]
+                  ],
+                  [
+                    [
+                      "text",
+                      [
+                        66
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                [
+                  "text",
+                  [
+                    67
+                  ]
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": true
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          66
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "frames": [
+          {
+            "body": [
+              2,
+              15
+            ],
+            "executable": true,
+            "kind": "unless",
+            "parent": null,
+            "span": [
+              0,
+              17
+            ]
+          },
+          {
+            "body": [
+              17,
+              18
+            ],
+            "executable": false,
+            "kind": "text",
+            "parent": null,
+            "span": [
+              17,
+              18
+            ]
+          },
+          {
+            "body": [
+              20,
+              31
+            ],
+            "executable": true,
+            "kind": "elsif",
+            "parent": null,
+            "span": [
+              18,
+              33
+            ]
+          },
+          {
+            "body": [
+              33,
+              34
+            ],
+            "executable": false,
+            "kind": "text",
+            "parent": null,
+            "span": [
+              33,
+              34
+            ]
+          },
+          {
+            "body": [
+              36,
+              42
+            ],
+            "executable": true,
+            "kind": "else",
+            "parent": null,
+            "span": [
+              34,
+              44
+            ]
+          },
+          {
+            "body": [
+              44,
+              45
+            ],
+            "executable": false,
+            "kind": "text",
+            "parent": null,
+            "span": [
+              44,
+              45
+            ]
+          },
+          {
+            "body": [
+              47,
+              58
+            ],
+            "executable": true,
+            "kind": "endunless",
+            "parent": null,
+            "span": [
+              45,
+              60
+            ]
+          }
+        ],
+        "id": "sp031/unless-elsif/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": []
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "phase": "render",
+        "work": [
+          60,
+          83,
+          0,
+          58,
+          46,
+          1
+        ]
+      },
+      "candidateLinux": {
+        "ast": [
+          "template",
+          [
+            [
+              "if",
+              [
+                "unary",
+                "not",
+                [
+                  "boolean",
+                  true
+                ]
+              ],
+              [
+                [
+                  "text",
+                  [
+                    65
+                  ]
+                ]
+              ],
+              [
+                [
+                  [
+                    "binary",
+                    "greaterThan",
+                    [
+                      "integer",
+                      "2"
+                    ],
+                    [
+                      "integer",
+                      "1"
+                    ]
+                  ],
+                  [
+                    [
+                      "text",
+                      [
+                        66
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              [
+                [
+                  "text",
+                  [
+                    67
+                  ]
+                ]
+              ],
+              {
+                "line": 1,
+                "original": true,
+                "suppressErrorText": true
+              }
+            ]
+          ]
+        ],
+        "bytes": [
+          66
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "frames": [
+          {
+            "body": [
+              2,
+              15
+            ],
+            "executable": true,
+            "kind": "unless",
+            "parent": null,
+            "span": [
+              0,
+              17
+            ]
+          },
+          {
+            "body": [
+              17,
+              18
+            ],
+            "executable": false,
+            "kind": "text",
+            "parent": null,
+            "span": [
+              17,
+              18
+            ]
+          },
+          {
+            "body": [
+              20,
+              31
+            ],
+            "executable": true,
+            "kind": "elsif",
+            "parent": null,
+            "span": [
+              18,
+              33
+            ]
+          },
+          {
+            "body": [
+              33,
+              34
+            ],
+            "executable": false,
+            "kind": "text",
+            "parent": null,
+            "span": [
+              33,
+              34
+            ]
+          },
+          {
+            "body": [
+              36,
+              42
+            ],
+            "executable": true,
+            "kind": "else",
+            "parent": null,
+            "span": [
+              34,
+              44
+            ]
+          },
+          {
+            "body": [
+              44,
+              45
+            ],
+            "executable": false,
+            "kind": "text",
+            "parent": null,
+            "span": [
+              44,
+              45
+            ]
+          },
+          {
+            "body": [
+              47,
+              58
+            ],
+            "executable": true,
+            "kind": "endunless",
+            "parent": null,
+            "span": [
+              45,
+              60
+            ]
+          }
+        ],
+        "id": "sp031/unless-elsif/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": []
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "phase": "render",
+        "work": [
+          60,
+          83,
+          0,
+          58,
+          46,
+          1
+        ]
+      },
+      "pinnedRubyMacOS": {
+        "id": "sp031/unless-elsif/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          67
+        ],
+        "diagnostics": [],
+        "calls": {}
+      }
+    },
+    {
+      "id": "sp031/end-markup/lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        116,
+        114,
+        117,
+        101,
+        32,
+        37,
+        125,
+        65,
+        123,
+        37,
+        32,
+        101,
+        110,
+        100,
+        105,
+        102,
+        32,
+        105,
+        103,
+        110,
+        111,
+        114,
+        101,
+        100,
+        32,
+        37,
+        125
+      ],
+      "mode": "lax",
+      "historicalSwift": {
+        "calls": {},
+        "column": 24,
+        "id": "sp031/end-markup/lax",
+        "line": 1,
+        "mode": "lax",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Unexpected token: identifier(ignored)"
+      },
+      "candidateMacOS": {
+        "calls": {},
+        "column": 24,
+        "id": "sp031/end-markup/lax",
+        "line": 1,
+        "mode": "lax",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Unexpected closing directive arguments",
+        "work": [
+          33,
+          39,
+          0,
+          23,
+          10,
+          0
+        ]
+      },
+      "candidateLinux": {
+        "calls": {},
+        "column": 24,
+        "id": "sp031/end-markup/lax",
+        "line": 1,
+        "mode": "lax",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Unexpected closing directive arguments",
+        "work": [
+          33,
+          39,
+          0,
+          23,
+          10,
+          0
+        ]
+      },
+      "pinnedRubyMacOS": {
+        "id": "sp031/end-markup/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          65
+        ],
+        "diagnostics": [],
+        "calls": {}
+      }
+    },
+    {
+      "id": "sp031/end-markup/strict",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        116,
+        114,
+        117,
+        101,
+        32,
+        37,
+        125,
+        65,
+        123,
+        37,
+        32,
+        101,
+        110,
+        100,
+        105,
+        102,
+        32,
+        105,
+        103,
+        110,
+        111,
+        114,
+        101,
+        100,
+        32,
+        37,
+        125
+      ],
+      "mode": "strict",
+      "historicalSwift": {
+        "calls": {},
+        "column": 24,
+        "id": "sp031/end-markup/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Unexpected token: identifier(ignored)"
+      },
+      "candidateMacOS": {
+        "calls": {},
+        "column": 24,
+        "id": "sp031/end-markup/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Unexpected closing directive arguments",
+        "work": [
+          33,
+          39,
+          0,
+          23,
+          10,
+          0
+        ]
+      },
+      "candidateLinux": {
+        "calls": {},
+        "column": 24,
+        "id": "sp031/end-markup/strict",
+        "line": 1,
+        "mode": "strict",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Unexpected closing directive arguments",
+        "work": [
+          33,
+          39,
+          0,
+          23,
+          10,
+          0
+        ]
+      },
+      "pinnedRubyMacOS": {
+        "id": "sp031/end-markup/strict",
+        "mode": "strict",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          65
+        ],
+        "diagnostics": [],
+        "calls": {}
+      }
+    },
+    {
+      "id": "sp031/end-markup/strict2",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        116,
+        114,
+        117,
+        101,
+        32,
+        37,
+        125,
+        65,
+        123,
+        37,
+        32,
+        101,
+        110,
+        100,
+        105,
+        102,
+        32,
+        105,
+        103,
+        110,
+        111,
+        114,
+        101,
+        100,
+        32,
+        37,
+        125
+      ],
+      "mode": "strict2",
+      "historicalSwift": {
+        "calls": {},
+        "column": 24,
+        "id": "sp031/end-markup/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Expected end_of_string but found id"
+      },
+      "candidateMacOS": {
+        "calls": {},
+        "column": 24,
+        "id": "sp031/end-markup/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Unexpected closing directive arguments",
+        "work": [
+          33,
+          39,
+          0,
+          23,
+          10,
+          0
+        ]
+      },
+      "candidateLinux": {
+        "calls": {},
+        "column": 24,
+        "id": "sp031/end-markup/strict2",
+        "line": 1,
+        "mode": "strict2",
+        "outcome": "syntax",
+        "phase": "parse",
+        "reason": "Unexpected closing directive arguments",
+        "work": [
+          33,
+          39,
+          0,
+          23,
+          10,
+          0
+        ]
+      },
+      "pinnedRubyMacOS": {
+        "id": "sp031/end-markup/strict2",
+        "mode": "strict2",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          65
+        ],
+        "diagnostics": [],
+        "calls": {}
+      }
+    }
+  ]
+}
