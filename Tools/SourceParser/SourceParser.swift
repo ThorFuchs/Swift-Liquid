@@ -226,6 +226,38 @@ extension LiquidTemplate {
     }
 }
 
+// Invocation-owned block construction. The frame keeps its opening source
+// identity and the enclosing liquid statement, so a close cannot search
+// outward or escape a multiline body.
+private struct SPConditionalBlock {
+    enum Kind { case conditional, unless }
+    let kind: Kind
+    let opening: SPOwnedFrame
+    let liquidParent: Int?
+    let condition: LiquidExpression
+    var thenNodes: [ASTNode] = []
+    var branches: [(LiquidExpression, [ASTNode])] = []
+    var activeCondition: LiquidExpression?
+    var activeNodes: [ASTNode] = []
+    var elseNodes: [ASTNode]?
+    var discarded = false
+
+    mutating func finishBranch() {
+        if let condition = activeCondition {
+            branches.append((condition, activeNodes))
+            activeCondition = nil
+            activeNodes = []
+        }
+    }
+
+    mutating func append(_ node: ASTNode) {
+        if discarded { return }
+        if elseNodes != nil { elseNodes!.append(node) }
+        else if activeCondition != nil { activeNodes.append(node) }
+        else { thenNodes.append(node) }
+    }
+}
+
 struct SPParser {
     private let source: SPSourceBuffer
     private let mode: LiquidSyntaxMode
@@ -373,39 +405,103 @@ struct SPParser {
         var nodes: [ASTNode] = []
         var statements: [ASTNode] = []
         var liquidParent: Int?
+        var blocks: [SPConditionalBlock] = []
+        var sawConditional = false
+        func append(_ node: ASTNode) throws {
+            if !blocks.isEmpty { try budget.step(.validation) }
+            if let last = blocks.indices.last, blocks[last].liquidParent == liquidParent {
+                blocks[last].append(node)
+            } else if liquidParent != nil { statements.append(node) }
+            else { nodes.append(node) }
+        }
         for part in document.parts {
             try budget.step(.validation)
             let frame = document.frames[part.frame]
             if let parent = liquidParent, frame.parent != parent {
-                nodes.append(.liquid(body: statements))
-                statements.removeAll()
+                if blocks.last?.liquidParent == parent {
+                    throw SPFailure.syntax("Conditional tag was never closed", blocks.last!.opening.span.start.offset)
+                }
                 liquidParent = nil
+                try append(.liquid(body: statements))
+                statements.removeAll()
             }
             let body = frame.body.range
             let opening = frame.span.start.offset
             switch part.kind {
             case .text:
-                nodes.append(.text(source.value(part.visible ?? body)))
+                try append(.text(source.value(part.visible ?? body)))
             case .raw:
-                nodes.append(.raw(source.value(part.visible ?? body)))
+                try append(.raw(source.value(part.visible ?? body)))
             case .opaque:
-                if liquidParent == nil { nodes.append(.comment) }
+                if liquidParent == nil { try append(.comment) }
             case .output:
                 guard frame.executable else { throw SPFailure.invalidOwnership }
-                nodes.append(.output(try expression(frame.body, allowEmpty: true), location: location(opening)))
+                try append(.output(try expression(frame.body, allowEmpty: true), location: location(opening)))
             case .tag, .statement:
                 guard frame.executable else { throw SPFailure.invalidOwnership }
                 let parts = try tagParts(body)
-                let node = try statement(parts, in: frame.body, at: opening)
-                if liquidParent != nil { statements.append(node) } else { nodes.append(node) }
+                switch parts.name {
+                case "if", "unless":
+                    guard blocks.count + 1 < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
+                    try budget.step(.validation)
+                    let value = try condition(child(parts.rest, of: frame.body))
+                    blocks.append(SPConditionalBlock(kind: parts.name == "if" ? .conditional : .unless,
+                                                     opening: frame, liquidParent: liquidParent, condition: value))
+                    sawConditional = true
+                case "elsif", "else":
+                    guard let last = blocks.indices.last, blocks[last].liquidParent == liquidParent else {
+                        throw SPFailure.syntax("Unexpected branch directive", opening)
+                    }
+                    try budget.step(.validation)
+                    if parts.name == "else" {
+                        if blocks[last].elseNodes != nil || blocks[last].discarded { blocks[last].discarded = true }
+                        else { blocks[last].finishBranch(); blocks[last].elseNodes = [] }
+                    } else if blocks[last].elseNodes != nil || blocks[last].discarded {
+                        blocks[last].discarded = true
+                    } else {
+                        blocks[last].finishBranch()
+                        blocks[last].activeCondition = try condition(child(parts.rest, of: frame.body))
+                    }
+                case "endif", "endunless":
+                    guard let last = blocks.indices.last, blocks[last].liquidParent == liquidParent else {
+                        throw SPFailure.syntax("Unexpected closing directive", opening)
+                    }
+                    let expected = blocks[last].kind == .conditional ? "endif" : "endunless"
+                    guard parts.name == expected else { throw SPFailure.syntax("Mismatched closing directive", opening) }
+                    try emptyTagBody(frame)
+                    try budget.step(.validation)
+                    blocks[last].finishBranch()
+                    let block = blocks.removeLast()
+                    let node: ASTNode
+                    if block.kind == .unless && block.branches.isEmpty {
+                        node = .unless(condition: block.condition, then: block.thenNodes, else: block.elseNodes,
+                                       location: location(block.opening.span.start.offset))
+                    } else {
+                        let initial: LiquidExpression = block.kind == .unless ? .unary(op: .not, expr: block.condition) : block.condition
+                        node = .if(condition: initial, then: block.thenNodes, elsif: block.branches, else: block.elseNodes,
+                                   location: location(block.opening.span.start.offset))
+                    }
+                    try append(node)
+                default:
+                    try append(statement(parts, in: frame.body, at: opening))
+                }
             case .liquid:
                 guard frame.executable else { throw SPFailure.invalidOwnership }
                 liquidParent = part.frame
             }
         }
-        if liquidParent != nil { nodes.append(.liquid(body: statements)) }
+        if let parent = liquidParent {
+            if blocks.last?.liquidParent == parent {
+                throw SPFailure.syntax("Conditional tag was never closed", blocks.last!.opening.span.start.offset)
+            }
+            liquidParent = nil
+            try append(.liquid(body: statements))
+        }
+        if let block = blocks.last {
+            throw SPFailure.syntax("Conditional tag was never closed", block.opening.span.start.offset)
+        }
         let ast = ASTNode.template(nodes)
-        if !recoveries.isEmpty { try validateRecoveryASTWork(ast) }
+        if sawConditional || !recoveries.isEmpty { try validateRecoveryASTWork(ast) }
         try validateTemplate(ast, limits: limits)
         try budget.step(.completion)
         afterCompletion?()
@@ -511,6 +607,16 @@ struct SPParser {
             return value
         case .rejected(let failure): throw failure
         }
+    }
+
+    private mutating func condition(_ span: SPSourceSpan) throws -> LiquidExpression {
+        var reader = try SPExpressionReader(source: source, span: span, mode: mode,
+                                            depthLimit: limits.nestingDepth, budget: budget)
+        let value: LiquidExpression
+        do { value = try reader.condition(checkpoint: conditionCheckpoint); budget = reader.budget }
+        catch { budget = reader.budget; throw error }
+        try validateConditionWork(value)
+        return value
     }
 
     private mutating func identifier(_ cursor: inout Int, end: Int) throws -> InlineString {
