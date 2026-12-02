@@ -64,6 +64,11 @@ private final class Trace: @unchecked Sendable {
    await run(id) { var parser=try SPParser(source,mode:.lax);let parsed=try parser.parse();let output=try await LiquidEngine().render(parsed.template);try require(output=="B","wrong comparison output");return ["sourceBytes":Array(source.utf8),"output":output] }
   }
   for mode: LiquidSyntaxMode in [.lax,.strict,.strict2] {
+   await run("closing-suffix/original-work/\(mode.rawValue)") {
+    let source="{% if true %}T{% else %}F{% endif %}";var parser=try SPParser(source,mode:mode);let parsed=try parser.parse()
+    try require(parsed.work == [36,46,0,28,26,1],"ordinary closing-directive accounting changed")
+    return ["sourceBytes":Array(source.utf8),"work":parsed.work]
+   }
    await run("sp031/end-markup/\(mode.rawValue)") {
     let source="{% if true %}A{% endif ignored %}";var parser=try SPParser(source,mode:mode);let parsed=try parser.parse();let output=try await LiquidEngine().render(parsed.template)
     try require(output=="A","closing suffix output");return ["sourceBytes":Array(source.utf8),"output":output]
