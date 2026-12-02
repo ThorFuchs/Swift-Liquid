@@ -23,6 +23,11 @@ private final class Trace: @unchecked Sendable {
   await run("sp031/trailing-header/lax") {
    let source = "{% if true xyz %}A{% endif %}"; var parser = try SPParser(source, mode: .lax)
    let result = try parser.parse(); let engine = LiquidEngine(); let rendered = try await engine.renderWithDiagnostics(result.template)
+   guard case .template(let nodes) = result.template.ast, nodes.count == 1,
+         case .if(let condition, _, _, _, _) = nodes[0],
+         case .unknownCondition(let left, let name, let right) = condition,
+         case .literal(.boolean(true)) = left, name.string == "xyz",
+         case .literal(.null) = right else { throw ControlFailure(description:"wrong unknown-condition AST") }
    try require(rendered.output == "Liquid error (line 1): Unknown operator xyz", "unknown operator output")
    try require(rendered.diagnostics.count == 1 && rendered.diagnostics[0].message == "Unknown operator xyz", "unknown operator diagnostic")
    do { _ = try await engine.render(result.template); throw ControlFailure(description:"unknown operator did not raise") }

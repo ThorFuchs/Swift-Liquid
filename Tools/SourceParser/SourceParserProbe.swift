@@ -116,6 +116,9 @@ private func conditionExpressionShape(_ expression: LiquidExpression) -> Any {
     if case .binary(let left, let op, let right) = expression {
         return ["binary", String(describing: op), conditionExpressionShape(left), conditionExpressionShape(right)] as [Any]
     }
+    if case .unknownCondition(let left, let name, let right) = expression {
+        return ["unknownCondition", Array(name.string.utf8), conditionExpressionShape(left), conditionExpressionShape(right)] as [Any]
+    }
     if case .unary(let op, let child) = expression {
         return ["unary", String(describing: op), conditionExpressionShape(child)] as [Any]
     }
