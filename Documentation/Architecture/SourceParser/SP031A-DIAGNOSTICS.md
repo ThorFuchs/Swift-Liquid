@@ -38,3 +38,11 @@ syntax diagnostics. The original assertions that expected unsupported remain
 historical evidence, and their source-bound proposed transitions must be
 reviewed independently. No public diagnostic API or production parser has
 been changed by these experimental grammar decisions.
+
+## SP03.1e decision
+
+The Control Tower approved the twenty source-owned unclosed-quote diagnostic
+divergences. Their exact identities, original bytes and historical observations
+remain in the original proposal; `SP031E-REVIEWED.json` binds the approval to
+those same identities and to independent framing and syntax controls. The raw
+upstream comparator retains its failures and is never rewritten as passing.
