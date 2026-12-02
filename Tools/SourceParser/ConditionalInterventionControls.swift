@@ -43,6 +43,18 @@ private final class Trace: @unchecked Sendable {
    try require(trace.snapshot().isEmpty && result.output=="B" && result.diagnostics.isEmpty,"short-circuit evaluated unknown operator")
    return ["sourceBytes":Array(source.utf8),"trace":trace.snapshot(),"output":result.output]
   }
+  await run("unknown-operator/no-suffix-search") {
+   let trace=Trace();let host=LiquidHostObject("hidden",properties:[LiquidHostProperty("v"){trace.hit("hidden");return 1}])
+   let sources=["{% if +hidden.v xyz 1 %}A{% endif %}","{% if true xyz +hidden.v %}A{% endif %}","{% if true xyz hidden.v extra %}A{% endif %}"]
+   for source in sources {
+    var parser=try SPParser(source,mode:.lax)
+    do { let parsed=try parser.parse();_ = try await LiquidEngine().render(parsed.template,hostObjects:[host]);throw ControlFailure(description:"invalid suffix published AST") }
+    catch SPFailure.unsupported { }
+    catch LiquidError.syntax { }
+   }
+   try require(trace.snapshot().isEmpty,"invalid suffix invoked host")
+   return ["sources":sources.map{Array($0.utf8)},"trace":trace.snapshot(),"publishedAST":false]
+  }
   for (id,source) in [("sp031/elsif/lax","{% if false %}A{% elsif 2>1 %}B{% else %}C{% endif %}"),("sp031/unless-elsif/lax","{% unless true %}A{% elsif 2>1 %}B{% else %}C{% endunless %}")] {
    await run(id) { var parser=try SPParser(source,mode:.lax);let parsed=try parser.parse();let output=try await LiquidEngine().render(parsed.template);try require(output=="B","wrong comparison output");return ["sourceBytes":Array(source.utf8),"output":output] }
   }
