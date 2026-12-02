@@ -45,6 +45,17 @@ private final class BlockFlag: @unchecked Sendable {
     rows.append(["kind":"discarded", "mode":mode.rawValue,"output":result.output,"trace":trace.snapshot(),"inspectionRoots":inspection.variableRoots])
    }
    do {
+    let trace=BlockTrace()
+    let host=LiquidHostObject("hidden",properties:[LiquidHostProperty("v"){trace.hit("hidden");return "H"}])
+    let source="{% if false %}A{% else %}B{% elsif +hidden.v %}{{ hidden.v }}{% endif %}"
+    var parser=try SPParser(source,mode:mode)
+    do {let result=try parser.parse();_ = try await LiquidEngine().renderWithDiagnostics(result.template,hostObjects:[host]);throw BlockControlFailure(message:"invalid discarded header published AST")}
+    catch SPFailure.unsupported { }
+    catch LiquidError.syntax { }
+    try require(trace.snapshot().isEmpty,"invalid discarded header invoked host")
+    rows.append(["kind":"discarded-invalid-header","mode":mode.rawValue,"publishedAST":false,"trace":trace.snapshot()])
+   }
+   do {
     let source="before\n{% if 5 > 'x' %}{% assign y = 1 %}{% endif %}after"
     var parser=try SPParser(source,mode:mode);let parsed=try parser.parse();let engine=LiquidEngine()
     let result=try await engine.renderWithDiagnostics(parsed.template)
