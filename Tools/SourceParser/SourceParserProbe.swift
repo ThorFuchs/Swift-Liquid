@@ -62,6 +62,13 @@ private func astShape(_ ast: ASTNode, primaries: Bool) -> Any {
         return ["echo", expressionShape(expression, primaries: primaries), loc(location)] as [Any]
     case .assign(let name, let value, let location):
         return ["assign", Array(name.string.utf8), expressionShape(value, primaries: primaries), loc(location)] as [Any]
+    case .if(let condition, let body, let branches, let fallback, let location):
+        return ["if", conditionExpressionShape(condition), body.map { astShape($0, primaries: primaries) },
+                branches.map { [conditionExpressionShape($0.0), $0.1.map { astShape($0, primaries: primaries) }] as [Any] },
+                fallback.map { $0.map { astShape($0, primaries: primaries) } } as Any? ?? NSNull(), loc(location)] as [Any]
+    case .unless(let condition, let body, let fallback, let location):
+        return ["unless", conditionExpressionShape(condition), body.map { astShape($0, primaries: primaries) },
+                fallback.map { $0.map { astShape($0, primaries: primaries) } } as Any? ?? NSNull(), loc(location)] as [Any]
     default: return ["oracle AST family outside slice"]
     }
 }
@@ -108,6 +115,9 @@ private func expressionShape(_ expression: LiquidExpression, primaries: Bool) ->
 private func conditionExpressionShape(_ expression: LiquidExpression) -> Any {
     if case .binary(let left, let op, let right) = expression {
         return ["binary", String(describing: op), conditionExpressionShape(left), conditionExpressionShape(right)] as [Any]
+    }
+    if case .unary(let op, let child) = expression {
+        return ["unary", String(describing: op), conditionExpressionShape(child)] as [Any]
     }
     return expressionShape(expression, primaries: true)
 }

@@ -235,6 +235,8 @@ private struct SPConditionalBlock {
     let opening: SPOwnedFrame
     let liquidParent: Int?
     let condition: LiquidExpression
+    var bodyStart: Int
+    var lastEnd: Int
     var thenNodes: [ASTNode] = []
     var branches: [(LiquidExpression, [ASTNode])] = []
     var activeCondition: LiquidExpression?
@@ -266,6 +268,7 @@ struct SPParser {
     private let afterCompletion: (@Sendable () -> Void)?
     private let conditionCheckpoint: (@Sendable (String, Int) -> Void)?
     private let recoveryCheckpoint: (@Sendable (String, Int) -> Void)?
+    private let blockCheckpoint: (@Sendable (String, Int) -> Void)?
     private var recoveries: [SPRecovery] = []
     var observedWork: [Int] { budget.work }
 
@@ -274,7 +277,8 @@ struct SPParser {
          workCeiling: Int? = nil, afterCompletion: (@Sendable () -> Void)? = nil,
          checkpoint: (@Sendable (SPPhase, Int) -> Void)? = nil,
          conditionCheckpoint: (@Sendable (String, Int) -> Void)? = nil,
-         recoveryCheckpoint: (@Sendable (String, Int) -> Void)? = nil) throws {
+         recoveryCheckpoint: (@Sendable (String, Int) -> Void)? = nil,
+         blockCheckpoint: (@Sendable (String, Int) -> Void)? = nil) throws {
         try limits.validate()
         try Task.checkCancellation()
         let size = source.utf8.count
@@ -286,6 +290,7 @@ struct SPParser {
         self.afterCompletion = afterCompletion
         self.conditionCheckpoint = conditionCheckpoint
         self.recoveryCheckpoint = recoveryCheckpoint
+        self.blockCheckpoint = blockCheckpoint
         self.budget = budget
     }
 
@@ -425,6 +430,10 @@ struct SPParser {
                 try append(.liquid(body: statements))
                 statements.removeAll()
             }
+            if let last = blocks.indices.last, blocks[last].liquidParent == liquidParent {
+                guard frame.span.start.offset >= blocks[last].lastEnd else { throw SPFailure.invalidOwnership }
+                blocks[last].lastEnd = frame.span.end.offset
+            }
             let body = frame.body.range
             let opening = frame.span.start.offset
             switch part.kind {
@@ -444,15 +453,23 @@ struct SPParser {
                 case "if", "unless":
                     guard blocks.count + 1 < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
                     try budget.step(.validation)
+                    blockCheckpoint?("open", opening)
+                    try Task.checkCancellation()
+                    blockCheckpoint?("header", opening)
+                    try Task.checkCancellation()
                     let value = try condition(child(parts.rest, of: frame.body))
                     blocks.append(SPConditionalBlock(kind: parts.name == "if" ? .conditional : .unless,
-                                                     opening: frame, liquidParent: liquidParent, condition: value))
+                                                     opening: frame, liquidParent: liquidParent, condition: value,
+                                                     bodyStart: frame.span.end.offset, lastEnd: frame.span.end.offset))
                     sawConditional = true
                 case "elsif", "else":
                     guard let last = blocks.indices.last, blocks[last].liquidParent == liquidParent else {
                         throw SPFailure.syntax("Unexpected branch directive", opening)
                     }
                     try budget.step(.validation)
+                    blockCheckpoint?("branch", opening)
+                    try Task.checkCancellation()
+                    blocks[last].bodyStart = frame.span.end.offset
                     if parts.name == "else" {
                         if blocks[last].elseNodes != nil || blocks[last].discarded { blocks[last].discarded = true }
                         else { blocks[last].finishBranch(); blocks[last].elseNodes = [] }
@@ -470,16 +487,18 @@ struct SPParser {
                     guard parts.name == expected else { throw SPFailure.syntax("Mismatched closing directive", opening) }
                     try emptyBlockDirectiveBody(frame)
                     try budget.step(.validation)
+                    blockCheckpoint?("close", opening)
+                    try Task.checkCancellation()
                     blocks[last].finishBranch()
                     let block = blocks.removeLast()
                     let node: ASTNode
                     if block.kind == .unless && block.branches.isEmpty {
                         node = .unless(condition: block.condition, then: block.thenNodes, else: block.elseNodes,
-                                       location: location(block.opening.span.start.offset))
+                                       location: location(block.opening.span.start.offset, suppressErrorText: mode != .strict2))
                     } else {
                         let initial: LiquidExpression = block.kind == .unless ? .unary(op: .not, expr: block.condition) : block.condition
                         node = .if(condition: initial, then: block.thenNodes, elsif: block.branches, else: block.elseNodes,
-                                   location: location(block.opening.span.start.offset))
+                                   location: location(block.opening.span.start.offset, suppressErrorText: mode != .strict2))
                     }
                     try append(node)
                 default:
@@ -502,6 +521,7 @@ struct SPParser {
         }
         let ast = ASTNode.template(nodes)
         if sawConditional || !recoveries.isEmpty { try validateRecoveryASTWork(ast) }
+        if sawConditional { blockCheckpoint?("final-validation", source.bytes.count); try Task.checkCancellation() }
         try validateTemplate(ast, limits: limits)
         try budget.step(.completion)
         afterCompletion?()
