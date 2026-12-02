@@ -3450,6 +3450,24 @@
         "Documentation/ControlTower/SL21-02C2a-CANCELLATION.md"
       ],
       "qualification": "Cooperative checkpoints do not imply wall-clock latency or atomic cancellation; raw reference differences and C2b comment-work RED remain separate."
+    },
+    {
+      "area": "SP03.1-R experimental conditional decisions",
+      "scopeDecision": "Preserve source-owned conditional grammar while projecting bounded lax unknown operators and treating matching closing-directive suffixes as inert.",
+      "changes": [
+        "Recognize separated identifier operators only at the current owned lax condition position and project the existing unknownCondition AST.",
+        "Retain the complete symbolic comparison grammar and record the six source-bound Control Tower decisions without rewriting raw reference results.",
+        "After matching the current closing directive, validate and charge its owned suffix without evaluating it or searching across frames."
+      ],
+      "files": [
+        "Tools/SourceParser/PrimaryExpression.swift",
+        "Tools/SourceParser/SourceParser.swift",
+        "Tools/SourceParser/SourceParserProbe.swift",
+        "Tools/SourceParser/ConditionalInterventionControls.swift",
+        "Documentation/Architecture/SourceParser/SP031R-DECISIONS.md",
+        "Documentation/Architecture/SourceParser/SP031R-DECISIONS.json"
+      ],
+      "qualification": "Focused controls and retained raw comparisons are separate from the pending performance, Linux safety and final combined qualification gates."
     }
   ]
 }
