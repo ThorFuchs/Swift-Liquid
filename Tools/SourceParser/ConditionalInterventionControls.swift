@@ -76,7 +76,7 @@ private final class Trace: @unchecked Sendable {
   let failures=rows.filter{($0["status"] as? String) != "pass"}.count
   let object:[String:Any]=["rows":rows,"failures":failures]
   do { print(String(decoding:try JSONSerialization.data(withJSONObject:object,options:[.sortedKeys]),as:UTF8.self)) }
-  catch { fputs("cannot encode controls\n",stderr);exit(2) }
+  catch { print("cannot encode controls");exit(2) }
   if failures != 0 { exit(1) }
  }
 }
