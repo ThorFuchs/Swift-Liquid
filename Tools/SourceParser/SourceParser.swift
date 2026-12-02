@@ -508,7 +508,7 @@ struct SPParser {
                     // The matching close has already been established in the
                     // current owned frame. Its remaining bytes are inert data,
                     // not an expression or a source of further directives.
-                    try inertClosingSuffix(parts.rest, in: frame.body)
+                    try inertClosingSuffix(frame)
                     try budget.step(.validation)
                     blockCheckpoint?("close", opening)
                     try Task.checkCancellation()
@@ -665,11 +665,15 @@ struct SPParser {
         return value
     }
 
-    private mutating func inertClosingSuffix(_ range: Range<Int>, in owner: SPSourceSpan) throws {
-        _ = try child(range, of: owner)
-        var position = range.lowerBound
-        while position < range.upperBound {
-            let amount = min(256, range.upperBound - position)
+    private mutating func inertClosingSuffix(_ frame: SPOwnedFrame) throws {
+        guard frame.executable else { throw SPFailure.invalidOwnership }
+        // Retain the former validation and accounting for ordinary closes.
+        let parts = try tagParts(frame.body.range)
+        _ = try child(parts.rest, of: frame.body)
+        var position = parts.rest.lowerBound
+        try skipSpace(&position, end: parts.rest.upperBound, phase: .validation)
+        while position < parts.rest.upperBound {
+            let amount = min(256, parts.rest.upperBound - position)
             try budget.step(.validation, by: amount)
             position += amount
         }
