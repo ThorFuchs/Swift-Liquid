@@ -262,6 +262,14 @@ struct SPExpressionReader {
             } else if try consumeWord("or") {
                 op = .or
             } else {
+                // In strict modes an immediately encountered identifier or
+                // opening parenthesis is a terminal trailing token. Classify
+                // that token in place; do not scan for a later expression.
+                if mode != .lax, let byte = cursor.current,
+                   (identifierStart(byte) || byte == 40),
+                   let reason = try strictSuffixReason(byte) {
+                    throw SPFailure.syntax(reason, cursor.offset)
+                }
                 throw SPFailure.unsupported("condition suffix", cursor.offset)
             }
             guard operators.count + 1 < depthLimit else {
