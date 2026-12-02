@@ -313,6 +313,10 @@ struct SPExpressionReader {
     // does not reinterpret property names, quoted keys or longer names.
     private mutating func conditionOperand() throws -> Term {
         try skipSpace()
+        if mode != .lax, let byte = cursor.current,
+           let reason = try strictInvalidConditionOperand(byte) {
+            throw SPFailure.syntax(reason, cursor.offset)
+        }
         let word: StaticString = "contains"
         let length = word.utf8CodeUnitCount
         if mode != .lax, cursor.current == 99, cursor.span.end.offset - cursor.offset >= length {
@@ -329,6 +333,39 @@ struct SPExpressionReader {
             }
         }
         return try primary(remaining: depthLimit)
+    }
+
+    // Recognize only the current invalid token in an owned strict condition.
+    // A later token is never searched for or projected into an expression.
+    private mutating func strictInvalidConditionOperand(_ byte: UInt8) throws -> String? {
+        let token: String
+        let kind: String
+        switch byte {
+        case 38: return "Unexpected character &"
+        case 42: return "Unexpected character *"
+        case 41: kind = "close_round"; token = ")"
+        case 44: kind = "comma"; token = ","
+        case 58: kind = "colon"; token = ":"
+        case 63: kind = "question"; token = "?"
+        case 124: kind = "pipe"; token = "|"
+        case 45:
+            if try nextIsDigit() { return nil }
+            kind = "dash"; token = "-"
+        case 33:
+            guard try following() == 61 else { return nil }
+            kind = "comparison"; token = "!="
+        case 61:
+            guard try following() == 61 else { return nil }
+            kind = "comparison"; token = "=="
+        case 60:
+            let next = try following()
+            kind = "comparison"; token = next == 61 ? "<=" : next == 62 ? "<>" : "<"
+        case 62:
+            kind = "comparison"; token = try following() == 61 ? ">=" : ">"
+        default: return nil
+        }
+        try budget.step(.expression)
+        return "[:\(kind), \"\(token)\"] is not a valid expression"
     }
 
     private mutating func comparisonOperator() throws -> BinaryOp? {
