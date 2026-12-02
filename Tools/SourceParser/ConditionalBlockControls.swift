@@ -67,6 +67,24 @@ private final class BlockFlag: @unchecked Sendable {
     try require(output=="z" && result.work.reduce(0,+) <= source.utf8.count*32+4096,"wide branch work")
     rows.append(["kind":"wide", "mode":mode.rawValue,"branches":count,"bytes":source.utf8.count,"work":result.work,"output":output])
    }
+   for count in [16,64,256] {
+    let source=String(repeating:"{% if true %}x{% endif %}",count:count)
+    var parser=try SPParser(source,mode:mode);let result=try parser.parse();let output=try await LiquidEngine().render(result.template)
+    try require(output==String(repeating:"x",count:count) && result.work.reduce(0,+) <= source.utf8.count*32+4096,"independent-block work")
+    rows.append(["kind":"independent", "mode":mode.rawValue,"blocks":count,"bytes":source.utf8.count,"work":result.work])
+   }
+   for count in [1024,32768,131072] {
+    let source="{% if true %}"+String(repeating:"x",count:count)+"{% endif %}"
+    var parser=try SPParser(source,mode:mode);let result=try parser.parse();let output=try await LiquidEngine().render(result.template)
+    try require(output.utf8.count==count && result.work.reduce(0,+) <= source.utf8.count*32+4096,"long-body work")
+    rows.append(["kind":"long-body", "mode":mode.rawValue,"bytes":source.utf8.count,"work":result.work,"outputBytes":output.utf8.count])
+   }
+   do {
+    let count=126,source=String(repeating:"{% if true %}",count:count)+"x"+String(repeating:"{% endif %}",count:count)
+    do { var parser=try SPParser(source,mode:mode,limits:LiquidLimits(nestingDepth:128));let result=try parser.parse();try require(result.work[0]==source.utf8.count,"deep source admission") }
+    try Task.checkCancellation()
+    rows.append(["kind":"deep-destruction","mode":mode.rawValue,"depth":count,"outcome":"completed"])
+   }
    for stage in ["open","header","branch","close","final-validation"] {
     let source="{% if false %}A{% elsif true %}B{% else %}C{% endif %}",gate=BlockGate()
     let task=Task.detached {
