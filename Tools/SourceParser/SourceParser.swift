@@ -468,7 +468,7 @@ struct SPParser {
                     }
                     let expected = blocks[last].kind == .conditional ? "endif" : "endunless"
                     guard parts.name == expected else { throw SPFailure.syntax("Mismatched closing directive", opening) }
-                    try emptyTagBody(frame)
+                    try emptyBlockDirectiveBody(frame)
                     try budget.step(.validation)
                     blocks[last].finishBranch()
                     let block = blocks.removeLast()
@@ -617,6 +617,16 @@ struct SPParser {
         catch { budget = reader.budget; throw error }
         try validateConditionWork(value)
         return value
+    }
+
+    private mutating func emptyBlockDirectiveBody(_ frame: SPOwnedFrame) throws {
+        guard frame.executable else { throw SPFailure.invalidOwnership }
+        let parts = try tagParts(frame.body.range)
+        var position = parts.rest.lowerBound
+        try skipSpace(&position, end: parts.rest.upperBound, phase: .validation)
+        guard position == parts.rest.upperBound else {
+            throw SPFailure.syntax("Unexpected closing directive arguments", position)
+        }
     }
 
     private mutating func identifier(_ cursor: inout Int, end: Int) throws -> InlineString {
