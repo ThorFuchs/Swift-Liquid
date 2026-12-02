@@ -4,7 +4,7 @@ import Foundation
 private struct WorkloadFailure: Error {}
 @main struct StructuralWorkload {
  static func main() async throws {
-  guard CommandLine.arguments.count == 4, let size = Int(CommandLine.arguments[3]), size >= 0 else { throw WorkloadFailure() }
+  guard CommandLine.arguments.count == 4, let size = Int(CommandLine.arguments[3]), (0...131072).contains(size) else { throw WorkloadFailure() }
   let variant = CommandLine.arguments[1], kind = CommandLine.arguments[2]
   let source: String, expected: String
   let open = "{% if true %}", close = "{% endif %}"

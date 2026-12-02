@@ -21,5 +21,6 @@ def frame_replace(old,new):
  s=s.replace(old,new,1)
 frame_replace('                repeat {\n                    try budget.step(.framing)\n                    try cursor.advance()','                repeat {\n                    StructuralCounters.shared.add("text-framing-byte-visits")\n                    try budget.step(.framing)\n                    try cursor.advance()')
 frame_replace('    private mutating func reserve() throws -> Int {\n        try budget.step(.framing)','    private mutating func reserve() throws -> Int {\n        StructuralCounters.shared.add("frames-reserved")\n        try budget.step(.framing)')
+frame_replace('    private func pair(_ i: Int, _ a: UInt8, _ b: UInt8, before end: Int? = nil) -> Bool {\n        let limit', '    private func pair(_ i: Int, _ a: UInt8, _ b: UInt8, before end: Int? = nil) -> Bool {\n        StructuralCounters.shared.add("marker-pair-calls")\n        let limit')
 frame_replace('        for entry in ledger {\n            try budget.step(.validation)','        for entry in ledger {\n            StructuralCounters.shared.add("frame-validation-visits")\n            try budget.step(.validation)')
 p.write_text(s)
