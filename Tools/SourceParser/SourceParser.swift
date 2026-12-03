@@ -197,12 +197,13 @@ enum SOFusedTextScanner {
     static func scan(_ text: String, name: String, limits: LiquidLimits, budget: inout SPBudget) throws -> SOFusedTextScan {
         try limits.validate()
         try Task.checkCancellation()
+        // Match the existing admission/error precedence before charging work.
+        // UTF8View.count is an extra source operation, not a byte materialization.
+        let byteCount = text.utf8.count
+        guard byteCount <= limits.sourceBytes else { throw LiquidError.limitExceeded("sourceBytes") }
         var bytes: [UInt8] = []
+        bytes.reserveCapacity(byteCount)
         for byte in text.utf8 {
-            guard bytes.count < limits.sourceBytes else {
-                try Task.checkCancellation()
-                throw LiquidError.limitExceeded("sourceBytes")
-            }
             try budget.step(.source)
             bytes.append(byte)
         }
