@@ -105,6 +105,23 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
             let rendered = try await LiquidEngine().render(result.template)
             try require(rendered.utf8.elementsEqual(text.utf8), "fused/direct text output")
         }
+        for text in [String(repeating: "a", count: 65536), String(repeating: "{x", count: 32768)] {
+            var measured = SPBudget(bytes: text.utf8.count, ceiling: nil, checkpoint: nil)
+            let scan = try SOFusedTextScanner.scan(text, name: "counted", limits: .default, budget: &measured)
+            try require(scan.admissionBytes == text.utf8.count && scan.scannedBytes == text.utf8.count, "fused scan accounting")
+            try require(scan.markerLookaheads == (text.first == "{" ? 32768 : 0), "marker lookahead accounting")
+            try require(measured.work[SPPhase.source.rawValue] == text.utf8.count && measured.work[SPPhase.framing.rawValue] == text.utf8.count, "logical work accounting")
+        }
+        let cancelled = Task { () -> Bool in
+            let text = String(repeating: "a", count: 65536)
+            var budget = SPBudget(bytes: text.utf8.count, ceiling: nil, checkpoint: { phase, count in
+                if phase == .framing && count >= 256 { withUnsafeCurrentTask { $0?.cancel() } }
+            })
+            do { _ = try SOFrameTape.fusedTextOnly(text: text, name: "cancelled", limits: .default, budget: &budget); return false }
+            catch is CancellationError { return true }
+            catch { return false }
+        }
+        try require(await cancelled.value, "fused mid-scan cancellation")
         let markupForFused = "before {{ value }} after"
         var unsupportedBudget = SPBudget(bytes: markupForFused.utf8.count, ceiling: nil, checkpoint: nil)
         do { _ = try SOFrameTape.fusedTextOnly(text: markupForFused, name: "fused", limits: .default, budget: &unsupportedBudget); throw CheckFailure(message: "incomplete scanner published unsupported markup") }
