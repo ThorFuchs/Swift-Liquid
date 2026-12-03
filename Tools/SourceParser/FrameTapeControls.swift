@@ -140,6 +140,20 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
         var unsupportedBudget = SPBudget(bytes: markupForFused.utf8.count, ceiling: nil, checkpoint: nil)
         do { _ = try SOFrameTape.fusedTextOnly(text: markupForFused, name: "fused", limits: .default, budget: &unsupportedBudget); throw CheckFailure(message: "incomplete scanner published unsupported markup") }
         catch SPFailure.unsupported { }
+        for mode: LiquidSyntaxMode in [.lax, .strict, .strict2] {
+            for (template, expected) in [("A{{ 'x' }}B", "AxB"),
+                                         ("{% if true %}yes{% else %}no{% endif %}", "yes"),
+                                         ("{% if true %}{% if false %}no{% else %}yes{% endif %}{% endif %}", "yes"),
+                                         ("A {{- 'x' -}} B", "AxB"),
+                                         ("{{ '}}' }}", "}}") ] {
+                let invocation = try SONativeInvocation(text: template, name: "native", limits: .default)
+                let result = try invocation.finish(mode: mode)
+                let output = try await LiquidEngine().render(result.template)
+                try require(output.utf8.elementsEqual(expected.utf8), "native tagged output")
+                var old = try SPParser(template, mode: mode); let previous = try old.parse()
+                try require(try await LiquidEngine().render(previous.template).utf8.elementsEqual(output.utf8), "native tagged comparison")
+            }
+        }
         let protectedSource = "{% comment %}{% comment %}x{% endcomment %}{% raw %}r{% endraw %}{% echo 'q' %}{% endcomment %}{{ 'z' }}"
         var protectedBudget = SPBudget(bytes: protectedSource.utf8.count, ceiling: nil, checkpoint: nil)
         let protectedBuffer = try SPSourceBuffer(protectedSource, name: "protected", budget: &protectedBudget)
