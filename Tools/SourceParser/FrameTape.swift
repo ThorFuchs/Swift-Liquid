@@ -202,6 +202,7 @@ struct SOFrameTape {
             }
             throw SPFailure.syntax(forbidNested ? "Unclosed opaque directive" : "Unclosed owned frame", start)
         }
+        do {
         while cursor.position < cursor.bytes.count {
             let start = cursor.position
             try cursor.budget.step(.markers)
@@ -457,6 +458,10 @@ struct SOFrameTape {
         }
         try Task.checkCancellation()
         return SOFrameTape(source: source, identity: identity, events: events, parts: parts)
+        } catch SPFailure.syntax(let message, let offset) {
+            let location = try cursor.coordinates(at: offset)
+            throw LiquidError.syntax(message: message, line: location.line, column: location.column)
+        }
     }
 
     var frameCount: Int { events.count }

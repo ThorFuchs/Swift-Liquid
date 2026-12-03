@@ -281,6 +281,22 @@ struct SONativeCursor {
         if position.isMultiple(of: 256) { blockScalars.append(scalars) }
     }
 
+    func coordinates(at offset: Int) throws -> (line: Int, column: Int) {
+        guard offset >= 0, offset <= position,
+              offset == bytes.count || (bytes[offset] & 0xC0) != 0x80 else { throw SPFailure.invalidOwnership }
+        var lower = 0, upper = lineOffsets.count
+        while lower < upper {
+            let middle = lower + (upper - lower) / 2
+            if lineOffsets[middle] <= offset { lower = middle + 1 } else { upper = middle }
+        }
+        let block = offset / 256
+        guard block < blockScalars.count else { throw SPFailure.invalidOwnership }
+        let count = bytes[(block * 256)..<offset].reduce(blockScalars[block]) { value, byte in
+            value + ((byte & 0xC0) == 0x80 ? 0 : 1)
+        }
+        return (lower, 1 + count - lineScalars[lower - 1])
+    }
+
     mutating func finish() throws -> SPSourceBuffer {
         guard position == bytes.count else { throw SPFailure.invalidOwnership }
         return try SPSourceBuffer(fusedText: text, identity: identity, bytes: bytes,
