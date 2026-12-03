@@ -147,13 +147,13 @@ struct SOFrameTape {
             }
             return lower..<upper
         }
-        func directiveName(_ lower: Int) throws -> String? {
+        func directiveName(_ lower: Int) throws -> (word: String, end: Int)? {
             var position = lower
             while let byte = cursor.byte(at: position), isASCIISpace(byte) {
                 try cursor.budget.step(.framing); position += 1
             }
             guard let byte = cursor.byte(at: position) else { return nil }
-            if byte == 35 { return "#" }
+            if byte == 35 { return ("#", position + 1) }
             guard identifierStart(byte) else { return nil }
             let start = position
             while let byte = cursor.byte(at: position) {
@@ -161,7 +161,34 @@ struct SOFrameTape {
                 guard identifierStart(byte) || (48...57).contains(byte) || dash else { break }
                 try cursor.budget.step(.framing); position += 1
             }
-            return String(decoding: cursor.bytes[start..<position], as: UTF8.self)
+            return (String(decoding: cursor.bytes[start..<position], as: UTF8.self), position)
+        }
+        struct OpaqueHeader {
+            let start: Int
+            let end: Int
+            let leftTrim: Bool
+            let rightTrim: Bool
+        }
+        func opaqueHeader(nameEnd: Int, forbidNested: Bool) throws -> OpaqueHeader {
+            let start = cursor.position
+            let leftTrim = cursor.byte(at: start + 2) == 45
+            try cursor.advance(); try cursor.advance()
+            if leftTrim { try cursor.advance() }
+            let bodyStart = cursor.position
+            while cursor.position < nameEnd { try cursor.advance() }
+            while cursor.current != nil {
+                let position = cursor.position
+                if pair(position, 37, 125) {
+                    let rightTrim = position > bodyStart && cursor.bytes[position - 1] == 45
+                    try cursor.advance(); try cursor.advance()
+                    return OpaqueHeader(start: start, end: cursor.position, leftTrim: leftTrim, rightTrim: rightTrim)
+                }
+                if forbidNested && pair(position, 123, 37) {
+                    throw SPFailure.syntax("Ambiguous nested directive", position)
+                }
+                try cursor.advance()
+            }
+            throw SPFailure.syntax(forbidNested ? "Unclosed opaque directive" : "Unclosed owned frame", start)
         }
         while cursor.position < cursor.bytes.count {
             let start = cursor.position
@@ -169,9 +196,101 @@ struct SOFrameTape {
             if pair(start, 123, 123) || pair(start, 123, 37) {
                 let isOutput = pair(start, 123, 123)
                 let openingBody = start + 2 + (cursor.byte(at: start + 2) == 45 ? 1 : 0)
-                if !isOutput, let word = try directiveName(openingBody),
-                   ["raw", "comment", "doc", "liquid", "#"].contains(word) {
+                let tag = isOutput ? nil : try directiveName(openingBody)
+                if let word = tag?.word, ["doc", "liquid", "#"].contains(word) {
                     throw SPFailure.unsupported("native scanner protected or multiline state not implemented", start)
+                }
+                if let word = tag?.word, ["endraw", "endcomment", "enddoc"].contains(word) {
+                    throw SPFailure.syntax("Unexpected closing directive", start)
+                }
+                if let tag, tag.word == "raw" || tag.word == "comment" {
+                    let root = events.count
+                    try cursor.budget.step(.framing)
+                    events.append(SOFrameEvent(complete: start..<start, payload: nil, parent: nil,
+                                               protection: tag.word == "raw" ? .raw : .comment,
+                                               leftTrim: openingBody - start == 3, rightTrim: false))
+                    let opening = try opaqueHeader(nameEnd: tag.end, forbidNested: false)
+                    if opening.leftTrim, parts.last?.role == .text, let range = parts.last?.visible {
+                        parts[parts.count - 1].visible = try visible(range, left: false, right: true)
+                    }
+                    var blocks: [(word: String, start: Int, bodyStart: Int, slot: Int, leftTrim: Bool)] =
+                        [(tag.word, start, opening.end, root, opening.leftTrim)]
+                    var apparentOutputStart: Int?
+                    var closing: OpaqueHeader?
+                    while cursor.position < cursor.bytes.count && !blocks.isEmpty {
+                        try cursor.budget.step(.markers)
+                        let active = blocks[blocks.count - 1]
+                        let position = cursor.position
+                        if active.word == "comment" {
+                            if let apparent = apparentOutputStart {
+                                if pair(position, 123, 37) { throw SPFailure.syntax("Unclosed delimiter '{{'", apparent) }
+                                if cursor.current == 39 || cursor.current == 34 {
+                                    let quoteStart = position, delimiter = cursor.current!
+                                    try cursor.advance()
+                                    while let byte = cursor.current, byte != delimiter { try cursor.advance() }
+                                    guard cursor.current != nil else { throw SPFailure.syntax("Unclosed quoted comment text", quoteStart) }
+                                    try cursor.advance()
+                                    try cursor.budget.step(.framing)
+                                    var quote = SOFrameEvent(complete: quoteStart..<cursor.position, payload: nil,
+                                        parent: active.slot, protection: .quoted, leftTrim: false, rightTrim: false)
+                                    quote.role = .quoted; events.append(quote)
+                                    continue
+                                }
+                                if cursor.current == 125 { apparentOutputStart = nil }
+                                try cursor.advance(); continue
+                            }
+                            if pair(position, 123, 123) {
+                                if pair(position + 1, 123, 37) { throw SPFailure.syntax("Ambiguous overlapping opener in comment", position) }
+                                apparentOutputStart = position
+                                try cursor.advance(); try cursor.advance(); continue
+                            }
+                        }
+                        guard pair(position, 123, 37) else { try cursor.advance(); continue }
+                        let lower = position + 2 + (cursor.byte(at: position + 2) == 45 ? 1 : 0)
+                        guard let child = try directiveName(lower) else {
+                            while cursor.position < lower && cursor.current != nil { try cursor.advance() }
+                            continue
+                        }
+                        let isClose = child.word == "end" + active.word
+                        if isClose || (active.word == "comment" && (child.word == "comment" || child.word == "raw")) {
+                            let directive = try opaqueHeader(nameEnd: child.end, forbidNested: true)
+                            if isClose {
+                                blocks.removeLast()
+                                if blocks.isEmpty { closing = directive; break }
+                                let parent = blocks[blocks.count - 1].slot
+                                var finished = SOFrameEvent(complete: active.start..<cursor.position, payload: nil, parent: parent,
+                                    protection: active.word == "raw" ? .raw : .comment, leftTrim: active.leftTrim, rightTrim: directive.rightTrim)
+                                finished.role = active.word == "raw" ? .nestedRaw : .nestedComment
+                                events[active.slot] = finished
+                            } else {
+                                guard blocks.count < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
+                                let slot = events.count
+                                try cursor.budget.step(.framing)
+                                events.append(SOFrameEvent(complete: position..<position, payload: nil, parent: active.slot,
+                                    protection: child.word == "raw" ? .raw : .comment, leftTrim: directive.leftTrim, rightTrim: false))
+                                blocks.append((child.word, position, directive.end, slot, directive.leftTrim))
+                            }
+                        } else if active.word == "comment" {
+                            throw SPFailure.unsupported("native scanner inert comment tag not implemented", position)
+                        } else {
+                            while cursor.position < child.end { try cursor.advance() }
+                        }
+                    }
+                    guard let end = closing else {
+                        let active = blocks.last!
+                        throw SPFailure.syntax("'\(active.word)' tag was never closed", active.start)
+                    }
+                    let body = opening.end..<end.start
+                    let raw = tag.word == "raw"
+                    var event = SOFrameEvent(complete: start..<cursor.position, payload: nil, parent: nil,
+                        protection: raw ? .raw : .comment, leftTrim: opening.leftTrim, rightTrim: end.rightTrim)
+                    event.role = raw ? .raw : .opaque
+                    events[root] = event
+                    parts.append(SOFramePart(role: event.role, frame: root,
+                        visible: raw ? try visible(body, left: opening.rightTrim, right: end.leftTrim) : nil,
+                        sourceIdentity: cursor.identity, tapeIdentity: identity))
+                    trimNext = end.rightTrim
+                    continue
                 }
                 let parent = events.count
                 try cursor.budget.step(.framing)
@@ -251,9 +370,10 @@ struct SOFrameTape {
             }
             let parent = event.parent ?? -1
             if parent >= 0 {
-                guard parent < index, let parentPayload = events[parent].payload,
-                      parentPayload.lowerBound <= event.complete.lowerBound,
-                      event.complete.upperBound <= parentPayload.upperBound else { throw SPFailure.invalidOwnership }
+                guard parent < index else { throw SPFailure.invalidOwnership }
+                let owner = events[parent].payload ?? events[parent].complete
+                guard owner.lowerBound <= event.complete.lowerBound,
+                      event.complete.upperBound <= owner.upperBound else { throw SPFailure.invalidOwnership }
             }
             guard siblingEnds[parent, default: 0] <= event.complete.lowerBound else { throw SPFailure.invalidOwnership }
             siblingEnds[parent] = event.complete.upperBound

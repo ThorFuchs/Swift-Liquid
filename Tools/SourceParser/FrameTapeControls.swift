@@ -167,6 +167,18 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                 try require(try await LiquidEngine().render(old.template).utf8.elementsEqual(output.utf8), "native opaque comparison")
             }
         }
+        for mode: LiquidSyntaxMode in [.lax, .strict, .strict2] {
+            let trace = Trace()
+            let hosts = [LiquidHostObject("hidden", properties: [LiquidHostProperty("v") { trace.hit("hidden"); return "H" }]),
+                         LiquidHostObject("live", properties: [LiquidHostProperty("v") { trace.hit("live"); return "L" }])]
+            let template = "A{% comment %}{{ hidden.v }}{% endcomment %}{{ live.v }}"
+            let invocation = try SONativeInvocation(text: template, name: "native-ownership", limits: .default)
+            let parsed = try invocation.finish(mode: mode)
+            let engine = LiquidEngine()
+            let inspection = try engine.inspect(parsed.template)
+            let output = try await engine.render(parsed.template, hostObjects: hosts)
+            try require(output == "AL" && trace.take() == ["live"] && !inspection.variableRoots.contains("hidden") && inspection.variableRoots.contains("live"), "native opaque host ownership")
+        }
         let protectedSource = "{% comment %}{% comment %}x{% endcomment %}{% raw %}r{% endraw %}{% echo 'q' %}{% endcomment %}{{ 'z' }}"
         var protectedBudget = SPBudget(bytes: protectedSource.utf8.count, ceiling: nil, checkpoint: nil)
         let protectedBuffer = try SPSourceBuffer(protectedSource, name: "protected", budget: &protectedBudget)
