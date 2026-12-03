@@ -88,6 +88,23 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                 try require(ad.edges.count == bd.edges.count, "direct assembler dependencies")
             }
         }
+        for text in ["", "plain ASCII", "é\r\nα\rZ\nQ", String(repeating: "e\u{0301}", count: 300)] {
+            var fusedBudget = SPBudget(bytes: text.utf8.count, ceiling: nil, checkpoint: nil)
+            let fused = try SOFrameTape.fusedTextOnly(text: text, name: "fused", limits: .default, budget: &fusedBudget)
+            let fusedSource = fused.sourceBuffer
+            try require(fusedSource.text.utf8.elementsEqual(text.utf8) && fusedSource.bytes == Array(text.utf8), "fused byte conservation")
+            var legacyBudget = SPBudget(bytes: text.utf8.count, ceiling: nil, checkpoint: nil)
+            let legacy = try SPSourceBuffer(text, name: "legacy", budget: &legacyBudget)
+            for i in 0...text.utf8.count where legacy.span(i, i) != nil {
+                let a = try fused.coordinates(at: i, source: fusedSource)
+                try require(a.line == legacy.line(at: i) && a.column == legacy.column(at: i), "fused coordinates")
+            }
+            try require(fused.partCount == (text.isEmpty ? 0 : 1), "fused text part count")
+        }
+        let markupForFused = "before {{ value }} after"
+        var unsupportedBudget = SPBudget(bytes: markupForFused.utf8.count, ceiling: nil, checkpoint: nil)
+        do { _ = try SOFrameTape.fusedTextOnly(text: markupForFused, name: "fused", limits: .default, budget: &unsupportedBudget); throw CheckFailure(message: "incomplete scanner published unsupported markup") }
+        catch SPFailure.unsupported { }
         let protectedSource = "{% comment %}{% comment %}x{% endcomment %}{% raw %}r{% endraw %}{% echo 'q' %}{% endcomment %}{{ 'z' }}"
         var protectedBudget = SPBudget(bytes: protectedSource.utf8.count, ceiling: nil, checkpoint: nil)
         let protectedBuffer = try SPSourceBuffer(protectedSource, name: "protected", budget: &protectedBudget)
