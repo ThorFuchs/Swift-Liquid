@@ -88,6 +88,28 @@ struct SOFusedInvocation: ~Copyable {
     }
 }
 
+// Native S1/S2 path: the legacy framing adapter is never invoked.
+struct SONativeInvocation: ~Copyable {
+    private let tape: SOFrameTape
+    private let limits: LiquidLimits
+    private let budget: SPBudget
+
+    init(text: String, name: String, limits: LiquidLimits, workCeiling: Int? = nil,
+         checkpoint: (@Sendable (SPPhase, Int) -> Void)? = nil) throws {
+        try limits.validate()
+        try Task.checkCancellation()
+        var budget = SPBudget(bytes: text.utf8.count, ceiling: workCeiling, checkpoint: checkpoint)
+        tape = try SOFrameTape.nativeFraming(text: text, name: name, limits: limits, budget: &budget)
+        self.limits = limits
+        self.budget = budget
+    }
+
+    consuming func finish(mode: LiquidSyntaxMode) throws -> SODirectResult {
+        var parser = try SPParser(sealedTape: tape, mode: mode, limits: limits, budget: budget)
+        return try parser.parseDirect(tape: tape)
+    }
+}
+
 extension SPParser {
     // The budget is the invocation-owned budget returned by source admission
     // and framing. This initializer remains internal to the experiment.

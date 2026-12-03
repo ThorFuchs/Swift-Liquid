@@ -12,8 +12,8 @@ enum SOProtection: UInt8 {
 
 struct SOFrameEvent {
     fileprivate(set) var role: SOFrameRole
-    let complete: Range<Int>
-    let payload: Range<Int>?
+    fileprivate(set) var complete: Range<Int>
+    fileprivate(set) var payload: Range<Int>?
     let parent: Int?
     let protection: SOProtection
     let leftTrim: Bool
@@ -70,7 +70,7 @@ private final class SOTapeIdentity: Sendable {}
 struct SOFramePart {
     let role: SOFrameRole
     let frame: Int
-    fileprivate let visible: Range<Int>?
+    fileprivate var visible: Range<Int>?
     fileprivate let sourceIdentity: SPSourceIdentity
     fileprivate let tapeIdentity: SOTapeIdentity
     fileprivate init(role: SOFrameRole, frame: Int, visible: Range<Int>?, sourceIdentity: SPSourceIdentity, tapeIdentity: SOTapeIdentity) {
@@ -114,6 +114,149 @@ struct SOFrameTape {
             event.role = .text
             events.append(event)
             parts.append(SOFramePart(role: .text, frame: 0, visible: range, sourceIdentity: source.identity, tapeIdentity: identity))
+        }
+        try Task.checkCancellation()
+        return SOFrameTape(source: source, identity: identity, events: events, parts: parts)
+    }
+
+    // Native tagged vertical slice: its own structural scan issues the tape.
+    // Complex opaque and multiline states fail closed pending migration.
+    static func nativeFraming(text: String, name: String, limits: LiquidLimits,
+                              budget: inout SPBudget) throws -> SOFrameTape {
+        var cursor = try SONativeCursor(text, name: name, limits: limits, budget: &budget)
+        defer { budget = cursor.budget }
+        let identity = SOTapeIdentity()
+        var events: [SOFrameEvent] = []
+        var parts: [SOFramePart] = []
+        var trimNext = false
+
+        func pair(_ offset: Int, _ a: UInt8, _ b: UInt8) -> Bool {
+            cursor.byte(at: offset) == a && cursor.byte(at: offset + 1) == b
+        }
+        func visible(_ range: Range<Int>, left: Bool, right: Bool) throws -> Range<Int> {
+            var lower = range.lowerBound, upper = range.upperBound
+            if left {
+                while lower < upper && isASCIISpace(cursor.bytes[lower]) {
+                    try cursor.budget.step(.framing); lower += 1
+                }
+            }
+            if right {
+                while upper > lower && isASCIISpace(cursor.bytes[upper - 1]) {
+                    try cursor.budget.step(.framing); upper -= 1
+                }
+            }
+            return lower..<upper
+        }
+        func directiveName(_ lower: Int) throws -> String? {
+            var position = lower
+            while let byte = cursor.byte(at: position), isASCIISpace(byte) {
+                try cursor.budget.step(.framing); position += 1
+            }
+            guard let byte = cursor.byte(at: position) else { return nil }
+            if byte == 35 { return "#" }
+            guard identifierStart(byte) else { return nil }
+            let start = position
+            while let byte = cursor.byte(at: position) {
+                let dash = byte == 45 && cursor.byte(at: position + 1).map(identifierStart) == true
+                guard identifierStart(byte) || (48...57).contains(byte) || dash else { break }
+                try cursor.budget.step(.framing); position += 1
+            }
+            return String(decoding: cursor.bytes[start..<position], as: UTF8.self)
+        }
+        while cursor.position < cursor.bytes.count {
+            let start = cursor.position
+            try cursor.budget.step(.markers)
+            if pair(start, 123, 123) || pair(start, 123, 37) {
+                let isOutput = pair(start, 123, 123)
+                let openingBody = start + 2 + (cursor.byte(at: start + 2) == 45 ? 1 : 0)
+                if !isOutput, let word = try directiveName(openingBody),
+                   ["raw", "comment", "doc", "liquid", "#"].contains(word) {
+                    throw SPFailure.unsupported("native scanner protected or multiline state not implemented", start)
+                }
+                let parent = events.count
+                try cursor.budget.step(.framing)
+                events.append(SOFrameEvent(complete: start..<start, payload: nil, parent: nil,
+                                           protection: .none, leftTrim: openingBody - start == 3, rightTrim: false))
+                try cursor.advance(); try cursor.advance()
+                if openingBody - start == 3 { try cursor.advance() }
+                let bodyStart = cursor.position
+                var quote: (Int, UInt8)?
+                var bodyEnd: Int?
+                var rightTrim = false
+                while let byte = cursor.current {
+                    let position = cursor.position
+                    if let active = quote {
+                        try cursor.advance()
+                        if byte == active.1 {
+                            try cursor.budget.step(.framing)
+                            var child = SOFrameEvent(complete: active.0..<cursor.position, payload: nil,
+                                                     parent: parent, protection: .quoted, leftTrim: false, rightTrim: false)
+                            child.role = .quoted
+                            events.append(child)
+                            quote = nil
+                        }
+                    } else if pair(position, isOutput ? 125 : 37, 125) {
+                        rightTrim = position > bodyStart && cursor.bytes[position - 1] == 45
+                        bodyEnd = position - (rightTrim ? 1 : 0)
+                        try cursor.advance(); try cursor.advance()
+                        break
+                    } else {
+                        if byte == 39 || byte == 34 { quote = (position, byte) }
+                        else if pair(position, 123, 123) || pair(position, 123, 37) {
+                            throw SPFailure.syntax("Ambiguous nested opener", position)
+                        }
+                        try cursor.advance()
+                    }
+                }
+                guard let endOfBody = bodyEnd else { throw SPFailure.syntax("Unclosed owned frame", start) }
+                if openingBody - start == 3, parts.last?.role == .text, let range = parts.last?.visible {
+                    parts[parts.count - 1].visible = try visible(range, left: false, right: true)
+                }
+                var event = SOFrameEvent(complete: start..<cursor.position, payload: bodyStart..<endOfBody,
+                                         parent: nil, protection: .none, leftTrim: openingBody - start == 3,
+                                         rightTrim: rightTrim)
+                event.role = isOutput ? .output : .tag
+                events[parent] = event
+                parts.append(SOFramePart(role: event.role, frame: parent, visible: nil,
+                                         sourceIdentity: cursor.identity, tapeIdentity: identity))
+                trimNext = rightTrim
+            } else {
+                repeat {
+                    try cursor.advance()
+                    if cursor.position < cursor.bytes.count { try cursor.budget.step(.markers) }
+                } while cursor.position < cursor.bytes.count && !pair(cursor.position, 123, 123) && !pair(cursor.position, 123, 37)
+                let range = start..<cursor.position
+                try cursor.budget.step(.framing)
+                var event = SOFrameEvent(complete: range, payload: nil, parent: nil, protection: .none,
+                                         leftTrim: false, rightTrim: false)
+                event.role = .text
+                let index = events.count
+                events.append(event)
+                parts.append(SOFramePart(role: .text, frame: index,
+                                         visible: try visible(range, left: trimNext, right: false),
+                                         sourceIdentity: cursor.identity, tapeIdentity: identity))
+                trimNext = false
+            }
+        }
+        let source = try cursor.finish()
+        var siblingEnds: [Int: Int] = [:]
+        for (index, event) in events.enumerated() {
+            try cursor.budget.step(.validation)
+            guard let full = source.span(event.complete.lowerBound, event.complete.upperBound) else {
+                throw SPFailure.invalidOwnership
+            }
+            if let payload = event.payload {
+                guard event.protection == .none, let body = source.span(payload.lowerBound, payload.upperBound),
+                      full.contains(body) else { throw SPFailure.invalidOwnership }
+            }
+            let parent = event.parent ?? -1
+            if parent >= 0 {
+                guard parent < index, let parentPayload = events[parent].payload,
+                      parentPayload.lowerBound <= event.complete.lowerBound,
+                      event.complete.upperBound <= parentPayload.upperBound else { throw SPFailure.invalidOwnership }
+            }
+            guard siblingEnds[parent, default: 0] <= event.complete.lowerBound else { throw SPFailure.invalidOwnership }
+            siblingEnds[parent] = event.complete.upperBound
         }
         try Task.checkCancellation()
         return SOFrameTape(source: source, identity: identity, events: events, parts: parts)

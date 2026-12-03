@@ -233,6 +233,62 @@ enum SOFusedTextScanner {
     }
 }
 
+// Native S1 cursor: each consumed original-source byte updates structural
+// progress and source coordinates together. Lookahead never changes indexes.
+struct SONativeCursor {
+    let text: String
+    let identity: SPSourceIdentity
+    let bytes: [UInt8]
+    private(set) var position = 0
+    private var lineOffsets = [0]
+    private var lineScalars = [0]
+    private var blockScalars = [0]
+    private var scalars = 0
+    var budget: SPBudget
+
+    init(_ text: String, name: String, limits: LiquidLimits, budget: inout SPBudget) throws {
+        try limits.validate()
+        try Task.checkCancellation()
+        let count = text.utf8.count
+        guard count <= limits.sourceBytes else { throw LiquidError.limitExceeded("sourceBytes") }
+        var admitted: [UInt8] = []
+        admitted.reserveCapacity(count)
+        var charged = 0
+        for byte in text.utf8 {
+            if charged == 0 {
+                let amount = min(256, count - admitted.count)
+                try budget.step(.source, by: amount)
+                charged = amount
+            }
+            charged -= 1
+            admitted.append(byte)
+        }
+        self.text = text
+        identity = SPSourceIdentity(name)
+        bytes = admitted
+        self.budget = budget
+    }
+
+    var current: UInt8? { position < bytes.count ? bytes[position] : nil }
+    func byte(at index: Int) -> UInt8? { index >= 0 && index < bytes.count ? bytes[index] : nil }
+
+    mutating func advance() throws {
+        guard let byte = current else { throw SPFailure.invalidOwnership }
+        try budget.step(.framing)
+        position += 1
+        if (byte & 0xC0) != 0x80 { scalars += 1 }
+        if byte == 10 { lineOffsets.append(position); lineScalars.append(scalars) }
+        if position.isMultiple(of: 256) { blockScalars.append(scalars) }
+    }
+
+    mutating func finish() throws -> SPSourceBuffer {
+        guard position == bytes.count else { throw SPFailure.invalidOwnership }
+        return try SPSourceBuffer(fusedText: text, identity: identity, bytes: bytes,
+                                  lineOffsets: lineOffsets, lineScalars: lineScalars,
+                                  blockScalars: blockScalars, budget: &budget)
+    }
+}
+
 struct SPBoundedCursor {
     let source: SPSourceBuffer
     let span: SPSourceSpan
