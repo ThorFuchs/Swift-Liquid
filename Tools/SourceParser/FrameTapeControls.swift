@@ -185,7 +185,8 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                 let actual = try invocation.finish(mode: mode)
                 let result = try await LiquidEngine().render(actual.template)
                 var previous = try SPParser(template, mode: mode); let old = try previous.parse()
-                try require(result == "AB" && (try await LiquidEngine().render(old.template)) == result, "native inert tags")
+                let oldOutput = try await LiquidEngine().render(old.template)
+                try require(result == "AB" && oldOutput == result, "native inert tags")
             }
         }
         let protectedSource = "{% comment %}{% comment %}x{% endcomment %}{% raw %}r{% endraw %}{% echo 'q' %}{% endcomment %}{{ 'z' }}"
