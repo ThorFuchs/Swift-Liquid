@@ -122,6 +122,11 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
             catch { return false }
         }
         try require(await cancelled.value, "fused mid-scan cancellation")
+        var limitedProfile = LiquidLimits.default
+        limitedProfile.sourceBytes = 4
+        var precedenceBudget = SPBudget(bytes: 8, ceiling: 1, checkpoint: nil)
+        do { _ = try SOFrameTape.fusedTextOnly(text: "12345678", name: "precedence", limits: limitedProfile, budget: &precedenceBudget); throw CheckFailure(message: "source limit accepted") }
+        catch LiquidError.limitExceeded(let name) { try require(name == "sourceBytes", "source limit lost precedence") }
         let markupForFused = "before {{ value }} after"
         var unsupportedBudget = SPBudget(bytes: markupForFused.utf8.count, ceiling: nil, checkpoint: nil)
         do { _ = try SOFrameTape.fusedTextOnly(text: markupForFused, name: "fused", limits: .default, budget: &unsupportedBudget); throw CheckFailure(message: "incomplete scanner published unsupported markup") }
