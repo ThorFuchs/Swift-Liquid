@@ -1,11 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Experimental shared-boundary controls, not linked by Liquid.
 import Foundation
+import Synchronization
 #if os(Linux)
 import Glibc
 #else
 import Darwin
 #endif
+private final class Trace: Sendable {
+    private let events = Mutex<[String]>([])
+    func hit(_ value: String) { events.withLock { $0.append(value) } }
+    func take() -> [String] { events.withLock { let result = $0; $0.removeAll(); return result } }
+}
 private struct CheckFailure: Error { let message: String }
 private func require(_ value: Bool, _ why: String) throws { if !value { throw CheckFailure(message: why) } }
 @main struct FrameTapeControls {
@@ -81,6 +87,44 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                 let ad = try engine.inspectDependencies(expected.template, templates: [:]); let bd = try engine.inspectDependencies(actual.template, templates: [:])
                 try require(ad.edges.count == bd.edges.count, "direct assembler dependencies")
             }
+        }
+        let protectedSource = "{% comment %}{% comment %}x{% endcomment %}{% raw %}r{% endraw %}{% echo 'q' %}{% endcomment %}{{ 'z' }}"
+        var protectedBudget = SPBudget(bytes: protectedSource.utf8.count, ceiling: nil, checkpoint: nil)
+        let protectedBuffer = try SPSourceBuffer(protectedSource, name: "protected", budget: &protectedBudget)
+        let protectedTape = try SOFrameTape.experimentalFraming(source: protectedBuffer, maxDepth: 128, budget: &protectedBudget)
+        let roles = try (0..<protectedTape.frameCount).map { try protectedTape.event(at: $0).role }
+        try require(roles.contains(.nestedComment) && roles.contains(.nestedRaw) && roles.contains(.inertTag) && roles.contains(.quoted), "protected child roles")
+        for index in 0..<protectedTape.frameCount {
+            let event = try protectedTape.event(at: index)
+            if [.nestedComment, .nestedRaw, .inertTag, .quoted].contains(event.role) {
+                do { _ = try protectedTape.ownedPayload(frame: index, source: protectedBuffer); throw CheckFailure(message: "protected child promoted") }
+                catch SPFailure.invalidOwnership { }
+            }
+        }
+        for mode: LiquidSyntaxMode in [.lax, .strict, .strict2] {
+            let trace = Trace()
+            let hosts = [LiquidHostObject("hidden", properties: [LiquidHostProperty("v") { trace.hit("hidden"); return "H" }]),
+                         LiquidHostObject("live", properties: [LiquidHostProperty("v") { trace.hit("live"); return "L" }])]
+            let markup = "A{% comment %}{{ hidden.v }}{% endcomment %}{{ live.v }}"
+            var old = try SPParser(markup, mode: mode); let oldTemplate = try old.parse().template
+            var new = try SPParser(markup, mode: mode); let newTemplate = try new.parseDirect().template
+            let engine = LiquidEngine()
+            let oldOutput = try await engine.render(oldTemplate, hostObjects: hosts); let oldCalls = trace.take()
+            let newOutput = try await engine.render(newTemplate, hostObjects: hosts); let newCalls = trace.take()
+            try require(oldOutput == "AL" && newOutput == oldOutput && oldCalls == ["live"] && newCalls == oldCalls, "protected or independently authorized capability trace")
+            for broken in ["{% if true %}X{% endunless %}", "{% if true %}X", "{{ 'unfinished }}"] {
+                func failure(_ direct: Bool) throws -> String {
+                    var parser = try SPParser(broken, mode: mode)
+                    do { if direct { _ = try parser.parseDirect() } else { _ = try parser.parse() }; return "unexpected success" }
+                    catch { return String(describing: error) }
+                }
+                let a = try failure(false); let b = try failure(true)
+                try require(a != "unexpected success" && a == b, "diagnostic conservation")
+            }
+            let bounded = String(repeating: "a", count: 100)
+            var constrained = try SPParser(bounded, mode: mode, workCeiling: bounded.utf8.count + 1)
+            do { _ = try constrained.parseDirect(); throw CheckFailure(message: "exhaustion published AST") }
+            catch LiquidError.limitExceeded(let name) { try require(name == "parseWork", "wrong direct exhaustion") }
         }
         print("frame-tape-controls-ok size=\(MemoryLayout<SOFrameEvent>.size) stride=\(MemoryLayout<SOFrameEvent>.stride) alignment=\(MemoryLayout<SOFrameEvent>.alignment)")
     }
