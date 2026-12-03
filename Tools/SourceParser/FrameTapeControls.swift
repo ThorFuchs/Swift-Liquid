@@ -212,6 +212,19 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                 try require(expected.hasPrefix("LiquidError:") && expected == actual, "native diagnostic phase and location")
             }
         }
+        for mode: LiquidSyntaxMode in [.lax, .strict, .strict2] {
+            for (template, expected) in [("A{% liquid\n assign x = 'ok'\n echo x\n %}B", "AokB"),
+                                         ("{% liquid\n if true\n echo 'yes'\n else\n echo 'no'\n endif\n %}", "yes"),
+                                         ("{% liquid\n comment\n echo hidden.v\n endcomment\n echo 'ok'\n %}", "ok"),
+                                         ("{% liquid\n echo '%}'\n %}", "%}")] {
+                let invocation = try SONativeInvocation(text: template, name: "native-liquid", limits: .default)
+                let actual = try invocation.finish(mode: mode)
+                let result = try await LiquidEngine().render(actual.template)
+                var previous = try SPParser(template, mode: mode); let old = try previous.parse()
+                let oldOutput = try await LiquidEngine().render(old.template)
+                try require(result.utf8.elementsEqual(expected.utf8) && oldOutput.utf8.elementsEqual(result.utf8), "native multiline liquid")
+            }
+        }
         let protectedSource = "{% comment %}{% comment %}x{% endcomment %}{% raw %}r{% endraw %}{% echo 'q' %}{% endcomment %}{{ 'z' }}"
         var protectedBudget = SPBudget(bytes: protectedSource.utf8.count, ceiling: nil, checkpoint: nil)
         let protectedBuffer = try SPSourceBuffer(protectedSource, name: "protected", budget: &protectedBudget)
