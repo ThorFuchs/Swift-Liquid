@@ -249,6 +249,17 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
         let nativeLimited = "{% comment %}" + String(repeating: "{{}}", count: 128) + "{% endcomment %}"
         do { let invocation = try SONativeInvocation(text: nativeLimited, name: "limited-native", limits: .default, workCeiling: nativeLimited.utf8.count + 8); _ = try invocation.finish(mode: .lax); throw CheckFailure(message: "native exhaustion published AST") }
         catch LiquidError.limitExceeded(let name) { try require(name == "parseWork", "native exhaustion identity") }
+        for template in ["A{{ 'x' }}B", "A{% comment %}{% comment %}z{% endcomment %}{% raw %}x{% endraw %}{% endcomment %}B", "{% liquid\n assign x = 'ok'\n echo x\n %}"] {
+            var previous = try SPParser(template, mode: .strict2)
+            let old = try previous.frame()
+            let invocation = try SONativeInvocation(text: template, name: "native-body-audit", limits: .default)
+            let actual = try invocation.finish(mode: .strict2)
+            try require(actual.tape.frameCount == old.frames.count, "native body audit frame count")
+            for index in old.frames.indices {
+                let event = try actual.tape.event(at: index), frame = old.frames[index]
+                try require(event.complete == frame.span.range && event.body == frame.body.range && event.parent == frame.parent, "native protected body extent")
+            }
+        }
         let protectedSource = "{% comment %}{% comment %}x{% endcomment %}{% raw %}r{% endraw %}{% echo 'q' %}{% endcomment %}{{ 'z' }}"
         var protectedBudget = SPBudget(bytes: protectedSource.utf8.count, ceiling: nil, checkpoint: nil)
         let protectedBuffer = try SPSourceBuffer(protectedSource, name: "protected", budget: &protectedBudget)
