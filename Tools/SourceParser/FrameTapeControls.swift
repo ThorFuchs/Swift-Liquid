@@ -77,7 +77,7 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                 let b = try await engine.renderWithDiagnostics(actual.template)
                 try require(a.output == b.output && a.diagnostics.map(\.message) == b.diagnostics.map(\.message), "direct assembler semantics")
                 let ai = try engine.inspect(expected.template); let bi = try engine.inspect(actual.template)
-                try require(ai.variableRoots == bi.variableRoots && ai.filters == bi.filters && ai.partials == bi.partials, "direct assembler inspection")
+                try require(ai == bi, "direct assembler inspection")
                 let ad = try engine.inspectDependencies(expected.template, templates: [:]); let bd = try engine.inspectDependencies(actual.template, templates: [:])
                 try require(ad.edges.count == bd.edges.count, "direct assembler dependencies")
             }
