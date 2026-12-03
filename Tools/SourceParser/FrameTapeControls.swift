@@ -225,6 +225,30 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                 try require(result.utf8.elementsEqual(expected.utf8) && oldOutput.utf8.elementsEqual(result.utf8), "native multiline liquid")
             }
         }
+        for count in [128, 256, 512, 1024, 4096] {
+            let template = "{% comment %}" + String(repeating: "{{}}", count: count) + "{% endcomment %}"
+            let invocation = try SONativeInvocation(text: template, name: "native-dense", limits: .default)
+            let parsed = try invocation.finish(mode: .strict2)
+            let output = try await LiquidEngine().render(parsed.template)
+            try require(output.isEmpty && parsed.work.reduce(0, +) <= template.utf8.count * 32 + 4096, "native dense work")
+            if count == 1024 { try require(template.utf8.count == 4125, "historical dense identity") }
+            print("native-dense count=\(count) bytes=\(template.utf8.count) work=\(parsed.work) frames=\(parsed.tape.frameCount)")
+        }
+        let nativeCancelled = Task { () -> Bool in
+            let source = "{% comment %}" + String(repeating: "{{}}", count: 4096) + "{% endcomment %}"
+            do {
+                let invocation = try SONativeInvocation(text: source, name: "cancelled-native", limits: .default, checkpoint: { phase, count in
+                    if phase == .markers && count >= 256 { withUnsafeCurrentTask { $0?.cancel() } }
+                })
+                _ = try invocation.finish(mode: .strict2)
+                return false
+            } catch is CancellationError { return true }
+            catch { return false }
+        }
+        try require(await nativeCancelled.value, "native comment scan cancellation")
+        let nativeLimited = "{% comment %}" + String(repeating: "{{}}", count: 128) + "{% endcomment %}"
+        do { let invocation = try SONativeInvocation(text: nativeLimited, name: "limited-native", limits: .default, workCeiling: nativeLimited.utf8.count + 8); _ = try invocation.finish(mode: .lax); throw CheckFailure(message: "native exhaustion published AST") }
+        catch LiquidError.limitExceeded(let name) { try require(name == "parseWork", "native exhaustion identity") }
         let protectedSource = "{% comment %}{% comment %}x{% endcomment %}{% raw %}r{% endraw %}{% echo 'q' %}{% endcomment %}{{ 'z' }}"
         var protectedBudget = SPBudget(bytes: protectedSource.utf8.count, ceiling: nil, checkpoint: nil)
         let protectedBuffer = try SPSourceBuffer(protectedSource, name: "protected", budget: &protectedBudget)
