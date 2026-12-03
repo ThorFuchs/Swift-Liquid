@@ -1,0 +1,5 @@
+# S1 native multiline Liquid slice
+
+The native scanner recognizes the framed multiline Liquid body in original source, tracks comment/inline-comment and quote states while scanning the enclosing tag, then issues bounded statement, comment and quoted-child records. The second traversal is restricted to that already framed body and is explicitly charged to the invocation budget; source coordinates are collected only by the authoritative forward cursor. No synthetic source is created, and no legacy framer or adapter is invoked on this path. The direct assembler accepts only the resulting sealed tape and typed statement payloads.
+
+Focused examples compare assignments, echo, conditional branches, nested comment protection and quoted delimiters with the retained experimental parser in all three modes. This is a slice, not complete multiline or language qualification: exhaustive state, malformed-input and recovery parity, protected capability traces, event/body extents, resource, cancellation and full corpus controls remain to be established. The body traversal adds work and has not been performance-qualified.

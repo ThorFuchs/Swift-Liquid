@@ -147,17 +147,19 @@ struct SOFrameTape {
             }
             return lower..<upper
         }
-        func directiveName(_ lower: Int) throws -> (word: String, end: Int)? {
+        func directiveName(_ lower: Int, upper: Int? = nil, stopAtLF: Bool = false) throws -> (word: String, end: Int)? {
             var position = lower
-            while let byte = cursor.byte(at: position), isASCIISpace(byte) {
+            let limit = upper ?? cursor.bytes.count
+            while position < limit, let byte = cursor.byte(at: position), isASCIISpace(byte) {
+                if stopAtLF && byte == 10 { return nil }
                 try cursor.budget.step(.framing); position += 1
             }
-            guard let byte = cursor.byte(at: position) else { return nil }
+            guard position < limit, let byte = cursor.byte(at: position) else { return nil }
             if byte == 35 { return ("#", position + 1) }
             guard identifierStart(byte) else { return nil }
             let start = position
-            while let byte = cursor.byte(at: position) {
-                let dash = byte == 45 && cursor.byte(at: position + 1).map(identifierStart) == true
+            while position < limit, let byte = cursor.byte(at: position) {
+                let dash = byte == 45 && position + 1 < limit && cursor.byte(at: position + 1).map(identifierStart) == true
                 guard identifierStart(byte) || (48...57).contains(byte) || dash else { break }
                 try cursor.budget.step(.framing); position += 1
             }
@@ -202,6 +204,72 @@ struct SOFrameTape {
             }
             throw SPFailure.syntax(forbidNested ? "Unclosed opaque directive" : "Unclosed owned frame", start)
         }
+        // The liquid header is already structurally bounded. A second,
+        // explicitly charged traversal issues only line-owned statements;
+        // it does not rewrite source or rescan an independent document.
+        func liquidStatements(_ body: Range<Int>, parent: Int) throws {
+            var start = body.lowerBound
+            var comments: [(slot: Int, line: Range<Int>, parent: Int)] = []
+            while start < body.upperBound {
+                let tag = try directiveName(start, upper: body.upperBound, stopAtLF: true)
+                let inert = !comments.isEmpty || tag?.word == "#"
+                var position = start
+                var quote: (Int, UInt8)?
+                var quotes: [Range<Int>] = []
+                while position < body.upperBound {
+                    try cursor.budget.step(.framing)
+                    let byte = cursor.bytes[position]
+                    if let active = quote {
+                        if byte == active.1 { quotes.append(active.0..<(position + 1)); quote = nil }
+                    } else if byte == 10 { break }
+                    else if !inert && (byte == 39 || byte == 34) { quote = (position, byte) }
+                    position += 1
+                }
+                let line = start..<position
+                let next = position < body.upperBound ? position + 1 : body.upperBound
+                if let tag {
+                    if tag.word == "comment" {
+                        guard comments.count < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
+                        let slot = events.count, owner = comments.last?.slot ?? parent
+                        try cursor.budget.step(.framing)
+                        events.append(SOFrameEvent(complete: line.lowerBound..<line.lowerBound, payload: nil,
+                            parent: owner, protection: .comment, leftTrim: false, rightTrim: false))
+                        comments.append((slot, line, owner))
+                    } else if tag.word == "endcomment" {
+                        guard let block = comments.popLast() else { throw SPFailure.syntax("Unexpected endcomment", tag.end - tag.word.utf8.count) }
+                        var event = SOFrameEvent(complete: block.line.lowerBound..<position, payload: nil,
+                            parent: block.parent, protection: .comment, leftTrim: false, rightTrim: false)
+                        event.role = .nestedComment; events[block.slot] = event
+                    } else if comments.isEmpty {
+                        let slot = events.count
+                        try cursor.budget.step(.framing)
+                        var event = SOFrameEvent(complete: line, payload: tag.word == "#" ? nil : line, parent: parent,
+                            protection: tag.word == "#" ? .inlineComment : .none, leftTrim: false, rightTrim: false)
+                        event.role = tag.word == "#" ? .inlineComment : .statement
+                        events.append(event)
+                        if tag.word != "#" {
+                            for range in quotes {
+                                try cursor.budget.step(.framing)
+                                var quoted = SOFrameEvent(complete: range, payload: nil, parent: slot,
+                                    protection: .quoted, leftTrim: false, rightTrim: false)
+                                quoted.role = .quoted; events.append(quoted)
+                            }
+                            parts.append(SOFramePart(role: .statement, frame: slot, visible: nil,
+                                                     sourceIdentity: cursor.identity, tapeIdentity: identity))
+                        }
+                    }
+                } else if comments.isEmpty {
+                    var position = line.lowerBound
+                    while position < line.upperBound && isASCIISpace(cursor.bytes[position]) {
+                        try cursor.budget.step(.framing); position += 1
+                    }
+                    if position != line.upperBound { throw SPFailure.unsupported("liquid statement", start) }
+                }
+                start = next
+            }
+            if let block = comments.last { throw SPFailure.syntax("'comment' tag was never closed", block.line.lowerBound) }
+        }
+
         do {
         while cursor.position < cursor.bytes.count {
             let start = cursor.position
@@ -210,9 +278,6 @@ struct SOFrameTape {
                 let isOutput = pair(start, 123, 123)
                 let openingBody = start + 2 + (cursor.byte(at: start + 2) == 45 ? 1 : 0)
                 let tag = isOutput ? nil : try directiveName(openingBody)
-                if let word = tag?.word, word == "liquid" {
-                    throw SPFailure.unsupported("native scanner protected or multiline state not implemented", start)
-                }
                 if let tag, tag.word == "#" {
                     let header = try opaqueHeader(nameEnd: tag.end, forbidNested: false)
                     if header.leftTrim, parts.last?.role == .text, let range = parts.last?.visible {
@@ -380,16 +445,20 @@ struct SOFrameTape {
                 var quote: (Int, UInt8)?
                 var bodyEnd: Int?
                 var rightTrim = false
+                let isLiquid = tag?.word == "liquid"
+                var inlineLine = false, atLineStart = false, liquidComments = 0
                 while let byte = cursor.current {
                     let position = cursor.position
                     if let active = quote {
                         try cursor.advance()
                         if byte == active.1 {
-                            try cursor.budget.step(.framing)
-                            var child = SOFrameEvent(complete: active.0..<cursor.position, payload: nil,
-                                                     parent: parent, protection: .quoted, leftTrim: false, rightTrim: false)
-                            child.role = .quoted
-                            events.append(child)
+                            if !isLiquid {
+                                try cursor.budget.step(.framing)
+                                var child = SOFrameEvent(complete: active.0..<cursor.position, payload: nil,
+                                                         parent: parent, protection: .quoted, leftTrim: false, rightTrim: false)
+                                child.role = .quoted
+                                events.append(child)
+                            }
                             quote = nil
                         }
                     } else if pair(position, isOutput ? 125 : 37, 125) {
@@ -397,10 +466,32 @@ struct SOFrameTape {
                         bodyEnd = position - (rightTrim ? 1 : 0)
                         try cursor.advance(); try cursor.advance()
                         break
+                    } else if isLiquid && byte == 10 {
+                        inlineLine = false; atLineStart = true
+                        try cursor.advance()
+                    } else if isLiquid && atLineStart && !isASCIISpace(byte) {
+                        atLineStart = false
+                        let lineTag = try directiveName(position, stopAtLF: true)?.word
+                        if lineTag == "comment" {
+                            guard liquidComments < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
+                            liquidComments += 1; inlineLine = true
+                        } else if lineTag == "endcomment" && liquidComments > 0 {
+                            liquidComments -= 1; inlineLine = true
+                        } else {
+                            inlineLine = liquidComments > 0 || lineTag == "#"
+                            if !inlineLine && (byte == 39 || byte == 34) { quote = (position, byte) }
+                            if !inlineLine && (pair(position, 123, 123) || pair(position, 123, 37)) {
+                                throw SPFailure.syntax("Ambiguous nested opener", position)
+                            }
+                        }
+                        try cursor.advance()
                     } else {
-                        if byte == 39 || byte == 34 { quote = (position, byte) }
-                        else if pair(position, 123, 123) || pair(position, 123, 37) {
-                            throw SPFailure.syntax("Ambiguous nested opener", position)
+                        if !inlineLine && liquidComments == 0 {
+                            if byte == 39 || byte == 34 { quote = (position, byte) }
+                            else if pair(position, 123, 123) || pair(position, 123, 37) {
+                                throw SPFailure.syntax("Ambiguous nested opener", position)
+                            }
+                            if !isASCIISpace(byte) { atLineStart = false }
                         }
                         try cursor.advance()
                     }
@@ -409,13 +500,15 @@ struct SOFrameTape {
                 if openingBody - start == 3, parts.last?.role == .text, let range = parts.last?.visible {
                     parts[parts.count - 1].visible = try visible(range, left: false, right: true)
                 }
-                var event = SOFrameEvent(complete: start..<cursor.position, payload: bodyStart..<endOfBody,
+                let ownedStart = isLiquid ? tag!.end : bodyStart
+                var event = SOFrameEvent(complete: start..<cursor.position, payload: ownedStart..<endOfBody,
                                          parent: nil, protection: .none, leftTrim: openingBody - start == 3,
                                          rightTrim: rightTrim)
-                event.role = isOutput ? .output : .tag
+                event.role = isOutput ? .output : isLiquid ? .liquid : .tag
                 events[parent] = event
                 parts.append(SOFramePart(role: event.role, frame: parent, visible: nil,
                                          sourceIdentity: cursor.identity, tapeIdentity: identity))
+                if isLiquid { try liquidStatements(ownedStart..<endOfBody, parent: parent) }
                 trimNext = rightTrim
             } else {
                 repeat {
