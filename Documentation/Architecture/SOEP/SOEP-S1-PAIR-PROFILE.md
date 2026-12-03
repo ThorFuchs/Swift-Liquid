@@ -1,0 +1,5 @@
+# S1 delimiter lookahead profile and focused correction
+
+The calibrated `5c47ce4` native tagged path exceeded both retained performance thresholds on macOS and Linux. A separate optimized, symbolized macOS sample of the same large-body operation identified repeated `SONativeCursor` copy and destroy operations under the local `pair` lookahead helper, including retain/release activity. This is sampled stack evidence, not an allocation count, whole-parser profile, or proof that all overhead has been attributed. The original measurements and sample are retained unchanged.
+
+The focused correction captures the invocation's already admitted immutable byte array rather than the mutable scanner cursor for delimiter-pair checks. It does not duplicate source bytes, remove marker or framing charges, change checkpoint policy, introduce unsafe pointers, or change marker semantics. Its actual semantic, work, cancellation and calibrated cross-platform effects require new evidence; no speedup is assumed. The legacy framer and direct assembler are unchanged.

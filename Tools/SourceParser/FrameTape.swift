@@ -137,8 +137,13 @@ struct SOFrameTape {
         var parts: [SOFramePart] = []
         var trimNext = false
 
-        func pair(_ offset: Int, _ a: UInt8, _ b: UInt8) -> Bool {
-            cursor.byte(at: offset) == a && cursor.byte(at: offset + 1) == b
+        // The admitted byte array is immutable for the invocation. Capturing
+        // it avoids copying the mutable cursor (and its indexed state) for
+        // every delimiter lookahead; no source bytes are materialized here.
+        let admittedBytes = cursor.bytes
+        @inline(__always) func pair(_ offset: Int, _ a: UInt8, _ b: UInt8) -> Bool {
+            guard offset >= 0, offset < admittedBytes.count, admittedBytes.count - offset >= 2 else { return false }
+            return admittedBytes[offset] == a && admittedBytes[offset + 1] == b
         }
         func visible(_ range: Range<Int>, left: Bool, right: Bool) throws -> Range<Int> {
             var lower = range.lowerBound, upper = range.upperBound
