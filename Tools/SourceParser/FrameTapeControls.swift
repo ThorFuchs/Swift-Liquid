@@ -100,6 +100,10 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                 try require(a.line == legacy.line(at: i) && a.column == legacy.column(at: i), "fused coordinates")
             }
             try require(fused.partCount == (text.isEmpty ? 0 : 1), "fused text part count")
+            var assembled = try SPParser(sealedTape: fused, mode: .lax, limits: .default, budget: fusedBudget)
+            let result = try assembled.parseDirect(tape: fused)
+            let rendered = try await LiquidEngine().render(result.template)
+            try require(rendered.utf8.elementsEqual(text.utf8), "fused/direct text output")
         }
         let markupForFused = "before {{ value }} after"
         var unsupportedBudget = SPBudget(bytes: markupForFused.utf8.count, ceiling: nil, checkpoint: nil)
