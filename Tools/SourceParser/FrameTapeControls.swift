@@ -189,6 +189,15 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                 try require(result == "AB" && oldOutput == result, "native inert tags")
             }
         }
+        for mode: LiquidSyntaxMode in [.lax, .strict, .strict2] {
+            let template = "A{% doc %}{{ hidden.v }}{% enddoc %}B"
+            let invocation = try SONativeInvocation(text: template, name: "native-doc", limits: .default)
+            let actual = try invocation.finish(mode: mode)
+            let result = try await LiquidEngine().render(actual.template)
+            var previous = try SPParser(template, mode: mode); let old = try previous.parse()
+            let oldOutput = try await LiquidEngine().render(old.template)
+            try require(result == "AB" && oldOutput == result, "native doc region")
+        }
         let protectedSource = "{% comment %}{% comment %}x{% endcomment %}{% raw %}r{% endraw %}{% echo 'q' %}{% endcomment %}{{ 'z' }}"
         var protectedBudget = SPBudget(bytes: protectedSource.utf8.count, ceiling: nil, checkpoint: nil)
         let protectedBuffer = try SPSourceBuffer(protectedSource, name: "protected", budget: &protectedBudget)
