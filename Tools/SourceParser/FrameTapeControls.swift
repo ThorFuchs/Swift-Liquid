@@ -22,6 +22,13 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
         try require(text.role == .text && output.role == .output && tail.role == .text && comment.role == .opaque, "part roles")
         let outputEvent = try tape.event(at: output.frame)
         try require(outputEvent.role == .output && outputEvent.leftTrim && outputEvent.rightTrim, "event role and lexical flags")
+        let owned = try tape.ownedPayload(frame: output.frame, source: source)
+        var reader = try SOExpressionReader(source: source, payload: owned, mode: .lax, depthLimit: 128, budget: budget)
+        guard case .success = try reader.expression() else { throw CheckFailure(message: "owned expression did not parse") }
+        do { _ = try owned.child(0..<source.bytes.count, source: source); throw CheckFailure(message: "unbounded child accepted") }
+        catch SPFailure.invalidOwnership { }
+        do { _ = try tape.ownedPayload(frame: comment.frame, source: source); throw CheckFailure(message: "protected region issued grammar authority") }
+        catch SPFailure.invalidOwnership { }
         let outputPayload = try tape.executablePayload(frame: output.frame, source: source)
         try require(source.value(outputPayload.range).string == " 'x' ", "owned output payload")
         try require(try tape.effectiveText(part: tail, source: source).map { source.value($0.range).string } == "B", "effective text")
@@ -30,6 +37,8 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
         var otherBudget = SPBudget(bytes: input.utf8.count, ceiling: nil, checkpoint: nil)
         let otherSource = try SPSourceBuffer(input, name: "root", budget: &otherBudget)
         do { _ = try tape.executablePayload(frame: output.frame, source: otherSource); throw CheckFailure(message: "cross-source span accepted") }
+        catch SPFailure.invalidOwnership { }
+        do { _ = try SOExpressionReader(source: otherSource, payload: owned, mode: .lax, depthLimit: 128, budget: otherBudget); throw CheckFailure(message: "cross-source grammar accepted") }
         catch SPFailure.invalidOwnership { }
         do { _ = try tape.part(at: 999); throw CheckFailure(message: "out-of-range part accepted") }
         catch SPFailure.invalidOwnership { }
