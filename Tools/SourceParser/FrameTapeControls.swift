@@ -146,6 +146,8 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
         let protectedTape = try SOFrameTape.experimentalFraming(source: protectedBuffer, maxDepth: 128, budget: &protectedBudget)
         let roles = try (0..<protectedTape.frameCount).map { try protectedTape.event(at: $0).role }
         try require(roles.contains(.nestedComment) && roles.contains(.nestedRaw) && roles.contains(.inertTag) && roles.contains(.quoted), "protected child roles")
+        let protectedKinds = try (0..<protectedTape.frameCount).map { try protectedTape.event(at: $0).protection }
+        try require(protectedKinds.contains(.comment) && protectedKinds.contains(.raw) && protectedKinds.contains(.inertTag) && protectedKinds.contains(.quoted), "protected child classifications")
         for index in 0..<protectedTape.frameCount {
             let event = try protectedTape.event(at: index)
             if [.nestedComment, .nestedRaw, .inertTag, .quoted].contains(event.role) {
