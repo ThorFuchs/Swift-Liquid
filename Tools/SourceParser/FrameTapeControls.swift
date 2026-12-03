@@ -127,6 +127,15 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
         var precedenceBudget = SPBudget(bytes: 8, ceiling: 1, checkpoint: nil)
         do { _ = try SOFrameTape.fusedTextOnly(text: "12345678", name: "precedence", limits: limitedProfile, budget: &precedenceBudget); throw CheckFailure(message: "source limit accepted") }
         catch LiquidError.limitExceeded(let name) { try require(name == "sourceBytes", "source limit lost precedence") }
+        let cancelledBeforeAdmission = Task { () -> Bool in
+            withUnsafeCurrentTask { $0?.cancel() }
+            do { let invocation = try SOFusedInvocation(text: "text", name: "cancelled", limits: .default); _ = try invocation.finish(mode: .lax); return false }
+            catch is CancellationError { return true }
+            catch { return false }
+        }
+        try require(await cancelledBeforeAdmission.value, "invocation cancellation before admission")
+        do { let invocation = try SOFusedInvocation(text: "long text", name: "limited", limits: .default, workCeiling: 1); _ = try invocation.finish(mode: .lax); throw CheckFailure(message: "exhausted invocation returned AST") }
+        catch LiquidError.limitExceeded(let name) { try require(name == "parseWork", "wrong invocation exhaustion") }
         let markupForFused = "before {{ value }} after"
         var unsupportedBudget = SPBudget(bytes: markupForFused.utf8.count, ceiling: nil, checkpoint: nil)
         do { _ = try SOFrameTape.fusedTextOnly(text: markupForFused, name: "fused", limits: .default, budget: &unsupportedBudget); throw CheckFailure(message: "incomplete scanner published unsupported markup") }

@@ -74,6 +74,8 @@ struct SOFusedInvocation: ~Copyable {
 
     init(text: String, name: String, limits: LiquidLimits, workCeiling: Int? = nil,
          checkpoint: (@Sendable (SPPhase, Int) -> Void)? = nil) throws {
+        try limits.validate()
+        try Task.checkCancellation()
         var budget = SPBudget(bytes: text.utf8.count, ceiling: workCeiling, checkpoint: checkpoint)
         tape = try SOFrameTape.fusedTextOnly(text: text, name: name, limits: limits, budget: &budget)
         self.limits = limits
