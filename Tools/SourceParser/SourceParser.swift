@@ -119,6 +119,25 @@ struct SPSourceBuffer: Sendable {
         blockScalars = blocks
     }
 
+    // Constructed only from the same-file fused scanner's indexed result.
+    fileprivate init(fusedText: String, identity: SPSourceIdentity, bytes: [UInt8],
+                     lineOffsets: [Int], lineScalars: [Int], blockScalars: [Int],
+                     budget: inout SPBudget) throws {
+        guard lineOffsets.count == lineScalars.count, !lineOffsets.isEmpty,
+              lineOffsets[0] == 0, lineScalars[0] == 0 else { throw SPFailure.invalidOwnership }
+        var indexedLines: [Line] = []
+        indexedLines.reserveCapacity(lineOffsets.count)
+        for index in lineOffsets.indices {
+            try budget.step(.validation)
+            indexedLines.append(Line(offset: lineOffsets[index], scalars: lineScalars[index]))
+        }
+        self.identity = identity
+        text = fusedText
+        self.bytes = bytes
+        lines = indexedLines
+        self.blockScalars = blockScalars
+    }
+
     func span(_ lower: Int, _ upper: Int) -> SPSourceSpan? {
         guard lower >= 0, upper >= lower, upper <= bytes.count,
               boundary(lower), boundary(upper) else { return nil }
@@ -155,6 +174,61 @@ struct SPSourceBuffer: Sendable {
 
     func value(_ range: Range<Int>) -> InlineString {
         InlineString(String(decoding: bytes[range], as: UTF8.self))
+    }
+}
+
+// An intentionally restricted S1 implementation slice. It indexes source
+// while scanning marker-free text and fails closed at the first opener. No
+// experimental unsupported input is represented as a successful tape.
+struct SOFusedTextScan {
+    let source: SPSourceBuffer
+    let admissionBytes: Int
+    let scannedBytes: Int
+    let markerLookaheads: Int
+    fileprivate init(source: SPSourceBuffer, admissionBytes: Int, scannedBytes: Int, markerLookaheads: Int) {
+        self.source = source
+        self.admissionBytes = admissionBytes
+        self.scannedBytes = scannedBytes
+        self.markerLookaheads = markerLookaheads
+    }
+}
+
+enum SOFusedTextScanner {
+    static func scan(_ text: String, name: String, limits: LiquidLimits, budget: inout SPBudget) throws -> SOFusedTextScan {
+        try limits.validate()
+        try Task.checkCancellation()
+        var bytes: [UInt8] = []
+        for byte in text.utf8 {
+            guard bytes.count < limits.sourceBytes else {
+                try Task.checkCancellation()
+                throw LiquidError.limitExceeded("sourceBytes")
+            }
+            try budget.step(.source)
+            bytes.append(byte)
+        }
+        let identity = SPSourceIdentity(name)
+        var offsets = [0], lineScalars = [0], blocks = [0]
+        var scalars = 0, lookaheads = 0
+        for index in bytes.indices {
+            try budget.step(.framing)
+            let byte = bytes[index]
+            if byte == 123 && index + 1 < bytes.count {
+                try budget.step(.markers)
+                lookaheads += 1
+                let next = bytes[index + 1]
+                if next == 123 || next == 37 {
+                    throw SPFailure.unsupported("fused scanner structural framing not implemented", index)
+                }
+            }
+            if (byte & 0xC0) != 0x80 { scalars += 1 }
+            if byte == 10 { offsets.append(index + 1); lineScalars.append(scalars) }
+            if (index + 1).isMultiple(of: 256) { blocks.append(scalars) }
+        }
+        let source = try SPSourceBuffer(fusedText: text, identity: identity, bytes: bytes,
+                                        lineOffsets: offsets, lineScalars: lineScalars, blockScalars: blocks,
+                                        budget: &budget)
+        try Task.checkCancellation()
+        return SOFusedTextScan(source: source, admissionBytes: bytes.count, scannedBytes: bytes.count, markerLookaheads: lookaheads)
     }
 }
 

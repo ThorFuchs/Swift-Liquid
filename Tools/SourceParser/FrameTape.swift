@@ -89,6 +89,30 @@ struct SOFrameTape {
         self.parts = parts
     }
 
+    var sourceBuffer: SPSourceBuffer { source }
+
+    // S1 text-only scanner: source admission and one structural/indexing pass.
+    // Any structural opener rejects with unsupported rather than being parsed
+    // by an unqualified fallback or promoted into executable authority.
+    static func fusedTextOnly(text: String, name: String, limits: LiquidLimits,
+                              budget: inout SPBudget) throws -> SOFrameTape {
+        let scan = try SOFusedTextScanner.scan(text, name: name, limits: limits, budget: &budget)
+        let source = scan.source
+        let identity = SOTapeIdentity()
+        var events: [SOFrameEvent] = []
+        var parts: [SOFramePart] = []
+        if !source.bytes.isEmpty {
+            try budget.step(.validation)
+            let range = 0..<source.bytes.count
+            var event = SOFrameEvent(complete: range, payload: nil, parent: nil, leftTrim: false, rightTrim: false)
+            event.role = .text
+            events.append(event)
+            parts.append(SOFramePart(role: .text, frame: 0, visible: range, sourceIdentity: source.identity, tapeIdentity: identity))
+        }
+        try Task.checkCancellation()
+        return SOFrameTape(source: source, identity: identity, events: events, parts: parts)
+    }
+
     var frameCount: Int { events.count }
     var partCount: Int { parts.count }
 
