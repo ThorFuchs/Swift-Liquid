@@ -3,6 +3,7 @@
 
 enum SOFrameRole: UInt8 {
     case text, output, tag, raw, opaque, liquid, statement, protected
+    case quoted, nestedComment, nestedRaw, nestedDoc, inertTag, inlineComment
 }
 
 struct SOFrameEvent {
@@ -19,6 +20,42 @@ struct SOFrameEvent {
         self.parent = parent
         self.leftTrim = leftTrim
         self.rightTrim = rightTrim
+    }
+}
+
+// Only a sealed tape can mint this wrapper. Checked source spans alone
+// cannot be passed to SOExpressionReader as executable payloads.
+struct SOOwnedPayload {
+    fileprivate let span: SPSourceSpan
+    fileprivate init(_ span: SPSourceSpan) { self.span = span }
+    var range: Range<Int> { span.range }
+
+    func child(_ range: Range<Int>, source: SPSourceBuffer) throws -> SOOwnedPayload {
+        guard source.identity === span.start.identity,
+              let child = source.span(range.lowerBound, range.upperBound), span.contains(child) else {
+            throw SPFailure.invalidOwnership
+        }
+        return SOOwnedPayload(child)
+    }
+}
+
+// The SOEP grammar entry requires the typed authority, even though its
+// implementation reuses the established source-owned expression grammar.
+struct SOExpressionReader {
+    private var reader: SPExpressionReader
+    init(source: SPSourceBuffer, payload: SOOwnedPayload, mode: LiquidSyntaxMode,
+         depthLimit: Int, budget: SPBudget) throws {
+        guard source.identity === payload.span.start.identity else { throw SPFailure.invalidOwnership }
+        reader = try SPExpressionReader(source: source, span: payload.span, mode: mode,
+                                        depthLimit: depthLimit, budget: budget)
+    }
+    var budget: SPBudget { reader.budget }
+    mutating func expression(allowEmpty: Bool = false,
+                             checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> SPExpressionOutcome {
+        try reader.expression(allowEmpty: allowEmpty, checkpoint: checkpoint)
+    }
+    mutating func condition(checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> LiquidExpression {
+        try reader.condition(checkpoint: checkpoint)
     }
 }
 
@@ -63,6 +100,18 @@ struct SOFrameTape {
         guard parts.indices.contains(index) else { throw SPFailure.invalidOwnership }
         return parts[index]
     }
+    func ownedPayload(frame index: Int, source: SPSourceBuffer) throws -> SOOwnedPayload {
+        guard source.identity === self.source.identity, events.indices.contains(index) else {
+            throw SPFailure.invalidOwnership
+        }
+        switch events[index].role {
+        case .output, .tag, .statement: break
+        default: throw SPFailure.invalidOwnership
+        }
+        guard let range = events[index].payload,
+              let span = source.span(range.lowerBound, range.upperBound) else { throw SPFailure.invalidOwnership }
+        return SOOwnedPayload(span)
+    }
     func executablePayload(frame index: Int, source: SPSourceBuffer) throws -> SPSourceSpan {
         guard source.identity === self.source.identity, events.indices.contains(index),
               let range = events[index].payload, let span = source.span(range.lowerBound, range.upperBound) else {
@@ -104,8 +153,20 @@ struct SOFrameTape {
                 (source.bytes[start + 1] == 123 || source.bytes[start + 1] == 37)
             let leftTrim = isFrame && source.bytes[start + 2] == 45
             let rightTrim = isFrame && source.bytes[end - 3] == 45
-            events.append(SOFrameEvent(complete: range, payload: frame.executable ? frame.body.range : nil,
-                                       parent: frame.parent, leftTrim: leftTrim, rightTrim: rightTrim))
+            var event = SOFrameEvent(complete: range, payload: frame.executable ? frame.body.range : nil,
+                                     parent: frame.parent, leftTrim: leftTrim, rightTrim: rightTrim)
+            if frame.parent != nil && !frame.executable {
+                switch frame.kind {
+                case "quoted": event.role = .quoted
+                case "comment": event.role = .nestedComment
+                case "raw": event.role = .nestedRaw
+                case "doc": event.role = .nestedDoc
+                case "inert tag": event.role = .inertTag
+                case "inline comment": event.role = .inlineComment
+                default: throw SPFailure.invalidOwnership
+                }
+            }
+            events.append(event)
         }
         let identity = SOTapeIdentity()
         var parts: [SOFramePart] = []
