@@ -65,6 +65,30 @@ private struct SODirectConditionalBlock {
 
 
 extension SPParser {
+    // The budget is the invocation-owned budget returned by source admission
+    // and framing. This initializer remains internal to the experiment.
+    init(sealedTape: SOFrameTape, mode: LiquidSyntaxMode, limits: LiquidLimits, budget: SPBudget) throws {
+        try limits.validate()
+        try Task.checkCancellation()
+        let source = sealedTape.sourceBuffer
+        guard source.bytes.count <= limits.sourceBytes else { throw LiquidError.limitExceeded("sourceBytes") }
+        self.source = source
+        self.mode = mode
+        self.limits = limits
+        self.budget = budget
+        afterCompletion = nil
+        conditionCheckpoint = nil
+        recoveryCheckpoint = nil
+        blockCheckpoint = nil
+    }
+
+    mutating func parseDirect(tape: SOFrameTape) throws -> SODirectResult {
+        do { return try assembleDirect(tape) }
+        catch SPFailure.syntax(let message, let offset) {
+            throw LiquidError.syntax(message: message, line: source.line(at: offset), column: source.column(at: offset))
+        }
+    }
+
     mutating func parseDirect() throws -> SODirectResult {
         do { return try projectDirect() }
         catch SPFailure.syntax(let message, let offset) {
@@ -75,6 +99,12 @@ extension SPParser {
     private mutating func projectDirect() throws -> SODirectResult {
         recoveries.removeAll(keepingCapacity: true)
         let tape = try SOFrameTape.experimentalFraming(source: source, maxDepth: limits.nestingDepth, budget: &budget)
+        return try assembleDirect(tape)
+    }
+
+    private mutating func assembleDirect(_ tape: SOFrameTape) throws -> SODirectResult {
+        guard source.identity === tape.sourceBuffer.identity else { throw SPFailure.invalidOwnership }
+        recoveries.removeAll(keepingCapacity: true)
         var nodes: [ASTNode] = []
         var statements: [ASTNode] = []
         var liquidParent: Int?
