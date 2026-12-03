@@ -21,6 +21,7 @@ import Darwin
   func parse() throws -> LiquidTemplate {
    if variant=="oracle" {return try LiquidTemplate(source,syntaxMode:.strict2)}
    if variant=="direct" {var p=try SPParser(source,mode:.strict2);return try p.parseDirect().template}
+   if variant=="native" {let invocation=try SONativeInvocation(text:source,name:"root",limits:.default);return try invocation.finish(mode:.strict2).template}
    guard variant=="combined" else {throw Failure()}
    var p=try SPParser(source,mode:.strict2);return try p.parse().template
   }
