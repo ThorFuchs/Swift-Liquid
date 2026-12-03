@@ -197,8 +197,23 @@ struct SOFrameTape {
                 let isOutput = pair(start, 123, 123)
                 let openingBody = start + 2 + (cursor.byte(at: start + 2) == 45 ? 1 : 0)
                 let tag = isOutput ? nil : try directiveName(openingBody)
-                if let word = tag?.word, ["doc", "liquid", "#"].contains(word) {
+                if let word = tag?.word, ["doc", "liquid"].contains(word) {
                     throw SPFailure.unsupported("native scanner protected or multiline state not implemented", start)
+                }
+                if let tag, tag.word == "#" {
+                    let header = try opaqueHeader(nameEnd: tag.end, forbidNested: false)
+                    if header.leftTrim, parts.last?.role == .text, let range = parts.last?.visible {
+                        parts[parts.count - 1].visible = try visible(range, left: false, right: true)
+                    }
+                    try cursor.budget.step(.framing)
+                    var event = SOFrameEvent(complete: start..<cursor.position, payload: nil, parent: nil,
+                        protection: .inlineComment, leftTrim: header.leftTrim, rightTrim: header.rightTrim)
+                    event.role = .opaque
+                    let index = events.count; events.append(event)
+                    parts.append(SOFramePart(role: .opaque, frame: index, visible: nil,
+                                             sourceIdentity: cursor.identity, tapeIdentity: identity))
+                    trimNext = header.rightTrim
+                    continue
                 }
                 if let word = tag?.word, ["endraw", "endcomment", "enddoc"].contains(word) {
                     throw SPFailure.syntax("Unexpected closing directive", start)
@@ -271,7 +286,44 @@ struct SOFrameTape {
                                 blocks.append((child.word, position, directive.end, slot, directive.leftTrim))
                             }
                         } else if active.word == "comment" {
-                            throw SPFailure.unsupported("native scanner inert comment tag not implemented", position)
+                            let slot = events.count
+                            let leftTrim = cursor.byte(at: position + 2) == 45
+                            try cursor.budget.step(.framing)
+                            events.append(SOFrameEvent(complete: position..<position, payload: nil, parent: active.slot,
+                                protection: .inertTag, leftTrim: leftTrim, rightTrim: false))
+                            try cursor.advance(); try cursor.advance()
+                            if leftTrim { try cursor.advance() }
+                            let bodyStart = cursor.position
+                            var quote: (Int, UInt8)?
+                            var closed = false
+                            var rightTrim = false
+                            while let byte = cursor.current {
+                                let here = cursor.position
+                                if let activeQuote = quote {
+                                    try cursor.advance()
+                                    if byte == activeQuote.1 {
+                                        try cursor.budget.step(.framing)
+                                        var child = SOFrameEvent(complete: activeQuote.0..<cursor.position, payload: nil,
+                                            parent: slot, protection: .quoted, leftTrim: false, rightTrim: false)
+                                        child.role = .quoted; events.append(child); quote = nil
+                                    }
+                                } else if pair(here, 37, 125) {
+                                    rightTrim = here > bodyStart && cursor.bytes[here - 1] == 45
+                                    try cursor.advance(); try cursor.advance(); closed = true; break
+                                } else {
+                                    if child.word != "#" {
+                                        if byte == 39 || byte == 34 { quote = (here, byte) }
+                                        else if pair(here, 123, 123) || pair(here, 123, 37) {
+                                            throw SPFailure.syntax("Ambiguous nested opener", here)
+                                        }
+                                    }
+                                    try cursor.advance()
+                                }
+                            }
+                            guard closed else { throw SPFailure.syntax("Unclosed owned frame", position) }
+                            var inert = SOFrameEvent(complete: position..<cursor.position, payload: nil, parent: active.slot,
+                                protection: .inertTag, leftTrim: leftTrim, rightTrim: rightTrim)
+                            inert.role = .inertTag; events[slot] = inert
                         } else {
                             while cursor.position < child.end { try cursor.advance() }
                         }
