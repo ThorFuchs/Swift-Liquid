@@ -6,18 +6,24 @@ enum SOFrameRole: UInt8 {
     case quoted, nestedComment, nestedRaw, nestedDoc, inertTag, inlineComment
 }
 
+enum SOProtection: UInt8 {
+    case none, quoted, comment, raw, doc, inertTag, inlineComment
+}
+
 struct SOFrameEvent {
     fileprivate(set) var role: SOFrameRole
     let complete: Range<Int>
     let payload: Range<Int>?
     let parent: Int?
+    let protection: SOProtection
     let leftTrim: Bool
     let rightTrim: Bool
-    fileprivate init(complete: Range<Int>, payload: Range<Int>?, parent: Int?, leftTrim: Bool, rightTrim: Bool) {
+    fileprivate init(complete: Range<Int>, payload: Range<Int>?, parent: Int?, protection: SOProtection, leftTrim: Bool, rightTrim: Bool) {
         self.role = .protected
         self.complete = complete
         self.payload = payload
         self.parent = parent
+        self.protection = protection
         self.leftTrim = leftTrim
         self.rightTrim = rightTrim
     }
@@ -104,7 +110,7 @@ struct SOFrameTape {
         if !source.bytes.isEmpty {
             try budget.step(.validation)
             let range = 0..<source.bytes.count
-            var event = SOFrameEvent(complete: range, payload: nil, parent: nil, leftTrim: false, rightTrim: false)
+            var event = SOFrameEvent(complete: range, payload: nil, parent: nil, protection: .none, leftTrim: false, rightTrim: false)
             event.role = .text
             events.append(event)
             parts.append(SOFramePart(role: .text, frame: 0, visible: range, sourceIdentity: source.identity, tapeIdentity: identity))
@@ -128,6 +134,7 @@ struct SOFrameTape {
         guard source.identity === self.source.identity, events.indices.contains(index) else {
             throw SPFailure.invalidOwnership
         }
+        guard events[index].protection == .none else { throw SPFailure.invalidOwnership }
         switch events[index].role {
         case .output, .tag, .statement: break
         default: throw SPFailure.invalidOwnership
@@ -177,8 +184,22 @@ struct SOFrameTape {
                 (source.bytes[start + 1] == 123 || source.bytes[start + 1] == 37)
             let leftTrim = isFrame && source.bytes[start + 2] == 45
             let rightTrim = isFrame && source.bytes[end - 3] == 45
+            let protection: SOProtection
+            if frame.executable { protection = .none }
+            else {
+                switch frame.kind {
+                case "text": protection = .none
+                case "quoted": protection = .quoted
+                case "comment": protection = .comment
+                case "raw": protection = .raw
+                case "doc": protection = .doc
+                case "inert tag": protection = .inertTag
+                case "inline comment": protection = .inlineComment
+                default: throw SPFailure.invalidOwnership
+                }
+            }
             var event = SOFrameEvent(complete: range, payload: frame.executable ? frame.body.range : nil,
-                                     parent: frame.parent, leftTrim: leftTrim, rightTrim: rightTrim)
+                                     parent: frame.parent, protection: protection, leftTrim: leftTrim, rightTrim: rightTrim)
             if frame.parent != nil && !frame.executable {
                 switch frame.kind {
                 case "quoted": event.role = .quoted
