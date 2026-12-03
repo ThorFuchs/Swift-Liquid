@@ -64,10 +64,32 @@ private struct SODirectConditionalBlock {
 }
 
 
+// Own the scanner's tape and budget together so a fresh budget cannot be
+// substituted between the S1 text slice and S2 assembly. Consumption forbids
+// reusing this invocation; neither type is a public runtime interface.
+struct SOFusedInvocation: ~Copyable {
+    private let tape: SOFrameTape
+    private let limits: LiquidLimits
+    private let budget: SPBudget
+
+    init(text: String, name: String, limits: LiquidLimits, workCeiling: Int? = nil,
+         checkpoint: (@Sendable (SPPhase, Int) -> Void)? = nil) throws {
+        var budget = SPBudget(bytes: text.utf8.count, ceiling: workCeiling, checkpoint: checkpoint)
+        tape = try SOFrameTape.fusedTextOnly(text: text, name: name, limits: limits, budget: &budget)
+        self.limits = limits
+        self.budget = budget
+    }
+
+    consuming func finish(mode: LiquidSyntaxMode) throws -> SODirectResult {
+        var parser = try SPParser(sealedTape: tape, mode: mode, limits: limits, budget: budget)
+        return try parser.parseDirect(tape: tape)
+    }
+}
+
 extension SPParser {
     // The budget is the invocation-owned budget returned by source admission
     // and framing. This initializer remains internal to the experiment.
-    init(sealedTape: SOFrameTape, mode: LiquidSyntaxMode, limits: LiquidLimits, budget: SPBudget) throws {
+    fileprivate init(sealedTape: SOFrameTape, mode: LiquidSyntaxMode, limits: LiquidLimits, budget: SPBudget) throws {
         try limits.validate()
         try Task.checkCancellation()
         let source = sealedTape.sourceBuffer
@@ -82,7 +104,7 @@ extension SPParser {
         blockCheckpoint = nil
     }
 
-    mutating func parseDirect(tape: SOFrameTape) throws -> SODirectResult {
+    fileprivate mutating func parseDirect(tape: SOFrameTape) throws -> SODirectResult {
         do { return try assembleDirect(tape) }
         catch SPFailure.syntax(let message, let offset) {
             throw LiquidError.syntax(message: message, line: source.line(at: offset), column: source.column(at: offset))
