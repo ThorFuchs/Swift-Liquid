@@ -179,6 +179,15 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
             let output = try await engine.render(parsed.template, hostObjects: hosts)
             try require(output == "AL" && trace.take() == ["live"] && !inspection.variableRoots.contains("hidden") && inspection.variableRoots.contains("live"), "native opaque host ownership")
         }
+        for mode: LiquidSyntaxMode in [.lax, .strict, .strict2] {
+            for template in ["A{% # hidden.v {{ x }} %}B", "A{% comment %}{% assign x = 'endcomment' %}inert{% endcomment %}B"] {
+                let invocation = try SONativeInvocation(text: template, name: "native-inert", limits: .default)
+                let actual = try invocation.finish(mode: mode)
+                let result = try await LiquidEngine().render(actual.template)
+                var previous = try SPParser(template, mode: mode); let old = try previous.parse()
+                try require(result == "AB" && (try await LiquidEngine().render(old.template)) == result, "native inert tags")
+            }
+        }
         let protectedSource = "{% comment %}{% comment %}x{% endcomment %}{% raw %}r{% endraw %}{% echo 'q' %}{% endcomment %}{{ 'z' }}"
         var protectedBudget = SPBudget(bytes: protectedSource.utf8.count, ceiling: nil, checkpoint: nil)
         let protectedBuffer = try SPSourceBuffer(protectedSource, name: "protected", budget: &protectedBudget)
