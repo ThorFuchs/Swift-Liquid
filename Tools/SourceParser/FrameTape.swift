@@ -166,24 +166,36 @@ struct SOFrameTape {
         struct OpaqueHeader {
             let start: Int
             let end: Int
+            let bodyEnd: Int
             let leftTrim: Bool
             let rightTrim: Bool
         }
-        func opaqueHeader(nameEnd: Int, forbidNested: Bool) throws -> OpaqueHeader {
+        func opaqueHeader(nameEnd: Int, forbidNested: Bool, quoteAware: Bool = false) throws -> OpaqueHeader {
             let start = cursor.position
             let leftTrim = cursor.byte(at: start + 2) == 45
             try cursor.advance(); try cursor.advance()
             if leftTrim { try cursor.advance() }
             let bodyStart = cursor.position
             while cursor.position < nameEnd { try cursor.advance() }
-            while cursor.current != nil {
+            var quote: UInt8?
+            while let byte = cursor.current {
                 let position = cursor.position
+                if let delimiter = quote {
+                    try cursor.advance()
+                    if byte == delimiter { quote = nil }
+                    continue
+                }
                 if pair(position, 37, 125) {
                     let rightTrim = position > bodyStart && cursor.bytes[position - 1] == 45
+                    let bodyEnd = position - (rightTrim ? 1 : 0)
                     try cursor.advance(); try cursor.advance()
-                    return OpaqueHeader(start: start, end: cursor.position, leftTrim: leftTrim, rightTrim: rightTrim)
+                    return OpaqueHeader(start: start, end: cursor.position, bodyEnd: bodyEnd,
+                                        leftTrim: leftTrim, rightTrim: rightTrim)
                 }
-                if forbidNested && pair(position, 123, 37) {
+                if quoteAware && (byte == 39 || byte == 34) { quote = byte }
+                else if quoteAware && (pair(position, 123, 123) || pair(position, 123, 37)) {
+                    throw SPFailure.syntax("Ambiguous nested opener", position)
+                } else if forbidNested && pair(position, 123, 37) {
                     throw SPFailure.syntax("Ambiguous nested directive", position)
                 }
                 try cursor.advance()
@@ -197,7 +209,7 @@ struct SOFrameTape {
                 let isOutput = pair(start, 123, 123)
                 let openingBody = start + 2 + (cursor.byte(at: start + 2) == 45 ? 1 : 0)
                 let tag = isOutput ? nil : try directiveName(openingBody)
-                if let word = tag?.word, ["doc", "liquid"].contains(word) {
+                if let word = tag?.word, word == "liquid" {
                     throw SPFailure.unsupported("native scanner protected or multiline state not implemented", start)
                 }
                 if let tag, tag.word == "#" {
@@ -218,13 +230,22 @@ struct SOFrameTape {
                 if let word = tag?.word, ["endraw", "endcomment", "enddoc"].contains(word) {
                     throw SPFailure.syntax("Unexpected closing directive", start)
                 }
-                if let tag, tag.word == "raw" || tag.word == "comment" {
+                if let tag, tag.word == "raw" || tag.word == "comment" || tag.word == "doc" {
                     let root = events.count
                     try cursor.budget.step(.framing)
                     events.append(SOFrameEvent(complete: start..<start, payload: nil, parent: nil,
-                                               protection: tag.word == "raw" ? .raw : .comment,
+                                               protection: tag.word == "raw" ? .raw : tag.word == "doc" ? .doc : .comment,
                                                leftTrim: openingBody - start == 3, rightTrim: false))
-                    let opening = try opaqueHeader(nameEnd: tag.end, forbidNested: false)
+                    let opening = try opaqueHeader(nameEnd: tag.end, forbidNested: false, quoteAware: tag.word == "doc")
+                    if tag.word == "doc" {
+                        var position = tag.end
+                        while position < opening.bodyEnd && isASCIISpace(cursor.bytes[position]) {
+                            try cursor.budget.step(.framing); position += 1
+                        }
+                        guard position == opening.bodyEnd else {
+                            throw SPFailure.syntax("Syntax Error in 'doc' - Valid syntax: {% doc %}{% enddoc %}", start)
+                        }
+                    }
                     if opening.leftTrim, parts.last?.role == .text, let range = parts.last?.visible {
                         parts[parts.count - 1].visible = try visible(range, left: false, right: true)
                     }
@@ -265,6 +286,9 @@ struct SOFrameTape {
                         guard let child = try directiveName(lower) else {
                             while cursor.position < lower && cursor.current != nil { try cursor.advance() }
                             continue
+                        }
+                        if active.word == "doc" && child.word == "doc" {
+                            throw SPFailure.syntax("Syntax Error in 'doc' - Nested doc tags are not allowed", position)
                         }
                         let isClose = child.word == "end" + active.word
                         if isClose || (active.word == "comment" && (child.word == "comment" || child.word == "raw")) {
@@ -335,7 +359,8 @@ struct SOFrameTape {
                     let body = opening.end..<end.start
                     let raw = tag.word == "raw"
                     var event = SOFrameEvent(complete: start..<cursor.position, payload: nil, parent: nil,
-                        protection: raw ? .raw : .comment, leftTrim: opening.leftTrim, rightTrim: end.rightTrim)
+                        protection: raw ? .raw : tag.word == "doc" ? .doc : .comment,
+                        leftTrim: opening.leftTrim, rightTrim: end.rightTrim)
                     event.role = raw ? .raw : .opaque
                     events[root] = event
                     parts.append(SOFramePart(role: event.role, frame: root,

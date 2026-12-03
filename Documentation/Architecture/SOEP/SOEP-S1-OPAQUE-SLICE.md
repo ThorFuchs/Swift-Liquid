@@ -5,3 +5,5 @@ The experimental native scanner handles basic raw blocks and nested comment/raw 
 This is incomplete framing: unrelated inert tags inside comments, doc and inline comments, multiline Liquid, complete malformed-input diagnostics, full protected-child body classification and exhaustive existing fixture comparisons remain open. No full semantic, security, resource or conformance qualification is implied. The early tagged performance measurements refer to the earlier pre-opaque commit; this change requires its own measurements before any performance conclusion.
 
 A subsequent focused increment adds standalone inline comments and inert tags inside comments, including quoted child protection. The original observation above is retained as historical evidence. Full comment-corpus, malformed-input and work-bound qualification remain open.
+
+A further focused increment handles the admitted empty-header doc region and compares its protected output in all three modes. General malformed doc diagnostics and the complete doc/reference population remain unqualified.
