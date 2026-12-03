@@ -277,15 +277,15 @@ private struct SPConditionalBlock {
 }
 
 struct SPParser {
-    private let source: SPSourceBuffer
-    private let mode: LiquidSyntaxMode
-    private let limits: LiquidLimits
-    private var budget: SPBudget
-    private let afterCompletion: (@Sendable () -> Void)?
-    private let conditionCheckpoint: (@Sendable (String, Int) -> Void)?
-    private let recoveryCheckpoint: (@Sendable (String, Int) -> Void)?
-    private let blockCheckpoint: (@Sendable (String, Int) -> Void)?
-    private var recoveries: [SPRecovery] = []
+    let source: SPSourceBuffer
+    let mode: LiquidSyntaxMode
+    let limits: LiquidLimits
+    var budget: SPBudget
+    let afterCompletion: (@Sendable () -> Void)?
+    let conditionCheckpoint: (@Sendable (String, Int) -> Void)?
+    let recoveryCheckpoint: (@Sendable (String, Int) -> Void)?
+    let blockCheckpoint: (@Sendable (String, Int) -> Void)?
+    var recoveries: [SPRecovery] = []
     var observedWork: [Int] { budget.work }
 
     init(_ source: String, mode: LiquidSyntaxMode, name: String = "root",
@@ -391,7 +391,7 @@ struct SPParser {
         }
     }
 
-    private mutating func validateConditionWork(_ expression: LiquidExpression) throws {
+    mutating func validateConditionWork(_ expression: LiquidExpression) throws {
         var pending = [expression]
         var visited = 0
         while let item = pending.popLast() {
@@ -558,7 +558,7 @@ struct SPParser {
     // Recovery may precede independently owned later frames. Validate the
     // resulting tree iteratively, charging every visit and child edge before
     // the shared validator. No tree escapes on cancellation or exhaustion.
-    private mutating func validateRecoveryASTWork(_ ast: ASTNode) throws {
+    mutating func validateRecoveryASTWork(_ ast: ASTNode) throws {
         var nodes = [ast]
         var expressions: [LiquidExpression] = []
         var visited = 0
@@ -601,12 +601,12 @@ struct SPParser {
         }
     }
 
-    private func location(_ offset: Int, suppressErrorText: Bool = false) -> RenderLocation {
+    func location(_ offset: Int, suppressErrorText: Bool = false) -> RenderLocation {
         RenderLocation(line: source.line(at: offset), suppressErrorText: suppressErrorText, hasOriginalSource: true)
     }
 
-    private typealias TagParts = (name: String, rest: Range<Int>)
-    private mutating func tagParts(_ range: Range<Int>) throws -> TagParts {
+    typealias TagParts = (name: String, rest: Range<Int>)
+    mutating func tagParts(_ range: Range<Int>) throws -> TagParts {
         var cursor = range.lowerBound
         try skipSpace(&cursor, end: range.upperBound, phase: .expression)
         if cursor < range.upperBound, source.bytes[cursor] == 35 { return ("#", cursor..<range.upperBound) }
@@ -679,7 +679,7 @@ struct SPParser {
         }
     }
 
-    private mutating func identifier(_ cursor: inout Int, end: Int) throws -> InlineString {
+    mutating func identifier(_ cursor: inout Int, end: Int) throws -> InlineString {
         let start = cursor
         guard cursor < end, identifierStart(source.bytes[cursor]) else {
             throw SPFailure.unsupported("identifier or primary outside slice", cursor)
@@ -694,7 +694,7 @@ struct SPParser {
         return source.value(start..<cursor)
     }
 
-    private mutating func skipSpace(_ cursor: inout Int, end: Int, phase: SPPhase) throws {
+    mutating func skipSpace(_ cursor: inout Int, end: Int, phase: SPPhase) throws {
         while cursor < end && isASCIISpace(source.bytes[cursor]) {
             try budget.step(phase)
             cursor += 1
