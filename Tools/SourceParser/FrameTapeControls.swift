@@ -20,6 +20,8 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
         let tail = try tape.part(at: 2)
         let comment = try tape.part(at: 3)
         try require(text.role == .text && output.role == .output && tail.role == .text && comment.role == .opaque, "part roles")
+        let outputEvent = try tape.event(at: output.frame)
+        try require(outputEvent.role == .output && outputEvent.leftTrim && outputEvent.rightTrim, "event role and lexical flags")
         let outputPayload = try tape.executablePayload(frame: output.frame, source: source)
         try require(source.value(outputPayload.range).string == " 'x' ", "owned output payload")
         try require(try tape.effectiveText(part: tail, source: source).map { source.value($0.range).string } == "B", "effective text")
@@ -36,6 +38,21 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
         let malformedSource = try SPSourceBuffer(malformed, name: "bad", budget: &malformedBudget)
         do { _ = try SOFrameTape.experimentalFraming(source: malformedSource, maxDepth: 128, budget: &malformedBudget); throw CheckFailure(message: "malformed source produced tape") }
         catch SPFailure.syntax { }
-        print("frame-tape-controls-ok")
+        var secondBudget = SPBudget(bytes: input.utf8.count, ceiling: nil, checkpoint: nil)
+        let secondTape = try SOFrameTape.experimentalFraming(source: source, maxDepth: 128, budget: &secondBudget)
+        do { _ = try secondTape.effectiveText(part: tail, source: source); throw CheckFailure(message: "cross-tape part accepted") }
+        catch SPFailure.invalidOwnership { }
+        var exhausted = SPBudget(bytes: input.utf8.count, ceiling: 1, checkpoint: nil)
+        do { _ = try SOFrameTape.experimentalFraming(source: source, maxDepth: 128, budget: &exhausted); throw CheckFailure(message: "exhaustion produced tape") }
+        catch LiquidError.limitExceeded(let name) { try require(name == "parseWork", "wrong exhaustion") }
+        let coordinates = "é\r\nα\rZ\nQ"
+        var coordinateBudget = SPBudget(bytes: coordinates.utf8.count, ceiling: nil, checkpoint: nil)
+        let coordinateSource = try SPSourceBuffer(coordinates, name: "coordinates", budget: &coordinateBudget)
+        let coordinateTape = try SOFrameTape.experimentalFraming(source: coordinateSource, maxDepth: 128, budget: &coordinateBudget)
+        let point = try coordinateTape.coordinates(at: 6, source: coordinateSource)
+        try require(point.line == 2 && point.column == 2, "scalar coordinates")
+        do { _ = try coordinateTape.coordinates(at: 1, source: coordinateSource); throw CheckFailure(message: "non-scalar coordinate") }
+        catch SPFailure.invalidOwnership { }
+        print("frame-tape-controls-ok size=\(MemoryLayout<SOFrameEvent>.size) stride=\(MemoryLayout<SOFrameEvent>.stride) alignment=\(MemoryLayout<SOFrameEvent>.alignment)")
     }
 }

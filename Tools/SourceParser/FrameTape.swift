@@ -1,0 +1,138 @@
+// SPDX-License-Identifier: Apache-2.0
+// Temporary S0 comparison adapter. Not a production parser or fused scanner.
+
+enum SOFrameRole: UInt8 {
+    case text, output, tag, raw, opaque, liquid, statement, protected
+}
+
+struct SOFrameEvent {
+    fileprivate(set) var role: SOFrameRole
+    let complete: Range<Int>
+    let payload: Range<Int>?
+    let parent: Int?
+    let leftTrim: Bool
+    let rightTrim: Bool
+    fileprivate init(complete: Range<Int>, payload: Range<Int>?, parent: Int?, leftTrim: Bool, rightTrim: Bool) {
+        self.role = .protected
+        self.complete = complete
+        self.payload = payload
+        self.parent = parent
+        self.leftTrim = leftTrim
+        self.rightTrim = rightTrim
+    }
+}
+
+private final class SOTapeIdentity: Sendable {}
+
+struct SOFramePart {
+    let role: SOFrameRole
+    let frame: Int
+    fileprivate let visible: Range<Int>?
+    fileprivate let sourceIdentity: SPSourceIdentity
+    fileprivate let tapeIdentity: SOTapeIdentity
+    fileprivate init(role: SOFrameRole, frame: Int, visible: Range<Int>?, sourceIdentity: SPSourceIdentity, tapeIdentity: SOTapeIdentity) {
+        self.role = role
+        self.frame = frame
+        self.visible = visible
+        self.sourceIdentity = sourceIdentity
+        self.tapeIdentity = tapeIdentity
+    }
+}
+
+struct SOFrameTape {
+    private let source: SPSourceBuffer
+    private let identity: SOTapeIdentity
+    private let events: [SOFrameEvent]
+    private let parts: [SOFramePart]
+
+    private init(source: SPSourceBuffer, identity: SOTapeIdentity, events: [SOFrameEvent], parts: [SOFramePart]) {
+        self.source = source
+        self.identity = identity
+        self.events = events
+        self.parts = parts
+    }
+
+    var frameCount: Int { events.count }
+    var partCount: Int { parts.count }
+
+    func event(at index: Int) throws -> SOFrameEvent {
+        guard events.indices.contains(index) else { throw SPFailure.invalidOwnership }
+        return events[index]
+    }
+    func part(at index: Int) throws -> SOFramePart {
+        guard parts.indices.contains(index) else { throw SPFailure.invalidOwnership }
+        return parts[index]
+    }
+    func executablePayload(frame index: Int, source: SPSourceBuffer) throws -> SPSourceSpan {
+        guard source.identity === self.source.identity, events.indices.contains(index),
+              let range = events[index].payload, let span = source.span(range.lowerBound, range.upperBound) else {
+            throw SPFailure.invalidOwnership
+        }
+        return span
+    }
+    func effectiveText(part: SOFramePart, source: SPSourceBuffer) throws -> SPSourceSpan? {
+        guard source.identity === self.source.identity, part.sourceIdentity === self.source.identity, part.tapeIdentity === identity,
+              events.indices.contains(part.frame) else { throw SPFailure.invalidOwnership }
+        guard let range = part.visible else { return nil }
+        guard let span = source.span(range.lowerBound, range.upperBound) else { throw SPFailure.invalidOwnership }
+        return span
+    }
+    func coordinates(at offset: Int, source: SPSourceBuffer) throws -> (line: Int, column: Int) {
+        guard source.identity === self.source.identity, source.span(offset, offset) != nil else {
+            throw SPFailure.invalidOwnership
+        }
+        return (source.line(at: offset), source.column(at: offset))
+    }
+
+    // Only a complete, validated framing invocation can reach this adapter.
+    // Work for conversion is charged and remains visible to the caller. This
+    // experimental representation is not the final compact S1 FrameTape.
+    static func experimentalFraming(source: SPSourceBuffer, maxDepth: Int, budget: inout SPBudget) throws -> SOFrameTape {
+        var framer = SPFramer(source: source, maxDepth: maxDepth, budget: budget)
+        let document: SPFramedDocument
+        do { document = try framer.frame(); budget = framer.budget }
+        catch { budget = framer.budget; throw error }
+        var events: [SOFrameEvent] = []
+        events.reserveCapacity(document.frames.count)
+        for frame in document.frames {
+            try budget.step(.validation)
+            guard frame.span.start.identity === source.identity, frame.body.start.identity === source.identity,
+                  frame.span.contains(frame.body) else { throw SPFailure.invalidOwnership }
+            let range = frame.span.range
+            let start = range.lowerBound, end = range.upperBound
+            let isFrame = end - start >= 4 && source.bytes[start] == 123 &&
+                (source.bytes[start + 1] == 123 || source.bytes[start + 1] == 37)
+            let leftTrim = isFrame && source.bytes[start + 2] == 45
+            let rightTrim = isFrame && source.bytes[end - 3] == 45
+            events.append(SOFrameEvent(complete: range, payload: frame.executable ? frame.body.range : nil,
+                                       parent: frame.parent, leftTrim: leftTrim, rightTrim: rightTrim))
+        }
+        let identity = SOTapeIdentity()
+        var parts: [SOFramePart] = []
+        parts.reserveCapacity(document.parts.count)
+        var seen = [Bool](repeating: false, count: events.count)
+        for part in document.parts {
+            try budget.step(.validation)
+            guard events.indices.contains(part.frame), !seen[part.frame] else { throw SPFailure.invalidOwnership }
+            seen[part.frame] = true
+            if let visible = part.visible {
+                guard let span = source.span(visible.lowerBound, visible.upperBound),
+                      document.frames[part.frame].span.contains(span) else { throw SPFailure.invalidOwnership }
+            }
+            let role: SOFrameRole
+            switch part.kind {
+            case .text: role = .text
+            case .output: role = .output
+            case .tag: role = .tag
+            case .raw: role = .raw
+            case .opaque: role = .opaque
+            case .liquid: role = .liquid
+            case .statement: role = .statement
+            }
+            events[part.frame].role = role
+            parts.append(SOFramePart(role: role, frame: part.frame, visible: part.visible, sourceIdentity: source.identity, tapeIdentity: identity))
+        }
+        try Task.checkCancellation()
+        return SOFrameTape(source: source, identity: identity, events: events, parts: parts)
+    }
+}
