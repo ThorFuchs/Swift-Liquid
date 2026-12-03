@@ -154,6 +154,19 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                 try require(try await LiquidEngine().render(previous.template).utf8.elementsEqual(output.utf8), "native tagged comparison")
             }
         }
+        for mode: LiquidSyntaxMode in [.lax, .strict, .strict2] {
+            for (template, expected) in [("A{% raw %}{{ h.v }}{% endraw %}B", "A{{ h.v }}B"),
+                                         ("A{% comment %}before {% comment %}inside{% endcomment %} after{% endcomment %}B", "AB"),
+                                         ("A{% comment %}{% raw %}{{ protected.v }}{% endraw %}{% endcomment %}B", "AB"),
+                                         ("A{%- raw -%} x {%- endraw -%} B", "AxB")] {
+                let invocation = try SONativeInvocation(text: template, name: "native-opaque", limits: .default)
+                let actual = try invocation.finish(mode: mode)
+                let output = try await LiquidEngine().render(actual.template)
+                try require(output.utf8.elementsEqual(expected.utf8), "native opaque output")
+                var previous = try SPParser(template, mode: mode); let old = try previous.parse()
+                try require(try await LiquidEngine().render(old.template).utf8.elementsEqual(output.utf8), "native opaque comparison")
+            }
+        }
         let protectedSource = "{% comment %}{% comment %}x{% endcomment %}{% raw %}r{% endraw %}{% echo 'q' %}{% endcomment %}{{ 'z' }}"
         var protectedBudget = SPBudget(bytes: protectedSource.utf8.count, ceiling: nil, checkpoint: nil)
         let protectedBuffer = try SPSourceBuffer(protectedSource, name: "protected", budget: &protectedBudget)
