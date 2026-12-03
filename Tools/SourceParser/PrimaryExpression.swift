@@ -382,6 +382,23 @@ struct SPExpressionReader {
             try budget.step(.expression)
             return Term(.binary(left: left.expression, op: op, right: right.expression), depth: depth)
         }
+        // SP-D29: a single equals at the current owned position is an
+        // unknown operator in lax conditions, never an equality comparison.
+        // Unlike the separately admitted identifier-operator rule below, a
+        // right operand is required and no later expression is searched for.
+        if mode == .lax, cursor.current == 61 {
+            try advance()
+            try skipSpace()
+            guard try cursor.current != nil && !atLogicalWord() else {
+                throw SPFailure.unsupported("missing single-equals operand", cursor.offset)
+            }
+            let right = try conditionOperand()
+            try budget.step(.validation)
+            let depth = 1 + max(left.depth, right.depth)
+            guard depth <= depthLimit else { throw LiquidError.limitExceeded("nestingDepth") }
+            try budget.step(.expression)
+            return Term(.unknownCondition(left: left.expression, name: InlineString("="), right: right.expression), depth: depth)
+        }
         // An unknown operator is admitted only at the current, separated
         // identifier token in a lax condition. Logical operators belong to
         // the surrounding condition grammar; never search for an operator.
