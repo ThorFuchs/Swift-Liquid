@@ -13,15 +13,22 @@ enum SOProtection: UInt8 {
 struct SOFrameEvent {
     fileprivate(set) var role: SOFrameRole
     fileprivate(set) var complete: Range<Int>
-    fileprivate(set) var payload: Range<Int>?
+    fileprivate(set) var body: Range<Int>
     let parent: Int?
     let protection: SOProtection
     let leftTrim: Bool
     let rightTrim: Bool
-    fileprivate init(complete: Range<Int>, payload: Range<Int>?, parent: Int?, protection: SOProtection, leftTrim: Bool, rightTrim: Bool) {
+    var payload: Range<Int>? {
+        guard protection == .none else { return nil }
+        switch role {
+        case .output, .tag, .statement, .liquid: return body
+        default: return nil
+        }
+    }
+    fileprivate init(complete: Range<Int>, body: Range<Int>, parent: Int?, protection: SOProtection, leftTrim: Bool, rightTrim: Bool) {
         self.role = .protected
         self.complete = complete
-        self.payload = payload
+        self.body = body
         self.parent = parent
         self.protection = protection
         self.leftTrim = leftTrim
@@ -110,7 +117,7 @@ struct SOFrameTape {
         if !source.bytes.isEmpty {
             try budget.step(.validation)
             let range = 0..<source.bytes.count
-            var event = SOFrameEvent(complete: range, payload: nil, parent: nil, protection: .none, leftTrim: false, rightTrim: false)
+            var event = SOFrameEvent(complete: range, body: range, parent: nil, protection: .none, leftTrim: false, rightTrim: false)
             event.role = .text
             events.append(event)
             parts.append(SOFramePart(role: .text, frame: 0, visible: range, sourceIdentity: source.identity, tapeIdentity: identity))
@@ -232,25 +239,25 @@ struct SOFrameTape {
                         guard comments.count < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
                         let slot = events.count, owner = comments.last?.slot ?? parent
                         try cursor.budget.step(.framing)
-                        events.append(SOFrameEvent(complete: line.lowerBound..<line.lowerBound, payload: nil,
+                        events.append(SOFrameEvent(complete: line.lowerBound..<line.lowerBound, body: line.lowerBound..<line.lowerBound,
                             parent: owner, protection: .comment, leftTrim: false, rightTrim: false))
                         comments.append((slot, line, owner))
                     } else if tag.word == "endcomment" {
                         guard let block = comments.popLast() else { throw SPFailure.syntax("Unexpected endcomment", tag.end - tag.word.utf8.count) }
-                        var event = SOFrameEvent(complete: block.line.lowerBound..<position, payload: nil,
+                        var event = SOFrameEvent(complete: block.line.lowerBound..<position, body: block.line.upperBound..<start,
                             parent: block.parent, protection: .comment, leftTrim: false, rightTrim: false)
                         event.role = .nestedComment; events[block.slot] = event
                     } else if comments.isEmpty {
                         let slot = events.count
                         try cursor.budget.step(.framing)
-                        var event = SOFrameEvent(complete: line, payload: tag.word == "#" ? nil : line, parent: parent,
+                        var event = SOFrameEvent(complete: line, body: line, parent: parent,
                             protection: tag.word == "#" ? .inlineComment : .none, leftTrim: false, rightTrim: false)
                         event.role = tag.word == "#" ? .inlineComment : .statement
                         events.append(event)
                         if tag.word != "#" {
                             for range in quotes {
                                 try cursor.budget.step(.framing)
-                                var quoted = SOFrameEvent(complete: range, payload: nil, parent: slot,
+                                var quoted = SOFrameEvent(complete: range, body: (range.lowerBound + 1)..<(range.upperBound - 1), parent: slot,
                                     protection: .quoted, leftTrim: false, rightTrim: false)
                                 quoted.role = .quoted; events.append(quoted)
                             }
@@ -284,7 +291,7 @@ struct SOFrameTape {
                         parts[parts.count - 1].visible = try visible(range, left: false, right: true)
                     }
                     try cursor.budget.step(.framing)
-                    var event = SOFrameEvent(complete: start..<cursor.position, payload: nil, parent: nil,
+                    var event = SOFrameEvent(complete: start..<cursor.position, body: openingBody..<header.bodyEnd, parent: nil,
                         protection: .inlineComment, leftTrim: header.leftTrim, rightTrim: header.rightTrim)
                     event.role = .opaque
                     let index = events.count; events.append(event)
@@ -299,7 +306,7 @@ struct SOFrameTape {
                 if let tag, tag.word == "raw" || tag.word == "comment" || tag.word == "doc" {
                     let root = events.count
                     try cursor.budget.step(.framing)
-                    events.append(SOFrameEvent(complete: start..<start, payload: nil, parent: nil,
+                    events.append(SOFrameEvent(complete: start..<start, body: start..<start, parent: nil,
                                                protection: tag.word == "raw" ? .raw : tag.word == "doc" ? .doc : .comment,
                                                leftTrim: openingBody - start == 3, rightTrim: false))
                     let opening = try opaqueHeader(nameEnd: tag.end, forbidNested: false, quoteAware: tag.word == "doc")
@@ -333,7 +340,7 @@ struct SOFrameTape {
                                     guard cursor.current != nil else { throw SPFailure.syntax("Unclosed quoted comment text", quoteStart) }
                                     try cursor.advance()
                                     try cursor.budget.step(.framing)
-                                    var quote = SOFrameEvent(complete: quoteStart..<cursor.position, payload: nil,
+                                    var quote = SOFrameEvent(complete: quoteStart..<cursor.position, body: (quoteStart + 1)..<(cursor.position - 1),
                                         parent: active.slot, protection: .quoted, leftTrim: false, rightTrim: false)
                                     quote.role = .quoted; events.append(quote)
                                     continue
@@ -363,7 +370,7 @@ struct SOFrameTape {
                                 blocks.removeLast()
                                 if blocks.isEmpty { closing = directive; break }
                                 let parent = blocks[blocks.count - 1].slot
-                                var finished = SOFrameEvent(complete: active.start..<cursor.position, payload: nil, parent: parent,
+                                var finished = SOFrameEvent(complete: active.start..<cursor.position, body: active.bodyStart..<directive.start, parent: parent,
                                     protection: active.word == "raw" ? .raw : .comment, leftTrim: active.leftTrim, rightTrim: directive.rightTrim)
                                 finished.role = active.word == "raw" ? .nestedRaw : .nestedComment
                                 events[active.slot] = finished
@@ -371,7 +378,7 @@ struct SOFrameTape {
                                 guard blocks.count < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
                                 let slot = events.count
                                 try cursor.budget.step(.framing)
-                                events.append(SOFrameEvent(complete: position..<position, payload: nil, parent: active.slot,
+                                events.append(SOFrameEvent(complete: position..<position, body: position..<position, parent: active.slot,
                                     protection: child.word == "raw" ? .raw : .comment, leftTrim: directive.leftTrim, rightTrim: false))
                                 blocks.append((child.word, position, directive.end, slot, directive.leftTrim))
                             }
@@ -379,7 +386,7 @@ struct SOFrameTape {
                             let slot = events.count
                             let leftTrim = cursor.byte(at: position + 2) == 45
                             try cursor.budget.step(.framing)
-                            events.append(SOFrameEvent(complete: position..<position, payload: nil, parent: active.slot,
+                            events.append(SOFrameEvent(complete: position..<position, body: position..<position, parent: active.slot,
                                 protection: .inertTag, leftTrim: leftTrim, rightTrim: false))
                             try cursor.advance(); try cursor.advance()
                             if leftTrim { try cursor.advance() }
@@ -387,18 +394,20 @@ struct SOFrameTape {
                             var quote: (Int, UInt8)?
                             var closed = false
                             var rightTrim = false
+                            var inertBodyEnd: Int?
                             while let byte = cursor.current {
                                 let here = cursor.position
                                 if let activeQuote = quote {
                                     try cursor.advance()
                                     if byte == activeQuote.1 {
                                         try cursor.budget.step(.framing)
-                                        var child = SOFrameEvent(complete: activeQuote.0..<cursor.position, payload: nil,
+                                        var child = SOFrameEvent(complete: activeQuote.0..<cursor.position, body: (activeQuote.0 + 1)..<(cursor.position - 1),
                                             parent: slot, protection: .quoted, leftTrim: false, rightTrim: false)
                                         child.role = .quoted; events.append(child); quote = nil
                                     }
                                 } else if pair(here, 37, 125) {
                                     rightTrim = here > bodyStart && cursor.bytes[here - 1] == 45
+                                    inertBodyEnd = here - (rightTrim ? 1 : 0)
                                     try cursor.advance(); try cursor.advance(); closed = true; break
                                 } else {
                                     if child.word != "#" {
@@ -410,8 +419,8 @@ struct SOFrameTape {
                                     try cursor.advance()
                                 }
                             }
-                            guard closed else { throw SPFailure.syntax("Unclosed owned frame", position) }
-                            var inert = SOFrameEvent(complete: position..<cursor.position, payload: nil, parent: active.slot,
+                            guard closed, let inertBodyEnd else { throw SPFailure.syntax("Unclosed owned frame", position) }
+                            var inert = SOFrameEvent(complete: position..<cursor.position, body: bodyStart..<inertBodyEnd, parent: active.slot,
                                 protection: .inertTag, leftTrim: leftTrim, rightTrim: rightTrim)
                             inert.role = .inertTag; events[slot] = inert
                         } else {
@@ -424,7 +433,7 @@ struct SOFrameTape {
                     }
                     let body = opening.end..<end.start
                     let raw = tag.word == "raw"
-                    var event = SOFrameEvent(complete: start..<cursor.position, payload: nil, parent: nil,
+                    var event = SOFrameEvent(complete: start..<cursor.position, body: body, parent: nil,
                         protection: raw ? .raw : tag.word == "doc" ? .doc : .comment,
                         leftTrim: opening.leftTrim, rightTrim: end.rightTrim)
                     event.role = raw ? .raw : .opaque
@@ -437,7 +446,7 @@ struct SOFrameTape {
                 }
                 let parent = events.count
                 try cursor.budget.step(.framing)
-                events.append(SOFrameEvent(complete: start..<start, payload: nil, parent: nil,
+                events.append(SOFrameEvent(complete: start..<start, body: start..<start, parent: nil,
                                            protection: .none, leftTrim: openingBody - start == 3, rightTrim: false))
                 try cursor.advance(); try cursor.advance()
                 if openingBody - start == 3 { try cursor.advance() }
@@ -454,7 +463,7 @@ struct SOFrameTape {
                         if byte == active.1 {
                             if !isLiquid {
                                 try cursor.budget.step(.framing)
-                                var child = SOFrameEvent(complete: active.0..<cursor.position, payload: nil,
+                                var child = SOFrameEvent(complete: active.0..<cursor.position, body: (active.0 + 1)..<(cursor.position - 1),
                                                          parent: parent, protection: .quoted, leftTrim: false, rightTrim: false)
                                 child.role = .quoted
                                 events.append(child)
@@ -501,7 +510,7 @@ struct SOFrameTape {
                     parts[parts.count - 1].visible = try visible(range, left: false, right: true)
                 }
                 let ownedStart = isLiquid ? tag!.end : bodyStart
-                var event = SOFrameEvent(complete: start..<cursor.position, payload: ownedStart..<endOfBody,
+                var event = SOFrameEvent(complete: start..<cursor.position, body: ownedStart..<endOfBody,
                                          parent: nil, protection: .none, leftTrim: openingBody - start == 3,
                                          rightTrim: rightTrim)
                 event.role = isOutput ? .output : isLiquid ? .liquid : .tag
@@ -517,7 +526,7 @@ struct SOFrameTape {
                 } while cursor.position < cursor.bytes.count && !pair(cursor.position, 123, 123) && !pair(cursor.position, 123, 37)
                 let range = start..<cursor.position
                 try cursor.budget.step(.framing)
-                var event = SOFrameEvent(complete: range, payload: nil, parent: nil, protection: .none,
+                var event = SOFrameEvent(complete: range, body: range, parent: nil, protection: .none,
                                          leftTrim: false, rightTrim: false)
                 event.role = .text
                 let index = events.count
@@ -535,14 +544,13 @@ struct SOFrameTape {
             guard let full = source.span(event.complete.lowerBound, event.complete.upperBound) else {
                 throw SPFailure.invalidOwnership
             }
-            if let payload = event.payload {
-                guard event.protection == .none, let body = source.span(payload.lowerBound, payload.upperBound),
-                      full.contains(body) else { throw SPFailure.invalidOwnership }
+            guard let body = source.span(event.body.lowerBound, event.body.upperBound), full.contains(body) else {
+                throw SPFailure.invalidOwnership
             }
             let parent = event.parent ?? -1
             if parent >= 0 {
                 guard parent < index else { throw SPFailure.invalidOwnership }
-                let owner = events[parent].payload ?? events[parent].complete
+                let owner = events[parent].body
                 guard owner.lowerBound <= event.complete.lowerBound,
                       event.complete.upperBound <= owner.upperBound else { throw SPFailure.invalidOwnership }
             }
@@ -636,7 +644,7 @@ struct SOFrameTape {
                 default: throw SPFailure.invalidOwnership
                 }
             }
-            var event = SOFrameEvent(complete: range, payload: frame.executable ? frame.body.range : nil,
+            var event = SOFrameEvent(complete: range, body: frame.body.range,
                                      parent: frame.parent, protection: protection, leftTrim: leftTrim, rightTrim: rightTrim)
             if frame.parent != nil && !frame.executable {
                 switch frame.kind {
