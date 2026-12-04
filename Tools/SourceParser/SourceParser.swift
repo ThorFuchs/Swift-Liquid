@@ -51,7 +51,13 @@ enum SPPhase: Int, CaseIterable, Sendable {
 }
 
 struct SPBudget {
-    private(set) var work = [Int](repeating: 0, count: SPPhase.allCases.count)
+    private var sourceWork = 0
+    private var framingWork = 0
+    private var markerWork = 0
+    private var expressionWork = 0
+    private var validationWork = 0
+    private var completionWork = 0
+    var work: [Int] { [sourceWork, framingWork, markerWork, expressionWork, validationWork, completionWork] }
     private var remaining: Int
     let checkpoint: (@Sendable (SPPhase, Int) -> Void)?
 
@@ -68,13 +74,20 @@ struct SPBudget {
             try Task.checkCancellation()
             throw LiquidError.limitExceeded("parseWork")
         }
-        let index = phase.rawValue
-        let previous = work[index]
+        let previous: Int
+        switch phase {
+        case .source: previous = sourceWork; sourceWork += amount
+        case .framing: previous = framingWork; framingWork += amount
+        case .markers: previous = markerWork; markerWork += amount
+        case .expression: previous = expressionWork; expressionWork += amount
+        case .validation: previous = validationWork; validationWork += amount
+        case .completion: previous = completionWork; completionWork += amount
+        }
+        // Each counter is bounded by the initial finite ceiling.
         remaining -= amount
-        // The sum of all counters cannot exceed the initial finite ceiling.
-        work[index] = previous + amount
-        if previous == 0 || previous / 256 != work[index] / 256 {
-            checkpoint?(phase, work[index])
+        let current = previous + amount
+        if previous == 0 || previous / 256 != current / 256 {
+            checkpoint?(phase, current)
             try Task.checkCancellation()
         }
     }
