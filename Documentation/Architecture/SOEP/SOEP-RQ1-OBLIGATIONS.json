@@ -1,0 +1,137 @@
+{
+  "sourceCommit": "b113e6c1d79cc3d2df022634567f783f5fcc5bba",
+  "sourceTree": "fd308d5dcf54949d564d995c8ac0bb4246984620",
+  "proofDomain": "successful source-owned direct-assembly grammar only",
+  "bound": "N + E + F + B - 1 <= P + C + D <= Wpre",
+  "capacityStatus": "UNPROVEN",
+  "rows": [
+    {
+      "id": "template",
+      "origin": "synthetic root",
+      "source": "DirectAssembly.swift:279",
+      "construction": "one fixed root; no part charge",
+      "validation": "node visit, direct child projection",
+      "notes": "one root constant"
+    },
+    {
+      "id": "text_raw_comment",
+      "origin": "text, raw, opaque tape part",
+      "source": "DirectAssembly.swift:186",
+      "construction": "one distinct processed part per retained node",
+      "validation": "node visit; no expression or child edges",
+      "notes": "no synthetic descendants"
+    },
+    {
+      "id": "output_assign_echo",
+      "origin": "output or statement part; owned expression",
+      "source": "DirectAssembly.swift:192",
+      "construction": "one distinct processed part plus charged expression construction",
+      "validation": "node and one expression root; expression edges as below",
+      "notes": "discarded branches keep charges"
+    },
+    {
+      "id": "liquid",
+      "origin": "one liquid parent part plus contiguous statement parts",
+      "source": "DirectAssembly.swift:262",
+      "construction": "one part pays wrapper; statements pay own nodes",
+      "validation": "node and direct child edges",
+      "notes": "no synthetic document rewriting"
+    },
+    {
+      "id": "if_unless",
+      "origin": "open and matching close parts",
+      "source": "DirectAssembly.swift:199",
+      "construction": "close pays node; unless with elsif uses unused opening part for unary",
+      "validation": "node, body/fallback child edges and condition root",
+      "notes": "unguarded AST forms excluded"
+    },
+    {
+      "id": "elsif_branch",
+      "origin": "one admitted elsif part per retained branch",
+      "source": "DirectAssembly.swift:211",
+      "construction": "one distinct branch part plus expression construction",
+      "validation": "one branch iteration, condition root and body child edges",
+      "notes": "empty bodies still counted"
+    },
+    {
+      "id": "literal_variable",
+      "origin": "primary, empty output, lookup literal or recovered root",
+      "source": "PrimaryExpression.swift:613",
+      "construction": "make() charge per final expression occurrence",
+      "validation": "one expression visit; no expression children",
+      "notes": "synthetic null and dot-property literal also use make"
+    },
+    {
+      "id": "lookup",
+      "origin": "property/bracket access",
+      "source": "PrimaryExpression.swift:702",
+      "construction": "one access construction charge plus independently charged base/key",
+      "validation": "one expression visit and two expression edges",
+      "notes": "command flag has no extra validator edge"
+    },
+    {
+      "id": "range",
+      "origin": "parenthesized range",
+      "source": "PrimaryExpression.swift:677",
+      "construction": "one construction charge plus charged endpoints",
+      "validation": "one expression visit and two expression edges",
+      "notes": "no eager range materialization"
+    },
+    {
+      "id": "comparison_logic",
+      "origin": "comparison, unknown operator or right-associated logic",
+      "source": "PrimaryExpression.swift:253",
+      "construction": "one construction charge per operator plus independently charged operands",
+      "validation": "one expression visit and two expression edges",
+      "notes": "missing lax operator operand uses charged null"
+    },
+    {
+      "id": "filter_pipeline",
+      "origin": "filter stages and argument expressions",
+      "source": "PrimaryExpression.swift:43",
+      "construction": "one charge per filter stage and per filtered wrapper, plus argument construction",
+      "validation": "one filtered visit, one base edge, F descriptor visits and argument edges",
+      "notes": "empty argument arrays still visit filter descriptor"
+    },
+    {
+      "id": "arguments_named",
+      "origin": "positional and named filter arguments",
+      "source": "PrimaryExpression.swift:567",
+      "construction": "loop charge and charged primary per argument",
+      "validation": "one edge and argument iteration per retained argument",
+      "notes": "duplicate named replacements retain discarded charges"
+    },
+    {
+      "id": "recovery",
+      "origin": "lax bounded exclamation, digit-leading or empty-call recovery",
+      "source": "PrimaryExpression.swift:93",
+      "construction": "all attempted parsing and construction remains charged; validation prewalk is separately charged",
+      "validation": "ordinary recovered expression and any final AST edge",
+      "notes": "no work refund when alternative fails"
+    },
+    {
+      "id": "other_semantic_nodes",
+      "origin": "loop, case, partial, break, cycle, custom or Jekyll tags",
+      "source": "DirectAssembly.swift:316",
+      "construction": "not admitted by current direct grammar",
+      "validation": "not in current proof domain",
+      "notes": "future migration requires separate proof"
+    },
+    {
+      "id": "unsupported_expressions",
+      "origin": "call and test or external synthetic AST",
+      "source": "TemplateValidation.swift:42",
+      "construction": "not admitted through current source parser",
+      "validation": "validator rejects call/test",
+      "notes": "arbitrary externally created sharing is not covered by parser-origin credits"
+    },
+    {
+      "id": "system_access",
+      "origin": "not emitted by current direct expression grammar",
+      "source": "Sources/Liquid/Support/TemplateValidation.swift:40",
+      "construction": "outside current source-parser proof domain",
+      "validation": "validator visits one expression child if such an AST is supplied",
+      "notes": "future producer requires an explicit charged-construction mapping"
+    }
+  ]
+}
