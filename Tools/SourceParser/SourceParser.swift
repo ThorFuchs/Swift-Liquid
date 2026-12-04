@@ -266,15 +266,29 @@ struct SONativeCursor {
         guard count <= limits.sourceBytes else { throw LiquidError.limitExceeded("sourceBytes") }
         var admitted: [UInt8] = []
         admitted.reserveCapacity(count)
-        var charged = 0
-        for byte in text.utf8 {
-            if charged == 0 {
-                let amount = min(256, count - admitted.count)
+        // The borrowed contiguous view cannot escape this closure. Each
+        // bounded chunk is charged before copying, as in the scalar path.
+        let contiguous = try text.utf8.withContiguousStorageIfAvailable { buffer -> Bool in
+            var offset = 0
+            while offset < count {
+                let amount = min(256, count - offset)
                 try budget.step(.source, by: amount)
-                charged = amount
+                admitted.append(contentsOf: buffer[offset..<(offset + amount)])
+                offset += amount
             }
-            charged -= 1
-            admitted.append(byte)
+            return true
+        } ?? false
+        if !contiguous {
+            var charged = 0
+            for byte in text.utf8 {
+                if charged == 0 {
+                    let amount = min(256, count - admitted.count)
+                    try budget.step(.source, by: amount)
+                    charged = amount
+                }
+                charged -= 1
+                admitted.append(byte)
+            }
         }
         self.text = text
         identity = SPSourceIdentity(name)
