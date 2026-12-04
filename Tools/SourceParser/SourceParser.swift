@@ -294,6 +294,26 @@ struct SONativeCursor {
         if position.isMultiple(of: 256) { blockScalars.append(scalars) }
     }
 
+    // Called after the initial marker charge for a known ordinary byte.
+    // Each byte and following marker test keeps the original charge order.
+    mutating func advanceOrdinaryRun() throws {
+        guard position < bytes.count else { throw SPFailure.invalidOwnership }
+        while true {
+            let byte = bytes[position]
+            try budget.step(.framing)
+            position += 1
+            if (byte & 0xC0) != 0x80 { scalars += 1 }
+            if byte == 10 { lineOffsets.append(position); lineScalars.append(scalars) }
+            if position.isMultiple(of: 256) { blockScalars.append(scalars) }
+            guard position < bytes.count else { return }
+            try budget.step(.markers)
+            if bytes[position] == 123 && position + 1 < bytes.count {
+                let next = bytes[position + 1]
+                if next == 123 || next == 37 { return }
+            }
+        }
+    }
+
     func coordinates(at offset: Int) throws -> (line: Int, column: Int) {
         guard offset >= 0, offset <= position,
               offset == bytes.count || (bytes[offset] & 0xC0) != 0x80 else { throw SPFailure.invalidOwnership }

@@ -525,10 +525,7 @@ struct SOFrameTape {
                 if isLiquid { try liquidStatements(ownedStart..<endOfBody, parent: parent) }
                 trimNext = rightTrim
             } else {
-                repeat {
-                    try cursor.advance()
-                    if cursor.position < cursor.bytes.count { try cursor.budget.step(.markers) }
-                } while cursor.position < cursor.bytes.count && !pair(cursor.position, 123, 123) && !pair(cursor.position, 123, 37)
+                try cursor.advanceOrdinaryRun()
                 let range = start..<cursor.position
                 try cursor.budget.step(.framing)
                 var event = SOFrameEvent(complete: range, body: range, parent: nil, protection: .none,
