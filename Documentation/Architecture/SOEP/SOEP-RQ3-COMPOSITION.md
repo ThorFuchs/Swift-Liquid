@@ -150,6 +150,22 @@ per-byte overlap proof would not establish `a`. Also account for the final
 failed token and validation before a construction debit. No finite population
 of passing examples can substitute for this bound.
 
+One composition step is already available without looking at the budget. Let
+`m_i` be the owned expression range passed to the `i`th native expression or
+condition reader, whether that reader succeeds or fails. The direct assembler
+visits each part once. An output part starts at most one reader; an `if`,
+`unless` or `elsif` part starts at most one condition reader; `assign` and
+`echo` start at most one expression reader. The liquid parent starts no reader;
+its separately framed statement-line parts have pairwise disjoint source
+ranges. Other executable top-level frame bodies are disjoint, and the framing
+contract forbids nested executable frames inside those bodies. Consequently
+`sum(m_i) <= n`, including a terminal reader. The closing-directive
+`tagParts` reparse is outside these reader ranges and must be charged
+separately. This reduces the missing reader proof to a per-reader bound that
+includes the mode-specific failed lookahead and terminal scan, plus an
+independent bound for tag-header and other non-reader expression charges.
+It does not itself bound the number of logical helper calls within one range.
+
 An initial executable capacity must depend only on quantities available
 before the corresponding work, such as source byte count and already validated
 public limits. Source-byte limit is configurable beyond the default and depth
