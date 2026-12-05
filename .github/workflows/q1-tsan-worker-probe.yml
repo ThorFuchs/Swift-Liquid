@@ -1,0 +1,72 @@
+name: Q1 isolated ARM64 TSan worker probe
+on:
+  push:
+    branches: [codex/q1-tsan-worker-probe]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - name: Verify isolation and acquire exact compiler image
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$(uname -m)" = aarch64
+          mkdir -p "$RUNNER_TEMP/q1-evidence" "$RUNNER_TEMP/q1-swift/usr/bin" "$RUNNER_TEMP/q1-swift/usr/lib/clang"
+          uname -a | tee "$RUNNER_TEMP/q1-evidence/uname.txt"
+          cat /proc/sys/kernel/randomize_va_space | tee "$RUNNER_TEMP/q1-evidence/aslr-before.txt"
+          test "$(cat /proc/sys/kernel/randomize_va_space)" = 2
+          image='swift@sha256:23d9b28ad97fb1cf1999edc3a0cb265ee915ed42299a9344e7173d5a6d2b05f4'
+          docker pull "$image" | tee "$RUNNER_TEMP/q1-evidence/image-pull.txt"
+          docker image inspect "$image" > "$RUNNER_TEMP/q1-evidence/image-inspect.json"
+          cid=$(docker create --read-only --network none --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 "$image" true)
+          docker cp "$cid:/usr/bin/." "$RUNNER_TEMP/q1-swift/usr/bin/"
+          docker cp "$cid:/usr/lib/swift" "$RUNNER_TEMP/q1-swift/usr/lib/swift"
+          docker cp "$cid:/usr/lib/clang/21" "$RUNNER_TEMP/q1-swift/usr/lib/clang/21"
+          docker rm "$cid"
+      - name: Compile and execute Swift-only TSan smoke
+        run: |
+          set -uo pipefail
+          root="$RUNNER_TEMP/q1-swift/usr"
+          export PATH="$root/bin:$PATH"
+          export LD_LIBRARY_PATH="$root/lib/swift/linux${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          swift --version > "$RUNNER_TEMP/q1-evidence/swift.txt" 2>&1
+          cat "$RUNNER_TEMP/q1-evidence/swift.txt"
+          grep -q 'Swift version 6.4.2 (swift-6.4.2-RELEASE)' "$RUNNER_TEMP/q1-evidence/swift.txt" || exit 1
+          cat > "$RUNNER_TEMP/q1-evidence/Smoke.swift" <<'SWIFT'
+          @main struct Smoke {
+            static func main() async {
+              let result = await withTaskGroup(of: Int.self, returning: Int.self) { group in
+                for value in 0..<4 { group.addTask { value } }
+                var total = 0
+                for await value in group { total += value }
+                return total
+              }
+              precondition(result == 6)
+              print("tsan-smoke-ok")
+            }
+          }
+          SWIFT
+          swiftc -swift-version 6 -parse-as-library -sanitize=thread "$RUNNER_TEMP/q1-evidence/Smoke.swift" -o "$RUNNER_TEMP/q1-evidence/smoke" > "$RUNNER_TEMP/q1-evidence/build.stdout" 2> "$RUNNER_TEMP/q1-evidence/build.stderr"
+          build=$?; echo "$build" > "$RUNNER_TEMP/q1-evidence/build.exit"
+          if [ "$build" = 0 ]; then
+            "$RUNNER_TEMP/q1-evidence/smoke" > "$RUNNER_TEMP/q1-evidence/run.stdout" 2> "$RUNNER_TEMP/q1-evidence/run.stderr"
+            code=$?
+          else code=1; fi
+          echo "$code" > "$RUNNER_TEMP/q1-evidence/run.exit"
+          cat /proc/sys/kernel/randomize_va_space > "$RUNNER_TEMP/q1-evidence/aslr-after.txt"
+          test "$(cat "$RUNNER_TEMP/q1-evidence/aslr-after.txt")" = 2 || exit 1
+          test "$code" = 0
+          grep -q tsan-smoke-ok "$RUNNER_TEMP/q1-evidence/run.stdout"
+      - name: Retain probe evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: q1-tsan-worker-smoke
+          path: ${{ runner.temp }}/q1-evidence/
+          if-no-files-found: error
+          retention-days: 30
