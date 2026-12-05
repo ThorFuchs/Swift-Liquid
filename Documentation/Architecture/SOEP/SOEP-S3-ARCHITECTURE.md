@@ -1,5 +1,10 @@
 # SOEP-S3: architecture consolidation and accounting blocker
 
+**Subsequent decision:** SOEP-S3.1 applies SOEP-D05 and closes the specific
+source-admission blocker on the focused evidence described in
+`SOEP-S31-CLOSURE.md`. The original S3 result below is retained as historical
+evidence. Complete SOEP-Q1 qualification remains a separate gate.
+
 Status: **SPECIFIC IMPLEMENTATION BLOCKER.** The Control Tower adopted SOEP-D04;
 the S3 accounting-soundness exit gate has not passed. SOEP-Q1 is not started
 under its specified prerequisite. This document does not modify the executable
