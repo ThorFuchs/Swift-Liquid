@@ -24,9 +24,7 @@ jobs:
           docker pull "$image" | tee "$RUNNER_TEMP/q1-evidence/image-pull.txt"
           docker image inspect "$image" > "$RUNNER_TEMP/q1-evidence/image-inspect.json"
           cid=$(docker create --read-only --network none --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 "$image" true)
-          docker cp "$cid:/usr/bin/." "$RUNNER_TEMP/q1-swift/usr/bin/"
-          docker cp "$cid:/usr/lib/swift" "$RUNNER_TEMP/q1-swift/usr/lib/swift"
-          docker cp "$cid:/usr/lib/clang/21" "$RUNNER_TEMP/q1-swift/usr/lib/clang/21"
+          docker export "$cid" | tar -xf - -C "$RUNNER_TEMP/q1-swift" usr/bin usr/lib/swift usr/lib/clang/21
           docker rm "$cid"
       - name: Compile and execute Swift-only TSan smoke
         run: |
