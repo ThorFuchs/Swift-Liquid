@@ -98,8 +98,9 @@ struct SONativeInvocation: ~Copyable {
          checkpoint: (@Sendable (SPPhase, Int) -> Void)? = nil) throws {
         try limits.validate()
         try Task.checkCancellation()
-        var budget = SPBudget(bytes: text.utf8.count, ceiling: workCeiling, checkpoint: checkpoint)
-        tape = try SOFrameTape.nativeFraming(text: text, name: name, limits: limits, budget: &budget)
+        let admission = try SONativeSourceAdmission.admit(text, limit: limits.sourceBytes)
+        var budget = SPBudget(bytes: admission.byteCount, ceiling: workCeiling, checkpoint: checkpoint)
+        tape = try SOFrameTape.nativeFraming(admission: admission, name: name, limits: limits, budget: &budget)
         self.limits = limits
         self.budget = budget
     }

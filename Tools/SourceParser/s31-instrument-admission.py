@@ -18,4 +18,4 @@ if a.profile=="red":
     once(source,"        let count = text.utf8.count\n        guard count <= limits.sourceBytes", "        let count = S31Audit.shared.unrestrictedCount(text)\n        guard count <= limits.sourceBytes")
 else:
     once(source,"        for _ in text.utf8 {\n            if count == limit", "        for _ in text.utf8 {\n            S31Audit.shared.byte()\n            if count == limit")
-    once(source,"        if let count = text.utf8.withContiguousStorageIfAvailable({ $0.count }) {", "        if let count = text.utf8.withContiguousStorageIfAvailable({ S31Audit.shared.fast(); return $0.count }) {")
+    once(source,"        if let count = text.utf8.withContiguousStorageIfAvailable({ $0.count }) {", "        if let count = (S31Audit.shared.forceSlow() ? nil : text.utf8.withContiguousStorageIfAvailable({ S31Audit.shared.fast(); return $0.count })) {")

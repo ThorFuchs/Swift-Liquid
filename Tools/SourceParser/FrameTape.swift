@@ -128,9 +128,9 @@ struct SOFrameTape {
 
     // Native tagged vertical slice: its own structural scan issues the tape.
     // Complex opaque and multiline states fail closed pending migration.
-    static func nativeFraming(text: String, name: String, limits: LiquidLimits,
+    static func nativeFraming(admission: SONativeSourceAdmission, name: String, limits: LiquidLimits,
                               budget: inout SPBudget) throws -> SOFrameTape {
-        var cursor = try SONativeCursor(text, name: name, limits: limits, budget: &budget)
+        var cursor = try SONativeCursor(admission, name: name, limits: limits, budget: &budget)
         defer { budget = cursor.budget }
         let identity = SOTapeIdentity()
         var events: [SOFrameEvent] = []

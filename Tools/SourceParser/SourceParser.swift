@@ -246,6 +246,34 @@ enum SOFusedTextScanner {
     }
 }
 
+// Bounded source admission precedes the source-derived work budget. The
+// admitted string and exact count travel together, so later code cannot
+// accidentally recount or pair a count with a different source.
+struct SONativeSourceAdmission {
+    let text: String
+    let byteCount: Int
+
+    private init(text: String, byteCount: Int) {
+        self.text = text
+        self.byteCount = byteCount
+    }
+
+    static func admit(_ text: String, limit: Int) throws -> SONativeSourceAdmission {
+        if let count = text.utf8.withContiguousStorageIfAvailable({ $0.count }) {
+            guard count <= limit else { throw LiquidError.limitExceeded("sourceBytes") }
+            return SONativeSourceAdmission(text: text, byteCount: count)
+        }
+        var count = 0
+        for _ in text.utf8 {
+            if count == limit { throw LiquidError.limitExceeded("sourceBytes") }
+            count += 1
+            if count.isMultiple(of: 256) { try Task.checkCancellation() }
+        }
+        try Task.checkCancellation()
+        return SONativeSourceAdmission(text: text, byteCount: count)
+    }
+}
+
 // Native S1 cursor: each consumed original-source byte updates structural
 // progress and source coordinates together. Lookahead never changes indexes.
 struct SONativeCursor {
@@ -259,10 +287,11 @@ struct SONativeCursor {
     private var scalars = 0
     var budget: SPBudget
 
-    init(_ text: String, name: String, limits: LiquidLimits, budget: inout SPBudget) throws {
+    init(_ admission: SONativeSourceAdmission, name: String, limits: LiquidLimits, budget: inout SPBudget) throws {
         try limits.validate()
         try Task.checkCancellation()
-        let count = text.utf8.count
+        let text = admission.text
+        let count = admission.byteCount
         guard count <= limits.sourceBytes else { throw LiquidError.limitExceeded("sourceBytes") }
         var admitted: [UInt8] = []
         admitted.reserveCapacity(count)
