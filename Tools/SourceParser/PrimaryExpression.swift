@@ -631,20 +631,17 @@ struct SPExpressionReader {
         }
         let signedNumber = first == 45 ? try nextIsDigit() : false
         if isDigit(first) || signedNumber {
-            let value = try number()
-            try skipSpace()
-            return value
+            return try numericPrimary()
         }
         if first == 39 || first == 34 {
-            let value = try quoted(delimiter: first)
-            // Preserve the existing explicitly framed quoted-value dot path.
-            return try lookups(from: value, remaining: remaining, allowBracket: false, rangeEndpoint: rangeEndpoint)
+            return try quotedPrimary(delimiter: first, remaining: remaining,
+                                     rangeEndpoint: rangeEndpoint)
         }
         if first == 91 {
             if mode == .strict2 {
                 throw SPFailure.syntax("Bare bracket access is not allowed. Use self['...'] instead", start)
             }
-            return try lookups(from: make(.variable(InlineString(""))), remaining: remaining, rangeEndpoint: rangeEndpoint)
+            return try bareBracketPrimary(remaining: remaining, rangeEndpoint: rangeEndpoint)
         }
         if first == 93 {
             let reason = parsingCondition && mode != .lax
@@ -658,6 +655,34 @@ struct SPExpressionReader {
             }
             throw SPFailure.syntax("[:dot, \".\"] is not a valid expression", start)
         }
+        return try identifierPrimary(remaining: remaining, rangeEndpoint: rangeEndpoint)
+    }
+
+    // Keep the recursively re-entered dispatcher small in unoptimized builds.
+    // The full grammar branches live in leaf helpers so sanitizer stack usage
+    // follows the bounded grammar depth without changing its work charges.
+    private mutating func numericPrimary() throws -> Term {
+        let value = try number()
+        try skipSpace()
+        return value
+    }
+
+    private mutating func quotedPrimary(delimiter: UInt8, remaining: Int,
+                                        rangeEndpoint: Bool) throws -> Term {
+        let value = try quoted(delimiter: delimiter)
+        // Preserve the existing explicitly framed quoted-value dot path.
+        return try lookups(from: value, remaining: remaining, allowBracket: false,
+                           rangeEndpoint: rangeEndpoint)
+    }
+
+    private mutating func bareBracketPrimary(remaining: Int,
+                                             rangeEndpoint: Bool) throws -> Term {
+        let root = try make(.variable(InlineString("")))
+        return try lookups(from: root, remaining: remaining, rangeEndpoint: rangeEndpoint)
+    }
+
+    private mutating func identifierPrimary(remaining: Int,
+                                            rangeEndpoint: Bool) throws -> Term {
         let name = try identifier()
         try skipSpace()
         return try namedPrimary(name, remaining: remaining, rangeEndpoint: rangeEndpoint)
