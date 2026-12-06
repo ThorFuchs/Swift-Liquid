@@ -29,7 +29,12 @@ private enum GoldenFixtures {
             }
         }
     }
-    static var cases: [GoldenCase] { (try? loaded.get()) ?? [] }
+    static var caseIndices: Range<Int> { 0..<1098 }
+    static func fixture(at index: Int) throws -> GoldenCase {
+        let cases = try loaded.get()
+        guard cases.count == 1098, caseIndices.contains(index) else { throw CocoaError(.fileReadCorruptFile) }
+        return cases[index]
+    }
 }
 
 private enum CompatibilityProbes {
@@ -44,7 +49,12 @@ private enum CompatibilityProbes {
             }
         }
     }
-    static var cases: [GoldenCase] { (try? loaded.get()) ?? [] }
+    static var caseIndices: Range<Int> { 0..<221 }
+    static func fixture(at index: Int) throws -> GoldenCase {
+        let cases = try loaded.get()
+        guard cases.count == 221, caseIndices.contains(index) else { throw CocoaError(.fileReadCorruptFile) }
+        return cases[index]
+    }
 }
 
 private enum RecoveredErrors {
@@ -63,9 +73,9 @@ func compatibilityProbeIntegrity() throws {
     #expect(try CompatibilityProbes.loaded.get().count == 221)
 }
 
-@Test("Native compatibility probes", arguments: CompatibilityProbes.cases)
-private func nativeCompatibilityProbes(_ fixture: GoldenCase) async throws {
-    try await goldenLiquid(fixture)
+@Test("Native compatibility probes", arguments: CompatibilityProbes.caseIndices)
+private func nativeCompatibilityProbes(_ fixtureIndex: Int) async throws {
+    try await renderGoldenFixture(CompatibilityProbes.fixture(at: fixtureIndex))
 }
 
 @Test("Golden fixture integrity")
@@ -74,8 +84,12 @@ func goldenFixtureIntegrity() throws {
     #expect(try RecoveredErrors.loaded.get().entries.count == 1)
 }
 
-@Test("Golden Liquid", arguments: GoldenFixtures.cases)
-private func goldenLiquid(_ fixture: GoldenCase) async throws {
+@Test("Golden Liquid", arguments: GoldenFixtures.caseIndices)
+private func goldenLiquid(_ fixtureIndex: Int) async throws {
+    try await renderGoldenFixture(GoldenFixtures.fixture(at: fixtureIndex))
+}
+
+private func renderGoldenFixture(_ fixture: GoldenCase) async throws {
     let source = try #require(fixture.string("template"))
     let context: LiquidObject
     if case .object(let object) = fixture.object["data"] { context = object }
