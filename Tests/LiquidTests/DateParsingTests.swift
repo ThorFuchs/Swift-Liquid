@@ -22,8 +22,20 @@ private enum DateCases {
             return DateCase(object: object)
         }
     }
-    static let grammar: Result<[DateCase], Error> = Result { try load("ruby_date_cases") }
-    static let filters: Result<[DateCase], Error> = Result { try load("date_filter_cases") }
+    static var grammar: Result<[DateCase], Error> { Result { try load("ruby_date_cases") } }
+    static var filters: Result<[DateCase], Error> { Result { try load("date_filter_cases") } }
+    static var grammarIndices: Range<Int> { 0..<337 }
+    static var filterIndices: Range<Int> { 0..<376 }
+    static func grammarCase(at index: Int) throws -> DateCase {
+        let cases = try grammar.get()
+        guard cases.count == 337, grammarIndices.contains(index) else { throw CocoaError(.fileReadCorruptFile) }
+        return cases[index]
+    }
+    static func filterCase(at index: Int) throws -> DateCase {
+        let cases = try filters.get()
+        guard cases.count == 376, filterIndices.contains(index) else { throw CocoaError(.fileReadCorruptFile) }
+        return cases[index]
+    }
 }
 
 @Test func dateFixtureIntegrity() throws {
@@ -31,8 +43,9 @@ private enum DateCases {
     #expect(try DateCases.filters.get().count == 376)
 }
 
-@Test("Ruby date grammar", arguments: (try? DateCases.grammar.get()) ?? [])
-private func rubyDateGrammar(_ fixture: DateCase) throws {
+@Test("Ruby date grammar", arguments: DateCases.grammarIndices)
+private func rubyDateGrammar(_ fixtureIndex: Int) throws {
+    let fixture = try DateCases.grammarCase(at: fixtureIndex)
     var parser = try RubyDateParser(try #require(fixture.string("input")), completeYear: fixture.object["completeYear"] == true)
     let fields = try parser.parse()
     var actual: [String: LiquidValue] = [:]
@@ -48,8 +61,9 @@ private func rubyDateGrammar(_ fixture: DateCase) throws {
     for entry in expected.entries { #expect(actual[entry.key] == entry.value, "Field \(entry.key)") }
 }
 
-@Test("Public date parsing", arguments: (try? DateCases.filters.get()) ?? [])
-private func publicDateParsing(_ fixture: DateCase) async throws {
+@Test("Public date parsing", arguments: DateCases.filterIndices)
+private func publicDateParsing(_ fixtureIndex: Int) async throws {
+    let fixture = try DateCases.filterCase(at: fixtureIndex)
     guard case .integer(let seconds) = fixture.object["referenceTime"], case .object(let data) = fixture.object["data"] else { Issue.record("Missing date context or base clock"); return }
     let engine = LiquidEngine(referenceTime: Date(timeIntervalSince1970: Double(seconds)))
     let source = try #require(fixture.string("template"))
