@@ -350,8 +350,22 @@ struct SOFrameTape {
                                     quote.role = .quoted; events.append(quote)
                                     continue
                                 }
-                                if cursor.current == 125 { apparentOutputStart = nil }
-                                try cursor.advance(); continue
+                                if cursor.current == 125 {
+                                    apparentOutputStart = nil
+                                    try cursor.advance(); continue
+                                }
+                                // All four bytes below participate in the
+                                // apparent-output state machine. Advance the
+                                // intervening bytes in place, retaining each
+                                // marker and framing debit in its old order.
+                                if cursor.current == 123 { try cursor.advance(); continue }
+                                try cursor.advance()
+                                while let byte = cursor.current,
+                                      byte != 123 && byte != 125 && byte != 34 && byte != 39 {
+                                    try cursor.budget.step(.markers)
+                                    try cursor.advance()
+                                }
+                                continue
                             }
                             if pair(position, 123, 123) {
                                 if pair(position + 1, 123, 37) { throw SPFailure.syntax("Ambiguous overlapping opener in comment", position) }
