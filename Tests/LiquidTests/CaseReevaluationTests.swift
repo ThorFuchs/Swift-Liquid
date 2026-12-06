@@ -12,7 +12,7 @@ private struct CaseEvaluationControl: Sendable {
 
 // Supplementary public controls; pinned Liquid 4e39ae4 tags/case.rb and
 // condition.rb evaluate the left and right expressions for every when.
-private let caseEvaluationControls: [CaseEvaluationControl] = [
+private var caseEvaluationControls: [CaseEvaluationControl] { [
     .init(name: "original-deferred", source: "{% case x %}{% when null %}A{% assign x = 1 %}{% when null %}B{% when 1 %}C{% endcase %}", context: LiquidObject([.init("x", .null)]), partials: [:], expected: "AC"),
     .init(name: "successive-mutating-whens", source: "{% case x %}{% when 0 %}A{% assign x = 1 %}{% when 1 %}B{% assign x = 2 %}{% when 2 %}C{% else %}E{% endcase %}", context: LiquidObject([.init("x", .integer(0))]), partials: [:], expected: "ABC"),
     .init(name: "comma-body-changes-next-comparison", source: "{% case x %}{% when 0, 1 %}A{% assign x = 1 %}{% else %}E{% endcase %}", context: LiquidObject([.init("x", .integer(0))]), partials: [:], expected: "AA"),
@@ -32,6 +32,7 @@ private let caseEvaluationControls: [CaseEvaluationControl] = [
     .init(name: "literal-operand-stable", source: "{% case 0 %}{% when 0 %}A{% assign x = 1 %}{% when 0 %}B{% else %}E{% endcase %}", context: LiquidObject([.init("x", .integer(0))]), partials: [:], expected: "AB"),
     .init(name: "unmatched-operand-stays-unmatched", source: "{% case x %}{% when 0 %}A{% assign x = 1 %}{% when 1 %}B{% else %}E{% endcase %}", context: LiquidObject([.init("x", .string("other"))]), partials: [:], expected: "E")
 ]
+}
 
 private let reevaluatedCaseSource = "{% case x %}{% when null %}A{% assign x = 1 %}{% when null %}B{% when 1 %}C{% else %}E{% endcase %}"
 
