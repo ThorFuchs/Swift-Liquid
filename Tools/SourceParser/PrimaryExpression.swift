@@ -610,149 +610,163 @@ struct SPExpressionReader {
         }
     }
 
+    // A continuation holds only the work the recursive call would resume.
+    private enum PrimaryContinuation {
+        case bracket(base: Term, remaining: Int, allowBracket: Bool, rangeEndpoint: Bool)
+        case rangeStart(remaining: Int)
+        case rangeEnd(start: Term)
+    }
+
+    private enum PrimaryState {
+        case start(remaining: Int, rangeEndpoint: Bool)
+        case named(InlineString, remaining: Int, rangeEndpoint: Bool)
+        case lookup(Term, remaining: Int, allowBracket: Bool, rangeEndpoint: Bool)
+        case completed(Term)
+    }
+
     private mutating func primary(remaining: Int, rangeEndpoint: Bool = false) throws -> Term {
-        guard remaining > 0 else { throw LiquidError.limitExceeded("nestingDepth") }
-        try skipSpace()
-        let start = cursor.offset
-        guard let first = cursor.current else {
-            let reason = parsingCondition && mode != .lax
-                ? "[:end_of_string] is not a valid expression" : "Expected expression"
-            throw SPFailure.syntax(reason, start)
-        }
-        if parsingCondition, mode != .lax, let reason = try strictInvalidConditionOperand(first) {
-            throw SPFailure.syntax(reason, start)
-        }
-        if first == 40 {
-            guard !rangeEndpoint else { throw SPFailure.syntax("Expected range endpoint", start) }
-            return try range(remaining: remaining)
-        }
-        if rangeEndpoint && (first == 46 || first == 41 || first == 124 || first == 44) {
-            throw SPFailure.syntax("Expected range endpoint", start)
-        }
-        let signedNumber = first == 45 ? try nextIsDigit() : false
-        if isDigit(first) || signedNumber {
-            return try numericPrimary()
-        }
-        if first == 39 || first == 34 {
-            return try quotedPrimary(delimiter: first, remaining: remaining,
-                                     rangeEndpoint: rangeEndpoint)
-        }
-        if first == 91 {
-            if mode == .strict2 {
-                throw SPFailure.syntax("Bare bracket access is not allowed. Use self['...'] instead", start)
-            }
-            return try bareBracketPrimary(remaining: remaining, rangeEndpoint: rangeEndpoint)
-        }
-        if first == 93 {
-            let reason = parsingCondition && mode != .lax
-                ? "[:close_square, \"]\"] is not a valid expression" : "Expected expression"
-            throw SPFailure.syntax(reason, start)
-        }
-        if mode != .lax && first == 43 { throw SPFailure.syntax("Unexpected character +", start) }
-        if mode != .lax && first == 46 {
-            if parsingCondition, try following() == 46 {
-                throw SPFailure.syntax("[:dotdot, \"..\"] is not a valid expression", start)
-            }
-            throw SPFailure.syntax("[:dot, \".\"] is not a valid expression", start)
-        }
-        return try identifierPrimary(remaining: remaining, rangeEndpoint: rangeEndpoint)
-    }
-
-    // Keep the recursively re-entered dispatcher small in unoptimized builds.
-    // The full grammar branches live in leaf helpers so sanitizer stack usage
-    // follows the bounded grammar depth without changing its work charges.
-    private mutating func numericPrimary() throws -> Term {
-        let value = try number()
-        try skipSpace()
-        return value
-    }
-
-    private mutating func quotedPrimary(delimiter: UInt8, remaining: Int,
-                                        rangeEndpoint: Bool) throws -> Term {
-        let value = try quoted(delimiter: delimiter)
-        // Preserve the existing explicitly framed quoted-value dot path.
-        return try lookups(from: value, remaining: remaining, allowBracket: false,
-                           rangeEndpoint: rangeEndpoint)
-    }
-
-    private mutating func bareBracketPrimary(remaining: Int,
-                                             rangeEndpoint: Bool) throws -> Term {
-        let root = try make(.variable(InlineString("")))
-        return try lookups(from: root, remaining: remaining, rangeEndpoint: rangeEndpoint)
-    }
-
-    private mutating func identifierPrimary(remaining: Int,
-                                            rangeEndpoint: Bool) throws -> Term {
-        let name = try identifier()
-        try skipSpace()
-        return try namedPrimary(name, remaining: remaining, rangeEndpoint: rangeEndpoint)
+        try primaryMachine(.start(remaining: remaining, rangeEndpoint: rangeEndpoint))
     }
 
     private mutating func namedPrimary(_ name: InlineString, remaining: Int, rangeEndpoint: Bool = false) throws -> Term {
-        let hasLookup: Bool
-        if cursor.current == 46 {
-            hasLookup = (rangeEndpoint || (parsingCondition && mode != .lax)) ? try following() != 46 : true
-        } else {
-            hasLookup = cursor.current == 91
-        }
-        if !hasLookup, let literal = literal(named: name) { return try make(.literal(literal)) }
-        return try lookups(from: make(.variable(name)), remaining: remaining, rangeEndpoint: rangeEndpoint)
+        try primaryMachine(.named(name, remaining: remaining, rangeEndpoint: rangeEndpoint))
     }
 
-    private mutating func range(remaining: Int) throws -> Term {
-        guard remaining > 1 else { throw LiquidError.limitExceeded("nestingDepth") }
-        try advance()
-        let start = try primary(remaining: remaining - 1, rangeEndpoint: true)
-        guard cursor.current == 46, try following() == 46 else {
-            if parsingCondition, mode != .lax, cursor.current == 44 {
-                throw SPFailure.syntax("Expected dotdot but found comma", cursor.offset)
-            }
-            throw SPFailure.syntax("Expected range separator '..'", cursor.offset)
-        }
-        try advance()
-        try advance()
-        let end = try primary(remaining: remaining - 1, rangeEndpoint: true)
-        guard cursor.current == 41 else {
-            let reason = parsingCondition && mode != .lax && cursor.current == nil
-                ? "Expected close_round but found end_of_string" : "Expected closing ')'"
-            throw SPFailure.syntax(reason, cursor.offset)
-        }
-        try advance()
-        try skipSpace()
-        try budget.step(.validation)
-        try budget.step(.expression)
-        return Term(.range(start: start.expression, end: end.expression), depth: 1 + max(start.depth, end.depth))
-    }
-
-    private mutating func lookups(from root: Term, remaining: Int, allowBracket: Bool = true,
-                                  rangeEndpoint: Bool = false) throws -> Term {
-        var value = root
-        try skipSpace()
-        while let marker = cursor.current {
-            switch marker {
-            case 46:
-                if (rangeEndpoint || (parsingCondition && mode != .lax)), try following() == 46 { return value }
-                try advance()
+    private mutating func primaryMachine(_ initial: PrimaryState) throws -> Term {
+        var state = initial
+        // Every pushed child first passes its existing `remaining > 1` depth
+        // admission. Pending count plus the child's remaining allowance is at
+        // most the entry depth, so this stack is bounded by depthLimit - 1.
+        var pending: [PrimaryContinuation] = []
+        while true {
+            switch state {
+            case let .start(remaining, rangeEndpoint):
+                guard remaining > 0 else { throw LiquidError.limitExceeded("nestingDepth") }
                 try skipSpace()
-                let property = try identifier()
-                value = try access(value, key: make(.literal(.string(property))), command: true, limit: remaining)
-            case 91 where allowBracket:
-                guard remaining > 1 else { throw LiquidError.limitExceeded("nestingDepth") }
-                try advance()
-                let key = try primary(remaining: remaining - 1)
-                guard cursor.current == 93 else {
-                    let reason = parsingCondition && mode != .lax && cursor.current == nil
-                        ? "Expected close_square but found end_of_string" : "Expected closing ']'"
-                    throw SPFailure.syntax(reason, cursor.offset)
+                let start = cursor.offset
+                guard let first = cursor.current else {
+                    let reason = parsingCondition && mode != .lax
+                        ? "[:end_of_string] is not a valid expression" : "Expected expression"
+                    throw SPFailure.syntax(reason, start)
                 }
-                try advance()
-                value = try access(value, key: key, command: false, limit: remaining)
-            default:
-                return value
+                if parsingCondition, mode != .lax, let reason = try strictInvalidConditionOperand(first) {
+                    throw SPFailure.syntax(reason, start)
+                }
+                if first == 40 {
+                    guard !rangeEndpoint else { throw SPFailure.syntax("Expected range endpoint", start) }
+                    guard remaining > 1 else { throw LiquidError.limitExceeded("nestingDepth") }
+                    guard pending.count < depthLimit else { throw LiquidError.limitExceeded("nestingDepth") }
+                    try advance()
+                    pending.append(.rangeStart(remaining: remaining))
+                    state = .start(remaining: remaining - 1, rangeEndpoint: true)
+                    continue
+                }
+                if rangeEndpoint && (first == 46 || first == 41 || first == 124 || first == 44) {
+                    throw SPFailure.syntax("Expected range endpoint", start)
+                }
+                let signedNumber = first == 45 ? try nextIsDigit() : false
+                if isDigit(first) || signedNumber {
+                    let value = try number()
+                    try skipSpace()
+                    state = .completed(value)
+                } else if first == 39 || first == 34 {
+                    let value = try quoted(delimiter: first)
+                    state = .lookup(value, remaining: remaining, allowBracket: false, rangeEndpoint: rangeEndpoint)
+                } else if first == 91 {
+                    if mode == .strict2 {
+                        throw SPFailure.syntax("Bare bracket access is not allowed. Use self['...'] instead", start)
+                    }
+                    state = .lookup(try make(.variable(InlineString(""))), remaining: remaining,
+                                    allowBracket: true, rangeEndpoint: rangeEndpoint)
+                } else if first == 93 {
+                    let reason = parsingCondition && mode != .lax
+                        ? "[:close_square, \"]\"] is not a valid expression" : "Expected expression"
+                    throw SPFailure.syntax(reason, start)
+                } else {
+                    if mode != .lax && first == 43 { throw SPFailure.syntax("Unexpected character +", start) }
+                    if mode != .lax && first == 46 {
+                        if parsingCondition, try following() == 46 {
+                            throw SPFailure.syntax("[:dotdot, \"..\"] is not a valid expression", start)
+                        }
+                        throw SPFailure.syntax("[:dot, \".\"] is not a valid expression", start)
+                    }
+                    let name = try identifier()
+                    try skipSpace()
+                    state = .named(name, remaining: remaining, rangeEndpoint: rangeEndpoint)
+                }
+            case let .named(name, remaining, rangeEndpoint):
+                let hasLookup: Bool
+                if cursor.current == 46 {
+                    hasLookup = (rangeEndpoint || (parsingCondition && mode != .lax)) ? try following() != 46 : true
+                } else {
+                    hasLookup = cursor.current == 91
+                }
+                if !hasLookup, let literal = literal(named: name) {
+                    state = .completed(try make(.literal(literal)))
+                } else {
+                    state = .lookup(try make(.variable(name)), remaining: remaining,
+                                    allowBracket: true, rangeEndpoint: rangeEndpoint)
+                }
+            case let .lookup(value, remaining, allowBracket, rangeEndpoint):
+                try skipSpace()
+                guard let marker = cursor.current else { state = .completed(value); continue }
+                switch marker {
+                case 46:
+                    if (rangeEndpoint || (parsingCondition && mode != .lax)), try following() == 46 {
+                        state = .completed(value)
+                        continue
+                    }
+                    try advance()
+                    try skipSpace()
+                    let property = try identifier()
+                    let result = try access(value, key: make(.literal(.string(property))), command: true, limit: remaining)
+                    state = .lookup(result, remaining: remaining, allowBracket: allowBracket, rangeEndpoint: rangeEndpoint)
+                case 91 where allowBracket:
+                    guard remaining > 1 else { throw LiquidError.limitExceeded("nestingDepth") }
+                    guard pending.count < depthLimit else { throw LiquidError.limitExceeded("nestingDepth") }
+                    try advance()
+                    pending.append(.bracket(base: value, remaining: remaining, allowBracket: allowBracket, rangeEndpoint: rangeEndpoint))
+                    state = .start(remaining: remaining - 1, rangeEndpoint: false)
+                default:
+                    state = .completed(value)
+                }
+            case let .completed(value):
+                guard let continuation = pending.popLast() else { return value }
+                switch continuation {
+                case let .bracket(base, remaining, allowBracket, rangeEndpoint):
+                    guard cursor.current == 93 else {
+                        let reason = parsingCondition && mode != .lax && cursor.current == nil
+                            ? "Expected close_square but found end_of_string" : "Expected closing ']'"
+                        throw SPFailure.syntax(reason, cursor.offset)
+                    }
+                    try advance()
+                    let result = try access(base, key: value, command: false, limit: remaining)
+                    state = .lookup(result, remaining: remaining, allowBracket: allowBracket, rangeEndpoint: rangeEndpoint)
+                case let .rangeStart(remaining):
+                    guard cursor.current == 46, try following() == 46 else {
+                        if parsingCondition, mode != .lax, cursor.current == 44 {
+                            throw SPFailure.syntax("Expected dotdot but found comma", cursor.offset)
+                        }
+                        throw SPFailure.syntax("Expected range separator '..'", cursor.offset)
+                    }
+                    try advance()
+                    try advance()
+                    pending.append(.rangeEnd(start: value))
+                    state = .start(remaining: remaining - 1, rangeEndpoint: true)
+                case let .rangeEnd(start):
+                    guard cursor.current == 41 else {
+                        let reason = parsingCondition && mode != .lax && cursor.current == nil
+                            ? "Expected close_round but found end_of_string" : "Expected closing ')'"
+                        throw SPFailure.syntax(reason, cursor.offset)
+                    }
+                    try advance()
+                    try skipSpace()
+                    try budget.step(.validation)
+                    try budget.step(.expression)
+                    state = .completed(Term(.range(start: start.expression, end: value.expression), depth: 1 + max(start.depth, value.depth)))
+                }
             }
-            try skipSpace()
         }
-        return value
     }
 
     private mutating func access(_ base: Term, key: Term, command: Bool, limit: Int) throws -> Term {
