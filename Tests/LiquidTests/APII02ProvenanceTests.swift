@@ -53,4 +53,17 @@ import Liquid
         #expect(report.output.contains("witness"))
     }
 
+    @Test func parsedSourceIdentityUsesStoredKey() async throws {
+        let requested = "café", stored = "cafe\u{301}"
+        let root = try LiquidTemplate("{% render 'café' %}")
+        let partial = try LiquidTemplate("{{ 'x' | refuse }}")
+        let engine = try LiquidEngine(filters: [LiquidFilter("refuse") { _, _, _ in throw LiquidFilterFailure("witness") }])
+        let report = try await engine.renderReport(root, options: .init(composition: .parsed([stored: partial]), policy: .recover))
+        if let source = report.diagnostics.first?.source {
+            if case .partial(let actual) = source.sourceID { #expect(Array(actual.utf8) == Array(stored.utf8)) }
+            else { Issue.record("Expected selected partial identity") }
+        } else { Issue.record("Missing selected partial identity") }
+        #expect(requested != "alias")
+    }
+
 }
