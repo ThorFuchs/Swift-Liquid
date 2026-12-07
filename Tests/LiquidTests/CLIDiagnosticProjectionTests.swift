@@ -20,6 +20,8 @@ import Foundation
             #expect(diagnostic["code"] as? String == "cli.internal")
             #expect(diagnostic["source"] == nil)
         }
+        let (cancelStatus, cancellation) = CLIDiagnostics.issue(CancellationError(), stage: .rendering)
+        #expect(cancelStatus == 8 && cancellation["code"] as? String == "cli.cancelled")
         let (ambiguousStatus, ambiguous) = CLIDiagnostics.issue(LiquidError.limitExceeded("nestingDepth"), stage: .rendering)
         #expect(ambiguousStatus == 6 && ambiguous["resource"] == nil)
         let specialized = LiquidIssue(code: .limitExceeded, phase: .inspection, message: "witness", source: nil, resource: .other("specialCapacity"))
