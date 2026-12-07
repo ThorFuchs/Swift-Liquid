@@ -17,15 +17,20 @@ with an iterative walker. The baseline was restored to
 `fd7388c78a6332222d4b84b3c524ebe4a63222e0` / tree
 `737f33c1d0b5ca1d0c1c4992d754f705b75265cc` before the control was built.
 
-On macOS ARM64 with Swift 6.4.2, `-Onone -sanitize=thread -j 2`, a fresh
-process for each mode produced exit 138 (SIGBUS) for lax, strict, and strict2.
-Each invocation was only:
+An initial `-Onone` unsanitized run also faulted (shell exit 138); that raw
+attempt is retained separately and is not substituted for sanitizer evidence.
+The corrected `-Onone -sanitize=thread -j 2` build, on macOS ARM64 with Swift
+6.4.2, produced shell exit 132 in fresh processes for lax, strict, and strict2,
+with no stdout or stderr. The numeric exit is retained without assigning a
+signal from shell status alone; the predecessor crash reports and symbolication
+remain the evidence for the recursive stack-guard cause. Each invocation was:
 
 ```sh
 probe Tools/SourceParser/Q1T32B/depth-127.liquid <mode> 128 verify
 ```
 
-The exact compiler invocation is retained in the run's `build.command`; compiler
+The exact compiler invocation is retained in each run's `build.command`; compiler
 identity, executable digest, input digest, stdout, stderr, and exit status are
-under `Artifacts/Q1-T32B/RED-STORED-TSAN/`. The retained source digest is
+under `Artifacts/Q1-T32B/RED-STORED-ONONE/` and
+`Artifacts/Q1-T32B/RED-STORED-TSAN-EXACT/`. The retained source digest is
 `39a0702c2061e3e503d062935a3e28db46ca7adb8c87881af04eabcd7cc227db`.

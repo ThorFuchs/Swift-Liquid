@@ -2,11 +2,14 @@
 set -euo pipefail
 root=$1
 out=$2
+sanitizer=${3:-none}
 mkdir -p "$out"
 sources=()
 while IFS= read -r file; do sources+=("$file"); done < <(find "$root/Sources/Liquid" -name '*.swift' -print | LC_ALL=C sort)
 tools="$root/Tools/SourceParser"
-command=(swiftc -swift-version 6 -parse-as-library -Onone -j 2
+sanitizer_flags=()
+if [ "$sanitizer" != none ]; then sanitizer_flags+=("-sanitize=$sanitizer"); fi
+command=(swiftc -swift-version 6 -parse-as-library -Onone "${sanitizer_flags[@]}" -j 2
   -module-cache-path "$out/cache" -module-name LiquidQ1T32B
   "${sources[@]}" "$tools/SourceParser.swift" "$tools/Framing.swift"
   "$tools/PrimaryExpression.swift" "$tools/FrameTape.swift" "$tools/DirectAssembly.swift"
