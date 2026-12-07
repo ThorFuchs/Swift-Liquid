@@ -20,6 +20,15 @@ import Foundation
             #expect(diagnostic["code"] as? String == "cli.internal")
             #expect(diagnostic["source"] == nil)
         }
+        let (ambiguousStatus, ambiguous) = CLIDiagnostics.issue(LiquidError.limitExceeded("nestingDepth"), stage: .rendering)
+        #expect(ambiguousStatus == 6 && ambiguous["resource"] == nil)
+        let specialized = LiquidIssue(code: .limitExceeded, phase: .inspection, message: "witness", source: nil, resource: .other("specialCapacity"))
+        let (specialStatus, special) = CLIDiagnostics.issue(LiquidOperationFailure(issue: specialized), stage: .inspection)
+        #expect(specialStatus == 6 && special["resource"] as? String == "specialCapacity")
+        let (registryStatus, registry) = CLIDiagnostics.issue(LiquidTemplateRegistry.AdmissionError.limitExceeded(.entryCount), stage: .input)
+        #expect(registryStatus == 6 && registry["resource"] as? String == "registryEntries")
+        let (configStatus, config) = CLIDiagnostics.issue(LiquidTemplateRegistry.AdmissionError.invalidLimits, stage: .input)
+        #expect(configStatus == 2 && config["code"] as? String == "liquid.invalid_configuration")
     }
     @Test func validPartialIdentityAndUnavailableExtentArePresented() throws {
         let name = "cafe\u{301}👩‍💻"
