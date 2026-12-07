@@ -93,8 +93,11 @@ extension Renderer {
             try Task.checkCancellation()
             if let failure = error as? LiquidHostFailure {
                 try budget.output(failure.message)
+                if reportMode { throw RenderError.reportHostFailure(failure.message) }
                 throw RenderError.custom(failure.message)
             }
+            if error is CancellationError { throw error }
+            if reportMode { throw ForeignCallbackFailure(underlying: error) }
             throw error
         }
         try budget.step()
@@ -187,8 +190,11 @@ extension Renderer {
             try Task.checkCancellation()
             if let failure = error as? LiquidHostFailure {
                 try budget.output(failure.message)
+                if reportMode { throw RenderError.reportHostFailure(failure.message) }
                 throw RenderError.custom(failure.message)
             }
+            if error is CancellationError { throw error }
+            if reportMode { throw ForeignCallbackFailure(underlying: error) }
             throw error
         }
         try budget.step()
@@ -213,8 +219,11 @@ extension Renderer {
             try Task.checkCancellation()
             if let failure = error as? LiquidHostFailure {
                 try budget.output(failure.message)
+                if reportMode { throw RenderError.reportHostFailure(failure.message) }
                 throw RenderError.custom(failure.message)
             }
+            if error is CancellationError { throw error }
+            if reportMode { throw ForeignCallbackFailure(underlying: error) }
             throw error
         }
         try budget.step()

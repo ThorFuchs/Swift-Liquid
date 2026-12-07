@@ -14,7 +14,7 @@ internal protocol RuntimeLiquidError: Error, Sendable, CustomStringConvertible {
     
     var message: String { get }
     
-    var sourceLocation: LiquidSourceLocation? { get }
+    var sourceLocation: InternalSourceLocation? { get }
     
     var suggestion: String? { get }
     
@@ -48,7 +48,7 @@ internal enum LiquidErrorSeverity: String, Sendable, CaseIterable {
 }
 
 internal struct ErrorContext: Sendable {
-    internal let sourceLocation: LiquidSourceLocation
+    internal let sourceLocation: InternalSourceLocation
     
     internal let templateName: String?
     
@@ -57,7 +57,7 @@ internal struct ErrorContext: Sendable {
     internal let metadata: [String: String]
     
     internal init(
-        sourceLocation: LiquidSourceLocation,
+        sourceLocation: InternalSourceLocation,
         templateName: String? = nil,
         callStack: [String] = [],
         metadata: [String: String] = [:]
@@ -69,7 +69,7 @@ internal struct ErrorContext: Sendable {
     }
     
     internal init(from token: Token) {
-        self.sourceLocation = LiquidSourceLocation(from: token)
+        self.sourceLocation = InternalSourceLocation(from: token)
         self.templateName = nil
         self.callStack = []
         self.metadata = [:]
@@ -163,9 +163,9 @@ internal struct ErrorHandler {
 internal struct UnknownError: RuntimeLiquidError {
     internal let underlyingError: Error
     
-    internal let sourceLocation: LiquidSourceLocation?
+    internal let sourceLocation: InternalSourceLocation?
     
-    internal init(underlyingError: Error, sourceLocation: LiquidSourceLocation? = nil) {
+    internal init(underlyingError: Error, sourceLocation: InternalSourceLocation? = nil) {
         self.underlyingError = underlyingError
         self.sourceLocation = sourceLocation
     }

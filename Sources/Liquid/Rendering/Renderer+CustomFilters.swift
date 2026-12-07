@@ -24,8 +24,11 @@ extension Renderer {
             if let failure = error as? LiquidFilterFailure {
                 let renderError = RenderError.filterError(filter.name, underlying: failure.message)
                 try budget.output(renderError.message)
+                if reportMode { throw RenderError.reportHostFilter(filter.name, underlying: failure.message) }
                 throw renderError
             }
+            if error is CancellationError { throw error }
+            if reportMode { throw ForeignCallbackFailure(underlying: error) }
             throw error
         }
         try budget.step()

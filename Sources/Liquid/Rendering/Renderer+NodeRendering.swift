@@ -44,6 +44,7 @@ extension Renderer {
             }
             let message = error.message
             diagnostics.append(.init(message: message, line: location?.line, templateName: diagnosticName))
+            if reportMode { reportIssues.append(reportIssue(error, location: location, name: diagnosticName)) }
             if location?.suppressErrorText == true {
                 switch node {
                 case .if, .unless, .for:
@@ -376,8 +377,24 @@ extension Renderer {
         guard locateFailures, !observedFailure, error.renderErrorCategory != .resource,
               error.renderErrorCategory != .security else { return }
         observedFailure = true
+        let name = diagnosticTemplateNameStack.last ?? currentTemplatePath
         firstFailure = .init(message: error.message, line: location?.hasOriginalSource == true ? location?.line : nil,
-                             templateName: diagnosticTemplateNameStack.last ?? currentTemplatePath)
+                             templateName: name)
+        if reportMode { firstReportIssue = reportIssue(error, location: location, name: name) }
+    }
+
+    internal func reportIssue(_ error: RenderError, location: RenderLocation?, name: String?) -> LiquidIssue {
+        let code: LiquidDiagnosticCode
+        switch error {
+        case .reportHostFilter, .reportHostFailure: code = .recoverableHost
+        default: code = .runtime
+        }
+        let source: LiquidSourceLocation?
+        if let location, location.hasOriginalSource {
+            source = .init(sourceID: name.map { .partial($0) } ?? .root,
+                           extent: .unavailable, line: location.line, column: nil)
+        } else { source = nil }
+        return .init(code: code, phase: .rendering, message: error.message, source: source, resource: nil)
     }
 
     internal func outputLocations(in nodes: [ASTNode]) -> [RenderLocation?] {

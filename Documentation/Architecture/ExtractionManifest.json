@@ -3468,6 +3468,33 @@
         "Documentation/Architecture/SourceParser/SP031R-DECISIONS.json"
       ],
       "qualification": "Focused controls and retained raw comparisons are separate from the pending performance, Linux safety and final combined qualification gates."
+    },
+    {
+      "area": "API-I01 report facade and callback provenance",
+      "scopeDecision": "Add ratified source-compatible report API without a second evaluator or new host capability.",
+      "changes": [
+        "Add typed report options, composition, diagnostics, optional metrics and engine compile convenience.",
+        "Preserve callback error origin and distinguish explicitly recoverable host failures only on the report path.",
+        "Revalidate parsed report inputs under current limits and preserve exact versus lazy partial preparation.",
+        "Rename the internal source location type to avoid collision with the ratified public type."
+      ],
+      "files": [
+        "Sources/Liquid/LiquidReport.swift",
+        "Sources/Liquid/LiquidRenderResult.swift",
+        "Sources/Liquid/LiquidEngine.swift",
+        "Sources/Liquid/Rendering/Renderer.swift",
+        "Sources/Liquid/Rendering/Renderer+NodeRendering.swift",
+        "Sources/Liquid/Rendering/Renderer+CustomFilters.swift",
+        "Sources/Liquid/Rendering/Renderer+HostObjects.swift",
+        "Sources/Liquid/Support/RenderError.swift",
+        "Sources/Liquid/Support/RuntimeError.swift",
+        "Sources/Liquid/Support/SourceLocation.swift",
+        "Documentation/ReportRendering.md",
+        "Tests/LiquidTests/APII01ReportTests.swift",
+        "Examples/ReportConsumer/Package.swift",
+        "Examples/ReportConsumer/Sources/LiquidReportConsumer/main.swift",
+        "Scripts/ci.py"
+      ]
     }
   ]
 }

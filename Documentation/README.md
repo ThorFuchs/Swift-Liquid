@@ -19,6 +19,7 @@ guides that are compiled from the public Swift symbol graph.
 | [Inspection](Inspection.md) | AST summary, syntactic references, limits and CLI JSON schema |
 | [Metrics](Metrics.md) | Opt-in elapsed durations, logical budget counts, recovery and CLI metrics schema |
 | [Application reuse](Reuse.md) | Retained root/partial bundles, explicit domain mapping and bounded application caches |
+| [Report rendering](ReportRendering.md) | Explicit composition, diagnostics and optional invocation metrics |
 | [Dates](Dates.md) | Input coercion, Gregorian arithmetic, fractions, offsets, and formatting |
 | [CLI](CLI.md) | Rendering files and JSON input, validation, analysis, options, and exit behavior |
 | [Architecture](Architecture/README.md) | Extraction, values, parser, renderer, and concurrency |

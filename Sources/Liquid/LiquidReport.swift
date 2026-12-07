@@ -1,0 +1,220 @@
+// SPDX-License-Identifier: Apache-2.0
+
+/// Selects exactly one partial preparation and name-resolution policy.
+public enum LiquidComposition: Sendable {
+    /// No partials are supplied.
+    case none
+    /// Immutable parsed partials using the existing dictionary lookup policy.
+    case parsed([String: LiquidTemplate])
+    /// Sources are admitted together and a selected source is parsed on first use.
+    case lazySources([String: String], resolver: LiquidTemplateNameResolver?)
+    /// The exact-name registry is fully prepared before rendering starts.
+    case exactRegistry(LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax)
+}
+
+/// Determines whether eligible Liquid runtime failures are recovered.
+public enum LiquidExecutionPolicy: Sendable {
+    /// Stop at the first Liquid failure.
+    case fail
+    /// Recover eligible failures and return explicit diagnostics.
+    case recover
+}
+
+/// Invocation-owned composition, host, recovery and measurement choices.
+public struct LiquidReportOptions: Sendable {
+    /// The single selected partial-composition policy.
+    public let composition: LiquidComposition
+    /// Explicitly registered root host capabilities.
+    public let hostObjects: [LiquidHostObject]
+    /// The requested runtime recovery policy.
+    public let policy: LiquidExecutionPolicy
+    /// Whether successful execution returns metrics.
+    public let collectMetrics: Bool
+    /// Creates a report request using one partial policy.
+    /// - Parameters:
+    ///   - composition: Explicit partial inputs and preparation policy.
+    ///   - hostObjects: Registered host roots; exact registries reject nonempty roots.
+    ///   - policy: Throw or explicitly recover eligible runtime failures.
+    ///   - collectMetrics: Collect successful invocation observations when true.
+    public init(composition: LiquidComposition = .none,
+                hostObjects: [LiquidHostObject] = [],
+                policy: LiquidExecutionPolicy = .fail,
+                collectMetrics: Bool = false) {
+        self.composition = composition; self.hostObjects = hostObjects
+        self.policy = policy; self.collectMetrics = collectMetrics
+    }
+}
+
+/// Stable identifiers for Liquid report failures and recovered diagnostics.
+public enum LiquidDiagnosticCode: String, Sendable {
+    /// Source does not satisfy the selected syntax policy.
+    case syntax = "liquid.syntax"
+    /// A Liquid runtime operation failed.
+    case runtime = "liquid.runtime"
+    /// A value is outside the supported domain.
+    case invalidValue = "liquid.invalid_value"
+    /// An execution configuration is incompatible or invalid.
+    case invalidConfiguration = "liquid.invalid_configuration"
+    /// An admitted resource capacity was exhausted.
+    case limitExceeded = "liquid.limit_exceeded"
+    /// A host explicitly reported a recoverable failure.
+    case recoverableHost = "liquid.recoverable_host"
+}
+
+/// The operation stage in which a known failure occurred.
+public enum LiquidOperationPhase: String, Sendable {
+    /// Inputs or configuration were being admitted.
+    case admission
+    /// Source was being parsed or validated.
+    case compilation
+    /// An admitted template was being evaluated.
+    case rendering
+    /// An inspection operation was being performed.
+    case inspection
+}
+
+/// The verified relationship of an issue to original UTF-8 source bytes.
+public enum LiquidSourceExtent: Sendable {
+    /// The exact offending half-open byte range.
+    case exact(startUTF8: Int, endUTF8: Int)
+    /// A containing construct's half-open byte range.
+    case containing(startUTF8: Int, endUTF8: Int)
+    /// A verified original byte offset without an exact range.
+    case point(utf8Offset: Int)
+    /// An original-source extent is not established.
+    case unavailable
+}
+
+/// An invocation-scoped original source identity.
+public enum LiquidSourceID: Sendable {
+    /// The root template.
+    case root
+    /// The selected partial, retaining its exact UTF-8 spelling.
+    case partial(String)
+}
+
+/// A verified original-source identity and any available coordinates.
+public struct LiquidSourceLocation: Sendable {
+    /// The source to which the location belongs.
+    public let sourceID: LiquidSourceID
+    /// The extent and its precision, or unavailable.
+    public let extent: LiquidSourceExtent
+    /// One-based LF line when established.
+    public let line: Int?
+    /// One-based Unicode-scalar column when established.
+    public let column: Int?
+}
+
+/// A logical resource whose capacity may be reported by an operation.
+public enum LiquidResource: Sendable {
+    /// Source UTF-8 bytes.
+    case sourceBytes
+    /// Output UTF-8 bytes.
+    case outputBytes
+    /// Loop iteration count.
+    case loopIterations
+    /// Syntax or value nesting depth.
+    case nestingDepth
+    /// Active evaluator depth.
+    case renderingDepth
+    /// Evaluator work steps.
+    case renderSteps
+    /// Admitted value visits.
+    case contextValues
+    /// Exact registry entry count.
+    case registryEntries
+    /// Exact registry aggregate name bytes.
+    case registryNameBytes
+    /// Exact registry per-name byte capacity.
+    case registryNameLength
+    /// Dependency inspection template count.
+    case dependencyTemplates
+    /// Dependency inspection name bytes.
+    case dependencyNameBytes
+    /// Another explicitly identified resource.
+    case other(String)
+}
+
+/// A known Liquid failure or explicitly recovered host failure.
+public struct LiquidIssue: Sendable {
+    /// Stable machine-readable diagnostic identity.
+    public let code: LiquidDiagnosticCode
+    /// Operation stage where the failure occurred.
+    public let phase: LiquidOperationPhase
+    /// Human-readable description, which may contain application-provided text.
+    public let message: String
+    /// Verified original-source coordinates, when established.
+    public let source: LiquidSourceLocation?
+    /// Established resource identity, when applicable.
+    public let resource: LiquidResource?
+}
+
+/// A known terminal failure from the report API.
+public struct LiquidOperationFailure: Error, Sendable {
+    /// Structured details of the failure.
+    public let issue: LiquidIssue
+}
+
+/// Complete output, recovered diagnostics and optional successful metrics.
+public struct LiquidRenderReport: Sendable {
+    /// Complete rendered output, including mode-specific recovered error text.
+    public let output: String
+    /// Eligible recovered errors, in encounter order.
+    public let diagnostics: [LiquidIssue]
+    /// Measurements when explicitly requested; absent otherwise.
+    public let metrics: LiquidRenderMetrics?
+    /// True when at least one error was recovered.
+    public var hasErrors: Bool { !diagnostics.isEmpty }
+}
+
+// A callback may throw a public LiquidError itself. Preserve its origin until
+// the report boundary so its dynamic type cannot be mistaken for engine work.
+internal struct ForeignCallbackFailure: Error {
+    let underlying: any Error
+}
+
+internal func reportKnownIssue(_ error: any Error, phase: LiquidOperationPhase) -> LiquidIssue? {
+    if let error = error as? LiquidError {
+        switch error {
+        case .syntax(let message, _, _):
+            // Legacy syntax coordinates do not identify a verified original source
+            // for every partial path. API-I02 will project richer provenance.
+            return .init(code: .syntax, phase: .compilation, message: message, source: nil, resource: nil)
+        case .rendering(let message):
+            return .init(code: .runtime, phase: phase, message: message, source: nil, resource: nil)
+        case .invalidValue(let message):
+            return .init(code: .invalidValue, phase: phase, message: message, source: nil, resource: nil)
+        case .limitExceeded(let name):
+            let resource: LiquidResource?
+            switch name {
+            case "sourceBytes": resource = .sourceBytes
+            case "outputBytes": resource = .outputBytes
+            case "loopIterations": resource = .loopIterations
+            case "renderSteps": resource = .renderSteps
+            case "contextValues": resource = .contextValues
+            case "dependencyTemplates": resource = .dependencyTemplates
+            case "dependencyNameBytes": resource = .dependencyNameBytes
+            // Existing nestingDepth failures do not identify which depth was exhausted.
+            default: resource = nil
+            }
+            return .init(code: .limitExceeded, phase: phase, message: error.description, source: nil, resource: resource)
+        }
+    }
+    if let error = error as? LiquidTemplateRegistry.AdmissionError {
+        switch error {
+        case .invalidLimits:
+            return .init(code: .invalidConfiguration, phase: phase, message: "Invalid registry limits", source: nil, resource: nil)
+        case .duplicateName:
+            return .init(code: .invalidConfiguration, phase: phase, message: "Duplicate registry name", source: nil, resource: nil)
+        case .limitExceeded(let capacity):
+            let resource: LiquidResource
+            switch capacity {
+            case .entryCount: resource = .registryEntries
+            case .totalNameUTF8Bytes: resource = .registryNameBytes
+            case .nameUTF8Bytes: resource = .registryNameLength
+            }
+            return .init(code: .limitExceeded, phase: phase, message: "Registry capacity exceeded", source: nil, resource: resource)
+        }
+    }
+    return nil
+}
