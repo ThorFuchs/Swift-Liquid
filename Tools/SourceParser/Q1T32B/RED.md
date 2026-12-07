@@ -8,3 +8,24 @@ Baseline `fd7388c78a6332222d4b84b3c524ebe4a63222e0` reproduces the unoptimized
 TSan failure; see the separately preserved Q1-T32A manifest and crash reports.
 The historical probe generates the identical witness; future verification must
 check byte equality against the retained file before executing the profile.
+
+## Stored-witness RED controls
+
+The new test-only `StoredWitnessProbe.swift` reads the retained file from disk,
+checks its exact 390-byte UTF-8 round trip, and validates the produced lookup AST
+with an iterative walker. The baseline was restored to
+`fd7388c78a6332222d4b84b3c524ebe4a63222e0` / tree
+`737f33c1d0b5ca1d0c1c4992d754f705b75265cc` before the control was built.
+
+On macOS ARM64 with Swift 6.4.2, `-Onone -sanitize=thread -j 2`, a fresh
+process for each mode produced exit 138 (SIGBUS) for lax, strict, and strict2.
+Each invocation was only:
+
+```sh
+probe Tools/SourceParser/Q1T32B/depth-127.liquid <mode> 128 verify
+```
+
+The exact compiler invocation is retained in the run's `build.command`; compiler
+identity, executable digest, input digest, stdout, stderr, and exit status are
+under `Artifacts/Q1-T32B/RED-STORED-TSAN/`. The retained source digest is
+`39a0702c2061e3e503d062935a3e28db46ca7adb8c87881af04eabcd7cc227db`.
