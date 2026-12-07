@@ -53,7 +53,8 @@ with tempfile.TemporaryDirectory() as directory:
     run(['render', str(template), '--data', str(data)], succeeds=False)
     data.write_text('{"name":1,"name":2}')
     run(['render', str(template), '--data', str(data)], succeeds=False)
-    run(['--version'], 'Swift-Liquid 2.0.0\n')
+    # API-I02 disposition: development source must not claim the published 2.0.0 release.
+    run(['--version'], 'Swift-Liquid development\n')
     run(['--help'])
     source = "{% raw %}{{ hidden | ignored }}{% endraw %}{{ user[key] | host | escape }}{% render 'folder/card' %}{% include selected %}"
     template.write_text(source)

@@ -36,7 +36,7 @@ struct MetricsFile {
 
     // Foundation may leave a symlinked parent unresolved when the leaf is absent.
     // Resolve the nearest existing ancestor before restoring nonexistent components.
-    private static func canonicalURL(_ original: URL) -> URL {
+    static func canonicalURL(_ original: URL) -> URL {
         var ancestor = original.standardizedFileURL
         var suffix: [String] = []
         while !FileManager.default.fileExists(atPath: ancestor.path), ancestor.path != "/" {
@@ -50,7 +50,7 @@ struct MetricsFile {
         return resolved
     }
 
-    private static func sameFile(_ first: URL, _ second: URL) -> Bool {
+    static func sameFile(_ first: URL, _ second: URL) -> Bool {
         let manager = FileManager.default
         guard let lhs = try? manager.attributesOfItem(atPath: first.path),
               let rhs = try? manager.attributesOfItem(atPath: second.path),

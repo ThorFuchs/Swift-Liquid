@@ -143,6 +143,9 @@ def main():
             run([sys.executable, '-B', 'Scripts/check_readme_examples.py'], 'readme-consumer')
             binary_path = run(swift() + ['build', '--show-bin-path'], 'binary-path').strip().splitlines()[-1]
             run([sys.executable, '-B', 'Scripts/check_cli.py', str(Path(binary_path) / 'liquid')], 'cli')
+            run([sys.executable, '-B', 'Scripts/check_api_i02_cli.py', str(Path(binary_path) / 'liquid')], 'cli-api-i02')
+            run([sys.executable, '-B', 'Scripts/check_api_i02_extended.py', str(Path(binary_path) / 'liquid')], 'cli-api-i02-extended')
+            run([sys.executable, '-B', 'Scripts/check_cli_documentation.py', str(Path(binary_path) / 'liquid')], 'cli-documentation-examples')
             run([sys.executable, '-B', 'Scripts/check_dependencies.py', str(Path(binary_path) / 'liquid')], 'dependency-cli-schema')
         elif args.lane == 'installation':
             run([sys.executable, '-B', 'Scripts/check_installation.py'], 'published-installation')

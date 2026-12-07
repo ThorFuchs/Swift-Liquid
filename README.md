@@ -107,6 +107,23 @@ Keep parsed templates in your application and share them across tasks. Each rend
 gets independent state. There is no implicit global cache or mutable registry.
 See [limits and concurrency](https://thorfuchs.github.io/Swift-Liquid/documentation/documentation/limitsandconcurrency/).
 
+## Request a render report
+
+```swift
+import Liquid
+
+let engine = LiquidEngine()
+let template = try engine.compile("Hello, {{ name }}!")
+let report = try await engine.renderReport(
+    template, context: ["name": "Ada"],
+    options: .init(policy: .recover, collectMetrics: true)
+)
+print(report.output) // Hello, Ada!
+```
+
+A report returns recovered diagnostics and optional metrics with completed output.
+Terminal failures and cancellation still throw. See the [report rendering guide](Documentation/ReportRendering.md).
+
 ## Compose templates explicitly
 
 ```swift
@@ -221,8 +238,8 @@ or wall-clock guarantees. See [metrics](Documentation/Metrics.md) and
 swift run -c release liquid render greeting.liquid --data context.json
 swift run -c release liquid render page.liquid --data context.json --partials ./partials --output page.html
 swift run -c release liquid validate page.liquid
-swift run -c release liquid analyze page.liquid --format json
-swift run -c release liquid analyze page.liquid --dependencies --partials ./partials --format json
+swift run -c release liquid inspect template page.liquid --format json
+swift run -c release liquid inspect dependencies page.liquid --partials ./partials --format json
 ```
 
 The CLI writes rendered bytes to stdout or the requested file, diagnostics to
