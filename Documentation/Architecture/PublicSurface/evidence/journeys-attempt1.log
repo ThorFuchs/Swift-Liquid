@@ -1,0 +1,4 @@
+Building for debugging...
+[Planning deferred tasks]
+error: The package product 'Liquid-product' requires minimum platform version 14.0 for the macOS platform, but this target supports 12.0
+error: Build failed

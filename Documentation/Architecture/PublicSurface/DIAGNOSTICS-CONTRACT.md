@@ -1,0 +1,9 @@
+# Diagnostic contract — draft, not ratified
+
+Current `LiquidDiagnostic` exposes message, optional line and optional template name. `LiquidRenderFailure` wraps one diagnostic for located raising render; ordinary `LiquidError`, registry/system errors, JSON errors and designated filter/host failures retain their own contracts. Do not claim existing stable codes, byte ranges or complete source provenance.
+
+Propose a structured code independent of message wording, phase, severity where applicable, resource-limit identity, and optional source location. Original-source positions use zero-based UTF-8 byte offsets, half-open ranges, one-based LF line numbers and one-based Unicode scalar columns. A range is present only for a verified original span; a containing construct is not an offending-token range. Source identity is an opaque caller-owned value, not canonicalized text or a file path; comparison and lifetime still require design. Rewritten/ambiguous provenance remains unavailable rather than synthetic.
+
+Three distinct experiences are needed: ordinary throwing output; throwing output with source-aware failure when established; and explicit recovery returning output plus ordered diagnostics with an unambiguous error-present flag. Preserve output error text where current mode semantics require it. Syntax, invalid data/configuration, exhaustion, cancellation and unexpected callback failures remain terminal. `CancellationError` stays intact; foreign callback errors propagate according to the existing API. No partial success report after a terminal failure. Metrics are independent of recovery and recorded only on success under current contracts.
+
+Diagnostics must not automatically include full source, context values or callback arguments. Codes, mapping of existing typed errors, related locations, naming and CLI transport require Control Tower decision and source-bound prototypes; no such feature is claimed implemented here.

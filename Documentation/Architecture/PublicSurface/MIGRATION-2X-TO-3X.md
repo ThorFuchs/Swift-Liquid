@@ -1,0 +1,7 @@
+# Migration from 2.x — provisional
+
+No production API changes are authorized by API-01. Keep existing simple raw and parsed render call sites, engine-scoped filters and explicit host objects as candidate source-compatible conveniences. The 2.0.0 compiler graph has 332 declarations; the development graph contains all 332 matching precise symbol identifiers and 50 additional identifiers. This is not a source-compatibility or behavioral proof: overload resolution, defaults, conformances, errors, semantics and platform availability require individual inspection and actual 2.x consumer compilation.
+
+Any new request/report API must provide individually reviewed forwarding routes or explicit migration decisions. In particular, dictionary partials, lazy resolver partials and exact registries differ in name identity, preparation timing, unused-entry handling and error precedence. Do not change these by forwarding to a single default. Existing `LiquidError` and other typed/foreign error behavior must be assessed separately from introducing structured diagnostics. Do not change source/nesting limits or cancellation as an API cleanup.
+
+The inventory marks every declaration as pending individual migration classification. No removal or deprecation is proposed as an approved action. Existing source compatibility, binary compatibility, semantic compatibility, default policies and concurrent behavior need their own evidenced review.

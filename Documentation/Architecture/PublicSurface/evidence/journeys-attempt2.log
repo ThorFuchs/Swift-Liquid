@@ -1,0 +1,31 @@
+Building for debugging...
+[Planning deferred tasks]
+[23 / 38]
+[24 / 39] Liquid
+[33 / 84]
+[36 / 84]
+[41 / 84]
+[42 / 84]
+[43 / 84]
+[47 / 84]
+[49 / 84]
+[52 / 84]
+[55 / 84]
+[56 / 84]
+[57 / 84]
+[58 / 84]
+[69 / 84] Liquid
+[70 / 84] Liquid
+[78 / 85] Journeys-product
+error: SwiftCompile normal arm64 /private/tmp/api01-package/Sources/Journeys/main.swift failed with a nonzero exit code. Command line:     cd /private/tmp
+    builtin-SwiftPerFileCompile main.swift
+/private/tmp/api01-package/Sources/Journeys/main.swift:32:25: error: value of type 'LiquidMeasuredRenderResult' has no member 'result'
+30 |   _ = try engine.inspectDependencies(root, registry: partials)
+31 |   let measured = try await engine.renderWithMetrics(root, context: ["name": "Ada"])
+32 |   precondition(measured.result.output == "Hello, Ada!")
+   |                         `- error: value of type 'LiquidMeasuredRenderResult' has no member 'result'
+33 |   let results = try await withThrowingTaskGroup(of: String.self, returning: [String].self) { group in
+34 |    for name in ["Ada", "Swift"] { group.addTask { try await engine.render(root, context: ["name": .string(name)]) } }
+Failed frontend command:
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -c -primary-file /private/tmp/api01-package/Sources/Journeys/main.swift -emit-dependencies-path /private/tmp/api01-journey-build/out/Intermediates.noindex/APIJourneys.build/Debug/Journeys-p.build/Objects-normal/arm64/main.d -emit-const-values-path /private/tmp/api01-journey-build/out/Intermediates.noindex/APIJourneys.build/Debug/Journeys-p.build/Objects-normal/arm64/main.swiftconstvalues -emit-reference-dependencies-path /private/tmp/api01-journey-build/out/Intermediates.noindex/APIJourneys.build/Debug/Journeys-p.build/Objects-normal/arm64/main.swiftdeps -serialize-diagnostics-path /private/tmp/api01-journey-build/out/Intermediates.noindex/APIJourneys.build/Debug/Journeys-p.build/Objects-normal/arm64/main.dia -target arm64-apple-macos14.0 -disable-cross-import-overlay-search -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins/libFoundationMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/bin/swift-plugin-server\#FoundationMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins/libObservationMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/bin/swift-plugin-server\#ObservationMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins/libSwiftMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/bin/swift-plugin-server\#SwiftMacros -disable-implicit-swift-modules -Xcc -fno-implicit-modules -Xcc -fno-implicit-module-maps -explicit-swift-module-map-file /private/tmp/api01-journey-build/out/Intermediates.noindex/APIJourneys.build/Debug/Journeys-p.build/Objects-normal/arm64/Journeys-dependencies-1.json -Xllvm -aarch64-use-tbi -enable-objc-interop -stack-check -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk -I /private/tmp/api01-journey-build/out/Products/Debug -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /private/tmp/api01-journey-build/out/Products/Debug/PackageFrameworks -F /private/tmp/api01-journey-build/out/Products/Debug -F /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -module-cache-path /private/tmp/api01-journey-build/out/Intermediates.noindex/SwiftExplicitPrecompiledModules -no-color-diagnostics -Xcc -fno-color-diagnostics -enable-testing -g -debug-info-format\=dwarf -dwarf-version\=4 -swift-version 6 -Onone -D SWIFT_PACKAGE -D DEBUG -D Xcode -serialize-debugging-options -enable-experimental-feature DebugDescriptionMacro -empty-abi-descriptor -validate-clang-modules-once -clang-build-session-file /private/tmp/api01-journey-build/out/ModuleCache.noindex/Session.modulevalidation -Xcc -working-directory -Xcc /private/tmp -enable-anonymous-context-mangled-names -file-compilation-dir /private/tmp -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -Xcc -ivfsstatcache -Xcc /private/tmp/api01-journey-build/out/SDKStatCaches.noindex/macosx27.2-26B116-a0facfad118c1a7a18f0aad9463f6549a7ff82d74745d5ef33555b35c4238456.sdkstatcache -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -Xcc -I/private/tmp/api01-journey-build/out/Products/Debug/include -Xcc -I/private/tmp/api01-journey-build/out/Intermediates.noindex/APIJourneys.build/Debug/Journeys-p.build/DerivedSources-normal/arm64 -Xcc -I/private/tmp/api01-journey-build/out/Intermediates.noindex/APIJourneys.build/Debug/Journeys-p.build/DerivedSources/arm64 -Xcc -I/private/tmp/api01-journey-build/out/Intermediates.noindex/APIJourneys.build/Debug/Journeys-p.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -no-auto-bridging-header-chaining -module-name Journeys -package-name api01_package -const-gather-protocols-file /private/tmp/api01-journey-build/out/Intermediates.noindex/APIJourneys.build/Debug/Journeys-p.build/Objects-normal/arm64/Journeys_const_extract_protocols.json -disable-clang-spi -clang-target arm64-apple-macos27.2 -target-sdk-version 27.2 -target-sdk-name macosx27.2 -in-process-plugin-server-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/libSwiftInProcPluginServer.dylib -parse-as-library -o /private/tmp/api01-journey-build/out/Intermediates.noindex/APIJourneys.build/Debug/Journeys-p.build/Objects-normal/arm64/main.o -debug-module-path /private/tmp/api01-journey-build/out/Intermediates.noindex/APIJourneys.build/Debug/Journeys-p.build/Objects-normal/arm64/Journeys.swiftmodule -index-unit-output-path /APIJourneys.build/Debug/Journeys-p.build/Objects-normal/arm64/main.o -index-store-path /private/tmp/api01-journey-build/out -index-system-modules
+error: Build failed

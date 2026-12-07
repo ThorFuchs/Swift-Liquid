@@ -1,0 +1,43 @@
+{
+  "schema": "swift-liquid-api01-render-capabilities/v0-draft",
+  "status": "source reviewed; compiler combination probes pending",
+  "source": "Sources/Liquid/LiquidEngine.swift at f649c43",
+  "rows": [
+    {
+      "composition": "raw or parsed dictionary",
+      "hostObjects": "available on ordinary and recovering overloads",
+      "recovery": "ordinary or diagnostics",
+      "metrics": "available without hostObjects",
+      "resolution": "dictionary identity",
+      "status": "SOURCE_REVIEWED"
+    },
+    {
+      "composition": "parsed root + partialSources + optional resolver",
+      "hostObjects": "available on recovering overload",
+      "recovery": "ordinary, located, diagnostics",
+      "metrics": "no corresponding overload identified",
+      "resolution": "explicit resolver; lazy selected source",
+      "status": "SOURCE_REVIEWED"
+    },
+    {
+      "composition": "exact registry",
+      "hostObjects": "no corresponding overload identified",
+      "recovery": "ordinary or diagnostics",
+      "metrics": "available",
+      "resolution": "exact UTF-8 then literal .liquid; eager all entries",
+      "status": "SOURCE_REVIEWED"
+    },
+    {
+      "composition": "closedSystemV1 + exact registry",
+      "hostObjects": "separate resident environment; no implicit combination",
+      "recovery": "ordinary throwing API",
+      "metrics": "no corresponding overload identified",
+      "resolution": "exact registry; profiles must match",
+      "status": "SOURCE_REVIEWED"
+    }
+  ],
+  "limitations": [
+    "Absence is based on source overload review and requires compiler-negative probes before a completeness claim.",
+    "This table does not authorize or certify new combinations."
+  ]
+}
