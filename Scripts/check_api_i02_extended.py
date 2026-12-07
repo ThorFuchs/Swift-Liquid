@@ -30,6 +30,15 @@ with tempfile.TemporaryDirectory() as d:
  old=source.read_bytes();r=run(['render',source,'--output',alternate,'--diagnostics','json'],root)
  if case_insensitive: check('case-alias',r.returncode==2 and diagnostic(r)=='cli.usage.destination_alias' and source.read_bytes()==old,(r.returncode,diagnostic(r)))
  else: check('case-distinct',r.returncode==0 and source.read_bytes()==old and alternate.exists(),(r.returncode,alternate.exists()))
+ r=run(['render',root,'--metrics',root,'--diagnostics','json'],root)
+ check('metrics-alias-before-file-type',r.returncode==2 and diagnostic(r)=='cli.usage.destination_alias',(r.returncode,diagnostic(r)))
+ missing_input=root/'absent-input'
+ r=run(['render',missing_input,'--metrics',missing_input,'--diagnostics','json'],root)
+ check('metrics-alias-before-missing-input',r.returncode==2 and diagnostic(r)=='cli.usage.destination_alias',(r.returncode,diagnostic(r)))
+ r=run(['render',source,'--metrics',root,'--diagnostics','json'],root)
+ check('metrics-directory-output-error',r.returncode==7 and diagnostic(r)=='cli.output.failed',(r.returncode,diagnostic(r)))
+ r=run(['render',source,'--metrics',source,'--diagnostics','json'],root)
+ check('metrics-input-alias',r.returncode==2 and diagnostic(r)=='cli.usage.destination_alias' and source.exists(),(r.returncode,diagnostic(r)))
  r=run(['render',source,'--output',root/'out','--metrics',parent/'out','--diagnostics','json'],root);check('destination-pair',r.returncode==2 and diagnostic(r)=='cli.usage.destination_alias',(r.returncode,diagnostic(r)))
  fifo=root/'input-fifo';os.mkfifo(fifo);p=subprocess.Popen([binary,'render',str(fifo),'--output',str(fifo),'--diagnostics','json'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
  try:
