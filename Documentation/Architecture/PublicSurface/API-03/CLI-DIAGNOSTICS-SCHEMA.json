@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "API-03 proposed CLI diagnostic document",
+  "description": "Proposed contract, not implemented or ratified. Source extents refer only to verified original UTF-8 bytes.",
+  "type": "object",
+  "required": [
+    "kind",
+    "schemaVersion",
+    "diagnostics"
+  ],
+  "properties": {
+    "kind": {
+      "const": "liquid.diagnostics"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "phase",
+          "severity",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "phase": {
+            "enum": [
+              "arguments",
+              "input",
+              "admission",
+              "compilation",
+              "rendering",
+              "inspection",
+              "output"
+            ]
+          },
+          "severity": {
+            "const": "error"
+          },
+          "message": {
+            "type": "string"
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "role",
+              "extent"
+            ],
+            "properties": {
+              "role": {
+                "enum": [
+                  "root",
+                  "partial"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "extent": {
+                "enum": [
+                  "exact",
+                  "containing",
+                  "point",
+                  "unavailable"
+                ]
+              },
+              "startUTF8": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "endUTF8Exclusive": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "column": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "role": {
+                      "const": "partial"
+                    }
+                  },
+                  "required": [
+                    "role"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "name"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "extent": {
+                      "enum": [
+                        "exact",
+                        "containing"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "extent"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "startUTF8",
+                    "endUTF8Exclusive"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "extent": {
+                      "const": "point"
+                    }
+                  },
+                  "required": [
+                    "extent"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "startUTF8"
+                  ]
+                }
+              }
+            ]
+          },
+          "resource": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

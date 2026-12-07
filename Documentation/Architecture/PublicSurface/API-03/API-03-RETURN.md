@@ -1,0 +1,11 @@
+# API-03 return
+
+**Verdict: READY FOR PUBLIC SURFACE RATIFICATION.** This is a design-readiness recommendation, not implementation readiness, a parser qualification result or release authorization. All decisions in this package are proposed; none is adopted until the Control Tower ratifies it.
+
+API-01 commit `b034db0628be2bd81e3688cf857d11630f2b7dc0`, tree `449c22feea3253ff6bd6bfecc90baca216111a32`, manifest `055fcc39f35a99ca5c2e90a1e89be059b8fecf4aeba957ede6727ef9f3092afb`: 274/274 entries verified. API-02 commit `e5f9b11b910fe5e6e2abebddf5976162d5af7e6e`, tree `a1e2e211eb4bdf4d54c28775671d3a7660d3faf2`, manifest `957b0908179d59dac998dd45a56413486e73ef4a92c2bcc6ccb91595f36809ec`: 23/23 entries verified. The convergence branch starts from API-02, which contains API-01; no divergent production source was merged.
+
+The contract selects one simple Swift API plus one report API, exclusive composition variants, stable diagnostic codes and exact-source location semantics; the CLI retains `analyze`, uses explicit `inspect` subcommands, rejects double stdin and destination aliases, and proposes structured exits. Exact registry source entries retain their separately selected syntax mode. The normative proposal, full declarations, machine-readable capability and 382-identity grouped compatibility matrices, diagnostic/CLI schema and implementation roadmap are included.
+
+The Swift signature and consumer prototype type-check with Swift 6.4.2; its method bodies are traps and no proposed behavior was run. Four CLI fixtures are proposed expectations, not executed tests. The predecessor 80-call matrix, six scoped cross-version matching observations, 60 CLI checks and 26 CLI probes remain distinct evidence; the macOS 15 synchronization-helper limitation remains. Full behavioral compatibility, filesystem race enforcement, parser provenance, sanitizer and cross-platform release qualification are implementation/release obligations.
+
+For independent review, `API-03-REVIEW-PACKAGE.md` is self-contained and includes the decisions, complete proposed contract, signatures, diagnostics and roadmap; it does not require opening earlier draft files. No push, publication, source transfer, production change, dependency adoption, merge, tag or release occurred.

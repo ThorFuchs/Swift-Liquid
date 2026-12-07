@@ -1,0 +1,3458 @@
+{
+  "schema": "swift-liquid-api03-compatibility/v1",
+  "sourceCommit": "f649c43f9897a360fa484a7bbc3fc1c979f21649",
+  "publishedCommit": "390016a96a64a558bdc7844a0a456bf601156307",
+  "groups": {
+    "errors-and-diagnostics": 23,
+    "explicit-host-and-filters": 54,
+    "template-compilation-and-profile": 18,
+    "closed-system-profile": 120,
+    "limits-and-metrics": 25,
+    "inspection-and-dependencies": 44,
+    "composition-and-identity": 37,
+    "values-and-json": 30,
+    "other-public-contract": 6,
+    "render-admission-and-reporting": 25
+  },
+  "qualificationPrinciple": "Map shared implementation contracts to grouped tests; preserve API-01 per-symbol evidence, do not claim behavioral equivalence from identifiers.",
+  "rows": [
+    {
+      "id": "s:6Liquid0A10DiagnosticV",
+      "ownerAndName": "LiquidDiagnostic",
+      "group": "errors-and-diagnostics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A10DiagnosticV12templateNameSSSgvp",
+      "ownerAndName": "LiquidDiagnostic.templateName",
+      "group": "errors-and-diagnostics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A10DiagnosticV4lineSiSgvp",
+      "ownerAndName": "LiquidDiagnostic.line",
+      "group": "errors-and-diagnostics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A10DiagnosticV7messageSSvp",
+      "ownerAndName": "LiquidDiagnostic.message",
+      "group": "errors-and-diagnostics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A10HostObjectV",
+      "ownerAndName": "LiquidHostObject",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A10HostObjectV4nameSSvp",
+      "ownerAndName": "LiquidHostObject.name",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A10HostObjectV_10properties17dynamicProperties7indexerACSS_SayAA0aB8PropertyVGSayAA0ab7DynamicH0VGAA0aB7IndexerVtcfc",
+      "ownerAndName": "LiquidHostObject.init(_:properties:dynamicProperties:indexer:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A10HostObjectV_10properties17dynamicPropertiesACSS_SayAA0aB8PropertyVGSayAA0ab7DynamicG0VGtcfc",
+      "ownerAndName": "LiquidHostObject.init(_:properties:dynamicProperties:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A10HostObjectV_10propertiesACSS_SayAA0aB8PropertyVGtcfc",
+      "ownerAndName": "LiquidHostObject.init(_:properties:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A10HostObjectV_11numberValueACSS_Sitcfc",
+      "ownerAndName": "LiquidHostObject.init(_:numberValue:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A10HostObjectV_11stringValueACSS_SSSgtcfc",
+      "ownerAndName": "LiquidHostObject.init(_:stringValue:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A10HostObjectV_12booleanValueACSS_Sbtcfc",
+      "ownerAndName": "LiquidHostObject.init(_:booleanValue:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A10HostObjectV_17opaqueDisplayNameACSS_SStcfc",
+      "ownerAndName": "LiquidHostObject.init(_:opaqueDisplayName:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A10HostObjectV_21partialBindingIndexerACSS_AA0abF0Vtcfc",
+      "ownerAndName": "LiquidHostObject.init(_:partialBindingIndexer:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A10HostObjectV_4nodeACSS_AA0aB4NodeVtcfc",
+      "ownerAndName": "LiquidHostObject.init(_:node:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A10HostObjectV_5arrayACSS_SayAA0aB12ArrayElementOGtcfc",
+      "ownerAndName": "LiquidHostObject.init(_:array:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A10HostObjectV_8sequence11displayNameACSS_SayAA0A5ValueOGSStcfc",
+      "ownerAndName": "LiquidHostObject.init(_:sequence:displayName:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A10SyntaxModeO",
+      "ownerAndName": "LiquidSyntaxMode",
+      "group": "template-compilation-and-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A10SyntaxModeO3laxyA2CmF",
+      "ownerAndName": "LiquidSyntaxMode.lax",
+      "group": "template-compilation-and-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A10SyntaxModeO6strictyA2CmF",
+      "ownerAndName": "LiquidSyntaxMode.strict",
+      "group": "template-compilation-and-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A10SyntaxModeO7strict2yA2CmF",
+      "ownerAndName": "LiquidSyntaxMode.strict2",
+      "group": "template-compilation-and-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A10SyntaxModeO8rawValueACSgSS_tcfc",
+      "ownerAndName": "LiquidSyntaxMode.init(rawValue:)",
+      "group": "template-compilation-and-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11HostFailureV",
+      "ownerAndName": "LiquidHostFailure",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11HostFailureV11descriptionSSvp",
+      "ownerAndName": "LiquidHostFailure.description",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11HostFailureV7messageSSvp",
+      "ownerAndName": "LiquidHostFailure.message",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11HostFailureVyACSScfc",
+      "ownerAndName": "LiquidHostFailure.init(_:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11HostIndexerV",
+      "ownerAndName": "LiquidHostIndexer",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11HostIndexerVyAcA0A5ValueOSgAA0aB8IndexKeyOYaYbKccfc",
+      "ownerAndName": "LiquidHostIndexer.init(_:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemErrorO",
+      "ownerAndName": "LiquidSystemError",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemErrorO11unavailableyAcA0aB8PropertyO_AC12AvailabilityOtcACmF",
+      "ownerAndName": "LiquidSystemError.unavailable(property:state:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemErrorO12AvailabilityO",
+      "ownerAndName": "LiquidSystemError.Availability",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemErrorO12AvailabilityO11notAdmittedyA2EmF",
+      "ownerAndName": "LiquidSystemError.Availability.notAdmitted",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemErrorO12AvailabilityO11unavailableyAESScAEmF",
+      "ownerAndName": "LiquidSystemError.Availability.unavailable(_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemErrorO12AvailabilityO12notRequestedyA2EmF",
+      "ownerAndName": "LiquidSystemError.Availability.notRequested",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemErrorO12AvailabilityO15optionalFailureyAESScAEmF",
+      "ownerAndName": "LiquidSystemError.Availability.optionalFailure(_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemErrorO19incompatibleProfileyA2CmF",
+      "ownerAndName": "LiquidSystemError.incompatibleProfile",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO",
+      "ownerAndName": "LiquidSystemValue",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO10DecorationV",
+      "ownerAndName": "LiquidSystemValue.Decoration",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO10DecorationV10descriptorAA0aB10DescriptorVSgvp",
+      "ownerAndName": "LiquidSystemValue.Decoration.descriptor",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO10DecorationV4htmlAC4HTMLOvp",
+      "ownerAndName": "LiquidSystemValue.Decoration.html",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO10DecorationV5plainAC5PlainOvp",
+      "ownerAndName": "LiquidSystemValue.Decoration.plain",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO10DecorationV7primary10descriptor5plain8htmlText0H0AeC_AA0aB10DescriptorVSgAC5PlainOAC4HTMLOAQtcfc",
+      "ownerAndName": "LiquidSystemValue.Decoration.init(primary:descriptor:plain:htmlText:html:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO10DecorationV7primaryACvp",
+      "ownerAndName": "LiquidSystemValue.Decoration.primary",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO10DecorationV8htmlTextAC4HTMLOvp",
+      "ownerAndName": "LiquidSystemValue.Decoration.htmlText",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO4HTMLO",
+      "ownerAndName": "LiquidSystemValue.HTML",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO4HTMLO11unavailableyAESScAEmF",
+      "ownerAndName": "LiquidSystemValue.HTML.unavailable(_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO4HTMLO12notRequestedyA2EmF",
+      "ownerAndName": "LiquidSystemValue.HTML.notRequested",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO4HTMLO15optionalFailureyAESScAEmF",
+      "ownerAndName": "LiquidSystemValue.HTML.optionalFailure(_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO4HTMLO9qualifiedyAESS_AA0aB14PolicyIdentityVtcAEmF",
+      "ownerAndName": "LiquidSystemValue.HTML.qualified(_:_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO5EntryV",
+      "ownerAndName": "LiquidSystemValue.Entry",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO5EntryV4nameSSvp",
+      "ownerAndName": "LiquidSystemValue.Entry.name",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO5EntryV5valueACvp",
+      "ownerAndName": "LiquidSystemValue.Entry.value",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO5EntryVyAESS_ACtcfc",
+      "ownerAndName": "LiquidSystemValue.Entry.init(_:_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO5PlainO",
+      "ownerAndName": "LiquidSystemValue.Plain",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO5PlainO11unavailableyAESScAEmF",
+      "ownerAndName": "LiquidSystemValue.Plain.unavailable(_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO5PlainO12notRequestedyA2EmF",
+      "ownerAndName": "LiquidSystemValue.Plain.notRequested",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO5PlainO15optionalFailureyAESScAEmF",
+      "ownerAndName": "LiquidSystemValue.Plain.optionalFailure(_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO5PlainO9qualifiedyAESScAEmF",
+      "ownerAndName": "LiquidSystemValue.Plain.qualified(_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO5arrayyACSayACGcACmF",
+      "ownerAndName": "LiquidSystemValue.array(_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO6objectyACSayAC5EntryVGcACmF",
+      "ownerAndName": "LiquidSystemValue.object(_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO8ordinaryyAcA0aC0OcACmF",
+      "ownerAndName": "LiquidSystemValue.ordinary(_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A11SystemValueO9decoratedyA2C10DecorationVcACmF",
+      "ownerAndName": "LiquidSystemValue.decorated(_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A12HostIndexKeyO",
+      "ownerAndName": "LiquidHostIndexKey",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A12HostIndexKeyO5otheryA2CmF",
+      "ownerAndName": "LiquidHostIndexKey.other",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A12HostIndexKeyO6stringyACSScACmF",
+      "ownerAndName": "LiquidHostIndexKey.string(_:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A12HostIndexKeyO7integeryACSicACmF",
+      "ownerAndName": "LiquidHostIndexKey.integer(_:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A12HostPropertyV",
+      "ownerAndName": "LiquidHostProperty",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A12HostPropertyV4nameSSvp",
+      "ownerAndName": "LiquidHostProperty.name",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A12HostPropertyV_4bodyACSS_AA0A5ValueOyYaYbKctcfc",
+      "ownerAndName": "LiquidHostProperty.init(_:body:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A12RenderResultV",
+      "ownerAndName": "LiquidRenderResult",
+      "group": "errors-and-diagnostics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A12RenderResultV11diagnosticsSayAA0A10DiagnosticVGvp",
+      "ownerAndName": "LiquidRenderResult.diagnostics",
+      "group": "errors-and-diagnostics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A12RenderResultV6outputSSvp",
+      "ownerAndName": "LiquidRenderResult.output",
+      "group": "errors-and-diagnostics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A13FilterFailureV",
+      "ownerAndName": "LiquidFilterFailure",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A13FilterFailureV11descriptionSSvp",
+      "ownerAndName": "LiquidFilterFailure.description",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A13FilterFailureV7messageSSvp",
+      "ownerAndName": "LiquidFilterFailure.message",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A13FilterFailureVyACSScfc",
+      "ownerAndName": "LiquidFilterFailure.init(_:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A13RenderFailureV",
+      "ownerAndName": "LiquidRenderFailure",
+      "group": "errors-and-diagnostics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A13RenderFailureV10diagnosticAA0A10DiagnosticVvp",
+      "ownerAndName": "LiquidRenderFailure.diagnostic",
+      "group": "errors-and-diagnostics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A13RenderMetricsV",
+      "ownerAndName": "LiquidRenderMetrics",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A13RenderMetricsV11outputBytesSivp",
+      "ownerAndName": "LiquidRenderMetrics.outputBytes",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A13RenderMetricsV11renderStepsSivp",
+      "ownerAndName": "LiquidRenderMetrics.renderSteps",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A13RenderMetricsV11sourceBytesSivp",
+      "ownerAndName": "LiquidRenderMetrics.sourceBytes",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A13RenderMetricsV13parseDurations0E0VSgvp",
+      "ownerAndName": "LiquidRenderMetrics.parseDuration",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A13RenderMetricsV13totalDurations0E0Vvp",
+      "ownerAndName": "LiquidRenderMetrics.totalDuration",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A13RenderMetricsV14admittedValuesSivp",
+      "ownerAndName": "LiquidRenderMetrics.admittedValues",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A13RenderMetricsV14loopIterationsSivp",
+      "ownerAndName": "LiquidRenderMetrics.loopIterations",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A14DependencyEdgeV",
+      "ownerAndName": "LiquidDependencyEdge",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A14DependencyEdgeV12resolvedNameSSSgvp",
+      "ownerAndName": "LiquidDependencyEdge.resolvedName",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A14DependencyEdgeV13requestedNameSSvp",
+      "ownerAndName": "LiquidDependencyEdge.requestedName",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A14DependencyEdgeV2eeoiySbAC_ACtFZ",
+      "ownerAndName": "LiquidDependencyEdge.==(_:_:)",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A14DependencyEdgeV6originAA0aB6NodeIDOvp",
+      "ownerAndName": "LiquidDependencyEdge.origin",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A14DependencyNodeV",
+      "ownerAndName": "LiquidDependencyNode",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A14DependencyNodeV10inspectionAA0A18TemplateInspectionVvp",
+      "ownerAndName": "LiquidDependencyNode.inspection",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A14DependencyNodeV2idAA0abC2IDOvp",
+      "ownerAndName": "LiquidDependencyNode.id",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A14HostNodeResultO",
+      "ownerAndName": "LiquidHostNodeResult",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A14HostNodeResultO4nodeyAcA0abC0VcACmF",
+      "ownerAndName": "LiquidHostNodeResult.node(_:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A14HostNodeResultO5valueyAcA0A5ValueOcACmF",
+      "ownerAndName": "LiquidHostNodeResult.value(_:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A14HostNodeResultO7currentyA2CmF",
+      "ownerAndName": "LiquidHostNodeResult.current",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A14HostNodeResultO7missingyA2CmF",
+      "ownerAndName": "LiquidHostNodeResult.missing",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A14SystemPropertyO",
+      "ownerAndName": "LiquidSystemProperty",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A14SystemPropertyO10descriptoryA2CmF",
+      "ownerAndName": "LiquidSystemProperty.descriptor",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A14SystemPropertyO4htmlyA2CmF",
+      "ownerAndName": "LiquidSystemProperty.html",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A14SystemPropertyO5plainyA2CmF",
+      "ownerAndName": "LiquidSystemProperty.plain",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A14SystemPropertyO5valueyA2CmF",
+      "ownerAndName": "LiquidSystemProperty.value",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A14SystemPropertyO8htmlTextyA2CmF",
+      "ownerAndName": "LiquidSystemProperty.htmlText",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A14SystemPropertyO8rawValueACSgSS_tcfc",
+      "ownerAndName": "LiquidSystemProperty.init(rawValue:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16DependencyLimitsV",
+      "ownerAndName": "LiquidDependencyLimits",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16DependencyLimitsV5edgesSivp",
+      "ownerAndName": "LiquidDependencyLimits.edges",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16DependencyLimitsV7defaultACvpZ",
+      "ownerAndName": "LiquidDependencyLimits.default",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16DependencyLimitsV9nameBytesSivp",
+      "ownerAndName": "LiquidDependencyLimits.nameBytes",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16DependencyLimitsV9templates9nameBytes5edgesACSi_S2itcfc",
+      "ownerAndName": "LiquidDependencyLimits.init(templates:nameBytes:edges:)",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16DependencyLimitsV9templatesSivp",
+      "ownerAndName": "LiquidDependencyLimits.templates",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16DependencyNodeIDO",
+      "ownerAndName": "LiquidDependencyNodeID",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16DependencyNodeIDO2eeoiySbAC_ACtFZ",
+      "ownerAndName": "LiquidDependencyNodeID.==(_:_:)",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16DependencyNodeIDO4hash4intoys6HasherVz_tF",
+      "ownerAndName": "LiquidDependencyNodeID.hash(into:)",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16DependencyNodeIDO4rootyA2CmF",
+      "ownerAndName": "LiquidDependencyNodeID.root",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16DependencyNodeIDO7partialyACSScACmF",
+      "ownerAndName": "LiquidDependencyNodeID.partial(_:)",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16ExtensionProfileO",
+      "ownerAndName": "LiquidExtensionProfile",
+      "group": "template-compilation-and-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16ExtensionProfileO14closedSystemV1yA2CmF",
+      "ownerAndName": "LiquidExtensionProfile.closedSystemV1",
+      "group": "template-compilation-and-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16ExtensionProfileO8standardyA2CmF",
+      "ownerAndName": "LiquidExtensionProfile.standard",
+      "group": "template-compilation-and-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16HostArrayElementO",
+      "ownerAndName": "LiquidHostArrayElement",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16HostArrayElementO11boxedStringyACSSSgcACmF",
+      "ownerAndName": "LiquidHostArrayElement.boxedString(_:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16HostArrayElementO5valueyAcA0A5ValueOcACmF",
+      "ownerAndName": "LiquidHostArrayElement.value(_:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16HostNodePropertyV",
+      "ownerAndName": "LiquidHostNodeProperty",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16HostNodePropertyV4nameSSvp",
+      "ownerAndName": "LiquidHostNodeProperty.name",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16HostNodePropertyVyACSS_AA0abC6ResultOyYaYbKctcfc",
+      "ownerAndName": "LiquidHostNodeProperty.init(_:_:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16SystemDescriptorV",
+      "ownerAndName": "LiquidSystemDescriptor",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16SystemDescriptorV14AdmissionErrorO",
+      "ownerAndName": "LiquidSystemDescriptor.AdmissionError",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16SystemDescriptorV14AdmissionErrorO12unknownFieldyA2EmF",
+      "ownerAndName": "LiquidSystemDescriptor.AdmissionError.unknownField",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16SystemDescriptorV14AdmissionErrorO13invalidLimitsyA2EmF",
+      "ownerAndName": "LiquidSystemDescriptor.AdmissionError.invalidLimits",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16SystemDescriptorV14AdmissionErrorO13limitExceededyAESScAEmF",
+      "ownerAndName": "LiquidSystemDescriptor.AdmissionError.limitExceeded(_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16SystemDescriptorV14AdmissionErrorO14duplicateFieldyA2EmF",
+      "ownerAndName": "LiquidSystemDescriptor.AdmissionError.duplicateField",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16SystemDescriptorV14AdmissionErrorO18incorrectValueKindyA2EmF",
+      "ownerAndName": "LiquidSystemDescriptor.AdmissionError.incorrectValueKind",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16SystemDescriptorV5EntryV",
+      "ownerAndName": "LiquidSystemDescriptor.Entry",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16SystemDescriptorV5EntryV4nameSSvp",
+      "ownerAndName": "LiquidSystemDescriptor.Entry.name",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16SystemDescriptorV5EntryV5valueAC5ValueOvp",
+      "ownerAndName": "LiquidSystemDescriptor.Entry.value",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16SystemDescriptorV5EntryVyAESS_AC5ValueOtcfc",
+      "ownerAndName": "LiquidSystemDescriptor.Entry.init(_:_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16SystemDescriptorV5ValueO",
+      "ownerAndName": "LiquidSystemDescriptor.Value",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16SystemDescriptorV5ValueO4textyAESScAEmF",
+      "ownerAndName": "LiquidSystemDescriptor.Value.text(_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16SystemDescriptorV5ValueO7booleanyAESbcAEmF",
+      "ownerAndName": "LiquidSystemDescriptor.Value.boolean(_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16SystemDescriptorV5ValueO9typeNamesyAESaySSGcAEmF",
+      "ownerAndName": "LiquidSystemDescriptor.Value.typeNames(_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16SystemDescriptorV6LimitsV",
+      "ownerAndName": "LiquidSystemDescriptor.Limits",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16SystemDescriptorV6LimitsV6fields9textBytes9typeNamesAESi_S2itcfc",
+      "ownerAndName": "LiquidSystemDescriptor.Limits.init(fields:textBytes:typeNames:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16SystemDescriptorV6LimitsV6fieldsSivp",
+      "ownerAndName": "LiquidSystemDescriptor.Limits.fields",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16SystemDescriptorV6LimitsV7defaultAEvpZ",
+      "ownerAndName": "LiquidSystemDescriptor.Limits.default",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16SystemDescriptorV6LimitsV9textBytesSivp",
+      "ownerAndName": "LiquidSystemDescriptor.Limits.textBytes",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16SystemDescriptorV6LimitsV9typeNamesSivp",
+      "ownerAndName": "LiquidSystemDescriptor.Limits.typeNames",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16SystemDescriptorV7entriesSayAC5EntryVGvp",
+      "ownerAndName": "LiquidSystemDescriptor.entries",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16SystemDescriptorV_6limitsACSayAC5EntryVG_AC6LimitsVtKcfc",
+      "ownerAndName": "LiquidSystemDescriptor.init(_:limits:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV",
+      "ownerAndName": "LiquidTemplateRegistry",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV14AdmissionErrorO",
+      "ownerAndName": "LiquidTemplateRegistry.AdmissionError",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV14AdmissionErrorO13duplicateNameyAESScAEmF",
+      "ownerAndName": "LiquidTemplateRegistry.AdmissionError.duplicateName(_:)",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV14AdmissionErrorO13invalidLimitsyA2EmF",
+      "ownerAndName": "LiquidTemplateRegistry.AdmissionError.invalidLimits",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV14AdmissionErrorO13limitExceededyAeC8CapacityOcAEmF",
+      "ownerAndName": "LiquidTemplateRegistry.AdmissionError.limitExceeded(_:)",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV5EntryV",
+      "ownerAndName": "LiquidTemplateRegistry.Entry",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV5EntryV4nameSSvp",
+      "ownerAndName": "LiquidTemplateRegistry.Entry.name",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV5EntryV7contentAC7ContentOvp",
+      "ownerAndName": "LiquidTemplateRegistry.Entry.content",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV5EntryVyAESS_AC7ContentOtcfc",
+      "ownerAndName": "LiquidTemplateRegistry.Entry.init(_:_:)",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV5countSivp",
+      "ownerAndName": "LiquidTemplateRegistry.count",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV6LimitsV",
+      "ownerAndName": "LiquidTemplateRegistry.Limits",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV6LimitsV10entryCount18totalNameUTF8Bytes04nameiJ0AESi_S2itcfc",
+      "ownerAndName": "LiquidTemplateRegistry.Limits.init(entryCount:totalNameUTF8Bytes:nameUTF8Bytes:)",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV6LimitsV10entryCountSivp",
+      "ownerAndName": "LiquidTemplateRegistry.Limits.entryCount",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV6LimitsV13nameUTF8BytesSivp",
+      "ownerAndName": "LiquidTemplateRegistry.Limits.nameUTF8Bytes",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV6LimitsV18totalNameUTF8BytesSivp",
+      "ownerAndName": "LiquidTemplateRegistry.Limits.totalNameUTF8Bytes",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV6LimitsV7defaultAEvpZ",
+      "ownerAndName": "LiquidTemplateRegistry.Limits.default",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV7ContentO",
+      "ownerAndName": "LiquidTemplateRegistry.Content",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV7ContentO3rawyAESScAEmF",
+      "ownerAndName": "LiquidTemplateRegistry.Content.raw(_:)",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV7ContentO6parsedyAeA0aB0VcAEmF",
+      "ownerAndName": "LiquidTemplateRegistry.Content.parsed(_:)",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV7entriesSayAC5EntryVGvp",
+      "ownerAndName": "LiquidTemplateRegistry.entries",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV7resolveyAC8ResolvedVSgSSKF",
+      "ownerAndName": "LiquidTemplateRegistry.resolve(_:)",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV8CapacityO",
+      "ownerAndName": "LiquidTemplateRegistry.Capacity",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV8CapacityO10entryCountyA2EmF",
+      "ownerAndName": "LiquidTemplateRegistry.Capacity.entryCount",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV8CapacityO13nameUTF8BytesyA2EmF",
+      "ownerAndName": "LiquidTemplateRegistry.Capacity.nameUTF8Bytes",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV8CapacityO18totalNameUTF8BytesyA2EmF",
+      "ownerAndName": "LiquidTemplateRegistry.Capacity.totalNameUTF8Bytes",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV8CapacityO8rawValueAESgSS_tcfc",
+      "ownerAndName": "LiquidTemplateRegistry.Capacity.init(rawValue:)",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV8ResolvedV",
+      "ownerAndName": "LiquidTemplateRegistry.Resolved",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV8ResolvedV10entryIndexSivp",
+      "ownerAndName": "LiquidTemplateRegistry.Resolved.entryIndex",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV8ResolvedV4nameSSvp",
+      "ownerAndName": "LiquidTemplateRegistry.Resolved.name",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV8ResolvedV7contentAC7ContentOvp",
+      "ownerAndName": "LiquidTemplateRegistry.Resolved.content",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A16TemplateRegistryV_6limitsACSayAC5EntryVG_AC6LimitsVtKcfc",
+      "ownerAndName": "LiquidTemplateRegistry.init(_:limits:)",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A17SystemEnvironmentV",
+      "ownerAndName": "LiquidSystemEnvironment",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A17SystemEnvironmentV14AdmissionErrorO",
+      "ownerAndName": "LiquidSystemEnvironment.AdmissionError",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A17SystemEnvironmentV14AdmissionErrorO13duplicateNameyA2EmF",
+      "ownerAndName": "LiquidSystemEnvironment.AdmissionError.duplicateName",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A17SystemEnvironmentV14AdmissionErrorO13invalidLimitsyA2EmF",
+      "ownerAndName": "LiquidSystemEnvironment.AdmissionError.invalidLimits",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A17SystemEnvironmentV14AdmissionErrorO13invalidNumberyA2EmF",
+      "ownerAndName": "LiquidSystemEnvironment.AdmissionError.invalidNumber",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A17SystemEnvironmentV14AdmissionErrorO13limitExceededyAESScAEmF",
+      "ownerAndName": "LiquidSystemEnvironment.AdmissionError.limitExceeded(_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A17SystemEnvironmentV14AdmissionErrorO16nestedDecorationyA2EmF",
+      "ownerAndName": "LiquidSystemEnvironment.AdmissionError.nestedDecoration",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A17SystemEnvironmentV14AdmissionErrorO28invalidRepresentationContextyA2EmF",
+      "ownerAndName": "LiquidSystemEnvironment.AdmissionError.invalidRepresentationContext",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A17SystemEnvironmentV6LimitsV",
+      "ownerAndName": "LiquidSystemEnvironment.Limits",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A17SystemEnvironmentV6LimitsV11reasonBytesSivp",
+      "ownerAndName": "LiquidSystemEnvironment.Limits.reasonBytes",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A17SystemEnvironmentV6LimitsV13identityBytesSivp",
+      "ownerAndName": "LiquidSystemEnvironment.Limits.identityBytes",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A17SystemEnvironmentV6LimitsV13retainedBytesSivp",
+      "ownerAndName": "LiquidSystemEnvironment.Limits.retainedBytes",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A17SystemEnvironmentV6LimitsV15descriptorBytesSivp",
+      "ownerAndName": "LiquidSystemEnvironment.Limits.descriptorBytes",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A17SystemEnvironmentV6LimitsV16descriptorFieldsSivp",
+      "ownerAndName": "LiquidSystemEnvironment.Limits.descriptorFields",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A17SystemEnvironmentV6LimitsV19representationBytesSivp",
+      "ownerAndName": "LiquidSystemEnvironment.Limits.representationBytes",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A17SystemEnvironmentV6LimitsV19representationSlotsSivp",
+      "ownerAndName": "LiquidSystemEnvironment.Limits.representationSlots",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A17SystemEnvironmentV6LimitsV4workSivp",
+      "ownerAndName": "LiquidSystemEnvironment.Limits.work",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A17SystemEnvironmentV6LimitsV5depthSivp",
+      "ownerAndName": "LiquidSystemEnvironment.Limits.depth",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A17SystemEnvironmentV6LimitsV5nodes5depth9textBytes16descriptorFields0iH019representationSlots0kH008identityH006reasonH008retainedH04workAESi_S10itcfc",
+      "ownerAndName": "LiquidSystemEnvironment.Limits.init(nodes:depth:textBytes:descriptorFields:descriptorBytes:representationSlots:representationBytes:identityBytes:reasonBytes:retainedBytes:work:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A17SystemEnvironmentV6LimitsV5nodesSivp",
+      "ownerAndName": "LiquidSystemEnvironment.Limits.nodes",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A17SystemEnvironmentV6LimitsV7defaultAEvpZ",
+      "ownerAndName": "LiquidSystemEnvironment.Limits.default",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A17SystemEnvironmentV6LimitsV9textBytesSivp",
+      "ownerAndName": "LiquidSystemEnvironment.Limits.textBytes",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A17SystemEnvironmentV7entriesSayAA0aB5ValueO5EntryVGvp",
+      "ownerAndName": "LiquidSystemEnvironment.entries",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A17SystemEnvironmentV_6limitsACSayAA0aB5ValueO5EntryVG_AC6LimitsVtKcfc",
+      "ownerAndName": "LiquidSystemEnvironment.init(_:limits:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A18TemplateInspectionV",
+      "ownerAndName": "LiquidTemplateInspection",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A18TemplateInspectionV11filterNamesSaySSGvp",
+      "ownerAndName": "LiquidTemplateInspection.filterNames",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A18TemplateInspectionV13variableRootsSaySSGvp",
+      "ownerAndName": "LiquidTemplateInspection.variableRoots",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A18TemplateInspectionV18hasDynamicPartialsSbvp",
+      "ownerAndName": "LiquidTemplateInspection.hasDynamicPartials",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A18TemplateInspectionV19literalPartialNamesSaySSGvp",
+      "ownerAndName": "LiquidTemplateInspection.literalPartialNames",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A18TemplateInspectionV2eeoiySbAC_ACtFZ",
+      "ownerAndName": "LiquidTemplateInspection.==(_:_:)",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A19HostDynamicPropertyV",
+      "ownerAndName": "LiquidHostDynamicProperty",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A19HostDynamicPropertyV6prefix4bodyACSS_AA0A5ValueOSgSSYaYbKctcfc",
+      "ownerAndName": "LiquidHostDynamicProperty.init(prefix:body:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A19HostDynamicPropertyV6prefixSSvp",
+      "ownerAndName": "LiquidHostDynamicProperty.prefix",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20DependencyInspectionV",
+      "ownerAndName": "LiquidDependencyInspection",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20DependencyInspectionV17dynamicReferencesSayAA0aB6NodeIDOGvp",
+      "ownerAndName": "LiquidDependencyInspection.dynamicReferences",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20DependencyInspectionV17missingReferencesSayAA0aB4EdgeVGvp",
+      "ownerAndName": "LiquidDependencyInspection.missingReferences",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20DependencyInspectionV5edgesSayAA0aB4EdgeVGvp",
+      "ownerAndName": "LiquidDependencyInspection.edges",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20DependencyInspectionV5nodesSayAA0aB4NodeVGvp",
+      "ownerAndName": "LiquidDependencyInspection.nodes",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20DependencyInspectionV6cyclesSaySayAA0aB6NodeIDOGGvp",
+      "ownerAndName": "LiquidDependencyInspection.cycles",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20MeasuredRenderResultV",
+      "ownerAndName": "LiquidMeasuredRenderResult",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20MeasuredRenderResultV11diagnosticsSayAA0A10DiagnosticVGvp",
+      "ownerAndName": "LiquidMeasuredRenderResult.diagnostics",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20MeasuredRenderResultV6outputSSvp",
+      "ownerAndName": "LiquidMeasuredRenderResult.output",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20MeasuredRenderResultV7metricsAA0aC7MetricsVvp",
+      "ownerAndName": "LiquidMeasuredRenderResult.metrics",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20SystemPolicyIdentityV",
+      "ownerAndName": "LiquidSystemPolicyIdentity",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20SystemPolicyIdentityV07maximumD5BytesSivpZ",
+      "ownerAndName": "LiquidSystemPolicyIdentity.maximumIdentityBytes",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20SystemPolicyIdentityV14AdmissionErrorO",
+      "ownerAndName": "LiquidSystemPolicyIdentity.AdmissionError",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20SystemPolicyIdentityV14AdmissionErrorO11invalidRoleyA2EmF",
+      "ownerAndName": "LiquidSystemPolicyIdentity.AdmissionError.invalidRole",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20SystemPolicyIdentityV14AdmissionErrorO15identityTooLongyA2EmF",
+      "ownerAndName": "LiquidSystemPolicyIdentity.AdmissionError.identityTooLong",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20SystemPolicyIdentityV16maximumRoleBytesSivpZ",
+      "ownerAndName": "LiquidSystemPolicyIdentity.maximumRoleBytes",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20SystemPolicyIdentityV4role5bytes7contextACSS_Says5UInt8VGAC7ContextOtKcfc",
+      "ownerAndName": "LiquidSystemPolicyIdentity.init(role:bytes:context:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20SystemPolicyIdentityV4roleSSvp",
+      "ownerAndName": "LiquidSystemPolicyIdentity.role",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20SystemPolicyIdentityV5bytesSays5UInt8VGvp",
+      "ownerAndName": "LiquidSystemPolicyIdentity.bytes",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20SystemPolicyIdentityV7ContextO",
+      "ownerAndName": "LiquidSystemPolicyIdentity.Context",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20SystemPolicyIdentityV7ContextO10htmlTextV1yA2EmF",
+      "ownerAndName": "LiquidSystemPolicyIdentity.Context.htmlTextV1",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20SystemPolicyIdentityV7ContextO18htmlFlowFragmentV1yA2EmF",
+      "ownerAndName": "LiquidSystemPolicyIdentity.Context.htmlFlowFragmentV1",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20SystemPolicyIdentityV7contextAC7ContextOvp",
+      "ownerAndName": "LiquidSystemPolicyIdentity.context",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20TemplateNameResolverV",
+      "ownerAndName": "LiquidTemplateNameResolver",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A20TemplateNameResolverV6select7missingACSSSgSSYbc_S2SYbctcfc",
+      "ownerAndName": "LiquidTemplateNameResolver.init(select:missing:)",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A5ErrorO",
+      "ownerAndName": "LiquidError",
+      "group": "errors-and-diagnostics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A5ErrorO11descriptionSSvp",
+      "ownerAndName": "LiquidError.description",
+      "group": "errors-and-diagnostics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A5ErrorO12invalidValueyACSScACmF",
+      "ownerAndName": "LiquidError.invalidValue(_:)",
+      "group": "errors-and-diagnostics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A5ErrorO13limitExceededyACSScACmF",
+      "ownerAndName": "LiquidError.limitExceeded(_:)",
+      "group": "errors-and-diagnostics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A5ErrorO6syntaxyACSS_SiSgAEtcACmF",
+      "ownerAndName": "LiquidError.syntax(message:line:column:)",
+      "group": "errors-and-diagnostics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A5ErrorO9renderingyACSScACmF",
+      "ownerAndName": "LiquidError.rendering(_:)",
+      "group": "errors-and-diagnostics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A5ValueO",
+      "ownerAndName": "LiquidValue",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A5ValueO10nilLiteralACyt_tcfc",
+      "ownerAndName": "LiquidValue.init(nilLiteral:)",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A5ValueO12arrayLiteralA2Cd_tcfc",
+      "ownerAndName": "LiquidValue.init(arrayLiteral:)",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A5ValueO12floatLiteralACSd_tcfc",
+      "ownerAndName": "LiquidValue.init(floatLiteral:)",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A5ValueO13stringLiteralACSS_tcfc",
+      "ownerAndName": "LiquidValue.init(stringLiteral:)",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A5ValueO14booleanLiteralACSb_tcfc",
+      "ownerAndName": "LiquidValue.init(booleanLiteral:)",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A5ValueO14integerLiteralACSi_tcfc",
+      "ownerAndName": "LiquidValue.init(integerLiteral:)",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A5ValueO17dictionaryLiteralACSS_ACtd_tcfc",
+      "ownerAndName": "LiquidValue.init(dictionaryLiteral:)",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A5ValueO4boolyACSbcACmF",
+      "ownerAndName": "LiquidValue.bool(_:)",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A5ValueO4jsonACSS_tKcfc",
+      "ownerAndName": "LiquidValue.init(json:)",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A5ValueO4nullyA2CmF",
+      "ownerAndName": "LiquidValue.null",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A5ValueO5arrayyACSayACGcACmF",
+      "ownerAndName": "LiquidValue.array(_:)",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A5ValueO6numberyACSdcACmF",
+      "ownerAndName": "LiquidValue.number(_:)",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A5ValueO6objectyAcA0A6ObjectVcACmF",
+      "ownerAndName": "LiquidValue.object(_:)",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A5ValueO6stringyACSScACmF",
+      "ownerAndName": "LiquidValue.string(_:)",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A5ValueO7integeryACSicACmF",
+      "ownerAndName": "LiquidValue.integer(_:)",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV",
+      "ownerAndName": "LiquidEngine",
+      "group": "other-public-contract",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV13referenceTime10Foundation4DateVSgvp",
+      "ownerAndName": "LiquidEngine.referenceTime",
+      "group": "other-public-contract",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV13strictFiltersSbvp",
+      "ownerAndName": "LiquidEngine.strictFilters",
+      "group": "other-public-contract",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV17renderWithMetrics8template7context8registry10syntaxModeAA0A20MeasuredRenderResultVSS_AA0A6ObjectVAA0A16TemplateRegistryVAA0a6SyntaxJ0OtYaKF",
+      "ownerAndName": "LiquidEngine.renderWithMetrics(template:context:registry:syntaxMode:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "RETAINED_AS_CONVENIENCE_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV17renderWithMetrics8template7context9templates10syntaxModeAA0A20MeasuredRenderResultVSS_AA0A6ObjectVSDyS2SGAA0a6SyntaxJ0OtYaKF",
+      "ownerAndName": "LiquidEngine.renderWithMetrics(template:context:templates:syntaxMode:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "RETAINED_AS_CONVENIENCE_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV17renderWithMetrics_7context8registry10syntaxModeAA0A20MeasuredRenderResultVAA0A8TemplateV_AA0A6ObjectVAA0aM8RegistryVAA0a6SyntaxI0OtYaKF",
+      "ownerAndName": "LiquidEngine.renderWithMetrics(_:context:registry:syntaxMode:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "RETAINED_AS_CONVENIENCE_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV17renderWithMetrics_7context9templatesAA0A20MeasuredRenderResultVAA0A8TemplateV_AA0A6ObjectVSDySSAJGtYaKF",
+      "ownerAndName": "LiquidEngine.renderWithMetrics(_:context:templates:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "RETAINED_AS_CONVENIENCE_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV19inspectDependencies8template8registry10syntaxMode14analysisLimitsAA0A20DependencyInspectionVSS_AA0A16TemplateRegistryVAA0a6SyntaxH0OAA0akJ0VtKF",
+      "ownerAndName": "LiquidEngine.inspectDependencies(template:registry:syntaxMode:analysisLimits:)",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV19inspectDependencies8template9templates10syntaxMode14analysisLimitsAA0A20DependencyInspectionVSS_SDyS2SGAA0a6SyntaxH0OAA0akJ0VtKF",
+      "ownerAndName": "LiquidEngine.inspectDependencies(template:templates:syntaxMode:analysisLimits:)",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV19inspectDependencies_8registry10syntaxMode14analysisLimitsAA0A20DependencyInspectionVAA0A8TemplateV_AA0aL8RegistryVAA0a6SyntaxG0OAA0ajI0VtKF",
+      "ownerAndName": "LiquidEngine.inspectDependencies(_:registry:syntaxMode:analysisLimits:)",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV19inspectDependencies_8registry16extensionProfile14analysisLimitsAA0A20DependencyInspectionVAA0A8TemplateV_AA0aL8RegistryVAA0a9ExtensionG0OAA0ajI0VtKF",
+      "ownerAndName": "LiquidEngine.inspectDependencies(_:registry:extensionProfile:analysisLimits:)",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV19inspectDependencies_9templates14analysisLimitsAA0A20DependencyInspectionVAA0A8TemplateV_SDySSAJGAA0ahG0VtKF",
+      "ownerAndName": "LiquidEngine.inspectDependencies(_:templates:analysisLimits:)",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV21renderWithDiagnostics8template7context11hostObjects9templates10syntaxModeAA0A12RenderResultVSS_AA0A6ObjectVSayAA0a4HostO0VGSDyS2SGAA0a6SyntaxL0OtYaKF",
+      "ownerAndName": "LiquidEngine.renderWithDiagnostics(template:context:hostObjects:templates:syntaxMode:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV21renderWithDiagnostics8template7context8registry10syntaxModeAA0A12RenderResultVSS_AA0A6ObjectVAA0A16TemplateRegistryVAA0a6SyntaxJ0OtYaKF",
+      "ownerAndName": "LiquidEngine.renderWithDiagnostics(template:context:registry:syntaxMode:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "RETAINED_AS_CONVENIENCE_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV21renderWithDiagnostics8template7context9templates10syntaxModeAA0A12RenderResultVSS_AA0A6ObjectVSDyS2SGAA0a6SyntaxJ0OtYaKF",
+      "ownerAndName": "LiquidEngine.renderWithDiagnostics(template:context:templates:syntaxMode:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "RETAINED_AS_CONVENIENCE_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV21renderWithDiagnostics_7context11hostObjects14partialSources8resolverAA0A12RenderResultVAA0A8TemplateV_AA0A6ObjectVSayAA0a4HostO0VGSDyS2SGAA0aN12NameResolverVSgtYaKF",
+      "ownerAndName": "LiquidEngine.renderWithDiagnostics(_:context:hostObjects:partialSources:resolver:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV21renderWithDiagnostics_7context11hostObjects9templatesAA0A12RenderResultVAA0A8TemplateV_AA0A6ObjectVSayAA0a4HostM0VGSDySSAKGtYaKF",
+      "ownerAndName": "LiquidEngine.renderWithDiagnostics(_:context:hostObjects:templates:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV21renderWithDiagnostics_7context14partialSources8resolverAA0A12RenderResultVAA0A8TemplateV_AA0A6ObjectVSDyS2SGAA0aL12NameResolverVSgtYaKF",
+      "ownerAndName": "LiquidEngine.renderWithDiagnostics(_:context:partialSources:resolver:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "RETAINED_AS_CONVENIENCE_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV21renderWithDiagnostics_7context8registry10syntaxModeAA0A12RenderResultVAA0A8TemplateV_AA0A6ObjectVAA0aL8RegistryVAA0a6SyntaxI0OtYaKF",
+      "ownerAndName": "LiquidEngine.renderWithDiagnostics(_:context:registry:syntaxMode:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "RETAINED_AS_CONVENIENCE_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV21renderWithDiagnostics_7context9templatesAA0A12RenderResultVAA0A8TemplateV_AA0A6ObjectVSDySSAJGtYaKF",
+      "ownerAndName": "LiquidEngine.renderWithDiagnostics(_:context:templates:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "RETAINED_AS_CONVENIENCE_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV22renderLocatingFailures_7context14partialSources8resolverSSAA0A8TemplateV_AA0A6ObjectVSDyS2SGAA0aJ12NameResolverVSgtYaKF",
+      "ownerAndName": "LiquidEngine.renderLocatingFailures(_:context:partialSources:resolver:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "RETAINED_AS_CONVENIENCE_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV22renderLocatingFailures_7context9templatesSSAA0A8TemplateV_AA0A6ObjectVSDySSAHGtYaKF",
+      "ownerAndName": "LiquidEngine.renderLocatingFailures(_:context:templates:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "RETAINED_AS_CONVENIENCE_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV31renderWithDiagnosticsAndMetrics8template7context8registry10syntaxModeAA0A20MeasuredRenderResultVSS_AA0A6ObjectVAA0A16TemplateRegistryVAA0a6SyntaxL0OtYaKF",
+      "ownerAndName": "LiquidEngine.renderWithDiagnosticsAndMetrics(template:context:registry:syntaxMode:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "RETAINED_AS_CONVENIENCE_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV31renderWithDiagnosticsAndMetrics8template7context9templates10syntaxModeAA0A20MeasuredRenderResultVSS_AA0A6ObjectVSDyS2SGAA0a6SyntaxL0OtYaKF",
+      "ownerAndName": "LiquidEngine.renderWithDiagnosticsAndMetrics(template:context:templates:syntaxMode:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "RETAINED_AS_CONVENIENCE_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV31renderWithDiagnosticsAndMetrics_7context8registry10syntaxModeAA0A20MeasuredRenderResultVAA0A8TemplateV_AA0A6ObjectVAA0aO8RegistryVAA0a6SyntaxK0OtYaKF",
+      "ownerAndName": "LiquidEngine.renderWithDiagnosticsAndMetrics(_:context:registry:syntaxMode:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "RETAINED_AS_CONVENIENCE_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV31renderWithDiagnosticsAndMetrics_7context9templatesAA0A20MeasuredRenderResultVAA0A8TemplateV_AA0A6ObjectVSDySSAJGtYaKF",
+      "ownerAndName": "LiquidEngine.renderWithDiagnosticsAndMetrics(_:context:templates:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "RETAINED_AS_CONVENIENCE_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV6limits13strictFilters13referenceTimeAcA0A6LimitsV_Sb10Foundation4DateVSgtcfc",
+      "ownerAndName": "LiquidEngine.init(limits:strictFilters:referenceTime:)",
+      "group": "other-public-contract",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV6limitsAA0A6LimitsVvp",
+      "ownerAndName": "LiquidEngine.limits",
+      "group": "other-public-contract",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV6render8template7context11hostObjects9templates10syntaxModeS2S_AA0A6ObjectVSayAA0a4HostK0VGSDyS2SGAA0a6SyntaxJ0OtYaKF",
+      "ownerAndName": "LiquidEngine.render(template:context:hostObjects:templates:syntaxMode:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV6render8template7context8registry10syntaxModeS2S_AA0A6ObjectVAA0A16TemplateRegistryVAA0a6SyntaxH0OtYaKF",
+      "ownerAndName": "LiquidEngine.render(template:context:registry:syntaxMode:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "RETAINED_AS_CONVENIENCE_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV6render8template7context9templates10syntaxModeS2S_AA0A6ObjectVSDyS2SGAA0a6SyntaxH0OtYaKF",
+      "ownerAndName": "LiquidEngine.render(template:context:templates:syntaxMode:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "RETAINED_AS_CONVENIENCE_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV6render_11environment8registrySSAA0A8TemplateV_AA0A17SystemEnvironmentVAA0aF8RegistryVtYaKF",
+      "ownerAndName": "LiquidEngine.render(_:environment:registry:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_AS_CONVENIENCE_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV6render_7context11hostObjects9templatesSSAA0A8TemplateV_AA0A6ObjectVSayAA0a4HostI0VGSDySSAIGtYaKF",
+      "ownerAndName": "LiquidEngine.render(_:context:hostObjects:templates:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV6render_7context14partialSources8resolverSSAA0A8TemplateV_AA0A6ObjectVSDyS2SGAA0aH12NameResolverVSgtYaKF",
+      "ownerAndName": "LiquidEngine.render(_:context:partialSources:resolver:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "RETAINED_AS_CONVENIENCE_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV6render_7context8registry10syntaxModeSSAA0A8TemplateV_AA0A6ObjectVAA0aH8RegistryVAA0a6SyntaxG0OtYaKF",
+      "ownerAndName": "LiquidEngine.render(_:context:registry:syntaxMode:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "RETAINED_AS_CONVENIENCE_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV6render_7context9templatesSSAA0A8TemplateV_AA0A6ObjectVSDySSAHGtYaKF",
+      "ownerAndName": "LiquidEngine.render(_:context:templates:)",
+      "group": "render-admission-and-reporting",
+      "predecessorClassification": "RETAINED_AS_CONVENIENCE_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV7filters6limits13strictFilters13referenceTimeACSayAA0A6FilterVG_AA0A6LimitsVSb10Foundation4DateVSgtKcfc",
+      "ownerAndName": "LiquidEngine.init(filters:limits:strictFilters:referenceTime:)",
+      "group": "other-public-contract",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV7inspect8template10syntaxModeAA0A18TemplateInspectionVSS_AA0a6SyntaxF0OtKF",
+      "ownerAndName": "LiquidEngine.inspect(template:syntaxMode:)",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6EngineV7inspectyAA0A18TemplateInspectionVAA0aD0VKF",
+      "ownerAndName": "LiquidEngine.inspect(_:)",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6FilterV",
+      "ownerAndName": "LiquidFilter",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6FilterV4nameSSvp",
+      "ownerAndName": "LiquidFilter.name",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6FilterV_4bodyACSS_AA0A5ValueOAF_SayAFGAA0A6ObjectVtYaYbKctcfc",
+      "ownerAndName": "LiquidFilter.init(_:body:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6LimitsV",
+      "ownerAndName": "LiquidLimits",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6LimitsV11outputBytesSivp",
+      "ownerAndName": "LiquidLimits.outputBytes",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6LimitsV11renderStepsSivp",
+      "ownerAndName": "LiquidLimits.renderSteps",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6LimitsV11sourceBytes06outputD014loopIterations11renderSteps13contextValuesACSi_S4itcfc",
+      "ownerAndName": "LiquidLimits.init(sourceBytes:outputBytes:loopIterations:renderSteps:contextValues:)",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6LimitsV11sourceBytes06outputD014loopIterations12nestingDepth11renderSteps13contextValuesACSi_S5itcfc",
+      "ownerAndName": "LiquidLimits.init(sourceBytes:outputBytes:loopIterations:nestingDepth:renderSteps:contextValues:)",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6LimitsV11sourceBytesSivp",
+      "ownerAndName": "LiquidLimits.sourceBytes",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6LimitsV12nestingDepthSivp",
+      "ownerAndName": "LiquidLimits.nestingDepth",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6LimitsV13contextValuesSivp",
+      "ownerAndName": "LiquidLimits.contextValues",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6LimitsV14loopIterationsSivp",
+      "ownerAndName": "LiquidLimits.loopIterations",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6LimitsV14renderingDepthSivp",
+      "ownerAndName": "LiquidLimits.renderingDepth",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6LimitsV7defaultACvpZ",
+      "ownerAndName": "LiquidLimits.default",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6ObjectV",
+      "ownerAndName": "LiquidObject",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6ObjectV17dictionaryLiteralACSS_AA0A5ValueOtd_tcfc",
+      "ownerAndName": "LiquidObject.init(dictionaryLiteral:)",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6ObjectV5EntryV",
+      "ownerAndName": "LiquidObject.Entry",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6ObjectV5EntryV3keySSvp",
+      "ownerAndName": "LiquidObject.Entry.key",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6ObjectV5EntryV5valueAA0A5ValueOvp",
+      "ownerAndName": "LiquidObject.Entry.value",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6ObjectV5EntryVyAESS_AA0A5ValueOtcfc",
+      "ownerAndName": "LiquidObject.Entry.init(_:_:)",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6ObjectV7entriesSayAC5EntryVGvp",
+      "ownerAndName": "LiquidObject.entries",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6ObjectVyAA0A5ValueOSgSScip",
+      "ownerAndName": "LiquidObject.subscript(_:)",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A6ObjectVyACSayAC5EntryVGcfc",
+      "ownerAndName": "LiquidObject.init(_:)",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A8HostNodeV",
+      "ownerAndName": "LiquidHostNode",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A8HostNodeV12integerValue10propertiesACSi_SayAA0abC8PropertyVGtcfc",
+      "ownerAndName": "LiquidHostNode.init(integerValue:properties:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A8TemplateV",
+      "ownerAndName": "LiquidTemplate",
+      "group": "template-compilation-and-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A8TemplateV10syntaxModeAA0a6SyntaxD0Ovp",
+      "ownerAndName": "LiquidTemplate.syntaxMode",
+      "group": "template-compilation-and-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A8TemplateV16extensionProfileAA0a9ExtensionD0Ovp",
+      "ownerAndName": "LiquidTemplate.extensionProfile",
+      "group": "template-compilation-and-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A8TemplateV6sourceSSvp",
+      "ownerAndName": "LiquidTemplate.source",
+      "group": "template-compilation-and-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A8TemplateV_10syntaxMode16extensionProfile6limitsACSS_AA0a6SyntaxD0OAA0a9ExtensionF0OAA0A6LimitsVtKcfc",
+      "ownerAndName": "LiquidTemplate.init(_:syntaxMode:extensionProfile:limits:)",
+      "group": "template-compilation-and-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A8TemplateV_10syntaxMode6limitsACSS_AA0a6SyntaxD0OAA0A6LimitsVtKcfc",
+      "ownerAndName": "LiquidTemplate.init(_:syntaxMode:limits:)",
+      "group": "template-compilation-and-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A9JSONErrorV",
+      "ownerAndName": "LiquidJSONError",
+      "group": "errors-and-diagnostics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A9JSONErrorV10byteOffsetSivp",
+      "ownerAndName": "LiquidJSONError.byteOffset",
+      "group": "errors-and-diagnostics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A9JSONErrorV11descriptionSSvp",
+      "ownerAndName": "LiquidJSONError.description",
+      "group": "errors-and-diagnostics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:6Liquid0A9JSONErrorV7messageSSvp",
+      "ownerAndName": "LiquidJSONError.message",
+      "group": "errors-and-diagnostics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A10DiagnosticV",
+      "ownerAndName": "LiquidDiagnostic.!=(_:_:)",
+      "group": "errors-and-diagnostics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A10SyntaxModeO",
+      "ownerAndName": "LiquidSyntaxMode.!=(_:_:)",
+      "group": "template-compilation-and-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A11HostFailureV",
+      "ownerAndName": "LiquidHostFailure.!=(_:_:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A11SystemErrorO",
+      "ownerAndName": "LiquidSystemError.!=(_:_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A11SystemErrorO12AvailabilityO",
+      "ownerAndName": "LiquidSystemError.Availability.!=(_:_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A12HostIndexKeyO",
+      "ownerAndName": "LiquidHostIndexKey.!=(_:_:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A13FilterFailureV",
+      "ownerAndName": "LiquidFilterFailure.!=(_:_:)",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A13RenderMetricsV",
+      "ownerAndName": "LiquidRenderMetrics.!=(_:_:)",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A14DependencyEdgeV",
+      "ownerAndName": "LiquidDependencyEdge.!=(_:_:)",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A14DependencyNodeV",
+      "ownerAndName": "LiquidDependencyNode.!=(_:_:)",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A14SystemPropertyO",
+      "ownerAndName": "LiquidSystemProperty.!=(_:_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A16DependencyLimitsV",
+      "ownerAndName": "LiquidDependencyLimits.!=(_:_:)",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A16DependencyNodeIDO",
+      "ownerAndName": "LiquidDependencyNodeID.!=(_:_:)",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A16ExtensionProfileO",
+      "ownerAndName": "LiquidExtensionProfile.!=(_:_:)",
+      "group": "template-compilation-and-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A16SystemDescriptorV",
+      "ownerAndName": "LiquidSystemDescriptor.!=(_:_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A16SystemDescriptorV14AdmissionErrorO",
+      "ownerAndName": "LiquidSystemDescriptor.AdmissionError.!=(_:_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A16SystemDescriptorV5EntryV",
+      "ownerAndName": "LiquidSystemDescriptor.Entry.!=(_:_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A16SystemDescriptorV5ValueO",
+      "ownerAndName": "LiquidSystemDescriptor.Value.!=(_:_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A16SystemDescriptorV6LimitsV",
+      "ownerAndName": "LiquidSystemDescriptor.Limits.!=(_:_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A16TemplateRegistryV8CapacityO",
+      "ownerAndName": "LiquidTemplateRegistry.Capacity.!=(_:_:)",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A17SystemEnvironmentV14AdmissionErrorO",
+      "ownerAndName": "LiquidSystemEnvironment.AdmissionError.!=(_:_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A18TemplateInspectionV",
+      "ownerAndName": "LiquidTemplateInspection.!=(_:_:)",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A20DependencyInspectionV",
+      "ownerAndName": "LiquidDependencyInspection.!=(_:_:)",
+      "group": "inspection-and-dependencies",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A20SystemPolicyIdentityV",
+      "ownerAndName": "LiquidSystemPolicyIdentity.!=(_:_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A20SystemPolicyIdentityV14AdmissionErrorO",
+      "ownerAndName": "LiquidSystemPolicyIdentity.AdmissionError.!=(_:_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A20SystemPolicyIdentityV7ContextO",
+      "ownerAndName": "LiquidSystemPolicyIdentity.Context.!=(_:_:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A5ValueO",
+      "ownerAndName": "LiquidValue.!=(_:_:)",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A6LimitsV",
+      "ownerAndName": "LiquidLimits.!=(_:_:)",
+      "group": "limits-and-metrics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A6ObjectV",
+      "ownerAndName": "LiquidObject.!=(_:_:)",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SQsRi_zRi0_zrlE2neoiySbx_xtFZ::SYNTHESIZED::s:6Liquid0A6ObjectV5EntryV",
+      "ownerAndName": "LiquidObject.Entry.!=(_:_:)",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SYsSHRzSH8RawValueSYRpzrlE04hashB0Sivp::SYNTHESIZED::s:6Liquid0A10SyntaxModeO",
+      "ownerAndName": "LiquidSyntaxMode.hashValue",
+      "group": "template-compilation-and-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SYsSHRzSH8RawValueSYRpzrlE04hashB0Sivp::SYNTHESIZED::s:6Liquid0A14SystemPropertyO",
+      "ownerAndName": "LiquidSystemProperty.hashValue",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SYsSHRzSH8RawValueSYRpzrlE04hashB0Sivp::SYNTHESIZED::s:6Liquid0A16TemplateRegistryV8CapacityO",
+      "ownerAndName": "LiquidTemplateRegistry.Capacity.hashValue",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SYsSHRzSH8RawValueSYRpzrlE4hash4intoys6HasherVz_tF::SYNTHESIZED::s:6Liquid0A10SyntaxModeO",
+      "ownerAndName": "LiquidSyntaxMode.hash(into:)",
+      "group": "template-compilation-and-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SYsSHRzSH8RawValueSYRpzrlE4hash4intoys6HasherVz_tF::SYNTHESIZED::s:6Liquid0A14SystemPropertyO",
+      "ownerAndName": "LiquidSystemProperty.hash(into:)",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:SYsSHRzSH8RawValueSYRpzrlE4hash4intoys6HasherVz_tF::SYNTHESIZED::s:6Liquid0A16TemplateRegistryV8CapacityO",
+      "ownerAndName": "LiquidTemplateRegistry.Capacity.hash(into:)",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:s26ExpressibleByStringLiteralPs0cD4TypeQz023ExtendedGraphemeClusterdE0RtzrlE08extendedghD0xAF_tcfc::SYNTHESIZED::s:6Liquid0A5ValueO",
+      "ownerAndName": "LiquidValue.init(extendedGraphemeClusterLiteral:)",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:s43ExpressibleByExtendedGraphemeClusterLiteralPs013UnicodeScalarF4TypeQz0cdefI0RtzrlE07unicodehF0xAF_tcfc::SYNTHESIZED::s:6Liquid0A5ValueO",
+      "ownerAndName": "LiquidValue.init(unicodeScalarLiteral:)",
+      "group": "values-and-json",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:s5ErrorP10FoundationE20localizedDescriptionSSvp::SYNTHESIZED::s:6Liquid0A11HostFailureV",
+      "ownerAndName": "LiquidHostFailure.localizedDescription",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "DEVELOPMENT_ONLY_RETAIN_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "NOT_IN_PUBLISHED_GRAPH",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:s5ErrorP10FoundationE20localizedDescriptionSSvp::SYNTHESIZED::s:6Liquid0A11SystemErrorO",
+      "ownerAndName": "LiquidSystemError.localizedDescription",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:s5ErrorP10FoundationE20localizedDescriptionSSvp::SYNTHESIZED::s:6Liquid0A13FilterFailureV",
+      "ownerAndName": "LiquidFilterFailure.localizedDescription",
+      "group": "explicit-host-and-filters",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:s5ErrorP10FoundationE20localizedDescriptionSSvp::SYNTHESIZED::s:6Liquid0A13RenderFailureV",
+      "ownerAndName": "LiquidRenderFailure.localizedDescription",
+      "group": "errors-and-diagnostics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:s5ErrorP10FoundationE20localizedDescriptionSSvp::SYNTHESIZED::s:6Liquid0A16SystemDescriptorV14AdmissionErrorO",
+      "ownerAndName": "LiquidSystemDescriptor.AdmissionError.localizedDescription",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:s5ErrorP10FoundationE20localizedDescriptionSSvp::SYNTHESIZED::s:6Liquid0A16TemplateRegistryV14AdmissionErrorO",
+      "ownerAndName": "LiquidTemplateRegistry.AdmissionError.localizedDescription",
+      "group": "composition-and-identity",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:s5ErrorP10FoundationE20localizedDescriptionSSvp::SYNTHESIZED::s:6Liquid0A17SystemEnvironmentV14AdmissionErrorO",
+      "ownerAndName": "LiquidSystemEnvironment.AdmissionError.localizedDescription",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:s5ErrorP10FoundationE20localizedDescriptionSSvp::SYNTHESIZED::s:6Liquid0A20SystemPolicyIdentityV14AdmissionErrorO",
+      "ownerAndName": "LiquidSystemPolicyIdentity.AdmissionError.localizedDescription",
+      "group": "closed-system-profile",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:s5ErrorP10FoundationE20localizedDescriptionSSvp::SYNTHESIZED::s:6Liquid0A5ErrorO",
+      "ownerAndName": "LiquidError.localizedDescription",
+      "group": "errors-and-diagnostics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    },
+    {
+      "id": "s:s5ErrorP10FoundationE20localizedDescriptionSSvp::SYNTHESIZED::s:6Liquid0A9JSONErrorV",
+      "ownerAndName": "LiquidJSONError.localizedDescription",
+      "group": "errors-and-diagnostics",
+      "predecessorClassification": "RETAINED_UNCHANGED_PROPOSED",
+      "classificationStatus": "PROPOSED",
+      "sourceCompatibility": "MATCHING_COMPILER_SYMBOL_AND_SIGNATURE_NOT_EXHAUSTIVE",
+      "semanticCompatibility": "NOT_FULLY_QUALIFIED"
+    }
+  ]
+}

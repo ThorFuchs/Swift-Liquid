@@ -1,0 +1,50 @@
+{
+  "schema": "swift-liquid-api03-capabilities/v1",
+  "status": "PROPOSED",
+  "predecessorCompileMatrix": {
+    "accepted": 26,
+    "rejected": 54,
+    "callShapeCount": 80,
+    "commit": "b034db0628be2bd81e3688cf857d11630f2b7dc0",
+    "evidence": "API-01-CONTINUATION/RENDER-CAPABILITY-MATRIX.json"
+  },
+  "proposedPolicies": [
+    {
+      "composition": "none / parsed dictionaries",
+      "hosts": true,
+      "fail": true,
+      "recover": true,
+      "metricsWithoutHosts": "EXISTING",
+      "metricsWithHosts": "NEW_IMPLEMENTATION_OBLIGATION"
+    },
+    {
+      "composition": "lazy sources + optional resolver",
+      "hosts": true,
+      "fail": true,
+      "recover": true,
+      "metricsWithoutHosts": "NEW_IMPLEMENTATION_OBLIGATION",
+      "metricsWithHosts": "NEW_IMPLEMENTATION_OBLIGATION",
+      "hostFail": "NEW_IMPLEMENTATION_OBLIGATION"
+    },
+    {
+      "composition": "eager exact registry",
+      "hosts": false,
+      "fail": true,
+      "recover": true,
+      "metricsWithoutHosts": "EXISTING",
+      "hostsTrue": "INTENTIONAL_REJECTION_BEFORE_CALLBACKS"
+    },
+    {
+      "composition": "closedSystemV1 resident environment",
+      "route": "SEPARATE_EXISTING_API",
+      "advancedReport": "DEFERRED",
+      "ordinaryHostRoots": "INTENTIONAL_REJECTION"
+    }
+  ],
+  "rules": [
+    "No claim of complete Cartesian product.",
+    "Known unsupported combinations reject before callbacks.",
+    "Lazy unused invalid sources remain unparsed; exact registry parses all entries before callbacks.",
+    "Metrics and structured diagnostics are implementation obligations where no existing combination exists."
+  ]
+}
