@@ -11,6 +11,18 @@ struct MetricsFile {
         let destination = Self.canonicalURL(URL(fileURLWithPath: path))
         let parent = destination.deletingLastPathComponent()
         let manager = FileManager.default
+        let sensitivity: Result<Bool?, any Error> = Result {
+            try parent.resourceValues(forKeys: [.volumeSupportsCaseSensitiveNamesKey]).volumeSupportsCaseSensitiveNames
+        }
+        let sensitive = (try? sensitivity.get()) ?? false
+        let protected = inputs + (output.map { [URL(fileURLWithPath: $0)] } ?? [])
+        for original in protected {
+            let other = Self.canonicalURL(original)
+            let samePath = CLIFileSafety.samePath(destination.path, other.path, caseSensitive: sensitive)
+            if samePath || Self.sameFile(destination, other) {
+                throw CLIError("Metrics destination must not alias an input or output file", code: "cli.usage.destination_alias")
+            }
+        }
         var isDirectory: ObjCBool = false
         guard manager.fileExists(atPath: parent.path, isDirectory: &isDirectory), isDirectory.boolValue,
               manager.isWritableFile(atPath: parent.path) else {
@@ -21,15 +33,8 @@ struct MetricsFile {
                 throw MetricsFileError("Metrics destination must be a regular file")
             }
         }
-        let sensitive = try parent.resourceValues(forKeys: [.volumeSupportsCaseSensitiveNamesKey]).volumeSupportsCaseSensitiveNames ?? false
-        let protected = inputs + (output.map { [URL(fileURLWithPath: $0)] } ?? [])
-        for original in protected {
-            let other = Self.canonicalURL(original)
-            let samePath = CLIFileSafety.samePath(destination.path, other.path, caseSensitive: sensitive)
-            if samePath || Self.sameFile(destination, other) {
-                throw MetricsFileError("Metrics destination must not alias an input or output file")
-            }
-        }
+        // Preserve the established failure when volume metadata cannot be read.
+        _ = try sensitivity.get()
         url = destination
     }
 

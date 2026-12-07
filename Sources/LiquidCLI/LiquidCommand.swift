@@ -49,10 +49,13 @@ struct LiquidCommand {
                 inputs += files.map(\.url)
                 try CLIFileSafety.validate(destinations: destinations, inputs: inputs)
             } else {
-                try CLIFileSafety.validate(destinations: [value], inputs: inputs + destinations.map { URL(fileURLWithPath: $0) })
+                let protected = inputs + destinations.map { URL(fileURLWithPath: $0) }
                 if role == "--metrics" {
                     stage = .output
-                    metricsFile = try MetricsFile(path: value, inputs: inputs + destinations.map { URL(fileURLWithPath: $0) }, output: nil)
+                    // MetricsFile performs the same protected-role preflight once.
+                    metricsFile = try MetricsFile(path: value, inputs: protected, output: nil)
+                } else {
+                    try CLIFileSafety.validate(destinations: [value], inputs: protected)
                 }
                 destinations.append(value)
             }
