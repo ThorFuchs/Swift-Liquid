@@ -3493,7 +3493,8 @@
         "Tests/LiquidTests/APII01ReportTests.swift",
         "Examples/ReportConsumer/Package.swift",
         "Examples/ReportConsumer/Sources/LiquidReportConsumer/main.swift",
-        "Scripts/ci.py"
+        "Scripts/ci.py",
+        "Tests/TestInventory.json"
       ]
     }
   ]
