@@ -76,6 +76,14 @@ with tempfile.TemporaryDirectory() as d:
   r=run(command,root);check('command-help-'+ '-'.join(command[:-1]),r.returncode==0 and b'Usage:' in r.stdout and b'Example:' in r.stdout,(r.returncode,r.stdout[:70]))
  r=run(['render','--help','--diagnostics','json','--diagnostics','text'],root)
  check('ambiguous-help-selector',r.returncode==2 and r.stderr.startswith(b'liquid:'),(r.returncode,r.stderr[:90]))
+ depRoot=root/'dep-root.liquid';depRoot.write_text('{% if %}')
+ r=run(['inspect','dependencies',depRoot,'--diagnostics','json'],root)
+ loc=json.loads(r.stderr)['diagnostics'][0].get('source')
+ check('dependency-root-syntax-identity',r.returncode==4 and loc=={'role':'root','extent':'unavailable'},loc)
+ depRoot.write_text('ok'); depParts=root/'dep-parts';depParts.mkdir();(depParts/'bad.liquid').write_text('{% if %}')
+ r=run(['inspect','dependencies',depRoot,'--partials',depParts,'--diagnostics','json'],root)
+ loc=json.loads(r.stderr)['diagnostics'][0].get('source')
+ check('dependency-partial-syntax-identity',r.returncode==4 and loc=={'role':'partial','name':'bad','extent':'unavailable'},loc)
  r=run(['render',source,'--unknown','--diagnostics','json'],root);check('selected-json-one-document',r.returncode==2 and r.stderr.endswith(b'\n') and json.loads(r.stderr)['schemaVersion']==1,(r.returncode,len(r.stderr)))
  # Search the actual encoded boundary, including the final newline.
  for label,char,ceiling in [('ascii','q',70000),('unicode','é',35000),('escaped','"',35000)]:

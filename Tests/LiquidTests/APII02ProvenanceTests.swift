@@ -38,6 +38,10 @@ import Liquid
             _ = try await engine.render(root, partialSources: [stored: "{% if %}"])
             Issue.record("Expected legacy syntax failure")
         } catch LiquidError.syntax {} catch { Issue.record("Legacy error changed: \(error)") }
+        do {
+            _ = try engine.inspectDependencies(template: "ok", templates: ["bad": "{% if %}"])
+            Issue.record("Expected legacy dependency syntax failure")
+        } catch LiquidError.syntax {} catch { Issue.record("Legacy dependency error changed: \(error)") }
     }
     @Test func recoveredSourceIdentityUsesStoredKey() async throws {
         let requested = "café", stored = "cafe\u{301}"
