@@ -1,0 +1,182 @@
+{
+  "schema": "swift-liquid-api02-command-matrix/v0-draft",
+  "status": "PARTIAL_SOURCE_AUDIT_AND_SCOPED_EXECUTABLE_PROBES",
+  "source": {
+    "designBaselineCommit": "b034db0628be2bd81e3688cf857d11630f2b7dc0",
+    "designBaselineTree": "449c22feea3253ff6bd6bfecc90baca216111a32",
+    "candidateCommit": "f649c43f9897a360fa484a7bbc3fc1c979f21649",
+    "candidateTree": "889f3cb6a6611d3821038dbbc94f6f66c01f7775",
+    "binarySHA256": "2701c3af7e61e48bc2c26288eabb0b4b80d8bb203d43333593b1e81cd4aeb923",
+    "binaryProvenance": "Built from candidate f649 by retained API-01 SwiftPM symbol extraction; debug build on macOS ARM64, Swift 6.4.2.",
+    "files": {
+      "Package.swift": "80db8ae2799f10a12c7d6d0c4fab8799c3ad1d73b1e9c3b9e2972ee086a14e63",
+      "Sources/LiquidCLI/LiquidCommand.swift": "23948e9bb79f9f7e41dcaa5022befd3ca994fef045b889b39a539da7fed258d0",
+      "Sources/LiquidCLI/DependencyCommand.swift": "8e4aae0edf9f21a9290a98051f057fc6f0f39bad82946a6bf87c254e1f20b006",
+      "Sources/LiquidCLI/MetricsFile.swift": "e1218158793094c8a13d2acf19825113232dbe2e1c4cd4ab5c2017c009c5e2d7",
+      "Documentation/CLI.md": "62c09d2b706805ee9765e7f0df0b0e07f80260287f7affcb8f8026359c9cfb3d",
+      "Sources/Liquid/Documentation.docc/CommandLine.md": "2fba29658dbc8ee351600a5d427074366e2213d25eb781ce1e9ea2278c085045",
+      "Scripts/check_cli.py": "838bc4a40a3194f3fc8cef4d2300b2dc08acc8941645282189ae8fd7141f3b2c",
+      "Scripts/check_dependencies.py": "1f8da8a85043f7b6210f963fb441bff136e77632c4203255ea687ebd3d467883",
+      "Documentation/Schemas/dependencies-v1.json": "96d21e55482fc5d2049e6d4f8cea74bcec32891ee8161c7d69e00580602550f6"
+    },
+    "api01Status": "Draft as evidenced by API-01 return; ratification not independently established."
+  },
+  "commonParser": "Recognized commands render/validate/analyze, exactly one positional template, each value option once, each flag at most once; unknown/missing options fail. --help after valid command is handled before argument validation.",
+  "commands": [
+    {
+      "command": "render",
+      "stdout": "exact rendered bytes unless --output; no automatic newline",
+      "stderr": "liquid: <error> newline on failure",
+      "exit": "0 success, 1 caught failure",
+      "effects": "data/partials reads; atomic output then independent metrics write",
+      "resource": "root 1 MiB, data 8 MiB, library defaults and partial-specific logic"
+    },
+    {
+      "command": "validate",
+      "stdout": "Valid Liquid template. newline",
+      "stderr": "liquid: <error> newline on failure",
+      "exit": "0 success, 1 caught failure",
+      "effects": "reads root only; no partial discovery",
+      "resource": "root 1 MiB; library parse defaults"
+    },
+    {
+      "command": "analyze",
+      "stdout": "text or schema-1 JSON plus newline",
+      "stderr": "liquid: <error> newline on failure",
+      "exit": "0 including dependency findings; 1 caught failure",
+      "effects": "reads root; optional dependency partial directory",
+      "resource": "root 1 MiB; library dependency limits and shared root/partial source admission"
+    },
+    {
+      "command": "--help / no arguments",
+      "stdout": "root help plus newline",
+      "stderr": "empty",
+      "exit": "0",
+      "effects": "none",
+      "resource": "not applicable"
+    },
+    {
+      "command": "--version",
+      "stdout": "Swift-Liquid 2.0.0 newline",
+      "stderr": "empty",
+      "exit": "0",
+      "effects": "none",
+      "resource": "not applicable"
+    }
+  ],
+  "options": [
+    {
+      "option": "TEMPLATE",
+      "argument": "exactly one positional path or -",
+      "commands": [
+        "render",
+        "validate",
+        "analyze"
+      ],
+      "default": null,
+      "notes": "options may occur before or after positional path; leading dash except - rejected; no -- terminator"
+    },
+    {
+      "option": "--data",
+      "argument": "one path or -",
+      "commands": [
+        "render"
+      ],
+      "default": "empty object",
+      "notes": "UTF-8 JSON object; 8,388,608 bytes; duplicate option rejected; - consumes stdin; double stdin not preflighted"
+    },
+    {
+      "option": "--partials",
+      "argument": "one directory",
+      "commands": [
+        "render",
+        "analyze --dependencies"
+      ],
+      "default": "none",
+      "notes": "recursive .liquid; render and dependency enumeration/admission differ"
+    },
+    {
+      "option": "--output",
+      "argument": "one path",
+      "commands": [
+        "render"
+      ],
+      "default": "stdout",
+      "notes": "atomic Foundation Data write after render; input alias allowed today; - is a literal file path"
+    },
+    {
+      "option": "--metrics",
+      "argument": "one path",
+      "commands": [
+        "render"
+      ],
+      "default": "off",
+      "notes": "separate schema 1; preflight aliases/parent; atomic write after output; - rejected"
+    },
+    {
+      "option": "--syntax-mode",
+      "argument": "lax | strict | strict2",
+      "commands": [
+        "render",
+        "validate",
+        "analyze"
+      ],
+      "default": "lax",
+      "notes": "invalid value rejected before input read"
+    },
+    {
+      "option": "--strict-filters",
+      "argument": "flag",
+      "commands": [
+        "render"
+      ],
+      "default": "false",
+      "notes": "duplicate rejected"
+    },
+    {
+      "option": "--format",
+      "argument": "text | json",
+      "commands": [
+        "analyze"
+      ],
+      "default": "text",
+      "notes": "render/validate reject; duplicate rejected"
+    },
+    {
+      "option": "--dependencies",
+      "argument": "flag",
+      "commands": [
+        "analyze"
+      ],
+      "default": "false",
+      "notes": "duplicate rejected; findings do not fail status"
+    },
+    {
+      "option": "--help",
+      "argument": "flag",
+      "commands": [
+        "root",
+        "after recognized command"
+      ],
+      "default": "off",
+      "notes": "after recognized command overrides other arguments before validation; -h only recognized alone at root"
+    },
+    {
+      "option": "--version",
+      "argument": "flag",
+      "commands": [
+        "root alone"
+      ],
+      "default": "off",
+      "notes": "hardcoded Swift-Liquid 2.0.0; other placements not accepted"
+    }
+  ],
+  "observations": "evidence/observations.json",
+  "unresolved": [
+    "Complete filesystem race and symlink behavior under concurrent mutation",
+    "Exact status and signal behavior for termination or cancellation",
+    "Cross-platform filesystem collision behavior",
+    "All malformed arguments and nonregular inputs",
+    "No new JSON schema or status is implemented"
+  ]
+}
