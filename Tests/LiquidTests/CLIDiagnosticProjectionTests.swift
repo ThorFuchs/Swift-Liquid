@@ -5,7 +5,7 @@ import Foundation
 @testable import LiquidCLI
 
 @Suite struct CLIDiagnosticProjectionTests {
-    @Test func invalidSourceCoordinatesAreRejected() {
+    @Test func invalidSourceCoordinatesAreRejected() async {
         let invalid: [LiquidSourceLocation] = [
             .init(sourceID: .root, extent: .exact(startUTF8: 8, endUTF8: 3), line: nil, column: nil),
             .init(sourceID: .root, extent: .containing(startUTF8: -1, endUTF8: 3), line: nil, column: nil),
@@ -27,6 +27,17 @@ import Foundation
         #expect(CLIFileSafety.samePath("/tmp/a", "/tmp/A", caseSensitive: false))
         let (cancelStatus, cancellation) = CLIDiagnostics.issue(CancellationError(), stage: .rendering)
         #expect(cancelStatus == 8 && cancellation["code"] as? String == "cli.cancelled")
+        let observed = await Task { () -> (Bool, Int32) in
+            withUnsafeCurrentTask { $0?.cancel() }
+            var stage: CLIStage = .arguments
+            do {
+                try await LiquidCommand.run(["validate", #filePath], stage: &stage)
+                return (false, 0)
+            } catch {
+                return (error is CancellationError, CLIDiagnostics.issue(error, stage: stage).0)
+            }
+        }.value
+        #expect(observed.0 && observed.1 == 8)
         let (ambiguousStatus, ambiguous) = CLIDiagnostics.issue(LiquidError.limitExceeded("nestingDepth"), stage: .rendering)
         #expect(ambiguousStatus == 6 && ambiguous["resource"] == nil)
         let specialized = LiquidIssue(code: .limitExceeded, phase: .inspection, message: "witness", source: nil, resource: .other("specialCapacity"))
