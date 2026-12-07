@@ -1,0 +1,51 @@
+// SPDX-License-Identifier: Apache-2.0
+import Testing
+import Foundation
+@testable import Liquid
+@testable import LiquidCLI
+
+@Suite struct CLIDiagnosticProjectionTests {
+    @Test func invalidSourceCoordinatesAreRejected() {
+        let invalid: [LiquidSourceLocation] = [
+            .init(sourceID: .root, extent: .exact(startUTF8: 8, endUTF8: 3), line: nil, column: nil),
+            .init(sourceID: .root, extent: .containing(startUTF8: -1, endUTF8: 3), line: nil, column: nil),
+            .init(sourceID: .root, extent: .point(utf8Offset: -1), line: nil, column: nil),
+            .init(sourceID: .root, extent: .unavailable, line: 0, column: nil),
+            .init(sourceID: .partial("x"), extent: .unavailable, line: nil, column: 0),
+        ]
+        for source in invalid {
+            let issue = LiquidIssue(code: .runtime, phase: .rendering, message: "witness", source: source, resource: nil)
+            let (status, diagnostic) = CLIDiagnostics.issue(LiquidOperationFailure(issue: issue), stage: .rendering)
+            #expect(status == 70)
+            #expect(diagnostic["code"] as? String == "cli.internal")
+            #expect(diagnostic["source"] == nil)
+        }
+    }
+    @Test func validPartialIdentityAndUnavailableExtentArePresented() throws {
+        let name = "cafe\u{301}👩‍💻"
+        let source = LiquidSourceLocation(sourceID: .partial(name), extent: .unavailable, line: nil, column: nil)
+        let issue = LiquidIssue(code: .syntax, phase: .compilation, message: "witness", source: source, resource: nil)
+        let (status, diagnostic) = CLIDiagnostics.issue(LiquidOperationFailure(issue: issue), stage: .compilation)
+        #expect(status == 4)
+        let data = CLIDiagnostics.document([diagnostic])
+        let object = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let items = try #require(object["diagnostics"] as? [[String: Any]])
+        let location = try #require(items.first?["source"] as? [String: Any])
+        #expect((location["name"] as? String).map { Array($0.utf8) } == Array(name.utf8))
+        #expect(location["extent"] as? String == "unavailable")
+        #expect(location["startUTF8"] == nil && location["line"] == nil)
+    }
+
+    @Test func oversizedPartialNameUsesBoundedOverflowDocument() throws {
+        let source = LiquidSourceLocation(sourceID: .partial(String(repeating: "é", count: 40_000)), extent: .unavailable, line: nil, column: nil)
+        let issue = LiquidIssue(code: .syntax, phase: .compilation, message: "witness", source: source, resource: nil)
+        let (status, diagnostic) = CLIDiagnostics.issue(LiquidOperationFailure(issue: issue), stage: .compilation)
+        let data = CLIDiagnostics.document([diagnostic])
+        let object = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let items = try #require(object["diagnostics"] as? [[String: Any]])
+        #expect(status == 4)
+        #expect(data.count <= 65_536 && data.last == 10)
+        #expect(items.count == 1 && items.first?["code"] as? String == "cli.diagnostics_overflow")
+    }
+
+}

@@ -136,6 +136,10 @@ struct CLIDiagnostics {
             for d in diagnostics { let message = d["message"] as? String ?? "Unknown error"; try? FileHandle.standardError.write(contentsOf: Data("liquid: \(message)\n".utf8)) }
             return
         }
+        try? FileHandle.standardError.write(contentsOf: document(diagnostics))
+    }
+
+    static func document(_ diagnostics: [[String: Any]]) -> Data {
         let fallback: [String: Any] = ["code":"cli.diagnostics_overflow", "phase":"output", "severity":"error", "message":"Diagnostic output exceeds the presentation limit"]
         func encode(_ items: [[String: Any]]) -> Data? {
             // Avoid serializing unbounded callback-provided messages or names.
@@ -150,7 +154,6 @@ struct CLIDiagnostics {
             guard let data = try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys, .withoutEscapingSlashes]), data.count < maximum else { return nil }
             return data + Data([10])
         }
-        let data = encode(diagnostics) ?? encode([fallback])!
-        try? FileHandle.standardError.write(contentsOf: data)
+        return encode(diagnostics) ?? encode([fallback])!
     }
 }

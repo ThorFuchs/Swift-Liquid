@@ -80,7 +80,11 @@ struct CLICommandModel {
         case []: return rootHelp
         case ["render"]: return help(.render)
         case ["validate"]: return help(.validate)
-        case ["inspect", "template"], ["analyze"]: return help(.inspectTemplate)
+        case ["inspect"]:
+            return "Inspect template structure or dependencies.\nUsage: liquid inspect template|dependencies TEMPLATE [OPTIONS]\nUse the selected subcommand with --help for its options."
+        case ["analyze"]:
+            return help(.inspectTemplate) + "\nCompatibility: liquid analyze TEMPLATE [--dependencies] [--partials DIR] [--format text|json]."
+        case ["inspect", "template"]: return help(.inspectTemplate)
         case ["inspect", "dependencies"]: return help(.inspectDependencies)
         default: throw CLIError("Invalid help invocation")
         }

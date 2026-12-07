@@ -7,3 +7,5 @@ The report route now carries a known selected partial identity through lazy and 
 The API-I01 tests `lazyPartialSyntaxErrorIsNotReportedAsRuntime` and `exactRegistryParsesUnusedPartialAndRespectsMode` previously asserted an absent source. API-I02's ratified source-identity contract intentionally changes those two assertions to the selected partial plus an unavailable extent. Their original assertions, test-first failing observations and predecessor commit remain preserved. The predecessor CLI `--version` assertion similarly changes from `2.0.0` to `development` for an unversioned source build. Its original assertion and failing run are retained.
 
 The raw API-03 diagnostic schema and all six library codes remain unchanged. No byte range is reconstructed from error text. CLI diagnostics are bounded by the encoded JSON size and do not claim that callback-originated messages are sanitized.
+
+The dependency CLI capacity assertions in `Scripts/check_dependencies.py` now require exit 6 for `dependencyTemplates` and `dependencyNameBytes`, as ratified for resource exhaustion. Their original exit-1 assertions and the failed API-I02 native attempt remain preserved.

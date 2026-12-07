@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 """Additional observable command and filesystem admission controls."""
-import json, os, subprocess, sys, tempfile
+import json, os, signal, subprocess, sys, tempfile
 from pathlib import Path
 binary=str(Path(sys.argv[1]).resolve()); failures=[]
 def check(name, ok, detail):
@@ -50,6 +50,11 @@ with tempfile.TemporaryDirectory() as d:
  check('argument-order-stdin-first',r.returncode==2 and diagnostic(r)=='cli.usage.stdin_conflict',(r.returncode,diagnostic(r)))
  r=run(['render','-','--syntax-mode','invalid','--data','-','--diagnostics','json'],root)
  check('argument-order-syntax-first',r.returncode==2 and diagnostic(r)=='cli.usage.invalid',(r.returncode,diagnostic(r)))
+ for command in [['inspect','--help'],['analyze','--help']]:
+  r=run(command,root);check('group-help-'+command[0],r.returncode==0 and b'Usage:' in r.stdout,(r.returncode,r.stdout[:70]))
+ p=subprocess.Popen([binary,'render',str(fifo)],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+ p.terminate();p.communicate(timeout=5)
+ check('signal-termination',p.returncode == -signal.SIGTERM,p.returncode)
  r=run(['render',source,'--diagnostics','json','--diagnostics','text'],root);check('ambiguous-selector-text',r.returncode==2 and r.stderr.startswith(b'liquid:'),(r.returncode,r.stderr[:90]))
  name=root/'-starts-dash';name.write_text('good');r=run(['render','--','-starts-dash'],root);check('end-options',r.returncode==0 and r.stdout==b'good',(r.returncode,r.stderr[:90]))
  # Direct parser inputs provide verified source identity but no invented byte extent.

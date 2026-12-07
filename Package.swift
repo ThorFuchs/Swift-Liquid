@@ -13,7 +13,7 @@ let package = Package(
     targets: [
         .target(name: "Liquid"),
         .executableTarget(name: "LiquidCLI", dependencies: ["Liquid"]),
-        .testTarget(name: "LiquidTests", dependencies: ["Liquid"], resources: [.copy("Fixtures")])
+        .testTarget(name: "LiquidTests", dependencies: ["Liquid", "LiquidCLI"], resources: [.copy("Fixtures")])
     ],
     swiftLanguageModes: [.v6]
 )

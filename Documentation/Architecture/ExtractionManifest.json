@@ -3510,8 +3510,8 @@
         "Sources/Liquid/Rendering/Renderer+ControlFlow.swift", "Sources/Liquid/Rendering/Renderer+NodeRendering.swift",
         "Sources/LiquidCLI/CLICommandModel.swift", "Sources/LiquidCLI/CLIDiagnostics.swift", "Sources/LiquidCLI/CLIFileSafety.swift",
         "Sources/LiquidCLI/CLIReleaseIdentity.swift", "Sources/LiquidCLI/LiquidCommand.swift", "Sources/LiquidCLI/DependencyCommand.swift", "Sources/LiquidCLI/MetricsFile.swift",
-        "Tests/LiquidTests/APII01ReportTests.swift", "Tests/LiquidTests/APII02ProvenanceTests.swift", "Tests/TestInventory.json",
-        "Scripts/check_cli.py", "Scripts/check_api_i02_cli.py", "Scripts/check_api_i02_extended.py", "Scripts/check_cli_documentation.py", "Scripts/cli_release_identity.py", "Scripts/ci.py",
+        "Tests/LiquidTests/APII01ReportTests.swift", "Tests/LiquidTests/APII02ProvenanceTests.swift", "Tests/LiquidTests/CLIDiagnosticProjectionTests.swift", "Tests/TestInventory.json", "Package.swift",
+        "Scripts/check_cli.py", "Scripts/check_dependencies.py", "Scripts/check_api_i02_cli.py", "Scripts/check_api_i02_extended.py", "Scripts/check_cli_documentation.py", "Scripts/cli_release_identity.py", "Scripts/ci.py",
         "Documentation/CLI.md", "Documentation/CLI-Migration-3.0.md", "Documentation/ReportRendering.md", "Documentation/Architecture/PublicSurface/API-I02/IMPLEMENTATION-NOTES.md",
         "Sources/Liquid/Documentation.docc/CommandLine.md", "README.md", "Examples/READMEConsumer/Sources/LiquidREADMEConsumer/main.swift"
       ]

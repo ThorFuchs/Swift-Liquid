@@ -1,6 +1,9 @@
 {
   "schemaVersion": 1,
   "functions": {
+    "LiquidTests.CLIDiagnosticProjectionTests/invalidSourceCoordinatesAreRejected()": null,
+    "LiquidTests.CLIDiagnosticProjectionTests/validPartialIdentityAndUnavailableExtentArePresented()": null,
+    "LiquidTests.CLIDiagnosticProjectionTests/oversizedPartialNameUsesBoundedOverflowDocument()": null,
     "LiquidTests.APII02ProvenanceTests/originalLinesAndNestedPartialIdentities()": null,
     "LiquidTests.APII02ProvenanceTests/multilineRecoveryRetainsKnownSourceWithoutSyntheticCoordinates()": null,
     "LiquidTests.APII02ProvenanceTests/parsedSourceIdentityUsesStoredKey()": null,
