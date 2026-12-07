@@ -66,4 +66,15 @@ import Liquid
         #expect(requested != "alias")
     }
 
+    @Test func multilineRecoveryRetainsKnownSourceWithoutSyntheticCoordinates() async throws {
+        let root = try LiquidTemplate("{% liquid\n echo 'x' | refuse\n %}")
+        let engine = try LiquidEngine(filters: [LiquidFilter("refuse") { _, _, _ in throw LiquidFilterFailure("witness") }])
+        let report = try await engine.renderReport(root, options: .init(policy: .recover))
+        let issue = try #require(report.diagnostics.first)
+        let source = try #require(issue.source)
+        if case .root = source.sourceID {} else { Issue.record("Expected root identity") }
+        if case .unavailable = source.extent {} else { Issue.record("Unexpected source extent") }
+        #expect(source.line == nil && source.column == nil)
+    }
+
 }
