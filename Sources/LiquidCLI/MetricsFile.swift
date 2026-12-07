@@ -25,8 +25,7 @@ struct MetricsFile {
         let protected = inputs + (output.map { [URL(fileURLWithPath: $0)] } ?? [])
         for original in protected {
             let other = Self.canonicalURL(original)
-            let samePath = sensitive ? destination.path == other.path
-                : destination.path.compare(other.path, options: [.caseInsensitive]) == .orderedSame
+            let samePath = CLIFileSafety.samePath(destination.path, other.path, caseSensitive: sensitive)
             if samePath || Self.sameFile(destination, other) {
                 throw MetricsFileError("Metrics destination must not alias an input or output file")
             }

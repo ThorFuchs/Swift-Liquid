@@ -20,6 +20,11 @@ import Foundation
             #expect(diagnostic["code"] as? String == "cli.internal")
             #expect(diagnostic["source"] == nil)
         }
+        // On a case-sensitive filesystem canonically equivalent byte spellings
+        // are not assumed to be the same path; actual inode aliases are checked separately.
+        #expect(!CLIFileSafety.samePath("/tmp/café", "/tmp/cafe\u{301}", caseSensitive: true))
+        #expect(CLIFileSafety.samePath("/tmp/a", "/tmp/a", caseSensitive: true))
+        #expect(CLIFileSafety.samePath("/tmp/a", "/tmp/A", caseSensitive: false))
         let (cancelStatus, cancellation) = CLIDiagnostics.issue(CancellationError(), stage: .rendering)
         #expect(cancelStatus == 8 && cancellation["code"] as? String == "cli.cancelled")
         let (ambiguousStatus, ambiguous) = CLIDiagnostics.issue(LiquidError.limitExceeded("nestingDepth"), stage: .rendering)

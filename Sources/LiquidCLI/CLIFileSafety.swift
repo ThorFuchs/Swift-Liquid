@@ -45,13 +45,18 @@ enum CLIFileSafety {
         return result
     }
 
+    static func samePath(_ first: String, _ second: String, caseSensitive: Bool) -> Bool {
+        if caseSensitive { return first.utf8.elementsEqual(second.utf8) }
+        return first.compare(second, options: [.caseInsensitive]) == .orderedSame
+    }
+
     static func validate(destinations: [String], inputs: [URL]) throws {
         let urls = destinations.map { MetricsFile.canonicalURL(URL(fileURLWithPath: $0)) }
         for (i, destination) in urls.enumerated() {
             let parent = destination.deletingLastPathComponent()
             let sensitive = (try? parent.resourceValues(forKeys: [.volumeSupportsCaseSensitiveNamesKey]).volumeSupportsCaseSensitiveNames) ?? false
             for other in inputs.map(MetricsFile.canonicalURL) + Array(urls.prefix(i)) {
-                let samePath = sensitive ? destination.path == other.path : destination.path.compare(other.path, options: [.caseInsensitive]) == .orderedSame
+                let samePath = samePath(destination.path, other.path, caseSensitive: sensitive)
                 if samePath || MetricsFile.sameFile(destination, other) { throw CLIError("Output destination aliases a protected file", code: "cli.usage.destination_alias") }
             }
         }

@@ -27,7 +27,7 @@ struct CLICommandModel {
         "--partials": "DIR containing explicit .liquid partials",
         "--output": "PATH for atomic complete output",
         "--metrics": "PATH for separate metrics JSON",
-        "--strict-filters": "fail on unknown filters",
+        "--strict-filters": "fail on unknown filters; default off",
         "--format": "text|json; default text"
     ]
     static func definition(_ op: Operation) -> Definition {
@@ -49,6 +49,7 @@ struct CLICommandModel {
       liquid --help | --version
     Use 'liquid COMMAND --help' for options. TEMPLATE may be '-' for stdin.
     Exit: 0 success, 2 usage, 3 input, 4 syntax, 5 rendering, 6 limit, 7 output, 8 cancellation, 70 internal.
+    Example: liquid validate page.liquid
     """
     static func help(_ op: Operation) -> String {
         let definition = definition(op)
@@ -81,9 +82,9 @@ struct CLICommandModel {
         case ["render"]: return help(.render)
         case ["validate"]: return help(.validate)
         case ["inspect"]:
-            return "Inspect template structure or dependencies.\nUsage: liquid inspect template|dependencies TEMPLATE [OPTIONS]\nUse the selected subcommand with --help for its options."
+            return "Inspect template structure or dependencies.\nUsage: liquid inspect template|dependencies TEMPLATE [OPTIONS]\nUse the selected subcommand with --help for its options.\nExample: liquid inspect template page.liquid"
         case ["analyze"]:
-            return help(.inspectTemplate) + "\nCompatibility: liquid analyze TEMPLATE [--dependencies] [--partials DIR] [--format text|json]."
+            return help(.inspectTemplate) + "\nCompatibility: liquid analyze TEMPLATE [--dependencies] [--partials DIR] [--format text|json].\nExample: liquid analyze page.liquid --dependencies"
         case ["inspect", "template"]: return help(.inspectTemplate)
         case ["inspect", "dependencies"]: return help(.inspectDependencies)
         default: throw CLIError("Invalid help invocation")
