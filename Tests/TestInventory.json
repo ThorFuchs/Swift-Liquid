@@ -491,6 +491,7 @@
     "LiquidTests.RegistryConformanceAuditTests/concurrentRendersAndRegistryAuditPreserveRequestIsolation()"
   ],
   "adversarialFunctions": [
+    "LiquidTests.APII01ReportTests/cancellationRemainsCancellation()",
     "LiquidTests.HostObjectTests/cancellationDuringOptedInPartialHostAccessPreservesReuse()",
     "LiquidTests.HostObjectTests/cancellationTakesPrecedenceOverExplicitHostFailure()",
     "LiquidTests.HostObjectTests/cancellationDuringNestedHostAccessPreservesReuse()",
