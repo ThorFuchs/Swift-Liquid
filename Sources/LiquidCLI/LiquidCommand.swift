@@ -62,7 +62,7 @@ struct LiquidCommand {
         if command.operation == .inspectDependencies {
             let partials = try readDependencyPartials(files, rootSourceBytes: source.utf8.count)
             stage = .inspection
-            let result = try LiquidEngine().inspectDependencies(template: source, templates: partials, syntaxMode: mode)
+            let result = try LiquidEngine().inspectDependenciesForCLI(template: source, templates: partials, syntaxMode: mode)
             stage = .output
             try writeDependencies(result, format: command.format)
             return

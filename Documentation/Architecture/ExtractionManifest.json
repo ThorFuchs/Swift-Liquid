@@ -3506,7 +3506,7 @@
         "Retain existing parsed-partial and dependency dictionary paths, schema meanings and compatibility inspection routes."
       ],
       "files": [
-        "Sources/Liquid/LiquidEngine.swift", "Sources/Liquid/LiquidReport.swift",
+        "Sources/Liquid/LiquidEngine.swift", "Sources/Liquid/LiquidReport.swift", "Sources/Liquid/LiquidDependencyInspection.swift",
         "Sources/Liquid/Rendering/Renderer+ControlFlow.swift", "Sources/Liquid/Rendering/Renderer+NodeRendering.swift",
         "Sources/LiquidCLI/CLICommandModel.swift", "Sources/LiquidCLI/CLIDiagnostics.swift", "Sources/LiquidCLI/CLIFileSafety.swift",
         "Sources/LiquidCLI/CLIReleaseIdentity.swift", "Sources/LiquidCLI/LiquidCommand.swift", "Sources/LiquidCLI/DependencyCommand.swift", "Sources/LiquidCLI/MetricsFile.swift",

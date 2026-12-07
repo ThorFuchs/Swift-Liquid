@@ -35,6 +35,17 @@ struct CLIDiagnostics {
         func item(_ code: String, _ phase: String, _ message: String) -> [String: Any] {
             ["code": code, "phase": phase, "severity": "error", "message": message]
         }
+        if let e = error as? LiquidDependencySyntaxFailure {
+            let (status, base) = issue(e.error, stage: .compilation)
+            if status == 4 {
+                var value = base
+                var source: [String: Any] = ["extent": "unavailable"]
+                switch e.sourceID { case .root: source["role"] = "root"; case .partial(let name): source["role"] = "partial"; source["name"] = name }
+                value["source"] = source
+                return (status, value)
+            }
+            return (status, base)
+        }
         if let e = error as? CLIParsingFailure {
             let (status, base) = issue(e.underlying, stage: .compilation)
             if status == 4 {

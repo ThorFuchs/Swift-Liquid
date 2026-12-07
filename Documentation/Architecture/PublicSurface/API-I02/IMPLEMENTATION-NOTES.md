@@ -9,3 +9,5 @@ The API-I01 tests `lazyPartialSyntaxErrorIsNotReportedAsRuntime` and `exactRegis
 The raw API-03 diagnostic schema and all six library codes remain unchanged. No byte range is reconstructed from error text. CLI diagnostics are bounded by the encoded JSON size and do not claim that callback-originated messages are sanitized.
 
 The dependency CLI capacity assertions in `Scripts/check_dependencies.py` now require exit 6 for `dependencyTemplates` and `dependencyNameBytes`, as ratified for resource exhaustion. Their original exit-1 assertions and the failed API-I02 native attempt remain preserved.
+
+Dependency inspection uses a package-scoped seam around the same admission, parse and graph implementation to retain the actual root or partial identity when parsing fails. Public inspection methods continue to throw their existing errors. The seam does not change public API, reparse a source or reset a budget.
