@@ -1,0 +1,31 @@
+/private/tmp/api01-continuation/probes/raw__closed_system__hosts__located.swift:3:46: error: extra arguments at positions #3, #4 in call
+1 | import Liquid
+2 | func probe(engine: LiquidEngine, raw: String, parsed: LiquidTemplate, context: LiquidObject, registry: LiquidTemplateRegistry, hosts: [LiquidHostObject], resolver: LiquidTemplateNameResolver, environment: LiquidSystemEnvironment) async throws {
+3 |   _ = try await engine.renderLocatingFailures(template: raw, environment: environment, hostObjects: hosts, registry: registry)
+  |                                              `- error: extra arguments at positions #3, #4 in call
+4 | }
+5 | 
+
+/Users/thorfuchs/.codex/worktrees/api01/Swift-Liquid/Sources/Liquid/LiquidEngine.swift:144:17: note: 'renderLocatingFailures(_:context:templates:)' declared here
+142 |     /// - Returns: The complete output when rendering succeeds.
+143 |     /// - Throws: A located Liquid failure, or an unchanged terminal error.
+144 |     public func renderLocatingFailures(_ template: LiquidTemplate, context: LiquidObject = [:],
+    |                 `- note: 'renderLocatingFailures(_:context:templates:)' declared here
+145 |                                        templates: [String: LiquidTemplate] = [:]) async throws -> String {
+146 |         try await perform(template, context: context, templates: templates, recovering: false, locateFailures: true).result.output
+
+/private/tmp/api01-continuation/probes/raw__closed_system__hosts__located.swift:3:75: error: cannot convert value of type 'LiquidSystemEnvironment' to expected argument type 'LiquidTemplate'
+1 | import Liquid
+2 | func probe(engine: LiquidEngine, raw: String, parsed: LiquidTemplate, context: LiquidObject, registry: LiquidTemplateRegistry, hosts: [LiquidHostObject], resolver: LiquidTemplateNameResolver, environment: LiquidSystemEnvironment) async throws {
+3 |   _ = try await engine.renderLocatingFailures(template: raw, environment: environment, hostObjects: hosts, registry: registry)
+  |                                                                           `- error: cannot convert value of type 'LiquidSystemEnvironment' to expected argument type 'LiquidTemplate'
+4 | }
+5 | 
+
+/private/tmp/api01-continuation/probes/raw__closed_system__hosts__located.swift:3:57: error: cannot convert value of type 'String' to expected argument type '[String : LiquidTemplate]'
+1 | import Liquid
+2 | func probe(engine: LiquidEngine, raw: String, parsed: LiquidTemplate, context: LiquidObject, registry: LiquidTemplateRegistry, hosts: [LiquidHostObject], resolver: LiquidTemplateNameResolver, environment: LiquidSystemEnvironment) async throws {
+3 |   _ = try await engine.renderLocatingFailures(template: raw, environment: environment, hostObjects: hosts, registry: registry)
+  |                                                         `- error: cannot convert value of type 'String' to expected argument type '[String : LiquidTemplate]'
+4 | }
+5 | 

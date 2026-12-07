@@ -1,0 +1,23 @@
+/private/tmp/api01-continuation/probes/raw__closed_system__values__located.swift:3:98: error: extra argument 'registry' in call
+1 | import Liquid
+2 | func probe(engine: LiquidEngine, raw: String, parsed: LiquidTemplate, context: LiquidObject, registry: LiquidTemplateRegistry, hosts: [LiquidHostObject], resolver: LiquidTemplateNameResolver, environment: LiquidSystemEnvironment) async throws {
+3 |   _ = try await engine.renderLocatingFailures(template: raw, environment: environment, registry: registry)
+  |                                                                                                  `- error: extra argument 'registry' in call
+4 | }
+5 | 
+
+/private/tmp/api01-continuation/probes/raw__closed_system__values__located.swift:3:75: error: cannot convert value of type 'LiquidSystemEnvironment' to expected argument type 'LiquidTemplate'
+1 | import Liquid
+2 | func probe(engine: LiquidEngine, raw: String, parsed: LiquidTemplate, context: LiquidObject, registry: LiquidTemplateRegistry, hosts: [LiquidHostObject], resolver: LiquidTemplateNameResolver, environment: LiquidSystemEnvironment) async throws {
+3 |   _ = try await engine.renderLocatingFailures(template: raw, environment: environment, registry: registry)
+  |                                                                           `- error: cannot convert value of type 'LiquidSystemEnvironment' to expected argument type 'LiquidTemplate'
+4 | }
+5 | 
+
+/private/tmp/api01-continuation/probes/raw__closed_system__values__located.swift:3:57: error: cannot convert value of type 'String' to expected argument type '[String : LiquidTemplate]'
+1 | import Liquid
+2 | func probe(engine: LiquidEngine, raw: String, parsed: LiquidTemplate, context: LiquidObject, registry: LiquidTemplateRegistry, hosts: [LiquidHostObject], resolver: LiquidTemplateNameResolver, environment: LiquidSystemEnvironment) async throws {
+3 |   _ = try await engine.renderLocatingFailures(template: raw, environment: environment, registry: registry)
+  |                                                         `- error: cannot convert value of type 'String' to expected argument type '[String : LiquidTemplate]'
+4 | }
+5 | 

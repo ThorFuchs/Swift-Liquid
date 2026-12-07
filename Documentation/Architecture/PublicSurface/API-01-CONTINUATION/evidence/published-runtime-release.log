@@ -1,0 +1,26 @@
+Building for debugging...
+[Planning deferred tasks]
+[23 / 38]
+[24 / 39] Liquid
+[33 / 84]
+[36 / 84]
+[41 / 84]
+[43 / 84]
+[47 / 84]
+[49 / 84]
+[52 / 84]
+[55 / 84]
+[57 / 84]
+[58 / 84]
+[69 / 84] Liquid
+[78 / 85]
+[80 / 87] Probe-product
+[82 / 87] Liquid
+[85 / 87] Probe-product
+Build complete! (9,76 sec)
+RAW 42
+REUSE Hello, A&amp;B!
+REGISTRY APB
+METRICS Hello, Ada! 0 27 11
+RECOVERY "ALiquid error (line 1): Filter \'deny\' failed: witnessB" 1 Filter 'deny' failed: witness
+ERROR Liquid.LiquidError Liquid render: Filter 'deny' failed: witness

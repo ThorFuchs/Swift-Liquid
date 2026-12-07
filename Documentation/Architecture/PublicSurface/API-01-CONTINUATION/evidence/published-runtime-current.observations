@@ -1,0 +1,6 @@
+RAW 42
+REUSE Hello, A&amp;B!
+REGISTRY APB
+METRICS Hello, Ada! 0 27 11
+RECOVERY "ALiquid error (line 1): Filter \'deny\' failed: witnessB" 1 Filter 'deny' failed: witness
+ERROR Liquid.LiquidError Liquid render: Filter 'deny' failed: witness

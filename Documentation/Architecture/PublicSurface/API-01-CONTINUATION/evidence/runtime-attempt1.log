@@ -1,0 +1,42 @@
+Building for debugging...
+[Planning deferred tasks]
+[23 / 38]
+[24 / 39] Liquid
+[34 / 84]
+[36 / 84]
+[41 / 84]
+[42 / 84]
+[43 / 84]
+[47 / 84]
+[49 / 84]
+[52 / 84]
+[55 / 84]
+[57 / 84]
+[58 / 84]
+[69 / 84] Liquid
+[70 / 84] Liquid
+[78 / 85] Probe-product
+error: SwiftCompile normal arm64 failed with a nonzero exit code. Command line:     cd /private/tmp
+    
+/private/tmp/api01-runtime/Sources/Probe/main.swift:5:15: error: 'Mutex' is only available in macOS 15.0 or newer
+ 2 | import Synchronization
+ 3 | 
+ 4 | final class Recorder: Sendable {
+   |             `- note: add '@available' attribute to enclosing class
+ 5 |  let events = Mutex<[String]>([])
+   |               `- error: 'Mutex' is only available in macOS 15.0 or newer
+ 6 |  func add(_ value:String) { events.withLock { $0.append(value) } }
+ 7 |  func take() -> [String] { events.withLock { let old=$0; $0=[]; return old } }
+
+/private/tmp/api01-runtime/Sources/Probe/main.swift:5:29: error: 'init(_:)' is only available in macOS 15.0 or newer
+ 2 | import Synchronization
+ 3 | 
+ 4 | final class Recorder: Sendable {
+   |             `- note: add '@available' attribute to enclosing class
+ 5 |  let events = Mutex<[String]>([])
+   |                             `- error: 'init(_:)' is only available in macOS 15.0 or newer
+ 6 |  func add(_ value:String) { events.withLock { $0.append(value) } }
+ 7 |  func take() -> [String] { events.withLock { let old=$0; $0=[]; return old } }
+Failed frontend command:
+/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -emit-module -experimental-skip-non-inlinable-function-bodies-without-types /private/tmp/api01-runtime/Sources/Probe/main.swift -target arm64-apple-macos14.0 -disable-cross-import-overlay-search -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins/libFoundationMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/bin/swift-plugin-server\#FoundationMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins/libObservationMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/bin/swift-plugin-server\#ObservationMacros -load-resolved-plugin /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/swift/host/plugins/libSwiftMacros.dylib\#/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/bin/swift-plugin-server\#SwiftMacros -disable-implicit-swift-modules -Xcc -fno-implicit-modules -Xcc -fno-implicit-module-maps -explicit-swift-module-map-file /private/tmp/api01-runtime-build/out/Intermediates.noindex/APICapabilityProbe.build/Debug/Probe-p.build/Objects-normal/arm64/Probe-dependencies-1.json -Xllvm -aarch64-use-tbi -enable-objc-interop -stack-check -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.2.sdk -I /private/tmp/api01-runtime-build/out/Products/Debug -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /private/tmp/api01-runtime-build/out/Products/Debug/PackageFrameworks -F /private/tmp/api01-runtime-build/out/Products/Debug -F /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -module-cache-path /private/tmp/api01-runtime-build/out/Intermediates.noindex/SwiftExplicitPrecompiledModules -no-color-diagnostics -Xcc -fno-color-diagnostics -enable-testing -g -debug-info-format\=dwarf -dwarf-version\=4 -swift-version 6 -Onone -D SWIFT_PACKAGE -D DEBUG -D Xcode -serialize-debugging-options -enable-experimental-feature DebugDescriptionMacro -empty-abi-descriptor -validate-clang-modules-once -clang-build-session-file /private/tmp/api01-runtime-build/out/ModuleCache.noindex/Session.modulevalidation -Xcc -working-directory -Xcc /private/tmp -enable-anonymous-context-mangled-names -file-compilation-dir /private/tmp -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -Xcc -ivfsstatcache -Xcc /private/tmp/api01-runtime-build/out/SDKStatCaches.noindex/macosx27.2-26B116-a0facfad118c1a7a18f0aad9463f6549a7ff82d74745d5ef33555b35c4238456.sdkstatcache -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -Xcc -I/private/tmp/api01-runtime-build/out/Products/Debug/include -Xcc -I/private/tmp/api01-runtime-build/out/Intermediates.noindex/APICapabilityProbe.build/Debug/Probe-p.build/DerivedSources-normal/arm64 -Xcc -I/private/tmp/api01-runtime-build/out/Intermediates.noindex/APICapabilityProbe.build/Debug/Probe-p.build/DerivedSources/arm64 -Xcc -I/private/tmp/api01-runtime-build/out/Intermediates.noindex/APICapabilityProbe.build/Debug/Probe-p.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -no-auto-bridging-header-chaining -module-name Probe -package-name api01_runtime -const-gather-protocols-file /private/tmp/api01-runtime-build/out/Intermediates.noindex/APICapabilityProbe.build/Debug/Probe-p.build/Objects-normal/arm64/Probe_const_extract_protocols.json -disable-clang-spi -clang-target arm64-apple-macos27.2 -target-sdk-version 27.2 -target-sdk-name macosx27.2 -in-process-plugin-server-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/libSwiftInProcPluginServer.dylib -emit-module-doc-path /private/tmp/api01-runtime-build/out/Intermediates.noindex/APICapabilityProbe.build/Debug/Probe-p.build/Objects-normal/arm64/Probe.swiftdoc -emit-module-source-info-path /private/tmp/api01-runtime-build/out/Intermediates.noindex/APICapabilityProbe.build/Debug/Probe-p.build/Objects-normal/arm64/Probe.swiftsourceinfo -serialize-diagnostics-path /private/tmp/api01-runtime-build/out/Intermediates.noindex/APICapabilityProbe.build/Debug/Probe-p.build/Objects-normal/arm64/Probe-primary-emit-module.dia -emit-dependencies-path /private/tmp/api01-runtime-build/out/Intermediates.noindex/APICapabilityProbe.build/Debug/Probe-p.build/Objects-normal/arm64/Probe-primary-emit-module.d -parse-as-library -o /private/tmp/api01-runtime-build/out/Intermediates.noindex/APICapabilityProbe.build/Debug/Probe-p.build/Objects-normal/arm64/Probe.swiftmodule -emit-abi-descriptor-path /private/tmp/api01-runtime-build/out/Intermediates.noindex/APICapabilityProbe.build/Debug/Probe-p.build/Objects-normal/arm64/Probe.abi.json
+error: Build failed

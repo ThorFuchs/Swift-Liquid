@@ -1,0 +1,15 @@
+/private/tmp/api01-continuation/probes/raw__lazy_resolver__hosts__metrics.swift:3:41: error: extra arguments at positions #3, #4, #5 in call
+1 | import Liquid
+2 | func probe(engine: LiquidEngine, raw: String, parsed: LiquidTemplate, context: LiquidObject, registry: LiquidTemplateRegistry, hosts: [LiquidHostObject], resolver: LiquidTemplateNameResolver, environment: LiquidSystemEnvironment) async throws {
+3 |   _ = try await engine.renderWithMetrics(template: raw, context: context, hostObjects: hosts, partialSources: [:], resolver: resolver)
+  |                                         `- error: extra arguments at positions #3, #4, #5 in call
+4 | }
+5 | 
+
+/Users/thorfuchs/.codex/worktrees/api01/Swift-Liquid/Sources/Liquid/LiquidEngine.swift:265:17: note: 'renderWithMetrics(template:context:templates:syntaxMode:)' declared here
+263 |     /// - Returns: Complete output and timing/budget observations.
+264 |     /// - Throws: Syntax, runtime, invalid-value, quota or cancellation errors.
+265 |     public func renderWithMetrics(template: String, context: LiquidObject = [:], templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult {
+    |                 `- note: 'renderWithMetrics(template:context:templates:syntaxMode:)' declared here
+266 |         try await measureSource(template, context: context, templates: templates, syntaxMode: syntaxMode, recovering: false)
+267 |     }

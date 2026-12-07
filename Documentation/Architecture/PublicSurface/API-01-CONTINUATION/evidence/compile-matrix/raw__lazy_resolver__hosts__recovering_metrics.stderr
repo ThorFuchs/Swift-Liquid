@@ -1,0 +1,15 @@
+/private/tmp/api01-continuation/probes/raw__lazy_resolver__hosts__recovering_metrics.swift:3:55: error: extra arguments at positions #3, #4, #5 in call
+1 | import Liquid
+2 | func probe(engine: LiquidEngine, raw: String, parsed: LiquidTemplate, context: LiquidObject, registry: LiquidTemplateRegistry, hosts: [LiquidHostObject], resolver: LiquidTemplateNameResolver, environment: LiquidSystemEnvironment) async throws {
+3 |   _ = try await engine.renderWithDiagnosticsAndMetrics(template: raw, context: context, hostObjects: hosts, partialSources: [:], resolver: resolver)
+  |                                                       `- error: extra arguments at positions #3, #4, #5 in call
+4 | }
+5 | 
+
+/Users/thorfuchs/.codex/worktrees/api01/Swift-Liquid/Sources/Liquid/LiquidEngine.swift:291:17: note: 'renderWithDiagnosticsAndMetrics(template:context:templates:syntaxMode:)' declared here
+289 |     /// - Throws: Syntax, runtime, invalid-value, quota or cancellation errors.
+290 |     ///   Only explicitly recoverable Liquid failures become diagnostics; other host errors propagate.
+291 |     public func renderWithDiagnosticsAndMetrics(template: String, context: LiquidObject = [:], templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult {
+    |                 `- note: 'renderWithDiagnosticsAndMetrics(template:context:templates:syntaxMode:)' declared here
+292 |         try await measureSource(template, context: context, templates: templates, syntaxMode: syntaxMode, recovering: true)
+293 |     }

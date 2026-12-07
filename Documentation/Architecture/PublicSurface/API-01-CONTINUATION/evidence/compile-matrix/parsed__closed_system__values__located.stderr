@@ -1,0 +1,15 @@
+/private/tmp/api01-continuation/probes/parsed__closed_system__values__located.swift:3:46: error: extra arguments at positions #2, #3 in call
+1 | import Liquid
+2 | func probe(engine: LiquidEngine, raw: String, parsed: LiquidTemplate, context: LiquidObject, registry: LiquidTemplateRegistry, hosts: [LiquidHostObject], resolver: LiquidTemplateNameResolver, environment: LiquidSystemEnvironment) async throws {
+3 |   _ = try await engine.renderLocatingFailures(parsed, environment: environment, registry: registry)
+  |                                              `- error: extra arguments at positions #2, #3 in call
+4 | }
+5 | 
+
+/Users/thorfuchs/.codex/worktrees/api01/Swift-Liquid/Sources/Liquid/LiquidEngine.swift:144:17: note: 'renderLocatingFailures(_:context:templates:)' declared here
+142 |     /// - Returns: The complete output when rendering succeeds.
+143 |     /// - Throws: A located Liquid failure, or an unchanged terminal error.
+144 |     public func renderLocatingFailures(_ template: LiquidTemplate, context: LiquidObject = [:],
+    |                 `- note: 'renderLocatingFailures(_:context:templates:)' declared here
+145 |                                        templates: [String: LiquidTemplate] = [:]) async throws -> String {
+146 |         try await perform(template, context: context, templates: templates, recovering: false, locateFailures: true).result.output

@@ -1,0 +1,7 @@
+/private/tmp/api01-continuation/probes/raw__exact_registry__hosts__recovering.swift:3:109: error: extra argument 'registry' in call
+1 | import Liquid
+2 | func probe(engine: LiquidEngine, raw: String, parsed: LiquidTemplate, context: LiquidObject, registry: LiquidTemplateRegistry, hosts: [LiquidHostObject], resolver: LiquidTemplateNameResolver, environment: LiquidSystemEnvironment) async throws {
+3 |   _ = try await engine.renderWithDiagnostics(template: raw, context: context, hostObjects: hosts, registry: registry)
+  |                                                                                                             `- error: extra argument 'registry' in call
+4 | }
+5 | 

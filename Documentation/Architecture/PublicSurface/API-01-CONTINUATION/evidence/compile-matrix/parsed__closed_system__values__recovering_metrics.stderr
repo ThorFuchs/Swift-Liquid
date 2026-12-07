@@ -1,0 +1,7 @@
+/private/tmp/api01-continuation/probes/parsed__closed_system__values__recovering_metrics.swift:3:77: error: extra argument 'environment' in call
+1 | import Liquid
+2 | func probe(engine: LiquidEngine, raw: String, parsed: LiquidTemplate, context: LiquidObject, registry: LiquidTemplateRegistry, hosts: [LiquidHostObject], resolver: LiquidTemplateNameResolver, environment: LiquidSystemEnvironment) async throws {
+3 |   _ = try await engine.renderWithDiagnosticsAndMetrics(parsed, environment: environment, registry: registry)
+  |                                                                             `- error: extra argument 'environment' in call
+4 | }
+5 | 

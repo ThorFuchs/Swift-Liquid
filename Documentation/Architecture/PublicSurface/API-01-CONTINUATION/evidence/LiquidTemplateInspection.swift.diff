@@ -1,0 +1,12 @@
+--- 2.0.0/Sources/Liquid/LiquidTemplateInspection.swift
++++ f649/Sources/Liquid/LiquidTemplateInspection.swift
+@@ -72,6 +72,8 @@
+         values.map(\.string).sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
+     }
+     try Task.checkCancellation()
+-    return LiquidTemplateInspection(variableRoots: sorted(variables), filterNames: sorted(filters),
++    let result = LiquidTemplateInspection(variableRoots: sorted(variables), filterNames: sorted(filters),
+         literalPartialNames: sorted(partials), hasDynamicPartials: dynamic)
++    try Task.checkCancellation()
++    return result
+ }

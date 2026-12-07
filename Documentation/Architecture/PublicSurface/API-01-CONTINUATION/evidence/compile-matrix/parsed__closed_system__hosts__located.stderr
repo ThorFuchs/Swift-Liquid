@@ -1,0 +1,23 @@
+/private/tmp/api01-continuation/probes/parsed__closed_system__hosts__located.swift:3:46: error: extra arguments at positions #2, #4 in call
+1 | import Liquid
+2 | func probe(engine: LiquidEngine, raw: String, parsed: LiquidTemplate, context: LiquidObject, registry: LiquidTemplateRegistry, hosts: [LiquidHostObject], resolver: LiquidTemplateNameResolver, environment: LiquidSystemEnvironment) async throws {
+3 |   _ = try await engine.renderLocatingFailures(parsed, environment: environment, hostObjects: hosts, registry: registry)
+  |                                              `- error: extra arguments at positions #2, #4 in call
+4 | }
+5 | 
+
+/Users/thorfuchs/.codex/worktrees/api01/Swift-Liquid/Sources/Liquid/LiquidEngine.swift:157:17: note: 'renderLocatingFailures(_:context:partialSources:resolver:)' declared here
+155 |     /// - Returns: Complete output.
+156 |     /// - Throws: A located Liquid failure or a terminal syntax, limit, host or cancellation error.
+157 |     public func renderLocatingFailures(_ template: LiquidTemplate, context: LiquidObject = [:],
+    |                 `- note: 'renderLocatingFailures(_:context:partialSources:resolver:)' declared here
+158 |                                        partialSources: [String: String], resolver: LiquidTemplateNameResolver? = nil) async throws -> String {
+159 |         try await performSources(template, context: context, sources: partialSources, resolver: resolver, recovering: false, locateFailures: true).result.output
+
+/private/tmp/api01-continuation/probes/parsed__closed_system__hosts__located.swift:3:94: error: cannot convert value of type '[LiquidHostObject]' to expected argument type '[String : String]'
+1 | import Liquid
+2 | func probe(engine: LiquidEngine, raw: String, parsed: LiquidTemplate, context: LiquidObject, registry: LiquidTemplateRegistry, hosts: [LiquidHostObject], resolver: LiquidTemplateNameResolver, environment: LiquidSystemEnvironment) async throws {
+3 |   _ = try await engine.renderLocatingFailures(parsed, environment: environment, hostObjects: hosts, registry: registry)
+  |                                                                                              `- error: cannot convert value of type '[LiquidHostObject]' to expected argument type '[String : String]'
+4 | }
+5 | 

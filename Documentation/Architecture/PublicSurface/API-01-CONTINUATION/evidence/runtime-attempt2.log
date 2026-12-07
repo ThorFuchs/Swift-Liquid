@@ -1,0 +1,28 @@
+Building for debugging...
+[Planning deferred tasks]
+[3 / 10] Probe-product
+[14 / 23] Liquid
+[15 / 23] Probe-product
+[16 / 31] Probe-product
+[18 / 41] Liquid
+[21 / 41] Liquid
+[22 / 41] Liquid
+[23 / 41] Liquid
+[25 / 41] Liquid
+[28 / 41] Liquid
+[30 / 41] Liquid
+[33 / 41] Liquid
+[35 / 41] Liquid
+[36 / 41] Liquid
+[41 / 46] Liquid
+[43 / 46] Liquid
+[44 / 46] Probe-product
+Build complete! (5,11 sec)
+LAZY output="aOK" callbacks=["filter", "resolver:p"]
+EXACT error=Liquid.LiquidError callbacks=[]
+HOST-LAZY output="TP" callbacks=["host", "resolver:p"] diagnostics=0
+INSPECTION callbacks=[]
+RECOVERY output="ALiquid error (line 1): Filter \'deny\' failed: probeB" diagnostics=1 callbacks=["deny"]
+FOREIGN propagated callbacks=["foreign"]
+EXACT-IDENTITY output="CD"
+CAPABILITY PROBE PASSED
