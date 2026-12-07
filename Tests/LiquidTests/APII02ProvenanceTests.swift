@@ -78,4 +78,22 @@ import Liquid
         #expect(source.line == nil && source.column == nil)
     }
 
+    @Test func originalLinesAndNestedPartialIdentities() async throws {
+        let engine = try LiquidEngine(filters: [LiquidFilter("refuse") { _, _, _ in throw LiquidFilterFailure("witness") }])
+        let root = try LiquidTemplate("e\u{301}👩‍💻\r\nY\r{{ 'x' | refuse }}")
+        let rootReport = try await engine.renderReport(root, options: .init(policy: .recover))
+        let rootSource = try #require(rootReport.diagnostics.first?.source)
+        if case .root = rootSource.sourceID {} else { Issue.record("Expected root identity") }
+        if case .unavailable = rootSource.extent {} else { Issue.record("Unexpected extent") }
+        #expect(rootSource.line == 2 && rootSource.column == nil)
+        let nestedRoot = try LiquidTemplate("{% render 'outer' %}")
+        let outer = try LiquidTemplate("{% render 'inner' %}")
+        let inner = try LiquidTemplate("emoji 👩‍💻\r\n{{ 'x' | refuse }}")
+        let result = try await engine.renderReport(nestedRoot, options: .init(composition: .parsed(["outer": outer, "inner": inner]), policy: .recover))
+        let source = try #require(result.diagnostics.first?.source)
+        if case .partial(let name) = source.sourceID { #expect(name == "inner") }
+        else { Issue.record("Expected nested partial identity") }
+        #expect(source.line == 2 && source.column == nil)
+    }
+
 }
