@@ -725,8 +725,16 @@ extension Renderer {
                 guard let source = sources.sources[resolvedPath] else {
                     throw mapTemplateLoaderError(.templateNotFound(templateName), template: templateName)
                 }
-                let parsed = try LiquidTemplate(source, syntaxMode: sources.syntaxMode,
-                    extensionProfile: sources.extensionProfile, limits: sources.limits)
+                let parsed: LiquidTemplate
+                do {
+                    parsed = try LiquidTemplate(source, syntaxMode: sources.syntaxMode,
+                        extensionProfile: sources.extensionProfile, limits: sources.limits)
+                } catch let error as LiquidError {
+                    if reportMode, case .syntax = error, let index = sources.sources.index(forKey: resolvedPath) {
+                        throw ReportPartialSyntaxFailure(name: sources.sources[index].key, error: error)
+                    }
+                    throw error
+                }
                 ast = parsed.ast
                 parsedPartialSources[resolvedPath] = ast
             }

@@ -51,6 +51,7 @@ import Liquid
             else { Issue.record("Expected selected partial identity") }
         } else { Issue.record("Missing selected partial identity") }
         #expect(report.output.contains("witness"))
+        #expect(report.output.contains("alias line 1"))
     }
 
     @Test func parsedSourceIdentityUsesStoredKey() async throws {

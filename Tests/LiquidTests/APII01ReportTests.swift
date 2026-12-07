@@ -118,7 +118,13 @@ extension APII01ReportTests {
         } catch let failure as LiquidOperationFailure {
             #expect(failure.issue.code == .syntax)
             #expect(failure.issue.phase == .compilation)
-            #expect(failure.issue.source == nil)
+            // API-I02 retains the declared exact-registry partial identity;
+            // API-I01's original nil expectation remains in its predecessor.
+            if let source = failure.issue.source {
+                if case .partial(let name) = source.sourceID { #expect(name == "unused") }
+                else { Issue.record("Expected partial identity") }
+                if case .unavailable = source.extent {} else { Issue.record("Unexpected source extent") }
+            } else { Issue.record("Expected partial source") }
         }
         let modeSensitive = try LiquidTemplateRegistry([.init("unused", .raw("{{ name trailing }}"))])
         _ = try await LiquidEngine().renderReport(root, options: .init(composition: .exactRegistry(modeSensitive, syntaxMode: .lax)))
@@ -195,7 +201,13 @@ extension APII01ReportTests {
         } catch let failure as LiquidOperationFailure {
             #expect(failure.issue.code == .syntax)
             #expect(failure.issue.phase == .compilation)
-            #expect(failure.issue.source == nil)
+            // API-I02 preserves the selected partial identity. The original nil
+            // expectation remains in the retained API-I01 predecessor commit.
+            if let source = failure.issue.source {
+                if case .partial(let name) = source.sourceID { #expect(name == "bad") }
+                else { Issue.record("Expected partial identity") }
+                if case .unavailable = source.extent {} else { Issue.record("Unexpected source extent") }
+            } else { Issue.record("Expected partial source") }
         }
     }
 

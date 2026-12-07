@@ -20,3 +20,11 @@ The report method throws `LiquidOperationFailure` for known engine failures. `Ca
 A `LiquidIssue` contains a stable code, phase, message and optional verified source/resource. For this increment, source byte extents are unavailable; an original line and partial name are included only when the existing renderer establishes them. A `nestingDepth` limit error does not identify which depth was exhausted and therefore has no resource identity. Messages may include callback-provided data.
 
 When `collectMetrics` is false, no timing snapshot is collected. For parsed and lazy-source compositions, total duration begins before source admission and parsed-root validation; lazy partial parsing is included in total duration and `parseDuration` is nil. For exact registries, total duration begins before report-specific partial-profile screening and exact preparation; `parseDuration` sums actual raw-entry parsing and is nil when all entries are parsed. Existing counters and timing infrastructure are shared. Source bytes include all supplied partials, including unused ones. Metrics are returned only after successful output admission; errors and cancellation return no report. Logical work counters are not memory, CPU or wall-time guarantees.
+
+When the engine parses a selected lazy partial or raw exact-registry entry and
+finds invalid syntax, the report identifies the actual stored partial name with
+an unavailable byte extent. Recovered partial diagnostics also retain the stored
+name's exact UTF-8 bytes. For rewritten multiline source, the root or partial
+identity may be known while original line and column are unavailable. Exact
+original-source byte ranges remain an obligation for the future source-owned
+parser integration. Compatibility routes retain their established error types.

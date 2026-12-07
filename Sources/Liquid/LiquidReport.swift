@@ -167,6 +167,12 @@ public struct LiquidRenderReport: Sendable {
     public var hasErrors: Bool { !diagnostics.isEmpty }
 }
 
+// Only constructed at the source parse that knows the actual stored partial key.
+internal struct ReportPartialSyntaxFailure: Error {
+    let name: String
+    let error: LiquidError
+}
+
 // A callback may throw a public LiquidError itself. Preserve its origin until
 // the report boundary so its dynamic type cannot be mistaken for engine work.
 internal struct ForeignCallbackFailure: Error {
