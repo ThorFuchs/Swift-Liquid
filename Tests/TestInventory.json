@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "functions": {
+    "LiquidTests.APII02ProvenanceTests/recoveredSourceIdentityUsesStoredKey()": null,
     "LiquidTests.APII02ProvenanceTests/partialSyntaxProjectionPreservesStoredIdentityAndLegacyErrors()": null,
     "LiquidTests.APII01ReportTests/compileAndSimpleReport()": null,
     "LiquidTests.APII01ReportTests/lazyPartialAndHostMetricsShareOneExecution()": null,

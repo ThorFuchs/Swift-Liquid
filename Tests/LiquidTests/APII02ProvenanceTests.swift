@@ -39,4 +39,18 @@ import Liquid
             Issue.record("Expected legacy syntax failure")
         } catch LiquidError.syntax {} catch { Issue.record("Legacy error changed: \(error)") }
     }
+    @Test func recoveredSourceIdentityUsesStoredKey() async throws {
+        let requested = "café", stored = "cafe\u{301}"
+        let root = try LiquidTemplate("{% render 'alias' %}")
+        let resolver = LiquidTemplateNameResolver(select: { _ in requested }, missing: { _ in "missing" })
+        let engine = try LiquidEngine(filters: [LiquidFilter("refuse") { _, _, _ in throw LiquidFilterFailure("witness") }])
+        let report = try await engine.renderReport(root, options: .init(composition: .lazySources([stored: "{{ 'x' | refuse }}"], resolver: resolver), policy: .recover))
+        #expect(report.diagnostics.count == 1)
+        if let source = report.diagnostics.first?.source {
+            if case .partial(let actual) = source.sourceID { #expect(Array(actual.utf8) == Array(stored.utf8)) }
+            else { Issue.record("Expected selected partial identity") }
+        } else { Issue.record("Missing selected partial identity") }
+        #expect(report.output.contains("witness"))
+    }
+
 }
