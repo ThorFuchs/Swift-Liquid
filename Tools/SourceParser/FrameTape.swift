@@ -73,8 +73,13 @@ struct SOExpressionReader {
     mutating func headerUnexpected() throws -> Never { try reader.headerUnexpected() }
     mutating func headerDiscardLexeme() throws { try reader.headerDiscardLexeme() }
     mutating func headerDiscardRemainder() throws { try reader.headerDiscardRemainder() }
-    mutating func headerExpression() throws -> LiquidExpression {
-        let result = try reader.headerExpression()
+    mutating func headerExpression(allowStrict2Filters: Bool = false) throws -> LiquidExpression {
+        let result = try reader.headerExpression(allowStrict2Filters: allowStrict2Filters)
+        guard owner.span.contains(result.consumed) else { throw SPFailure.invalidOwnership }
+        return result.expression
+    }
+    mutating func headerPartialReference() throws -> LiquidExpression {
+        let result = try reader.headerPartialReference()
         guard owner.span.contains(result.consumed) else { throw SPFailure.invalidOwnership }
         return result.expression
     }

@@ -10,6 +10,7 @@ struct SPExpressionReader {
     private(set) var budget: SPBudget
     private var parsingCondition = false
     private var parsingHeaderOperand = false
+    private var partialAttributeJunk = false
 
     init(source: SPSourceBuffer, span: SPSourceSpan, mode: LiquidSyntaxMode,
          depthLimit: Int, budget: SPBudget) throws {
@@ -104,11 +105,12 @@ struct SPExpressionReader {
         }
     }
 
-    // Lax and strict collection/case headers use the existing filter grammar,
-    // but stop at their first non-filter token. Strict2 takes one primary.
-    mutating func headerExpression() throws -> (expression: LiquidExpression, consumed: SPSourceSpan) {
+    // Collection/case headers stop at their first non-filter token. Strict2
+    // normally takes one primary; the existing include-for grammar explicitly
+    // admits a filter pipeline in all modes.
+    mutating func headerExpression(allowStrict2Filters: Bool = false) throws -> (expression: LiquidExpression, consumed: SPSourceSpan) {
         let base = try headerOperand()
-        guard mode != .strict2 else { return base }
+        guard mode != .strict2 || allowStrict2Filters else { return base }
         parsingHeaderOperand = true
         defer { parsingHeaderOperand = false }
         var filters: [Filter] = []
@@ -159,6 +161,24 @@ struct SPExpressionReader {
         let admitted = try identifier(header: true)
         guard admitted == property else { throw SPFailure.invalidOwnership }
         return try access(Term(result.expression), key: make(.literal(.string(admitted))), command: true, limit: depthLimit).expression
+    }
+
+    // The pinned tag lexer ignores standalone ! and ~ only in lax
+    // include/render markup after its first string/identifier token. Enable
+    // this policy on this one header reader, not on the document or other
+    // expression/condition readers. Initial punctuation and != stay visible.
+    mutating func headerPartialReference() throws -> (expression: LiquidExpression, consumed: SPSourceSpan) {
+        let first = try headerPeek()
+        if mode == .lax, let first {
+            if first == 39 || first == 34 {
+                partialAttributeJunk = true
+            } else if identifierStart(first),
+                      let name = try headerWord(at: cursor.offset),
+                      headerKeyword(name.string) == nil {
+                partialAttributeJunk = true
+            }
+        }
+        return try headerOperand()
     }
 
     mutating func headerIdentifier(allowEmpty: Bool = false) throws -> InlineString {
@@ -1308,7 +1328,18 @@ struct SPExpressionReader {
     private func isDigit(_ byte: UInt8) -> Bool { (48...57).contains(byte) }
 
     private mutating func skipSpace() throws {
-        while let byte = cursor.current, isASCIISpace(byte) { try advance() }
+        while let byte = cursor.current {
+            if isASCIISpace(byte) {
+                try advance()
+            } else if partialAttributeJunk && byte == 126 {
+                try advance()
+            } else if partialAttributeJunk && byte == 33 {
+                guard try following() != 61 else { break }
+                try advance()
+            } else {
+                break
+            }
+        }
     }
 
     private mutating func advance() throws {

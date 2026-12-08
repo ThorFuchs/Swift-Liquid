@@ -693,8 +693,91 @@ extension SPParser {
             return .echo(expression: try directExpression(owner.child(parts.rest, source: source)), location: location(position))
         case "increment", "decrement", "break", "continue", "cycle":
             return try directLeafStatement(parts.name, payload: owner.child(parts.rest, source: source))
+        case "include", "render":
+            return try directPartialStatement(isRender: parts.name == "render",
+                                              payload: owner.child(parts.rest, source: source), opening: position)
         default: throw SPFailure.unsupported("liquid statement \(parts.name)", position)
         }
+    }
+
+    // Composition parses only the owned header. Name selection, dependency
+    // resolution, evaluation order, partial preparation and scope belong to
+    // the existing runtime. The two tags differ in name and for grammar,
+    // not in source ownership or the representation of their bindings.
+    private mutating func directPartialStatement(isRender: Bool, payload: SOOwnedPayload, opening: Int) throws -> ASTNode {
+        let renderLocation = location(opening)
+        var reader = try SOExpressionReader(source: source, payload: payload, mode: mode,
+                                            depthLimit: limits.nestingDepth, budget: budget)
+        defer { budget = reader.budget }
+        let renderNameError = "Syntax error in tag 'render' - Template name must be a quoted string"
+        if isRender, try reader.headerPeek() == nil {
+            if mode == .strict2 {
+                throw SPFailure.syntax("Expected string but found end_of_string", reader.headerOffset)
+            }
+            throw SPFailure.syntax(renderNameError, reader.headerOffset)
+        }
+        let referenceStart = reader.headerOffset
+        let reference = try reader.headerPartialReference()
+        let template: InlineString
+        switch reference {
+        case .literal(.string(let name)):
+            template = name
+        default:
+            if isRender {
+                throw SPFailure.syntax(mode == .strict2 ? "Expected string literal" : renderNameError, referenceStart)
+            }
+            // Preserve a direct variable's spelling for exact-registry
+            // selection. Other evaluated expressions imply no literal name.
+            if case .variable(let name) = reference { template = name }
+            else { template = InlineString("") }
+        }
+
+        var bindings = PartialBindings()
+        bindings.reserveCapacity(4)
+        var alias: InlineString?
+        if mode == .strict2, try reader.headerConsumeWord("as") {
+            alias = try reader.headerIdentifier()
+        }
+        _ = try reader.headerConsume(44)
+
+        while try reader.headerPeek() != nil {
+            if try reader.headerConsumeWord("with") {
+                bindings.withExpression = try reader.headerOperand().expression
+                if try reader.headerConsumeWord("as") { alias = try reader.headerIdentifier() }
+            } else if try reader.headerConsumeWord("for") {
+                if isRender {
+                    bindings.forExpression = try reader.headerOperand().expression
+                } else {
+                    // Include-for preserves the old full filter expression,
+                    // including in strict2; render-for admits a primary only.
+                    bindings.forExpression = try reader.headerExpression(allowStrict2Filters: true)
+                }
+                if try reader.headerConsumeWord("as") { alias = try reader.headerIdentifier() }
+            } else if try reader.headerAttributeName() != nil {
+                let name = try reader.headerIdentifier()
+                guard try reader.headerConsume(58) else {
+                    if mode == .strict2, let next = try reader.headerPeek(), next == 44 {
+                        throw SPFailure.syntax("Expected colon but found comma", reader.headerOffset)
+                    }
+                    if mode == .strict2, try reader.headerPeek() == nil {
+                        throw SPFailure.syntax("Expected colon but found end_of_string", reader.headerOffset)
+                    }
+                    try reader.headerUnexpected()
+                }
+                // PartialBindings retains first insertion order and replaces
+                // the value of a repeated name. Do not normalize spellings or
+                // invent separate control bindings for _for/_with.
+                bindings[name.string] = try reader.headerOperand().expression
+            } else {
+                try reader.requireHeaderEnd()
+                throw SPFailure.invalidOwnership
+            }
+            _ = try reader.headerConsume(44)
+        }
+        try reader.requireHeaderEnd()
+        try Task.checkCancellation()
+        return .include(template: template, reference: reference, with: bindings.isEmpty ? nil : bindings,
+                        as: alias, isRender: isRender, location: renderLocation)
     }
 
     private mutating func directLeafStatement(_ name: String, payload: SOOwnedPayload) throws -> ASTNode {
