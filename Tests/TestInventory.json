@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "functions": {
     "LiquidTests.CLIDiagnosticProjectionTests/invalidSourceCoordinatesAreRejected()": null,
+    "LiquidTests.CLIDiagnosticProjectionTests/missingVolumeMetadataPreservesProvenDistinctEntries()": null,
     "LiquidTests.CLIDiagnosticProjectionTests/validPartialIdentityAndUnavailableExtentArePresented()": null,
     "LiquidTests.CLIDiagnosticProjectionTests/oversizedPartialNameUsesBoundedOverflowDocument()": null,
     "LiquidTests.APII02ProvenanceTests/originalLinesAndNestedPartialIdentities()": null,

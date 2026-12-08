@@ -1,6 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
 import Liquid
+#if canImport(Darwin)
+import Darwin
+#else
+import Glibc
+#endif
 
 struct CLIInputError: Error, CustomStringConvertible {
     let description: String
@@ -50,14 +55,52 @@ enum CLIFileSafety {
         return first.compare(second, options: [.caseInsensitive]) == .orderedSame
     }
 
+    /// Both URLs have already been canonicalized. Missing volume metadata is
+    /// not proof of case insensitivity; inspect only ambiguous path pairs.
+    static func aliases(_ first: URL, _ second: URL, caseSensitive: Bool?) -> Bool {
+        if samePath(first.path, second.path, caseSensitive: true) || MetricsFile.sameFile(first, second) {
+            return true
+        }
+        guard caseSensitive != true, samePath(first.path, second.path, caseSensitive: false) else { return false }
+        if caseSensitive == false { return true }
+        // When the volume property is unavailable, existing directory entries
+        // can distinguish these names without creating a probe file. Two absent
+        // entries or an inconclusive lookup must remain conservatively aliased.
+        switch (entry(first), entry(second)) {
+        case (.present(let lhs), .present(let rhs)):
+            return lhs.st_dev == rhs.st_dev && lhs.st_ino == rhs.st_ino
+        case (.present, .missing), (.missing, .present):
+            return false
+        default:
+            return true
+        }
+    }
+
+    private enum Entry {
+        case present(stat)
+        case missing
+        case unknown
+    }
+
+    private static func entry(_ url: URL) -> Entry {
+        guard !url.path.utf8.contains(0) else { return .unknown }
+        var info = stat()
+        let result = url.path.withCString { lstat($0, &info) }
+        if result == 0 {
+            // An unresolved symlink is not evidence that the referents differ.
+            guard (info.st_mode & mode_t(S_IFMT)) != mode_t(S_IFLNK) else { return .unknown }
+            return .present(info)
+        }
+        return errno == ENOENT ? .missing : .unknown
+    }
+
     static func validate(destinations: [String], inputs: [URL]) throws {
         let urls = destinations.map { MetricsFile.canonicalURL(URL(fileURLWithPath: $0)) }
         for (i, destination) in urls.enumerated() {
             let parent = destination.deletingLastPathComponent()
-            let sensitive = (try? parent.resourceValues(forKeys: [.volumeSupportsCaseSensitiveNamesKey]).volumeSupportsCaseSensitiveNames) ?? false
+            let sensitive = try? parent.resourceValues(forKeys: [.volumeSupportsCaseSensitiveNamesKey]).volumeSupportsCaseSensitiveNames
             for other in inputs.map(MetricsFile.canonicalURL) + Array(urls.prefix(i)) {
-                let samePath = samePath(destination.path, other.path, caseSensitive: sensitive)
-                if samePath || MetricsFile.sameFile(destination, other) { throw CLIError("Output destination aliases a protected file", code: "cli.usage.destination_alias") }
+                if aliases(destination, other, caseSensitive: sensitive) { throw CLIError("Output destination aliases a protected file", code: "cli.usage.destination_alias") }
             }
         }
     }

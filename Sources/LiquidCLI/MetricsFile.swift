@@ -14,12 +14,11 @@ struct MetricsFile {
         let sensitivity: Result<Bool?, any Error> = Result {
             try parent.resourceValues(forKeys: [.volumeSupportsCaseSensitiveNamesKey]).volumeSupportsCaseSensitiveNames
         }
-        let sensitive = (try? sensitivity.get()) ?? false
+        let sensitive = try? sensitivity.get()
         let protected = inputs + (output.map { [URL(fileURLWithPath: $0)] } ?? [])
         for original in protected {
             let other = Self.canonicalURL(original)
-            let samePath = CLIFileSafety.samePath(destination.path, other.path, caseSensitive: sensitive)
-            if samePath || Self.sameFile(destination, other) {
+            if CLIFileSafety.aliases(destination, other, caseSensitive: sensitive) {
                 throw CLIError("Metrics destination must not alias an input or output file", code: "cli.usage.destination_alias")
             }
         }

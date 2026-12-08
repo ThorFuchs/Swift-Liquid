@@ -48,6 +48,39 @@ import Foundation
         let (configStatus, config) = CLIDiagnostics.issue(LiquidTemplateRegistry.AdmissionError.invalidLimits, stage: .input)
         #expect(configStatus == 2 && config["code"] as? String == "liquid.invalid_configuration")
     }
+    @Test func missingVolumeMetadataPreservesProvenDistinctEntries() throws {
+        let manager = FileManager.default
+        let root = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try manager.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? manager.removeItem(at: root) }
+        let lower = root.appendingPathComponent("root.liquid")
+        let upper = root.appendingPathComponent("ROOT.LIQUID")
+        try Data("source".utf8).write(to: lower)
+        let distinct = !manager.fileExists(atPath: upper.path)
+        #expect(CLIFileSafety.aliases(lower, lower, caseSensitive: nil))
+        #expect(CLIFileSafety.aliases(lower, upper, caseSensitive: false))
+        #expect(CLIFileSafety.aliases(lower, upper, caseSensitive: nil) == !distinct)
+        #expect(CLIFileSafety.aliases(upper, lower, caseSensitive: nil) == !distinct)
+        if distinct {
+            #expect(!CLIFileSafety.aliases(lower, upper, caseSensitive: true))
+            try Data("output".utf8).write(to: upper)
+            #expect(!CLIFileSafety.aliases(lower, upper, caseSensitive: nil))
+            try manager.removeItem(at: upper)
+            try manager.linkItem(at: lower, to: upper)
+            #expect(CLIFileSafety.aliases(lower, upper, caseSensitive: nil))
+            #expect(CLIFileSafety.aliases(lower, upper, caseSensitive: true))
+            try manager.removeItem(at: upper)
+            try manager.createSymbolicLink(at: upper, withDestinationURL: root.appendingPathComponent("absent"))
+            #expect(CLIFileSafety.aliases(lower, upper, caseSensitive: nil))
+        }
+        let missing = root.appendingPathComponent("missing")
+        let missingUpper = root.appendingPathComponent("MISSING")
+        #expect(CLIFileSafety.aliases(missing, missingUpper, caseSensitive: nil))
+        #expect(!CLIFileSafety.aliases(missing, missingUpper, caseSensitive: true))
+        #expect(!CLIFileSafety.aliases(lower, missing, caseSensitive: nil))
+        #expect(try Data(contentsOf: lower) == Data("source".utf8))
+    }
+
     @Test func validPartialIdentityAndUnavailableExtentArePresented() throws {
         let name = "cafe\u{301}👩‍💻"
         let source = LiquidSourceLocation(sourceID: .partial(name), extent: .unavailable, line: nil, column: nil)
