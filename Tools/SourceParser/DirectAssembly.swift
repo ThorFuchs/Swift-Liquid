@@ -22,17 +22,20 @@ private enum SODirectBlockKind: String {
     case unless
     case capture
     case ifchanged
+    case caseBlock = "case"
+    case loop = "for"
+    case table = "tablerow"
 
     var unclosedMessage: String {
         switch self {
         case .conditional, .unless: return "Conditional tag was never closed"
-        case .capture, .ifchanged: return "'\(rawValue)' tag was never closed"
+        case .capture, .ifchanged, .caseBlock, .loop, .table: return "'\(rawValue)' tag was never closed"
         }
     }
 }
 
 private enum SODirectDirective {
-    case open(SODirectBlockKind), elsif, otherwise, close(SODirectBlockKind), ordinary
+    case open(SODirectBlockKind), elsif, otherwise, when, close(SODirectBlockKind), ordinary
 
     init(_ name: String) {
         switch name {
@@ -40,12 +43,19 @@ private enum SODirectDirective {
         case "unless": self = .open(.unless)
         case "capture": self = .open(.capture)
         case "ifchanged": self = .open(.ifchanged)
+        case "case": self = .open(.caseBlock)
+        case "for": self = .open(.loop)
+        case "tablerow": self = .open(.table)
+        case "when": self = .when
         case "elsif": self = .elsif
         case "else": self = .otherwise
         case "endif": self = .close(.conditional)
         case "endunless": self = .close(.unless)
         case "endcapture": self = .close(.capture)
         case "endifchanged": self = .close(.ifchanged)
+        case "endcase": self = .close(.caseBlock)
+        case "endfor": self = .close(.loop)
+        case "endtablerow": self = .close(.table)
         default: self = .ordinary
         }
     }
@@ -78,6 +88,61 @@ private final class SODirectConditionalState {
     }
 }
 
+// Branch order is semantic: the renderer reevaluates the case expression
+// for each .when and retains otherwise branches in their source order.
+private final class SODirectCaseState {
+    enum Phase { case prefix, matches([LiquidExpression]), otherwise }
+    let value: LiquidExpression
+    var phase: Phase = .prefix
+    var branches: [CaseBranch] = []
+
+    init(value: LiquidExpression) { self.value = value }
+
+    var hasBodyAuthority: Bool {
+        switch phase {
+        case .prefix: return false
+        case .matches(let values): return !values.isEmpty
+        case .otherwise: return true
+        }
+    }
+
+    func finish(body: [ASTNode], budget: inout SPBudget) throws {
+        switch phase {
+        case .prefix: break
+        case .matches(let values):
+            // Charge the projected branch/child fanout BEFORE publishing
+            // each entry. Repeated operands share immutable body storage,
+            // but their eventual AST traversal must remain bounded.
+            for value in values {
+                try budget.step(.validation)
+                var remaining = body.count
+                while remaining > 0 {
+                    let amount = min(remaining, 256)
+                    try budget.step(.validation, by: amount)
+                    remaining -= amount
+                }
+                branches.append(.when(value, body))
+            }
+        case .otherwise:
+            try budget.step(.validation)
+            branches.append(.otherwise(body))
+        }
+    }
+}
+
+private final class SODirectLoopState {
+    let variable: InlineString
+    let collection: LiquidExpression
+    let params: ForParams
+    var emptyNodes: [ASTNode]?
+
+    init(variable: InlineString, collection: LiquidExpression, params: ForParams) {
+        self.variable = variable
+        self.collection = collection
+        self.params = params
+    }
+}
+
 // All block families share one source-order/ownership stack. The payload
 // admits only the state appropriate to the specific grammar production.
 // The tape has already authenticated the source; liquidParent is its frame
@@ -87,6 +152,9 @@ private struct SODirectBlock {
         case conditional(SODirectConditionalState)
         case capture(InlineString)
         case ifchanged
+        case caseBlock(SODirectCaseState)
+        case loop(SODirectLoopState)
+        case table(InlineString, LiquidExpression, TableRowParams)
     }
 
     let content: Content
@@ -101,6 +169,9 @@ private struct SODirectBlock {
         case .conditional(let state): return state.kind == .conditional ? .conditional : .unless
         case .capture: return .capture
         case .ifchanged: return .ifchanged
+        case .caseBlock: return .caseBlock
+        case .loop: return .loop
+        case .table: return .table
         }
     }
 
@@ -110,10 +181,21 @@ private struct SODirectBlock {
             if state.elseNodes != nil { state.elseNodes!.append(node); return }
             if state.activeCondition != nil { state.activeNodes.append(node); return }
         }
+        if case .caseBlock(let state) = content, !state.hasBodyAuthority { return }
+        if case .loop(let state) = content, state.emptyNodes != nil {
+            state.emptyNodes!.append(node)
+            return
+        }
         body.append(node)
     }
 
-    func completed(location: RenderLocation) -> ASTNode {
+    mutating func finishCaseBranch(budget: inout SPBudget) throws {
+        guard case .caseBlock(let state) = content else { throw SPFailure.invalidOwnership }
+        try state.finish(body: body, budget: &budget)
+        body.removeAll(keepingCapacity: false)
+    }
+
+    func completed(location: RenderLocation, budget: inout SPBudget) throws -> ASTNode {
         switch content {
         case .conditional(let state):
             state.finishBranch()
@@ -124,6 +206,14 @@ private struct SODirectBlock {
             return .if(condition: initial, then: body, elsif: state.branches, else: state.elseNodes, location: location)
         case .capture(let name): return .capture(variable: name, body: body)
         case .ifchanged: return .ifchanged(body)
+        case .caseBlock(let state):
+            try state.finish(body: body, budget: &budget)
+            return .case(value: state.value, branches: state.branches)
+        case .loop(let state):
+            return .for(variable: state.variable, in: state.collection, body: body,
+                        empty: state.emptyNodes, params: state.params)
+        case .table(let variable, let collection, let params):
+            return .tablerow(variable: variable, in: collection, body: body, params: params)
         }
     }
 }
@@ -281,32 +371,59 @@ extension SPParser {
                     case .ifchanged:
                         try directHeaderEnd(header)
                         content = .ifchanged
+                    case .caseBlock:
+                        content = .caseBlock(SODirectCaseState(value: try directCaseValue(header)))
+                    case .loop:
+                        content = .loop(try directForHeader(header, opening: opening))
+                    case .table:
+                        let (variable, collection, params) = try directTableHeader(header)
+                        content = .table(variable, collection, params)
                     }
                     blocks.append(SODirectBlock(content: content, opening: opening, liquidParent: liquidParent,
                                                 bodyStart: frame.complete.upperBound, lastEnd: frame.complete.upperBound))
                     sawBlock = true
-                case .elsif, .otherwise:
-                    // Branches are admitted by the current owner, never by
-                    // searching outward for an otherwise compatible block.
-                    guard let last = blocks.indices.last, blocks[last].liquidParent == liquidParent,
-                          case .conditional(let state) = blocks[last].content else {
+                case .elsif, .otherwise, .when:
+                    // The current typed block alone grants branch authority.
+                    guard let last = blocks.indices.last, blocks[last].liquidParent == liquidParent else {
                         throw SPFailure.syntax("Unexpected branch directive", opening)
                     }
                     try budget.step(.validation)
                     blockCheckpoint?("branch", opening)
                     try Task.checkCancellation()
                     blocks[last].bodyStart = frame.complete.upperBound
-                    if parts.name == "else" {
-                        if state.elseNodes != nil || state.discarded { state.discarded = true }
-                        else { state.finishBranch(); state.elseNodes = [] }
-                    } else if state.elseNodes != nil || state.discarded {
-                        // Retain the previous conditional policy: validate
-                        // the discarded header, but give it no AST authority.
-                        _ = try directCondition(payload.child(parts.rest, source: source))
-                        state.discarded = true
-                    } else {
-                        state.finishBranch()
-                        state.activeCondition = try directCondition(payload.child(parts.rest, source: source))
+                    switch blocks[last].content {
+                    case .conditional(let state):
+                        guard parts.name != "when" else { throw SPFailure.syntax("Unexpected branch directive", opening) }
+                        if parts.name == "else" {
+                            if state.elseNodes != nil || state.discarded { state.discarded = true }
+                            else { state.finishBranch(); state.elseNodes = [] }
+                        } else if state.elseNodes != nil || state.discarded {
+                            // Retain the previous conditional policy: validate
+                            // the discarded header, but give it no AST authority.
+                            _ = try directCondition(payload.child(parts.rest, source: source))
+                            state.discarded = true
+                        } else {
+                            state.finishBranch()
+                            state.activeCondition = try directCondition(payload.child(parts.rest, source: source))
+                        }
+                    case .caseBlock(let state):
+                        guard parts.name != "elsif" else { throw SPFailure.syntax("Unexpected branch directive", opening) }
+                        try blocks[last].finishCaseBranch(budget: &budget)
+                        let header = try payload.child(parts.rest, source: source)
+                        if parts.name == "when" {
+                            state.phase = .matches(try directWhenHeader(header))
+                        } else {
+                            try directHeaderEnd(header)
+                            state.phase = .otherwise
+                        }
+                    case .loop(let state):
+                        guard parts.name == "else", state.emptyNodes == nil else {
+                            throw SPFailure.syntax("Unexpected branch directive", opening)
+                        }
+                        try directHeaderEnd(payload.child(parts.rest, source: source))
+                        state.emptyNodes = []
+                    case .capture, .ifchanged, .table:
+                        throw SPFailure.syntax("Unexpected branch directive", opening)
                     }
                 case .close(let kind):
                     guard let last = blocks.indices.last, blocks[last].liquidParent == liquidParent else {
@@ -318,7 +435,7 @@ extension SPParser {
                         // Preserve the existing reviewed conditional closing
                         // suffix policy; do not broaden it to other families.
                         try directInertClosingSuffix(payload)
-                    case .capture, .ifchanged:
+                    case .capture, .ifchanged, .caseBlock, .loop, .table:
                         try directHeaderEnd(payload.child(parts.rest, source: source))
                     }
                     try budget.step(.validation)
@@ -328,7 +445,9 @@ extension SPParser {
                     if let enclosing = blocks.indices.last, blocks[enclosing].liquidParent == liquidParent {
                         blocks[enclosing].lastEnd = frame.complete.upperBound
                     }
-                    try append(block.completed(location: location(block.opening, suppressErrorText: mode != .strict2)))
+                    let blockLocation = location(block.opening, suppressErrorText: mode != .strict2)
+                    let completed = try block.completed(location: blockLocation, budget: &budget)
+                    try append(completed)
                 case .ordinary:
                     try append(directStatement(parts, in: payload, at: opening))
                 }
@@ -384,6 +503,161 @@ extension SPParser {
         catch { budget = reader.budget; throw error }
         try validateConditionWork(value)
         return value
+    }
+
+    private mutating func directCaseValue(_ payload: SOOwnedPayload) throws -> LiquidExpression {
+        var reader = try SOExpressionReader(source: source, payload: payload, mode: mode,
+                                            depthLimit: limits.nestingDepth, budget: budget)
+        defer { budget = reader.budget }
+        let value = try reader.headerCaseOperand()
+        if mode != .strict2 { try reader.headerDiscardRemainder() }
+        try reader.requireHeaderEnd()
+        return value
+    }
+
+    private mutating func directWhenHeader(_ payload: SOOwnedPayload) throws -> [LiquidExpression] {
+        var reader = try SOExpressionReader(source: source, payload: payload, mode: mode,
+                                            depthLimit: limits.nestingDepth, budget: budget)
+        defer { budget = reader.budget }
+        var values = [try reader.headerCaseOperand()]
+        var invalidAnd = false
+        while true {
+            if try reader.headerConsume(44) {}
+            else if try reader.headerConsumeWord("or") {}
+            else if try reader.headerConsumeWord("and") { invalidAnd = true }
+            else { break }
+            values.append(try reader.headerCaseOperand())
+        }
+        if invalidAnd && mode == .strict2 {
+            throw SPFailure.syntax("Invalid value for parameter 'when' (expected comma or or)", reader.headerOffset)
+        }
+        if mode != .strict2 { try reader.headerDiscardRemainder() }
+        try reader.requireHeaderEnd()
+        return invalidAnd ? [] : values
+    }
+
+    private mutating func directForHeader(_ payload: SOOwnedPayload, opening: Int) throws -> SODirectLoopState {
+        let blockLocation = location(opening, suppressErrorText: mode != .strict2)
+        var reader = try SOExpressionReader(source: source, payload: payload, mode: mode,
+                                            depthLimit: limits.nestingDepth, budget: budget)
+        defer { budget = reader.budget }
+        let variable = try reader.headerIdentifier()
+        guard try reader.headerConsumeWord("in") else {
+            if mode == .strict2 {
+                throw SPFailure.syntax("For loops require an 'in' clause", reader.headerOffset)
+            }
+            try reader.headerUnexpected()
+        }
+        let collection = try reader.headerExpression()
+        var limit: Int?
+        var offset: Int?
+        var limitExpression: LiquidExpression?
+        var offsetExpression: LiquidExpression?
+        var offsetContinue = false
+        var reversed = false
+        var reversedMayAppear = true
+        let invalid = "Invalid attribute in for loop. Valid attributes are limit and offset"
+        if try reader.headerConsume(44) {
+            reversedMayAppear = false
+            if mode != .lax, try reader.headerPeek() == nil {
+                throw SPFailure.syntax(invalid, reader.headerOffset)
+            }
+        }
+        while let name = try reader.headerAttributeName() {
+            let at = reader.headerOffset
+            guard name.equals("limit") || name.equals("offset") || name.equals("reversed") else {
+                if mode == .strict2 { throw SPFailure.syntax(invalid, at) }
+                break
+            }
+            _ = try reader.headerIdentifier()
+            if name.equals("reversed") {
+                if !reversedMayAppear && mode != .lax { throw SPFailure.syntax(invalid, at) }
+                if reversedMayAppear { reversed = true }
+                reversedMayAppear = false
+                continue
+            }
+            reversedMayAppear = false
+            guard try reader.headerConsume(58) else { try reader.headerUnexpected() }
+            // The final occurrence replaces ALL earlier representations,
+            // including static, dynamic and offset:continue.
+            if name.equals("limit") { limit = nil; limitExpression = nil }
+            else { offset = nil; offsetExpression = nil; offsetContinue = false }
+
+            if name.equals("offset"), try reader.headerConsumeWord("continue") {
+                offsetContinue = true
+            } else {
+                let value = try reader.headerOperand().expression
+                let integer: Int?
+                switch value {
+                case .literal(.string(let spelling)): integer = Int(spelling.string)
+                case .literal(let literal): integer = literal.parameterInteger
+                default: integer = nil
+                }
+                if let integer {
+                    if name.equals("limit") { limit = integer } else { offset = integer }
+                } else {
+                    switch value {
+                    case .variable, .access:
+                        if name.equals("limit") { limitExpression = value } else { offsetExpression = value }
+                    default: try reader.headerUnexpected()
+                    }
+                }
+            }
+            if try reader.headerConsume(44), mode != .lax, try reader.headerPeek() == nil {
+                throw SPFailure.syntax(invalid, reader.headerOffset)
+            }
+        }
+        try reader.requireHeaderEnd()
+        let params = ForParams(limit: limit, offset: offset, offsetContinue: offsetContinue,
+                               reversed: reversed, limitExpression: limitExpression,
+                               offsetExpression: offsetExpression, renderLocation: blockLocation)
+        return SODirectLoopState(variable: variable, collection: collection, params: params)
+    }
+
+    private mutating func directTableHeader(_ payload: SOOwnedPayload) throws -> (InlineString, LiquidExpression, TableRowParams) {
+        var reader = try SOExpressionReader(source: source, payload: payload, mode: mode,
+                                            depthLimit: limits.nestingDepth, budget: budget)
+        defer { budget = reader.budget }
+        let variable = try reader.headerIdentifier()
+        guard try reader.headerConsumeWord("in") else {
+            if mode == .strict2 {
+                throw SPFailure.syntax("For loops require an 'in' clause", reader.headerOffset)
+            }
+            try reader.headerUnexpected()
+        }
+        let collection = try reader.headerExpression()
+        var cols: LiquidExpression?
+        var limit: LiquidExpression?
+        var offset: LiquidExpression?
+        _ = try reader.headerConsume(44)
+        while try reader.headerPeek() != nil {
+            guard let name = try reader.headerAttributeName() else {
+                if mode == .strict2 { break }
+                try reader.headerDiscardLexeme()
+                continue
+            }
+            let at = reader.headerOffset
+            guard name.equals("cols") || name.equals("limit") || name.equals("offset") || name.equals("range") else {
+                if mode == .strict2 {
+                    throw SPFailure.syntax("Invalid attribute '\(name.string)' in tablerow loop. Valid attributes are cols, limit, offset, and range", at)
+                }
+                try reader.headerDiscardLexeme()
+                continue
+            }
+            _ = try reader.headerIdentifier()
+            guard try reader.headerConsume(58) else {
+                if mode == .strict2 { try reader.headerUnexpected() }
+                continue
+            }
+            let value = try reader.headerOperand().expression
+            if name.equals("cols") { cols = value }
+            else if name.equals("limit") { limit = value }
+            else if name.equals("offset") { offset = value }
+            // The retained grammar parses range: but the renderer ignores it.
+            _ = try reader.headerConsume(44)
+        }
+        try reader.requireHeaderEnd()
+        return (variable, collection, TableRowParams(cols: cols, limit: limit, offset: offset))
     }
 
     private mutating func directCaptureTarget(_ payload: SOOwnedPayload) throws -> InlineString {

@@ -68,6 +68,17 @@ struct SOExpressionReader {
     var headerOffset: Int { reader.headerOffset }
     mutating func headerPeek() throws -> UInt8? { try reader.headerPeek() }
     mutating func headerConsume(_ delimiter: UInt8) throws -> Bool { try reader.headerConsume(delimiter) }
+    mutating func headerConsumeWord(_ word: StaticString) throws -> Bool { try reader.headerConsumeWord(word) }
+    mutating func headerAttributeName() throws -> InlineString? { try reader.headerAttributeName() }
+    mutating func headerUnexpected() throws -> Never { try reader.headerUnexpected() }
+    mutating func headerDiscardLexeme() throws { try reader.headerDiscardLexeme() }
+    mutating func headerDiscardRemainder() throws { try reader.headerDiscardRemainder() }
+    mutating func headerExpression() throws -> LiquidExpression {
+        let result = try reader.headerExpression()
+        guard owner.span.contains(result.consumed) else { throw SPFailure.invalidOwnership }
+        return result.expression
+    }
+    mutating func headerCaseOperand() throws -> LiquidExpression { try reader.headerCaseOperand() }
     mutating func headerIdentifier(allowEmpty: Bool = false) throws -> InlineString {
         try reader.headerIdentifier(allowEmpty: allowEmpty)
     }

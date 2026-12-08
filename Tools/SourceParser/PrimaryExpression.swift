@@ -45,6 +45,122 @@ struct SPExpressionReader {
         return true
     }
 
+    // Bounded tag-context lookahead. No token array and no cursor rewind.
+    // Charge inspection as well as later consumption.
+    private mutating func headerWord(at start: Int) throws -> InlineString? {
+        let end = cursor.span.end.offset
+        guard start >= cursor.offset, start < end else { return nil }
+        let bytes = cursor.source.bytes
+        try budget.step(.expression)
+        guard identifierStart(bytes[start]) else { return nil }
+        var index = start + 1
+        while index < end {
+            try budget.step(.expression)
+            let byte = bytes[index]
+            if byte == 45 {
+                guard index + 1 < end else { break }
+                try budget.step(.expression)
+                guard identifierStart(bytes[index + 1]) else { break }
+            } else if !identifierStart(byte) && !isDigit(byte) {
+                break
+            }
+            index += 1
+        }
+        if index < end && bytes[index] == 63 { index += 1 }
+        return cursor.source.value(start..<index)
+    }
+
+    mutating func headerConsumeWord(_ word: StaticString) throws -> Bool {
+        _ = try headerPeek()
+        guard let name = try headerWord(at: cursor.offset), name.equals(word) else { return false }
+        _ = try identifier(header: true)
+        return true
+    }
+
+    mutating func headerAttributeName() throws -> InlineString? {
+        _ = try headerPeek()
+        guard let name = try headerWord(at: cursor.offset), headerKeyword(name.string) == nil else { return nil }
+        return name
+    }
+
+    mutating func headerUnexpected() throws -> Never {
+        _ = try headerPeek()
+        let offset = cursor.offset
+        let lexeme = try headerBoundaryLexeme()
+        throw SPFailure.syntax("Unexpected token: \(lexeme.display)", offset)
+    }
+
+    mutating func headerDiscardLexeme() throws {
+        guard try headerPeek() != nil else { throw SPFailure.invalidOwnership }
+        _ = try headerBoundaryLexeme()
+    }
+
+    mutating func headerDiscardRemainder() throws {
+        guard mode != .strict2 else { throw SPFailure.invalidOwnership }
+        var previousEndsValue = true
+        while try headerPeek() != nil {
+            let lexeme = try headerBoundaryLexeme(afterValue: previousEndsValue)
+            previousEndsValue = lexeme.endsValue
+        }
+    }
+
+    // Lax and strict collection/case headers use the existing filter grammar,
+    // but stop at their first non-filter token. Strict2 takes one primary.
+    mutating func headerExpression() throws -> (expression: LiquidExpression, consumed: SPSourceSpan) {
+        let base = try headerOperand()
+        guard mode != .strict2 else { return base }
+        parsingHeaderOperand = true
+        defer { parsingHeaderOperand = false }
+        var filters: [Filter] = []
+        while try headerConsume(124) {
+            if mode == .lax {
+                while try headerConsume(124) {}
+                if try headerPeek() == nil { break }
+            }
+            guard let byte = try headerPeek(), identifierStart(byte) else { try headerUnexpected() }
+            let start = cursor.offset
+            let name = try identifier(header: true)
+            if let keyword = headerKeyword(name.string), keyword != "raw" {
+                throw SPFailure.syntax("Unexpected token: \(keyword)", start)
+            }
+            var positional: [LiquidExpression] = []
+            var named: [NamedFilterArgument] = []
+            if try headerConsume(58) {
+                try skipSpace()
+                try filterArguments(positional: &positional, named: &named)
+            }
+            try budget.step(.expression)
+            filters.append(Filter(name: name, arguments: positional, namedArguments: named))
+        }
+        guard !filters.isEmpty else { return base }
+        try budget.step(.expression)
+        guard let consumed = cursor.source.span(base.consumed.start.offset, cursor.offset),
+              cursor.span.contains(consumed) else { throw SPFailure.invalidOwnership }
+        return (.filtered(expr: base.expression, filters: filters), consumed)
+    }
+
+    // Case/when alone retain the historical compact root=property and
+    // root=>property lookup. No whitespace, no ==, no search for a property.
+    mutating func headerCaseOperand() throws -> LiquidExpression {
+        let result = try headerExpression()
+        guard mode != .strict2, case .variable(let root) = result.expression,
+              cursor.current == 61,
+              cursor.offset - result.consumed.start.offset == root.utf8Count else { return result.expression }
+        let end = cursor.span.end.offset
+        let next = cursor.offset + 1
+        guard next < end else { return result.expression }
+        try budget.step(.expression)
+        let propertyStart = cursor.source.bytes[next] == 62 ? next + 1 : next
+        guard let property = try headerWord(at: propertyStart), headerKeyword(property.string) == nil else {
+            return result.expression
+        }
+        try advance()
+        if cursor.offset < propertyStart { try advance() }
+        let admitted = try identifier(header: true)
+        guard admitted == property else { throw SPFailure.invalidOwnership }
+        return try access(Term(result.expression), key: make(.literal(.string(admitted))), command: true, limit: depthLimit).expression
+    }
+
     mutating func headerIdentifier(allowEmpty: Bool = false) throws -> InlineString {
         let start = try headerPeek()
         let offset = cursor.offset
