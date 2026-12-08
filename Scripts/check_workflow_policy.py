@@ -326,6 +326,7 @@ class DocumentationAdmissionTests(unittest.TestCase):
 class DocumentationTransportTests(unittest.TestCase):
     def specimen(self, root):
         root.mkdir(mode=0o750)
+        root.chmod(0o750)
         files = {'index.html': b'<p>site</p>', '.nojekyll': b'',
                  'data/Δ/!=(_:_:).json': b'{"unchanged":true}'}
         for name, body in files.items():
