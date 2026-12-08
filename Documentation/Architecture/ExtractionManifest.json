@@ -3515,6 +3515,23 @@
         "Documentation/CLI.md", "Documentation/CLI-Migration-3.0.md", "Documentation/ReportRendering.md", "Documentation/Architecture/PublicSurface/API-I02/IMPLEMENTATION-NOTES.md",
         "Sources/Liquid/Documentation.docc/CommandLine.md", "README.md", "Examples/READMEConsumer/Sources/LiquidREADMEConsumer/main.swift"
       ]
+    },
+    {
+      "area": "RC1 Linux Foundation long-regex allocation workaround",
+      "scopeDecision": "Preserve the Ruby Date time-recognition grammar and cache; avoid the independently reproduced Linux Foundation allocation leak above 256 UTF-16 code units.",
+      "changes": [
+        "Split the 292-unit time regex verbatim into a 149-unit clock and 138-unit terminal zone pattern.",
+        "Match the optional suffix anchored at the clock end with original input context; retain capture ranges and replace the combined extent once.",
+        "Add focused date-zone recognition controls and retain all pinned date fixtures.",
+        "Select Swift Testing explicitly only on Linux safety lanes; preserve structured inventory admission, sanitizer settings, and process-exit requirements."
+      ],
+      "files": [
+        "Sources/Liquid/Support/RubyDateParser.swift",
+        "Tests/LiquidTests/DateParsingTests.swift",
+        "Tests/TestInventory.json",
+        "Scripts/ci.py"
+      ],
+      "qualification": "Isolated differential comparison on Linux Swift 6.2.1: 1,460,800 input comparisons, zero observed differences; isolated short-pattern ASan control exit 0. Exact integrated Swift 6.4.2 target replay and performance remain required."
     }
   ]
 }

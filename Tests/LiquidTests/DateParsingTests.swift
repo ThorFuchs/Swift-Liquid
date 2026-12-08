@@ -79,3 +79,21 @@ private func publicDateParsing(_ fixtureIndex: Int) async throws {
         #expect(direct.utf8.elementsEqual(expected.utf8))
     }
 }
+
+@Test func dateTimeZoneSuffixRemainsAnchored() throws {
+    let vectors: [(String, Int, Int, Int?, String?, String?)] = [
+        ("2020-01-02 04:05:06.123+05:30", 4, 5, 6, "123", "+05:30"),
+        ("2020-01-02 10:20 p.m. UTC", 22, 20, nil, nil, "UTC"),
+        ("2020-01-02 02:29:34 MET DST", 2, 29, 34, nil, "MET DST"),
+        ("2020-01-02 02:29:34 E. Australia Standard Time", 2, 29, 34, nil, "E. Australia Standard Time"),
+        ("2020-01-02 23:55:21", 23, 55, 21, nil, nil),
+        ("10:20 2020-01-02 UTC", 10, 20, nil, nil, nil),
+    ]
+    for (input, hour, minute, second, fraction, zone) in vectors {
+        var parser = try RubyDateParser(input, completeYear: false)
+        let fields = try parser.parse()
+        #expect(fields.year == 2020 && fields.month == 1 && fields.day == 2, "Calendar: \(input)")
+        #expect(fields.hour == hour && fields.minute == minute && fields.second == second, "Clock: \(input)")
+        #expect(fields.fraction == fraction && fields.zone == zone, "Suffix: \(input)")
+    }
+}

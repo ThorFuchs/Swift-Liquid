@@ -150,8 +150,12 @@ def main():
         elif args.lane == 'installation':
             run([sys.executable, '-B', 'Scripts/check_installation.py'], 'published-installation')
         elif args.lane == 'safety':
-            run_tests(['--sanitize', 'address', '--scratch-path', '.build/address'], 'address')
-            run_tests(['--sanitize', 'thread', '--scratch-path', '.build/thread', '--filter', 'concurrentRenders'], 'thread', profile='thread')
+            # The inventory is Swift Testing. On Linux the empty XCTest runner
+            # independently reports leaks even with zero tests. Keep all
+            # inventory admission and sanitizer exit checks; select the runner.
+            testing = ['--disable-xctest', '--enable-swift-testing'] if sys.platform.startswith('linux') else []
+            run_tests(testing + ['--sanitize', 'address', '--scratch-path', '.build/address'], 'address')
+            run_tests(testing + ['--sanitize', 'thread', '--scratch-path', '.build/thread', '--filter', 'concurrentRenders'], 'thread', profile='thread')
         elif args.lane == 'quoted-literal-reviewed':
             run([sys.executable, '-B', 'Scripts/check_quoted_literal_review.py'], 'review-policy')
             run([sys.executable, '-B', 'Scripts/check_quoted_literal_review_contract.py'], 'review-policy-negative-controls')
