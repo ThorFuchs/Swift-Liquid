@@ -79,3 +79,21 @@ private func publicDateParsing(_ fixtureIndex: Int) async throws {
         #expect(direct.utf8.elementsEqual(expected.utf8))
     }
 }
+
+@Test func dateClockAndAdjacentZonePreserveFields() throws {
+    let rows: [(String, Int, Int?, Int?, String?)] = [
+        ("Jan 2 2020 12:34:56+05:30", 12, 34, 56, "+05:30"),
+        ("Jan 2 2020 12:34:56 UTC", 12, 34, 56, "UTC"),
+        ("Jan 2 2020 12:34:56", 12, 34, 56, nil),
+        ("Jan 2 2020 1h2m3s PST dst", 1, 2, 3, "PST dst"),
+        ("Jan 2 2020 12 a.m. UTC", 0, nil, nil, "UTC"),
+        ("Jan 2 2020 12:34 Pacific Standard time", 12, 34, nil, "Pacific Standard time"),
+    ]
+    for (input, hour, minute, second, zone) in rows {
+        var parser = try RubyDateParser(input)
+        let result = try parser.parse()
+        #expect(result.year == 2020 && result.month == 1 && result.day == 2, "\(input)")
+        #expect(result.hour == hour && result.minute == minute && result.second == second, "\(input)")
+        #expect(result.zone.map { Array($0.utf8) } == zone.map { Array($0.utf8) }, "\(input)")
+    }
+}

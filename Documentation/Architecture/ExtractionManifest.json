@@ -3515,6 +3515,18 @@
         "Documentation/CLI.md", "Documentation/CLI-Migration-3.0.md", "Documentation/ReportRendering.md", "Documentation/Architecture/PublicSurface/API-I02/IMPLEMENTATION-NOTES.md",
         "Sources/Liquid/Documentation.docc/CommandLine.md", "README.md", "Examples/READMEConsumer/Sources/LiquidREADMEConsumer/main.swift"
       ]
+    },
+    {
+      "area": "RC1 Linux Foundation regular-expression allocation compatibility",
+      "scopeDecision": "Preserve the Ruby Date time grammar and compiled cache while avoiding the independently reproduced Linux Foundation long-pattern allocation leak.",
+      "changes": [
+        "Partition the unchanged clock and optional zone regex fragments into separate compiled expressions below the observed 257 UTF-16 code-unit boundary.",
+        "Match the zone only at the selected clock end using transparent original-input bounds and combine the UTF-16 ranges before applying the existing string replacement.",
+        "Retain the pinned date corpora and add explicit clock and zone field regression vectors. Full target-toolchain parity, safety and performance qualification remain required."
+      ],
+      "files": [
+        "Sources/Liquid/Support/RubyDateParser.swift", "Tests/LiquidTests/DateParsingTests.swift", "Tests/TestInventory.json"
+      ]
     }
   ]
 }

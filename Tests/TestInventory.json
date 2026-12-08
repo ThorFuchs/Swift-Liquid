@@ -362,6 +362,7 @@
     "LiquidTests.compatibilityProbeIntegrity()": null,
     "LiquidTests.concurrentRendersOwnTheirScopesAndCounters()": null,
     "LiquidTests.dateFixtureIntegrity()": null,
+    "LiquidTests.dateClockAndAdjacentZonePreserveFields()": null,
     "LiquidTests.dateRangeAndFormattingRespectOperationalLimits()": null,
     "LiquidTests.emptyLoopBodiesStillChargeIterations()": null,
     "LiquidTests.failuresExposePublicSyntaxAndRenderErrors()": null,

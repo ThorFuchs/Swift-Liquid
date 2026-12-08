@@ -16,7 +16,8 @@ private enum DatePatterns {
     static let compiled: Result<[String: NSRegularExpression], Error> = Result {
         let sources: [String: String] = [
             "day": #"\b(sun|mon|tue|wed|thu|fri|sat)[^-/0-9\s]*"#,
-            "time": #"((?<![0-9])[0-9]+\s*(?:(?::\s*[0-9]+(?:\s*:\s*[0-9]+(?:[,.][0-9]*)?)?|h(?:\s*[0-9]+m?(?:\s*[0-9]+s?)?)?)(?:\s*[ap](?:m\b|\.m\.))?|[ap](?:m\b|\.m\.)))(?:\s*((?:gmt|utc?)?[-+][0-9]+(?:[,.:][0-9]+(?::[0-9]+)?)?|(?-i:[[:alpha:].\s]+)(?:standard|daylight)\stime\b|(?-i:[[:alpha:]]+)(?:\sdst)?\b))?"#,
+            "time": #"((?<![0-9])[0-9]+\s*(?:(?::\s*[0-9]+(?:\s*:\s*[0-9]+(?:[,.][0-9]*)?)?|h(?:\s*[0-9]+m?(?:\s*[0-9]+s?)?)?)(?:\s*[ap](?:m\b|\.m\.))?|[ap](?:m\b|\.m\.)))"#,
+            "timeZone": #"\s*((?:gmt|utc?)?[-+][0-9]+(?:[,.:][0-9]+(?::[0-9]+)?)?|(?-i:[[:alpha:].\s]+)(?:standard|daylight)\stime\b|(?-i:[[:alpha:]]+)(?:\sdst)?\b)"#,
             "eu": #"('?(?<![0-9])[0-9]+)[^-0-9\s]*\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[^-0-9\s']*(?:\s*(?:\b(c(?:e|\.e\.)|b(?:ce|\.c\.e\.)|a(?:d|\.d\.)|b(?:c|\.c\.))(?!(?<!\.)[a-z]))?\s*('?-?[0-9]+(?:(?:st|nd|rd|th)\b)?))?"#,
             "us": #"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[^-0-9\s']*\s*('?[0-9]+)[^-0-9\s']*(?:\s*+,?\s*+(c(?:e|\.e\.)|b(?:ce|\.c\.e\.)|a(?:d|\.d\.)|b(?:c|\.c\.))?\s*('?-?[0-9]+))?"#,
             "iso": #"('?[-+]?(?<![0-9])[0-9]+)-([0-9]+)-('?-?[0-9]+)"#,
@@ -43,6 +44,23 @@ private enum DatePatterns {
             "normalize": #"[^-+',./:@[:alnum:]\[\]]+"#,
         ]
         return try sources.mapValues { try NSRegularExpression(pattern: $0, options: [.caseInsensitive]) }
+    }
+
+    /// The original optional zone suffix cannot force the clock match to
+    /// backtrack: it can always be omitted. Match it at the clock's end,
+    /// retaining the original input's boundary context. The two unchanged
+    /// fragments avoid the long-pattern allocation leak in Linux Foundation.
+    static func timeMatch(in text: String, using patterns: [String: NSRegularExpression])
+        -> (range: NSRange, time: NSRange, zone: NSRange)? {
+        let full = NSRange(text.startIndex..., in: text)
+        guard let first = patterns["time"]!.firstMatch(in: text, range: full) else { return nil }
+        let end = NSMaxRange(first.range)
+        let tail = patterns["timeZone"]!.firstMatch(in: text,
+            options: [.anchored, .withTransparentBounds, .withoutAnchoringBounds],
+            range: NSRange(location: end, length: NSMaxRange(full) - end))
+        let combined = NSRange(location: first.range.location,
+            length: (tail.map { NSMaxRange($0.range) } ?? end) - first.range.location)
+        return (combined, first.range(at: 1), tail?.range(at: 1) ?? NSRange(location: NSNotFound, length: 0))
     }
 }
 
@@ -97,6 +115,14 @@ internal struct RubyDateParser {
         text.replaceSubrange(range, with: " ")
         return groups
     }
+    private mutating func takeTime() -> (String?, String?)? {
+        guard let match = DatePatterns.timeMatch(in: text, using: patterns),
+              let range = Range(match.range, in: text) else { return nil }
+        let time = Range(match.time, in: text).map { String(text[$0]) }
+        let zone = Range(match.zone, in: text).map { String(text[$0]) }
+        text.replaceSubrange(range, with: " ")
+        return (time, zone)
+    }
     private func integer(_ spelling: String?) throws -> Int? {
         guard let spelling else { return nil }
         guard let result = Int(spelling) else { throw LiquidError.invalidValue("Date component is outside Int") }
@@ -140,9 +166,9 @@ internal struct RubyDateParser {
 
     mutating func parse() throws -> DateFragments {
         _ = take("day")
-        if let time = take("time") {
-            value.zone = time[2]
-            if let input = time[1], let (_, fields) = find("timeFields", in: input) {
+        if let (time, zone) = takeTime() {
+            value.zone = zone
+            if let input = time, let (_, fields) = find("timeFields", in: input) {
                 value.hour = try integer(fields[1]); value.minute = try integer(fields[2]); value.second = try integer(fields[3]); value.fraction = fields[4]
                 if let meridian = fields[5], let hour = value.hour { value.hour = hour % 12 + (meridian.lowercased() == "p" ? 12 : 0) }
             }
