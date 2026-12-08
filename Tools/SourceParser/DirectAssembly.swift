@@ -17,49 +17,114 @@ extension LiquidTemplate {
     }
 }
 
+private enum SODirectBlockKind: String {
+    case conditional = "if"
+    case unless
+    case capture
+    case ifchanged
+
+    var unclosedMessage: String {
+        switch self {
+        case .conditional, .unless: return "Conditional tag was never closed"
+        case .capture, .ifchanged: return "'\(rawValue)' tag was never closed"
+        }
+    }
+}
+
 private enum SODirectDirective {
-    case openIf, openUnless, elsif, otherwise, endIf, endUnless, ordinary
+    case open(SODirectBlockKind), elsif, otherwise, close(SODirectBlockKind), ordinary
+
     init(_ name: String) {
         switch name {
-        case "if": self = .openIf
-        case "unless": self = .openUnless
+        case "if": self = .open(.conditional)
+        case "unless": self = .open(.unless)
+        case "capture": self = .open(.capture)
+        case "ifchanged": self = .open(.ifchanged)
         case "elsif": self = .elsif
         case "else": self = .otherwise
-        case "endif": self = .endIf
-        case "endunless": self = .endUnless
+        case "endif": self = .close(.conditional)
+        case "endunless": self = .close(.unless)
+        case "endcapture": self = .close(.capture)
+        case "endifchanged": self = .close(.ifchanged)
         default: self = .ordinary
         }
     }
 }
 
-private struct SODirectConditionalBlock {
+// Mutable conditional state belongs to one assembly invocation and never
+// escapes into the immutable AST. Reference identity here avoids repeatedly
+// copying branch arrays out of an enum payload on each appended child.
+private final class SODirectConditionalState {
     enum Kind { case conditional, unless }
     let kind: Kind
-    let opening: Int
-    let liquidParent: Int?
     let condition: LiquidExpression
-    var bodyStart: Int
-    var lastEnd: Int
-    var thenNodes: [ASTNode] = []
     var branches: [(LiquidExpression, [ASTNode])] = []
     var activeCondition: LiquidExpression?
     var activeNodes: [ASTNode] = []
     var elseNodes: [ASTNode]?
     var discarded = false
 
-    mutating func finishBranch() {
+    init(kind: Kind, condition: LiquidExpression) {
+        self.kind = kind
+        self.condition = condition
+    }
+
+    func finishBranch() {
         if let condition = activeCondition {
             branches.append((condition, activeNodes))
             activeCondition = nil
             activeNodes = []
         }
     }
+}
+
+// All block families share one source-order/ownership stack. The payload
+// admits only the state appropriate to the specific grammar production.
+// The tape has already authenticated the source; liquidParent is its frame
+// identity, not a name or an outward-searchable delimiter.
+private struct SODirectBlock {
+    enum Content {
+        case conditional(SODirectConditionalState)
+        case capture(InlineString)
+        case ifchanged
+    }
+
+    let content: Content
+    let opening: Int
+    let liquidParent: Int?
+    var bodyStart: Int
+    var lastEnd: Int
+    var body: [ASTNode] = []
+
+    var kind: SODirectBlockKind {
+        switch content {
+        case .conditional(let state): return state.kind == .conditional ? .conditional : .unless
+        case .capture: return .capture
+        case .ifchanged: return .ifchanged
+        }
+    }
 
     mutating func append(_ node: ASTNode) {
-        if discarded { return }
-        if elseNodes != nil { elseNodes!.append(node) }
-        else if activeCondition != nil { activeNodes.append(node) }
-        else { thenNodes.append(node) }
+        if case .conditional(let state) = content {
+            if state.discarded { return }
+            if state.elseNodes != nil { state.elseNodes!.append(node); return }
+            if state.activeCondition != nil { state.activeNodes.append(node); return }
+        }
+        body.append(node)
+    }
+
+    func completed(location: RenderLocation) -> ASTNode {
+        switch content {
+        case .conditional(let state):
+            state.finishBranch()
+            if state.kind == .unless && state.branches.isEmpty {
+                return .unless(condition: state.condition, then: body, else: state.elseNodes, location: location)
+            }
+            let initial: LiquidExpression = state.kind == .unless ? .unary(op: .not, expr: state.condition) : state.condition
+            return .if(condition: initial, then: body, elsif: state.branches, else: state.elseNodes, location: location)
+        case .capture(let name): return .capture(variable: name, body: body)
+        case .ifchanged: return .ifchanged(body)
+        }
     }
 }
 
@@ -155,8 +220,8 @@ extension SPParser {
         var nodes: [ASTNode] = []
         var statements: [ASTNode] = []
         var liquidParent: Int?
-        var blocks: [SODirectConditionalBlock] = []
-        var sawConditional = false
+        var blocks: [SODirectBlock] = []
+        var sawBlock = false
         func append(_ node: ASTNode) throws {
             if !blocks.isEmpty { try budget.step(.validation) }
             if let last = blocks.indices.last, blocks[last].liquidParent == liquidParent {
@@ -169,8 +234,8 @@ extension SPParser {
             let part = try tape.part(at: index)
             let frame = try tape.event(at: part.frame)
             if let parent = liquidParent, frame.parent != parent {
-                if blocks.last?.liquidParent == parent {
-                    throw SPFailure.syntax("Conditional tag was never closed", blocks.last!.opening)
+                if let block = blocks.last, block.liquidParent == parent {
+                    throw SPFailure.syntax(block.kind.unclosedMessage, block.opening)
                 }
                 liquidParent = nil
                 try append(.liquid(body: statements))
@@ -197,20 +262,34 @@ extension SPParser {
                 let payload = try tape.ownedPayload(frame: part.frame, source: source)
                 let parts = try tagParts(payload.range)
                 switch SODirectDirective(parts.name) {
-                case .openIf, .openUnless:
+                case .open(let kind):
                     guard blocks.count + 1 < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
                     try budget.step(.validation)
                     blockCheckpoint?("open", opening)
                     try Task.checkCancellation()
                     blockCheckpoint?("header", opening)
                     try Task.checkCancellation()
-                    let value = try directCondition(payload.child(parts.rest, source: source))
-                    blocks.append(SODirectConditionalBlock(kind: parts.name == "if" ? .conditional : .unless,
-                                                     opening: opening, liquidParent: liquidParent, condition: value,
-                                                     bodyStart: frame.complete.upperBound, lastEnd: frame.complete.upperBound))
-                    sawConditional = true
+                    let header = try payload.child(parts.rest, source: source)
+                    let content: SODirectBlock.Content
+                    switch kind {
+                    case .conditional, .unless:
+                        let value = try directCondition(header)
+                        content = .conditional(SODirectConditionalState(
+                            kind: kind == .conditional ? .conditional : .unless, condition: value))
+                    case .capture:
+                        content = .capture(try directCaptureTarget(header))
+                    case .ifchanged:
+                        try directHeaderEnd(header)
+                        content = .ifchanged
+                    }
+                    blocks.append(SODirectBlock(content: content, opening: opening, liquidParent: liquidParent,
+                                                bodyStart: frame.complete.upperBound, lastEnd: frame.complete.upperBound))
+                    sawBlock = true
                 case .elsif, .otherwise:
-                    guard let last = blocks.indices.last, blocks[last].liquidParent == liquidParent else {
+                    // Branches are admitted by the current owner, never by
+                    // searching outward for an otherwise compatible block.
+                    guard let last = blocks.indices.last, blocks[last].liquidParent == liquidParent,
+                          case .conditional(let state) = blocks[last].content else {
                         throw SPFailure.syntax("Unexpected branch directive", opening)
                     }
                     try budget.step(.validation)
@@ -218,45 +297,38 @@ extension SPParser {
                     try Task.checkCancellation()
                     blocks[last].bodyStart = frame.complete.upperBound
                     if parts.name == "else" {
-                        if blocks[last].elseNodes != nil || blocks[last].discarded { blocks[last].discarded = true }
-                        else { blocks[last].finishBranch(); blocks[last].elseNodes = [] }
-                    } else if blocks[last].elseNodes != nil || blocks[last].discarded {
-                        // Parse the owned header for errors but never append its
-                        // condition or body to the executable branch tree.
+                        if state.elseNodes != nil || state.discarded { state.discarded = true }
+                        else { state.finishBranch(); state.elseNodes = [] }
+                    } else if state.elseNodes != nil || state.discarded {
+                        // Retain the previous conditional policy: validate
+                        // the discarded header, but give it no AST authority.
                         _ = try directCondition(payload.child(parts.rest, source: source))
-                        blocks[last].discarded = true
+                        state.discarded = true
                     } else {
-                        blocks[last].finishBranch()
-                        blocks[last].activeCondition = try directCondition(payload.child(parts.rest, source: source))
+                        state.finishBranch()
+                        state.activeCondition = try directCondition(payload.child(parts.rest, source: source))
                     }
-                case .endIf, .endUnless:
+                case .close(let kind):
                     guard let last = blocks.indices.last, blocks[last].liquidParent == liquidParent else {
                         throw SPFailure.syntax("Unexpected closing directive", opening)
                     }
-                    let expected = blocks[last].kind == .conditional ? "endif" : "endunless"
-                    guard parts.name == expected else { throw SPFailure.syntax("Mismatched closing directive", opening) }
-                    // The matching close has already been established in the
-                    // current owned frame. Its remaining bytes are inert data,
-                    // not an expression or a source of further directives.
-                    try directInertClosingSuffix(payload)
+                    guard blocks[last].kind == kind else { throw SPFailure.syntax("Mismatched closing directive", opening) }
+                    switch kind {
+                    case .conditional, .unless:
+                        // Preserve the existing reviewed conditional closing
+                        // suffix policy; do not broaden it to other families.
+                        try directInertClosingSuffix(payload)
+                    case .capture, .ifchanged:
+                        try directHeaderEnd(payload.child(parts.rest, source: source))
+                    }
                     try budget.step(.validation)
                     blockCheckpoint?("close", opening)
                     try Task.checkCancellation()
-                    blocks[last].finishBranch()
                     let block = blocks.removeLast()
                     if let enclosing = blocks.indices.last, blocks[enclosing].liquidParent == liquidParent {
                         blocks[enclosing].lastEnd = frame.complete.upperBound
                     }
-                    let node: ASTNode
-                    if block.kind == .unless && block.branches.isEmpty {
-                        node = .unless(condition: block.condition, then: block.thenNodes, else: block.elseNodes,
-                                       location: location(block.opening, suppressErrorText: mode != .strict2))
-                    } else {
-                        let initial: LiquidExpression = block.kind == .unless ? .unary(op: .not, expr: block.condition) : block.condition
-                        node = .if(condition: initial, then: block.thenNodes, elsif: block.branches, else: block.elseNodes,
-                                   location: location(block.opening, suppressErrorText: mode != .strict2))
-                    }
-                    try append(node)
+                    try append(block.completed(location: location(block.opening, suppressErrorText: mode != .strict2)))
                 case .ordinary:
                     try append(directStatement(parts, in: payload, at: opening))
                 }
@@ -268,18 +340,18 @@ extension SPParser {
             }
         }
         if let parent = liquidParent {
-            if blocks.last?.liquidParent == parent {
-                throw SPFailure.syntax("Conditional tag was never closed", blocks.last!.opening)
+            if let block = blocks.last, block.liquidParent == parent {
+                throw SPFailure.syntax(block.kind.unclosedMessage, block.opening)
             }
             liquidParent = nil
             try append(.liquid(body: statements))
         }
         if let block = blocks.last {
-            throw SPFailure.syntax("Conditional tag was never closed", block.opening)
+            throw SPFailure.syntax(block.kind.unclosedMessage, block.opening)
         }
         let ast = ASTNode.template(nodes)
-        if sawConditional || !recoveries.isEmpty { try validateRecoveryASTWork(ast) }
-        if sawConditional { blockCheckpoint?("final-validation", source.bytes.count); try Task.checkCancellation() }
+        if sawBlock || !recoveries.isEmpty { try validateRecoveryASTWork(ast) }
+        if sawBlock { blockCheckpoint?("final-validation", source.bytes.count); try Task.checkCancellation() }
         try validateTemplate(ast, limits: limits)
         try budget.step(.completion)
         afterCompletion?()
@@ -312,6 +384,22 @@ extension SPParser {
         catch { budget = reader.budget; throw error }
         try validateConditionWork(value)
         return value
+    }
+
+    private mutating func directCaptureTarget(_ payload: SOOwnedPayload) throws -> InlineString {
+        var reader = try SOExpressionReader(source: source, payload: payload, mode: mode,
+                                            depthLimit: limits.nestingDepth, budget: budget)
+        defer { budget = reader.budget }
+        let name = try reader.headerCaptureTarget()
+        try reader.requireHeaderEnd()
+        return name
+    }
+
+    private mutating func directHeaderEnd(_ payload: SOOwnedPayload) throws {
+        var reader = try SOExpressionReader(source: source, payload: payload, mode: mode,
+                                            depthLimit: limits.nestingDepth, budget: budget)
+        defer { budget = reader.budget }
+        try reader.requireHeaderEnd()
     }
 
     private mutating func directStatement(_ parts: TagParts, in owner: SOOwnedPayload, at position: Int) throws -> ASTNode {

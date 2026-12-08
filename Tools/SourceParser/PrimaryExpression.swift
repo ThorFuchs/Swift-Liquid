@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Experimental grammar over the body of a validated executable frame.
 
+import Foundation
+
 struct SPExpressionReader {
     private var cursor: SPBoundedCursor
     private let mode: LiquidSyntaxMode
@@ -59,6 +61,56 @@ struct SPExpressionReader {
             throw SPFailure.syntax("Unexpected token: \(keyword)", offset)
         }
         return name
+    }
+
+    // Capture has a distinct target grammar. The retained lax/strict parser
+    // accepts a first word-like run from a quoted name and numeric names
+    // truncated toward zero; strict2 requires an identifier.
+    mutating func headerCaptureTarget() throws -> InlineString {
+        guard mode != .strict2, let first = try headerPeek() else {
+            return try headerIdentifier()
+        }
+        let start = cursor.offset
+        if first == 39 || first == 34 {
+            let term = try quoted(delimiter: first)
+            guard case .literal(.string(let value)) = term.expression else {
+                throw SPFailure.invalidOwnership
+            }
+            // Keep the existing capture-name regex semantics, with a bounded
+            // work charge over the admitted literal and cancellation checks.
+            var remaining = value.utf8Count
+            while remaining > 0 {
+                let amount = min(remaining, 256)
+                try budget.step(.expression, by: amount)
+                remaining -= amount
+            }
+            try Task.checkCancellation()
+            let spelling = value.string
+            let match = spelling.range(of: #"[\w.\[\]-]+"#, options: .regularExpression)
+            try Task.checkCancellation()
+            guard let match else {
+                throw SPFailure.syntax("Unexpected token: string(\(value))", start)
+            }
+            return InlineString(String(spelling[match]))
+        }
+        let numeric = try isDigit(first) || (first == 45 && nextIsDigit())
+        if numeric {
+            let term = try number(headerFragment: true)
+            let value: Double
+            switch term.expression {
+            case .literal(.integer(let integer)): value = Double(integer)
+            case .literal(.number(let number, _)): value = number
+            default: throw SPFailure.invalidOwnership
+            }
+            // The old conversion uses Int(Double). Do not reproduce an
+            // out-of-domain conversion trap; retain this boundary for SP03.5
+            // disposition rather than silently accepting a new spelling.
+            guard let name = Int(exactly: value.rounded(.towardZero)) else {
+                throw SPFailure.unsupported("numeric capture target outside safe Int conversion domain", start)
+            }
+            return InlineString(String(name))
+        }
+        return try headerIdentifier()
     }
 
     mutating func requireHeaderEnd() throws {

@@ -71,6 +71,7 @@ struct SOExpressionReader {
     mutating func headerIdentifier(allowEmpty: Bool = false) throws -> InlineString {
         try reader.headerIdentifier(allowEmpty: allowEmpty)
     }
+    mutating func headerCaptureTarget() throws -> InlineString { try reader.headerCaptureTarget() }
     mutating func headerOperand(cycleDotLookup: Bool = false) throws -> (expression: LiquidExpression, consumed: SOOwnedPayload) {
         let result = try reader.headerOperand(cycleDotLookup: cycleDotLookup)
         guard owner.span.contains(result.consumed) else { throw SPFailure.invalidOwnership }
