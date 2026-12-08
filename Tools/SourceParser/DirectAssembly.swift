@@ -329,7 +329,51 @@ extension SPParser {
                            location: location(position, suppressErrorText: mode != .strict2))
         case "echo":
             return .echo(expression: try directExpression(owner.child(parts.rest, source: source)), location: location(position))
+        case "increment", "decrement", "break", "continue", "cycle":
+            return try directLeafStatement(parts.name, payload: owner.child(parts.rest, source: source))
         default: throw SPFailure.unsupported("liquid statement \(parts.name)", position)
+        }
+    }
+
+    private mutating func directLeafStatement(_ name: String, payload: SOOwnedPayload) throws -> ASTNode {
+        var reader = try SOExpressionReader(source: source, payload: payload, mode: mode,
+                                            depthLimit: limits.nestingDepth, budget: budget)
+        defer { budget = reader.budget }
+        switch name {
+        case "increment", "decrement":
+            let counter = try reader.headerIdentifier(allowEmpty: mode != .strict2)
+            try reader.requireHeaderEnd()
+            try Task.checkCancellation()
+            return name == "increment" ? .increment(name: counter) : .decrement(name: counter)
+        case "break", "continue":
+            try reader.requireHeaderEnd()
+            try Task.checkCancellation()
+            return name == "break" ? .break : .continue
+        case "cycle":
+            guard try reader.headerPeek() != nil else {
+                throw SPFailure.syntax("Syntax Error in 'cycle' - Valid syntax: cycle [name :] var [, var2, var3 ...]", reader.headerOffset)
+            }
+            let first = try reader.headerOperand(cycleDotLookup: true).expression
+            var group: LiquidExpression?
+            var items: [LiquidExpression] = []
+            if try reader.headerConsume(58) {
+                group = first
+                items.append(try reader.headerOperand(cycleDotLookup: true).expression)
+            } else {
+                items.append(first)
+            }
+            while true {
+                if mode != .strict2 { try reader.discardCycleFragmentSuffix() }
+                guard try reader.headerConsume(44) else { break }
+                // The pinned parser permits one terminal comma in all modes.
+                if try reader.headerPeek() == nil { break }
+                items.append(try reader.headerOperand(cycleDotLookup: true).expression)
+            }
+            try reader.requireHeaderEnd()
+            try Task.checkCancellation()
+            return .cycle(group: group, items: items, site: CycleSiteIdentity())
+        default:
+            throw SPFailure.invalidOwnership
         }
     }
 

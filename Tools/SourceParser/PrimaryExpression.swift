@@ -7,6 +7,7 @@ struct SPExpressionReader {
     private let depthLimit: Int
     private(set) var budget: SPBudget
     private var parsingCondition = false
+    private var parsingHeaderOperand = false
 
     init(source: SPSourceBuffer, span: SPSourceSpan, mode: LiquidSyntaxMode,
          depthLimit: Int, budget: SPBudget) throws {
@@ -24,6 +25,238 @@ struct SPExpressionReader {
             self.expression = expression
             self.depth = depth
         }
+    }
+
+    // Header grammar consumes the same bounded cursor and primary machine as
+    // output expressions. A successful operand returns its original owned
+    // extent (including consumed trailing whitespace); delimiters stay unread.
+    var headerOffset: Int { cursor.offset }
+
+    mutating func headerPeek() throws -> UInt8? {
+        try skipHeaderTrivia()
+        return cursor.current
+    }
+
+    mutating func headerConsume(_ delimiter: UInt8) throws -> Bool {
+        guard try headerPeek() == delimiter else { return false }
+        try advance()
+        return true
+    }
+
+    mutating func headerIdentifier(allowEmpty: Bool = false) throws -> InlineString {
+        let start = try headerPeek()
+        let offset = cursor.offset
+        if start == nil && allowEmpty { return InlineString("") }
+        guard let start, identifierStart(start) else {
+            let lexeme = try headerBoundaryLexeme()
+            if mode == .strict2, let kind = lexeme.kind, ["number", "string", "end_of_string"].contains(kind) {
+                throw SPFailure.syntax("Expected id but found \(kind)", offset)
+            }
+            throw SPFailure.syntax("Unexpected token: \(lexeme.display)", offset)
+        }
+        let name = try identifier(header: true)
+        if let keyword = headerKeyword(name.string) {
+            throw SPFailure.syntax("Unexpected token: \(keyword)", offset)
+        }
+        return name
+    }
+
+    mutating func requireHeaderEnd() throws {
+        guard try headerPeek() != nil else { return }
+        let offset = cursor.offset
+        let lexeme = try headerBoundaryLexeme()
+        if mode == .strict2, let kind = lexeme.kind {
+            throw SPFailure.syntax("Expected end_of_string but found \(kind)", offset)
+        }
+        throw SPFailure.syntax("Unexpected token: \(lexeme.display)", offset)
+    }
+
+    mutating func headerOperand(cycleDotLookup: Bool = false) throws -> (expression: LiquidExpression, consumed: SPSourceSpan) {
+        try Task.checkCancellation()
+        let first = try headerPeek()
+        let start = cursor.offset
+        guard let first else {
+            throw SPFailure.syntax(mode == .strict2 ? "[:end_of_string] is not a valid expression" : "Unexpected token: %}", start)
+        }
+        parsingHeaderOperand = true
+        defer { parsingHeaderOperand = false }
+        let value: LiquidExpression
+        if cycleDotLookup, mode != .strict2, first == 46, try nextIsDigit() {
+            // The retained cycle contract interprets .05 as a lookup of the
+            // exact key "05", not a decimal or normalized integer spelling.
+            try advance()
+            let digitsStart = cursor.offset
+            let term = try number(headerFragment: true)
+            guard case .literal(.integer) = term.expression else {
+                throw SPFailure.syntax("Unexpected token: .", start)
+            }
+            let name = cursor.source.value(digitsStart..<cursor.offset)
+            value = try make(.variable(name)).expression
+        } else if try isDigit(first) || (first == 45 && nextIsDigit()) {
+            // Header numeric tokens preserve the existing tag parser's
+            // terminal decimal and lax adjacent-dot fragment behavior.
+            let initial = try number(headerFragment: true)
+            try skipSpace()
+            if cursor.current == 46, try following() == 46 {
+                try advance()
+                try advance()
+                try skipSpace()
+                guard depthLimit > 1 else { throw LiquidError.limitExceeded("nestingDepth") }
+                guard let next = cursor.current,
+                      try isDigit(next) || (next == 45 && nextIsDigit()) else {
+                    throw SPFailure.syntax("Expected numeric range endpoint", cursor.offset)
+                }
+                let end = try number(headerFragment: true)
+                value = try make(.range(start: initial.expression, end: end.expression)).expression
+            } else {
+                value = initial.expression
+            }
+        } else if identifierStart(first) || first == 39 || first == 34 || first == 40 || first == 91 {
+            value = try primary(remaining: depthLimit).expression
+            // The retained named-primary parser rejects a call after an
+            // ordinary root/dotted path in lax and strict. A bracket chain
+            // is not a dotted-prefix call, and reserved tag-word roots have
+            // a separate retained primary rule. Never turn a prohibited
+            // call into an ignored cycle fragment.
+            if mode != .strict2, cursor.current == 40 {
+                var prefix = value
+                while case .access(let base, _, let command) = prefix, command {
+                    try budget.step(.validation)
+                    prefix = base
+                }
+                if case .variable(let name) = prefix,
+                   headerKeyword(name.string) == nil || name.equals("empty") {
+                    throw SPFailure.syntax("Expression is outside standard Liquid", cursor.offset)
+                }
+            }
+        } else {
+            let lexeme = try headerBoundaryLexeme()
+            if mode == .strict2, let kind = lexeme.kind,
+               ["comma", "close_round", "close_square", "colon", "dot", "dotdot", "pipe", "comparison"].contains(kind) {
+                throw SPFailure.syntax("[:\(kind), \"\(lexeme.display)\"] is not a valid expression", start)
+            }
+            throw SPFailure.syntax("Unexpected token: \(lexeme.display)", start)
+        }
+        try skipSpace()
+        guard cursor.offset > start,
+              let consumed = cursor.source.span(start, cursor.offset), cursor.span.contains(consumed) else {
+            throw SPFailure.invalidOwnership
+        }
+        return (value, consumed)
+    }
+
+    // Only the already-admitted lax/strict cycle fragment policy uses this.
+    // Quotes are consumed as single lexical units, so a comma inside ignored
+    // quoted text cannot become an item separator. No suffix AST is published.
+    // Reject lexical errors; never silently swallow arbitrary source bytes.
+    mutating func discardCycleFragmentSuffix() throws {
+        guard mode != .strict2 else { throw SPFailure.invalidOwnership }
+        var previousEndsValue = true
+        while let byte = try headerPeek(), byte != 44 {
+            let lexeme = try headerBoundaryLexeme(afterValue: previousEndsValue)
+            previousEndsValue = lexeme.endsValue
+        }
+    }
+
+    private mutating func skipHeaderTrivia() throws {
+        try skipSpace()
+        // The retained tag lexer ignores a hash suffix to LF in lax/strict.
+        // Strict2 markup does not grant this permission.
+        while mode != .strict2 && cursor.current == 35 {
+            while let byte = cursor.current, byte != 10 { try advance() }
+            try skipSpace()
+        }
+    }
+
+    // Header identifiers follow the production tag-context keyword policy.
+    // These are ASCII spellings, not a second token stream or a tag registry.
+    private func headerKeyword(_ spelling: String) -> String? {
+        switch spelling {
+        case "elseif", "else_if": return "elsif"
+        case "if", "in", "is", "or", "and", "for", "raw", "case", "echo", "else",
+             "when", "with", "break", "cycle", "elsif", "empty", "endif", "assign",
+             "endfor", "endraw", "liquid", "render", "unless", "capture", "comment",
+             "endcase", "include", "contains", "continue", "endblock", "endmacro",
+             "tablerow", "decrement", "endliquid", "endunless", "increment",
+             "endcapture", "endcomment", "endtablerow":
+            return spelling
+        default: return nil
+        }
+    }
+
+    // A one-lexeme boundary observation is used only for local header error
+    // presentation and lexically valid inert cycle suffixes. It shares the
+    // reader's cursor, identifier/literal readers and budget; it does not
+    // tokenize a document, choose grammar, or return executable nodes.
+    private struct HeaderBoundaryLexeme {
+        let kind: String?
+        let display: String
+        var endsValue = false
+    }
+
+    private mutating func headerBoundaryLexeme(afterValue: Bool = false) throws -> HeaderBoundaryLexeme {
+        guard let byte = try headerPeek() else {
+            return .init(kind: "end_of_string", display: "%}")
+        }
+        let start = cursor.offset
+        if identifierStart(byte) {
+            let name = try identifier(header: true)
+            if let keyword = headerKeyword(name.string) {
+                return .init(kind: keyword == "contains" ? "comparison" : nil, display: keyword)
+            }
+            return .init(kind: "id", display: "identifier(\(name))", endsValue: true)
+        }
+        if byte == 39 || byte == 34 {
+            let term = try quoted(delimiter: byte)
+            guard case .literal(.string(let value)) = term.expression else { throw SPFailure.invalidOwnership }
+            return .init(kind: "string", display: "string(\(value))", endsValue: true)
+        }
+        if try isDigit(byte) || (byte == 45 && !afterValue && nextIsDigit()) {
+            let term = try number(headerFragment: true)
+            let value: Double
+            switch term.expression {
+            case .literal(.integer(let number)): value = Double(number)
+            case .literal(.number(let number, _)): value = number
+            default: throw SPFailure.invalidOwnership
+            }
+            return .init(kind: "number", display: "number(\(value))", endsValue: true)
+        }
+        let kind: String?
+        let display: String
+        switch byte {
+        case 44: kind = "comma"; display = ","
+        case 58: kind = "colon"; display = ":"
+        case 124: kind = "pipe"; display = "|"
+        case 40: kind = "open_round"; display = "("
+        case 41: kind = "close_round"; display = ")"
+        case 91: kind = "open_square"; display = "["
+        case 93: kind = "close_square"; display = "]"
+        case 46:
+            if try following() == 46 {
+                try advance(); kind = "dotdot"; display = ".."
+            } else { kind = "dot"; display = "." }
+        case 61:
+            if try following() == 61 { try advance(); kind = "comparison" }
+            else { kind = nil }
+            display = "=="
+        case 33:
+            guard try following() == 61 else { throw SPFailure.syntax("Unexpected character !", start) }
+            try advance(); kind = "comparison"; display = "!="
+        case 60, 62:
+            let next = try following()
+            if next == 61 {
+                try advance(); display = byte == 60 ? "<=" : ">="
+            } else if byte == 60 && next == 62 {
+                try advance(); display = "!="
+            } else { display = byte == 60 ? "<" : ">" }
+            kind = "comparison"
+        case 45 where mode == .strict2: kind = "dash"; display = "-"
+        case 63 where mode == .strict2: kind = "question"; display = "?"
+        default:
+            throw SPFailure.syntax("Unexpected character \(String(decoding: [byte], as: UTF8.self))", start)
+        }
+        try advance()
+        return .init(kind: kind, display: display, endsValue: byte == 41 || byte == 93)
     }
 
     // Select a policy directly. No strict-first retry or refund of consumed work.
@@ -671,7 +904,12 @@ struct SPExpressionReader {
                     state = .completed(value)
                 } else if first == 39 || first == 34 {
                     let value = try quoted(delimiter: first)
-                    state = .lookup(value, remaining: remaining, allowBracket: false, rangeEndpoint: rangeEndpoint)
+                    if parsingHeaderOperand {
+                        // Tag-context literal primaries end at the quote.
+                        state = .completed(value)
+                    } else {
+                        state = .lookup(value, remaining: remaining, allowBracket: false, rangeEndpoint: rangeEndpoint)
+                    }
                 } else if first == 91 {
                     if mode == .strict2 {
                         throw SPFailure.syntax("Bare bracket access is not allowed. Use self['...'] instead", start)
@@ -690,7 +928,15 @@ struct SPExpressionReader {
                         }
                         throw SPFailure.syntax("[:dot, \".\"] is not a valid expression", start)
                     }
-                    let name = try identifier()
+                    var name = try identifier()
+                    if parsingHeaderOperand, let keyword = headerKeyword(name.string) {
+                        switch keyword {
+                        case "empty", "include", "for", "if", "elsif", "else", "unless", "case",
+                             "when", "comment", "raw", "capture", "tablerow", "cycle":
+                            name = InlineString(keyword)
+                        default: throw SPFailure.syntax("Unexpected token: \(keyword)", start)
+                        }
+                    }
                     try skipSpace()
                     state = .named(name, remaining: remaining, rangeEndpoint: rangeEndpoint)
                 }
@@ -718,7 +964,11 @@ struct SPExpressionReader {
                     }
                     try advance()
                     try skipSpace()
+                    let propertyStart = cursor.offset
                     let property = try identifier()
+                    if parsingHeaderOperand, let keyword = headerKeyword(property.string) {
+                        throw SPFailure.syntax("Unexpected token: \(keyword)", propertyStart)
+                    }
                     let result = try access(value, key: make(.literal(.string(property))), command: true, limit: remaining)
                     state = .lookup(result, remaining: remaining, allowBracket: allowBracket, rangeEndpoint: rangeEndpoint)
                 case 91 where allowBracket:
@@ -805,7 +1055,7 @@ struct SPExpressionReader {
         return try make(.literal(.string(value)))
     }
 
-    private mutating func number() throws -> Term {
+    private mutating func number(headerFragment: Bool = false) throws -> Term {
         try budget.step(.expression) // Numeric token.
         let start = cursor.offset
         let negative = cursor.current == 45
@@ -826,7 +1076,16 @@ struct SPExpressionReader {
             whole = whole * 10 + Double(digit)
             try advance()
         }
-        guard cursor.current == 46, try nextIsDigit() else {
+        if headerFragment, mode == .lax, cursor.current == 46, try following() == 46 {
+            while let byte = cursor.current, byte == 46 || isDigit(byte) { try advance() }
+            guard whole.isFinite else { throw SPFailure.syntax("Non-finite decimal literal", start) }
+            return try make(.literal(.number(negative ? -whole : whole, isFloat: true)))
+        }
+        let hasDecimal: Bool
+        if cursor.current == 46 {
+            hasDecimal = headerFragment ? (try following() != 46) : (try nextIsDigit())
+        } else { hasDecimal = false }
+        guard hasDecimal else {
             guard !overflow, negative || integer != Int.min else {
                 throw SPFailure.syntax("Integer literal outside Swift Int domain", start)
             }
@@ -845,7 +1104,7 @@ struct SPExpressionReader {
         return try make(.literal(.number(negative ? -magnitude : magnitude, isFloat: true)))
     }
 
-    private mutating func identifier(predicate: Bool = true) throws -> InlineString {
+    private mutating func identifier(predicate: Bool = true, header: Bool = false) throws -> InlineString {
         let start = cursor.offset
         guard let first = cursor.current, identifierStart(first) else {
             if parsingCondition, mode != .lax {
@@ -859,7 +1118,11 @@ struct SPExpressionReader {
             throw SPFailure.unsupported("identifier or primary outside slice", start)
         }
         while let byte = cursor.current {
-            guard identifierStart(byte) || isDigit(byte) || byte == 45 else { break }
+            if byte == 45 && (header || parsingHeaderOperand) {
+                guard let next = try following(), identifierStart(next) else { break }
+            } else {
+                guard identifierStart(byte) || isDigit(byte) || byte == 45 else { break }
+            }
             try advance()
         }
         if predicate, cursor.current == 63 { try advance() }

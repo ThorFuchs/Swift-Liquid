@@ -56,13 +56,28 @@ struct SOOwnedPayload {
 // implementation reuses the established source-owned expression grammar.
 struct SOExpressionReader {
     private var reader: SPExpressionReader
+    private let owner: SOOwnedPayload
     init(source: SPSourceBuffer, payload: SOOwnedPayload, mode: LiquidSyntaxMode,
          depthLimit: Int, budget: SPBudget) throws {
         guard source.identity === payload.span.start.identity else { throw SPFailure.invalidOwnership }
+        owner = payload
         reader = try SPExpressionReader(source: source, span: payload.span, mode: mode,
                                         depthLimit: depthLimit, budget: budget)
     }
     var budget: SPBudget { reader.budget }
+    var headerOffset: Int { reader.headerOffset }
+    mutating func headerPeek() throws -> UInt8? { try reader.headerPeek() }
+    mutating func headerConsume(_ delimiter: UInt8) throws -> Bool { try reader.headerConsume(delimiter) }
+    mutating func headerIdentifier(allowEmpty: Bool = false) throws -> InlineString {
+        try reader.headerIdentifier(allowEmpty: allowEmpty)
+    }
+    mutating func headerOperand(cycleDotLookup: Bool = false) throws -> (expression: LiquidExpression, consumed: SOOwnedPayload) {
+        let result = try reader.headerOperand(cycleDotLookup: cycleDotLookup)
+        guard owner.span.contains(result.consumed) else { throw SPFailure.invalidOwnership }
+        return (result.expression, SOOwnedPayload(result.consumed))
+    }
+    mutating func requireHeaderEnd() throws { try reader.requireHeaderEnd() }
+    mutating func discardCycleFragmentSuffix() throws { try reader.discardCycleFragmentSuffix() }
     mutating func expression(allowEmpty: Bool = false,
                              checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> SPExpressionOutcome {
         try reader.expression(allowEmpty: allowEmpty, checkpoint: checkpoint)
