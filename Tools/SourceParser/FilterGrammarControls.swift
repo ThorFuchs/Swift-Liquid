@@ -13,11 +13,12 @@ private struct FilterGrammarFailure: Error, CustomStringConvertible {
 private func require(_ value: Bool, _ why: String) throws {
     if !value { throw FilterGrammarFailure(description: why) }
 }
-private func native(_ text: String, mode: LiquidSyntaxMode, ceiling: Int? = nil,
+private func native(_ text: String, mode: LiquidSyntaxMode, profile: LiquidExtensionProfile = .standard,
+                    ceiling: Int? = nil,
                     checkpoint: (@Sendable (SPPhase, Int) -> Void)? = nil) throws -> SODirectResult {
     let invocation = try SONativeInvocation(text: text, name: "root", limits: .default,
                                             workCeiling: ceiling, checkpoint: checkpoint)
-    return try invocation.finish(mode: mode)
+    return try invocation.finish(mode: mode, extensionProfile: profile)
 }
 private func rejected(_ operation: () throws -> Void, experimental: Bool = false) throws -> String {
     do {
@@ -215,19 +216,118 @@ private struct Vector {
             }
         }
 
-        // These are explicit scope guards, not claims of legacy parity.
-        for (id, source) in [
-            ("leading-dash-quoted-pipe-scope", "{{ - 'x|y' }}"),
-            ("leading-dash-dollar-scope", "{{ - article.$unknown }}"),
-            ("leading-dash-combined-recovery-scope", "{{ - unused | append: '!' ) }}")
+        // D1A: two of the three historical scope guards now require
+        // actual legacy/native parity, not merely a native rejection.
+        let profiles: [(String, LiquidExtensionProfile)] = [("standard", .standard), ("closedSystemV1", .closedSystemV1)]
+        for (id, source, output, reasons, fragments) in [
+            ("leading-dash-dollar-scope", "{{ - article.$unknown }}", "dash",
+             ["Interpreted leading lax dash root"], ["- article.$unknown "]),
+            ("leading-dash-combined-recovery-scope", "{{ - unused | append: '!' ) }}", "dash!",
+             ["Interpreted leading lax dash root", "Ignored terminal filtered closing parenthesis"], ["- unused ", ") "])
         ] {
+            var evidence: [[String: Any]] = []
             do {
-                let reason = try rejected({ _ = try native(source, mode: .lax) }, experimental: true)
-                try require(reason.hasPrefix("experimental unsupported:"), "Expected explicit experimental scope refusal")
-                report(id, .lax, "passed", nativeReason: reason, legacyRoute: "NOT_EXECUTED_SCOPE_BOUNDARY")
+                for (profileName, profile) in profiles {
+                    let before = try LiquidTemplate(source, syntaxMode: .lax, extensionProfile: profile)
+                    let after = try native(source, mode: .lax, profile: profile)
+                    guard case .template(let oldNodes) = before.ast, oldNodes.count == 1,
+                          case .output(let oldExpression, _) = oldNodes[0],
+                          case .template(let newNodes) = after.template.ast, newNodes.count == 1,
+                          case .output(let newExpression, _) = newNodes[0] else {
+                        throw FilterGrammarFailure(description: "D1A output AST shape")
+                    }
+                    try require(oldExpression == newExpression, "D1A leading dash AST differs")
+                    try require(try engine.inspect(before) == engine.inspect(after.template), "D1A inspection differs")
+                    try require(!(try engine.inspect(after.template)).variableRoots.contains("article") &&
+                                !(try engine.inspect(after.template)).variableRoots.contains("unused"),
+                                "Inert prefix acquired lookup authority")
+                    try require(after.template.source.utf8.elementsEqual(source.utf8) &&
+                                after.template.syntaxMode == .lax && after.template.extensionProfile == profile,
+                                "D1A source or policy changed")
+                    try require(after.recoveries.map(\.diagnostic) == reasons, "D1A dash witness reasons differ")
+                    let bytes = Array(source.utf8)
+                    var previousEnd = 0
+                    var actual: [String] = []
+                    for witness in after.recoveries {
+                        let range = witness.span.range
+                        try require(range.lowerBound >= previousEnd && !range.isEmpty &&
+                                    range.upperBound <= bytes.count, "D1A recovery ownership differs")
+                        actual.append(String(decoding: bytes[range], as: UTF8.self))
+                        previousEnd = range.upperBound
+                    }
+                    try require(actual == fragments, "D1A exact dash recovery fragments differ")
+                    let a = try await engine.renderWithDiagnostics(before, context: context)
+                    let b = try await engine.renderWithDiagnostics(after.template, context: context)
+                    let c = try await engine.render(after.template, context: context)
+                    try require(a.output == output && b.output == a.output && c == a.output &&
+                                a.diagnostics.isEmpty && b.diagnostics.isEmpty, "D1A dash output or diagnostics differ")
+                    let m1 = try await engine.renderWithMetrics(before, context: context)
+                    let m2 = try await engine.renderWithMetrics(after.template, context: context)
+                    try require(m1.metrics.renderSteps == m2.metrics.renderSteps &&
+                                m1.output == m2.output, "D1A dash render work differs")
+                    let total = after.work.reduce(0, +)
+                    let exact = try native(source, mode: .lax, profile: profile, ceiling: total)
+                    try require(exact.work == after.work && exact.recoveries.map(\.diagnostic) == reasons,
+                                "D1A exact dash work differs")
+                    do {
+                        _ = try native(source, mode: .lax, profile: profile, ceiling: total - 1)
+                        throw FilterGrammarFailure(description: "D1A dash budget published AST")
+                    } catch LiquidError.limitExceeded("parseWork") { }
+                    evidence.append(["mode": "lax", "profile": profileName, "legacyAdmission": "accepted",
+                                     "nativeAdmission": "accepted", "output": a.output,
+                                     "recoveries": reasons, "fragments": actual, "work": total])
+                    for mode: LiquidSyntaxMode in [.strict, .strict2] {
+                        let old = try rejected { _ = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile) }
+                        let new = try rejected({ _ = try native(source, mode: mode, profile: profile) }, experimental: true)
+                        evidence.append(["mode": mode.rawValue, "profile": profileName, "legacyAdmission": "rejected",
+                                         "nativeAdmission": "rejected", "legacyReason": old, "nativeReason": new])
+                    }
+                }
+                try require(evidence.count == 6, "D1A scope mode/profile coverage")
+                report(id, .lax, "passed")
+            } catch { report(id, .lax, "failed", error: String(describing: error)) }
+            rows[rows.count - 1]["scopeEvidence"] = evidence
+            rows[rows.count - 1]["historicalScope"] = "D1A_BASELINE_NATIVE_ONLY_TO_PARITY"
+        }
+
+        // A pipe inside discarded quoted dash markup needs a separate
+        // framing decision. Observe the actual legacy behavior without
+        // changing the current native refusal or claiming parity.
+        do {
+            let id = "leading-dash-quoted-pipe-scope"
+            let source = "{{ - 'x|y' }}"
+            var evidence: [[String: Any]] = []
+            var laxReason: String?
+            do {
+                for (profileName, profile) in profiles {
+                    for mode in modes {
+                        var row: [String: Any] = ["mode": mode.rawValue, "profile": profileName]
+                        do {
+                            let old = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile)
+                            row["legacyAdmission"] = "accepted"
+                            let rendered = try await engine.renderWithDiagnostics(old, context: context)
+                            row["legacyOutput"] = rendered.output
+                            row["legacyDiagnosticCount"] = rendered.diagnostics.count
+                        } catch LiquidError.syntax(let message, _, _) {
+                            row["legacyAdmission"] = "rejected"
+                            row["legacyReason"] = "syntax: " + message
+                        }
+                        let reason = try rejected({ _ = try native(source, mode: mode, profile: profile) }, experimental: true)
+                        if mode == .lax {
+                            try require(reason.hasPrefix("experimental unsupported:"), "Expected prior dash scope refusal")
+                            if profile == .standard { laxReason = reason }
+                        }
+                        row["nativeAdmission"] = "rejected"
+                        row["nativeReason"] = reason
+                        evidence.append(row)
+                    }
+                }
+                try require(evidence.count == 6 && laxReason != nil, "D1A dash characterization inventory")
+                report(id, .lax, "passed", nativeReason: laxReason, legacyRoute: "EXECUTED_SCOPE_BOUNDARY_NOT_PARITY")
             } catch {
-                report(id, .lax, "failed", error: String(describing: error), legacyRoute: "NOT_EXECUTED_SCOPE_BOUNDARY")
+                report(id, .lax, "failed", error: String(describing: error), legacyRoute: "EXECUTED_SCOPE_BOUNDARY_NOT_PARITY")
             }
+            rows[rows.count - 1]["scopeEvidence"] = evidence
         }
 
         let long = "{{ - " + String(repeating: "a", count: 8192) + " |" +

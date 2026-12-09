@@ -1,0 +1,220 @@
+{
+  "schema": "SP03.5D1A-SCOPE-CLOSURE-v1",
+  "status": "IMPLEMENTATION_CANDIDATE_REPLAY_PENDING",
+  "baseline": {
+    "commit": "d29fca032dfc58bc2b5a74da6a25e76579dee485",
+    "tree": "7ffd782755d27b3abb581bd43bc0fe8029e3ff4d",
+    "archiveSHA256": "65c9ca38d1d44019ce61f1df560685b154e029162a7346c2ba87bfd23be5774c"
+  },
+  "parent": {
+    "commit": "44f091b17f5d9ac4f903571911053d38d76e9e20",
+    "tree": "4386a9b178d6c1736810cf55f7856010066163ea"
+  },
+  "counts": {
+    "historicalScopeGuards": 10,
+    "implementationCandidates": 7,
+    "characterizationOnly": 3,
+    "scopePolicyComparisons": 60,
+    "focusedJSONObservations": 243,
+    "addedObservationIdentities": 0,
+    "expectedRemainingNativeOnly": 9
+  },
+  "obligations": [
+    {
+      "family": "LookupGrammarControls",
+      "id": "digit-bracket-tail-scope",
+      "mode": "lax",
+      "source": "{{ 123abc[hidden.v] }}",
+      "status": "IMPLEMENTED_REPLAY_PENDING",
+      "expectedLaxOutput": "direct",
+      "oldNativeReason": "syntax: Unexpected token: identifier(abc)",
+      "oldLegacyRoute": "NOT_EXECUTED_SCOPE_BOUNDARY",
+      "profiles": [
+        "standard",
+        "closedSystemV1"
+      ],
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ]
+    },
+    {
+      "family": "LookupGrammarControls",
+      "id": "digit-filter-tail-scope",
+      "mode": "lax",
+      "source": "{{ 123abc | upcase }}",
+      "status": "IMPLEMENTED_REPLAY_PENDING",
+      "expectedLaxOutput": "WORD",
+      "oldNativeReason": "syntax: Unexpected token: identifier(abc)",
+      "oldLegacyRoute": "NOT_EXECUTED_SCOPE_BOUNDARY",
+      "profiles": [
+        "standard",
+        "closedSystemV1"
+      ],
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ]
+    },
+    {
+      "family": "LookupGrammarControls",
+      "id": "digit-dot-bracket-tail-scope",
+      "mode": "lax",
+      "source": "{{ 123foo.bar[hidden.v] }}",
+      "status": "IMPLEMENTED_REPLAY_PENDING",
+      "expectedLaxOutput": "dotted",
+      "oldNativeReason": "experimental unsupported: unapproved digit-leading lookup tail",
+      "oldLegacyRoute": "NOT_EXECUTED_SCOPE_BOUNDARY",
+      "profiles": [
+        "standard",
+        "closedSystemV1"
+      ],
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ]
+    },
+    {
+      "family": "LookupGrammarControls",
+      "id": "digit-dot-filter-tail-scope",
+      "mode": "lax",
+      "source": "{{ 123foo.bar | upcase }}",
+      "status": "IMPLEMENTED_REPLAY_PENDING",
+      "expectedLaxOutput": "YES",
+      "oldNativeReason": "experimental unsupported: unapproved digit-leading lookup tail",
+      "oldLegacyRoute": "NOT_EXECUTED_SCOPE_BOUNDARY",
+      "profiles": [
+        "standard",
+        "closedSystemV1"
+      ],
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ]
+    },
+    {
+      "family": "LookupGrammarControls",
+      "id": "two-missing-bare-closes-scope",
+      "mode": "lax",
+      "source": "{{[['foo'}}",
+      "status": "IMPLEMENTED_REPLAY_PENDING",
+      "expectedLaxOutput": "bar",
+      "oldNativeReason": "syntax: Expected close_square but found end_of_string in \"{{[['foo'}}\"",
+      "oldLegacyRoute": "NOT_EXECUTED_SCOPE_BOUNDARY",
+      "profiles": [
+        "standard",
+        "closedSystemV1"
+      ],
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ]
+    },
+    {
+      "family": "FilterGrammarControls",
+      "id": "leading-dash-dollar-scope",
+      "mode": "lax",
+      "source": "{{ - article.$unknown }}",
+      "status": "IMPLEMENTED_REPLAY_PENDING",
+      "expectedLaxOutput": "dash",
+      "oldNativeReason": "experimental unsupported: ambiguous leading dash prefix",
+      "oldLegacyRoute": "NOT_EXECUTED_SCOPE_BOUNDARY",
+      "profiles": [
+        "standard",
+        "closedSystemV1"
+      ],
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ]
+    },
+    {
+      "family": "FilterGrammarControls",
+      "id": "leading-dash-combined-recovery-scope",
+      "mode": "lax",
+      "source": "{{ - unused | append: '!' ) }}",
+      "status": "IMPLEMENTED_REPLAY_PENDING",
+      "expectedLaxOutput": "dash!",
+      "oldNativeReason": "experimental unsupported: combined leading dash and suffix recovery",
+      "oldLegacyRoute": "NOT_EXECUTED_SCOPE_BOUNDARY",
+      "profiles": [
+        "standard",
+        "closedSystemV1"
+      ],
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ]
+    },
+    {
+      "family": "FilterGrammarControls",
+      "id": "leading-dash-quoted-pipe-scope",
+      "mode": "lax",
+      "source": "{{ - 'x|y' }}",
+      "status": "CHARACTERIZATION_PENDING_NATIVE_REFUSAL_RETAINED",
+      "expectedLaxOutput": null,
+      "oldNativeReason": "experimental unsupported: quoted pipe in leading dash prefix",
+      "oldLegacyRoute": "NOT_EXECUTED_SCOPE_BOUNDARY",
+      "profiles": [
+        "standard",
+        "closedSystemV1"
+      ],
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ]
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "stray-quote-following-text-scope",
+      "mode": "lax",
+      "source": "{{ 'abc' | append:'x'\" }}TAIL",
+      "status": "CHARACTERIZATION_PENDING_NATIVE_REFUSAL_RETAINED",
+      "expectedLaxOutput": null,
+      "oldNativeReason": "syntax: Unclosed owned frame",
+      "oldLegacyRoute": "NOT_EXECUTED_SCOPE_BOUNDARY",
+      "profiles": [
+        "standard",
+        "closedSystemV1"
+      ],
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ]
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "stray-quote-before-filter-scope",
+      "mode": "lax",
+      "source": "{{ 'hi there' | split:'t'\" | reverse | first }}",
+      "status": "CHARACTERIZATION_PENDING_NATIVE_REFUSAL_RETAINED",
+      "expectedLaxOutput": null,
+      "oldNativeReason": "syntax: Unclosed owned frame",
+      "oldLegacyRoute": "NOT_EXECUTED_SCOPE_BOUNDARY",
+      "profiles": [
+        "standard",
+        "closedSystemV1"
+      ],
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ]
+    }
+  ],
+  "limitations": [
+    "Target Swift compilation and execution pending; expectations derived from source inspection, not new measured legacy observations.",
+    "The three quote-related rows remain characterization, not parity.",
+    "The six unsafe numeric-capture controls remain native-only; do not execute legacy unsafe conversion.",
+    "Original 214 reason assertions, 114 pre-existing reason pairs, 34 in-scope tag identities and static unsupported-site reconciliation remain required for the integrated successor."
+  ]
+}

@@ -260,16 +260,43 @@ private struct Vector {
                        legacyReason: legacyReason, nativeReason: nativeReason)
             }
         }
+        // D1A characterization only. Retain the native refusal and record
+        // the actual legacy admission/render or rejection in every policy.
+        // This is not a parity assertion or a new framing permission.
         for (id, source) in [
             ("stray-quote-following-text-scope", "{{ 'abc' | append:'x'\" }}TAIL"),
             ("stray-quote-before-filter-scope", "{{ 'hi there' | split:'t'\" | reverse | first }}")
         ] {
+            var evidence: [[String: Any]] = []
+            var laxReason: String?
             do {
-                let reason = try rejected({ _ = try native(source, mode: .lax) }, experimental: true)
-                report(id, .lax, "passed", nativeReason: reason, legacyRoute: "NOT_EXECUTED_SCOPE_BOUNDARY")
+                let profiles: [(String, LiquidExtensionProfile)] = [("standard", .standard), ("closedSystemV1", .closedSystemV1)]
+                for (profileName, profile) in profiles {
+                    for mode in modes {
+                        var row: [String: Any] = ["mode": mode.rawValue, "profile": profileName]
+                        do {
+                            let old = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile)
+                            row["legacyAdmission"] = "accepted"
+                            let rendered = try await engine.renderWithDiagnostics(old, context: context)
+                            row["legacyOutput"] = rendered.output
+                            row["legacyDiagnosticCount"] = rendered.diagnostics.count
+                        } catch LiquidError.syntax(let message, _, _) {
+                            row["legacyAdmission"] = "rejected"
+                            row["legacyReason"] = "syntax: " + message
+                        }
+                        let reason = try rejected({ _ = try native(source, mode: mode, profile: profile) }, experimental: true)
+                        if mode == .lax && profile == .standard { laxReason = reason }
+                        row["nativeAdmission"] = "rejected"
+                        row["nativeReason"] = reason
+                        evidence.append(row)
+                    }
+                }
+                try require(evidence.count == 6 && laxReason != nil, "D1A quote characterization inventory")
+                report(id, .lax, "passed", nativeReason: laxReason, legacyRoute: "EXECUTED_SCOPE_BOUNDARY_NOT_PARITY")
             } catch {
-                report(id, .lax, "failed", error: String(describing: error), legacyRoute: "NOT_EXECUTED_SCOPE_BOUNDARY")
+                report(id, .lax, "failed", error: String(describing: error), legacyRoute: "EXECUTED_SCOPE_BOUNDARY_NOT_PARITY")
             }
+            rows[rows.count - 1]["scopeEvidence"] = evidence
         }
 
         for (id, profile) in [("standard-filter-dollar-policy", LiquidExtensionProfile.standard),

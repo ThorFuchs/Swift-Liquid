@@ -21,6 +21,9 @@ struct SPExpressionReader {
     private let terminalStrayQuote: Int?
     private let ownedLexicalDiagnostics: Bool
     private let ownedOutputDiagnostics: Bool
+    // Separate grammar authority from diagnostic presentation policy.
+    // Only the native tape's complete output owner grants this capability.
+    private let nativeOutputGrammar: Bool
     private(set) var budget: SPBudget
     private var parsingCondition = false
     private var parsingHeaderOperand = false
@@ -30,7 +33,7 @@ struct SPExpressionReader {
          extensionProfile: LiquidExtensionProfile = .standard,
          depthLimit: Int, budget: SPBudget, plainOutputEnd: Bool = false,
          terminalStrayQuote: Int? = nil, ownedLexicalDiagnostics: Bool = false,
-         ownedOutputDiagnostics: Bool = false) throws {
+         ownedOutputDiagnostics: Bool = false, nativeOutputGrammar: Bool = false) throws {
         cursor = try source.cursor(in: span)
         self.mode = mode
         self.extensionProfile = extensionProfile
@@ -39,14 +42,16 @@ struct SPExpressionReader {
         self.terminalStrayQuote = terminalStrayQuote
         self.ownedLexicalDiagnostics = ownedLexicalDiagnostics
         self.ownedOutputDiagnostics = ownedOutputDiagnostics
+        self.nativeOutputGrammar = nativeOutputGrammar
         self.budget = budget
     }
 
     private struct Term {
         let expression: LiquidExpression
         let depth: Int
-        // Only a completed terminal bare-bracket output primary can carry
-        // this witness; it returns directly, never as an ordinary child.
+        // A reviewed digit-leading output root or terminal bare-bracket
+        // primary may carry a witness. Only the complete expression entry
+        // may discharge it; ordinary child primaries do not publish one.
         let recovery: SPRecovery?
 
         init(_ expression: LiquidExpression, depth: Int = 1, recovery: SPRecovery? = nil) {
@@ -561,13 +566,15 @@ struct SPExpressionReader {
            cursor.current == 45, !(try nextIsDigit()) {
             try rejectOwnedLexical(45, at: cursor.offset)
         }
-        if lax, allowEmpty, let byte = cursor.current, isDigit(byte),
-           let root = try laxDigitLeadingRoot(checkpoint: checkpoint) {
-            return root
-        }
         let base: LiquidExpression
         var pendingRecoveries: [SPRecovery] = []
-        if lax, allowEmpty, cursor.current == 45,
+        if lax, allowEmpty, let byte = cursor.current, isDigit(byte),
+           let root = try laxDigitLeadingRoot(checkpoint: checkpoint) {
+            guard let witness = root.recovery else { throw SPFailure.invalidOwnership }
+            if !nativeOutputGrammar { return .recovered(root.expression, [witness]) }
+            base = root.expression
+            pendingRecoveries.append(witness)
+        } else if lax, allowEmpty, cursor.current == 45,
            let next = try following(), isASCIISpace(next) {
             pendingRecoveries.append(try leadingDashPrefix(checkpoint: checkpoint))
             base = try make(.variable(InlineString("-"))).expression
@@ -584,9 +591,14 @@ struct SPExpressionReader {
         var filters: [Filter] = []
         while let byte = cursor.current {
             if byte != 124 {
-                // Terminal suffix composition is outside this lexical-only
-                // increment. Keep the prior leading-dash/suffix refusal.
-                if let recovery = pendingRecoveries.first {
+                // The native leading-dash root may independently carry
+                // the one reviewed terminal filtered ')' witness. Other
+                // recovery/suffix combinations remain explicit refusals.
+                let composedDashClose = nativeOutputGrammar && lax && allowEmpty &&
+                    pendingRecoveries.count == 1 &&
+                    pendingRecoveries.first?.diagnostic == "Interpreted leading lax dash root" &&
+                    !filters.isEmpty && byte == 41
+                if let recovery = pendingRecoveries.first, !composedDashClose {
                     let reason = recovery.diagnostic == "Interpreted leading lax dash root"
                         ? "combined leading dash and suffix recovery"
                         : "combined lexical and suffix recovery"
@@ -605,7 +617,7 @@ struct SPExpressionReader {
                     try budget.step(.validation)
                     try budget.step(.expression)
                     return .recovered(.filtered(expr: base, filters: filters),
-                                      [SPRecovery(diagnostic: "Ignored terminal filtered closing parenthesis", span: span)])
+                                      pendingRecoveries + [SPRecovery(diagnostic: "Ignored terminal filtered closing parenthesis", span: span)])
                 }
                 if !filters.isEmpty, byte == 41 {
                     try budget.step(.expression)
@@ -817,7 +829,10 @@ struct SPExpressionReader {
         try advance() // The '-' itself is the admitted root name.
         var quote: UInt8?
         while let byte = cursor.current {
-            if byte == 123 || byte == 125 || byte == 36 {
+            // The retained lax dash scanner discards this prefix. A
+            // dollar inside it never becomes a lookup or a profile grant.
+            // Keep brace and quoted-pipe ambiguities outside this increment.
+            if byte == 123 || byte == 125 || (byte == 36 && !nativeOutputGrammar) {
                 throw SPFailure.unsupported("ambiguous leading dash prefix", cursor.offset)
             }
             if byte == 124 {
@@ -952,7 +967,7 @@ struct SPExpressionReader {
     // or a plain ASCII root followed by a terminal adjacent dotted lookup.
     // The shared iterative primary machine owns the lookup; bracket/filter
     // tails remain outside this slice. Failed lookahead remains charged.
-    private mutating func laxDigitLeadingRoot(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPExpressionOutcome? {
+    private mutating func laxDigitLeadingRoot(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> Term? {
         let start = cursor.offset, end = cursor.span.end.offset
         var position = start
         checkpoint?("digit-lookahead", position)
@@ -963,7 +978,9 @@ struct SPExpressionReader {
             position += 1
         }
         if position < end { try budget.step(.expression) }
-        guard position < end, isASCIILetterOrUnderscore(cursor.source.bytes[position]) else {
+        guard position < end,
+              nativeOutputGrammar ? identifierStart(cursor.source.bytes[position]) :
+                  isASCIILetterOrUnderscore(cursor.source.bytes[position]) else {
             checkpoint?("digit-rejection", position)
             try Task.checkCancellation()
             return nil
@@ -972,7 +989,12 @@ struct SPExpressionReader {
         while position < end {
             try budget.step(.expression)
             let byte = cursor.source.bytes[position]
-            guard isASCIILetterOrUnderscore(byte) || isDigit(byte) || byte == 45 else { break }
+            // Native output uses the retained number-then-identifier
+            // continuation domain (including UTF-8 bytes, not hyphen).
+            // Preserve the historical probe's narrower, old lexical policy.
+            let continues = nativeOutputGrammar ? (identifierStart(byte) || isDigit(byte)) :
+                (isASCIILetterOrUnderscore(byte) || isDigit(byte) || byte == 45)
+            guard continues else { break }
             if byte == 45 { containsDash = true }
             position += 1
         }
@@ -984,7 +1006,7 @@ struct SPExpressionReader {
         } else {
             dotted = false
         }
-        if !dotted {
+        if !dotted && !nativeOutputGrammar {
             while position < end {
                 try budget.step(.expression)
                 guard isASCIISpace(cursor.source.bytes[position]) else { break }
@@ -999,21 +1021,22 @@ struct SPExpressionReader {
         let name = cursor.source.value(start..<tokenEnd)
         while cursor.offset < tokenEnd { try advance() }
         let root = try make(.variable(name))
-        let expression: LiquidExpression
-        if dotted {
-            // Do not admit bracket or filter tails through this new route.
-            // System accesses still use the existing explicit profile gate.
-            let term = try primaryMachine(.lookup(root, remaining: depthLimit,
-                                                  allowBracket: false, rangeEndpoint: false))
-            guard cursor.current == nil else {
+        let result: Term
+        if nativeOutputGrammar || dotted {
+            // Hand the admitted root to the same iterative lookup machine.
+            // The native complete-output route may continue through brackets
+            // and then the ordinary filter-list grammar, never through an
+            // unreviewed suffix. System accesses retain their profile gate.
+            result = try primaryMachine(.lookup(root, remaining: depthLimit,
+                                                allowBracket: nativeOutputGrammar, rangeEndpoint: false))
+            guard cursor.current == nil || (nativeOutputGrammar && cursor.current == 124) else {
                 checkpoint?("digit-rejection", cursor.offset)
                 try Task.checkCancellation()
                 throw SPFailure.unsupported("unapproved digit-leading lookup tail", cursor.offset)
             }
-            expression = term.expression
         } else {
             while cursor.offset < end { try advance() }
-            expression = root.expression
+            result = root
         }
         guard let span = cursor.source.span(start, tokenEnd), cursor.span.contains(span) else {
             throw SPFailure.invalidOwnership
@@ -1021,7 +1044,8 @@ struct SPExpressionReader {
         checkpoint?("digit-validation", tokenEnd)
         try Task.checkCancellation()
         try budget.step(.validation)
-        return .recovered(expression, [SPRecovery(diagnostic: "Interpreted digit-leading lax root", span: span)])
+        return Term(result.expression, depth: result.depth,
+                    recovery: SPRecovery(diagnostic: "Interpreted digit-leading lax root", span: span))
     }
 
     private func isASCIILetterOrUnderscore(_ byte: UInt8) -> Bool {
@@ -1729,11 +1753,13 @@ struct SPExpressionReader {
                 switch continuation {
                 case let .bracket(base, remaining, allowBracket, rangeEndpoint):
                     guard cursor.current == 93 else {
-                        // The retained lax output parser permits exactly this
-                        // terminal missing close on a bare root. Only the
-                        // outermost owned bracket may take this bounded route.
+                        // The retained lax output parser permits a missing
+                        // terminal close only on a bare root. Native output
+                        // may discharge consecutive bare continuations, but
+                        // a named or range continuation cannot inherit this
+                        // permission. Historical probes retain one close.
                         if mode == .lax, let start = terminalBareBracketStart,
-                           cursor.current == nil, pending.isEmpty,
+                           cursor.current == nil, (pending.isEmpty || nativeOutputGrammar),
                            case .variable(let root) = base.expression, root.string.isEmpty {
                             let result: Term
                             if case .literal(.string) = value.expression {
@@ -1741,10 +1767,14 @@ struct SPExpressionReader {
                             } else {
                                 result = value
                             }
-                            guard let span = cursor.source.span(start, cursor.offset),
-                                  cursor.span.contains(span) else { throw SPFailure.invalidOwnership }
                             try Task.checkCancellation()
                             try budget.step(.validation)
+                            if !pending.isEmpty {
+                                state = .completed(result)
+                                continue
+                            }
+                            guard let span = cursor.source.span(start, cursor.offset),
+                                  cursor.span.contains(span) else { throw SPFailure.invalidOwnership }
                             return Term(result.expression, depth: result.depth,
                                         recovery: SPRecovery(diagnostic: "Recovered terminal bare bracket lookup", span: span))
                         }

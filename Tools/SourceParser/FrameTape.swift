@@ -82,11 +82,15 @@ struct SOOwnedPayload {
     // A provisional terminal quote boundary is not unconditional grammar
     // authority. Only the complete output reader may discharge this witness.
     fileprivate let terminalStrayQuote: Int?
+    // Only the native tape can issue this complete-output capability.
+    // Child and header-operand owners deliberately do not inherit it.
+    fileprivate let nativeOutput: Bool
     fileprivate init(_ span: SPSourceSpan, plainOutputEnd: Bool = false,
-                     terminalStrayQuote: Int? = nil) {
+                     terminalStrayQuote: Int? = nil, nativeOutput: Bool = false) {
         self.span = span
         self.plainOutputEnd = plainOutputEnd
         self.terminalStrayQuote = terminalStrayQuote
+        self.nativeOutput = nativeOutput
     }
     var range: Range<Int> { span.range }
 
@@ -117,7 +121,8 @@ struct SOExpressionReader {
                                         plainOutputEnd: payload.plainOutputEnd,
                                         terminalStrayQuote: payload.terminalStrayQuote,
                                         ownedLexicalDiagnostics: ownedLexicalDiagnostics,
-                                        ownedOutputDiagnostics: completeOutput && ownedLexicalDiagnostics)
+                                        ownedOutputDiagnostics: completeOutput && ownedLexicalDiagnostics,
+                                        nativeOutputGrammar: completeOutput && payload.nativeOutput)
     }
     var budget: SPBudget { reader.budget }
     var headerOffset: Int { reader.headerOffset }
@@ -184,14 +189,17 @@ struct SOFrameTape {
     // At most one provisional boundary, at the physical source end. Keep
     // it on the tape instead of enlarging every frame event.
     private let terminalQuoteCandidate: (frame: Int, offset: Int)?
+    private let nativeAuthority: Bool
 
     private init(source: SPSourceBuffer, identity: SOTapeIdentity, events: [SOFrameEvent], parts: [SOFramePart],
-                 terminalQuoteCandidate: (frame: Int, offset: Int)? = nil) {
+                 terminalQuoteCandidate: (frame: Int, offset: Int)? = nil,
+                 nativeAuthority: Bool = false) {
         self.source = source
         self.identity = identity
         self.events = events
         self.parts = parts
         self.terminalQuoteCandidate = terminalQuoteCandidate
+        self.nativeAuthority = nativeAuthority
     }
 
     var sourceBuffer: SPSourceBuffer { source }
@@ -731,7 +739,7 @@ struct SOFrameTape {
         }
         try Task.checkCancellation()
         return SOFrameTape(source: source, identity: identity, events: events, parts: parts,
-                           terminalQuoteCandidate: terminalQuoteCandidate)
+                           terminalQuoteCandidate: terminalQuoteCandidate, nativeAuthority: true)
         } catch SPFailure.syntax(let message, let offset) {
             let location = try cursor.coordinates(at: offset)
             throw LiquidError.syntax(message: message, line: location.line, column: location.column)
@@ -762,7 +770,8 @@ struct SOFrameTape {
               let span = source.span(range.lowerBound, range.upperBound) else { throw SPFailure.invalidOwnership }
         let quote = terminalQuoteCandidate.flatMap { $0.frame == index ? $0.offset : nil }
         return SOOwnedPayload(span, plainOutputEnd: events[index].role == .output && !events[index].rightTrim,
-                              terminalStrayQuote: quote)
+                              terminalStrayQuote: quote,
+                              nativeOutput: nativeAuthority && events[index].role == .output)
     }
     func executablePayload(frame index: Int, source: SPSourceBuffer) throws -> SPSourceSpan {
         guard terminalQuoteCandidate?.frame != index,

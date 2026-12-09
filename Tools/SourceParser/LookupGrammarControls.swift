@@ -165,22 +165,73 @@ private struct Vector {
             }
         }
 
-        // Preserve the earlier experimental refusals. These are native scope
-        // witnesses, not claims that the legacy parser rejects their source.
-        let scope: [(String, String)] = [
-            ("digit-bracket-tail-scope", "{{ 123abc[hidden.v] }}"),
-            ("digit-filter-tail-scope", "{{ 123abc | upcase }}"),
-            ("digit-dot-bracket-tail-scope", "{{ 123foo.bar[hidden.v] }}"),
-            ("digit-dot-filter-tail-scope", "{{ 123foo.bar | upcase }}"),
-            ("two-missing-bare-closes-scope", "{{[['foo'}}")
+        // D1A preserves the five historical identities/source bytes but
+        // replaces their native-only guards with actual parity obligations.
+        // Each row includes both profiles and the two strict neighbours.
+        let scopeLookupContext: LiquidObject = [
+            "123abc": ["key": "direct"], "123foo": ["bar": ["key": "dotted"]],
+            "hidden": ["v": "key"]
         ]
-        for (id, source) in scope {
+        let scope: [(String, String, String, String, String, LiquidObject)] = [
+            ("digit-bracket-tail-scope", "{{ 123abc[hidden.v] }}", "direct", digitReason, "123abc", scopeLookupContext),
+            ("digit-filter-tail-scope", "{{ 123abc | upcase }}", "WORD", digitReason, "123abc", context),
+            ("digit-dot-bracket-tail-scope", "{{ 123foo.bar[hidden.v] }}", "dotted", digitReason, "123foo", scopeLookupContext),
+            ("digit-dot-filter-tail-scope", "{{ 123foo.bar | upcase }}", "YES", digitReason, "123foo", context),
+            ("two-missing-bare-closes-scope", "{{[['foo'}}", "bar", bracketReason, "[['foo'", context)
+        ]
+        let profiles: [(String, LiquidExtensionProfile)] = [("standard", .standard), ("closedSystemV1", .closedSystemV1)]
+        for (id, source, output, reason, fragment, input) in scope {
+            var evidence: [[String: Any]] = []
             do {
-                let reason = try rejected({ _ = try native(source, mode: .lax) }, experimental: true)
-                report(id, .lax, "passed", nativeReason: reason, legacyRoute: "NOT_EXECUTED_SCOPE_BOUNDARY")
+                for (profileName, profile) in profiles {
+                    let before = try LiquidTemplate(source, syntaxMode: .lax, extensionProfile: profile)
+                    let after = try native(source, mode: .lax, profile: profile)
+                    try require(try outputExpression(before) == outputExpression(after.template), "D1A lookup AST differs")
+                    try require(try engine.inspect(before) == engine.inspect(after.template), "D1A lookup inspection differs")
+                    try require(after.template.source.utf8.elementsEqual(source.utf8) &&
+                                after.template.syntaxMode == .lax && after.template.extensionProfile == profile,
+                                "D1A source or policy changed")
+                    try require(after.recoveries.count == 1, "D1A lookup recovery count")
+                    let witness = after.recoveries[0]
+                    let bytes = Array(source.utf8)
+                    try require(witness.span.range.lowerBound >= 0 &&
+                                witness.span.range.upperBound <= bytes.count, "D1A witness outside source")
+                    try require(witness.diagnostic == reason &&
+                                String(decoding: bytes[witness.span.range], as: UTF8.self) == fragment,
+                                "D1A exact lookup witness differs")
+                    let a = try await engine.renderWithDiagnostics(before, context: input)
+                    let b = try await engine.renderWithDiagnostics(after.template, context: input)
+                    let c = try await engine.render(after.template, context: input)
+                    try require(a.output == output && b.output == a.output && c == a.output &&
+                                a.diagnostics.isEmpty && b.diagnostics.isEmpty, "D1A lookup output or diagnostics differ")
+                    let m1 = try await engine.renderWithMetrics(before, context: input)
+                    let m2 = try await engine.renderWithMetrics(after.template, context: input)
+                    try require(m1.metrics.renderSteps == m2.metrics.renderSteps &&
+                                m1.output == m2.output, "D1A lookup render work differs")
+                    let total = after.work.reduce(0, +)
+                    let exact = try native(source, mode: .lax, profile: profile, ceiling: total)
+                    try require(exact.work == after.work && exact.recoveries.count == 1, "D1A exact work differs")
+                    do {
+                        _ = try native(source, mode: .lax, profile: profile, ceiling: total - 1)
+                        throw LookupGrammarFailure(description: "D1A lookup budget published AST")
+                    } catch LiquidError.limitExceeded("parseWork") { }
+                    evidence.append(["mode": "lax", "profile": profileName, "legacyAdmission": "accepted",
+                                     "nativeAdmission": "accepted", "output": a.output,
+                                     "recovery": reason, "fragment": fragment, "work": total])
+                    for mode: LiquidSyntaxMode in [.strict, .strict2] {
+                        let old = try rejected { _ = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile) }
+                        let new = try rejected({ _ = try native(source, mode: mode, profile: profile) }, experimental: true)
+                        evidence.append(["mode": mode.rawValue, "profile": profileName, "legacyAdmission": "rejected",
+                                         "nativeAdmission": "rejected", "legacyReason": old, "nativeReason": new])
+                    }
+                }
+                try require(evidence.count == 6, "D1A scope mode/profile coverage")
+                report(id, .lax, "passed")
             } catch {
-                report(id, .lax, "failed", error: String(describing: error), legacyRoute: "NOT_EXECUTED_SCOPE_BOUNDARY")
+                report(id, .lax, "failed", error: String(describing: error))
             }
+            rows[rows.count - 1]["scopeEvidence"] = evidence
+            rows[rows.count - 1]["historicalScope"] = "D1A_BASELINE_NATIVE_ONLY_TO_PARITY"
         }
         for (id, profile) in [("digit-dot-standard-system-gate", LiquidExtensionProfile.standard),
                               ("digit-dot-unknown-system-gate", LiquidExtensionProfile.closedSystemV1)] {
