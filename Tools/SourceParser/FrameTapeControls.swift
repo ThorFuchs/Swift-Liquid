@@ -209,7 +209,23 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                     catch { return "other:" + String(describing: error) }
                 }
                 let expected = failure(false), actual = failure(true)
-                try require(expected.hasPrefix("LiquidError:") && expected == actual, "native diagnostic phase and location")
+                if template == "before\n{{ 'unfinished }}" {
+                    // Explicit successor disposition: keep the historical
+                    // framing rejection, but compare the native public
+                    // diagnostic to the actual retained production parser.
+                    let historical = LiquidError.syntax(message: "Unclosed owned frame", line: 2, column: 1)
+                    try require(expected == "LiquidError:" + String(describing: historical), "historical quote rejection changed")
+                    let publicReference: String
+                    do {
+                        _ = try LiquidTemplate(template, syntaxMode: mode)
+                        throw CheckFailure(message: "Legacy unclosed quote published AST")
+                    } catch let error as LiquidError {
+                        publicReference = "LiquidError:" + String(describing: error)
+                    }
+                    try require(actual == publicReference, "native public quote diagnostic or location differs")
+                } else {
+                    try require(expected.hasPrefix("LiquidError:") && expected == actual, "native diagnostic phase and location")
+                }
             }
         }
         for mode: LiquidSyntaxMode in [.lax, .strict, .strict2] {

@@ -36,6 +36,42 @@ struct SOFrameEvent {
     }
 }
 
+// An incomplete frame may prove a diagnostic extent, never an executable
+// owner. Only the native framer may mint this rejection-only witness.
+struct SORejectedOutputQuote: Error {
+    private let bytes: [UInt8]
+    private let frame: DiagnosticSourceFrame
+    private let offset: Int
+
+    fileprivate init(bytes: [UInt8], frame: DiagnosticSourceFrame, offset: Int) {
+        self.bytes = bytes
+        self.frame = frame
+        self.offset = offset
+    }
+
+    func publicDiagnostic(mode: LiquidSyntaxMode, budget: inout SPBudget) throws -> Error {
+        try Task.checkCancellation()
+        if mode != .strict2 {
+            try budget.step(.validation)
+            return publicError(LexerError.unterminatedString(position: offset))
+        }
+        // Charge the existing byte owner's LF/scalar prefix scan and
+        // context materialization exactly on the terminal rejection path.
+        for count in [frame.anchor, frame.markup.count, 1] {
+            var remaining = count
+            while remaining > 0 {
+                let step = min(remaining, 256)
+                try budget.step(.validation, by: step)
+                remaining -= step
+            }
+        }
+        let character = Character(UnicodeScalar(bytes[offset]))
+        let origin = try DiagnosticSourceSnapshot(admittedUTF8: bytes, identity: .anonymous)
+            .unexpectedCharacter(character, at: offset, frame: frame)
+        return publicError(LexerError.unexpectedCharacter(character, position: offset, origin: origin))
+    }
+}
+
 // Only a sealed tape can mint this wrapper. Checked source spans alone
 // cannot be passed to SOExpressionReader as executable payloads.
 struct SOOwnedPayload {
@@ -602,7 +638,39 @@ struct SOFrameTape {
                         try cursor.advance()
                     }
                 }
-                guard let endOfBody = bodyEnd else { throw SPFailure.syntax("Unclosed owned frame", start) }
+                guard let endOfBody = bodyEnd else {
+                    // No tape is published. Only a physical EOF output
+                    // close agreeing with the first raw diagnostic boundary
+                    // can provide this rejection-only original extent.
+                    // A pipe after the unmatched quote is outside this
+                    // tranche (nonterminal lax quote recovery remains open).
+                    if isOutput, let active = quote, cursor.position == admittedBytes.count,
+                       admittedBytes.count - bodyStart >= 2,
+                       pair(admittedBytes.count - 2, 125, 125) {
+                        let close = admittedBytes.count - 2
+                        let upper = close - (close > bodyStart && admittedBytes[close - 1] == 45 ? 1 : 0)
+                        if active.0 >= bodyStart, active.0 < upper {
+                            var ambiguous = false
+                            for index in (start + 2)..<close {
+                                try cursor.budget.step(.validation)
+                                let byte = admittedBytes[index]
+                                if byte == 125 || pair(index, 123, 37) ||
+                                    (index > active.0 && byte == 124) {
+                                    ambiguous = true
+                                    break
+                                }
+                            }
+                            if !ambiguous {
+                                let frame = DiagnosticSourceFrame(construct: start..<admittedBytes.count,
+                                    markup: bodyStart..<upper, anchor: start,
+                                    presentation: .outputMarkup, header: nil, headerSpelling: nil)
+                                try Task.checkCancellation()
+                                throw SORejectedOutputQuote(bytes: admittedBytes, frame: frame, offset: active.0)
+                            }
+                        }
+                    }
+                    throw SPFailure.syntax("Unclosed owned frame", start)
+                }
                 if openingBody - start == 3, parts.last?.role == .text, let range = parts.last?.visible {
                     parts[parts.count - 1].visible = try visible(range, left: false, right: true)
                 }

@@ -252,8 +252,14 @@ struct SOFusedInvocation: ~Copyable {
 }
 
 // Native S1/S2 path: the legacy framing adapter is never invoked.
+// A rejected quote carries no tape and cannot reach direct assembly.
+private enum SONativeFrameAdmission {
+    case sealed(SOFrameTape)
+    case rejectedOutputQuote(SORejectedOutputQuote)
+}
+
 struct SONativeInvocation: ~Copyable {
-    private let tape: SOFrameTape
+    private let framing: SONativeFrameAdmission
     private let limits: LiquidLimits
     private let budget: SPBudget
 
@@ -263,15 +269,25 @@ struct SONativeInvocation: ~Copyable {
         try Task.checkCancellation()
         let admission = try SONativeSourceAdmission.admit(text, limit: limits.sourceBytes)
         var budget = SPBudget(bytes: admission.byteCount, ceiling: workCeiling, checkpoint: checkpoint)
-        tape = try SOFrameTape.nativeFraming(admission: admission, name: name, limits: limits, budget: &budget)
+        do {
+            framing = .sealed(try SOFrameTape.nativeFraming(admission: admission, name: name, limits: limits, budget: &budget))
+        } catch let error as SORejectedOutputQuote {
+            framing = .rejectedOutputQuote(error)
+        }
         self.limits = limits
         self.budget = budget
     }
 
     consuming func finish(mode: LiquidSyntaxMode, extensionProfile: LiquidExtensionProfile = .standard) throws -> SODirectResult {
-        var parser = try SPParser(sealedTape: tape, mode: mode, extensionProfile: extensionProfile,
-                                  limits: limits, budget: budget)
-        return try parser.parseDirect(tape: tape)
+        switch framing {
+        case .sealed(let tape):
+            var parser = try SPParser(sealedTape: tape, mode: mode, extensionProfile: extensionProfile,
+                                      limits: limits, budget: budget)
+            return try parser.parseDirect(tape: tape)
+        case .rejectedOutputQuote(let error):
+            var remaining = budget
+            throw try error.publicDiagnostic(mode: mode, budget: &remaining)
+        }
     }
 }
 
@@ -509,6 +525,7 @@ extension SPParser {
             // Never overwrite the additional projection budget with defer.
             budget = expression.budget
             if let error = error as? LexerError {
+                if case .unterminatedString = error { throw publicError(error) }
                 if let lexicalOwner {
                     throw try projectOwnedLexical(error, payload: payload, owner: lexicalOwner)
                 }

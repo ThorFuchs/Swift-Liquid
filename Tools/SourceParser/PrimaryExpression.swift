@@ -478,9 +478,13 @@ struct SPExpressionReader {
                              checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> SPExpressionOutcome {
         do {
             if let quote = terminalStrayQuote {
-                guard mode == .lax, allowEmpty, !assignmentRHS, plainOutputEnd else {
+                guard allowEmpty, !assignmentRHS, plainOutputEnd,
+                      mode == .lax || ownedOutputDiagnostics else {
                     throw SPFailure.syntax("Unclosed owned frame", quote)
                 }
+                // A conditional EOF boundary never authorizes a strict AST.
+                // Let the owned prefix reach a known earlier lexical error
+                // (e.g. filter-name dollar) before projecting this quote.
             }
             var terminalQuoteDischarged = terminalStrayQuote == nil
             let outcome = try expressionBody(allowEmpty: allowEmpty, assignmentRHS: assignmentRHS,
@@ -503,13 +507,32 @@ struct SPExpressionReader {
                     }
                 }
             }
-            if !terminalQuoteDischarged, let quote = terminalStrayQuote {
+            if let quote = terminalStrayQuote, !terminalQuoteDischarged || mode != .lax {
+                if ownedOutputDiagnostics { try rejectTerminalOutputQuote(at: quote) }
                 throw SPFailure.syntax("Unclosed owned frame", quote)
             }
             return outcome
         } catch let failure as SPFailure {
+            // The known unterminated token dominates a local parser-token
+            // refusal, not an earlier typed lexical or operational failure.
+            if ownedOutputDiagnostics, allowEmpty, !assignmentRHS, let quote = terminalStrayQuote {
+                switch failure {
+                case .invalidOwnership: break
+                case .syntax, .unsupported: try rejectTerminalOutputQuote(at: quote)
+                }
+            }
             return .rejected(failure)
         }
+    }
+
+    private mutating func rejectTerminalOutputQuote(at offset: Int) throws -> Never {
+        guard cursor.span.range.contains(offset) else { throw SPFailure.invalidOwnership }
+        let byte = cursor.source.bytes[offset]
+        guard byte == 34 || byte == 39 else { throw SPFailure.invalidOwnership }
+        if mode == .strict2 { try rejectOwnedLexical(byte, at: offset) }
+        try budget.step(.expression)
+        try Task.checkCancellation()
+        throw LexerError.unterminatedString(position: offset)
     }
 
     private mutating func expressionBody(allowEmpty: Bool, assignmentRHS: Bool, lax: Bool,
@@ -616,6 +639,10 @@ struct SPExpressionReader {
                 // This transition has already exhausted the applicable
                 // recovery productions. It cannot admit another AST node.
                 // Keep old experimental readers on their previous policy.
+                if ownedOutputDiagnostics, allowEmpty, !lax, !filters.isEmpty,
+                   byte == 34 || byte == 39 {
+                    try rejectDollarAfterQuotedTail(delimiter: byte)
+                }
                 if ownedLexicalDiagnostics || assignmentRHS {
                     try classifyRejectedValueTail(byte, output: allowEmpty, assignment: assignmentRHS)
                 }
@@ -1076,6 +1103,32 @@ struct SPExpressionReader {
     // retained header lexeme reader provides token spelling, never a new
     // executable production. Do not scan for a later expression or lexical
     // error; whole-owner lexical precedence is still a separate obligation.
+    // At an already rejected strict filtered tail, a complete quoted
+    // token may be followed immediately by a lexically invalid dollar.
+    // Inspect only that token and following trivia; do not grant any
+    // executable authority or scan past a different next token.
+    private mutating func rejectDollarAfterQuotedTail(delimiter: UInt8) throws {
+        let start = cursor.offset
+        let end = cursor.span.end.offset
+        var position = start + 1
+        while position < end {
+            try budget.step(.expression)
+            if cursor.source.bytes[position] == delimiter { break }
+            position += 1
+        }
+        guard position < end else { return }
+        position += 1
+        while position < end {
+            try budget.step(.expression)
+            let byte = cursor.source.bytes[position]
+            if !isASCIISpace(byte) {
+                if byte == 36 { try rejectOwnedLexical(byte, at: position) }
+                return
+            }
+            position += 1
+        }
+    }
+
     private mutating func classifyRejectedValueTail(_ byte: UInt8, output: Bool,
                                                      assignment: Bool) throws {
         let start = cursor.offset

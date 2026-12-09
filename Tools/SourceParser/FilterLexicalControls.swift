@@ -347,6 +347,22 @@ private struct Vector {
                 throw FilterLexicalFailure(description: "Conditional owner admitted without output policy")
             }
             try require(result.recoveries.map(\.diagnostic) == [terminalQuote], "Conditional witness lost")
+            // A non-recoverable unclosed literal yields rejection evidence,
+            // not a frame tape. Even a lax finish must not publish an AST.
+            let broken = "{{ 'x' | append: 'unfinished }}"
+            let admission = try SONativeSourceAdmission.admit(broken, limit: LiquidLimits.default.sourceBytes)
+            var brokenBudget = SPBudget(bytes: admission.byteCount, ceiling: nil, checkpoint: nil)
+            do {
+                _ = try SOFrameTape.nativeFraming(admission: admission, name: "rejected-quote",
+                                                 limits: .default, budget: &brokenBudget)
+                throw FilterLexicalFailure(description: "Unclosed literal published tape")
+            } catch let error as SORejectedOutputQuote {
+                let diagnostic = try error.publicDiagnostic(mode: .lax, budget: &brokenBudget)
+                guard case LiquidError.syntax(let message, nil, nil) = diagnostic else {
+                    throw FilterLexicalFailure(description: "Unclosed literal diagnostic type or location")
+                }
+                try require(message == "Unterminated string literal", "Wrong terminal quote reason")
+            }
             report("stray-quote-owner-custody", .lax, "passed")
         } catch { report("stray-quote-owner-custody", .lax, "failed", error: String(describing: error)) }
 
@@ -362,6 +378,31 @@ private struct Vector {
                 _ = try native(terminalSource, mode: .lax, ceiling: total - 1)
                 throw FilterLexicalFailure(description: "Insufficient terminal quote budget published AST")
             } catch LiquidError.limitExceeded("parseWork") { }
+            // The diagnostic-only path must consume work too. Measure its
+            // complete rejected invocation using the same two operations.
+            let broken = "é\n{{ 'x' | append: '" + String(repeating: "a", count: 8192) + " }}"
+            let admission = try SONativeSourceAdmission.admit(broken, limit: LiquidLimits.default.sourceBytes)
+            var rejectedBudget = SPBudget(bytes: admission.byteCount, ceiling: nil, checkpoint: nil)
+            let expected: String
+            do {
+                _ = try SOFrameTape.nativeFraming(admission: admission, name: "rejected-work",
+                                                 limits: .default, budget: &rejectedBudget)
+                throw FilterLexicalFailure(description: "Unclosed literal published tape")
+            } catch let error as SORejectedOutputQuote {
+                let diagnostic = try error.publicDiagnostic(mode: .strict2, budget: &rejectedBudget)
+                expected = String(describing: diagnostic)
+            }
+            let rejectedTotal = rejectedBudget.work.reduce(0, +)
+            do {
+                _ = try native(broken, mode: .strict2, ceiling: rejectedTotal)
+                throw FilterLexicalFailure(description: "Rejected input published AST")
+            } catch let error as LiquidError {
+                try require(String(describing: error) == expected, "Exact rejected work diagnostic differs")
+            }
+            do {
+                _ = try native(broken, mode: .strict2, ceiling: rejectedTotal - 1)
+                throw FilterLexicalFailure(description: "Insufficient diagnostic budget published AST")
+            } catch LiquidError.limitExceeded("parseWork") { }
             report("stray-quote-work", .lax, "passed")
         } catch { report("stray-quote-work", .lax, "failed", error: String(describing: error)) }
         do {
@@ -375,6 +416,17 @@ private struct Vector {
                 catch { return false }
             }
             try require(await task.value, "Cancellation during terminal quote framing was not terminal")
+            let broken = "{{ 'x' | append: '" + String(repeating: "a", count: 8192) + " }}"
+            let rejectedTask = Task { () -> Bool in
+                do {
+                    _ = try native(broken, mode: .strict2, checkpoint: { phase, work in
+                        if phase == .validation && work >= 256 { withUnsafeCurrentTask { $0?.cancel() } }
+                    })
+                    return false
+                } catch is CancellationError { return true }
+                catch { return false }
+            }
+            try require(await rejectedTask.value, "Cancellation during rejected quote validation was not terminal")
             let healthy = try native("{{ 'abc' | append:'x'\" }}", mode: .lax)
             try require(try await engine.render(healthy.template) == "abcx", "Healthy reuse failed")
             report("stray-quote-cancellation", .lax, "passed")
@@ -420,7 +472,31 @@ private struct Vector {
             "paired-quote-reference/strict": "syntax: Unexpected token: string( | z)",
             "paired-quote-at-end/strict": "syntax: Unexpected token: string( | z)",
             "quote-trailing-junk-scope/strict": "syntax: Unexpected token: string( | z)",
-            "paired-quote-inert-pipes/strict": "syntax: Unexpected token: string( | hidden.v | ignored)"
+            "paired-quote-inert-pipes/strict": "syntax: Unexpected token: string( | hidden.v | ignored)",
+            "unclosed-ordinary-literal/lax": "syntax: Unterminated string literal",
+            "unclosed-ordinary-literal/strict": "syntax: Unterminated string literal",
+            "stray-quote-numeric-argument/lax": "syntax: Unterminated string literal",
+            "stray-quote-numeric-argument/strict": "syntax: Unterminated string literal",
+            "stray-quote-trim-close/lax": "syntax: Unterminated string literal",
+            "stray-quote-trim-close/strict": "syntax: Unterminated string literal",
+            "stray-quote-no-filter/lax": "syntax: Unterminated string literal",
+            "stray-quote-no-filter/strict": "syntax: Unterminated string literal",
+            "unmatched-quote-frame-scope/strict": "syntax: Unterminated string literal",
+            "stray-quote-same-delimiter/strict": "syntax: Unterminated string literal",
+            "stray-quote-whitespace/strict": "syntax: Unterminated string literal",
+            "unclosed-ordinary-literal/strict2": "syntax: Unexpected character ' in \"{{ 'x' | append: 'unterminated }}\"",
+            "stray-quote-no-filter/strict2": "syntax: Unexpected character \" in \"{{ 'x'\" }}\"",
+            "stray-quote-numeric-argument/strict2": "syntax: Unexpected character \" in \"{{ 'x' | append: 1\" }}\"",
+            "stray-quote-trim-close/strict2": "syntax: Unexpected character \" in \"{{ 'x' | append: 'y'\" }}\"",
+            "unmatched-quote-frame-scope/strict2": "syntax: Unexpected character \" in \"{{ 'abc' | append:'x'\" }}\"",
+            "stray-quote-same-delimiter/strict2": "syntax: Unexpected character \" in \"{{ 'abc' | append:\"x\"\" }}\"",
+            "stray-quote-whitespace/strict2": "syntax: Unexpected character \" in \"{{ 'abc' | append:'x' \n \" }}\"",
+            "combined-terminal-dollar/strict": "syntax: Unexpected character $ in \"{{ 'x' | append$:\"q\"\" | z\" | upcase$ }}\"",
+            "combined-terminal-dollar/strict2": "syntax: Unexpected character $ in \"{{ 'x' | append$:\"q\"\" | z\" | upcase$ }}\"",
+            "quote-trailing-dollar-scope/strict": "syntax: Unexpected character $ in \"{{ 'abc' | append:\"x\"\" | z\"$junk | append: \"q\" }}\"",
+            "quote-trailing-dollar-scope/strict2": "syntax: Unexpected character $ in \"{{ 'abc' | append:\"x\"\" | z\"$junk | append: \"q\" }}\"",
+            "stray-quote-with-dollar/strict": "syntax: Unexpected character $ in \"{{ 'abc' | append$:'x'\" }}\"",
+            "stray-quote-with-dollar/strict2": "syntax: Unexpected character $ in \"{{ 'abc' | append$:'x'\" }}\""
         ]
         var lexicalKeys = Set<String>()
         for index in rows.indices {
