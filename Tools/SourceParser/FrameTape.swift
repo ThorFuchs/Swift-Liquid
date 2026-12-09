@@ -52,6 +52,12 @@ struct SORejectedOutputQuote: Error {
         self.identity = identity
     }
 
+    // Preserve the existing rejection-only control adapter. Both callers use
+    // the same typed diagnostic authority and the same invocation-owned budget.
+    func publicDiagnostic(mode: LiquidSyntaxMode, budget: inout SPBudget) throws -> Error {
+        try retainedDiagnostic(mode: mode, budget: &budget).projected()
+    }
+
     func retainedDiagnostic(mode: LiquidSyntaxMode, budget: inout SPBudget) throws -> SONativeDiagnostic {
         try Task.checkCancellation()
         if mode != .strict2 {
