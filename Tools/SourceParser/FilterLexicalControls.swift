@@ -370,10 +370,96 @@ private struct Vector {
             try budget.step(.validation)
             var reader = try SOExpressionReader(source: buffer, payload: owner, mode: .lax,
                                                 depthLimit: 64, budget: budget, completeOutput: true)
-            guard case .rejected = try reader.expression() else {
+            let offsetBefore = reader.headerOffset
+            let workBefore = reader.budget.work
+            var deniedEntries: [String] = []
+            func denyHeader(_ name: String, _ operation: (inout SOExpressionReader) throws -> Void) throws {
+                do {
+                    try operation(&reader)
+                    throw FilterLexicalFailure(description: "Complete output admitted header entry \(name)")
+                } catch SPFailure.invalidOwnership {
+                    try require(reader.headerOffset == offsetBefore && reader.budget.work == workBefore,
+                                "Rejected header entry consumed source/work: \(name)")
+                    deniedEntries.append(name)
+                }
+            }
+            try denyHeader("headerPeek") { _ = try $0.headerPeek() }
+            try denyHeader("headerConsume") { _ = try $0.headerConsume(39) }
+            try denyHeader("headerConsumeWord") { _ = try $0.headerConsumeWord("append") }
+            try denyHeader("headerAttributeName") { _ = try $0.headerAttributeName() }
+            try denyHeader("headerUnexpected") { try $0.headerUnexpected() }
+            try denyHeader("headerDiscardLexeme") { try $0.headerDiscardLexeme() }
+            try denyHeader("headerDiscardRemainder") { try $0.headerDiscardRemainder() }
+            try denyHeader("headerExpression") { _ = try $0.headerExpression() }
+            try denyHeader("headerPartialReference") { _ = try $0.headerPartialReference() }
+            try denyHeader("headerCaseOperand") { _ = try $0.headerCaseOperand() }
+            try denyHeader("headerIdentifier") { _ = try $0.headerIdentifier() }
+            try denyHeader("headerCaptureTarget") { _ = try $0.headerCaptureTarget() }
+            try denyHeader("headerOperand") { _ = try $0.headerOperand() }
+            try denyHeader("requireHeaderEnd") { try $0.requireHeaderEnd() }
+            try denyHeader("discardCycleFragmentSuffix") { try $0.discardCycleFragmentSuffix() }
+            try denyHeader("condition") { _ = try $0.condition() }
+            try require(deniedEntries.count == 16 && Set(deniedEntries).count == 16,
+                        "Conditional owner entry inventory differs")
+
+            guard case .rejected(.invalidOwnership) = try reader.expression() else {
                 throw FilterLexicalFailure(description: "Conditional owner admitted without output policy")
             }
+            guard case .rejected(.invalidOwnership) = try reader.expression(allowEmpty: true, assignmentRHS: true) else {
+                throw FilterLexicalFailure(description: "Conditional output acquired assignment policy")
+            }
+            try require(reader.headerOffset == offsetBefore && reader.budget.work == workBefore,
+                        "Wrong expression entry consumed source/work")
+            guard case .recovered(let expression, let witnesses) = try reader.expression(allowEmpty: true) else {
+                throw FilterLexicalFailure(description: "Complete output no longer discharges conditional witness")
+            }
+            try require(try outputExpression(result.template) == expression &&
+                        witnesses.count == 1 && witnesses[0].span.range == result.recoveries.first?.span.range &&
+                        witnesses.map(\.diagnostic) == [terminalQuote],
+                        "Conditional output changed after refused entry attempts")
             try require(result.recoveries.map(\.diagnostic) == [terminalQuote], "Conditional witness lost")
+
+            // A plain or trim-marked native output can grant full output
+            // authority, but an equal-range child cannot re-mint it.
+            var ownerVariants = 0
+            for ordinary in ["{{ 123abc | upcase }}", "{{- 123abc | upcase -}}"] {
+                let plain = try native(ordinary, mode: .lax)
+                let plainTape = plain.tape
+                let plainBuffer = plainTape.sourceBuffer
+                let plainPart = try plainTape.part(at: 0)
+                let complete = try plainTape.ownedPayload(frame: plainPart.frame, source: plainBuffer)
+                let child = try complete.child(complete.range, source: plainBuffer)
+                let local = SPBudget(bytes: ordinary.utf8.count, ceiling: nil, checkpoint: nil)
+                do {
+                    _ = try SOExpressionReader(source: plainBuffer, payload: child, mode: .lax,
+                                               depthLimit: 64, budget: local, completeOutput: true)
+                    throw FilterLexicalFailure(description: "Child span minted output authority")
+                } catch SPFailure.invalidOwnership { }
+                do {
+                    _ = try SOExpressionReader(source: plainBuffer, payload: complete, mode: .lax,
+                                               depthLimit: 64, budget: local)
+                    throw FilterLexicalFailure(description: "Native output entered generic reader")
+                } catch SPFailure.invalidOwnership { }
+                var header = try SOExpressionReader(source: plainBuffer, payload: child, mode: .lax,
+                                                   depthLimit: 64, budget: local)
+                let childOffset = header.headerOffset
+                let childWork = header.budget.work
+                guard case .rejected(.invalidOwnership) = try header.expression(allowEmpty: true) else {
+                    throw FilterLexicalFailure(description: "Generic reader selected output policy")
+                }
+                try require(header.headerOffset == childOffset && header.budget.work == childWork,
+                            "Rejected child policy consumed work")
+                var output = try SOExpressionReader(source: plainBuffer, payload: complete, mode: .lax,
+                                                   depthLimit: 64, budget: local, completeOutput: true)
+                guard case .recovered(let value, let recovered) = try output.expression(allowEmpty: true) else {
+                    throw FilterLexicalFailure(description: "Complete output grammar rejected")
+                }
+                try require(try outputExpression(plain.template) == value &&
+                            recovered.map(\.diagnostic) == ["Interpreted digit-leading lax root"],
+                            "Complete output grammar changed")
+                ownerVariants += 1
+            }
+            try require(ownerVariants == 2, "Complete output owner variant inventory differs")
             // A non-recoverable unclosed literal yields rejection evidence,
             // not a frame tape. Even a lax finish must not publish an AST.
             let broken = "{{ 'x' | append: 'unfinished }}"
@@ -391,6 +477,14 @@ private struct Vector {
                 try require(message == "Unterminated string literal", "Wrong terminal quote reason")
             }
             report("stray-quote-owner-custody", .lax, "passed")
+            rows[rows.count - 1]["entryAuthorityEvidence"] = [
+                "deniedHeaderEntries": deniedEntries,
+                "deniedExpressionPolicies": 2,
+                "unchangedCursorAndWork": true,
+                "conditionalWitnessDischarged": true,
+                "ordinaryOutputVariants": ownerVariants,
+                "deniedChildOrGenericOutputEntries": ownerVariants * 3
+            ] as [String: Any]
         } catch { report("stray-quote-owner-custody", .lax, "failed", error: String(describing: error)) }
 
         let terminalSource = "{{ 'abc' | append:'x'\"" + String(repeating: " ", count: 8192) + "}}"

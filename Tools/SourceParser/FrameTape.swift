@@ -72,6 +72,12 @@ struct SORejectedOutputQuote: Error {
     }
 }
 
+// Complete-output authority is minted only by the sealed tape. Keep the
+// historical comparator's policy distinct from native output grammar.
+fileprivate enum SOOutputAuthority: Equatable {
+    case none, historical, native
+}
+
 // Only a sealed tape can mint this wrapper. Checked source spans alone
 // cannot be passed to SOExpressionReader as executable payloads.
 struct SOOwnedPayload {
@@ -82,15 +88,15 @@ struct SOOwnedPayload {
     // A provisional terminal quote boundary is not unconditional grammar
     // authority. Only the complete output reader may discharge this witness.
     fileprivate let terminalStrayQuote: Int?
-    // Only the native tape can issue this complete-output capability.
-    // Child and header-operand owners deliberately do not inherit it.
-    fileprivate let nativeOutput: Bool
+    // Child and header-operand owners deliberately do not inherit
+    // complete-output authority, even for an equal-sized child span.
+    fileprivate let outputAuthority: SOOutputAuthority
     fileprivate init(_ span: SPSourceSpan, plainOutputEnd: Bool = false,
-                     terminalStrayQuote: Int? = nil, nativeOutput: Bool = false) {
+                     terminalStrayQuote: Int? = nil, outputAuthority: SOOutputAuthority = .none) {
         self.span = span
         self.plainOutputEnd = plainOutputEnd
         self.terminalStrayQuote = terminalStrayQuote
-        self.nativeOutput = nativeOutput
+        self.outputAuthority = outputAuthority
     }
     var range: Range<Int> { span.range }
 
@@ -108,59 +114,113 @@ struct SOOwnedPayload {
 struct SOExpressionReader {
     private var reader: SPExpressionReader
     private let owner: SOOwnedPayload
+    private let completeOutput: Bool
     init(source: SPSourceBuffer, payload: SOOwnedPayload, mode: LiquidSyntaxMode,
          extensionProfile: LiquidExtensionProfile = .standard,
          depthLimit: Int, budget: SPBudget, completeOutput: Bool = false,
          ownedLexicalDiagnostics: Bool = false) throws {
         guard source.identity === payload.span.start.identity,
+              !completeOutput || payload.outputAuthority != .none,
+              payload.outputAuthority != .native || completeOutput,
               payload.terminalStrayQuote == nil || completeOutput else { throw SPFailure.invalidOwnership }
         owner = payload
+        self.completeOutput = completeOutput
         reader = try SPExpressionReader(source: source, span: payload.span, mode: mode,
                                         extensionProfile: extensionProfile,
                                         depthLimit: depthLimit, budget: budget,
-                                        plainOutputEnd: payload.plainOutputEnd,
+                                        plainOutputEnd: completeOutput && payload.plainOutputEnd,
                                         terminalStrayQuote: payload.terminalStrayQuote,
                                         ownedLexicalDiagnostics: ownedLexicalDiagnostics,
                                         ownedOutputDiagnostics: completeOutput && ownedLexicalDiagnostics,
-                                        nativeOutputGrammar: completeOutput && payload.nativeOutput)
+                                        nativeOutputGrammar: completeOutput && payload.outputAuthority == .native)
     }
     var budget: SPBudget { reader.budget }
     var headerOffset: Int { reader.headerOffset }
-    mutating func headerPeek() throws -> UInt8? { try reader.headerPeek() }
-    mutating func headerConsume(_ delimiter: UInt8) throws -> Bool { try reader.headerConsume(delimiter) }
-    mutating func headerConsumeWord(_ word: StaticString) throws -> Bool { try reader.headerConsumeWord(word) }
-    mutating func headerAttributeName() throws -> InlineString? { try reader.headerAttributeName() }
-    mutating func headerUnexpected() throws -> Never { try reader.headerUnexpected() }
-    mutating func headerDiscardLexeme() throws { try reader.headerDiscardLexeme() }
-    mutating func headerDiscardRemainder() throws { try reader.headerDiscardRemainder() }
+
+    // Reject before any cursor movement or charge. A reader selected for
+    // the complete output grammar cannot change entry family mid-stream.
+    private func requireHeaderAuthority() throws {
+        guard !completeOutput, owner.terminalStrayQuote == nil else {
+            throw SPFailure.invalidOwnership
+        }
+    }
+
+    mutating func headerPeek() throws -> UInt8? {
+        try requireHeaderAuthority()
+        return try reader.headerPeek()
+    }
+    mutating func headerConsume(_ delimiter: UInt8) throws -> Bool {
+        try requireHeaderAuthority()
+        return try reader.headerConsume(delimiter)
+    }
+    mutating func headerConsumeWord(_ word: StaticString) throws -> Bool {
+        try requireHeaderAuthority()
+        return try reader.headerConsumeWord(word)
+    }
+    mutating func headerAttributeName() throws -> InlineString? {
+        try requireHeaderAuthority()
+        return try reader.headerAttributeName()
+    }
+    mutating func headerUnexpected() throws -> Never {
+        try requireHeaderAuthority()
+        try reader.headerUnexpected()
+    }
+    mutating func headerDiscardLexeme() throws {
+        try requireHeaderAuthority()
+        try reader.headerDiscardLexeme()
+    }
+    mutating func headerDiscardRemainder() throws {
+        try requireHeaderAuthority()
+        try reader.headerDiscardRemainder()
+    }
     mutating func headerExpression(allowStrict2Filters: Bool = false) throws -> LiquidExpression {
+        try requireHeaderAuthority()
         let result = try reader.headerExpression(allowStrict2Filters: allowStrict2Filters)
         guard owner.span.contains(result.consumed) else { throw SPFailure.invalidOwnership }
         return result.expression
     }
     mutating func headerPartialReference() throws -> LiquidExpression {
+        try requireHeaderAuthority()
         let result = try reader.headerPartialReference()
         guard owner.span.contains(result.consumed) else { throw SPFailure.invalidOwnership }
         return result.expression
     }
-    mutating func headerCaseOperand() throws -> LiquidExpression { try reader.headerCaseOperand() }
-    mutating func headerIdentifier(allowEmpty: Bool = false) throws -> InlineString {
-        try reader.headerIdentifier(allowEmpty: allowEmpty)
+    mutating func headerCaseOperand() throws -> LiquidExpression {
+        try requireHeaderAuthority()
+        return try reader.headerCaseOperand()
     }
-    mutating func headerCaptureTarget() throws -> InlineString { try reader.headerCaptureTarget() }
+    mutating func headerIdentifier(allowEmpty: Bool = false) throws -> InlineString {
+        try requireHeaderAuthority()
+        return try reader.headerIdentifier(allowEmpty: allowEmpty)
+    }
+    mutating func headerCaptureTarget() throws -> InlineString {
+        try requireHeaderAuthority()
+        return try reader.headerCaptureTarget()
+    }
     mutating func headerOperand(cycleDotLookup: Bool = false) throws -> (expression: LiquidExpression, consumed: SOOwnedPayload) {
+        try requireHeaderAuthority()
         let result = try reader.headerOperand(cycleDotLookup: cycleDotLookup)
         guard owner.span.contains(result.consumed) else { throw SPFailure.invalidOwnership }
         return (result.expression, SOOwnedPayload(result.consumed))
     }
-    mutating func requireHeaderEnd() throws { try reader.requireHeaderEnd() }
-    mutating func discardCycleFragmentSuffix() throws { try reader.discardCycleFragmentSuffix() }
+    mutating func requireHeaderEnd() throws {
+        try requireHeaderAuthority()
+        try reader.requireHeaderEnd()
+    }
+    mutating func discardCycleFragmentSuffix() throws {
+        try requireHeaderAuthority()
+        try reader.discardCycleFragmentSuffix()
+    }
     mutating func expression(allowEmpty: Bool = false, assignmentRHS: Bool = false,
                              checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> SPExpressionOutcome {
-        try reader.expression(allowEmpty: allowEmpty, assignmentRHS: assignmentRHS, checkpoint: checkpoint)
+        guard allowEmpty == completeOutput, !(completeOutput && assignmentRHS) else {
+            return .rejected(.invalidOwnership)
+        }
+        return try reader.expression(allowEmpty: allowEmpty, assignmentRHS: assignmentRHS, checkpoint: checkpoint)
     }
     mutating func condition(checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> LiquidExpression {
-        try reader.condition(checkpoint: checkpoint)
+        try requireHeaderAuthority()
+        return try reader.condition(checkpoint: checkpoint)
     }
 }
 
@@ -770,9 +830,10 @@ struct SOFrameTape {
         guard let range = events[index].payload,
               let span = source.span(range.lowerBound, range.upperBound) else { throw SPFailure.invalidOwnership }
         let quote = terminalQuoteCandidate.flatMap { $0.frame == index ? $0.offset : nil }
-        return SOOwnedPayload(span, plainOutputEnd: events[index].role == .output && !events[index].rightTrim,
-                              terminalStrayQuote: quote,
-                              nativeOutput: nativeAuthority && events[index].role == .output)
+        let authority: SOOutputAuthority = events[index].role == .output
+            ? (nativeAuthority ? .native : .historical) : .none
+        return SOOwnedPayload(span, plainOutputEnd: authority != .none && !events[index].rightTrim,
+                              terminalStrayQuote: quote, outputAuthority: authority)
     }
     func executablePayload(frame index: Int, source: SPSourceBuffer) throws -> SPSourceSpan {
         guard terminalQuoteCandidate?.frame != index,
