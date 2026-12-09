@@ -690,18 +690,83 @@ extension SPParser {
         try reader.requireHeaderEnd()
     }
 
+    // The pinned outer assign lexer takes a single raw target token up to
+    // whitespace or '='. The unanchored VariableSignature precheck admits
+    // its final matching suffix. This rule belongs only to assignment targets:
+    // it grants no expression, filter, system-property or frame authority.
+    private mutating func directAssignmentTarget(_ header: SOOwnedPayload) throws -> (InlineString, Range<Int>) {
+        let end = header.range.upperBound
+        var position = header.range.lowerBound
+        try skipSpace(&position, end: end, phase: .expression)
+        let rawStart = position
+        var digitsOnly = true
+        while position < end {
+            try budget.step(.expression)
+            let byte = source.bytes[position]
+            if isASCIISpace(byte) || byte == 61 { break }
+            digitsOnly = digitsOnly && (48...57).contains(byte)
+            position += 1
+        }
+        let rawEnd = position
+        let invalid = "Syntax Error in 'assign' - Valid syntax: assign [var] = [source]"
+        guard rawStart < rawEnd else { throw SPFailure.syntax(invalid, rawStart) }
+
+        // Match the retained strict2 digit-leading token admission before
+        // applying the suffix precheck. No numeric conversion is involved.
+        if mode == .strict2, source.value(rawStart..<rawEnd).string.first?.isNumber == true {
+            throw SPFailure.syntax(digitsOnly ? "Expected id but found number" : "Expected identifier", rawStart)
+        }
+        try Task.checkCancellation()
+        func signature(_ byte: UInt8) -> Bool {
+            (65...90).contains(byte) || (97...122).contains(byte) ||
+                (48...57).contains(byte) || byte == 95 || byte == 45 ||
+                byte == 46 || byte == 91 || byte == 93
+        }
+        var start = rawEnd
+        while start > rawStart {
+            try budget.step(.expression)
+            var cursor = start
+            if source.bytes[cursor - 1] == 41 { cursor -= 1 }
+            guard cursor > rawStart else { break }
+            try budget.step(.expression)
+            guard signature(source.bytes[cursor - 1]) else { break }
+            cursor -= 1
+            if cursor > rawStart {
+                try budget.step(.expression)
+                if source.bytes[cursor - 1] == 40 { cursor -= 1 }
+            }
+            start = cursor
+        }
+        guard start < rawEnd else { throw SPFailure.syntax(invalid, rawStart) }
+        if mode == .strict2 {
+            let first = source.bytes[start]
+            try budget.step(.expression)
+            guard (65...90).contains(first) || (97...122).contains(first) || first == 95 else {
+                throw SPFailure.syntax("Expected identifier", start)
+            }
+            for index in start..<rawEnd {
+                try budget.step(.expression)
+                let byte = source.bytes[index]
+                guard signature(byte), byte != 46, byte != 91, byte != 93 else {
+                    throw SPFailure.syntax(invalid, index)
+                }
+            }
+        }
+        try skipSpace(&position, end: end, phase: .expression)
+        guard position < end, source.bytes[position] == 61 else {
+            throw SPFailure.syntax("Expected assignment '='", position)
+        }
+        try budget.step(.expression)
+        try Task.checkCancellation()
+        return (source.value(start..<rawEnd), (position + 1)..<end)
+    }
+
     private mutating func directStatement(_ parts: TagParts, in owner: SOOwnedPayload, at position: Int) throws -> ASTNode {
         switch parts.name {
         case "assign":
-            var cursor = parts.rest.lowerBound
-            try skipSpace(&cursor, end: parts.rest.upperBound, phase: .expression)
-            let name = try identifier(&cursor, end: parts.rest.upperBound)
-            try skipSpace(&cursor, end: parts.rest.upperBound, phase: .expression)
-            guard cursor < parts.rest.upperBound, source.bytes[cursor] == 61 else {
-                throw SPFailure.syntax("Expected assignment '='", cursor)
-            }
-            try budget.step(.expression)
-            return .assign(variable: name, value: try directExpression(owner.child((cursor + 1)..<parts.rest.upperBound, source: source)),
+            let header = try owner.child(parts.rest, source: source)
+            let (name, rhs) = try directAssignmentTarget(header)
+            return .assign(variable: name, value: try directExpression(header.child(rhs, source: source)),
                            location: location(position, suppressErrorText: mode != .strict2))
         case "echo":
             return .echo(expression: try directExpression(owner.child(parts.rest, source: source)), location: location(position))
