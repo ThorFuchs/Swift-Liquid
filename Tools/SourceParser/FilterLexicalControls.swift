@@ -584,10 +584,11 @@ private struct Vector {
             let followedResult = try native(followed, mode: .lax)
             let followedWork = followedResult.work.reduce(0, +)
             let exactFollowed = try native(followed, mode: .lax, ceiling: followedWork)
+            let followedOutput = try await engine.render(exactFollowed.template)
             try require(exactFollowed.work == followedResult.work &&
                         exactFollowed.recoveries.count == 1 &&
                         exactFollowed.tape.partCount == 2 &&
-                        (try await engine.render(exactFollowed.template)) == "abcx" + textTail,
+                        followedOutput == "abcx" + textTail,
                         "Conditional literal-tail work or output differs")
             do {
                 _ = try native(followed, mode: .lax, ceiling: followedWork - 1)

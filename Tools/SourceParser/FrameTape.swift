@@ -688,8 +688,14 @@ struct SOFrameTape {
                         // the raw close retains ordinary quote framing.
                         if isOutput && possibleTerminalStrayQuote && terminalQuoteCandidate == nil {
                             if pair(position, 125, 125) {
-                                let provenTail = position == admittedBytes.count - 2
-                                    || (sawOutputPipe && (try plainTail(after: position, delimiter: active.1)))
+                                let provenTail: Bool
+                                if position == admittedBytes.count - 2 {
+                                    provenTail = true
+                                } else if sawOutputPipe {
+                                    provenTail = try plainTail(after: position, delimiter: active.1)
+                                } else {
+                                    provenTail = false
+                                }
                                 if provenTail {
                                     terminalQuoteCandidate = (parent, active.0, position)
                                     bodyEnd = position
