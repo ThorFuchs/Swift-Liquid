@@ -730,7 +730,8 @@ extension Renderer {
                     parsed = try LiquidTemplate(source, syntaxMode: sources.syntaxMode,
                         extensionProfile: sources.extensionProfile, limits: sources.limits)
                 } catch let error as LiquidError {
-                    if reportMode, case .syntax = error, let index = sources.sources.index(forKey: resolvedPath) {
+                    if reportMode, error.supportsCompilationSourceProjection,
+                       let index = sources.sources.index(forKey: resolvedPath) {
                         throw ReportPartialSyntaxFailure(name: sources.sources[index].key, error: error)
                     }
                     throw error

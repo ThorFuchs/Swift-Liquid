@@ -103,8 +103,9 @@ public struct LiquidDependencyInspection: Sendable, Equatable {
     public var dynamicReferences: [LiquidDependencyNodeID] { nodes.filter(\.inspection.hasDynamicPartials).map(\.id) }
 }
 
-// Carries the existing parser error and the actual owned source identity only
-// across the internal package boundary used by the CLI.
+// Carries an eligible source compilation failure and the actual owned source
+// identity only across the internal package boundary used by the CLI. Keep
+// the historical type name until the production parser integration.
 package struct LiquidDependencySyntaxFailure: Error {
     package let error: LiquidError
     package let sourceID: LiquidSourceID
@@ -140,7 +141,9 @@ extension LiquidEngine {
         func parse(_ source: String, id: LiquidSourceID) throws -> LiquidTemplate {
             do { return try LiquidTemplate(source, syntaxMode: syntaxMode, limits: limits) }
             catch let error as LiquidError {
-                if captureSource, case .syntax = error { throw LiquidDependencySyntaxFailure(error: error, sourceID: id) }
+                if captureSource, error.supportsCompilationSourceProjection {
+                    throw LiquidDependencySyntaxFailure(error: error, sourceID: id)
+                }
                 throw error
             }
         }

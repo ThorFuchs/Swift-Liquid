@@ -815,7 +815,9 @@ internal struct ExactTemplatePreparation {
             try Task.checkCancellation()
             do { asts.append(try prepare(entry.content)) }
             catch let error as LiquidError {
-                if captureReportSource, case .syntax = error { throw ReportPartialSyntaxFailure(name: entry.name, error: error) }
+                if captureReportSource, error.supportsCompilationSourceProjection {
+                    throw ReportPartialSyntaxFailure(name: entry.name, error: error)
+                }
                 throw error
             }
         }
@@ -908,9 +910,8 @@ extension LiquidEngine {
             return LiquidRenderReport(output: execution.result.output, diagnostics: execution.result.reportIssues,
                                       metrics: execution.metrics)
         } catch let parsing as ReportPartialSyntaxFailure {
-            guard let issue = reportKnownIssue(parsing.error, phase: .compilation) else { throw parsing.error }
-            let source = LiquidSourceLocation(sourceID: .partial(parsing.name), extent: .unavailable, line: nil, column: nil)
-            throw LiquidOperationFailure(issue: .init(code: issue.code, phase: issue.phase, message: issue.message, source: source, resource: issue.resource))
+            guard let issue = parsing.projectedIssue else { throw parsing.error }
+            throw LiquidOperationFailure(issue: issue)
         } catch let foreign as ForeignCallbackFailure {
             throw foreign.underlying
         } catch is CancellationError {

@@ -167,10 +167,32 @@ public struct LiquidRenderReport: Sendable {
     public var hasErrors: Bool { !diagnostics.isEmpty }
 }
 
-// Only constructed at the source parse that knows the actual stored partial key.
+// Eligibility for source projection at an already established compilation
+// boundary. The error value alone does NOT prove that a compiler produced it:
+// a foreign callback can throw the same public LiquidError.
+extension LiquidError {
+    package var supportsCompilationSourceProjection: Bool {
+        switch self {
+        case .syntax, .limitExceeded("parseWork"): return true
+        default: return false
+        }
+    }
+}
+
+// Historical internal type name retained. Only constructed at the source parse
+// that knows the actual stored partial key; now also carries native parseWork.
 internal struct ReportPartialSyntaxFailure: Error {
     let name: String
     let error: LiquidError
+
+    var projectedIssue: LiquidIssue? {
+        guard error.supportsCompilationSourceProjection,
+              let issue = reportKnownIssue(error, phase: .compilation) else { return nil }
+        let source = LiquidSourceLocation(sourceID: .partial(name), extent: .unavailable,
+                                          line: nil, column: nil)
+        return .init(code: issue.code, phase: issue.phase, message: issue.message,
+                     source: source, resource: issue.resource)
+    }
 }
 
 // A callback may throw a public LiquidError itself. Preserve its origin until
@@ -197,6 +219,7 @@ internal func reportKnownIssue(_ error: any Error, phase: LiquidOperationPhase) 
             case "outputBytes": resource = .outputBytes
             case "loopIterations": resource = .loopIterations
             case "renderSteps": resource = .renderSteps
+            case "parseWork": resource = .other("parseWork")
             case "contextValues": resource = .contextValues
             case "dependencyTemplates": resource = .dependencyTemplates
             case "dependencyNameBytes": resource = .dependencyNameBytes

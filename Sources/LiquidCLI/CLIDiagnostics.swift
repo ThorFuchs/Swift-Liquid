@@ -37,7 +37,7 @@ struct CLIDiagnostics {
         }
         if let e = error as? LiquidDependencySyntaxFailure {
             let (status, base) = issue(e.error, stage: .compilation)
-            if status == 4 {
+            if e.error.supportsCompilationSourceProjection {
                 var value = base
                 var source: [String: Any] = ["extent": "unavailable"]
                 switch e.sourceID { case .root: source["role"] = "root"; case .partial(let name): source["role"] = "partial"; source["name"] = name }
@@ -48,7 +48,7 @@ struct CLIDiagnostics {
         }
         if let e = error as? CLIParsingFailure {
             let (status, base) = issue(e.underlying, stage: .compilation)
-            if status == 4 {
+            if e.underlying.supportsCompilationSourceProjection {
                 var value = base
                 var source: [String: Any] = ["role": e.partialName == nil ? "root" : "partial", "extent": "unavailable"]
                 if let name = e.partialName { source["name"] = name }
