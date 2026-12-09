@@ -1,0 +1,926 @@
+{
+  "schema": "SP03.5-CLOSURE-RESIDUALS-v1",
+  "status": "OPEN_INVENTORY_NOT_QUALIFICATION",
+  "base": {
+    "commit": "e8bffe53fb422ec428a07e0553f828becfeb79c2",
+    "tree": "981a9057957223a319678c8802289543f3a5192b",
+    "sources": [
+      {
+        "path": "Tools/SourceParser/PrimaryExpression.swift",
+        "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062"
+      },
+      {
+        "path": "Tools/SourceParser/FrameTape.swift",
+        "blob": "c057e97472b4263bc1a6b6ee6705d028208f77d0"
+      },
+      {
+        "path": "Tools/SourceParser/DirectAssembly.swift",
+        "blob": "9fedc42528923399a966810118e77ef1e7bbb89c"
+      },
+      {
+        "path": "Tools/SourceParser/SourceParser.swift",
+        "blob": "14d2bcb923ba5567300eb515c35189fd52f03433"
+      },
+      {
+        "path": "Tools/SourceParser/Framing.swift",
+        "blob": "39d9bba3d4fe570c9a34b7bf78503073d44823e3"
+      },
+      {
+        "path": "Documentation/Architecture/SourceParser/SP030-TAG-INVENTORY.json",
+        "blob": "b261fe85a3904ec199548cf4ccbf8ba99ba631a0"
+      }
+    ]
+  },
+  "reportedReplay": {
+    "status": "PASS_FOCUSED_DEVELOPMENT_ONLY",
+    "expected": 1348,
+    "passed": 1348,
+    "failed": 0,
+    "unobserved": 0,
+    "allFamiliesPassed": true,
+    "custodyMatch": true,
+    "inputs": 79,
+    "custodyChecks": 37,
+    "exactCustodyMatches": 4,
+    "metadataOnlyMatches": 33,
+    "materialMismatches": 0,
+    "toolchain": "Apple Swift 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)",
+    "target": "arm64-apple-macosx27.3.0",
+    "custodySHA256": "0ef5754bfd943b85ac2c8d91de9a375b7e4301cd2398d2686c517e0653c17751",
+    "pastedTransportSHA256": "703fae2439ea2b226f581b1037771ae6f2a08a0ba345261c9346f4822bd6bed0",
+    "evidenceLevel": "Owner-pasted complete runner summary; arithmetic/structure checked; raw evidence archive and ledger not independently inspected",
+    "families": [
+      {
+        "name": "FrameTapeControls",
+        "expected": null,
+        "passed": null,
+        "status": "PASS",
+        "completionMarker": "frame-tape-controls-ok size=52 stride=56 alignment=8",
+        "buildExit": 0,
+        "runExit": 0
+      },
+      {
+        "name": "LeafGrammarControls",
+        "expected": 125,
+        "passed": 125,
+        "status": "PASS",
+        "modes": {
+          "lax": 44,
+          "strict": 43,
+          "strict2": 38
+        },
+        "buildExit": 0,
+        "runExit": 0
+      },
+      {
+        "name": "MixedBlockControls",
+        "expected": 136,
+        "passed": 136,
+        "status": "PASS",
+        "modes": {
+          "lax": 45,
+          "strict": 45,
+          "strict2": 46
+        },
+        "buildExit": 0,
+        "runExit": 0
+      },
+      {
+        "name": "CaseIterationControls",
+        "expected": 226,
+        "passed": 226,
+        "status": "PASS",
+        "modes": {
+          "lax": 75,
+          "strict": 75,
+          "strict2": 76
+        },
+        "buildExit": 0,
+        "runExit": 0
+      },
+      {
+        "name": "CompositionGrammarControls",
+        "expected": 161,
+        "passed": 161,
+        "status": "PASS",
+        "modes": {
+          "lax": 50,
+          "strict": 49,
+          "strict2": 62
+        },
+        "buildExit": 0,
+        "runExit": 0
+      },
+      {
+        "name": "SystemProfileControls",
+        "expected": 145,
+        "passed": 145,
+        "status": "PASS",
+        "modes": {
+          "lax": 47,
+          "strict": 47,
+          "strict2": 51
+        },
+        "buildExit": 0,
+        "runExit": 0
+      },
+      {
+        "name": "AssignmentGrammarControls",
+        "expected": 155,
+        "passed": 155,
+        "status": "PASS",
+        "modes": {
+          "lax": 51,
+          "strict": 51,
+          "strict2": 53
+        },
+        "buildExit": 0,
+        "runExit": 0
+      },
+      {
+        "name": "AssignmentRHSControls",
+        "expected": 77,
+        "passed": 77,
+        "status": "PASS",
+        "modes": {
+          "lax": 27,
+          "strict": 25,
+          "strict2": 25
+        },
+        "buildExit": 0,
+        "runExit": 0
+      },
+      {
+        "name": "OutputCaptureControls",
+        "expected": 80,
+        "passed": 80,
+        "status": "PASS",
+        "modes": {
+          "lax": 28,
+          "strict": 26,
+          "strict2": 26
+        },
+        "buildExit": 0,
+        "runExit": 0
+      },
+      {
+        "name": "FilterGrammarControls",
+        "expected": 77,
+        "passed": 77,
+        "status": "PASS",
+        "modes": {
+          "lax": 29,
+          "strict": 24,
+          "strict2": 24
+        },
+        "buildExit": 0,
+        "runExit": 0
+      },
+      {
+        "name": "LookupGrammarControls",
+        "expected": 61,
+        "passed": 61,
+        "status": "PASS",
+        "modes": {
+          "lax": 27,
+          "strict": 17,
+          "strict2": 17
+        },
+        "buildExit": 0,
+        "runExit": 0
+      },
+      {
+        "name": "FilterLexicalControls",
+        "expected": 105,
+        "passed": 105,
+        "status": "PASS",
+        "modes": {
+          "lax": 41,
+          "strict": 32,
+          "strict2": 32
+        },
+        "buildExit": 0,
+        "runExit": 0
+      }
+    ],
+    "diagnostics": {
+      "exactReason": 114,
+      "differentReason": 81,
+      "experimentalUnsupported": 133,
+      "nativeOnly": 16,
+      "noReasonPairReported": 1004
+    }
+  },
+  "counts": {
+    "nativeStaticUnsupportedSites": 29,
+    "historicalStaticUnsupportedSites": 8,
+    "opening": 21,
+    "contextual": 13,
+    "excluded": 7,
+    "reportedReasonPairs": 328,
+    "reportedNonmatchingReasonPairs": 214,
+    "nativeOnly": 16,
+    "withoutReportedPair": 1004
+  },
+  "limits": [
+    "Static textual occurrence census at exact source blobs, not a control-flow or reachability proof.",
+    "Do not equate 29 native sites with 133 observations; no mapping has been proven.",
+    "Tag register preserves baseline classifications and is not evidence that any tag is unimplemented or completely qualified.",
+    "No raw archive or exact diagnostic row coordinates independently verified.",
+    "Historical and native-only dispositions must remain distinct from legacy parity."
+  ],
+  "unsupportedSites": [
+    {
+      "id": "SP35U-001",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 536,
+      "owner": "private mutating func expressionBody(allowEmpty: Bool, assignmentRHS: Bool, lax: Bool,",
+      "source": "throw SPFailure.unsupported(reason, cursor.offset)",
+      "route": "native-shared-candidate",
+      "group": "expression-filter-composition",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-002",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 544,
+      "owner": "private mutating func expressionBody(allowEmpty: Bool, assignmentRHS: Bool, lax: Bool,",
+      "source": "throw SPFailure.unsupported(\"unapproved lax filtered closing suffix\", start)",
+      "route": "native-shared-candidate",
+      "group": "expression-filter-composition",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-003",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 572,
+      "owner": "private mutating func expressionBody(allowEmpty: Bool, assignmentRHS: Bool, lax: Bool,",
+      "source": "throw SPFailure.unsupported(\"expression suffix\", cursor.offset)",
+      "route": "native-shared-candidate",
+      "group": "expression-filter-composition",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-004",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 589,
+      "owner": "private mutating func expressionBody(allowEmpty: Bool, assignmentRHS: Bool, lax: Bool,",
+      "source": "throw SPFailure.unsupported(\"combined leading dash and lexical recovery\", cursor.offset)",
+      "route": "native-shared-candidate",
+      "group": "expression-filter-composition",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-005",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 606,
+      "owner": "private mutating func expressionBody(allowEmpty: Bool, assignmentRHS: Bool, lax: Bool,",
+      "source": "throw SPFailure.unsupported(\"combined leading dash and lexical recovery\", cursor.offset)",
+      "route": "native-shared-candidate",
+      "group": "expression-filter-composition",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-006",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 676,
+      "owner": "private mutating func pairedFilterQuoteJunk(delimiter: UInt8,",
+      "source": "throw SPFailure.unsupported(\"unapproved lax filter quote boundary\", start)",
+      "route": "native-shared-candidate",
+      "group": "quote-and-dash-recovery",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-007",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 682,
+      "owner": "private mutating func pairedFilterQuoteJunk(delimiter: UInt8,",
+      "source": "throw SPFailure.unsupported(\"ambiguous lax filter quote fragment\", cursor.offset)",
+      "route": "native-shared-candidate",
+      "group": "quote-and-dash-recovery",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-008",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 687,
+      "owner": "private mutating func pairedFilterQuoteJunk(delimiter: UInt8,",
+      "source": "throw SPFailure.unsupported(\"unpaired lax filter quote fragment\", start)",
+      "route": "native-shared-candidate",
+      "group": "quote-and-dash-recovery",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-009",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 698,
+      "owner": "private mutating func pairedFilterQuoteJunk(delimiter: UInt8,",
+      "source": "throw SPFailure.unsupported(\"ambiguous lax filter quote trailing junk\", cursor.offset)",
+      "route": "native-shared-candidate",
+      "group": "quote-and-dash-recovery",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-010",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 723,
+      "owner": "private mutating func leadingDashPrefix(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPRecovery {",
+      "source": "throw SPFailure.unsupported(\"ambiguous leading dash prefix\", cursor.offset)",
+      "route": "native-shared-candidate",
+      "group": "quote-and-dash-recovery",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-011",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 727,
+      "owner": "private mutating func leadingDashPrefix(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPRecovery {",
+      "source": "throw SPFailure.unsupported(\"quoted pipe in leading dash prefix\", cursor.offset)",
+      "route": "native-shared-candidate",
+      "group": "quote-and-dash-recovery",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-012",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 740,
+      "owner": "private mutating func leadingDashPrefix(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPRecovery {",
+      "source": "throw SPFailure.unsupported(\"unclosed leading dash prefix\", start)",
+      "route": "native-shared-candidate",
+      "group": "quote-and-dash-recovery",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-013",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 773,
+      "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,",
+      "source": "throw SPFailure.unsupported(refusal, start)",
+      "route": "native-shared-candidate",
+      "group": "terminal-value-lookup-recovery",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-014",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 781,
+      "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,",
+      "source": "throw SPFailure.unsupported(refusal, start)",
+      "route": "native-shared-candidate",
+      "group": "terminal-value-lookup-recovery",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-015",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 786,
+      "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,",
+      "source": "throw SPFailure.unsupported(refusal, start)",
+      "route": "native-shared-candidate",
+      "group": "terminal-value-lookup-recovery",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-016",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 789,
+      "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,",
+      "source": "throw SPFailure.unsupported(refusal, start)",
+      "route": "native-shared-candidate",
+      "group": "terminal-value-lookup-recovery",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-017",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 796,
+      "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,",
+      "source": "throw SPFailure.unsupported(refusal, start)",
+      "route": "native-shared-candidate",
+      "group": "terminal-value-lookup-recovery",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-018",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 819,
+      "owner": "private mutating func recoverExclamation(_ base: LiquidExpression,",
+      "source": "throw SPFailure.unsupported(\"unapproved lax suffix\", start)",
+      "route": "native-shared-candidate",
+      "group": "terminal-value-lookup-recovery",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-019",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 891,
+      "owner": "private mutating func laxDigitLeadingRoot(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPExpressionOutcome? {",
+      "source": "throw SPFailure.unsupported(\"unapproved digit-leading lookup tail\", cursor.offset)",
+      "route": "native-shared-candidate",
+      "group": "terminal-value-lookup-recovery",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-020",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 924,
+      "owner": "private mutating func recoverEmptyCall(_ base: LiquidExpression,",
+      "source": "throw SPFailure.unsupported(\"unapproved lax suffix\", start)",
+      "route": "native-shared-candidate",
+      "group": "terminal-value-lookup-recovery",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-021",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 931,
+      "owner": "private mutating func recoverEmptyCall(_ base: LiquidExpression,",
+      "source": "throw SPFailure.unsupported(\"unapproved lax suffix\", start)",
+      "route": "native-shared-candidate",
+      "group": "terminal-value-lookup-recovery",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-022",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 1001,
+      "owner": "mutating func condition(checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> LiquidExpression {",
+      "source": "throw SPFailure.unsupported(\"adjacent lax logical operator\", cursor.offset)",
+      "route": "native-shared-candidate",
+      "group": "condition",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-023",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 1019,
+      "owner": "mutating func condition(checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> LiquidExpression {",
+      "source": "throw SPFailure.unsupported(\"condition suffix\", cursor.offset)",
+      "route": "native-shared-candidate",
+      "group": "condition",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-024",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 1134,
+      "owner": "private mutating func comparison() throws -> Term {",
+      "source": "throw SPFailure.unsupported(\"missing single-equals operand\", cursor.offset)",
+      "route": "native-shared-candidate",
+      "group": "condition",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-025",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 1151,
+      "owner": "private mutating func comparison() throws -> Term {",
+      "source": "throw SPFailure.unsupported(\"condition suffix\", operatorStart)",
+      "route": "native-shared-candidate",
+      "group": "condition",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-026",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 1263,
+      "owner": "private mutating func comparisonOperator() throws -> BinaryOp? {",
+      "source": "throw SPFailure.unsupported(\"adjacent lax comparison operator\", cursor.offset)",
+      "route": "native-shared-candidate",
+      "group": "condition",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-027",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "d8e97249f337aae864b84daccbd8cbe91bfb0062",
+      "line": 1689,
+      "owner": "private mutating func identifier(predicate: Bool = true, header: Bool = false) throws -> InlineString {",
+      "source": "throw SPFailure.unsupported(\"identifier or primary outside slice\", start)",
+      "route": "native-shared-candidate",
+      "group": "primary-identifier",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-028",
+      "path": "Tools/SourceParser/FrameTape.swift",
+      "blob": "c057e97472b4263bc1a6b6ee6705d028208f77d0",
+      "line": 332,
+      "owner": "func liquidStatements(_ body: Range<Int>, parent: Int) throws {",
+      "source": "if position != line.upperBound { throw SPFailure.unsupported(\"liquid statement\", start) }",
+      "route": "native-shared-candidate",
+      "group": "whole-liquid-statement",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-029",
+      "path": "Tools/SourceParser/DirectAssembly.swift",
+      "blob": "9fedc42528923399a966810118e77ef1e7bbb89c",
+      "line": 799,
+      "owner": "private mutating func directStatement(_ parts: TagParts, in owner: SOOwnedPayload, at position: Int) throws -> ASTNode {",
+      "source": "default: throw SPFailure.unsupported(\"liquid statement \\(parts.name)\", position)",
+      "route": "native-shared-candidate",
+      "group": "tag-dispatch",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate supported grammar, exact public language rejection, or bounded reviewed divergence; prove reachability and preserve work/cancellation."
+    },
+    {
+      "id": "SP35U-030",
+      "path": "Tools/SourceParser/SourceParser.swift",
+      "blob": "14d2bcb923ba5567300eb515c35189fd52f03433",
+      "line": 234,
+      "owner": "static func scan(_ text: String, name: String, limits: LiquidLimits, budget: inout SPBudget) throws -> SOFusedTextScan {",
+      "source": "throw SPFailure.unsupported(\"fused scanner structural framing not implemented\", index)",
+      "route": "historical-alternate-candidate",
+      "group": "historical-route-isolation",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate caller inventory and removal/isolation from canonical production path; retain historical comparison evidence."
+    },
+    {
+      "id": "SP35U-031",
+      "path": "Tools/SourceParser/SourceParser.swift",
+      "blob": "14d2bcb923ba5567300eb515c35189fd52f03433",
+      "line": 569,
+      "owner": "mutating func conditionHarness() throws -> SPResult {",
+      "source": "throw SPFailure.unsupported(\"condition harness body outside slice\", frame.span.end.offset)",
+      "route": "historical-alternate-candidate",
+      "group": "historical-route-isolation",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate caller inventory and removal/isolation from canonical production path; retain historical comparison evidence."
+    },
+    {
+      "id": "SP35U-032",
+      "path": "Tools/SourceParser/SourceParser.swift",
+      "blob": "14d2bcb923ba5567300eb515c35189fd52f03433",
+      "line": 576,
+      "owner": "mutating func conditionHarness() throws -> SPResult {",
+      "source": "throw SPFailure.unsupported(\"condition harness branch outside slice\", frame.span.end.offset)",
+      "route": "historical-alternate-candidate",
+      "group": "historical-route-isolation",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate caller inventory and removal/isolation from canonical production path; retain historical comparison evidence."
+    },
+    {
+      "id": "SP35U-033",
+      "path": "Tools/SourceParser/SourceParser.swift",
+      "blob": "14d2bcb923ba5567300eb515c35189fd52f03433",
+      "line": 616,
+      "owner": "private mutating func emptyTagBody(_ frame: SPOwnedFrame) throws {",
+      "source": "throw SPFailure.unsupported(\"condition harness tag arguments\", position)",
+      "route": "historical-alternate-candidate",
+      "group": "historical-route-isolation",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate caller inventory and removal/isolation from canonical production path; retain historical comparison evidence."
+    },
+    {
+      "id": "SP35U-034",
+      "path": "Tools/SourceParser/SourceParser.swift",
+      "blob": "14d2bcb923ba5567300eb515c35189fd52f03433",
+      "line": 641,
+      "owner": "mutating func validateConditionWork(_ expression: LiquidExpression) throws {",
+      "source": "throw SPFailure.unsupported(\"condition expression outside slice\", 0)",
+      "route": "historical-alternate-candidate",
+      "group": "historical-route-isolation",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate caller inventory and removal/isolation from canonical production path; retain historical comparison evidence."
+    },
+    {
+      "id": "SP35U-035",
+      "path": "Tools/SourceParser/SourceParser.swift",
+      "blob": "14d2bcb923ba5567300eb515c35189fd52f03433",
+      "line": 862,
+      "owner": "private mutating func statement(_ parts: TagParts, in owner: SPSourceSpan, at position: Int) throws -> ASTNode {",
+      "source": "throw SPFailure.unsupported(\"liquid statement \\(parts.name)\", position)",
+      "route": "historical-alternate-candidate",
+      "group": "historical-route-isolation",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate caller inventory and removal/isolation from canonical production path; retain historical comparison evidence."
+    },
+    {
+      "id": "SP35U-036",
+      "path": "Tools/SourceParser/SourceParser.swift",
+      "blob": "14d2bcb923ba5567300eb515c35189fd52f03433",
+      "line": 916,
+      "owner": "mutating func identifier(_ cursor: inout Int, end: Int) throws -> InlineString {",
+      "source": "throw SPFailure.unsupported(\"identifier or primary outside slice\", cursor)",
+      "route": "historical-alternate-candidate",
+      "group": "historical-route-isolation",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate caller inventory and removal/isolation from canonical production path; retain historical comparison evidence."
+    },
+    {
+      "id": "SP35U-037",
+      "path": "Tools/SourceParser/Framing.swift",
+      "blob": "39d9bba3d4fe570c9a34b7bf78503073d44823e3",
+      "line": 400,
+      "owner": "private mutating func liquid(_ body: Range<Int>, parent: Int) throws {",
+      "source": "throw SPFailure.unsupported(\"liquid statement\", start)",
+      "route": "historical-alternate-candidate",
+      "group": "historical-route-isolation",
+      "status": "OPEN",
+      "requiredDisposition": "Demonstrate caller inventory and removal/isolation from canonical production path; retain historical comparison evidence."
+    }
+  ],
+  "tagReview": [
+    {
+      "name": "if",
+      "classification": "open-source-standard",
+      "baselineStatus": "conditional candidate",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "unless",
+      "classification": "open-source-standard",
+      "baselineStatus": "conditional candidate",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "case",
+      "classification": "open-source-standard",
+      "baselineStatus": "not yet migrated",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "for",
+      "classification": "open-source-standard",
+      "baselineStatus": "not yet migrated",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "tablerow",
+      "classification": "open-source-standard",
+      "baselineStatus": "not yet migrated",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "capture",
+      "classification": "open-source-standard",
+      "baselineStatus": "not yet migrated",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "ifchanged",
+      "classification": "open-source-standard",
+      "baselineStatus": "not yet migrated",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "comment",
+      "classification": "open-source-standard",
+      "baselineStatus": "previously admitted",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "raw",
+      "classification": "open-source-standard",
+      "baselineStatus": "previously admitted",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "doc",
+      "classification": "open-source-standard",
+      "baselineStatus": "previously admitted",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "#",
+      "classification": "open-source-standard",
+      "baselineStatus": "previously admitted",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "liquid",
+      "classification": "open-source-special-container",
+      "baselineStatus": "not yet migrated",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "assign",
+      "classification": "open-source-standard",
+      "baselineStatus": "previously admitted",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "echo",
+      "classification": "open-source-standard",
+      "baselineStatus": "previously admitted",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "increment",
+      "classification": "open-source-standard",
+      "baselineStatus": "not yet migrated",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "decrement",
+      "classification": "open-source-standard",
+      "baselineStatus": "not yet migrated",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "cycle",
+      "classification": "open-source-standard",
+      "baselineStatus": "not yet migrated",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "break",
+      "classification": "open-source-standard",
+      "baselineStatus": "not yet migrated",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "continue",
+      "classification": "open-source-standard",
+      "baselineStatus": "not yet migrated",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "include",
+      "classification": "open-source-standard",
+      "baselineStatus": "not yet migrated",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "render",
+      "classification": "open-source-standard",
+      "baselineStatus": "not yet migrated",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "elsif",
+      "classification": "contextual-directive",
+      "baselineStatus": "conditional transitions only",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "else",
+      "classification": "contextual-directive",
+      "baselineStatus": "conditional transitions only",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "endif",
+      "classification": "contextual-directive",
+      "baselineStatus": "conditional transitions only",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "endunless",
+      "classification": "contextual-directive",
+      "baselineStatus": "conditional transitions only",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "when",
+      "classification": "contextual-directive",
+      "baselineStatus": "owner-specific migration pending or already opaque",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "endcase",
+      "classification": "contextual-directive",
+      "baselineStatus": "owner-specific migration pending or already opaque",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "endfor",
+      "classification": "contextual-directive",
+      "baselineStatus": "owner-specific migration pending or already opaque",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "endtablerow",
+      "classification": "contextual-directive",
+      "baselineStatus": "owner-specific migration pending or already opaque",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "endcapture",
+      "classification": "contextual-directive",
+      "baselineStatus": "owner-specific migration pending or already opaque",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "endifchanged",
+      "classification": "contextual-directive",
+      "baselineStatus": "owner-specific migration pending or already opaque",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "endcomment",
+      "classification": "contextual-directive",
+      "baselineStatus": "owner-specific migration pending or already opaque",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "endraw",
+      "classification": "contextual-directive",
+      "baselineStatus": "owner-specific migration pending or already opaque",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "enddoc",
+      "classification": "contextual-directive",
+      "baselineStatus": "owner-specific migration pending or already opaque",
+      "requiredReview": "OPEN_FULL_POLICY_CLOSURE"
+    },
+    {
+      "name": "form",
+      "classification": "shopify-storefront-extension-outside-portable-scope",
+      "baselineStatus": "outside portable scope",
+      "requiredReview": "PRESERVE_SCOPE_EXCLUSION"
+    },
+    {
+      "name": "paginate",
+      "classification": "shopify-storefront-extension-outside-portable-scope",
+      "baselineStatus": "outside portable scope",
+      "requiredReview": "PRESERVE_SCOPE_EXCLUSION"
+    },
+    {
+      "name": "section",
+      "classification": "shopify-storefront-extension-outside-portable-scope",
+      "baselineStatus": "outside portable scope",
+      "requiredReview": "PRESERVE_SCOPE_EXCLUSION"
+    },
+    {
+      "name": "schema",
+      "classification": "shopify-storefront-extension-outside-portable-scope",
+      "baselineStatus": "outside portable scope",
+      "requiredReview": "PRESERVE_SCOPE_EXCLUSION"
+    },
+    {
+      "name": "layout",
+      "classification": "shopify-storefront-extension-outside-portable-scope",
+      "baselineStatus": "outside portable scope",
+      "requiredReview": "PRESERVE_SCOPE_EXCLUSION"
+    },
+    {
+      "name": "javascript",
+      "classification": "shopify-storefront-extension-outside-portable-scope",
+      "baselineStatus": "outside portable scope",
+      "requiredReview": "PRESERVE_SCOPE_EXCLUSION"
+    },
+    {
+      "name": "stylesheet",
+      "classification": "shopify-storefront-extension-outside-portable-scope",
+      "baselineStatus": "outside portable scope",
+      "requiredReview": "PRESERVE_SCOPE_EXCLUSION"
+    }
+  ]
+}
