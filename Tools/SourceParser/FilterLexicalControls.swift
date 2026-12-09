@@ -416,7 +416,11 @@ private struct Vector {
             "terminal-dollar-scope/strict2": "syntax: Unexpected character $ in \"{{ 'x' | upcase$$ }}\"",
             "terminal-dollar-trim-rejected/lax": "syntax: Unexpected character $ in \"{{ 'x' | upcase$$ }}\"",
             "terminal-dollar-trim-rejected/strict": "syntax: Unexpected character $ in \"{{ 'x' | upcase$$ }}\"",
-            "terminal-dollar-trim-rejected/strict2": "syntax: Unexpected character $ in \"{{ 'x' | upcase$$ }}\""
+            "terminal-dollar-trim-rejected/strict2": "syntax: Unexpected character $ in \"{{ 'x' | upcase$$ }}\"",
+            "paired-quote-reference/strict": "syntax: Unexpected token: string( | z)",
+            "paired-quote-at-end/strict": "syntax: Unexpected token: string( | z)",
+            "quote-trailing-junk-scope/strict": "syntax: Unexpected token: string( | z)",
+            "paired-quote-inert-pipes/strict": "syntax: Unexpected token: string( | hidden.v | ignored)"
         ]
         var lexicalKeys = Set<String>()
         for index in rows.indices {

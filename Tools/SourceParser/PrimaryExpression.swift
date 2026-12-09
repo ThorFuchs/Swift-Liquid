@@ -513,6 +513,9 @@ struct SPExpressionReader {
         if cursor.current == 124 {
             try rejectExpressionPrimary(kind: "pipe", spelling: "|")
         }
+        if ownedLexicalDiagnostics, cursor.current == 33, try following() != 61 {
+            try rejectOwnedLexical(33, at: cursor.offset)
+        }
         if mode == .strict2, cursor.current == 45, !(try nextIsDigit()) {
             try rejectExpressionPrimary(kind: "dash", spelling: "-")
         }
@@ -597,6 +600,12 @@ struct SPExpressionReader {
                 if lax, allowEmpty, filters.isEmpty, precededBySpace(),
                    identifierStart(byte) || isDigit(byte) || [34, 39, 45, 60, 61, 62].contains(byte) {
                     return try recoverTerminalValueSuffix(base, assignment: false, checkpoint: checkpoint)
+                }
+                // This transition has already exhausted the applicable
+                // recovery productions. It cannot admit another AST node.
+                // Keep old experimental readers on their previous policy.
+                if ownedLexicalDiagnostics || assignmentRHS {
+                    try classifyRejectedValueTail(byte, output: allowEmpty, assignment: assignmentRHS)
                 }
                 if !lax, let reason = try strictSuffixReason(byte) {
                     throw SPFailure.syntax(reason, cursor.offset)
@@ -807,6 +816,8 @@ struct SPExpressionReader {
         checkpoint?("\(owner)-suffix", start)
         try Task.checkCancellation()
         guard let byte = cursor.current else { throw SPFailure.invalidOwnership }
+        let standaloneBang = byte == 33 ? try following() != 61 : false
+        var rejectedToken: String?
         if !assignment && [45, 60, 61, 62].contains(byte) {
             // The retained output lexer admits a single punctuation byte.
             // In particular, ==, <= and >= are not a single lax output token.
@@ -835,16 +846,36 @@ struct SPExpressionReader {
             guard let kind = lexeme.kind, ["id", "number", "string"].contains(kind) else {
                 throw SPFailure.unsupported(refusal, start)
             }
+            if kind == "id" { rejectedToken = lexeme.display }
         } else {
             throw SPFailure.unsupported(refusal, start)
         }
         try skipRecoveryWhitespace()
-        guard cursor.current == nil, let span = cursor.source.span(start, cursor.offset),
-              cursor.span.contains(span) else {
+        guard cursor.current == nil else {
             checkpoint?("\(owner)-rejection", cursor.offset)
             try Task.checkCancellation()
+            // The one-token lax production failed. Its first token
+            // remains the diagnostic subject, not a later executable tail.
+            if ownedLexicalDiagnostics || assignment {
+                if let rejectedToken {
+                    throw SPFailure.syntax("Unexpected token: \(rejectedToken)", start)
+                }
+                if ownedLexicalDiagnostics, assignment, standaloneBang {
+                    try rejectOwnedLexical(byte, at: start)
+                }
+                if ownedLexicalDiagnostics, !assignment {
+                    if byte == 60 || byte == 62 {
+                        try rejectOwnedLexical(byte, at: start)
+                    }
+                    if byte == 61 {
+                        throw SPFailure.syntax("Unexpected token: ==", start)
+                    }
+                }
+            }
             throw SPFailure.unsupported(refusal, start)
         }
+        guard let span = cursor.source.span(start, cursor.offset),
+              cursor.span.contains(span) else { throw SPFailure.invalidOwnership }
         checkpoint?("\(owner)-validation", cursor.offset)
         try Task.checkCancellation()
         try budget.step(.validation)
@@ -1027,6 +1058,58 @@ struct SPExpressionReader {
             }
         }
         return nil
+    }
+
+    // Classify only the current, already rejected expression suffix. The
+    // retained header lexeme reader provides token spelling, never a new
+    // executable production. Do not scan for a later expression or lexical
+    // error; whole-owner lexical precedence is still a separate obligation.
+    private mutating func classifyRejectedValueTail(_ byte: UInt8, output: Bool,
+                                                     assignment: Bool) throws {
+        let start = cursor.offset
+        if byte == 33, ownedLexicalDiagnostics, try following() != 61 {
+            try rejectOwnedLexical(byte, at: start)
+        }
+        if byte == 45, !(try nextIsDigit()), mode != .lax {
+            if mode == .strict2 {
+                try budget.step(.expression)
+                throw SPFailure.syntax("Expected end_of_string but found dash", start)
+            }
+            if ownedLexicalDiagnostics { try rejectOwnedLexical(byte, at: start) }
+        }
+        if mode != .lax, byte == 60 || byte == 62 {
+            if mode == .strict2 {
+                try budget.step(.expression)
+                throw SPFailure.syntax("Expected end_of_string but found comparison", start)
+            }
+            if output, ownedLexicalDiagnostics { try rejectOwnedLexical(byte, at: start) }
+            let lexeme = try headerBoundaryLexeme(afterValue: true, outputToken: output)
+            throw SPFailure.syntax("Unexpected token: \(lexeme.display)", start)
+        }
+        if mode != .lax, byte == 61 {
+            let doubled = try following() == 61
+            if !doubled || output {
+                try budget.step(.expression)
+                let reason = mode == .strict2 && doubled
+                    ? "Expected end_of_string but found comparison" : "Unexpected token: =="
+                throw SPFailure.syntax(reason, start)
+            }
+        }
+        if mode == .strict2, isDigit(byte) {
+            let lexeme = try headerBoundaryLexeme(afterValue: true, outputToken: output)
+            if lexeme.kind == "number" {
+                throw SPFailure.syntax("Expected end_of_string but found number", start)
+            }
+            throw SPFailure.unsupported("expression suffix", start)
+        } else if mode == .strict || (mode == .lax && identifierStart(byte)) {
+            if identifierStart(byte) || isDigit(byte) || byte == 34 || byte == 39 {
+                let lexeme = try headerBoundaryLexeme(afterValue: true, outputToken: output)
+                if let kind = lexeme.kind, ["id", "number", "string"].contains(kind) {
+                    throw SPFailure.syntax("Unexpected token: \(lexeme.display)", start)
+                }
+                throw SPFailure.unsupported("expression suffix", start)
+            }
+        }
     }
 
     private mutating func strictSuffixReason(_ byte: UInt8) throws -> String? {

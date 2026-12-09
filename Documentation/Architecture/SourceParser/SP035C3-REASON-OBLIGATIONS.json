@@ -1,0 +1,514 @@
+{
+  "schema": "SP03.5C3-FROZEN-REASON-OBLIGATIONS-v1",
+  "status": "IMPLEMENTATION_CANDIDATE_REPLAY_PENDING",
+  "baseline": {
+    "commit": "e8bffe53fb422ec428a07e0553f828becfeb79c2",
+    "tree": "981a9057957223a319678c8802289543f3a5192b",
+    "archiveSHA256": "7894bbd0cbbaabc61b7be1871ceebca21d3488af3ff0b075fd4e0d8e651fe790",
+    "diagnosticLedgerSHA256": "99622ff898cb5fbd3f60472d51ac47dd92093bdb61bcd42bc4be8c3f09cfdc6b"
+  },
+  "predecessor": {
+    "commit": "452ae1dbf54d1e4d43891040b0188c5834b73ab3",
+    "tree": "0435a1f26110857b45d6ae2a8eed68747c327328",
+    "reportedProcessExits": {
+      "FilterGrammarControls": 0,
+      "FilterLexicalControls": 0,
+      "LookupGrammarControls": 0,
+      "OutputCaptureControls": 0,
+      "AssignmentRHSControls": 0
+    },
+    "evidence": "Owner terminal transcript; individual JSON receipts not yet independently inspected"
+  },
+  "counts": {
+    "targeted": 80,
+    "byFamily": {
+      "AssignmentRHSControls": 42,
+      "OutputCaptureControls": 34,
+      "FilterLexicalControls": 4
+    },
+    "netNewObservations": 0,
+    "focusedObservations": 262
+  },
+  "obligations": [
+    {
+      "family": "AssignmentRHSControls",
+      "id": "two-identifiers",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected token: identifier(unused)"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "filtered-tail",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected token: identifier(unused)"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "outer-identifier",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: identifier(unused)"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "liquid-identifier",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: identifier(unused)"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "two-identifiers",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: identifier(unused)"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "filtered-tail",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: identifier(unused)"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "outer-number",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: number(1.0)"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "liquid-number",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: number(1.0)"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "outer-quoted",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: string(discarded | never)"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "liquid-quoted",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: string(discarded | never)"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "outer-equals",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: =="
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "liquid-equals",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: =="
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "outer-equals",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected token: =="
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "liquid-equals",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected token: =="
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "outer-less",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: <"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "liquid-less",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: <"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "outer-greater",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: >"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "liquid-greater",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: >"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "outer-number",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected end_of_string but found number"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "liquid-number",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected end_of_string but found number"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "outer-less",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected end_of_string but found comparison"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "liquid-less",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected end_of_string but found comparison"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "outer-greater",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected end_of_string but found comparison"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "liquid-greater",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected end_of_string but found comparison"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "outer-dash",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected end_of_string but found dash"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "liquid-dash",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected end_of_string but found dash"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "no-base",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected character ! in \"x = !\""
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "no-base",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character ! in \"x = !\""
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "no-base",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character ! in \"x = !\""
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "two-after-exclamation",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected character ! in \"x = false ! true\""
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "two-after-exclamation",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character ! in \"x = false ! true\""
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "two-after-exclamation",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character ! in \"x = false ! true\""
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "suffix-cannot-authorize-filter",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected character ! in \"x = false ! | append: '!'\""
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "suffix-cannot-authorize-filter",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character ! in \"x = false ! | append: '!'\""
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "suffix-cannot-authorize-filter",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character ! in \"x = false ! | append: '!'\""
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "outer-exclamation",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character ! in \"x = false !\""
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "outer-exclamation",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character ! in \"x = false !\""
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "lookup-exclamation",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character ! in \"x = obj.name !\""
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "lookup-exclamation",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character ! in \"x = obj.name !\""
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "quoted-exclamation",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character ! in \"x = 'V' !\""
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "quoted-exclamation",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character ! in \"x = 'V' !\""
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "outer-dash",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character - in \"x = false -\""
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "two-identifiers",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected token: identifier(unused)"
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "filtered-tail",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected token: identifier(unused)"
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "echo-no-suffix-authority",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected token: identifier(unused)"
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "output-identifier",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: identifier(unused)"
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "two-identifiers",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: identifier(unused)"
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "filtered-tail",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: identifier(unused)"
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "echo-no-suffix-authority",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: identifier(unused)"
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "output-number",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: number(1.0)"
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "output-quoted",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: string(discarded | never)"
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "double-equals",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected token: =="
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "output-equals",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: =="
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "double-equals",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: =="
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "output-equals",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected token: =="
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "output-number",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected end_of_string but found number"
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "output-less",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected end_of_string but found comparison"
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "output-greater",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected end_of_string but found comparison"
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "double-equals",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected end_of_string but found comparison"
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "comparison",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected end_of_string but found comparison"
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "output-dash",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected end_of_string but found dash"
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "output-lookup-dash",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected end_of_string but found dash"
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "no-base",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected character ! in \"{{ ! }}\""
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "no-base",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character ! in \"{{ ! }}\""
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "no-base",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character ! in \"{{ ! }}\""
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "echo-no-punctuation-authority",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected character ! in \"{{value ! }}\""
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "echo-no-punctuation-authority",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character ! in \"{{value ! }}\""
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "echo-no-punctuation-authority",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character ! in \"{{value ! }}\""
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "output-exclamation",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character ! in \"{{ value ! }}\""
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "output-exclamation",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character ! in \"{{ value ! }}\""
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "comparison",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected character < in \"{{ value <= }}\""
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "comparison",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character < in \"{{ value <= }}\""
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "output-less",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character < in \"{{ value < }}\""
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "output-greater",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character > in \"{{ value > }}\""
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "output-dash",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character - in \"{{ value - }}\""
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "output-lookup-dash",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character - in \"{{ obj.name - }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "paired-quote-reference",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: string( | z)"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "paired-quote-at-end",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: string( | z)"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "quote-trailing-junk-scope",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: string( | z)"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "paired-quote-inert-pipes",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: string( | hidden.v | ignored)"
+    }
+  ]
+}
