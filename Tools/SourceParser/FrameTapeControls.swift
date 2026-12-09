@@ -316,6 +316,89 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
             do { _ = try constrained.parseDirect(); throw CheckFailure(message: "exhaustion published AST") }
             catch LiquidError.limitExceeded(let name) { try require(name == "parseWork", "wrong direct exhaustion") }
         }
+        // D1B-tag: exact retained elseif/else_if token identities and
+        // bounded plain unknown-tag rejection. Test the public retained
+        // parser as the oracle, never the older experimental frame adapter.
+        // Counts below are subobservations of this separate FrameTape gate.
+        var aliasAcceptances = 0
+        var aliasOwnerRejections = 0
+        var plainTagRejections = 0
+        let profiles: [LiquidExtensionProfile] = [.standard, .closedSystemV1]
+        func syntaxFailure(_ operation: () throws -> Void) throws -> (String, Int?, Int?) {
+            do {
+                try operation()
+                throw CheckFailure(message: "Invalid tag published AST")
+            } catch LiquidError.syntax(let message, let line, let column) {
+                return (message, line, column)
+            }
+        }
+        let tagEngine = LiquidEngine()
+        for mode: LiquidSyntaxMode in [.lax, .strict, .strict2] {
+            for profile in profiles {
+                for alias in ["elseif", "else_if"] {
+                    let vectors: [(String, String)] = [
+                        ("{% if false %}A{% \(alias) true %}B{% else %}C{% endif %}", "B"),
+                        ("{% unless true %}A{% \(alias) true %}B{% else %}C{% endunless %}", "B"),
+                        ("{% liquid\nif false\necho 'A'\n\(alias) true\necho 'B'\nelse\necho 'C'\nendif\n%}", "B"),
+                        ("{% capture c %}{% if false %}A{% \(alias) true %}B{% endif %}{% endcapture %}{{ c }}", "B"),
+                        ("{% comment %}{% \(alias) true %}{% endcomment %}{{ 'V' }}", "V"),
+                        ("{% raw %}{% \(alias) true %}{% endraw %}", "{% \(alias) true %}")
+                    ]
+                    for (source, output) in vectors {
+                        let previous = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile)
+                        let invocation = try SONativeInvocation(text: source, name: "alias-owner", limits: .default)
+                        let current = try invocation.finish(mode: mode, extensionProfile: profile)
+                        try require(current.template.source.utf8.elementsEqual(source.utf8) &&
+                                    current.template.syntaxMode == mode && current.template.extensionProfile == profile,
+                                    "Alias source or policy changed")
+                        try require(try tagEngine.inspect(previous) == tagEngine.inspect(current.template),
+                                    "Alias inspection differs")
+                        let a = try await tagEngine.renderWithDiagnostics(previous)
+                        let b = try await tagEngine.renderWithDiagnostics(current.template)
+                        let c = try await tagEngine.render(current.template)
+                        try require(a.output == output && b.output == a.output && c == a.output &&
+                                    a.diagnostics.isEmpty && b.diagnostics.isEmpty && current.recoveries.isEmpty,
+                                    "Alias output or diagnostic differs")
+                        aliasAcceptances += 1
+                    }
+                    // A spelling alias cannot introduce branch authority in
+                    // a case, loop, root, or another liquid owner.
+                    for source in [
+                        "{% \(alias) true %}",
+                        "{% case x %}{% \(alias) true %}{% endcase %}",
+                        "{% for x in y %}{% \(alias) true %}{% endfor %}",
+                        "{% if true %}{% liquid\n\(alias) true\necho 'X'\n%}{% endif %}"
+                    ] {
+                        _ = try syntaxFailure { _ = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile) }
+                        _ = try syntaxFailure {
+                            let invocation = try SONativeInvocation(text: source, name: "alias-refusal", limits: .default)
+                            _ = try invocation.finish(mode: mode, extensionProfile: profile)
+                        }
+                        aliasOwnerRejections += 1
+                    }
+                }
+                // Seven storefront extensions remain excluded. Three
+                // ordinary unknown names cover ASCII, hyphen and UTF-8.
+                for name in ["form", "paginate", "section", "schema", "layout", "javascript", "stylesheet",
+                             "unregistered", "some-unknown", "café"] {
+                    for source in ["A{%- \(name) -%}B", "{% liquid\n  \(name)\n%}"] {
+                        let a = try syntaxFailure { _ = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile) }
+                        let b = try syntaxFailure {
+                            let invocation = try SONativeInvocation(text: source, name: "plain-unknown", limits: .default)
+                            _ = try invocation.finish(mode: mode, extensionProfile: profile)
+                        }
+                        let expected = "Unknown tag '\(name)'"
+                        try require(a.0 == expected && b.0 == a.0 &&
+                                    a.1 == nil && a.2 == nil && b.1 == a.1 && b.2 == a.2,
+                                    "Plain unknown-tag reason/location differs")
+                        plainTagRejections += 1
+                    }
+                }
+            }
+        }
+        try require(aliasAcceptances == 72 && aliasOwnerRejections == 48 &&
+                    plainTagRejections == 120, "D1B tag-boundary inventory changed")
+        print("d1b-tag-boundaries-ok alias-acceptance=\(aliasAcceptances) owner-rejection=\(aliasOwnerRejections) plain-tag-rejection=\(plainTagRejections)")
         print("frame-tape-controls-ok size=\(MemoryLayout<SOFrameEvent>.size) stride=\(MemoryLayout<SOFrameEvent>.stride) alignment=\(MemoryLayout<SOFrameEvent>.alignment)")
     }
 }

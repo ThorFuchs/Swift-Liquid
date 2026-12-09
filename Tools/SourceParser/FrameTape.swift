@@ -203,6 +203,7 @@ struct SOFrameTape {
     }
 
     var sourceBuffer: SPSourceBuffer { source }
+    var hasNativeAuthority: Bool { nativeAuthority }
 
     // S1 text-only scanner: source admission and one structural/indexing pass.
     // Any structural opener rejects with unsupported rather than being parsed

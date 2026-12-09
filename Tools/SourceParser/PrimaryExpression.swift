@@ -111,7 +111,7 @@ struct SPExpressionReader {
 
     mutating func headerAttributeName() throws -> InlineString? {
         _ = try headerPeek()
-        guard let name = try headerWord(at: cursor.offset), headerKeyword(name.string) == nil else { return nil }
+        guard let name = try headerWord(at: cursor.offset), Self.headerKeyword(name.string) == nil else { return nil }
         return name
     }
 
@@ -153,7 +153,7 @@ struct SPExpressionReader {
             guard let byte = try headerPeek(), identifierStart(byte) else { try headerUnexpected() }
             let start = cursor.offset
             let name = try identifier(header: true)
-            if let keyword = headerKeyword(name.string), keyword != "raw" {
+            if let keyword = Self.headerKeyword(name.string), keyword != "raw" {
                 throw SPFailure.syntax("Unexpected token: \(keyword)", start)
             }
             var positional: [LiquidExpression] = []
@@ -184,7 +184,7 @@ struct SPExpressionReader {
         guard next < end else { return result.expression }
         try budget.step(.expression)
         let propertyStart = cursor.source.bytes[next] == 62 ? next + 1 : next
-        guard let property = try headerWord(at: propertyStart), headerKeyword(property.string) == nil else {
+        guard let property = try headerWord(at: propertyStart), Self.headerKeyword(property.string) == nil else {
             return result.expression
         }
         try advance()
@@ -205,7 +205,7 @@ struct SPExpressionReader {
                 partialAttributeJunk = true
             } else if identifierStart(first),
                       let name = try headerWord(at: cursor.offset),
-                      headerKeyword(name.string) == nil {
+                      Self.headerKeyword(name.string) == nil {
                 partialAttributeJunk = true
             }
         }
@@ -224,7 +224,7 @@ struct SPExpressionReader {
             throw SPFailure.syntax("Unexpected token: \(lexeme.display)", offset)
         }
         let name = try identifier(header: true)
-        if let keyword = headerKeyword(name.string) {
+        if let keyword = Self.headerKeyword(name.string) {
             throw SPFailure.syntax("Unexpected token: \(keyword)", offset)
         }
         return name
@@ -344,7 +344,7 @@ struct SPExpressionReader {
                     prefix = base
                 }
                 if case .variable(let name) = prefix,
-                   headerKeyword(name.string) == nil || name.equals("empty") {
+                   Self.headerKeyword(name.string) == nil || name.equals("empty") {
                     throw SPFailure.syntax("Expression is outside standard Liquid", cursor.offset)
                 }
             }
@@ -389,7 +389,9 @@ struct SPExpressionReader {
 
     // Header identifiers follow the production tag-context keyword policy.
     // These are ASCII spellings, not a second token stream or a tag registry.
-    private func headerKeyword(_ spelling: String) -> String? {
+    // Shared tag/header token spelling classification; no source or grammar
+    // authority is granted by this pure function.
+    static func headerKeyword(_ spelling: String) -> String? {
         switch spelling {
         case "elseif", "else_if": return "elsif"
         case "if", "in", "is", "or", "and", "for", "raw", "case", "echo", "else",
@@ -420,7 +422,7 @@ struct SPExpressionReader {
         let start = cursor.offset
         if identifierStart(byte) {
             let name = try identifier(header: !outputToken)
-            if !outputToken, let keyword = headerKeyword(name.string) {
+            if !outputToken, let keyword = Self.headerKeyword(name.string) {
                 return .init(kind: keyword == "contains" ? "comparison" : nil, display: keyword)
             }
             return .init(kind: "id", display: "identifier(\(name))", endsValue: true)
@@ -1685,7 +1687,7 @@ struct SPExpressionReader {
                         throw SPFailure.syntax("[:dot, \".\"] is not a valid expression", start)
                     }
                     var name = try identifier()
-                    if parsingHeaderOperand, let keyword = headerKeyword(name.string) {
+                    if parsingHeaderOperand, let keyword = Self.headerKeyword(name.string) {
                         switch keyword {
                         case "empty", "include", "for", "if", "elsif", "else", "unless", "case",
                              "when", "comment", "raw", "capture", "tablerow", "cycle":
@@ -1733,7 +1735,7 @@ struct SPExpressionReader {
                             throw SPFailure.syntax("Unexpected token: }}", propertyStart)
                         }
                         let property = try identifier()
-                        if parsingHeaderOperand, let keyword = headerKeyword(property.string) {
+                        if parsingHeaderOperand, let keyword = Self.headerKeyword(property.string) {
                             throw SPFailure.syntax("Unexpected token: \(keyword)", propertyStart)
                         }
                         result = try access(value, key: make(.literal(.string(property))), command: true, limit: remaining)

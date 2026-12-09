@@ -1,0 +1,670 @@
+{
+  "schema": "SP03.5D1B-TAG-BOUNDARY-REVIEW-v1",
+  "status": "IMPLEMENTATION_CANDIDATE_REPLAY_PENDING",
+  "baseline": {
+    "commit": "1f539e8dd10804740b9d3b7002b358e9d305a223",
+    "tree": "85f37d04da3fd64d40235d79b5fc2f94c4d36473",
+    "inventoryBlob": "b261fe85a3904ec199548cf4ccbf8ba99ba631a0"
+  },
+  "counts": {
+    "inScopeTagIdentities": 34,
+    "excludedTagIdentities": 7,
+    "staticUnsupportedSites": 38,
+    "nativeOrSharedSites": 31,
+    "historicalRouteSites": 7,
+    "newFrameTapeSubobservations": 240,
+    "aliasAcceptance": 72,
+    "aliasOwnerRejection": 48,
+    "plainTagRejection": 120,
+    "netNewJSONRows": 0
+  },
+  "reportedD1A": {
+    "processExits": {
+      "LookupGrammarControls": 0,
+      "FilterGrammarControls": 0,
+      "FilterLexicalControls": 0,
+      "FrameTapeControls": 0
+    },
+    "evidence": "Owner terminal transcript; full D1A archive and scopeEvidence records not received"
+  },
+  "tagReview": [
+    {
+      "name": "if",
+      "classification": "open-source-standard",
+      "route": "typed direct block assembly",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "unless",
+      "classification": "open-source-standard",
+      "route": "typed direct block assembly",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "case",
+      "classification": "open-source-standard",
+      "route": "typed direct block assembly",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "for",
+      "classification": "open-source-standard",
+      "route": "typed direct block assembly",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "tablerow",
+      "classification": "open-source-standard",
+      "route": "typed direct block assembly",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "capture",
+      "classification": "open-source-standard",
+      "route": "typed direct block assembly",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "ifchanged",
+      "classification": "open-source-standard",
+      "route": "typed direct block assembly",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "comment",
+      "classification": "open-source-standard",
+      "route": "native opaque framing / line ownership",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "raw",
+      "classification": "open-source-standard",
+      "route": "native opaque framing / line ownership",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "doc",
+      "classification": "open-source-standard",
+      "route": "native opaque framing / line ownership",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "#",
+      "classification": "open-source-standard",
+      "route": "native opaque framing / line ownership",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "liquid",
+      "classification": "open-source-special-container",
+      "route": "native framing and line-owned statement assembly",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "assign",
+      "classification": "open-source-standard",
+      "route": "direct statement / owned header reader",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "echo",
+      "classification": "open-source-standard",
+      "route": "direct statement / owned header reader",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "increment",
+      "classification": "open-source-standard",
+      "route": "direct statement / owned header reader",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "decrement",
+      "classification": "open-source-standard",
+      "route": "direct statement / owned header reader",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "cycle",
+      "classification": "open-source-standard",
+      "route": "direct statement / owned header reader",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "break",
+      "classification": "open-source-standard",
+      "route": "direct statement / owned header reader",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "continue",
+      "classification": "open-source-standard",
+      "route": "direct statement / owned header reader",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "include",
+      "classification": "open-source-standard",
+      "route": "direct statement / owned header reader",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "render",
+      "classification": "open-source-standard",
+      "route": "direct statement / owned header reader",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "elsif",
+      "classification": "contextual-directive",
+      "route": "typed direct block assembly",
+      "disposition": "OPEN_FULL_POLICY_REVIEW",
+      "aliasCandidates": [
+        "elseif",
+        "else_if"
+      ]
+    },
+    {
+      "name": "else",
+      "classification": "contextual-directive",
+      "route": "typed direct block assembly",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "endif",
+      "classification": "contextual-directive",
+      "route": "typed direct block assembly",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "endunless",
+      "classification": "contextual-directive",
+      "route": "typed direct block assembly",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "when",
+      "classification": "contextual-directive",
+      "route": "typed direct block assembly",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "endcase",
+      "classification": "contextual-directive",
+      "route": "typed direct block assembly",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "endfor",
+      "classification": "contextual-directive",
+      "route": "typed direct block assembly",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "endtablerow",
+      "classification": "contextual-directive",
+      "route": "typed direct block assembly",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "endcapture",
+      "classification": "contextual-directive",
+      "route": "typed direct block assembly",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "endifchanged",
+      "classification": "contextual-directive",
+      "route": "typed direct block assembly",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "endcomment",
+      "classification": "contextual-directive",
+      "route": "native opaque framing / line ownership",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "endraw",
+      "classification": "contextual-directive",
+      "route": "native opaque framing / line ownership",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "enddoc",
+      "classification": "contextual-directive",
+      "route": "native opaque framing / line ownership",
+      "disposition": "OPEN_FULL_POLICY_REVIEW"
+    },
+    {
+      "name": "form",
+      "classification": "shopify-storefront-extension-outside-portable-scope",
+      "route": "plain-unknown-rejection-candidate; nonempty markup review open",
+      "disposition": "EXCLUDED_SCOPE_PRESERVED"
+    },
+    {
+      "name": "paginate",
+      "classification": "shopify-storefront-extension-outside-portable-scope",
+      "route": "plain-unknown-rejection-candidate; nonempty markup review open",
+      "disposition": "EXCLUDED_SCOPE_PRESERVED"
+    },
+    {
+      "name": "section",
+      "classification": "shopify-storefront-extension-outside-portable-scope",
+      "route": "plain-unknown-rejection-candidate; nonempty markup review open",
+      "disposition": "EXCLUDED_SCOPE_PRESERVED"
+    },
+    {
+      "name": "schema",
+      "classification": "shopify-storefront-extension-outside-portable-scope",
+      "route": "plain-unknown-rejection-candidate; nonempty markup review open",
+      "disposition": "EXCLUDED_SCOPE_PRESERVED"
+    },
+    {
+      "name": "layout",
+      "classification": "shopify-storefront-extension-outside-portable-scope",
+      "route": "plain-unknown-rejection-candidate; nonempty markup review open",
+      "disposition": "EXCLUDED_SCOPE_PRESERVED"
+    },
+    {
+      "name": "javascript",
+      "classification": "shopify-storefront-extension-outside-portable-scope",
+      "route": "plain-unknown-rejection-candidate; nonempty markup review open",
+      "disposition": "EXCLUDED_SCOPE_PRESERVED"
+    },
+    {
+      "name": "stylesheet",
+      "classification": "shopify-storefront-extension-outside-portable-scope",
+      "route": "plain-unknown-rejection-candidate; nonempty markup review open",
+      "disposition": "EXCLUDED_SCOPE_PRESERVED"
+    }
+  ],
+  "unsupportedSites": [
+    {
+      "id": "D1B-U-001",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 605,
+      "source": "throw SPFailure.unsupported(reason, cursor.offset)",
+      "owner": "private mutating func expressionBody(allowEmpty: Bool, assignmentRHS: Bool, lax: Bool,",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-002",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 664,
+      "source": "throw SPFailure.unsupported(\"expression suffix\", cursor.offset)",
+      "owner": "private mutating func expressionBody(allowEmpty: Bool, assignmentRHS: Bool, lax: Bool,",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-003",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 695,
+      "source": "throw SPFailure.unsupported(\"combined leading dash and lexical recovery\", cursor.offset)",
+      "owner": "private mutating func expressionBody(allowEmpty: Bool, assignmentRHS: Bool, lax: Bool,",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-004",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 716,
+      "source": "throw SPFailure.unsupported(\"combined leading dash and lexical recovery\", cursor.offset)",
+      "owner": "private mutating func expressionBody(allowEmpty: Bool, assignmentRHS: Bool, lax: Bool,",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-005",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 786,
+      "source": "throw SPFailure.unsupported(\"unapproved lax filter quote boundary\", start)",
+      "owner": "private mutating func pairedFilterQuoteJunk(delimiter: UInt8,",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-006",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 792,
+      "source": "throw SPFailure.unsupported(\"ambiguous lax filter quote fragment\", cursor.offset)",
+      "owner": "private mutating func pairedFilterQuoteJunk(delimiter: UInt8,",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-007",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 797,
+      "source": "throw SPFailure.unsupported(\"unpaired lax filter quote fragment\", start)",
+      "owner": "private mutating func pairedFilterQuoteJunk(delimiter: UInt8,",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-008",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 808,
+      "source": "throw SPFailure.unsupported(\"ambiguous lax filter quote trailing junk\", cursor.offset)",
+      "owner": "private mutating func pairedFilterQuoteJunk(delimiter: UInt8,",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-009",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 836,
+      "source": "throw SPFailure.unsupported(\"ambiguous leading dash prefix\", cursor.offset)",
+      "owner": "private mutating func leadingDashPrefix(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPRecovery {",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-010",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 840,
+      "source": "throw SPFailure.unsupported(\"quoted pipe in leading dash prefix\", cursor.offset)",
+      "owner": "private mutating func leadingDashPrefix(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPRecovery {",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-011",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 853,
+      "source": "throw SPFailure.unsupported(\"unclosed leading dash prefix\", start)",
+      "owner": "private mutating func leadingDashPrefix(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPRecovery {",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-012",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 888,
+      "source": "throw SPFailure.unsupported(refusal, start)",
+      "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-013",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 896,
+      "source": "throw SPFailure.unsupported(refusal, start)",
+      "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-014",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 901,
+      "source": "throw SPFailure.unsupported(refusal, start)",
+      "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-015",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 905,
+      "source": "throw SPFailure.unsupported(refusal, start)",
+      "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-016",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 929,
+      "source": "throw SPFailure.unsupported(refusal, start)",
+      "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-017",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 954,
+      "source": "throw SPFailure.unsupported(\"unapproved lax suffix\", start)",
+      "owner": "private mutating func recoverExclamation(_ base: LiquidExpression,",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-018",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 1035,
+      "source": "throw SPFailure.unsupported(\"unapproved digit-leading lookup tail\", cursor.offset)",
+      "owner": "private mutating func laxDigitLeadingRoot(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> Term? {",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-019",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 1068,
+      "source": "throw SPFailure.unsupported(\"unapproved lax suffix\", start)",
+      "owner": "private mutating func recoverEmptyCall(_ base: LiquidExpression,",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-020",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 1075,
+      "source": "throw SPFailure.unsupported(\"unapproved lax suffix\", start)",
+      "owner": "private mutating func recoverEmptyCall(_ base: LiquidExpression,",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-021",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 1203,
+      "source": "throw SPFailure.unsupported(\"expression suffix\", start)",
+      "owner": "private mutating func classifyRejectedValueTail(_ byte: UInt8, output: Bool,",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-022",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 1210,
+      "source": "throw SPFailure.unsupported(\"expression suffix\", start)",
+      "owner": "private mutating func classifyRejectedValueTail(_ byte: UInt8, output: Bool,",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-023",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 1234,
+      "source": "throw SPFailure.unsupported(\"adjacent lax logical operator\", cursor.offset)",
+      "owner": "mutating func condition(checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> LiquidExpression {",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-024",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 1252,
+      "source": "throw SPFailure.unsupported(\"condition suffix\", cursor.offset)",
+      "owner": "mutating func condition(checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> LiquidExpression {",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-025",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 1367,
+      "source": "throw SPFailure.unsupported(\"missing single-equals operand\", cursor.offset)",
+      "owner": "private mutating func comparison() throws -> Term {",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-026",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 1384,
+      "source": "throw SPFailure.unsupported(\"condition suffix\", operatorStart)",
+      "owner": "private mutating func comparison() throws -> Term {",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-027",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 1496,
+      "source": "throw SPFailure.unsupported(\"adjacent lax comparison operator\", cursor.offset)",
+      "owner": "private mutating func comparisonOperator() throws -> BinaryOp? {",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-028",
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "blob": "3f1ed136e5ce24e7a6ec054e9a625d59e1255e28",
+      "line": 1972,
+      "source": "throw SPFailure.unsupported(\"identifier or primary outside slice\", start)",
+      "owner": "private mutating func identifier(predicate: Bool = true, header: Bool = false) throws -> InlineString {",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-029",
+      "path": "Tools/SourceParser/FrameTape.swift",
+      "blob": "d8308be07d3f1e08751f26ccddc679ebbe98ed4b",
+      "line": 379,
+      "source": "if position != line.upperBound { throw SPFailure.unsupported(\"liquid statement\", start) }",
+      "owner": "func liquidStatements(_ body: Range<Int>, parent: Int) throws {",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-030",
+      "path": "Tools/SourceParser/DirectAssembly.swift",
+      "blob": "0e98efaee44d5b700be39bd1616b8a013a1c0214",
+      "line": 978,
+      "source": "default: throw SPFailure.unsupported(\"liquid statement \\(parts.name)\", position)",
+      "owner": "private mutating func directStatement(_ parts: TagParts, in owner: SOOwnedPayload, frame: SOFrameEvent) throws -> ASTNode {",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "PARTIAL_CANDIDATE_EMPTY_PLAIN_TAGS_ONLY"
+    },
+    {
+      "id": "D1B-U-031",
+      "path": "Tools/SourceParser/SourceParser.swift",
+      "blob": "14d2bcb923ba5567300eb515c35189fd52f03433",
+      "line": 234,
+      "source": "throw SPFailure.unsupported(\"fused scanner structural framing not implemented\", index)",
+      "owner": "static func scan(_ text: String, name: String, limits: LiquidLimits, budget: inout SPBudget) throws -> SOFusedTextScan {",
+      "scope": "HISTORICAL_ROUTE_CALLER_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-032",
+      "path": "Tools/SourceParser/SourceParser.swift",
+      "blob": "14d2bcb923ba5567300eb515c35189fd52f03433",
+      "line": 569,
+      "source": "throw SPFailure.unsupported(\"condition harness body outside slice\", frame.span.end.offset)",
+      "owner": "mutating func conditionHarness() throws -> SPResult {",
+      "scope": "HISTORICAL_ROUTE_CALLER_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-033",
+      "path": "Tools/SourceParser/SourceParser.swift",
+      "blob": "14d2bcb923ba5567300eb515c35189fd52f03433",
+      "line": 576,
+      "source": "throw SPFailure.unsupported(\"condition harness branch outside slice\", frame.span.end.offset)",
+      "owner": "mutating func conditionHarness() throws -> SPResult {",
+      "scope": "HISTORICAL_ROUTE_CALLER_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-034",
+      "path": "Tools/SourceParser/SourceParser.swift",
+      "blob": "14d2bcb923ba5567300eb515c35189fd52f03433",
+      "line": 616,
+      "source": "throw SPFailure.unsupported(\"condition harness tag arguments\", position)",
+      "owner": "private mutating func emptyTagBody(_ frame: SPOwnedFrame) throws {",
+      "scope": "HISTORICAL_ROUTE_CALLER_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-035",
+      "path": "Tools/SourceParser/SourceParser.swift",
+      "blob": "14d2bcb923ba5567300eb515c35189fd52f03433",
+      "line": 641,
+      "source": "throw SPFailure.unsupported(\"condition expression outside slice\", 0)",
+      "owner": "mutating func validateConditionWork(_ expression: LiquidExpression) throws {",
+      "scope": "NATIVE_OR_SHARED_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-036",
+      "path": "Tools/SourceParser/SourceParser.swift",
+      "blob": "14d2bcb923ba5567300eb515c35189fd52f03433",
+      "line": 862,
+      "source": "throw SPFailure.unsupported(\"liquid statement \\(parts.name)\", position)",
+      "owner": "private mutating func statement(_ parts: TagParts, in owner: SPSourceSpan, at position: Int) throws -> ASTNode {",
+      "scope": "HISTORICAL_ROUTE_CALLER_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-037",
+      "path": "Tools/SourceParser/SourceParser.swift",
+      "blob": "14d2bcb923ba5567300eb515c35189fd52f03433",
+      "line": 916,
+      "source": "throw SPFailure.unsupported(\"identifier or primary outside slice\", cursor)",
+      "owner": "mutating func identifier(_ cursor: inout Int, end: Int) throws -> InlineString {",
+      "scope": "HISTORICAL_ROUTE_CALLER_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D1B-U-038",
+      "path": "Tools/SourceParser/Framing.swift",
+      "blob": "39d9bba3d4fe570c9a34b7bf78503073d44823e3",
+      "line": 400,
+      "source": "throw SPFailure.unsupported(\"liquid statement\", start)",
+      "owner": "private mutating func liquid(_ body: Range<Int>, parent: Int) throws {",
+      "scope": "HISTORICAL_ROUTE_CALLER_REVIEW",
+      "disposition": "OPEN_REVIEW_REQUIRED"
+    }
+  ],
+  "limits": [
+    "Static census from parent blobs, not a proof of runtime reachability.",
+    "Unknown-tag projection is only for empty identifier markup at top-level, not a generic replacement for unsupported.",
+    "Alias acceptance is a source-derived candidate; target replay pending.",
+    "The three D1A quote characterizations require their actual raw evidence before further framing policy changes."
+  ]
+}

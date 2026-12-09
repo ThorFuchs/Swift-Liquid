@@ -380,7 +380,13 @@ extension SPParser {
             case .tag, .statement:
                 let payload = try tape.ownedPayload(frame: part.frame, source: source)
                 let parts = try tagParts(payload.range)
-                switch SODirectDirective(parts.name) {
+                // The retained lexer maps elseif/else_if to the elsif token.
+                // Only canonicalize that dispatch identity; preserve the
+                // actual header span and spelling. Historical direct probes
+                // retain their old policy.
+                let dispatchName = tape.hasNativeAuthority &&
+                    SPExpressionReader.headerKeyword(parts.name) == "elsif" ? "elsif" : parts.name
+                switch SODirectDirective(dispatchName) {
                 case .open(let kind):
                     guard blocks.count + 1 < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
                     try budget.step(.validation)
@@ -422,8 +428,8 @@ extension SPParser {
                     blocks[last].bodyStart = frame.complete.upperBound
                     switch blocks[last].content {
                     case .conditional(let state):
-                        guard parts.name != "when" else { throw SPFailure.syntax("Unexpected branch directive", opening) }
-                        if parts.name == "else" {
+                        guard dispatchName != "when" else { throw SPFailure.syntax("Unexpected branch directive", opening) }
+                        if dispatchName == "else" {
                             if state.elseNodes != nil || state.discarded { state.discarded = true }
                             else { state.finishBranch(); state.elseNodes = [] }
                         } else if state.elseNodes != nil || state.discarded {
@@ -436,17 +442,17 @@ extension SPParser {
                             state.activeCondition = try directCondition(payload.child(parts.rest, source: source))
                         }
                     case .caseBlock(let state):
-                        guard parts.name != "elsif" else { throw SPFailure.syntax("Unexpected branch directive", opening) }
+                        guard dispatchName != "elsif" else { throw SPFailure.syntax("Unexpected branch directive", opening) }
                         try blocks[last].finishCaseBranch(budget: &budget)
                         let header = try payload.child(parts.rest, source: source)
-                        if parts.name == "when" {
+                        if dispatchName == "when" {
                             state.phase = .matches(try directWhenHeader(header))
                         } else {
                             try directHeaderEnd(header)
                             state.phase = .otherwise
                         }
                     case .loop(let state):
-                        guard parts.name == "else", state.emptyNodes == nil else {
+                        guard dispatchName == "else", state.emptyNodes == nil else {
                             throw SPFailure.syntax("Unexpected branch directive", opening)
                         }
                         try directHeaderEnd(payload.child(parts.rest, source: source))
@@ -478,7 +484,8 @@ extension SPParser {
                     let completed = try block.completed(location: blockLocation, budget: &budget)
                     try append(completed)
                 case .ordinary:
-                    try append(directStatement(parts, in: payload, frame: frame))
+                    try append(directStatement(parts, in: payload, frame: frame,
+                                               plainUnknownDiagnostic: tape.hasNativeAuthority && blocks.isEmpty))
                 }
             case .liquid:
                 guard frame.payload != nil else { throw SPFailure.invalidOwnership }
@@ -947,7 +954,8 @@ extension SPParser {
         return (source.value(start..<rawEnd), (position + 1)..<end)
     }
 
-    private mutating func directStatement(_ parts: TagParts, in owner: SOOwnedPayload, frame: SOFrameEvent) throws -> ASTNode {
+    private mutating func directStatement(_ parts: TagParts, in owner: SOOwnedPayload, frame: SOFrameEvent,
+                                          plainUnknownDiagnostic: Bool) throws -> ASTNode {
         let position = frame.complete.lowerBound
         let lexicalOwner: SODirectLexicalOwner? = frame.role == .tag
             ? .tag(frame, name: parts.name, rest: parts.rest) : nil
@@ -975,7 +983,26 @@ extension SPParser {
         case "include", "render":
             return try directPartialStatement(isRender: parts.name == "render",
                                               payload: owner.child(parts.rest, source: source), opening: position)
-        default: throw SPFailure.unsupported("liquid statement \(parts.name)", position)
+        default:
+            // Classify only a top-level, identifier-token tag with empty
+            // markup. Reserved tokens, contextual/opaque identities and
+            // nonempty or ambiguous markup still require their own policy.
+            // In particular, do not shadow the case pre-branch discard
+            // semantics or the legacy liquid comment-prefix rewriting.
+            if plainUnknownDiagnostic,
+               SPExpressionReader.headerKeyword(parts.name) == nil,
+               !["#", "doc", "enddoc", "ifchanged", "endifchanged"].contains(parts.name),
+               !(frame.role == .statement && parts.name.hasPrefix("comment")) {
+                var cursor = parts.rest.lowerBound
+                try skipSpace(&cursor, end: parts.rest.upperBound, phase: .expression)
+                if cursor == parts.rest.upperBound {
+                    try budget.step(.validation)
+                    try Task.checkCancellation()
+                    // Legacy unknownTag has no source coordinate.
+                    throw publicError(ParserError.unknownTag(parts.name))
+                }
+            }
+            throw SPFailure.unsupported("liquid statement \(parts.name)", position)
         }
     }
 
