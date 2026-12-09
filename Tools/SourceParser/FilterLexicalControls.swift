@@ -260,43 +260,105 @@ private struct Vector {
                        legacyReason: legacyReason, nativeReason: nativeReason)
             }
         }
-        // D1A characterization only. Retain the native refusal and record
-        // the actual legacy admission/render or rejection in every policy.
-        // This is not a parity assertion or a new framing permission.
-        for (id, source) in [
-            ("stray-quote-following-text-scope", "{{ 'abc' | append:'x'\" }}TAIL"),
-            ("stray-quote-before-filter-scope", "{{ 'hi there' | split:'t'\" | reverse | first }}")
-        ] {
+        // D1B-quote: retain both original scope identities and source
+        // bytes. The parent target measured both lax acceptances and the
+        // following exact strict-mode reasons in both profiles.
+        let finalQuoteScopes: [(String, String, String, String?, String, String)] = [
+            ("stray-quote-following-text-scope", "{{ 'abc' | append:'x'\" }}TAIL", "abcxTAIL", "TAIL",
+             "Ignored terminal lax filter stray quote", "syntax: Unexpected character \" in \"{{ 'abc' | append:'x'\" }}\""),
+            ("stray-quote-before-filter-scope", "{{ 'hi there' | split:'t'\" | reverse | first }}", "here", nil,
+             "Ignored lax filter stray quote before filter", "syntax: Unexpected character \" in \"{{ 'hi there' | split:'t'\" | reverse | first }}\"")
+        ]
+        for (id, source, output, tail, reason, strict2Reason) in finalQuoteScopes {
             var evidence: [[String: Any]] = []
-            var laxReason: String?
             do {
                 let profiles: [(String, LiquidExtensionProfile)] = [("standard", .standard), ("closedSystemV1", .closedSystemV1)]
                 for (profileName, profile) in profiles {
-                    for mode in modes {
-                        var row: [String: Any] = ["mode": mode.rawValue, "profile": profileName]
-                        do {
-                            let old = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile)
-                            row["legacyAdmission"] = "accepted"
-                            let rendered = try await engine.renderWithDiagnostics(old, context: context)
-                            row["legacyOutput"] = rendered.output
-                            row["legacyDiagnosticCount"] = rendered.diagnostics.count
-                        } catch LiquidError.syntax(let message, _, _) {
-                            row["legacyAdmission"] = "rejected"
-                            row["legacyReason"] = "syntax: " + message
+                    let before = try LiquidTemplate(source, syntaxMode: .lax, extensionProfile: profile)
+                    let after = try native(source, mode: .lax, profile: profile)
+                    func ownedExpression(_ template: LiquidTemplate) throws -> LiquidExpression {
+                        guard case .template(let nodes) = template.ast,
+                              nodes.count == (tail == nil ? 1 : 2),
+                              case .output(let expression, _) = nodes[0] else {
+                            throw FilterLexicalFailure(description: "D1B quote output shape")
                         }
-                        let reason = try rejected({ _ = try native(source, mode: mode, profile: profile) }, experimental: true)
-                        if mode == .lax && profile == .standard { laxReason = reason }
-                        row["nativeAdmission"] = "rejected"
-                        row["nativeReason"] = reason
-                        evidence.append(row)
+                        if let tail {
+                            guard case .text(let text) = nodes[1], text.string == tail else {
+                                throw FilterLexicalFailure(description: "D1B quote literal tail changed")
+                            }
+                        }
+                        return expression
+                    }
+                    try require(try ownedExpression(before) == ownedExpression(after.template), "D1B quote AST differs")
+                    try require(try engine.inspect(before) == engine.inspect(after.template), "D1B quote inspection differs")
+                    try require(after.template.source.utf8.elementsEqual(source.utf8) &&
+                                after.template.syntaxMode == .lax && after.template.extensionProfile == profile,
+                                "D1B quote source or policy changed")
+                    let bytes = Array(source.utf8)
+                    try require(after.recoveries.count == 1, "D1B quote witness count")
+                    let witness = after.recoveries[0]
+                    let expectedOffset = bytes.firstIndex(of: 34)
+                    try require(witness.diagnostic == reason && witness.span.range.count == 1 &&
+                                witness.span.range.lowerBound == expectedOffset &&
+                                witness.span.range.upperBound <= bytes.count &&
+                                String(decoding: bytes[witness.span.range], as: UTF8.self) == "\"",
+                                "D1B quote witness differs")
+                    let tape = after.tape
+                    let buffer = tape.sourceBuffer
+                    try require(tape.partCount == (tail == nil ? 1 : 2), "D1B quote frame count")
+                    let part = try tape.part(at: 0)
+                    let owner = try tape.ownedPayload(frame: part.frame, source: buffer)
+                    do {
+                        _ = try tape.executablePayload(frame: part.frame, source: buffer)
+                        throw FilterLexicalFailure(description: "Conditional output issued raw executable span")
+                    } catch SPFailure.invalidOwnership { }
+                    do {
+                        _ = try owner.child(owner.range, source: buffer)
+                        throw FilterLexicalFailure(description: "Conditional output issued child")
+                    } catch SPFailure.invalidOwnership { }
+                    if tail != nil {
+                        let textPart = try tape.part(at: 1)
+                        try require(textPart.role == .text, "Following literal text became executable")
+                        do {
+                            _ = try tape.ownedPayload(frame: textPart.frame, source: buffer)
+                            throw FilterLexicalFailure(description: "Following text issued executable owner")
+                        } catch SPFailure.invalidOwnership { }
+                    }
+                    let a = try await engine.renderWithDiagnostics(before, context: context)
+                    let b = try await engine.renderWithDiagnostics(after.template, context: context)
+                    let c = try await engine.render(after.template, context: context)
+                    try require(a.output == output && b.output == a.output && c == a.output &&
+                                a.diagnostics.isEmpty && b.diagnostics.isEmpty, "D1B quote output/diagnostics differ")
+                    let m1 = try await engine.renderWithMetrics(before, context: context)
+                    let m2 = try await engine.renderWithMetrics(after.template, context: context)
+                    try require(m1.metrics.renderSteps == m2.metrics.renderSteps && m1.output == m2.output,
+                                "D1B quote render work differs")
+                    let total = after.work.reduce(0, +)
+                    let exact = try native(source, mode: .lax, profile: profile, ceiling: total)
+                    try require(exact.work == after.work && exact.recoveries.count == 1, "D1B quote exact work differs")
+                    do {
+                        _ = try native(source, mode: .lax, profile: profile, ceiling: total - 1)
+                        throw FilterLexicalFailure(description: "D1B quote insufficient budget published AST")
+                    } catch LiquidError.limitExceeded("parseWork") { }
+                    evidence.append(["mode": "lax", "profile": profileName, "legacyAdmission": "accepted",
+                                     "nativeAdmission": "accepted", "output": a.output,
+                                     "recovery": reason, "fragment": "\"", "work": total])
+                    for mode: LiquidSyntaxMode in [.strict, .strict2] {
+                        let required = mode == .strict ? "syntax: Unterminated string literal" : strict2Reason
+                        let old = try rejected { _ = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile) }
+                        let new = try rejected { _ = try native(source, mode: mode, profile: profile) }
+                        try require(old == required && new == required,
+                                    "Frozen D1B quote reason mismatch: \(required) / \(old) / \(new)")
+                        evidence.append(["mode": mode.rawValue, "profile": profileName, "legacyAdmission": "rejected",
+                                         "nativeAdmission": "rejected", "requiredReason": required,
+                                         "legacyReason": old, "nativeReason": new])
                     }
                 }
-                try require(evidence.count == 6 && laxReason != nil, "D1A quote characterization inventory")
-                report(id, .lax, "passed", nativeReason: laxReason, legacyRoute: "EXECUTED_SCOPE_BOUNDARY_NOT_PARITY")
-            } catch {
-                report(id, .lax, "failed", error: String(describing: error), legacyRoute: "EXECUTED_SCOPE_BOUNDARY_NOT_PARITY")
-            }
+                try require(evidence.count == 6, "D1B quote scope mode/profile coverage")
+                report(id, .lax, "passed")
+            } catch { report(id, .lax, "failed", error: String(describing: error)) }
             rows[rows.count - 1]["scopeEvidence"] = evidence
+            rows[rows.count - 1]["historicalScope"] = "D1B_QUOTE_NATIVE_ONLY_TO_PARITY"
         }
 
         for (id, profile) in [("standard-filter-dollar-policy", LiquidExtensionProfile.standard),
@@ -460,6 +522,23 @@ private struct Vector {
                 ownerVariants += 1
             }
             try require(ownerVariants == 2, "Complete output owner variant inventory differs")
+            // A later executable frame is still outside this bounded
+            // admission. Assert no tape at all rather than permitting an
+            // undisclosed alternative ownership partition.
+            var laterFrameRefusals = 0
+            for ambiguous in [
+                "{{ 'abc' | append:'x'\" }}{{ hidden.v }}",
+                "{{ 'hi there' | split:'t'\" | reverse | first }}{% assign z = hidden.v %}"
+            ] {
+                let admitted = try SONativeSourceAdmission.admit(ambiguous, limit: LiquidLimits.default.sourceBytes)
+                var local = SPBudget(bytes: admitted.byteCount, ceiling: nil, checkpoint: nil)
+                do {
+                    _ = try SOFrameTape.nativeFraming(admission: admitted, name: "unratified-later-frame",
+                                                     limits: .default, budget: &local)
+                    throw FilterLexicalFailure(description: "Unratified later frame received tape")
+                } catch LiquidError.syntax { laterFrameRefusals += 1 }
+            }
+            try require(laterFrameRefusals == 2, "Later-frame refusal inventory")
             // A non-recoverable unclosed literal yields rejection evidence,
             // not a frame tape. Even a lax finish must not publish an AST.
             let broken = "{{ 'x' | append: 'unfinished }}"
@@ -483,7 +562,8 @@ private struct Vector {
                 "unchangedCursorAndWork": true,
                 "conditionalWitnessDischarged": true,
                 "ordinaryOutputVariants": ownerVariants,
-                "deniedChildOrGenericOutputEntries": ownerVariants * 3
+                "deniedChildOrGenericOutputEntries": ownerVariants * 3,
+                "unratifiedLaterExecutableFrameRefusals": laterFrameRefusals
             ] as [String: Any]
         } catch { report("stray-quote-owner-custody", .lax, "failed", error: String(describing: error)) }
 
@@ -498,6 +578,20 @@ private struct Vector {
             do {
                 _ = try native(terminalSource, mode: .lax, ceiling: total - 1)
                 throw FilterLexicalFailure(description: "Insufficient terminal quote budget published AST")
+            } catch LiquidError.limitExceeded("parseWork") { }
+            let textTail = String(repeating: "T", count: 8192)
+            let followed = "{{ 'abc' | append:'x'\" }}" + textTail
+            let followedResult = try native(followed, mode: .lax)
+            let followedWork = followedResult.work.reduce(0, +)
+            let exactFollowed = try native(followed, mode: .lax, ceiling: followedWork)
+            try require(exactFollowed.work == followedResult.work &&
+                        exactFollowed.recoveries.count == 1 &&
+                        exactFollowed.tape.partCount == 2 &&
+                        (try await engine.render(exactFollowed.template)) == "abcx" + textTail,
+                        "Conditional literal-tail work or output differs")
+            do {
+                _ = try native(followed, mode: .lax, ceiling: followedWork - 1)
+                throw FilterLexicalFailure(description: "Insufficient literal-tail budget published AST")
             } catch LiquidError.limitExceeded("parseWork") { }
             // The diagnostic-only path must consume work too. Measure its
             // complete rejected invocation using the same two operations.
@@ -537,6 +631,17 @@ private struct Vector {
                 catch { return false }
             }
             try require(await task.value, "Cancellation during terminal quote framing was not terminal")
+            let followed = "{{ 'abc' | append:'x'\" }}" + String(repeating: "T", count: 8192)
+            let tailTask = Task { () -> Bool in
+                do {
+                    _ = try native(followed, mode: .lax, checkpoint: { phase, work in
+                        if phase == .framing && work >= 256 { withUnsafeCurrentTask { $0?.cancel() } }
+                    })
+                    return false
+                } catch is CancellationError { return true }
+                catch { return false }
+            }
+            try require(await tailTask.value, "Cancellation during conditional tail proof was not terminal")
             let broken = "{{ 'x' | append: '" + String(repeating: "a", count: 8192) + " }}"
             let rejectedTask = Task { () -> Bool in
                 do {

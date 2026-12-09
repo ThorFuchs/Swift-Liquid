@@ -290,44 +290,44 @@ private struct Vector {
             rows[rows.count - 1]["historicalScope"] = "D1A_BASELINE_NATIVE_ONLY_TO_PARITY"
         }
 
-        // A pipe inside discarded quoted dash markup needs a separate
-        // framing decision. Observe the actual legacy behavior without
-        // changing the current native refusal or claiming parity.
+        // Freeze the actual D1B-owner characterization, not a newly
+        // generated expectation. This original scope is rejection parity.
         do {
             let id = "leading-dash-quoted-pipe-scope"
             let source = "{{ - 'x|y' }}"
+            func expected(_ mode: LiquidSyntaxMode) -> String {
+                switch mode {
+                case .lax: return "syntax: Unterminated string literal"
+                case .strict: return "syntax: Unexpected character - in \"{{ - 'x|y' }}\""
+                case .strict2: return "syntax: [:dash, \"-\"] is not a valid expression"
+                }
+            }
             var evidence: [[String: Any]] = []
-            var laxReason: String?
+            var laxLegacy: String?
+            var laxNative: String?
             do {
                 for (profileName, profile) in profiles {
                     for mode in modes {
-                        var row: [String: Any] = ["mode": mode.rawValue, "profile": profileName]
-                        do {
-                            let old = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile)
-                            row["legacyAdmission"] = "accepted"
-                            let rendered = try await engine.renderWithDiagnostics(old, context: context)
-                            row["legacyOutput"] = rendered.output
-                            row["legacyDiagnosticCount"] = rendered.diagnostics.count
-                        } catch LiquidError.syntax(let message, _, _) {
-                            row["legacyAdmission"] = "rejected"
-                            row["legacyReason"] = "syntax: " + message
-                        }
-                        let reason = try rejected({ _ = try native(source, mode: mode, profile: profile) }, experimental: true)
-                        if mode == .lax {
-                            try require(reason.hasPrefix("experimental unsupported:"), "Expected prior dash scope refusal")
-                            if profile == .standard { laxReason = reason }
-                        }
-                        row["nativeAdmission"] = "rejected"
-                        row["nativeReason"] = reason
-                        evidence.append(row)
+                        let required = expected(mode)
+                        let old = try rejected { _ = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile) }
+                        let new = try rejected { _ = try native(source, mode: mode, profile: profile) }
+                        try require(old == required && new == required,
+                                    "Frozen D1B dash reason mismatch: \(required) / \(old) / \(new)")
+                        if mode == .lax && profile == .standard { laxLegacy = old; laxNative = new }
+                        evidence.append(["mode": mode.rawValue, "profile": profileName, "legacyAdmission": "rejected",
+                                         "nativeAdmission": "rejected", "requiredReason": required,
+                                         "legacyReason": old, "nativeReason": new])
                     }
                 }
-                try require(evidence.count == 6 && laxReason != nil, "D1A dash characterization inventory")
-                report(id, .lax, "passed", nativeReason: laxReason, legacyRoute: "EXECUTED_SCOPE_BOUNDARY_NOT_PARITY")
+                try require(evidence.count == 6 && laxLegacy != nil && laxNative != nil,
+                            "D1B dash scope mode/profile coverage")
+                report(id, .lax, "passed", legacyReason: laxLegacy, nativeReason: laxNative)
             } catch {
-                report(id, .lax, "failed", error: String(describing: error), legacyRoute: "EXECUTED_SCOPE_BOUNDARY_NOT_PARITY")
+                report(id, .lax, "failed", error: String(describing: error),
+                       legacyReason: laxLegacy, nativeReason: laxNative)
             }
             rows[rows.count - 1]["scopeEvidence"] = evidence
+            rows[rows.count - 1]["historicalScope"] = "D1B_QUOTE_NATIVE_ONLY_TO_PARITY"
         }
 
         let long = "{{ - " + String(repeating: "a", count: 8192) + " |" +

@@ -246,13 +246,15 @@ struct SOFrameTape {
     private let identity: SOTapeIdentity
     private let events: [SOFrameEvent]
     private let parts: [SOFramePart]
-    // At most one provisional boundary, at the physical source end. Keep
-    // it on the tape instead of enlarging every frame event.
-    private let terminalQuoteCandidate: (frame: Int, offset: Int)?
+    // At most one unmatched quote candidate, in the final executable
+    // output. A later literal-text tail is allowed, but no later frame
+    // can gain executable authority. Keep its exact raw close on the tape,
+    // instead of enlarging every frame event.
+    private let terminalQuoteCandidate: (frame: Int, offset: Int, close: Int)?
     private let nativeAuthority: Bool
 
     private init(source: SPSourceBuffer, identity: SOTapeIdentity, events: [SOFrameEvent], parts: [SOFramePart],
-                 terminalQuoteCandidate: (frame: Int, offset: Int)? = nil,
+                 terminalQuoteCandidate: (frame: Int, offset: Int, close: Int)? = nil,
                  nativeAuthority: Bool = false) {
         self.source = source
         self.identity = identity
@@ -297,7 +299,7 @@ struct SOFrameTape {
         var events: [SOFrameEvent] = []
         var parts: [SOFramePart] = []
         var trimNext = false
-        var terminalQuoteCandidate: (frame: Int, offset: Int)?
+        var terminalQuoteCandidate: (frame: Int, offset: Int, close: Int)?
 
         // The admitted byte array is immutable for the invocation. Capturing
         // it avoids copying the mutable cursor (and its indexed state) for
@@ -306,6 +308,42 @@ struct SOFrameTape {
         @inline(__always) func pair(_ offset: Int, _ a: UInt8, _ b: UInt8) -> Bool {
             guard offset >= 0, offset < admittedBytes.count, admittedBytes.count - offset >= 2 else { return false }
             return admittedBytes[offset] == a && admittedBytes[offset + 1] == b
+        }
+        // A conditional quote may be discharged only in the final
+        // executable output. Prove that the remainder is ordinary text
+        // with no same-delimiter match and no structural opener. Do not
+        // expose a different executable frame under an unratified boundary.
+        // Lookahead is charged and never moves or resets the native cursor.
+        func plainTail(after close: Int, delimiter: UInt8) throws -> Bool {
+            var scan = close + 2
+            while scan < admittedBytes.count {
+                try cursor.budget.step(.framing)
+                if admittedBytes[scan] == delimiter || pair(scan, 123, 123) || pair(scan, 123, 37) {
+                    return false
+                }
+                scan += 1
+            }
+            return true
+        }
+        // A pipe after a possible extra quote is a candidate only if the
+        // first raw plain close precedes any same-delimiter quote. The normal
+        // frame scan must subsequently agree with this close. Leave other
+        // brace/trim ambiguities in the prior policy. If the probe fails,
+        // the ordinary active-quote scan still consumes its original bytes.
+        func unmatchedFilterClose(from pipe: Int, delimiter: UInt8) throws -> Int? {
+            var scan = pipe
+            while scan < admittedBytes.count {
+                try cursor.budget.step(.framing)
+                let byte = admittedBytes[scan]
+                if pair(scan, 125, 125) {
+                    guard scan > pipe, admittedBytes[scan - 1] != 45,
+                          try plainTail(after: scan, delimiter: delimiter) else { return nil }
+                    return scan
+                }
+                if byte == delimiter || byte == 123 || byte == 125 { return nil }
+                scan += 1
+            }
+            return nil
         }
         func visible(_ range: Range<Int>, left: Bool, right: Bool) throws -> Range<Int> {
             var lower = range.lowerBound, upper = range.upperBound
@@ -639,20 +677,38 @@ struct SOFrameTape {
                 var inlineLine = false, atLineStart = false, liquidComments = 0
                 var previousClosedQuote = false
                 var possibleTerminalStrayQuote = false
+                var sawOutputPipe = false
                 while let byte = cursor.current {
                     let position = cursor.position
                     if let active = quote {
-                        // This narrow candidate has no matching quote and
-                        // only whitespace before the physical EOF delimiter.
-                        // No later frame or executable bytes can be exposed.
-                        // Grammar and mode admission remain deferred.
-                        if isOutput && possibleTerminalStrayQuote &&
-                            position == admittedBytes.count - 2 && pair(position, 125, 125) {
-                            terminalQuoteCandidate = (parent, active.0)
-                            bodyEnd = position
-                            quote = nil
-                            try cursor.advance(); try cursor.advance()
-                            break
+                        // Preserve the old physical-EOF candidate even
+                        // when no filter pipe was seen (grammar must still
+                        // reject it). New candidates need a prior unquoted
+                        // pipe and a final executable output. A match before
+                        // the raw close retains ordinary quote framing.
+                        if isOutput && possibleTerminalStrayQuote && terminalQuoteCandidate == nil {
+                            if pair(position, 125, 125) {
+                                let provenTail = position == admittedBytes.count - 2
+                                    || (sawOutputPipe && (try plainTail(after: position, delimiter: active.1)))
+                                if provenTail {
+                                    terminalQuoteCandidate = (parent, active.0, position)
+                                    bodyEnd = position
+                                    quote = nil
+                                    try cursor.advance(); try cursor.advance()
+                                    break
+                                }
+                            } else if byte == 124 && sawOutputPipe,
+                                      let close = try unmatchedFilterClose(from: position, delimiter: active.1) {
+                                terminalQuoteCandidate = (parent, active.0, close)
+                                // The original quote byte is conditional
+                                // grammar evidence, not a quoted child.
+                                // Continue the same frame at the pipe.
+                                quote = nil
+                                possibleTerminalStrayQuote = false
+                                previousClosedQuote = false
+                                try cursor.advance()
+                                continue
+                            }
                         }
                         if !isASCIISpace(byte) { possibleTerminalStrayQuote = false }
                         try cursor.advance()
@@ -699,6 +755,7 @@ struct SOFrameTape {
                             } else if pair(position, 123, 123) || pair(position, 123, 37) {
                                 throw SPFailure.syntax("Ambiguous nested opener", position)
                             }
+                            if isOutput && byte == 124 { sawOutputPipe = true }
                             if !isASCIISpace(byte) {
                                 atLineStart = false
                                 previousClosedQuote = false
@@ -739,6 +796,14 @@ struct SOFrameTape {
                         }
                     }
                     throw SPFailure.syntax("Unclosed owned frame", start)
+                }
+                if let candidate = terminalQuoteCandidate, candidate.frame == parent {
+                    // The provisional raw close is not permission to
+                    // override an actual different framed delimiter.
+                    guard !rightTrim, endOfBody == candidate.close,
+                          cursor.position == candidate.close + 2 else {
+                        throw SPFailure.syntax("Unclosed owned frame", start)
+                    }
                 }
                 if openingBody - start == 3, parts.last?.role == .text, let range = parts.last?.visible {
                     parts[parts.count - 1].visible = try visible(range, left: false, right: true)
@@ -792,11 +857,24 @@ struct SOFrameTape {
             try cursor.budget.step(.validation)
             guard events.indices.contains(candidate.frame) else { throw SPFailure.invalidOwnership }
             let event = events[candidate.frame]
-            guard event.role == .output, !event.rightTrim, event.complete.upperBound == source.bytes.count,
+            guard event.role == .output, !event.rightTrim,
+                  event.complete.upperBound == candidate.close + 2,
+                  event.body.upperBound == candidate.close,
                   event.body.contains(candidate.offset),
+                  pair(candidate.close, 125, 125),
                   source.bytes[candidate.offset] == 34 || source.bytes[candidate.offset] == 39 else {
                 throw SPFailure.invalidOwnership
             }
+            // Validate the structural result independently of the raw
+            // lookahead: after the conditional output only text parts
+            // may exist. No subsequent executable owner is exposed.
+            var seen = false
+            for part in parts {
+                try cursor.budget.step(.validation)
+                if part.frame == candidate.frame { seen = true }
+                else if seen && part.role != .text { throw SPFailure.invalidOwnership }
+            }
+            guard seen else { throw SPFailure.invalidOwnership }
         }
         try Task.checkCancellation()
         return SOFrameTape(source: source, identity: identity, events: events, parts: parts,

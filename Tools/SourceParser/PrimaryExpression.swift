@@ -489,7 +489,7 @@ struct SPExpressionReader {
                       mode == .lax || ownedOutputDiagnostics else {
                     throw SPFailure.syntax("Unclosed owned frame", quote)
                 }
-                // A conditional EOF boundary never authorizes a strict AST.
+                // A conditional final-output boundary never authorizes a strict AST.
                 // Let the owned prefix reach a known earlier lexical error
                 // (e.g. filter-name dollar) before projecting this quote.
             }
@@ -509,7 +509,8 @@ struct SPExpressionReader {
                     previousEnd = witness.span.end.offset
                     if let quote = terminalStrayQuote,
                        witness.span.start.offset == quote, witness.span.end.offset == quote + 1,
-                       witness.diagnostic == "Ignored terminal lax filter stray quote" {
+                       (witness.diagnostic == "Ignored terminal lax filter stray quote" ||
+                        (nativeOutputGrammar && witness.diagnostic == "Ignored lax filter stray quote before filter")) {
                         terminalQuoteDischarged = true
                     }
                 }
@@ -776,13 +777,18 @@ struct SPExpressionReader {
         let quoteEnd = cursor.offset
         try skipRecoveryWhitespace()
         if terminalStrayQuote == start {
-            guard plainOutputEnd, cursor.current == nil,
+            guard plainOutputEnd,
+                  cursor.current == nil || (nativeOutputGrammar && cursor.current == 124),
                   let span = cursor.source.span(start, quoteEnd), cursor.span.contains(span) else {
                 throw SPFailure.invalidOwnership
             }
             try Task.checkCancellation()
             try budget.step(.validation)
-            return SPRecovery(diagnostic: "Ignored terminal lax filter stray quote", span: span)
+            // The one-byte witness cannot consume or synthesize the pipe.
+            // The ordinary filter loop owns every subsequent operand.
+            let diagnostic = cursor.current == nil ? "Ignored terminal lax filter stray quote" :
+                "Ignored lax filter stray quote before filter"
+            return SPRecovery(diagnostic: diagnostic, span: span)
         }
         guard cursor.current == 124 else {
             throw SPFailure.unsupported("unapproved lax filter quote boundary", start)
@@ -838,7 +844,17 @@ struct SPExpressionReader {
                 throw SPFailure.unsupported("ambiguous leading dash prefix", cursor.offset)
             }
             if byte == 124 {
-                guard quote == nil else {
+                if let delimiter = quote {
+                    // The retained dash prefix scanner ignores the opening
+                    // quote and stops at this raw pipe. Prove only the
+                    // simple identifier + unmatched closing quote at the
+                    // physical source end. Other mixed tails stay open.
+                    if nativeOutputGrammar, ownedLexicalDiagnostics, plainOutputEnd,
+                       cursor.span.end.offset == cursor.source.bytes.count - 2,
+                       let offset = try dashPipeUnterminatedQuote(delimiter: delimiter) {
+                        try Task.checkCancellation()
+                        throw LexerError.unterminatedString(position: offset)
+                    }
                     throw SPFailure.unsupported("quoted pipe in leading dash prefix", cursor.offset)
                 }
                 break
@@ -858,6 +874,40 @@ struct SPExpressionReader {
         try Task.checkCancellation()
         try budget.step(.validation)
         return SPRecovery(diagnostic: "Interpreted leading lax dash root", span: span)
+    }
+
+    // Rejection-only proof for the bounded raw-dash/quoted-pipe case.
+    // No executable token is emitted and the cursor never leaves its owner.
+    private mutating func dashPipeUnterminatedQuote(delimiter: UInt8) throws -> Int? {
+        let end = cursor.span.end.offset
+        var position = cursor.offset + 1
+        while position < end {
+            try budget.step(.expression)
+            if !isASCIISpace(cursor.source.bytes[position]) { break }
+            position += 1
+        }
+        guard position < end, isASCIILetterOrUnderscore(cursor.source.bytes[position]) else { return nil }
+        while position < end {
+            try budget.step(.expression)
+            let byte = cursor.source.bytes[position]
+            if !isASCIILetterOrUnderscore(byte) && !isDigit(byte) { break }
+            position += 1
+        }
+        while position < end {
+            try budget.step(.expression)
+            if !isASCIISpace(cursor.source.bytes[position]) { break }
+            position += 1
+        }
+        guard position < end, cursor.source.bytes[position] == delimiter else { return nil }
+        let offset = position
+        position += 1
+        while position < end {
+            try budget.step(.expression)
+            guard isASCIISpace(cursor.source.bytes[position]) else { return nil }
+            position += 1
+        }
+        try budget.step(.validation)
+        return offset
     }
 
     // A complete, unfiltered lax value may retain one whitespace-separated

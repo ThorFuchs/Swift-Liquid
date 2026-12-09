@@ -1,0 +1,125 @@
+{
+  "schema": "SP03.5D1B-QUOTE-OBLIGATIONS-v1",
+  "status": "IMPLEMENTATION_CANDIDATE_REPLAY_PENDING",
+  "measuredParent": {
+    "commit": "fa317a63f574eecdea0604e4a1cf749a39de6a3d",
+    "tree": "80f2d58e6fb154dc61a4d6a53c72cbfc39c8df53",
+    "evidence": "Owner complete pasted scopeEvidence and entryAuthorityEvidence, individual full receipt archives not independently inspected",
+    "processExits": {
+      "FilterLexicalControls": 0,
+      "FilterGrammarControls": 0,
+      "FrameTapeControls": 0
+    },
+    "toolchain": "Apple Swift 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)",
+    "target": "arm64-apple-macosx27.3.0",
+    "passedJSONRows": 182,
+    "negativeEntryAuthoritySubchecks": 24,
+    "tagBoundarySubobservations": 240
+  },
+  "counts": {
+    "originalScopeRows": 3,
+    "acceptedLaxCandidates": 2,
+    "rejectionReasonCandidates": 1,
+    "policySubobservations": 18,
+    "unchangedFocusedJSONRows": 182,
+    "netNewPrimaryRows": 0,
+    "expectedIntegratedReasonPairs": 329,
+    "expectedIntegratedNativeOnly": 6,
+    "expectedIntegratedNoReasonPair": 1013
+  },
+  "obligations": [
+    {
+      "family": "FilterLexicalControls",
+      "id": "stray-quote-following-text-scope",
+      "source": "{{ 'abc' | append:'x'\" }}TAIL",
+      "mode": "lax",
+      "profiles": [
+        "standard",
+        "closedSystemV1"
+      ],
+      "legacyLax": {
+        "admission": "accepted",
+        "output": "abcxTAIL",
+        "diagnosticCount": 0
+      },
+      "legacyStrict": {
+        "admission": "rejected",
+        "reason": "syntax: Unterminated string literal"
+      },
+      "legacyStrict2": {
+        "admission": "rejected",
+        "reason": "syntax: Unexpected character \" in \"{{ 'abc' | append:'x'\" }}\""
+      },
+      "oldNative": {
+        "admission": "rejected",
+        "reason": "syntax: Unclosed owned frame"
+      },
+      "requiredRecovery": "Ignored terminal lax filter stray quote",
+      "requiredFragment": "\"",
+      "status": "IMPLEMENTATION_CANDIDATE_REPLAY_PENDING"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "stray-quote-before-filter-scope",
+      "source": "{{ 'hi there' | split:'t'\" | reverse | first }}",
+      "mode": "lax",
+      "profiles": [
+        "standard",
+        "closedSystemV1"
+      ],
+      "legacyLax": {
+        "admission": "accepted",
+        "output": "here",
+        "diagnosticCount": 0
+      },
+      "legacyStrict": {
+        "admission": "rejected",
+        "reason": "syntax: Unterminated string literal"
+      },
+      "legacyStrict2": {
+        "admission": "rejected",
+        "reason": "syntax: Unexpected character \" in \"{{ 'hi there' | split:'t'\" | reverse | first }}\""
+      },
+      "oldNative": {
+        "admission": "rejected",
+        "reason": "syntax: Unclosed owned frame"
+      },
+      "requiredRecovery": "Ignored lax filter stray quote before filter",
+      "requiredFragment": "\"",
+      "status": "IMPLEMENTATION_CANDIDATE_REPLAY_PENDING"
+    },
+    {
+      "family": "FilterGrammarControls",
+      "id": "leading-dash-quoted-pipe-scope",
+      "source": "{{ - 'x|y' }}",
+      "mode": "lax",
+      "profiles": [
+        "standard",
+        "closedSystemV1"
+      ],
+      "legacyLax": {
+        "admission": "rejected",
+        "reason": "syntax: Unterminated string literal"
+      },
+      "legacyStrict": {
+        "admission": "rejected",
+        "reason": "syntax: Unexpected character - in \"{{ - 'x|y' }}\""
+      },
+      "legacyStrict2": {
+        "admission": "rejected",
+        "reason": "syntax: [:dash, \"-\"] is not a valid expression"
+      },
+      "oldNativeLax": {
+        "admission": "rejected",
+        "reason": "experimental unsupported: quoted pipe in leading dash prefix"
+      },
+      "status": "IMPLEMENTATION_CANDIDATE_REPLAY_PENDING"
+    }
+  ],
+  "openBoundaries": [
+    "Unmatched quote followed by a later executable frame or later matching quote in the original source; native framing permission not broadened.",
+    "Ambiguous raw/quoted close and trim combinations beyond existing coverage.",
+    "General raw dash/quoted pipe lexical precedence; bounded simple terminal proof only.",
+    "All remaining static unsupported and portable tag obligations, public source origin and parseWork contract."
+  ]
+}
