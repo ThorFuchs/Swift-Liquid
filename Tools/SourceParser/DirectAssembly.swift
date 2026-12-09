@@ -779,6 +779,15 @@ extension SPParser {
             return .assign(variable: name, value: try directExpression(header.child(rhs, source: source), assignmentRHS: true),
                            location: location(position, suppressErrorText: mode != .strict2))
         case "echo":
+            // Empty echo is an empty string (not an empty output null).
+            // Preserve the retained location-free empty echo AST. Nonempty
+            // echo keeps its existing expression policy.
+            var cursor = parts.rest.lowerBound
+            try skipSpace(&cursor, end: parts.rest.upperBound, phase: .expression)
+            if cursor == parts.rest.upperBound {
+                try budget.step(.expression)
+                return .echo(expression: .literal(.string(InlineString(""))))
+            }
             return .echo(expression: try directExpression(owner.child(parts.rest, source: source)), location: location(position))
         case "increment", "decrement", "break", "continue", "cycle":
             return try directLeafStatement(parts.name, payload: owner.child(parts.rest, source: source))

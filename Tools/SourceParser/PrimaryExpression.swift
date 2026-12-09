@@ -241,11 +241,11 @@ struct SPExpressionReader {
             case .literal(.number(let number, _)): value = number
             default: throw SPFailure.invalidOwnership
             }
-            // The old conversion uses Int(Double). Do not reproduce an
-            // out-of-domain conversion trap; retain this boundary for SP03.5
-            // disposition rather than silently accepting a new spelling.
+            // Preserve the retained truncation and Double spelling within its
+            // safe domain. Outside it, reject at the owned numeric target
+            // instead of trapping in Int(Double) or publishing a different name.
             guard let name = Int(exactly: value.rounded(.towardZero)) else {
-                throw SPFailure.unsupported("numeric capture target outside safe Int conversion domain", start)
+                throw SPFailure.syntax("Numeric capture target outside safe Int conversion domain", start)
             }
             return InlineString(String(name))
         }
@@ -385,14 +385,14 @@ struct SPExpressionReader {
         var endsValue = false
     }
 
-    private mutating func headerBoundaryLexeme(afterValue: Bool = false) throws -> HeaderBoundaryLexeme {
+    private mutating func headerBoundaryLexeme(afterValue: Bool = false, outputToken: Bool = false) throws -> HeaderBoundaryLexeme {
         guard let byte = try headerPeek() else {
             return .init(kind: "end_of_string", display: "%}")
         }
         let start = cursor.offset
         if identifierStart(byte) {
-            let name = try identifier(header: true)
-            if let keyword = headerKeyword(name.string) {
+            let name = try identifier(header: !outputToken)
+            if !outputToken, let keyword = headerKeyword(name.string) {
                 return .init(kind: keyword == "contains" ? "comparison" : nil, display: keyword)
             }
             return .init(kind: "id", display: "identifier(\(name))", endsValue: true)
@@ -403,7 +403,7 @@ struct SPExpressionReader {
             return .init(kind: "string", display: "string(\(value))", endsValue: true)
         }
         if try isDigit(byte) || (byte == 45 && !afterValue && nextIsDigit()) {
-            let term = try number(headerFragment: true)
+            let term = try number(headerFragment: !outputToken)
             let value: Double
             switch term.expression {
             case .literal(.integer(let number)): value = Double(number)
@@ -479,7 +479,7 @@ struct SPExpressionReader {
         while let byte = cursor.current {
             if byte != 124 {
                 if lax, assignmentRHS, filters.isEmpty, precededBySpace() {
-                    return try recoverAssignmentTerminal(base, checkpoint: checkpoint)
+                    return try recoverTerminalValueSuffix(base, assignment: true, checkpoint: checkpoint)
                 }
                 if lax, allowEmpty, filters.isEmpty, byte == 33, precededBySpace() {
                     return try recoverExclamation(base, checkpoint: checkpoint)
@@ -490,6 +490,10 @@ struct SPExpressionReader {
                 if lax, allowEmpty,
                    let reason = try terminalLaxSuffixReason(byte, base: base, hasFilters: !filters.isEmpty) {
                     throw SPFailure.syntax(reason, cursor.offset)
+                }
+                if lax, allowEmpty, filters.isEmpty, precededBySpace(),
+                   identifierStart(byte) || isDigit(byte) || [34, 39, 45, 60, 61, 62].contains(byte) {
+                    return try recoverTerminalValueSuffix(base, assignment: false, checkpoint: checkpoint)
                 }
                 if !lax, let reason = try strictSuffixReason(byte) {
                     throw SPFailure.syntax(reason, cursor.offset)
@@ -515,26 +519,32 @@ struct SPExpressionReader {
         return .success(.filtered(expr: base, filters: filters))
     }
 
-    // A complete, unfiltered lax assignment value may retain exactly one
-    // whitespace-separated terminal lexical unit. Use the existing bounded
-    // header lexeme reader; no discarded token contributes an AST or callback.
-    // Assignment permission does not imply output, echo or condition permission.
-    private mutating func recoverAssignmentTerminal(_ base: LiquidExpression,
-                                                     checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPExpressionOutcome {
+    // A complete, unfiltered lax value may retain one whitespace-separated
+    // terminal lexical unit under its explicit owner policy. Output and tag
+    // tokens differ: output punctuation is one byte; assignment comparisons
+    // use the retained tag lexeme policy. Echo and conditions gain no authority.
+    private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,
+                                                       checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPExpressionOutcome {
         let start = cursor.offset
-        checkpoint?("assignment-suffix", start)
+        let owner = assignment ? "assignment" : "output"
+        let refusal = "unapproved lax \(owner) suffix"
+        checkpoint?("\(owner)-suffix", start)
         try Task.checkCancellation()
         guard let byte = cursor.current else { throw SPFailure.invalidOwnership }
-        if byte == 33 || byte == 45 {
-            // The retained lexer admits standalone !/- only on the line of
-            // the preceding value. A following token, even true, is forbidden.
+        if !assignment && [45, 60, 61, 62].contains(byte) {
+            // The retained output lexer admits a single punctuation byte.
+            // In particular, ==, <= and >= are not a single lax output token.
+            try advance()
+        } else if byte == 33 || byte == 45 {
+            // The retained assignment lexer admits standalone !/- only on
+            // the line of the preceding value.
             var probe = start
             while probe > cursor.span.start.offset {
                 try budget.step(.expression)
                 let previous = cursor.source.bytes[probe - 1]
                 if !isASCIISpace(previous) { break }
                 guard previous != 10 else {
-                    throw SPFailure.unsupported("unapproved lax assignment suffix", start)
+                    throw SPFailure.unsupported(refusal, start)
                 }
                 probe -= 1
             }
@@ -542,27 +552,27 @@ struct SPExpressionReader {
         } else if byte == 61 || byte == 60 || byte == 62 {
             let lexeme = try headerBoundaryLexeme(afterValue: true)
             guard ["==", "<", ">"].contains(lexeme.display) else {
-                throw SPFailure.unsupported("unapproved lax assignment suffix", start)
+                throw SPFailure.unsupported(refusal, start)
             }
         } else if identifierStart(byte) || isDigit(byte) || byte == 39 || byte == 34 {
-            let lexeme = try headerBoundaryLexeme(afterValue: true)
+            let lexeme = try headerBoundaryLexeme(afterValue: true, outputToken: !assignment)
             guard let kind = lexeme.kind, ["id", "number", "string"].contains(kind) else {
-                throw SPFailure.unsupported("unapproved lax assignment suffix", start)
+                throw SPFailure.unsupported(refusal, start)
             }
         } else {
-            throw SPFailure.unsupported("unapproved lax assignment suffix", start)
+            throw SPFailure.unsupported(refusal, start)
         }
         try skipRecoveryWhitespace()
         guard cursor.current == nil, let span = cursor.source.span(start, cursor.offset),
               cursor.span.contains(span) else {
-            checkpoint?("assignment-rejection", cursor.offset)
+            checkpoint?("\(owner)-rejection", cursor.offset)
             try Task.checkCancellation()
-            throw SPFailure.unsupported("unapproved lax assignment suffix", start)
+            throw SPFailure.unsupported(refusal, start)
         }
-        checkpoint?("assignment-validation", cursor.offset)
+        checkpoint?("\(owner)-validation", cursor.offset)
         try Task.checkCancellation()
         try budget.step(.validation)
-        return .recovered(base, SPRecovery(diagnostic: "Ignored single lax assignment suffix", span: span))
+        return .recovered(base, SPRecovery(diagnostic: "Ignored single lax \(owner) suffix", span: span))
     }
 
     // Only the entire suffix "!" or "! true" is admitted. No later token,
