@@ -485,12 +485,13 @@ extension SPParser {
     }
 
 
-    private mutating func directExpression(_ payload: SOOwnedPayload, allowEmpty: Bool = false) throws -> LiquidExpression {
+    private mutating func directExpression(_ payload: SOOwnedPayload, allowEmpty: Bool = false,
+                                           assignmentRHS: Bool = false) throws -> LiquidExpression {
         var expression = try SOExpressionReader(source: source, payload: payload, mode: mode,
                                                 extensionProfile: extensionProfile,
                                                 depthLimit: limits.nestingDepth, budget: budget)
         defer { budget = expression.budget }
-        switch try expression.expression(allowEmpty: allowEmpty, checkpoint: recoveryCheckpoint) {
+        switch try expression.expression(allowEmpty: allowEmpty, assignmentRHS: assignmentRHS, checkpoint: recoveryCheckpoint) {
         case .success(let value): return value
         case .recovered(let value, let recovery):
             guard recovery.span.start.identity === source.identity,
@@ -716,6 +717,15 @@ extension SPParser {
         if mode == .strict2, source.value(rawStart..<rawEnd).string.first?.isNumber == true {
             throw SPFailure.syntax(digitsOnly ? "Expected id but found number" : "Expected identifier", rawStart)
         }
+        // The retained lexer admits one raw token; its trailing predicate
+        // rejection precedes the signature precheck (except lone strict2 ?).
+        if source.bytes[rawEnd - 1] == 63 {
+            if mode == .strict2, rawEnd - rawStart == 1 {
+                throw SPFailure.syntax(invalid, rawStart)
+            }
+            let raw = source.value(rawStart..<rawEnd)
+            throw SPFailure.syntax("Unexpected token: identifier(\(raw))", rawStart)
+        }
         try Task.checkCancellation()
         func signature(_ byte: UInt8) -> Bool {
             (65...90).contains(byte) || (97...122).contains(byte) ||
@@ -766,7 +776,7 @@ extension SPParser {
         case "assign":
             let header = try owner.child(parts.rest, source: source)
             let (name, rhs) = try directAssignmentTarget(header)
-            return .assign(variable: name, value: try directExpression(header.child(rhs, source: source)),
+            return .assign(variable: name, value: try directExpression(header.child(rhs, source: source), assignmentRHS: true),
                            location: location(position, suppressErrorText: mode != .strict2))
         case "echo":
             return .echo(expression: try directExpression(owner.child(parts.rest, source: source)), location: location(position))

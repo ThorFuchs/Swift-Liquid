@@ -451,20 +451,20 @@ struct SPExpressionReader {
     }
 
     // Select a policy directly. No strict-first retry or refund of consumed work.
-    mutating func expression(allowEmpty: Bool = false,
+    mutating func expression(allowEmpty: Bool = false, assignmentRHS: Bool = false,
                              checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> SPExpressionOutcome {
         do {
             switch mode {
-            case .lax: return try expressionBody(allowEmpty: allowEmpty, lax: true, checkpoint: checkpoint)
-            case .strict: return try expressionBody(allowEmpty: allowEmpty, lax: false, checkpoint: checkpoint)
-            case .strict2: return try expressionBody(allowEmpty: allowEmpty, lax: false, checkpoint: checkpoint)
+            case .lax: return try expressionBody(allowEmpty: allowEmpty, assignmentRHS: assignmentRHS, lax: true, checkpoint: checkpoint)
+            case .strict: return try expressionBody(allowEmpty: allowEmpty, assignmentRHS: assignmentRHS, lax: false, checkpoint: checkpoint)
+            case .strict2: return try expressionBody(allowEmpty: allowEmpty, assignmentRHS: assignmentRHS, lax: false, checkpoint: checkpoint)
             }
         } catch let failure as SPFailure {
             return .rejected(failure)
         }
     }
 
-    private mutating func expressionBody(allowEmpty: Bool, lax: Bool,
+    private mutating func expressionBody(allowEmpty: Bool, assignmentRHS: Bool, lax: Bool,
                                           checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPExpressionOutcome {
         if allowEmpty {
             try skipSpace()
@@ -478,6 +478,9 @@ struct SPExpressionReader {
         var filters: [Filter] = []
         while let byte = cursor.current {
             if byte != 124 {
+                if lax, assignmentRHS, filters.isEmpty, precededBySpace() {
+                    return try recoverAssignmentTerminal(base, checkpoint: checkpoint)
+                }
                 if lax, allowEmpty, filters.isEmpty, byte == 33, precededBySpace() {
                     return try recoverExclamation(base, checkpoint: checkpoint)
                 }
@@ -510,6 +513,56 @@ struct SPExpressionReader {
         guard !filters.isEmpty else { return .success(base) }
         try budget.step(.expression)
         return .success(.filtered(expr: base, filters: filters))
+    }
+
+    // A complete, unfiltered lax assignment value may retain exactly one
+    // whitespace-separated terminal lexical unit. Use the existing bounded
+    // header lexeme reader; no discarded token contributes an AST or callback.
+    // Assignment permission does not imply output, echo or condition permission.
+    private mutating func recoverAssignmentTerminal(_ base: LiquidExpression,
+                                                     checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPExpressionOutcome {
+        let start = cursor.offset
+        checkpoint?("assignment-suffix", start)
+        try Task.checkCancellation()
+        guard let byte = cursor.current else { throw SPFailure.invalidOwnership }
+        if byte == 33 || byte == 45 {
+            // The retained lexer admits standalone !/- only on the line of
+            // the preceding value. A following token, even true, is forbidden.
+            var probe = start
+            while probe > cursor.span.start.offset {
+                try budget.step(.expression)
+                let previous = cursor.source.bytes[probe - 1]
+                if !isASCIISpace(previous) { break }
+                guard previous != 10 else {
+                    throw SPFailure.unsupported("unapproved lax assignment suffix", start)
+                }
+                probe -= 1
+            }
+            try advance()
+        } else if byte == 61 || byte == 60 || byte == 62 {
+            let lexeme = try headerBoundaryLexeme(afterValue: true)
+            guard ["==", "<", ">"].contains(lexeme.display) else {
+                throw SPFailure.unsupported("unapproved lax assignment suffix", start)
+            }
+        } else if identifierStart(byte) || isDigit(byte) || byte == 39 || byte == 34 {
+            let lexeme = try headerBoundaryLexeme(afterValue: true)
+            guard let kind = lexeme.kind, ["id", "number", "string"].contains(kind) else {
+                throw SPFailure.unsupported("unapproved lax assignment suffix", start)
+            }
+        } else {
+            throw SPFailure.unsupported("unapproved lax assignment suffix", start)
+        }
+        try skipRecoveryWhitespace()
+        guard cursor.current == nil, let span = cursor.source.span(start, cursor.offset),
+              cursor.span.contains(span) else {
+            checkpoint?("assignment-rejection", cursor.offset)
+            try Task.checkCancellation()
+            throw SPFailure.unsupported("unapproved lax assignment suffix", start)
+        }
+        checkpoint?("assignment-validation", cursor.offset)
+        try Task.checkCancellation()
+        try budget.step(.validation)
+        return .recovered(base, SPRecovery(diagnostic: "Ignored single lax assignment suffix", span: span))
     }
 
     // Only the entire suffix "!" or "! true" is admitted. No later token,

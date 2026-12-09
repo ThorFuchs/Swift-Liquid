@@ -97,9 +97,9 @@ struct SOExpressionReader {
     }
     mutating func requireHeaderEnd() throws { try reader.requireHeaderEnd() }
     mutating func discardCycleFragmentSuffix() throws { try reader.discardCycleFragmentSuffix() }
-    mutating func expression(allowEmpty: Bool = false,
+    mutating func expression(allowEmpty: Bool = false, assignmentRHS: Bool = false,
                              checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> SPExpressionOutcome {
-        try reader.expression(allowEmpty: allowEmpty, checkpoint: checkpoint)
+        try reader.expression(allowEmpty: allowEmpty, assignmentRHS: assignmentRHS, checkpoint: checkpoint)
     }
     mutating func condition(checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> LiquidExpression {
         try reader.condition(checkpoint: checkpoint)
