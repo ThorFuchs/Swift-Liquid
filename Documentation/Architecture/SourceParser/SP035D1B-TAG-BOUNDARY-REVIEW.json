@@ -3333,7 +3333,12 @@
         ],
         "baselineExactMustRemain": 268,
         "untargetedDifferentBefore": 70,
-        "contract": "No count-only success. Match original case/source/mode/profile and retained legacy observation; every targeted row must match legacy phase, reason and coordinates or output/inspection/diagnostics. Retain all exact baseline observations; report every remaining difference. Original Ruby rows remain historical only."
+        "contract": "No count-only success. Match original case/source/mode/profile and retained legacy observation; every targeted row must match legacy phase, reason and coordinates or output/inspection/diagnostics. Retain all exact baseline observations; report every remaining difference. Original Ruby rows remain historical only.",
+        "preReplayRefinement": {
+          "parent": "5004d49510e30c10501419020cca41925e567285",
+          "status": "STATIC_REVIEW_ONLY_TARGET_PENDING",
+          "policy": "Proof of complete terminal suffix before new rejection/recovery; failed pipe proof leaves old cursor; preserve historical work accounting; successor nonterminal filter-name refusal remains linked to U-028."
+        }
       },
       "open": [
         "Later executable frames after stray quotes and trim-marked unmatched quote. Do not grant executable framing authority from an ambiguous quote.",

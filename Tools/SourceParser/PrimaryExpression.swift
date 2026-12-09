@@ -864,19 +864,20 @@ struct SPExpressionReader {
             // The retained lax dash scanner discards this prefix. A
             // dollar inside it never becomes a lookup or a profile grant.
             // Keep brace and quoted-pipe ambiguities outside this increment.
-            if byte == 123 || byte == 125 {
+            if byte == 123 || byte == 125 || (byte == 36 && !nativeOutputGrammar) {
                 // A single brace inside the already owned quoted prefix is
                 // inert. Do not recover any structural opener/closer.
-                guard nativeOutputGrammar, quote != nil else {
+                var inertBrace = false
+                if nativeOutputGrammar, quote != nil, byte != 36 {
+                    let next = try following()
+                    try budget.step(.expression)
+                    let previous = cursor.source.bytes[cursor.offset - 1]
+                    inertBrace = next != 123 && next != 125 && next != 37 &&
+                                 previous != 123 && previous != 125 && previous != 37
+                }
+                guard inertBrace else {
                     throw SPFailure.unsupported("ambiguous leading dash prefix", cursor.offset)
                 }
-                let next = try following()
-                let previous = cursor.source.bytes[cursor.offset - 1]
-                guard next != 123, next != 125, next != 37, previous != 123, previous != 125, previous != 37 else {
-                    throw SPFailure.unsupported("ambiguous leading dash prefix", cursor.offset)
-                }
-            } else if byte == 36 && !nativeOutputGrammar {
-                throw SPFailure.unsupported("ambiguous leading dash prefix", cursor.offset)
             }
             if byte == 124 {
                 if let delimiter = quote {
@@ -958,7 +959,8 @@ struct SPExpressionReader {
         try Task.checkCancellation()
         guard let byte = cursor.current else { throw SPFailure.invalidOwnership }
         let standaloneBang = byte == 33 ? try following() != 61 : false
-        if assignment, nativeOwnedGrammar, ownedLexicalDiagnostics, byte == 63 {
+        if assignment, nativeOwnedGrammar, ownedLexicalDiagnostics, byte == 63,
+           try onlyWhitespace(from: start + 1) {
             try rejectOwnedLexical(byte, at: start)
         }
         var rejectedToken: String?
@@ -976,7 +978,8 @@ struct SPExpressionReader {
                 let previous = cursor.source.bytes[probe - 1]
                 if !isASCIISpace(previous) { break }
                 guard previous != 10 else {
-                    if assignment, nativeOwnedGrammar, ownedLexicalDiagnostics {
+                    if assignment, nativeOwnedGrammar, ownedLexicalDiagnostics,
+                       try onlyWhitespace(from: start + 1) {
                         try rejectOwnedLexical(byte, at: start)
                     }
                     throw SPFailure.unsupported(refusal, start)
@@ -987,7 +990,7 @@ struct SPExpressionReader {
         } else if byte == 61 || byte == 60 || byte == 62 {
             let lexeme = try headerBoundaryLexeme(afterValue: true)
             guard ["==", "<", ">"].contains(lexeme.display) else {
-                if assignment, nativeOwnedGrammar {
+                if assignment, nativeOwnedGrammar, try onlyWhitespace(from: cursor.offset) {
                     throw SPFailure.syntax("Unexpected token: \(lexeme.display)", start)
                 }
                 throw SPFailure.unsupported(refusal, start)
@@ -996,7 +999,8 @@ struct SPExpressionReader {
             let numericOutputSuffix = nativeOutputGrammar && !assignment && isDigit(byte)
             let lexeme = try headerBoundaryLexeme(afterValue: true, outputToken: !assignment && !numericOutputSuffix)
             guard let kind = lexeme.kind, ["id", "number", "string"].contains(kind) else {
-                if assignment, nativeOwnedGrammar, identifierStart(byte) {
+                if assignment, nativeOwnedGrammar, identifierStart(byte),
+                   try onlyWhitespace(from: cursor.offset) {
                     throw SPFailure.syntax("Unexpected token: \(lexeme.display)", start)
                 }
                 throw SPFailure.unsupported(refusal, start)
@@ -1048,7 +1052,10 @@ struct SPExpressionReader {
         let start = cursor.offset
         checkpoint?("suffix", start)
         try Task.checkCancellation()
-        let standalone = try following() != 61
+        let standalone: Bool
+        if nativeOutputGrammar, ownedLexicalDiagnostics {
+            standalone = try following() != 61
+        } else { standalone = false }
         try advance()
         try budget.step(.expression)
         let separated = cursor.current.map(isASCIISpace) ?? false
@@ -1270,7 +1277,7 @@ struct SPExpressionReader {
                                                      assignment: Bool) throws {
         let start = cursor.offset
         if assignment, nativeOwnedGrammar {
-            if byte == 63 {
+            if byte == 63, try onlyWhitespace(from: start + 1) {
                 if mode == .strict2 {
                     try budget.step(.expression)
                     throw SPFailure.syntax("Expected end_of_string but found question", start)
@@ -1278,7 +1285,8 @@ struct SPExpressionReader {
                 if ownedLexicalDiagnostics { try rejectOwnedLexical(byte, at: start) }
             }
             if identifierStart(byte), let name = try headerWord(at: start),
-               let keyword = Self.headerKeyword(name.string), keyword != "raw" {
+               let keyword = Self.headerKeyword(name.string), keyword != "raw",
+               try onlyWhitespace(from: start + name.utf8Count) {
                 try budget.step(.expression)
                 throw SPFailure.syntax("Unexpected token: \(keyword)", start)
             }
@@ -1598,10 +1606,16 @@ struct SPExpressionReader {
             // it cannot become a Filter, lookup, or executable operand.
             let pipe = cursor.offset
             if mode == .lax || mode == .strict {
-                try advance()
-                try skipSpace()
-                if try terminalIdentifier() {
+                var tokenStart = pipe + 1
+                while tokenStart < cursor.span.end.offset && isASCIISpace(cursor.source.bytes[tokenStart]) {
+                    try budget.step(.expression); tokenStart += 1
+                }
+                // Failed lookahead leaves the original cursor in place.
+                // Existing whole-header lexical precedence still applies.
+                if try terminalIdentifier(at: tokenStart) {
                     if mode == .strict { throw SPFailure.syntax("Unexpected token: |", pipe) }
+                    try advance()
+                    try skipSpace()
                     _ = try identifier(header: true)
                     try skipSpace()
                     guard cursor.current == nil else { throw SPFailure.invalidOwnership }
@@ -1609,8 +1623,6 @@ struct SPExpressionReader {
                     try budget.step(.validation)
                     return term
                 }
-                if mode == .strict { throw SPFailure.syntax("Unexpected token: |", pipe) }
-                throw SPFailure.unsupported("condition suffix", pipe)
             }
         }
         return term
@@ -1699,10 +1711,11 @@ struct SPExpressionReader {
         return true
     }
 
-    private mutating func terminalIdentifier() throws -> Bool {
-        guard let name = try headerWord(at: cursor.offset),
+    private mutating func terminalIdentifier(at start: Int? = nil) throws -> Bool {
+        let position = start ?? cursor.offset
+        guard let name = try headerWord(at: position),
               Self.headerKeyword(name.string) == nil else { return false }
-        return try onlyWhitespace(from: cursor.offset + name.utf8Count)
+        return try onlyWhitespace(from: position + name.utf8Count)
     }
 
     private mutating func terminalDigits() throws -> Bool {
@@ -2179,6 +2192,8 @@ struct SPExpressionReader {
                         : "Unexpected token: \(lexeme.display)"
                     throw SPFailure.syntax(reason, start)
                 }
+                // Reject at the original name position; do not retry an
+                // identifier at a later offset or grant a subsequent filter.
                 throw SPFailure.unsupported("identifier or primary outside slice", start)
             }
             return try identifier(predicate: false)
