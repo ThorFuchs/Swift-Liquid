@@ -228,9 +228,10 @@ private struct RouteRow: Codable {
         // Full malformed-name registration coverage is in admissions.
         // Also verify that the source reader cannot consume an illegal
         // hyphen continuation or a second predicate suffix as a filter name.
-        // Record complete-owner suffix diagnostics separately for W1.2.
+        // W1.2: require the frozen original public diagnostic for every neighbor.
         let malformed = ["a-0", "a--b", "a-", "a??", "a?-b", "if-0"]
         var neighborRows: [RouteRow] = []
+        var neighborContractMismatches = 0
         for name in malformed {
             guard let item = names.firstIndex(where: { $0.utf8.elementsEqual(name.utf8) }) else {
                 throw FilterNameControlFailure(description: "Missing malformed name")
@@ -250,6 +251,31 @@ private struct RouteRow: Codable {
                     old.filterNames.map({ Array($0.utf8) }) == new.filterNames.map({ Array($0.utf8) }) {
                     classification = "exact"
                 } else { classification = "neighborDifference" }
+                // Exact reasons frozen from the D3B W12Evidence audit.
+                let expected: String
+                switch name {
+                case "if-0":
+                    expected = "Unexpected token: if [1,9]"
+                case "a??" where mode == .strict2:
+                    expected = "Expected end_of_string but found question [1,11]"
+                case "a??":
+                    expected = "Unexpected character ? in \"\(source)\" [1,1]"
+                case "a-0":
+                    expected = "Unexpected character - in \"\(source)\" [1,1]"
+                default:
+                    if mode == .strict2 {
+                        let column = name == "a?-b" ? 11 : 10
+                        expected = "Expected end_of_string but found dash [1,\(column)]"
+                    } else {
+                        expected = "Unexpected character - in \"\(source)\" [1,1]"
+                    }
+                }
+                if classification != "exact" || old.outcome != "syntax" ||
+                    new.outcome != "syntax" || old.reason != expected ||
+                    new.reason != expected || !old.filterNames.isEmpty ||
+                    !new.filterNames.isEmpty {
+                    neighborContractMismatches += 1
+                }
                 neighborRows.append(RouteRow(nameID: item, route: "output", mode: modeName,
                     profile: "standard", legacy: old, native: new, classification: classification))
             }
@@ -316,12 +342,92 @@ private struct RouteRow: Codable {
         }
         let registrationCancellationRows = try await cancelledRegistration.value
 
+        // W1.2 doc-owner witnesses: a name is not an opening directive.
+        // Test actual opaque ownership, inspection and rendering. The legacy
+        // parser is still a historical comparator, not an authority to open
+        // a doc block from another tag's final identifier.
+        let docEngine = try LiquidEngine(filters: [
+            LiquidFilter("doc") { _, _, _ in "D" },
+            LiquidFilter("enddoc") { _, _, _ in "E" }
+        ], strictFilters: true)
+        let docCases: [(id: String, source: String, output: String?, filters: [String], opaque: Int)] = [
+            ("doc-output", "{{ '' | doc }}", "D", ["doc"], 0),
+            ("doc-assign", "{% assign x = '' | doc %}{{ x }}", "D", ["doc"], 0),
+            ("doc-echo", "{% echo '' | doc %}", "D", ["doc"], 0),
+            ("doc-assign-before-real-doc", "{% assign x = '' | doc %}{{ x }}LIVE{% doc %}{{ '' | hidden }}{% enddoc %}TAIL",
+                "DLIVETAIL", ["doc"], 1),
+            ("doc-echo-before-real-doc", "{% echo '' | doc %}LIVE{% doc %}{{ '' | hidden }}{% enddoc %}TAIL",
+                "DLIVETAIL", ["doc"], 1),
+            ("real-doc-inert", "a{% doc %}{{ '' | hidden }}{% enddoc %}b", "ab", [], 1),
+            ("doc-literal", "{% echo 'doc' %}", "doc", [], 0),
+            ("enddoc-filter", "{{ '' | enddoc }}", "E", ["enddoc"], 0),
+            ("real-doc-unclosed", "{% doc %}{{ '' | hidden }}", nil, [], 0),
+            ("real-doc-nested", "{% doc %}{% doc %}{% enddoc %}{% enddoc %}", nil, [], 0)
+        ]
+        var docOwnership: [[String: Any]] = []
+        var docOwnershipMismatches = 0
+        for item in docCases {
+            for (mode, modeName) in [(LiquidSyntaxMode.lax, "lax"), (.strict, "strict"), (.strict2, "strict2")] {
+                for (profile, profileName) in [(LiquidExtensionProfile.standard, "standard"), (.closedSystemV1, "closedSystemV1")] {
+                    let old = try observe { try LiquidTemplate(item.source, syntaxMode: mode, extensionProfile: profile) }
+                    var row: [String: Any] = [
+                        "id": item.id, "source": item.source, "sourceBytes": Array(item.source.utf8),
+                        "mode": modeName, "profile": profileName,
+                        "legacy": try JSONSerialization.jsonObject(with: JSONEncoder().encode(old)),
+                        "expectedOutput": item.output.map { $0 as Any } ?? NSNull(),
+                        "expectedFilters": item.filters, "expectedDocOwners": item.opaque
+                    ]
+                    if item.output != nil {
+                        let invocation = try SONativeInvocation(text: item.source, name: "doc-owner", limits: .default)
+                        let result = try invocation.finish(mode: mode, extensionProfile: profile)
+                        let inspection = try docEngine.inspect(result.template)
+                        let output = try await docEngine.render(result.template)
+                        var opaque = 0
+                        var denied = 0
+                        for index in 0..<result.tape.partCount {
+                            let part = try result.tape.part(at: index)
+                            let event = try result.tape.event(at: part.frame)
+                            if event.protection == .doc {
+                                opaque += 1
+                                do {
+                                    _ = try result.tape.ownedPayload(frame: part.frame, source: result.tape.sourceBuffer)
+                                } catch SPFailure.invalidOwnership {
+                                    denied += 1
+                                }
+                            }
+                        }
+                        let passed = output == item.output && inspection.filterNames == item.filters &&
+                            opaque == item.opaque && denied == opaque &&
+                            result.template.source.utf8.elementsEqual(item.source.utf8)
+                        row["nativeOutcome"] = "output"
+                        row["nativeOutput"] = output
+                        row["nativeFilters"] = inspection.filterNames
+                        row["nativeDocOwners"] = opaque
+                        row["deniedDocPayloads"] = denied
+                        row["passed"] = passed
+                        if !passed { docOwnershipMismatches += 1 }
+                    } else {
+                        let new = try observe {
+                            let invocation = try SONativeInvocation(text: item.source, name: "doc-owner-reject", limits: .default)
+                            return try invocation.finish(mode: mode, extensionProfile: profile).template
+                        }
+                        row["nativeOutcome"] = new.outcome
+                        row["nativeReason"] = new.reason ?? ""
+                        let passed = new.outcome == "syntax" && new.filterNames.isEmpty
+                        row["passed"] = passed
+                        if !passed { docOwnershipMismatches += 1 }
+                    }
+                    docOwnership.append(row)
+                }
+            }
+        }
+
         let encoder = JSONEncoder()
         let admissionData = try encoder.encode(admissions)
         let routeData = try encoder.encode(routes)
         let neighborData = try encoder.encode(neighborRows)
         let report: [String: Any] = [
-            "scope": "SP03.5D3B shared name authority, doc-owner residual open",
+            "scope": "SP03.5 W1.2A filter-neighbor closure and doc-owner witnesses",
             "uniqueNames": names.count,
             "registrationMismatches": mismatches,
             "routeObservations": routes.count,
@@ -336,6 +442,10 @@ private struct RouteRow: Codable {
             "neighborObservations": neighborRows.count,
             "neighborDifferences": neighborRows.filter { $0.classification == "neighborDifference" }.count,
             "neighbors": try JSONSerialization.jsonObject(with: neighborData),
+            "neighborContractMismatches": neighborContractMismatches,
+            "docOwnershipObservations": docOwnership.count,
+            "docOwnershipMismatches": docOwnershipMismatches,
+            "docOwnership": docOwnership,
             "scannerControls": 4,
             "longNameWork": work,
             "admissions": try JSONSerialization.jsonObject(with: admissionData),
@@ -356,5 +466,10 @@ private struct RouteRow: Codable {
         try require(predicateRenders == 81 && headerRows == 18 &&
                     registrationCancellationRows == 6 && neighborRows.count == 18,
                     "Incomplete shared-authority controls")
+        try require(neighborContractMismatches == 0 &&
+                    neighborRows.allSatisfy { $0.classification == "exact" },
+                    "Frozen neighbor diagnostic contract differs")
+        try require(docOwnership.count == 60 && docOwnershipMismatches == 0,
+                    "Doc owner controls differ")
     }
 }

@@ -678,6 +678,32 @@ struct SPExpressionReader {
             }
             let name = try filterName()
             try skipSpace()
+            // The immediately preceding token is a complete, admitted
+            // filter identifier, not a numeric operand or a tag opener.
+            // Classify its rejected dash/question suffix only within the
+            // native complete output. Do not broaden a recovery permission.
+            // Mixed recovery and conditional quote precedence stay with
+            // their existing owner-specific paths.
+            if nativeOutputGrammar, ownedOutputDiagnostics, allowEmpty,
+               pendingRecoveries.isEmpty, terminalStrayQuote == nil {
+                if cursor.current == 45 {
+                    if mode != .strict2 {
+                        try rejectOwnedLexical(45, at: cursor.offset)
+                    }
+                    if try nextIsDigit() {
+                        try rejectOwnedLexical(45, at: cursor.offset)
+                    }
+                    try budget.step(.expression)
+                    throw SPFailure.syntax("Expected end_of_string but found dash", cursor.offset)
+                }
+                if cursor.current == 63 {
+                    if mode != .strict2 {
+                        try rejectOwnedLexical(63, at: cursor.offset)
+                    }
+                    try budget.step(.expression)
+                    throw SPFailure.syntax("Expected end_of_string but found question", cursor.offset)
+                }
+            }
             if cursor.current == 36 {
                 if lax, allowEmpty {
                     guard pendingRecoveries.first?.diagnostic != "Interpreted leading lax dash root" else {
