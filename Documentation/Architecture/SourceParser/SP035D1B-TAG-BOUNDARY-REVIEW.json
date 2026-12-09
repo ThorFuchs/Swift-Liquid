@@ -1119,6 +1119,27 @@
       "Exact textual source-site reconciliation, not proof of exhaustive control-flow reachability or grammar coverage.",
       "Historical-only candidates must be isolated during W2.1/W2.3; do not remove shared helpers based on file membership.",
       "Do not convert unsupported to syntax generically. Each in-scope refusal requires evidence and reviewed disposition; new in-scope discoveries attach to the same fixed G1/G2/G4 gates."
-    ]
+    ],
+    "w12aTargetReturn": {
+      "commit": "9aa0029e9e35a3a0b9e80238bff41336943b367d",
+      "tree": "49a3e3f48517f1c87ed11a056808b10050891eb6",
+      "evidence": "Owner-pasted terminal console; raw W12AResult.json not yet received",
+      "receiptDirectory": "/Volumes/T7/SL-Runs/w12a-20261209-221351-XC4PUT",
+      "status": "PASS_W12A_NATIVE_CONTROLS_DISPOSITIONS_OPEN",
+      "controlExit": 0,
+      "overallExit": 0,
+      "neighborObservations": 18,
+      "neighborDifferences": 0,
+      "neighborContractMismatches": 0,
+      "previousNineDifferences": "CORRECTED_FOCUSED_OWNER_REPORTED_PASS",
+      "docOwnershipObservations": 60,
+      "docOwnershipMismatches": 0,
+      "knownDocRows": 12,
+      "docDisposition": "OPEN_PINNED_REFERENCE_NOT_EXECUTED",
+      "referenceStatus": "HOLD_REFERENCE_PATH_UNSET",
+      "referenceDifferences": null,
+      "record": "SP035-W12A.md",
+      "remaining": "All source-site and tag full-policy obligations stay open; measured neighbor closure does not discharge generic unsupported sites. W1.3 cumulative replay required."
+    }
   }
 }
