@@ -500,9 +500,19 @@ struct SPExpressionReader {
 
     private mutating func expressionBody(allowEmpty: Bool, assignmentRHS: Bool, lax: Bool,
                                           checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPExpressionOutcome {
-        if allowEmpty {
-            try skipSpace()
-            if cursor.current == nil { return try .success(make(.literal(.null)).expression) }
+        try skipSpace()
+        if allowEmpty, cursor.current == nil {
+            return try .success(make(.literal(.null)).expression)
+        }
+        // These owned primary tokens are rejected in every mode in which
+        // they reach this transition. Preserve the existing lax dash route
+        // and all signed numeric literals. Full lexical precedence remains
+        // a separate obligation; this does not scan other source frames.
+        if cursor.current == 124 {
+            try rejectExpressionPrimary(kind: "pipe", spelling: "|")
+        }
+        if mode == .strict2, cursor.current == 45, !(try nextIsDigit()) {
+            try rejectExpressionPrimary(kind: "dash", spelling: "-")
         }
         if lax, allowEmpty, let byte = cursor.current, isDigit(byte),
            let root = try laxDigitLeadingRoot(checkpoint: checkpoint) {
@@ -539,15 +549,23 @@ struct SPExpressionReader {
                     let start = cursor.offset
                     try advance()
                     try skipRecoveryWhitespace()
-                    guard cursor.current == nil, let span = cursor.source.span(start, cursor.offset),
-                          cursor.span.contains(span) else {
-                        throw SPFailure.unsupported("unapproved lax filtered closing suffix", start)
+                    guard cursor.current == nil else {
+                        throw SPFailure.syntax("Unexpected token: )", start)
                     }
+                    guard let span = cursor.source.span(start, cursor.offset),
+                          cursor.span.contains(span) else { throw SPFailure.invalidOwnership }
                     try Task.checkCancellation()
                     try budget.step(.validation)
                     try budget.step(.expression)
                     return .recovered(.filtered(expr: base, filters: filters),
                                       [SPRecovery(diagnostic: "Ignored terminal filtered closing parenthesis", span: span)])
+                }
+                if !filters.isEmpty, byte == 41 {
+                    try budget.step(.expression)
+                    let reason = mode == .strict2
+                        ? "Expected end_of_string but found close_round"
+                        : "Unexpected token: )"
+                    throw SPFailure.syntax(reason, cursor.offset)
                 }
                 if lax, assignmentRHS, filters.isEmpty, precededBySpace() {
                     return try recoverTerminalValueSuffix(base, assignment: true, checkpoint: checkpoint)
@@ -581,6 +599,19 @@ struct SPExpressionReader {
                     try skipSpace()
                 }
                 if cursor.current == nil { break }
+            } else if cursor.current == 124 || cursor.current == nil {
+                // In the filter-name state a pipe is an unexpected token,
+                // not an invalid primary. The owner selects the end token.
+                try budget.step(.expression)
+                let reason: String
+                if cursor.current == 124 {
+                    reason = "Unexpected token: |"
+                } else if mode == .strict2 {
+                    reason = "Expected id but found end_of_string"
+                } else {
+                    reason = allowEmpty ? "Unexpected token: }}" : "Unexpected token: %}"
+                }
+                throw SPFailure.syntax(reason, cursor.offset)
             }
             let name = try identifier(predicate: false)
             try skipSpace()
@@ -595,7 +626,8 @@ struct SPExpressionReader {
             if cursor.current == 58 {
                 try advance()
                 try skipSpace()
-                try filterArguments(positional: &arguments, named: &namedArguments)
+                try filterArguments(positional: &arguments, named: &namedArguments,
+                                    ownedExpressionDiagnostics: true)
                 // The retained output filter lexer grants this permission
                 // after a string token. Restrict this slice to a single
                 // positional literal string (no comma/context transition).
@@ -1305,8 +1337,19 @@ struct SPExpressionReader {
         return true
     }
 
+    // The local parser-token reason is independent of the expression value.
+    // Charge the rejecting transition and never convert operational failure.
+    private mutating func rejectExpressionPrimary(kind: String, spelling: String) throws -> Never {
+        try budget.step(.expression)
+        let reason = mode == .strict2
+            ? "[:\(kind), \"\(spelling)\"] is not a valid expression"
+            : "Unexpected token: \(spelling)"
+        throw SPFailure.syntax(reason, cursor.offset)
+    }
+
     private mutating func filterArguments(positional: inout [LiquidExpression],
-                                          named: inout [NamedFilterArgument]) throws {
+                                          named: inout [NamedFilterArgument],
+                                          ownedExpressionDiagnostics: Bool = false) throws {
         var positions: [ScalarKey: Int] = [:]
         while true {
             // Pinned Variable accepts an absent list and a terminal comma
@@ -1321,7 +1364,7 @@ struct SPExpressionReader {
                 try skipSpace()
                 if cursor.current == 58 {
                     try advance()
-                    try requireArgument()
+                    try requireArgument(ownedExpressionDiagnostics: ownedExpressionDiagnostics)
                     let argument = NamedFilterArgument(name: name.string,
                                                        value: try primary(remaining: depthLimit).expression)
                     let key = ScalarKey(argument.name)
@@ -1335,7 +1378,7 @@ struct SPExpressionReader {
                     positional.append(try namedPrimary(name, remaining: depthLimit).expression)
                 }
             } else {
-                try requireArgument()
+                try requireArgument(ownedExpressionDiagnostics: ownedExpressionDiagnostics)
                 positional.append(try primary(remaining: depthLimit).expression)
             }
             guard cursor.current == 44 else { return }
@@ -1344,8 +1387,11 @@ struct SPExpressionReader {
         }
     }
 
-    private mutating func requireArgument() throws {
+    private mutating func requireArgument(ownedExpressionDiagnostics: Bool) throws {
         try skipSpace()
+        if ownedExpressionDiagnostics, cursor.current == 44 {
+            try rejectExpressionPrimary(kind: "comma", spelling: ",")
+        }
         guard let byte = cursor.current, byte != 44, byte != 58, byte != 124 else {
             throw SPFailure.syntax("Expected filter argument", cursor.offset)
         }

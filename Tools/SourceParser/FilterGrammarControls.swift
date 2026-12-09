@@ -77,6 +77,59 @@ private struct Vector {
             ("leading-dash-not-assignment", "{% assign x = - unused %}{{ x }}"),
             ("leading-dash-not-echo", "{% echo - unused %}")
         ]
+        // SP03.5C1: these exact reason strings were frozen from the
+        // verified e8bffe53 archive, not regenerated from a new parser.
+        // Existing row identities/count and all positive assertions remain.
+        let requiredReasons: [String: String] = [
+            "output-close-round/strict2": "syntax: Expected end_of_string but found close_round",
+            "close-round-followed-by-token/strict2": "syntax: Expected end_of_string but found close_round",
+            "close-round-doubled/strict2": "syntax: Expected end_of_string but found close_round",
+            "assignment-no-output-close-round/strict2": "syntax: Expected end_of_string but found close_round",
+            "echo-no-output-close-round/strict2": "syntax: Expected end_of_string but found close_round",
+            "output-terminal-empty-slot/strict2": "syntax: Expected id but found end_of_string",
+            "output-filter-terminal-pipe/strict2": "syntax: Expected id but found end_of_string",
+            "assignment-empty-slot/strict2": "syntax: Expected id but found end_of_string",
+            "assignment-empty-slot/strict": "syntax: Unexpected token: %}",
+            "close-round-followed-by-token/lax": "syntax: Unexpected token: )",
+            "close-round-doubled/lax": "syntax: Unexpected token: )",
+            "assignment-no-output-close-round/lax": "syntax: Unexpected token: )",
+            "echo-no-output-close-round/lax": "syntax: Unexpected token: )",
+            "output-close-round/strict": "syntax: Unexpected token: )",
+            "close-round-followed-by-token/strict": "syntax: Unexpected token: )",
+            "close-round-doubled/strict": "syntax: Unexpected token: )",
+            "assignment-no-output-close-round/strict": "syntax: Unexpected token: )",
+            "echo-no-output-close-round/strict": "syntax: Unexpected token: )",
+            "bad-filter-argument/lax": "syntax: Unexpected token: ,",
+            "bad-filter-argument/strict": "syntax: Unexpected token: ,",
+            "empty-base-filter/lax": "syntax: Unexpected token: |",
+            "output-leading-empty-slot/strict": "syntax: Unexpected token: |",
+            "output-interior-empty-slot/strict": "syntax: Unexpected token: |",
+            "output-only-empty-slots/strict": "syntax: Unexpected token: |",
+            "assignment-interior-empty-slot/strict": "syntax: Unexpected token: |",
+            "empty-base-filter/strict": "syntax: Unexpected token: |",
+            "output-leading-empty-slot/strict2": "syntax: Unexpected token: |",
+            "output-interior-empty-slot/strict2": "syntax: Unexpected token: |",
+            "output-only-empty-slots/strict2": "syntax: Unexpected token: |",
+            "assignment-interior-empty-slot/strict2": "syntax: Unexpected token: |",
+            "output-terminal-empty-slot/strict": "syntax: Unexpected token: }}",
+            "output-filter-terminal-pipe/strict": "syntax: Unexpected token: }}",
+            "bad-filter-argument/strict2": "syntax: [:comma, \",\"] is not a valid expression",
+            "output-leading-dash-quoted/strict2": "syntax: [:dash, \"-\"] is not a valid expression",
+            "output-leading-dash-word/strict2": "syntax: [:dash, \"-\"] is not a valid expression",
+            "output-leading-dash-only/strict2": "syntax: [:dash, \"-\"] is not a valid expression",
+            "output-leading-dash-filter/strict2": "syntax: [:dash, \"-\"] is not a valid expression",
+            "output-leading-dash-trim/strict2": "syntax: [:dash, \"-\"] is not a valid expression",
+            "leading-dash-not-assignment/strict2": "syntax: [:dash, \"-\"] is not a valid expression",
+            "leading-dash-not-echo/strict2": "syntax: [:dash, \"-\"] is not a valid expression",
+            "empty-base-filter/strict2": "syntax: [:pipe, \"|\"] is not a valid expression"
+        ]
+        try require(requiredReasons.count == 41, "Frozen diagnostic inventory changed")
+        func requireReason(_ id: String, _ mode: LiquidSyntaxMode, _ legacy: String?, _ current: String?) throws {
+            if let expected = requiredReasons[id + "/" + mode.rawValue] {
+                try require(legacy == expected && current == expected,
+                            "Frozen reason mismatch; expected \(expected), legacy \(legacy ?? "missing"), native \(current ?? "missing")")
+            }
+        }
         var rows: [[String: Any]] = []
         func report(_ id: String, _ mode: LiquidSyntaxMode, _ status: String, error: String? = nil,
                     legacyReason: String? = nil, nativeReason: String? = nil,
@@ -86,6 +139,9 @@ private struct Vector {
             if let legacyReason { row["legacyReason"] = legacyReason }
             if let nativeReason { row["nativeReason"] = nativeReason }
             if let legacyRoute { row["legacyRoute"] = legacyRoute }
+            if let reason = requiredReasons[id + "/" + mode.rawValue] {
+                row["requiredReason"] = reason
+            }
             rows.append(row)
         }
         // Keep ordinary expression comparison separate from mode-dependent
@@ -139,6 +195,7 @@ private struct Vector {
                         stage = "native rejection"
                         nativeReason = try rejected({ _ = try native(sample.source, mode: mode) }, experimental: true)
                     }
+                    try requireReason(sample.id, mode, legacyReason, nativeReason)
                     report(sample.id, mode, "passed", legacyReason: legacyReason, nativeReason: nativeReason)
                 } catch {
                     report(sample.id, mode, "failed", error: "\(stage): \(error)", legacyReason: legacyReason, nativeReason: nativeReason)
@@ -150,6 +207,7 @@ private struct Vector {
                 do {
                     legacyReason = try rejected { _ = try LiquidTemplate(source, syntaxMode: mode) }
                     nativeReason = try rejected({ _ = try native(source, mode: mode) }, experimental: true)
+                    try requireReason(id, mode, legacyReason, nativeReason)
                     report(id, mode, "passed", legacyReason: legacyReason, nativeReason: nativeReason)
                 } catch {
                     report(id, mode, "failed", error: String(describing: error), legacyReason: legacyReason, nativeReason: nativeReason)
@@ -203,6 +261,13 @@ private struct Vector {
         } catch { report("filter-grammar-cancellation", .lax, "failed", error: String(describing: error)) }
 
         try require(rows.count == 77, "Control inventory changed")
+        let exactRows = rows.filter { $0["requiredReason"] != nil }
+        let exactKeys = Set(exactRows.compactMap { row -> String? in
+            guard let id = row["id"] as? String, let mode = row["mode"] as? String else { return nil }
+            return id + "/" + mode
+        })
+        try require(exactRows.count == requiredReasons.count && exactKeys == Set(requiredReasons.keys),
+                    "Missing or duplicate frozen diagnostic obligation")
         let failures = rows.filter { ($0["status"] as? String) != "passed" }
         print(String(decoding: try JSONSerialization.data(withJSONObject: [
             "scope": "SP03.5B3A bounded filter grammar and leading dash only",
