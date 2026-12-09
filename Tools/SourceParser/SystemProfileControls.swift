@@ -28,7 +28,9 @@ private func rejected(_ operation: () throws -> Void) throws -> String {
         return message
     }
 }
-private func systemFailure(_ operation: () async throws -> Void) async throws -> LiquidSystemError {
+// Keep the failure witness and its caller-owned closure on main's actor.
+@MainActor
+private func systemFailure(_ operation: @MainActor () async throws -> Void) async throws -> LiquidSystemError {
     do {
         try await operation()
         throw SystemProfileFailure(description: "Invalid system operation succeeded")
