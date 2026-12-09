@@ -263,14 +263,16 @@ struct SONativeInvocation: ~Copyable {
     private let limits: LiquidLimits
     private let budget: SPBudget
 
-    init(text: String, name: String, limits: LiquidLimits, workCeiling: Int? = nil,
+    init(text: String, name: String, diagnosticIdentity: DiagnosticSourceIdentity = .anonymous,
+         limits: LiquidLimits, workCeiling: Int? = nil,
          checkpoint: (@Sendable (SPPhase, Int) -> Void)? = nil) throws {
         try limits.validate()
         try Task.checkCancellation()
         let admission = try SONativeSourceAdmission.admit(text, limit: limits.sourceBytes)
         var budget = SPBudget(bytes: admission.byteCount, ceiling: workCeiling, checkpoint: checkpoint)
         do {
-            framing = .sealed(try SOFrameTape.nativeFraming(admission: admission, name: name, limits: limits, budget: &budget))
+            framing = .sealed(try SOFrameTape.nativeFraming(admission: admission, name: name,
+                                                           diagnosticIdentity: diagnosticIdentity, limits: limits, budget: &budget))
         } catch let error as SORejectedOutputQuote {
             framing = .rejectedOutputQuote(error)
         }
@@ -279,14 +281,22 @@ struct SONativeInvocation: ~Copyable {
     }
 
     consuming func finish(mode: LiquidSyntaxMode, extensionProfile: LiquidExtensionProfile = .standard) throws -> SODirectResult {
+        do { return try finishRetainingDiagnostics(mode: mode, extensionProfile: extensionProfile) }
+        catch let diagnostic as SONativeDiagnostic { throw diagnostic.projected() }
+    }
+
+    // Internal integration seam: retain original typed rejection until the
+    // caller selects its established projection. Operational errors pass through.
+    consuming func finishRetainingDiagnostics(mode: LiquidSyntaxMode,
+        extensionProfile: LiquidExtensionProfile = .standard) throws -> SODirectResult {
         switch framing {
         case .sealed(let tape):
             var parser = try SODirectAssembly(sealedTape: tape, mode: mode, extensionProfile: extensionProfile,
                                       limits: limits, budget: budget)
-            return try parser.parseDirect(tape: tape)
+            return try parser.parseDirect(tape: tape, retainingDiagnostics: true)
         case .rejectedOutputQuote(let error):
             var remaining = budget
-            throw try error.publicDiagnostic(mode: mode, budget: &remaining)
+            throw try error.retainedDiagnostic(mode: mode, budget: &remaining)
         }
     }
 }
@@ -367,11 +377,22 @@ private struct SODirectAssembly: SPAssemblyContext {
         blockCheckpoint = nil
     }
 
-    fileprivate mutating func parseDirect(tape: SOFrameTape) throws -> SODirectResult {
+    fileprivate mutating func parseDirect(tape: SOFrameTape, retainingDiagnostics: Bool = false) throws -> SODirectResult {
         do { return try assembleDirect(tape) }
         catch SPFailure.syntax(let message, let offset) {
             throw LiquidError.syntax(message: message, line: source.line(at: offset), column: source.column(at: offset))
+        } catch let diagnostic as SONativeDiagnostic where !retainingDiagnostics {
+            // Preserve the historical comparison and fused-text error contract.
+            throw diagnostic.projected()
         }
+    }
+
+    private func retained(_ error: LexerError) -> SONativeDiagnostic {
+        SONativeDiagnostic(sourceIdentity: source.identity.diagnosticIdentity, reason: .lexical(error))
+    }
+
+    private func retained(_ error: ParserError) -> SONativeDiagnostic {
+        SONativeDiagnostic(sourceIdentity: source.identity.diagnosticIdentity, reason: .parser(error))
     }
 
     private mutating func assembleDirect(_ tape: SOFrameTape) throws -> SODirectResult {
@@ -574,14 +595,14 @@ private struct SODirectAssembly: SPAssemblyContext {
             // Never overwrite the additional projection budget with defer.
             budget = expression.budget
             if let error = error as? LexerError {
-                if case .unterminatedString = error { throw publicError(error) }
+                if case .unterminatedString = error { throw retained(error) }
                 if let lexicalOwner {
                     throw try projectOwnedLexical(error, payload: payload, owner: lexicalOwner)
                 }
                 // The inner liquid assignment route has no original
                 // diagnostic markup owner. Preserve the unmapped public
                 // lexical error instead of attaching unrelated context.
-                if assignmentRHS { throw publicError(error) }
+                if assignmentRHS { throw retained(error) }
             }
             if let error = error as? SPExpectedOutputToken, let lexicalOwner {
                 throw try projectOwnedExpectedToken(error, payload: payload, owner: lexicalOwner)
@@ -608,20 +629,20 @@ private struct SODirectAssembly: SPAssemblyContext {
     // diagnostic context's first raw delimiter/brace boundary. Ambiguous
     // contexts remain unmapped; never search for another frame.
     private mutating func projectOwnedLexical(_ error: LexerError, payload: SOOwnedPayload,
-                                              owner: SODirectLexicalOwner) throws -> Error {
+                                              owner: SODirectLexicalOwner) throws -> SONativeDiagnostic {
         guard case .unexpectedCharacter(let character, let offset, _) = error,
               payload.range.contains(offset) else { throw SPFailure.invalidOwnership }
         guard let frame = try ownedDiagnosticFrame(payload: payload, owner: owner,
                                                   spellingBytes: character.utf8.count) else {
-            return publicError(error)
+            return retained(error)
         }
-        let origin = try DiagnosticSourceSnapshot(admittedUTF8: source.bytes, identity: .anonymous)
+        let origin = try DiagnosticSourceSnapshot(admittedUTF8: source.bytes, identity: source.identity.diagnosticIdentity)
             .unexpectedCharacter(character, at: offset, frame: frame)
-        return publicError(LexerError.unexpectedCharacter(character, position: offset, origin: origin))
+        return retained(LexerError.unexpectedCharacter(character, position: offset, origin: origin))
     }
 
     private mutating func projectOwnedExpectedToken(_ error: SPExpectedOutputToken, payload: SOOwnedPayload,
-                                                   owner: SODirectLexicalOwner) throws -> Error {
+                                                   owner: SODirectLexicalOwner) throws -> SONativeDiagnostic {
         guard case .output(let event) = owner,
               event.payload == payload.range,
               error.point.identity === source.identity,
@@ -640,11 +661,11 @@ private struct SODirectAssembly: SPAssemblyContext {
         let spelling = error.got.sourceLexeme
         guard let frame = try ownedDiagnosticFrame(payload: payload, owner: owner,
                                                   spellingBytes: spelling.utf8.count) else {
-            return publicError(ParserError.expectedToken(error.expected, got: error.got))
+            return retained(ParserError.expectedToken(error.expected, got: error.got))
         }
-        let origin = try DiagnosticSourceSnapshot(admittedUTF8: source.bytes, identity: .anonymous)
+        let origin = try DiagnosticSourceSnapshot(admittedUTF8: source.bytes, identity: source.identity.diagnosticIdentity)
             .expectedToken(spelling, at: offset, frame: frame, atMarkupEnd: atEnd)
-        return publicError(ParserError.expectedToken(error.expected, got: error.got, origin: origin))
+        return retained(ParserError.expectedToken(error.expected, got: error.got, origin: origin))
     }
 
     // The existing lexical and parser-token projections share exactly one
@@ -722,9 +743,8 @@ private struct SODirectAssembly: SPAssemblyContext {
             }
         }
         try Task.checkCancellation()
-        // The current public reference is LiquidTemplate's anonymous
-        // source. Named root/partial origin integration is deliberately
-        // not inferred from the experimental SPSourceIdentity name.
+        // Logical identity was supplied at admission, never inferred from
+        // the experimental SPSourceIdentity label or reconstructed markup.
         return frame
     }
 
@@ -1041,7 +1061,7 @@ private struct SODirectAssembly: SPAssemblyContext {
                     try budget.step(.validation)
                     try Task.checkCancellation()
                     // Legacy unknownTag has no source coordinate.
-                    throw publicError(ParserError.unknownTag(parts.name))
+                    throw retained(ParserError.unknownTag(parts.name))
                 }
             }
             throw SPFailure.unsupported("liquid statement \(parts.name)", position)

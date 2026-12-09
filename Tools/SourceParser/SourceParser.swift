@@ -5,7 +5,12 @@ import Foundation
 
 final class SPSourceIdentity: Sendable {
     let name: String
-    init(_ name: String) { self.name = name }
+    // A harness label is not a logical root or partial identity.
+    let diagnosticIdentity: DiagnosticSourceIdentity
+    init(_ name: String, diagnosticIdentity: DiagnosticSourceIdentity = .anonymous) {
+        self.name = name
+        self.diagnosticIdentity = diagnosticIdentity
+    }
 }
 
 struct SPSourceIndex: Sendable {
@@ -287,7 +292,9 @@ struct SONativeCursor {
     private var scalars = 0
     var budget: SPBudget
 
-    init(_ admission: SONativeSourceAdmission, name: String, limits: LiquidLimits, budget: inout SPBudget) throws {
+    init(_ admission: SONativeSourceAdmission, name: String,
+         diagnosticIdentity: DiagnosticSourceIdentity = .anonymous,
+         limits: LiquidLimits, budget: inout SPBudget) throws {
         try limits.validate()
         try Task.checkCancellation()
         let text = admission.text
@@ -320,7 +327,7 @@ struct SONativeCursor {
             }
         }
         self.text = text
-        identity = SPSourceIdentity(name)
+        identity = SPSourceIdentity(name, diagnosticIdentity: diagnosticIdentity)
         bytes = admitted
         self.budget = budget
     }
@@ -411,6 +418,25 @@ struct SPOwnedFrame: Sendable {
     let body: SPSourceSpan
     let parent: Int?
     let executable: Bool
+}
+
+// Retained typed native rejection. No public API exposes this carrier.
+// Unmapped diagnostics keep the supplied logical identity, not a fabricated extent.
+struct SONativeDiagnostic: Error {
+    enum Reason: Sendable {
+        case lexical(LexerError)
+        case parser(ParserError)
+    }
+
+    let sourceIdentity: DiagnosticSourceIdentity
+    let reason: Reason
+
+    func projected() -> Error {
+        switch reason {
+        case .lexical(let error): return publicError(error)
+        case .parser(let error): return publicError(error)
+        }
+    }
 }
 
 enum SPFailure: Error {

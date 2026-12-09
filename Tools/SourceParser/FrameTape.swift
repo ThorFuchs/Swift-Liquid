@@ -42,18 +42,22 @@ struct SORejectedOutputQuote: Error {
     private let bytes: [UInt8]
     private let frame: DiagnosticSourceFrame
     private let offset: Int
+    private let identity: DiagnosticSourceIdentity
 
-    fileprivate init(bytes: [UInt8], frame: DiagnosticSourceFrame, offset: Int) {
+    fileprivate init(bytes: [UInt8], frame: DiagnosticSourceFrame, offset: Int,
+                     identity: DiagnosticSourceIdentity) {
         self.bytes = bytes
         self.frame = frame
         self.offset = offset
+        self.identity = identity
     }
 
-    func publicDiagnostic(mode: LiquidSyntaxMode, budget: inout SPBudget) throws -> Error {
+    func retainedDiagnostic(mode: LiquidSyntaxMode, budget: inout SPBudget) throws -> SONativeDiagnostic {
         try Task.checkCancellation()
         if mode != .strict2 {
             try budget.step(.validation)
-            return publicError(LexerError.unterminatedString(position: offset))
+            return SONativeDiagnostic(sourceIdentity: identity,
+                                      reason: .lexical(.unterminatedString(position: offset)))
         }
         // Charge the existing byte owner's LF/scalar prefix scan and
         // context materialization exactly on the terminal rejection path.
@@ -66,9 +70,10 @@ struct SORejectedOutputQuote: Error {
             }
         }
         let character = Character(UnicodeScalar(bytes[offset]))
-        let origin = try DiagnosticSourceSnapshot(admittedUTF8: bytes, identity: .anonymous)
+        let origin = try DiagnosticSourceSnapshot(admittedUTF8: bytes, identity: identity)
             .unexpectedCharacter(character, at: offset, frame: frame)
-        return publicError(LexerError.unexpectedCharacter(character, position: offset, origin: origin))
+        return SONativeDiagnostic(sourceIdentity: identity,
+                                  reason: .lexical(.unexpectedCharacter(character, position: offset, origin: origin)))
     }
 }
 
@@ -291,9 +296,11 @@ struct SOFrameTape {
 
     // Native tagged vertical slice: its own structural scan issues the tape.
     // Complex opaque and multiline states fail closed pending migration.
-    static func nativeFraming(admission: SONativeSourceAdmission, name: String, limits: LiquidLimits,
+    static func nativeFraming(admission: SONativeSourceAdmission, name: String,
+                              diagnosticIdentity: DiagnosticSourceIdentity = .anonymous, limits: LiquidLimits,
                               budget: inout SPBudget) throws -> SOFrameTape {
-        var cursor = try SONativeCursor(admission, name: name, limits: limits, budget: &budget)
+        var cursor = try SONativeCursor(admission, name: name, diagnosticIdentity: diagnosticIdentity,
+                                        limits: limits, budget: &budget)
         defer { budget = cursor.budget }
         let identity = SOTapeIdentity()
         var events: [SOFrameEvent] = []
@@ -797,7 +804,8 @@ struct SOFrameTape {
                                     markup: bodyStart..<upper, anchor: start,
                                     presentation: .outputMarkup, header: nil, headerSpelling: nil)
                                 try Task.checkCancellation()
-                                throw SORejectedOutputQuote(bytes: admittedBytes, frame: frame, offset: active.0)
+                                throw SORejectedOutputQuote(bytes: admittedBytes, frame: frame, offset: active.0,
+                                                            identity: cursor.identity.diagnosticIdentity)
                             }
                         }
                     }
