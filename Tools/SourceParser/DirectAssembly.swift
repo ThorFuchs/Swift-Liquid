@@ -246,7 +246,7 @@ struct SOFusedInvocation: ~Copyable {
     }
 
     consuming func finish(mode: LiquidSyntaxMode) throws -> SODirectResult {
-        var parser = try SPParser(sealedTape: tape, mode: mode, limits: limits, budget: budget)
+        var parser = try SODirectAssembly(sealedTape: tape, mode: mode, limits: limits, budget: budget)
         return try parser.parseDirect(tape: tape)
     }
 }
@@ -281,7 +281,7 @@ struct SONativeInvocation: ~Copyable {
     consuming func finish(mode: LiquidSyntaxMode, extensionProfile: LiquidExtensionProfile = .standard) throws -> SODirectResult {
         switch framing {
         case .sealed(let tape):
-            var parser = try SPParser(sealedTape: tape, mode: mode, extensionProfile: extensionProfile,
+            var parser = try SODirectAssembly(sealedTape: tape, mode: mode, extensionProfile: extensionProfile,
                                       limits: limits, budget: budget)
             return try parser.parseDirect(tape: tape)
         case .rejectedOutputQuote(let error):
@@ -291,7 +291,62 @@ struct SONativeInvocation: ~Copyable {
     }
 }
 
+// Historical comparison entry. No native invocation calls this adapter.
+// Preserve the original framer and error projection, and return consumed
+// work/recovery state to the historical caller even when assembly throws.
 extension SPParser {
+    mutating func parseDirect() throws -> SODirectResult {
+        do {
+            recoveries.removeAll(keepingCapacity: true)
+            let tape = try SOFrameTape.experimentalFraming(source: source, maxDepth: limits.nestingDepth, budget: &budget)
+            var assembly = SODirectAssembly(source: source, mode: mode, extensionProfile: extensionProfile,
+                                            limits: limits, budget: budget, afterCompletion: afterCompletion,
+                                            conditionCheckpoint: conditionCheckpoint,
+                                            recoveryCheckpoint: recoveryCheckpoint,
+                                            blockCheckpoint: blockCheckpoint)
+            defer {
+                budget = assembly.budget
+                recoveries = assembly.recoveries
+            }
+            return try assembly.parseDirect(tape: tape)
+        } catch SPFailure.syntax(let message, let offset) {
+            throw LiquidError.syntax(message: message, line: source.line(at: offset), column: source.column(at: offset))
+        }
+    }
+}
+
+// The native direct assembly owns its state. It has no dependency on
+// SPParser or an alternate framer. Both invocations and the historical
+// adapter use this same assembly implementation.
+private struct SODirectAssembly: SPAssemblyContext {
+    let source: SPSourceBuffer
+    let mode: LiquidSyntaxMode
+    let extensionProfile: LiquidExtensionProfile
+    let limits: LiquidLimits
+    var budget: SPBudget
+    let afterCompletion: (@Sendable () -> Void)?
+    let conditionCheckpoint: (@Sendable (String, Int) -> Void)?
+    let recoveryCheckpoint: (@Sendable (String, Int) -> Void)?
+    let blockCheckpoint: (@Sendable (String, Int) -> Void)?
+    var recoveries: [SPRecovery] = []
+
+    init(source: SPSourceBuffer, mode: LiquidSyntaxMode,
+         extensionProfile: LiquidExtensionProfile, limits: LiquidLimits, budget: SPBudget,
+         afterCompletion: (@Sendable () -> Void)? = nil,
+         conditionCheckpoint: (@Sendable (String, Int) -> Void)? = nil,
+         recoveryCheckpoint: (@Sendable (String, Int) -> Void)? = nil,
+         blockCheckpoint: (@Sendable (String, Int) -> Void)? = nil) {
+        self.source = source
+        self.mode = mode
+        self.extensionProfile = extensionProfile
+        self.limits = limits
+        self.budget = budget
+        self.afterCompletion = afterCompletion
+        self.conditionCheckpoint = conditionCheckpoint
+        self.recoveryCheckpoint = recoveryCheckpoint
+        self.blockCheckpoint = blockCheckpoint
+    }
+
     // The budget is the invocation-owned budget returned by source admission
     // and framing. This initializer remains internal to the experiment.
     fileprivate init(sealedTape: SOFrameTape, mode: LiquidSyntaxMode,
@@ -317,19 +372,6 @@ extension SPParser {
         catch SPFailure.syntax(let message, let offset) {
             throw LiquidError.syntax(message: message, line: source.line(at: offset), column: source.column(at: offset))
         }
-    }
-
-    mutating func parseDirect() throws -> SODirectResult {
-        do { return try projectDirect() }
-        catch SPFailure.syntax(let message, let offset) {
-            throw LiquidError.syntax(message: message, line: source.line(at: offset), column: source.column(at: offset))
-        }
-    }
-
-    private mutating func projectDirect() throws -> SODirectResult {
-        recoveries.removeAll(keepingCapacity: true)
-        let tape = try SOFrameTape.experimentalFraming(source: source, maxDepth: limits.nestingDepth, budget: &budget)
-        return try assembleDirect(tape)
     }
 
     private mutating func assembleDirect(_ tape: SOFrameTape) throws -> SODirectResult {

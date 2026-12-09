@@ -499,7 +499,126 @@ private struct SPConditionalBlock {
     }
 }
 
-struct SPParser {
+// Assembly support has no scanner or parser entry point. The native
+// assembly and historical comparison adapter share these exact bounded
+// helpers and transfer the same invocation-owned budget.
+protocol SPAssemblyContext {
+    var source: SPSourceBuffer { get }
+    var extensionProfile: LiquidExtensionProfile { get }
+    var budget: SPBudget { get set }
+    var conditionCheckpoint: (@Sendable (String, Int) -> Void)? { get }
+    var recoveryCheckpoint: (@Sendable (String, Int) -> Void)? { get }
+}
+
+extension SPAssemblyContext {
+    mutating func validateConditionWork(_ expression: LiquidExpression) throws {
+        var pending = [expression]
+        var visited = 0
+        while let item = pending.popLast() {
+            if visited.isMultiple(of: 32) {
+                conditionCheckpoint?("validation", visited)
+                try Task.checkCancellation()
+            }
+            visited += 1
+            try budget.step(.validation)
+            switch item {
+            case .binary(let left, _, let right), .unknownCondition(let left, _, let right), .range(let left, let right),
+                 .access(let left, let right, _):
+                pending.append(left)
+                pending.append(right)
+            case .systemAccess(let value, _):
+                guard extensionProfile == .closedSystemV1 else { throw SPFailure.invalidOwnership }
+                pending.append(value)
+            case .literal, .variable:
+                break
+            default:
+                throw SPFailure.unsupported("condition expression outside slice", 0)
+            }
+        }
+    }
+
+    mutating func validateRecoveryASTWork(_ ast: ASTNode) throws {
+        var nodes = [ast]
+        var expressions: [LiquidExpression] = []
+        var visited = 0
+        func checkpoint(_ count: Int) throws {
+            if count.isMultiple(of: 32) {
+                recoveryCheckpoint?("ast-validation", count)
+                try Task.checkCancellation()
+            }
+        }
+        while let node = nodes.popLast() {
+            try checkpoint(visited)
+            visited += 1
+            try budget.step(.validation)
+            for child in node.children { try budget.step(.validation); nodes.append(child) }
+            for expression in node.expressions { try budget.step(.validation); expressions.append(expression) }
+        }
+        while let expression = expressions.popLast() {
+            try checkpoint(visited)
+            visited += 1
+            try budget.step(.validation)
+            func append(_ child: LiquidExpression) throws {
+                try budget.step(.validation)
+                expressions.append(child)
+            }
+            switch expression {
+            case .binary(let left, _, let right), .unknownCondition(let left, _, let right),
+                 .range(let left, let right), .access(let left, let right, _):
+                try append(left); try append(right)
+            case .unary(_, let value), .systemAccess(let value, _):
+                try append(value)
+            case .filtered(let value, let filters):
+                try append(value)
+                for filter in filters {
+                    for argument in filter.arguments { try append(argument) }
+                    for argument in filter.namedArguments { try append(argument.value) }
+                }
+            case .literal, .variable: break
+            case .call, .test: throw LiquidError.syntax(message: "Expression is outside standard Liquid", line: nil, column: nil)
+            }
+        }
+    }
+
+    func location(_ offset: Int, suppressErrorText: Bool = false) -> RenderLocation {
+        RenderLocation(line: source.line(at: offset), suppressErrorText: suppressErrorText, hasOriginalSource: true)
+    }
+
+    typealias TagParts = (name: String, rest: Range<Int>)
+    mutating func tagParts(_ range: Range<Int>) throws -> TagParts {
+        var cursor = range.lowerBound
+        try skipSpace(&cursor, end: range.upperBound, phase: .expression)
+        if cursor < range.upperBound, source.bytes[cursor] == 35 { return ("#", cursor..<range.upperBound) }
+        let name = try identifier(&cursor, end: range.upperBound)
+        return (name.string, cursor..<range.upperBound)
+    }
+
+    mutating func identifier(_ cursor: inout Int, end: Int) throws -> InlineString {
+        let start = cursor
+        guard cursor < end, identifierStart(source.bytes[cursor]) else {
+            throw SPFailure.unsupported("identifier or primary outside slice", cursor)
+        }
+        while cursor < end {
+            let byte = source.bytes[cursor]
+            let internalDash = byte == 45 && end - cursor > 1 && identifierStart(source.bytes[cursor + 1])
+            guard identifierStart(byte) || (48...57).contains(byte) || internalDash else { break }
+            try budget.step(.expression)
+            cursor += 1
+        }
+        return source.value(start..<cursor)
+    }
+
+    mutating func skipSpace(_ cursor: inout Int, end: Int, phase: SPPhase) throws {
+        while cursor < end && isASCIISpace(source.bytes[cursor]) {
+            try budget.step(phase)
+            cursor += 1
+        }
+    }
+
+}
+
+// Historical projector; not a production integration component.
+struct SPParser: SPAssemblyContext {
     let source: SPSourceBuffer
     let mode: LiquidSyntaxMode
     let extensionProfile: LiquidExtensionProfile
@@ -614,32 +733,6 @@ struct SPParser {
         try skipSpace(&position, end: parts.rest.upperBound, phase: .validation)
         guard position == parts.rest.upperBound else {
             throw SPFailure.unsupported("condition harness tag arguments", position)
-        }
-    }
-
-    mutating func validateConditionWork(_ expression: LiquidExpression) throws {
-        var pending = [expression]
-        var visited = 0
-        while let item = pending.popLast() {
-            if visited.isMultiple(of: 32) {
-                conditionCheckpoint?("validation", visited)
-                try Task.checkCancellation()
-            }
-            visited += 1
-            try budget.step(.validation)
-            switch item {
-            case .binary(let left, _, let right), .unknownCondition(let left, _, let right), .range(let left, let right),
-                 .access(let left, let right, _):
-                pending.append(left)
-                pending.append(right)
-            case .systemAccess(let value, _):
-                guard extensionProfile == .closedSystemV1 else { throw SPFailure.invalidOwnership }
-                pending.append(value)
-            case .literal, .variable:
-                break
-            default:
-                throw SPFailure.unsupported("condition expression outside slice", 0)
-            }
         }
     }
 
@@ -787,62 +880,6 @@ struct SPParser {
     // Recovery may precede independently owned later frames. Validate the
     // resulting tree iteratively, charging every visit and child edge before
     // the shared validator. No tree escapes on cancellation or exhaustion.
-    mutating func validateRecoveryASTWork(_ ast: ASTNode) throws {
-        var nodes = [ast]
-        var expressions: [LiquidExpression] = []
-        var visited = 0
-        func checkpoint(_ count: Int) throws {
-            if count.isMultiple(of: 32) {
-                recoveryCheckpoint?("ast-validation", count)
-                try Task.checkCancellation()
-            }
-        }
-        while let node = nodes.popLast() {
-            try checkpoint(visited)
-            visited += 1
-            try budget.step(.validation)
-            for child in node.children { try budget.step(.validation); nodes.append(child) }
-            for expression in node.expressions { try budget.step(.validation); expressions.append(expression) }
-        }
-        while let expression = expressions.popLast() {
-            try checkpoint(visited)
-            visited += 1
-            try budget.step(.validation)
-            func append(_ child: LiquidExpression) throws {
-                try budget.step(.validation)
-                expressions.append(child)
-            }
-            switch expression {
-            case .binary(let left, _, let right), .unknownCondition(let left, _, let right),
-                 .range(let left, let right), .access(let left, let right, _):
-                try append(left); try append(right)
-            case .unary(_, let value), .systemAccess(let value, _):
-                try append(value)
-            case .filtered(let value, let filters):
-                try append(value)
-                for filter in filters {
-                    for argument in filter.arguments { try append(argument) }
-                    for argument in filter.namedArguments { try append(argument.value) }
-                }
-            case .literal, .variable: break
-            case .call, .test: throw LiquidError.syntax(message: "Expression is outside standard Liquid", line: nil, column: nil)
-            }
-        }
-    }
-
-    func location(_ offset: Int, suppressErrorText: Bool = false) -> RenderLocation {
-        RenderLocation(line: source.line(at: offset), suppressErrorText: suppressErrorText, hasOriginalSource: true)
-    }
-
-    typealias TagParts = (name: String, rest: Range<Int>)
-    mutating func tagParts(_ range: Range<Int>) throws -> TagParts {
-        var cursor = range.lowerBound
-        try skipSpace(&cursor, end: range.upperBound, phase: .expression)
-        if cursor < range.upperBound, source.bytes[cursor] == 35 { return ("#", cursor..<range.upperBound) }
-        let name = try identifier(&cursor, end: range.upperBound)
-        return (name.string, cursor..<range.upperBound)
-    }
-
     private mutating func statement(_ parts: TagParts, in owner: SPSourceSpan, at position: Int) throws -> ASTNode {
         switch parts.name {
         case "assign":
@@ -910,27 +947,6 @@ struct SPParser {
         }
     }
 
-    mutating func identifier(_ cursor: inout Int, end: Int) throws -> InlineString {
-        let start = cursor
-        guard cursor < end, identifierStart(source.bytes[cursor]) else {
-            throw SPFailure.unsupported("identifier or primary outside slice", cursor)
-        }
-        while cursor < end {
-            let byte = source.bytes[cursor]
-            let internalDash = byte == 45 && end - cursor > 1 && identifierStart(source.bytes[cursor + 1])
-            guard identifierStart(byte) || (48...57).contains(byte) || internalDash else { break }
-            try budget.step(.expression)
-            cursor += 1
-        }
-        return source.value(start..<cursor)
-    }
-
-    mutating func skipSpace(_ cursor: inout Int, end: Int, phase: SPPhase) throws {
-        while cursor < end && isASCIISpace(source.bytes[cursor]) {
-            try budget.step(phase)
-            cursor += 1
-        }
-    }
 
 
 }
