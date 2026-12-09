@@ -150,22 +150,67 @@ private final class CaseIterationTrace: @unchecked Sendable {
                 ("for-duplicate-\(index)", "{% for i in items limit:1 %}{{ i }}{% endfor %}|{% for i in items \(item.0) %}{{ i }}{% endfor %}", item.1)
             }
             for (id, source, expected) in vectors + duplicateVectors + (mode == .strict2 ? [] : permissive) {
+                // The retained TableRowCompatibilityTests fixture has no bound foo.
+                // The shared dictionary foo belongs to the case/when arrow controls.
+                let caseContext: LiquidObject = id == "table-incomplete-attribute" ? [:] : context
                 do {
                     let old = try LiquidTemplate(source, syntaxMode: mode)
                     let new = try native(source, mode: mode)
-                    let before = try await engine.renderWithDiagnostics(old, context: context)
-                    let after = try await engine.renderWithDiagnostics(new.template, context: context)
-                    let direct = try await engine.render(new.template, context: context)
+                    let before = try await engine.renderWithDiagnostics(old, context: caseContext)
+                    let after = try await engine.renderWithDiagnostics(new.template, context: caseContext)
+                    let direct = try await engine.render(new.template, context: caseContext)
                     try require(before.output.utf8.elementsEqual(expected.utf8), "Frozen oracle differs: \(before.output.debugDescription)")
                     try require(after.output.utf8.elementsEqual(expected.utf8) && direct.utf8.elementsEqual(expected.utf8), "Candidate differs: \(after.output.debugDescription)")
                     try require(before.diagnostics.isEmpty && after.diagnostics.isEmpty && new.recoveries.isEmpty, "Unexpected diagnostics")
                     try require(try engine.inspect(old) == engine.inspect(new.template), "Inspection differs")
-                    let oldMetrics = try await engine.renderWithMetrics(old, context: context)
-                    let newMetrics = try await engine.renderWithMetrics(new.template, context: context)
+                    let oldMetrics = try await engine.renderWithMetrics(old, context: caseContext)
+                    let newMetrics = try await engine.renderWithMetrics(new.template, context: caseContext)
                     try require(oldMetrics.metrics.renderSteps == newMetrics.metrics.renderSteps &&
                                 oldMetrics.output.utf8.elementsEqual(newMetrics.output.utf8), "Render work or output differs")
                     report(id, mode, "passed")
                 } catch { report(id, mode, "failed", String(describing: error)) }
+            }
+
+            // Preserve the original SP03.3 failing input, including its bound
+            // dictionary root. A compatible parser must not reinterpret the
+            // case/when-specific arrow lookup or suppress the integer failure.
+            if mode != .strict2 {
+                let id = "table-incomplete-attribute-bound-root"
+                var stage = "legacy parse"
+                do {
+                    let source = "{% tablerow i in (1..3) limit:foo=>bar %}{{ i }}{% endtablerow %}"
+                    let old = try LiquidTemplate(source, syntaxMode: mode)
+                    stage = "native parse"
+                    let new = try native(source, mode: mode)
+                    stage = "AST and inspection"
+                    for (route, template) in [("legacy", old), ("native", new.template)] {
+                        guard case .template(let nodes) = template.ast, nodes.count == 1,
+                              case .tablerow(_, _, _, let params) = nodes[0],
+                              params.limit == .variable(InlineString("foo")) else {
+                            throw CaseIterationFailure(description: "\(route) table attribute did not retain the leading root")
+                        }
+                    }
+                    try require(new.recoveries.isEmpty && (try engine.inspect(old) == engine.inspect(new.template)),
+                                "Parser recovery or inspection differs")
+                    stage = "legacy diagnostic render"
+                    let before = try await engine.renderWithDiagnostics(old, context: context)
+                    stage = "native diagnostic render"
+                    let after = try await engine.renderWithDiagnostics(new.template, context: context)
+                    try require(before.diagnostics.map(\.message) == ["invalid integer"] &&
+                                after.diagnostics == before.diagnostics &&
+                                before.output.utf8.elementsEqual(after.output.utf8),
+                                "Bound dictionary recovery differs")
+                    for (route, template) in [("legacy", old), ("native", new.template)] {
+                        stage = "\(route) throwing render"
+                        do {
+                            _ = try await engine.render(template, context: context)
+                            throw CaseIterationFailure(description: "Bound dictionary unexpectedly rendered")
+                        } catch LiquidError.rendering("invalid integer") { }
+                    }
+                    report(id, mode, "passed")
+                } catch {
+                    report(id, mode, "failed", "\(stage): \(error)")
+                }
             }
 
             for (id, source) in invalid {
