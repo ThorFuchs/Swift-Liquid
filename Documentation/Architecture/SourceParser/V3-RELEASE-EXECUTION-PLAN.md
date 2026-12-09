@@ -1,7 +1,8 @@
 # Swift-Liquid 3.0 — bounded release execution plan
 
 Date: 2026-12-09
-Status: proposed control-tower execution baseline for maintainer ratification; no scope expansion, production cutover, timing commission, merge, deployment, tag or publication authorization.
+Status: RATIFIED_EXECUTION_BASELINE — G0 closed for the five-sprint/eight-gate execution plan and scope/change-control boundary. No scope expansion, production cutover, timing commission, merge, deployment, tag or publication authorization.
+Maintainer acceptance (2026-12-09, following plan commit 3e8f603be8dda0f1977b4c9aef7ed10b79ea3024): "lass uns das genau so stringent machen entlang dieser Planung." The existing G1/G2/G3 obligations, individual conformance/compatibility dispositions and later approval requirements remain open until their own evidence is admitted. Current execution: Sprint 1 / G1 / W1.1.
 Planning anchor: b0046be80df09d75a86a079d35c1d735a761cb72 / 9bd439b663edce34a104868001be16d28c7318b0, branch `work/v3-source-owned-parser`. D3A characterization is in progress on the pinned anchor. This document-only successor does not transfer its eventual execution evidence.
   
 This plan operationalizes [V3-INTEGRATION-MASTER-PLAN.md](V3-INTEGRATION-MASTER-PLAN.md), [RELEASING.md](../../../RELEASING.md), [ReleasePlan.md](../../ReleasePlan.md), and the existing public/portable contracts. The release lanes, comparison thresholds, fixture pins and authority rules are not replaced or weakened. The eight named gates below are the fixed control-tower boundaries, not eight new test systems. Existing SP03.5, SP04, SP05 and SP06 identifiers remain the implementation work identifiers.

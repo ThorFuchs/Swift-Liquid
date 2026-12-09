@@ -136,7 +136,7 @@ private struct RouteRow: Codable {
                         }
                         let new = try observe {
                             let invocation = try SONativeInvocation(text: source, name: "filter-name-control", limits: .default)
-                            return try invocation.finish(mode: mode, extensionProfile: profile)
+                            return try invocation.finish(mode: mode, extensionProfile: profile).template
                         }
                         func exactName(_ value: Observation) -> Bool {
                             value.filterNames.count == 1 &&
