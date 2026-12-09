@@ -325,6 +325,126 @@ extension SPParser {
     }
 }
 
+// Native final validation: one iterative traversal integrates the existing
+// node/expressions depth contract with the invocation's work budget. This is
+// the candidate replacement for validateTemplate at production extraction.
+// Historical validation remains in the unchanged comparison route.
+enum SONativeASTValidation {
+    static func validate(_ ast: ASTNode, limits: LiquidLimits, budget: inout SPBudget) throws {
+        var nodes: [(ASTNode, Int)] = [(ast, 0)]
+        var expressions: [(LiquidExpression, Int)] = []
+        while let (node, depth) = nodes.popLast() {
+            try Task.checkCancellation()
+            guard depth < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
+            try budget.step(.validation)
+            func pushNode(_ child: ASTNode) throws {
+                try budget.step(.validation)
+                nodes.append((child, depth + 1))
+            }
+            func pushNodes(_ children: [ASTNode]) throws {
+                for child in children { try pushNode(child) }
+            }
+            func pushExpression(_ expression: LiquidExpression) throws {
+                try budget.step(.validation)
+                expressions.append((expression, 0))
+            }
+
+            // Preserve each stack's insertion order from ASTNode.children
+            // and .expressions without flattening large child collections
+            // before the associated work is charged. Node traversal still
+            // finishes before any expression traversal.
+            switch node {
+            case .template(let body), .liquid(let body), .ifchanged(let body):
+                try pushNodes(body)
+            case .output(let expression, _), .echo(let expression, _), .assign(_, let expression, _):
+                try pushExpression(expression)
+            case .if(let condition, let body, let branches, let fallback, _):
+                try pushNodes(body)
+                try pushExpression(condition)
+                for (condition, body) in branches {
+                    try budget.step(.validation)
+                    try pushNodes(body)
+                    try pushExpression(condition)
+                }
+                if let fallback { try pushNodes(fallback) }
+            case .unless(let condition, let body, let fallback, _):
+                try pushNodes(body)
+                if let fallback { try pushNodes(fallback) }
+                try pushExpression(condition)
+            case .case(let value, let branches):
+                try pushExpression(value)
+                for branch in branches {
+                    try budget.step(.validation)
+                    switch branch {
+                    case .when(let expression, let body):
+                        try pushNodes(body)
+                        try pushExpression(expression)
+                    case .otherwise(let body):
+                        try pushNodes(body)
+                    }
+                }
+            case .for(_, let collection, let body, let fallback, let params):
+                try pushNodes(body)
+                if let fallback { try pushNodes(fallback) }
+                try pushExpression(collection)
+                if let expression = params.limitExpression { try pushExpression(expression) }
+                if let expression = params.offsetExpression { try pushExpression(expression) }
+            case .tablerow(_, let collection, let body, let params):
+                try pushNodes(body)
+                try pushExpression(collection)
+                if let expression = params.cols { try pushExpression(expression) }
+                if let expression = params.limit { try pushExpression(expression) }
+                if let expression = params.offset { try pushExpression(expression) }
+            case .cycle(let group, let values, _):
+                for value in values { try pushExpression(value) }
+                if let group { try pushExpression(group) }
+            case .capture(_, let body):
+                try pushNodes(body)
+            case .include(_, let reference, let bindings, _, _, _):
+                try pushExpression(reference)
+                if let bindings {
+                    for value in bindings.storage.values { try pushExpression(value) }
+                    if let expression = bindings.withExpression { try pushExpression(expression) }
+                    if let expression = bindings.forExpression { try pushExpression(expression) }
+                }
+            case .text, .increment, .decrement, .comment, .raw, .break, .continue:
+                break
+            }
+        }
+
+        while let (expression, depth) = expressions.popLast() {
+            try Task.checkCancellation()
+            guard depth < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
+            try budget.step(.validation)
+            func push(_ child: LiquidExpression) throws {
+                try budget.step(.validation)
+                expressions.append((child, depth + 1))
+            }
+            switch expression {
+            case .binary(let left, _, let right), .unknownCondition(let left, _, let right),
+                 .range(let left, let right), .access(let left, let right, _):
+                try push(left)
+                try push(right)
+            case .unary(_, let value), .systemAccess(let value, _):
+                try push(value)
+            case .filtered(let value, let filters):
+                try push(value)
+                for filter in filters {
+                    // Even a zero-argument filter is a bounded work item.
+                    try budget.step(.validation)
+                    for argument in filter.arguments { try push(argument) }
+                    for argument in filter.namedArguments { try push(argument.value) }
+                }
+            case .literal, .variable:
+                break
+            case .call, .test:
+                throw LiquidError.syntax(message: "Expression is outside standard Liquid", line: nil, column: nil)
+            }
+        }
+        try Task.checkCancellation()
+    }
+}
+
 // The native direct assembly owns its state. It has no dependency on
 // SPParser or an alternate framer. Both invocations and the historical
 // adapter use this same assembly implementation.
@@ -568,11 +688,17 @@ private struct SODirectAssembly: SPAssemblyContext {
             throw SPFailure.syntax(block.kind.unclosedMessage, block.opening)
         }
         let ast = ASTNode.template(nodes)
-        if sawBlock || !recoveries.isEmpty { try validateRecoveryASTWork(ast) }
-        if sawBlock { blockCheckpoint?("final-validation", source.bytes.count); try Task.checkCancellation() }
-        try validateTemplate(ast, limits: limits)
+        if tape.hasNativeAuthority {
+            try SONativeASTValidation.validate(ast, limits: limits, budget: &budget)
+        } else {
+            // Frozen historical/fused comparison behavior; not a native fallback.
+            if sawBlock || !recoveries.isEmpty { try validateRecoveryASTWork(ast) }
+            if sawBlock { blockCheckpoint?("final-validation", source.bytes.count); try Task.checkCancellation() }
+            try validateTemplate(ast, limits: limits)
+        }
         try budget.step(.completion)
         afterCompletion?()
+        if tape.hasNativeAuthority { try Task.checkCancellation() }
         return SODirectResult(template: LiquidTemplate(spDirectAST: ast, original: source.text, mode: mode,
                                                        extensionProfile: extensionProfile),
                               tape: tape, work: budget.work, recoveries: recoveries)

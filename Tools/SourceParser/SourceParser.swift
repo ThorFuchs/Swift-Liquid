@@ -66,9 +66,14 @@ struct SPBudget {
     private var remaining: Int
     let checkpoint: (@Sendable (SPPhase, Int) -> Void)?
 
-    init(bytes: Int, ceiling: Int?, checkpoint: (@Sendable (SPPhase, Int) -> Void)?) {
+    static func derivedCeiling(bytes: Int) -> Int {
+        precondition(bytes >= 0)
         let (scaled, overflow) = bytes.multipliedReportingOverflow(by: 32)
-        let derived = overflow || scaled > Int.max - 4096 ? Int.max : scaled + 4096
+        return overflow || scaled > Int.max - 4096 ? Int.max : scaled + 4096
+    }
+
+    init(bytes: Int, ceiling: Int?, checkpoint: (@Sendable (SPPhase, Int) -> Void)?) {
+        let derived = Self.derivedCeiling(bytes: bytes)
         remaining = min(ceiling ?? derived, derived)
         self.checkpoint = checkpoint
     }
