@@ -43,14 +43,19 @@ struct SOOwnedPayload {
     // Only the original complete output payload may carry this permission.
     // A checked child span cannot invent an original delimiter.
     fileprivate let plainOutputEnd: Bool
-    fileprivate init(_ span: SPSourceSpan, plainOutputEnd: Bool = false) {
+    // A provisional terminal quote boundary is not unconditional grammar
+    // authority. Only the complete output reader may discharge this witness.
+    fileprivate let terminalStrayQuote: Int?
+    fileprivate init(_ span: SPSourceSpan, plainOutputEnd: Bool = false,
+                     terminalStrayQuote: Int? = nil) {
         self.span = span
         self.plainOutputEnd = plainOutputEnd
+        self.terminalStrayQuote = terminalStrayQuote
     }
     var range: Range<Int> { span.range }
 
     func child(_ range: Range<Int>, source: SPSourceBuffer) throws -> SOOwnedPayload {
-        guard source.identity === span.start.identity,
+        guard terminalStrayQuote == nil, source.identity === span.start.identity,
               let child = source.span(range.lowerBound, range.upperBound), span.contains(child) else {
             throw SPFailure.invalidOwnership
         }
@@ -65,13 +70,15 @@ struct SOExpressionReader {
     private let owner: SOOwnedPayload
     init(source: SPSourceBuffer, payload: SOOwnedPayload, mode: LiquidSyntaxMode,
          extensionProfile: LiquidExtensionProfile = .standard,
-         depthLimit: Int, budget: SPBudget) throws {
-        guard source.identity === payload.span.start.identity else { throw SPFailure.invalidOwnership }
+         depthLimit: Int, budget: SPBudget, completeOutput: Bool = false) throws {
+        guard source.identity === payload.span.start.identity,
+              payload.terminalStrayQuote == nil || completeOutput else { throw SPFailure.invalidOwnership }
         owner = payload
         reader = try SPExpressionReader(source: source, span: payload.span, mode: mode,
                                         extensionProfile: extensionProfile,
                                         depthLimit: depthLimit, budget: budget,
-                                        plainOutputEnd: payload.plainOutputEnd)
+                                        plainOutputEnd: payload.plainOutputEnd,
+                                        terminalStrayQuote: payload.terminalStrayQuote)
     }
     var budget: SPBudget { reader.budget }
     var headerOffset: Int { reader.headerOffset }
@@ -135,12 +142,17 @@ struct SOFrameTape {
     private let identity: SOTapeIdentity
     private let events: [SOFrameEvent]
     private let parts: [SOFramePart]
+    // At most one provisional boundary, at the physical source end. Keep
+    // it on the tape instead of enlarging every frame event.
+    private let terminalQuoteCandidate: (frame: Int, offset: Int)?
 
-    private init(source: SPSourceBuffer, identity: SOTapeIdentity, events: [SOFrameEvent], parts: [SOFramePart]) {
+    private init(source: SPSourceBuffer, identity: SOTapeIdentity, events: [SOFrameEvent], parts: [SOFramePart],
+                 terminalQuoteCandidate: (frame: Int, offset: Int)? = nil) {
         self.source = source
         self.identity = identity
         self.events = events
         self.parts = parts
+        self.terminalQuoteCandidate = terminalQuoteCandidate
     }
 
     var sourceBuffer: SPSourceBuffer { source }
@@ -177,6 +189,7 @@ struct SOFrameTape {
         var events: [SOFrameEvent] = []
         var parts: [SOFramePart] = []
         var trimNext = false
+        var terminalQuoteCandidate: (frame: Int, offset: Int)?
 
         // The admitted byte array is immutable for the invocation. Capturing
         // it avoids copying the mutable cursor (and its indexed state) for
@@ -516,9 +529,24 @@ struct SOFrameTape {
                 var rightTrim = false
                 let isLiquid = tag?.word == "liquid"
                 var inlineLine = false, atLineStart = false, liquidComments = 0
+                var previousClosedQuote = false
+                var possibleTerminalStrayQuote = false
                 while let byte = cursor.current {
                     let position = cursor.position
                     if let active = quote {
+                        // This narrow candidate has no matching quote and
+                        // only whitespace before the physical EOF delimiter.
+                        // No later frame or executable bytes can be exposed.
+                        // Grammar and mode admission remain deferred.
+                        if isOutput && possibleTerminalStrayQuote &&
+                            position == admittedBytes.count - 2 && pair(position, 125, 125) {
+                            terminalQuoteCandidate = (parent, active.0)
+                            bodyEnd = position
+                            quote = nil
+                            try cursor.advance(); try cursor.advance()
+                            break
+                        }
+                        if !isASCIISpace(byte) { possibleTerminalStrayQuote = false }
                         try cursor.advance()
                         if byte == active.1 {
                             if !isLiquid {
@@ -529,6 +557,7 @@ struct SOFrameTape {
                                 events.append(child)
                             }
                             quote = nil
+                            previousClosedQuote = isOutput
                         }
                     } else if pair(position, isOutput ? 125 : 37, 125) {
                         rightTrim = position > bodyStart && cursor.bytes[position - 1] == 45
@@ -556,11 +585,16 @@ struct SOFrameTape {
                         try cursor.advance()
                     } else {
                         if !inlineLine && liquidComments == 0 {
-                            if byte == 39 || byte == 34 { quote = (position, byte) }
-                            else if pair(position, 123, 123) || pair(position, 123, 37) {
+                            if byte == 39 || byte == 34 {
+                                possibleTerminalStrayQuote = isOutput && previousClosedQuote
+                                quote = (position, byte)
+                            } else if pair(position, 123, 123) || pair(position, 123, 37) {
                                 throw SPFailure.syntax("Ambiguous nested opener", position)
                             }
-                            if !isASCIISpace(byte) { atLineStart = false }
+                            if !isASCIISpace(byte) {
+                                atLineStart = false
+                                previousClosedQuote = false
+                            }
                         }
                         try cursor.advance()
                     }
@@ -614,8 +648,19 @@ struct SOFrameTape {
             guard siblingEnds[parent, default: 0] <= event.complete.lowerBound else { throw SPFailure.invalidOwnership }
             siblingEnds[parent] = event.complete.upperBound
         }
+        if let candidate = terminalQuoteCandidate {
+            try cursor.budget.step(.validation)
+            guard events.indices.contains(candidate.frame) else { throw SPFailure.invalidOwnership }
+            let event = events[candidate.frame]
+            guard event.role == .output, !event.rightTrim, event.complete.upperBound == source.bytes.count,
+                  event.body.contains(candidate.offset),
+                  source.bytes[candidate.offset] == 34 || source.bytes[candidate.offset] == 39 else {
+                throw SPFailure.invalidOwnership
+            }
+        }
         try Task.checkCancellation()
-        return SOFrameTape(source: source, identity: identity, events: events, parts: parts)
+        return SOFrameTape(source: source, identity: identity, events: events, parts: parts,
+                           terminalQuoteCandidate: terminalQuoteCandidate)
         } catch SPFailure.syntax(let message, let offset) {
             let location = try cursor.coordinates(at: offset)
             throw LiquidError.syntax(message: message, line: location.line, column: location.column)
@@ -644,10 +689,13 @@ struct SOFrameTape {
         }
         guard let range = events[index].payload,
               let span = source.span(range.lowerBound, range.upperBound) else { throw SPFailure.invalidOwnership }
-        return SOOwnedPayload(span, plainOutputEnd: events[index].role == .output && !events[index].rightTrim)
+        let quote = terminalQuoteCandidate.flatMap { $0.frame == index ? $0.offset : nil }
+        return SOOwnedPayload(span, plainOutputEnd: events[index].role == .output && !events[index].rightTrim,
+                              terminalStrayQuote: quote)
     }
     func executablePayload(frame index: Int, source: SPSourceBuffer) throws -> SPSourceSpan {
-        guard source.identity === self.source.identity, events.indices.contains(index),
+        guard terminalQuoteCandidate?.frame != index,
+              source.identity === self.source.identity, events.indices.contains(index),
               let range = events[index].payload, let span = source.span(range.lowerBound, range.upperBound) else {
             throw SPFailure.invalidOwnership
         }

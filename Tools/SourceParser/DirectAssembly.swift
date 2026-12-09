@@ -489,7 +489,7 @@ extension SPParser {
                                            assignmentRHS: Bool = false) throws -> LiquidExpression {
         var expression = try SOExpressionReader(source: source, payload: payload, mode: mode,
                                                 extensionProfile: extensionProfile,
-                                                depthLimit: limits.nestingDepth, budget: budget)
+                                                depthLimit: limits.nestingDepth, budget: budget, completeOutput: allowEmpty)
         defer { budget = expression.budget }
         switch try expression.expression(allowEmpty: allowEmpty, assignmentRHS: assignmentRHS, checkpoint: recoveryCheckpoint) {
         case .success(let value): return value

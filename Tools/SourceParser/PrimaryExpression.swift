@@ -9,6 +9,7 @@ struct SPExpressionReader {
     private let extensionProfile: LiquidExtensionProfile
     private let depthLimit: Int
     private let plainOutputEnd: Bool
+    private let terminalStrayQuote: Int?
     private(set) var budget: SPBudget
     private var parsingCondition = false
     private var parsingHeaderOperand = false
@@ -16,12 +17,14 @@ struct SPExpressionReader {
 
     init(source: SPSourceBuffer, span: SPSourceSpan, mode: LiquidSyntaxMode,
          extensionProfile: LiquidExtensionProfile = .standard,
-         depthLimit: Int, budget: SPBudget, plainOutputEnd: Bool = false) throws {
+         depthLimit: Int, budget: SPBudget, plainOutputEnd: Bool = false,
+         terminalStrayQuote: Int? = nil) throws {
         cursor = try source.cursor(in: span)
         self.mode = mode
         self.extensionProfile = extensionProfile
         self.depthLimit = depthLimit
         self.plainOutputEnd = plainOutputEnd
+        self.terminalStrayQuote = terminalStrayQuote
         self.budget = budget
     }
 
@@ -460,6 +463,12 @@ struct SPExpressionReader {
     mutating func expression(allowEmpty: Bool = false, assignmentRHS: Bool = false,
                              checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> SPExpressionOutcome {
         do {
+            if let quote = terminalStrayQuote {
+                guard mode == .lax, allowEmpty, !assignmentRHS, plainOutputEnd else {
+                    throw SPFailure.syntax("Unclosed owned frame", quote)
+                }
+            }
+            var terminalQuoteDischarged = terminalStrayQuote == nil
             let outcome = try expressionBody(allowEmpty: allowEmpty, assignmentRHS: assignmentRHS,
                                              lax: mode == .lax, checkpoint: checkpoint)
             if case .recovered(_, let witnesses) = outcome {
@@ -473,7 +482,15 @@ struct SPExpressionReader {
                         throw SPFailure.invalidOwnership
                     }
                     previousEnd = witness.span.end.offset
+                    if let quote = terminalStrayQuote,
+                       witness.span.start.offset == quote, witness.span.end.offset == quote + 1,
+                       witness.diagnostic == "Ignored terminal lax filter stray quote" {
+                        terminalQuoteDischarged = true
+                    }
                 }
+            }
+            if !terminalQuoteDischarged, let quote = terminalStrayQuote {
+                throw SPFailure.syntax("Unclosed owned frame", quote)
             }
             return outcome
         } catch let failure as SPFailure {
@@ -634,9 +651,9 @@ struct SPExpressionReader {
         return SPRecovery(diagnostic: "Ignored lax filter name dollar junk", span: span)
     }
 
-    // Only a matched quote fragment wholly inside this sealed output may
-    // be inert. In particular we do not use an unmatched quote to redefine
-    // a frame delimiter, or synthesize a quote to reach later source.
+    // A matched fragment is wholly owned. The separate EOF candidate can
+    // discharge only the original terminal stray quote after the already
+    // parsed single positional literal string. Never invent a closing quote.
     private mutating func pairedFilterQuoteJunk(delimiter: UInt8,
                                                checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPRecovery {
         let start = cursor.offset
@@ -644,7 +661,17 @@ struct SPExpressionReader {
         try Task.checkCancellation()
         guard cursor.current == delimiter else { throw SPFailure.invalidOwnership }
         try advance()
+        let quoteEnd = cursor.offset
         try skipRecoveryWhitespace()
+        if terminalStrayQuote == start {
+            guard plainOutputEnd, cursor.current == nil,
+                  let span = cursor.source.span(start, quoteEnd), cursor.span.contains(span) else {
+                throw SPFailure.invalidOwnership
+            }
+            try Task.checkCancellation()
+            try budget.step(.validation)
+            return SPRecovery(diagnostic: "Ignored terminal lax filter stray quote", span: span)
+        }
         guard cursor.current == 124 else {
             throw SPFailure.unsupported("unapproved lax filter quote boundary", start)
         }
@@ -664,9 +691,10 @@ struct SPExpressionReader {
         try skipRecoveryWhitespace()
         // The retained lexer skips the bytes after the matched stray quote
         // until its next pipe/end. Admit only simple ASCII word-like junk
-        // within this sealed owner; no extra quote, dollar, brace or operator.
+        // within this sealed owner. Dollar bytes are inert here, never
+        // names or system properties. No quote, brace or operator admission.
         while let byte = cursor.current, byte != 124 {
-            guard isASCIILetterOrUnderscore(byte) || isDigit(byte) || byte == 45 || isASCIISpace(byte) else {
+            guard isASCIILetterOrUnderscore(byte) || isDigit(byte) || byte == 45 || byte == 36 || isASCIISpace(byte) else {
                 throw SPFailure.unsupported("ambiguous lax filter quote trailing junk", cursor.offset)
             }
             try advance()

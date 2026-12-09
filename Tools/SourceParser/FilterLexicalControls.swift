@@ -61,6 +61,7 @@ private struct Vector {
         let context: LiquidObject = ["obj": ["$key": "V"], "hidden": ["v": "NOT READ"]]
         let dollar = "Ignored lax filter name dollar junk"
         let quote = "Ignored paired lax filter quote fragment"
+        let terminalQuote = "Ignored terminal lax filter stray quote"
         let permissive: [Vector] = [
             .init("dollar-split-reference", "{{ 'hi there' | split$$$: ' ' | first }}", "hi",
                   reason: dollar, fragment: "$$$"),
@@ -79,7 +80,8 @@ private struct Vector {
             .init("quoted-dollar", "{{ '$' | append: '$' }}", "$$"),
             .init("ordinary-split", "{{ 'hi there' | split:' ' | first }}", "hi"),
             .init("ordinary-dollar-key", "{{ obj['$key'] | append: '!' }}", "V!"),
-            .init("ordinary-quoted-pipe", "{{ 'x' | append: '|' | append: '!' }}", "x|!")
+            .init("ordinary-quoted-pipe", "{{ 'x' | append: '|' | append: '!' }}", "x|!"),
+            .init("ordinary-quoted-output-close", "{{ 'x' | append: '}}' }}", "x}}")
         ]
         let refusals: [(String, String)] = [
             ("dollar-before-name", "{{ 'x' | $append: '!' }}"),
@@ -88,7 +90,10 @@ private struct Vector {
             ("dollar-as-operand", "{{ 'x' | append: $unknown }}"),
             ("assignment-no-dollar-junk", "{% assign x = 'x' | append$$: '!' %}{{ x }}"),
             ("echo-no-dollar-junk", "{% echo 'x' | append$$: '!' %}"),
-            ("unclosed-ordinary-literal", "{{ 'x' | append: 'unterminated }}")
+            ("unclosed-ordinary-literal", "{{ 'x' | append: 'unterminated }}"),
+            ("stray-quote-no-filter", "{{ 'x'\" }}"),
+            ("stray-quote-numeric-argument", "{{ 'x' | append: 1\" }}"),
+            ("stray-quote-trim-close", "{{ 'x' | append: 'y'\" -}}")
         ]
         var rows: [[String: Any]] = []
         func report(_ id: String, _ mode: LiquidSyntaxMode, _ status: String,
@@ -179,8 +184,18 @@ private struct Vector {
              [dollar, quote], ["$$", "\" | z\""]),
             ("repeated-filter-dollar", "{{ 'x' | upcase$$ | append$$$: '!' }}", "X!",
              [dollar, dollar], ["$$", "$$$"]),
-            ("combined-terminal-dollar", "{{ 'x' | append$$:\"q\"\" | z\" | upcase$$ }}", "XQ",
-             [dollar, quote, dollar], ["$$", "\" | z\"", "$$"])
+            ("combined-terminal-dollar", "{{ 'x' | append$:\"q\"\" | z\" | upcase$ }}", "XQ",
+             [dollar, quote, dollar], ["$", "\" | z\"", "$"]),
+            ("unmatched-quote-frame-scope", "{{ 'abc' | append:'x'\" }}", "abcx",
+             [terminalQuote], ["\""]),
+            ("quote-trailing-dollar-scope", "{{ 'abc' | append:\"x\"\" | z\"$junk | append: \"q\" }}", "abcxq",
+             [quote], ["\" | z\"$junk"]),
+            ("stray-quote-same-delimiter", "{{ 'abc' | append:\"x\"\" }}", "abcx",
+             [terminalQuote], ["\""]),
+            ("stray-quote-with-dollar", "{{ 'abc' | append$:'x'\" }}", "abcx",
+             [dollar, terminalQuote], ["$", "\""]),
+            ("stray-quote-whitespace", "{{ 'abc' | append:'x' \n \" }}", "abcx",
+             [terminalQuote], ["\""])
         ]
         for mode in modes {
             for (id, source, expected, reasons, fragments) in lexicalCombinations {
@@ -246,8 +261,8 @@ private struct Vector {
             }
         }
         for (id, source) in [
-            ("unmatched-quote-frame-scope", "{{ 'abc' | append:'x'\" }}"),
-            ("quote-trailing-dollar-scope", "{{ 'abc' | append:\"x\"\" | z\"$junk | append: \"q\" }}")
+            ("stray-quote-following-text-scope", "{{ 'abc' | append:'x'\" }}TAIL"),
+            ("stray-quote-before-filter-scope", "{{ 'hi there' | split:'t'\" | reverse | first }}")
         ] {
             do {
                 let reason = try rejected({ _ = try native(source, mode: .lax) }, experimental: true)
@@ -302,10 +317,73 @@ private struct Vector {
             report("filter-lexical-cancellation", .lax, "passed")
         } catch { report("filter-lexical-cancellation", .lax, "failed", error: String(describing: error)) }
 
-        try require(rows.count == 75, "Control inventory changed")
+        // The candidate may issue a conditional complete-output owner, but
+        // neither raw span nor child grammar authority may lose its witness.
+        do {
+            let source = "{{ 'abc' | append:'x'\" }}"
+            let result = try native(source, mode: .lax)
+            let tape = result.tape
+            let buffer = tape.sourceBuffer
+            let part = try tape.part(at: 0)
+            let owner = try tape.ownedPayload(frame: part.frame, source: buffer)
+            do {
+                _ = try tape.executablePayload(frame: part.frame, source: buffer)
+                throw FilterLexicalFailure(description: "Conditional owner issued unconditional span")
+            } catch SPFailure.invalidOwnership { }
+            do {
+                _ = try owner.child(owner.range, source: buffer)
+                throw FilterLexicalFailure(description: "Conditional owner issued child span")
+            } catch SPFailure.invalidOwnership { }
+            var budget = SPBudget(bytes: source.utf8.count, ceiling: nil, checkpoint: nil)
+            do {
+                _ = try SOExpressionReader(source: buffer, payload: owner, mode: .lax,
+                                           depthLimit: 64, budget: budget)
+                throw FilterLexicalFailure(description: "Conditional owner admitted as generic header")
+            } catch SPFailure.invalidOwnership { }
+            try budget.step(.validation)
+            var reader = try SOExpressionReader(source: buffer, payload: owner, mode: .lax,
+                                                depthLimit: 64, budget: budget, completeOutput: true)
+            guard case .rejected = try reader.expression() else {
+                throw FilterLexicalFailure(description: "Conditional owner admitted without output policy")
+            }
+            try require(result.recoveries.map(\.diagnostic) == [terminalQuote], "Conditional witness lost")
+            report("stray-quote-owner-custody", .lax, "passed")
+        } catch { report("stray-quote-owner-custody", .lax, "failed", error: String(describing: error)) }
+
+        let terminalSource = "{{ 'abc' | append:'x'\"" + String(repeating: " ", count: 8192) + "}}"
+        do {
+            let first = try native(terminalSource, mode: .lax)
+            let total = first.work.reduce(0, +)
+            let exact = try native(terminalSource, mode: .lax, ceiling: total)
+            try require(exact.work == first.work && exact.recoveries.count == 1 &&
+                        exact.recoveries[0].span.range.count == 1, "Terminal quote work/witness differs")
+            try require(try await engine.render(exact.template) == "abcx", "Terminal quote changed output")
+            do {
+                _ = try native(terminalSource, mode: .lax, ceiling: total - 1)
+                throw FilterLexicalFailure(description: "Insufficient terminal quote budget published AST")
+            } catch LiquidError.limitExceeded("parseWork") { }
+            report("stray-quote-work", .lax, "passed")
+        } catch { report("stray-quote-work", .lax, "failed", error: String(describing: error)) }
+        do {
+            let task = Task { () -> Bool in
+                do {
+                    _ = try native(terminalSource, mode: .lax, checkpoint: { phase, work in
+                        if phase == .framing && work >= 256 { withUnsafeCurrentTask { $0?.cancel() } }
+                    })
+                    return false
+                } catch is CancellationError { return true }
+                catch { return false }
+            }
+            try require(await task.value, "Cancellation during terminal quote framing was not terminal")
+            let healthy = try native("{{ 'abc' | append:'x'\" }}", mode: .lax)
+            try require(try await engine.render(healthy.template) == "abcx", "Healthy reuse failed")
+            report("stray-quote-cancellation", .lax, "passed")
+        } catch { report("stray-quote-cancellation", .lax, "failed", error: String(describing: error)) }
+
+        try require(rows.count == 105, "Control inventory changed")
         let failures = rows.filter { ($0["status"] as? String) != "passed" }
         print(String(decoding: try JSONSerialization.data(withJSONObject: [
-            "scope": "SP03.5B3C2 ordered owned lexical recovery successor",
+            "scope": "SP03.5B3C3 conditional terminal quote ownership successor",
             "rows": rows, "total": rows.count, "passed": rows.count - failures.count, "failed": failures.count
         ], options: [.prettyPrinted, .sortedKeys]), as: UTF8.self))
         if !failures.isEmpty { exit(1) }
