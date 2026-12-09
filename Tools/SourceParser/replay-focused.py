@@ -100,6 +100,63 @@ def snapshot(root):
             "inputs": manifest}
 
 
+def custody_changes(before, after):
+    """Only uname's network node name is observational, not build identity."""
+    changes = []
+
+    def compare(a, b, path):
+        if type(a) is type(b) and a == b:
+            return
+        if isinstance(a, dict) and isinstance(b, dict):
+            for key in sorted(a.keys() | b.keys()):
+                if key not in a or key not in b:
+                    changes.append({"path": path + [key], "kind": "material",
+                                    "beforePresent": key in a, "afterPresent": key in b,
+                                    "before": a.get(key), "after": b.get(key)})
+                else:
+                    compare(a[key], b[key], path + [key])
+            return
+        if (path == ["platform"] and isinstance(a, list) and isinstance(b, list)
+                and len(a) == len(b) == 5 and all(isinstance(v, str) for v in a + b)):
+            for index, name in enumerate(("sysname", "nodename", "release", "version", "machine")):
+                if a[index] != b[index]:
+                    changes.append({"path": path + [name],
+                                    "kind": "metadata" if name == "nodename" else "material",
+                                    "before": a[index], "after": b[index]})
+            return
+        changes.append({"path": path, "kind": "material", "before": a, "after": b})
+
+    compare(before, after, [])
+    return changes
+
+
+def check_custody(root, baseline, folder, stage, summary, family=None):
+    """Write the actual observation before enforcing the material identity gate."""
+    path = folder / ("custody-" + stage + ".json")
+    entry = {"family": family, "stage": stage,
+             "receipt": (folder.name + "/" if family is not None else "") + path.name,
+             "status": "HOLD"}
+    summary["custodyChecks"].append(entry)
+    try:
+        current = snapshot(root)
+    except (Exception, KeyboardInterrupt) as error:
+        entry["error"] = type(error).__name__ + ": " + str(error)
+        write_json(path, dict(entry))
+        raise
+    changes = custody_changes(baseline, current)
+    material = [change for change in changes if change["kind"] == "material"]
+    entry.update({"changes": changes, "status": "HOLD" if material else
+                  "MATCH_WITH_METADATA_DRIFT" if changes else "MATCH"})
+    write_json(path, {**entry, "snapshot": current})
+    if material:
+        fields = ", ".join(".".join(change["path"]) or "<root>" for change in material)
+        raise Hold("Custody changed at " + (family + "/" if family else "") + stage + ": " + fields)
+    if changes:
+        print("Custody metadata drift at " + (family + "/" if family else "") + stage +
+              ": " + ", ".join(".".join(change["path"]) for change in changes), flush=True)
+    return current
+
+
 def execute(command, cwd, folder, phase, timeout):
     write_json(folder / (phase + ".command.json"), command)
     started = time.monotonic()
@@ -201,7 +258,8 @@ def main():
     out.mkdir(parents=True, exist_ok=False)
     summary = {"status": "HOLD", "scope": "SP03.5R focused development replay only",
                "expectedHead": args.expect_head, "expectedTree": args.expect_tree,
-               "expectedObservations": EXPECTED, "families": [], "blockers": []}
+               "expectedObservations": EXPECTED, "families": [], "blockers": [],
+               "custodyPolicy": "exact-build-identity-v2-nodename-observational", "custodyChecks": []}
     ledger = []
     try:
         baseline = snapshot(root)
@@ -216,11 +274,11 @@ def main():
             folder.mkdir()
             record = {"family": name, "expected": count, "status": "HOLD"}
             summary["families"].append(record)
-            require(snapshot(root) == baseline, "Custody changed before " + name)
+            check_custody(root, baseline, folder, "before-build", summary, name)
             build = execute(["bash", str(root / (TOOLS + "build-frame-tape.sh")), str(root), str(folder), name],
                             root, folder, "build-driver", args.build_timeout)
             record["build"] = build
-            require(snapshot(root) == baseline, "Custody changed during build of " + name)
+            check_custody(root, baseline, folder, "after-build", summary, name)
             binary = folder / "controls"
             if build["exit"] != 0 or build["timeout"] or not binary.is_file() or not os.access(binary, os.X_OK):
                 record["error"] = "Build failed or no executable"
@@ -229,7 +287,7 @@ def main():
             command = [str(binary)] + ([str(root / FIXTURE)] if name == "AssignmentGrammarControls" else [])
             run = execute(command, root, folder, "run", args.run_timeout)
             record["run"] = run
-            require(snapshot(root) == baseline, "Custody changed during run of " + name)
+            check_custody(root, baseline, folder, "after-run", summary, name)
             require(sha256(binary) == record["binarySHA256"], "Binary changed during run of " + name)
             try:
                 raw = (folder / "run.stdout").read_text(encoding="utf-8")
@@ -246,9 +304,8 @@ def main():
                 record["status"] = "PASS"
             except (Hold, ValueError, UnicodeError) as error:
                 record["error"] = str(error)
-        final = snapshot(root)
+        final = check_custody(root, baseline, out, "final", summary)
         write_json(out / "custody-after.json", final)
-        require(final == baseline, "Final custody differs")
         summary["custodyMatch"] = True
     except (Exception, KeyboardInterrupt) as error:
         summary["blockers"].append(type(error).__name__ + ": " + str(error))
@@ -256,6 +313,7 @@ def main():
         summary[field] = sum(row.get(field, 0) for row in summary["families"])
     summary["unobserved"] = EXPECTED - summary["observed"]
     summary["diagnosticClasses"] = dict(sum((collections.Counter(row.get("diagnosticClasses", {})) for row in summary["families"]), collections.Counter()))
+    summary["custodyMetadataDrifts"] = sum(check["status"] == "MATCH_WITH_METADATA_DRIFT" for check in summary["custodyChecks"])
     summary["allFamiliesPassed"] = len(summary["families"]) == len(FAMILIES) and all(row["status"] == "PASS" for row in summary["families"])
     if not summary["blockers"] and summary.get("custodyMatch") and summary["allFamiliesPassed"] and summary["passed"] == EXPECTED:
         summary["status"] = "PASS_FOCUSED_DEVELOPMENT_ONLY"
