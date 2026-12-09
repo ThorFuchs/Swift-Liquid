@@ -12,6 +12,76 @@ struct SPExpectedOutputToken: Error {
     let point: SPSourceIndex
 }
 
+// Candidate shared filter-name grammar, independent of a document lexer.
+// It describes a prefix of already admitted original UTF-8 bytes; it does
+// not mint an executable payload, perform recovery or choose an AST route.
+// D3A measures it against the retained lexer before either caller is switched.
+enum SOFilterNameGrammar {
+    struct Prefix {
+        let byteCount: Int
+        let reservedKeyword: String?
+    }
+
+    // The byte collection must start at a validated scalar boundary. Every
+    // inspected byte, including a hyphen lookahead and a stopping byte,
+    // is charged by the caller. Registration can use String.UTF8View;
+    // a source reader can use its owned bounded byte slice.
+    static func scan<Bytes: Collection>(
+        _ bytes: Bytes, charge: () throws -> Void
+    ) throws -> Prefix? where Bytes.Element == UInt8 {
+        var index = bytes.startIndex
+        guard index != bytes.endIndex else { return nil }
+        try charge()
+        guard identifierStart(bytes[index]) else { return nil }
+        index = bytes.index(after: index)
+        var count = 1
+
+        while index != bytes.endIndex {
+            try charge()
+            let byte = bytes[index]
+            if byte == 63 { // one terminal predicate suffix
+                index = bytes.index(after: index)
+                count += 1
+                break
+            }
+            if byte == 45 {
+                let next = bytes.index(after: index)
+                guard next != bytes.endIndex else { break }
+                try charge()
+                guard identifierStart(bytes[next]) else { break }
+            } else if !identifierStart(byte) && !(48...57).contains(byte) {
+                break
+            }
+            index = bytes.index(after: index)
+            count += 1
+        }
+
+        // All reserved spellings are short ASCII identifiers. Do not copy
+        // or rescan an arbitrarily large admitted identifier for classification.
+        let keyword: String?
+        if count <= 11 {
+            let spelling = String(decoding: bytes[..<index], as: UTF8.self)
+            keyword = spelling == "raw" ? nil : SPExpressionReader.headerKeyword(spelling)
+        } else {
+            keyword = nil
+        }
+        return Prefix(byteCount: count, reservedKeyword: keyword)
+    }
+
+    // Exact registration candidate. No whitespace/lexical recovery is
+    // allowed to erase or normalize a byte of the supplied name.
+    static func admitsCompleteName(_ name: String) throws -> Bool {
+        try Task.checkCancellation()
+        var inspected = 0
+        guard let prefix = try scan(name.utf8, charge: {
+            inspected += 1
+            if inspected.isMultiple(of: 256) { try Task.checkCancellation() }
+        }) else { return false }
+        try Task.checkCancellation()
+        return prefix.reservedKeyword == nil && prefix.byteCount == name.utf8.count
+    }
+}
+
 struct SPExpressionReader {
     private var cursor: SPBoundedCursor
     private let mode: LiquidSyntaxMode
