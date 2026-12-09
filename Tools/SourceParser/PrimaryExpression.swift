@@ -474,10 +474,37 @@ struct SPExpressionReader {
            let root = try laxDigitLeadingRoot(checkpoint: checkpoint) {
             return root
         }
-        let base = try primary(remaining: depthLimit).expression
+        let base: LiquidExpression
+        var prefixRecovery: SPRecovery?
+        if lax, allowEmpty, cursor.current == 45,
+           let next = try following(), isASCIISpace(next) {
+            prefixRecovery = try leadingDashPrefix(checkpoint: checkpoint)
+            base = try make(.variable(InlineString("-"))).expression
+        } else {
+            base = try primary(remaining: depthLimit).expression
+        }
         var filters: [Filter] = []
         while let byte = cursor.current {
             if byte != 124 {
+                // One owned recovery span is representable today. Do not lose
+                // the leading-dash witness by admitting a second recovery.
+                if prefixRecovery != nil {
+                    throw SPFailure.unsupported("combined leading dash and suffix recovery", cursor.offset)
+                }
+                if lax, allowEmpty, !filters.isEmpty, byte == 41 {
+                    let start = cursor.offset
+                    try advance()
+                    try skipRecoveryWhitespace()
+                    guard cursor.current == nil, let span = cursor.source.span(start, cursor.offset),
+                          cursor.span.contains(span) else {
+                        throw SPFailure.unsupported("unapproved lax filtered closing suffix", start)
+                    }
+                    try Task.checkCancellation()
+                    try budget.step(.validation)
+                    try budget.step(.expression)
+                    return .recovered(.filtered(expr: base, filters: filters),
+                                      SPRecovery(diagnostic: "Ignored terminal filtered closing parenthesis", span: span))
+                }
                 if lax, assignmentRHS, filters.isEmpty, precededBySpace() {
                     return try recoverTerminalValueSuffix(base, assignment: true, checkpoint: checkpoint)
                 }
@@ -502,6 +529,15 @@ struct SPExpressionReader {
             }
             try advance()
             try skipSpace()
+            // Empty slots are an explicit lax filter-list grammar rule, as in
+            // the retained headerExpression path; they are not filter calls.
+            if lax {
+                while cursor.current == 124 {
+                    try advance()
+                    try skipSpace()
+                }
+                if cursor.current == nil { break }
+            }
             let name = try identifier(predicate: false)
             try skipSpace()
             var arguments: [LiquidExpression] = []
@@ -514,9 +550,52 @@ struct SPExpressionReader {
             try budget.step(.expression)
             filters.append(Filter(name: name, arguments: arguments, namedArguments: namedArguments))
         }
-        guard !filters.isEmpty else { return .success(base) }
-        try budget.step(.expression)
-        return .success(.filtered(expr: base, filters: filters))
+        let value: LiquidExpression
+        if filters.isEmpty {
+            value = base
+        } else {
+            try budget.step(.expression)
+            value = .filtered(expr: base, filters: filters)
+        }
+        if let prefixRecovery { return .recovered(value, prefixRecovery) }
+        return .success(value)
+    }
+
+    // Preserve the reviewed leading '-' output root and its inert prefix up
+    // to the first real pipe in this already sealed output payload. The
+    // retained lexer scans raw bytes; quote/pipe or delimiter disagreements
+    // are not authorized by this bounded slice. Never reframe the document.
+    private mutating func leadingDashPrefix(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPRecovery {
+        let start = cursor.offset
+        checkpoint?("leading-dash", start)
+        try Task.checkCancellation()
+        try advance() // The '-' itself is the admitted root name.
+        var quote: UInt8?
+        while let byte = cursor.current {
+            if byte == 123 || byte == 125 || byte == 36 {
+                throw SPFailure.unsupported("ambiguous leading dash prefix", cursor.offset)
+            }
+            if byte == 124 {
+                guard quote == nil else {
+                    throw SPFailure.unsupported("quoted pipe in leading dash prefix", cursor.offset)
+                }
+                break
+            }
+            if let active = quote {
+                if byte == active { quote = nil }
+            } else if byte == 34 || byte == 39 {
+                quote = byte
+            }
+            try advance()
+        }
+        guard quote == nil, let span = cursor.source.span(start, cursor.offset),
+              cursor.span.contains(span) else {
+            throw SPFailure.unsupported("unclosed leading dash prefix", start)
+        }
+        checkpoint?("leading-dash-validation", cursor.offset)
+        try Task.checkCancellation()
+        try budget.step(.validation)
+        return SPRecovery(diagnostic: "Interpreted leading lax dash root", span: span)
     }
 
     // A complete, unfiltered lax value may retain one whitespace-separated
