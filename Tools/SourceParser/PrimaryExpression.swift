@@ -26,10 +26,14 @@ struct SPExpressionReader {
     private struct Term {
         let expression: LiquidExpression
         let depth: Int
+        // Only a completed terminal bare-bracket output primary can carry
+        // this witness; it returns directly, never as an ordinary child.
+        let recovery: SPRecovery?
 
-        init(_ expression: LiquidExpression, depth: Int = 1) {
+        init(_ expression: LiquidExpression, depth: Int = 1, recovery: SPRecovery? = nil) {
             self.expression = expression
             self.depth = depth
+            self.recovery = recovery
         }
     }
 
@@ -480,6 +484,13 @@ struct SPExpressionReader {
            let next = try following(), isASCIISpace(next) {
             prefixRecovery = try leadingDashPrefix(checkpoint: checkpoint)
             base = try make(.variable(InlineString("-"))).expression
+        } else if lax, allowEmpty, cursor.current == 91 {
+            let term = try primaryMachine(.start(remaining: depthLimit, rangeEndpoint: false),
+                                          terminalBareBracketStart: cursor.offset)
+            if let recovery = term.recovery {
+                return .recovered(term.expression, recovery)
+            }
+            base = term.expression
         } else {
             base = try primary(remaining: depthLimit).expression
         }
@@ -681,9 +692,10 @@ struct SPExpressionReader {
         return .recovered(base, SPRecovery(diagnostic: "Ignored standalone exclamation suffix", span: span))
     }
 
-    // A digit-leading lax root is accepted only when the entire owned output
-    // expression is one contiguous ASCII token. The lookahead does not advance
-    // the cursor and every inspection is charged even when the alternative fails.
+    // Admit the reviewed ASCII digit-leading root as a terminal output,
+    // or a plain ASCII root followed by a terminal adjacent dotted lookup.
+    // The shared iterative primary machine owns the lookup; bracket/filter
+    // tails remain outside this slice. Failed lookahead remains charged.
     private mutating func laxDigitLeadingRoot(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPExpressionOutcome? {
         let start = cursor.offset, end = cursor.span.end.offset
         var position = start
@@ -700,33 +712,60 @@ struct SPExpressionReader {
             try Task.checkCancellation()
             return nil
         }
+        var containsDash = false
         while position < end {
             try budget.step(.expression)
             let byte = cursor.source.bytes[position]
             guard isASCIILetterOrUnderscore(byte) || isDigit(byte) || byte == 45 else { break }
+            if byte == 45 { containsDash = true }
             position += 1
         }
         let tokenEnd = position
-        while position < end {
+        let dotted: Bool
+        if tokenEnd < end {
             try budget.step(.expression)
-            guard isASCIISpace(cursor.source.bytes[position]) else { break }
-            position += 1
+            dotted = !containsDash && cursor.source.bytes[tokenEnd] == 46
+        } else {
+            dotted = false
         }
-        guard position == end else {
-            checkpoint?("digit-rejection", position)
-            try Task.checkCancellation()
-            return nil
+        if !dotted {
+            while position < end {
+                try budget.step(.expression)
+                guard isASCIISpace(cursor.source.bytes[position]) else { break }
+                position += 1
+            }
+            guard position == end else {
+                checkpoint?("digit-rejection", position)
+                try Task.checkCancellation()
+                return nil
+            }
         }
         let name = cursor.source.value(start..<tokenEnd)
-        while cursor.offset < end { try advance() }
+        while cursor.offset < tokenEnd { try advance() }
+        let root = try make(.variable(name))
+        let expression: LiquidExpression
+        if dotted {
+            // Do not admit bracket or filter tails through this new route.
+            // System accesses still use the existing explicit profile gate.
+            let term = try primaryMachine(.lookup(root, remaining: depthLimit,
+                                                  allowBracket: false, rangeEndpoint: false))
+            guard cursor.current == nil else {
+                checkpoint?("digit-rejection", cursor.offset)
+                try Task.checkCancellation()
+                throw SPFailure.unsupported("unapproved digit-leading lookup tail", cursor.offset)
+            }
+            expression = term.expression
+        } else {
+            while cursor.offset < end { try advance() }
+            expression = root.expression
+        }
         guard let span = cursor.source.span(start, tokenEnd), cursor.span.contains(span) else {
             throw SPFailure.invalidOwnership
         }
         checkpoint?("digit-validation", tokenEnd)
         try Task.checkCancellation()
         try budget.step(.validation)
-        return try .recovered(make(.variable(name)).expression,
-                              SPRecovery(diagnostic: "Interpreted digit-leading lax root", span: span))
+        return .recovered(expression, SPRecovery(diagnostic: "Interpreted digit-leading lax root", span: span))
     }
 
     private func isASCIILetterOrUnderscore(_ byte: UInt8) -> Bool {
@@ -1198,7 +1237,8 @@ struct SPExpressionReader {
         try primaryMachine(.named(name, remaining: remaining, rangeEndpoint: rangeEndpoint))
     }
 
-    private mutating func primaryMachine(_ initial: PrimaryState) throws -> Term {
+    private mutating func primaryMachine(_ initial: PrimaryState,
+                                         terminalBareBracketStart: Int? = nil) throws -> Term {
         var state = initial
         // Every pushed child first passes its existing `remaining > 1` depth
         // admission. Pending count plus the child's remaining allowance is at
@@ -1326,6 +1366,25 @@ struct SPExpressionReader {
                 switch continuation {
                 case let .bracket(base, remaining, allowBracket, rangeEndpoint):
                     guard cursor.current == 93 else {
+                        // The retained lax output parser permits exactly this
+                        // terminal missing close on a bare root. Only the
+                        // outermost owned bracket may take this bounded route.
+                        if mode == .lax, let start = terminalBareBracketStart,
+                           cursor.current == nil, pending.isEmpty,
+                           case .variable(let root) = base.expression, root.string.isEmpty {
+                            let result: Term
+                            if case .literal(.string) = value.expression {
+                                result = try access(base, key: value, command: false, limit: remaining)
+                            } else {
+                                result = value
+                            }
+                            guard let span = cursor.source.span(start, cursor.offset),
+                                  cursor.span.contains(span) else { throw SPFailure.invalidOwnership }
+                            try Task.checkCancellation()
+                            try budget.step(.validation)
+                            return Term(result.expression, depth: result.depth,
+                                        recovery: SPRecovery(diagnostic: "Recovered terminal bare bracket lookup", span: span))
+                        }
                         let reason = parsingCondition && mode != .lax && cursor.current == nil
                             ? "Expected close_square but found end_of_string" : "Expected closing ']'"
                         throw SPFailure.syntax(reason, cursor.offset)
