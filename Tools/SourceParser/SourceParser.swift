@@ -428,7 +428,7 @@ struct SPRecovery: Sendable {
 // other operational errors remain thrown and cannot become recovery outcomes.
 enum SPExpressionOutcome {
     case success(LiquidExpression)
-    case recovered(LiquidExpression, SPRecovery)
+    case recovered(LiquidExpression, [SPRecovery])
     case rejected(SPFailure)
 }
 
@@ -876,9 +876,11 @@ struct SPParser {
         defer { budget = expression.budget }
         switch try expression.expression(allowEmpty: allowEmpty, checkpoint: recoveryCheckpoint) {
         case .success(let value): return value
-        case .recovered(let value, let recovery):
-            guard span.contains(recovery.span) else { throw SPFailure.invalidOwnership }
-            recoveries.append(recovery)
+        case .recovered(let value, let witnesses):
+            for witness in witnesses {
+                guard span.contains(witness.span) else { throw SPFailure.invalidOwnership }
+            }
+            recoveries.append(contentsOf: witnesses)
             return value
         case .rejected(let failure): throw failure
         }

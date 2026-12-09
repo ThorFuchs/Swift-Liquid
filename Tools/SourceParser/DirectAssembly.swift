@@ -493,11 +493,13 @@ extension SPParser {
         defer { budget = expression.budget }
         switch try expression.expression(allowEmpty: allowEmpty, assignmentRHS: assignmentRHS, checkpoint: recoveryCheckpoint) {
         case .success(let value): return value
-        case .recovered(let value, let recovery):
-            guard recovery.span.start.identity === source.identity,
-                  payload.range.lowerBound <= recovery.span.range.lowerBound,
-                  recovery.span.range.upperBound <= payload.range.upperBound else { throw SPFailure.invalidOwnership }
-            recoveries.append(recovery)
+        case .recovered(let value, let witnesses):
+            for witness in witnesses {
+                guard witness.span.start.identity === source.identity,
+                      payload.range.lowerBound <= witness.span.range.lowerBound,
+                      witness.span.range.upperBound <= payload.range.upperBound else { throw SPFailure.invalidOwnership }
+            }
+            recoveries.append(contentsOf: witnesses)
             return value
         case .rejected(let failure): throw failure
         }

@@ -40,7 +40,13 @@ struct SOFrameEvent {
 // cannot be passed to SOExpressionReader as executable payloads.
 struct SOOwnedPayload {
     fileprivate let span: SPSourceSpan
-    fileprivate init(_ span: SPSourceSpan) { self.span = span }
+    // Only the original complete output payload may carry this permission.
+    // A checked child span cannot invent an original delimiter.
+    fileprivate let plainOutputEnd: Bool
+    fileprivate init(_ span: SPSourceSpan, plainOutputEnd: Bool = false) {
+        self.span = span
+        self.plainOutputEnd = plainOutputEnd
+    }
     var range: Range<Int> { span.range }
 
     func child(_ range: Range<Int>, source: SPSourceBuffer) throws -> SOOwnedPayload {
@@ -64,7 +70,8 @@ struct SOExpressionReader {
         owner = payload
         reader = try SPExpressionReader(source: source, span: payload.span, mode: mode,
                                         extensionProfile: extensionProfile,
-                                        depthLimit: depthLimit, budget: budget)
+                                        depthLimit: depthLimit, budget: budget,
+                                        plainOutputEnd: payload.plainOutputEnd)
     }
     var budget: SPBudget { reader.budget }
     var headerOffset: Int { reader.headerOffset }
@@ -637,7 +644,7 @@ struct SOFrameTape {
         }
         guard let range = events[index].payload,
               let span = source.span(range.lowerBound, range.upperBound) else { throw SPFailure.invalidOwnership }
-        return SOOwnedPayload(span)
+        return SOOwnedPayload(span, plainOutputEnd: events[index].role == .output && !events[index].rightTrim)
     }
     func executablePayload(frame index: Int, source: SPSourceBuffer) throws -> SPSourceSpan {
         guard source.identity === self.source.identity, events.indices.contains(index),

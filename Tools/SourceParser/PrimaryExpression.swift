@@ -8,6 +8,7 @@ struct SPExpressionReader {
     private let mode: LiquidSyntaxMode
     private let extensionProfile: LiquidExtensionProfile
     private let depthLimit: Int
+    private let plainOutputEnd: Bool
     private(set) var budget: SPBudget
     private var parsingCondition = false
     private var parsingHeaderOperand = false
@@ -15,11 +16,12 @@ struct SPExpressionReader {
 
     init(source: SPSourceBuffer, span: SPSourceSpan, mode: LiquidSyntaxMode,
          extensionProfile: LiquidExtensionProfile = .standard,
-         depthLimit: Int, budget: SPBudget) throws {
+         depthLimit: Int, budget: SPBudget, plainOutputEnd: Bool = false) throws {
         cursor = try source.cursor(in: span)
         self.mode = mode
         self.extensionProfile = extensionProfile
         self.depthLimit = depthLimit
+        self.plainOutputEnd = plainOutputEnd
         self.budget = budget
     }
 
@@ -458,11 +460,22 @@ struct SPExpressionReader {
     mutating func expression(allowEmpty: Bool = false, assignmentRHS: Bool = false,
                              checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> SPExpressionOutcome {
         do {
-            switch mode {
-            case .lax: return try expressionBody(allowEmpty: allowEmpty, assignmentRHS: assignmentRHS, lax: true, checkpoint: checkpoint)
-            case .strict: return try expressionBody(allowEmpty: allowEmpty, assignmentRHS: assignmentRHS, lax: false, checkpoint: checkpoint)
-            case .strict2: return try expressionBody(allowEmpty: allowEmpty, assignmentRHS: assignmentRHS, lax: false, checkpoint: checkpoint)
+            let outcome = try expressionBody(allowEmpty: allowEmpty, assignmentRHS: assignmentRHS,
+                                             lax: mode == .lax, checkpoint: checkpoint)
+            if case .recovered(_, let witnesses) = outcome {
+                guard !witnesses.isEmpty else { throw SPFailure.invalidOwnership }
+                var previousEnd = cursor.span.start.offset
+                for witness in witnesses {
+                    try budget.step(.validation)
+                    guard cursor.span.contains(witness.span),
+                          witness.span.start.offset >= previousEnd,
+                          witness.span.start.offset < witness.span.end.offset else {
+                        throw SPFailure.invalidOwnership
+                    }
+                    previousEnd = witness.span.end.offset
+                }
             }
+            return outcome
         } catch let failure as SPFailure {
             return .rejected(failure)
         }
@@ -479,16 +492,16 @@ struct SPExpressionReader {
             return root
         }
         let base: LiquidExpression
-        var pendingRecovery: SPRecovery?
+        var pendingRecoveries: [SPRecovery] = []
         if lax, allowEmpty, cursor.current == 45,
            let next = try following(), isASCIISpace(next) {
-            pendingRecovery = try leadingDashPrefix(checkpoint: checkpoint)
+            pendingRecoveries.append(try leadingDashPrefix(checkpoint: checkpoint))
             base = try make(.variable(InlineString("-"))).expression
         } else if lax, allowEmpty, cursor.current == 91 {
             let term = try primaryMachine(.start(remaining: depthLimit, rangeEndpoint: false),
                                           terminalBareBracketStart: cursor.offset)
             if let recovery = term.recovery {
-                return .recovered(term.expression, recovery)
+                return .recovered(term.expression, [recovery])
             }
             base = term.expression
         } else {
@@ -497,9 +510,9 @@ struct SPExpressionReader {
         var filters: [Filter] = []
         while let byte = cursor.current {
             if byte != 124 {
-                // Do not lose an earlier owned witness by publishing a
-                // second recovery through a single-span outcome.
-                if let recovery = pendingRecovery {
+                // Terminal suffix composition is outside this lexical-only
+                // increment. Keep the prior leading-dash/suffix refusal.
+                if let recovery = pendingRecoveries.first {
                     let reason = recovery.diagnostic == "Interpreted leading lax dash root"
                         ? "combined leading dash and suffix recovery"
                         : "combined lexical and suffix recovery"
@@ -517,7 +530,7 @@ struct SPExpressionReader {
                     try budget.step(.validation)
                     try budget.step(.expression)
                     return .recovered(.filtered(expr: base, filters: filters),
-                                      SPRecovery(diagnostic: "Ignored terminal filtered closing parenthesis", span: span))
+                                      [SPRecovery(diagnostic: "Ignored terminal filtered closing parenthesis", span: span)])
                 }
                 if lax, assignmentRHS, filters.isEmpty, precededBySpace() {
                     return try recoverTerminalValueSuffix(base, assignment: true, checkpoint: checkpoint)
@@ -555,10 +568,10 @@ struct SPExpressionReader {
             let name = try identifier(predicate: false)
             try skipSpace()
             if lax, allowEmpty, cursor.current == 36 {
-                guard pendingRecovery == nil else {
-                    throw SPFailure.unsupported("combined output lexical recovery", cursor.offset)
+                guard pendingRecoveries.first?.diagnostic != "Interpreted leading lax dash root" else {
+                    throw SPFailure.unsupported("combined leading dash and lexical recovery", cursor.offset)
                 }
-                pendingRecovery = try filterNameDollarJunk(checkpoint: checkpoint)
+                pendingRecoveries.append(try filterNameDollarJunk(checkpoint: checkpoint))
             }
             var arguments: [LiquidExpression] = []
             var namedArguments: [NamedFilterArgument] = []
@@ -572,10 +585,10 @@ struct SPExpressionReader {
                 if lax, allowEmpty, arguments.count == 1, namedArguments.isEmpty,
                    case .literal(.string) = arguments[0],
                    let byte = cursor.current, byte == 34 || byte == 39 {
-                    guard pendingRecovery == nil else {
-                        throw SPFailure.unsupported("combined output lexical recovery", cursor.offset)
+                    guard pendingRecoveries.first?.diagnostic != "Interpreted leading lax dash root" else {
+                        throw SPFailure.unsupported("combined leading dash and lexical recovery", cursor.offset)
                     }
-                    pendingRecovery = try pairedFilterQuoteJunk(delimiter: byte, checkpoint: checkpoint)
+                    pendingRecoveries.append(try pairedFilterQuoteJunk(delimiter: byte, checkpoint: checkpoint))
                 }
             }
             try budget.step(.expression)
@@ -588,14 +601,14 @@ struct SPExpressionReader {
             try budget.step(.expression)
             value = .filtered(expr: base, filters: filters)
         }
-        if let pendingRecovery { return .recovered(value, pendingRecovery) }
+        if !pendingRecoveries.isEmpty { return .recovered(value, pendingRecoveries) }
         return .success(value)
     }
 
     // The filter name was already parsed as an identifier. A run of '$'
-    // bytes before an explicit colon/pipe is lexical junk, not part of the
-    // name and never a lookup. Terminal delimiter/trim distinctions remain
-    // outside this slice: do not inspect bytes beyond the owned payload.
+    // bytes before a colon/pipe or a sealed plain output end is lexical junk,
+    // not part of the name and never a lookup. Trim-marked ends remain distinct.
+    // The end permission is minted by the tape; no out-of-owner byte inspection.
     private mutating func filterNameDollarJunk(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPRecovery {
         let start = cursor.offset
         checkpoint?("filter-dollar-junk", start)
@@ -604,11 +617,14 @@ struct SPExpressionReader {
         while cursor.current == 36 { try advance() }
         let end = cursor.offset
         try skipRecoveryWhitespace()
-        guard let boundary = cursor.current else {
-            throw SPFailure.unsupported("terminal filter dollar junk outside slice", start)
-        }
-        guard boundary == 58 || boundary == 124 else {
-            throw SPFailure.syntax("Unexpected character $", start)
+        if let boundary = cursor.current {
+            guard boundary == 58 || boundary == 124 else {
+                throw SPFailure.syntax("Unexpected character $", start)
+            }
+        } else {
+            guard plainOutputEnd else {
+                throw SPFailure.syntax("Unexpected character $", start)
+            }
         }
         guard let span = cursor.source.span(start, end), cursor.span.contains(span) else {
             throw SPFailure.invalidOwnership
@@ -644,10 +660,17 @@ struct SPExpressionReader {
             throw SPFailure.unsupported("unpaired lax filter quote fragment", start)
         }
         try advance()
-        let end = cursor.offset
+        var end = cursor.offset
         try skipRecoveryWhitespace()
-        guard cursor.current == nil || cursor.current == 124 else {
-            throw SPFailure.unsupported("lax filter quote trailing junk outside slice", cursor.offset)
+        // The retained lexer skips the bytes after the matched stray quote
+        // until its next pipe/end. Admit only simple ASCII word-like junk
+        // within this sealed owner; no extra quote, dollar, brace or operator.
+        while let byte = cursor.current, byte != 124 {
+            guard isASCIILetterOrUnderscore(byte) || isDigit(byte) || byte == 45 || isASCIISpace(byte) else {
+                throw SPFailure.unsupported("ambiguous lax filter quote trailing junk", cursor.offset)
+            }
+            try advance()
+            if !isASCIISpace(byte) { end = cursor.offset }
         }
         guard let span = cursor.source.span(start, end), cursor.span.contains(span) else {
             throw SPFailure.invalidOwnership
@@ -747,7 +770,7 @@ struct SPExpressionReader {
         checkpoint?("\(owner)-validation", cursor.offset)
         try Task.checkCancellation()
         try budget.step(.validation)
-        return .recovered(base, SPRecovery(diagnostic: "Ignored single lax \(owner) suffix", span: span))
+        return .recovered(base, [SPRecovery(diagnostic: "Ignored single lax \(owner) suffix", span: span)])
     }
 
     // Only the entire suffix "!" or "! true" is admitted. No later token,
@@ -774,7 +797,7 @@ struct SPExpressionReader {
             throw SPFailure.invalidOwnership
         }
         try budget.step(.validation)
-        return .recovered(base, SPRecovery(diagnostic: "Ignored standalone exclamation suffix", span: span))
+        return .recovered(base, [SPRecovery(diagnostic: "Ignored standalone exclamation suffix", span: span)])
     }
 
     // Admit the reviewed ASCII digit-leading root as a terminal output,
@@ -850,7 +873,7 @@ struct SPExpressionReader {
         checkpoint?("digit-validation", tokenEnd)
         try Task.checkCancellation()
         try budget.step(.validation)
-        return .recovered(expression, SPRecovery(diagnostic: "Interpreted digit-leading lax root", span: span))
+        return .recovered(expression, [SPRecovery(diagnostic: "Interpreted digit-leading lax root", span: span)])
     }
 
     private func isASCIILetterOrUnderscore(_ byte: UInt8) -> Bool {
@@ -882,7 +905,7 @@ struct SPExpressionReader {
         checkpoint?("call-validation", cursor.offset)
         try Task.checkCancellation()
         try budget.step(.validation)
-        return .recovered(base, SPRecovery(diagnostic: "Ignored empty call suffix", span: span))
+        return .recovered(base, [SPRecovery(diagnostic: "Ignored empty call suffix", span: span)])
     }
 
     // The source is immutable and the cursor remains inside its owned span.

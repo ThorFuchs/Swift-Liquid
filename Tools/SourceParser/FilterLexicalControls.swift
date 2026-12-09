@@ -168,11 +168,86 @@ private struct Vector {
             }
         }
 
+        // Successor dispositions: preserve the predecessor IDs and source
+        // bytes. Three prior experimental scope refusals now require actual
+        // legacy/native parity, with strict/strict2 neighbors.
+        let lexicalCombinations: [(String, String, String, [String], [String])] = [
+            ("terminal-dollar-scope", "{{ 'x' | upcase$$ }}", "X", [dollar], ["$$"]),
+            ("quote-trailing-junk-scope", "{{ 'abc' | append:\"x\"\" | z\"junk | append: \"q\" }}", "abcxq",
+             [quote], ["\" | z\"junk"]),
+            ("combined-recovery-scope", "{{ 'x' | append$$:\"q\"\" | z\" }}", "xq",
+             [dollar, quote], ["$$", "\" | z\""]),
+            ("repeated-filter-dollar", "{{ 'x' | upcase$$ | append$$$: '!' }}", "X!",
+             [dollar, dollar], ["$$", "$$$"]),
+            ("combined-terminal-dollar", "{{ 'x' | append$$:\"q\"\" | z\" | upcase$$ }}", "XQ",
+             [dollar, quote, dollar], ["$$", "\" | z\"", "$$"])
+        ]
+        for mode in modes {
+            for (id, source, expected, reasons, fragments) in lexicalCombinations {
+                var stage = "legacy parse"
+                var legacyReason: String?
+                var nativeReason: String?
+                do {
+                    if mode == .lax {
+                        let before = try LiquidTemplate(source, syntaxMode: mode)
+                        stage = "native parse"
+                        let after = try native(source, mode: mode)
+                        stage = "AST and ordered witnesses"
+                        try require(try outputExpression(before) == outputExpression(after.template), "Filter AST differs")
+                        try require(try engine.inspect(before) == engine.inspect(after.template), "Inspection differs")
+                        try require(after.template.source.utf8.elementsEqual(source.utf8) &&
+                                    after.template.syntaxMode == mode &&
+                                    after.recoveries.map(\.diagnostic) == reasons, "Source, mode or reasons differ")
+                        let bytes = Array(source.utf8)
+                        var previousEnd = 0
+                        var actual: [String] = []
+                        for witness in after.recoveries {
+                            let range = witness.span.range
+                            try require(range.lowerBound >= previousEnd && range.upperBound <= bytes.count &&
+                                        !range.isEmpty, "Recovery spans overlap or escape")
+                            actual.append(String(decoding: bytes[range], as: UTF8.self))
+                            previousEnd = range.upperBound
+                        }
+                        try require(actual == fragments, "Recovery fragments differ")
+                        stage = "render"
+                        let a = try await engine.renderWithDiagnostics(before, context: context)
+                        let b = try await engine.renderWithDiagnostics(after.template, context: context)
+                        let c = try await engine.render(after.template, context: context)
+                        try require(a.output == expected && b.output == a.output && c == a.output &&
+                                    a.diagnostics.isEmpty && b.diagnostics.isEmpty, "Output or diagnostics changed")
+                        let m1 = try await engine.renderWithMetrics(before, context: context)
+                        let m2 = try await engine.renderWithMetrics(after.template, context: context)
+                        try require(m1.metrics.renderSteps == m2.metrics.renderSteps && m1.output == m2.output,
+                                    "Render work differs")
+                    } else {
+                        legacyReason = try rejected { _ = try LiquidTemplate(source, syntaxMode: mode) }
+                        stage = "native rejection"
+                        nativeReason = try rejected({ _ = try native(source, mode: mode) }, experimental: true)
+                    }
+                    report(id, mode, "passed", legacyReason: legacyReason, nativeReason: nativeReason)
+                } catch {
+                    report(id, mode, "failed", error: "\(stage): \(error)",
+                           legacyReason: legacyReason, nativeReason: nativeReason)
+                }
+            }
+            // A trim marker is not a plain output close. Its exact physical
+            // boundary must not be inferred from the shortened payload.
+            let source = "{{ 'x' | upcase$$ -}}"
+            var legacyReason: String?
+            var nativeReason: String?
+            do {
+                legacyReason = try rejected { _ = try LiquidTemplate(source, syntaxMode: mode) }
+                nativeReason = try rejected({ _ = try native(source, mode: mode) }, experimental: true)
+                report("terminal-dollar-trim-rejected", mode, "passed",
+                       legacyReason: legacyReason, nativeReason: nativeReason)
+            } catch {
+                report("terminal-dollar-trim-rejected", mode, "failed", error: String(describing: error),
+                       legacyReason: legacyReason, nativeReason: nativeReason)
+            }
+        }
         for (id, source) in [
-            ("terminal-dollar-scope", "{{ 'x' | upcase$$ }}"),
-            ("quote-trailing-junk-scope", "{{ 'abc' | append:\"x\"\" | z\"junk | append: \"q\" }}"),
             ("unmatched-quote-frame-scope", "{{ 'abc' | append:'x'\" }}"),
-            ("combined-recovery-scope", "{{ 'x' | append$$:\"q\"\" | z\" }}")
+            ("quote-trailing-dollar-scope", "{{ 'abc' | append:\"x\"\" | z\"$junk | append: \"q\" }}")
         ] {
             do {
                 let reason = try rejected({ _ = try native(source, mode: .lax) }, experimental: true)
@@ -227,10 +302,10 @@ private struct Vector {
             report("filter-lexical-cancellation", .lax, "passed")
         } catch { report("filter-lexical-cancellation", .lax, "failed", error: String(describing: error)) }
 
-        try require(rows.count == 59, "Control inventory changed")
+        try require(rows.count == 75, "Control inventory changed")
         let failures = rows.filter { ($0["status"] as? String) != "passed" }
         print(String(decoding: try JSONSerialization.data(withJSONObject: [
-            "scope": "SP03.5B3C1 bounded owned filter lexical recovery only",
+            "scope": "SP03.5B3C2 ordered owned lexical recovery successor",
             "rows": rows, "total": rows.count, "passed": rows.count - failures.count, "failed": failures.count
         ], options: [.prettyPrinted, .sortedKeys]), as: UTF8.self))
         if !failures.isEmpty { exit(1) }
