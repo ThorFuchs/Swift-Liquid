@@ -616,10 +616,31 @@ extension SPAssemblyContext {
     }
 
     typealias TagParts = (name: String, rest: Range<Int>)
-    mutating func tagParts(_ range: Range<Int>) throws -> TagParts {
+    mutating func tagParts(_ range: Range<Int>, rejectionMode: LiquidSyntaxMode? = nil,
+                           rejectionDepth: Int = 1) throws -> TagParts {
         var cursor = range.lowerBound
         try skipSpace(&cursor, end: range.upperBound, phase: .expression)
         if cursor < range.upperBound, source.bytes[cursor] == 35 { return ("#", cursor..<range.upperBound) }
+        if let mode = rejectionMode {
+            if cursor == range.upperBound {
+                try budget.step(.expression)
+                throw SPFailure.syntax("Unexpected token: %}", cursor)
+            }
+            if (48...57).contains(source.bytes[cursor]) {
+                var probe = cursor
+                while probe < range.upperBound && (48...57).contains(source.bytes[probe]) {
+                    try budget.step(.expression); probe += 1
+                }
+                try skipSpace(&probe, end: range.upperBound, phase: .expression)
+                if probe == range.upperBound {
+                    guard let span = source.span(cursor, range.upperBound) else { throw SPFailure.invalidOwnership }
+                    var reader = try SPExpressionReader(source: source, span: span, mode: mode,
+                        depthLimit: rejectionDepth, budget: budget)
+                    defer { budget = reader.budget }
+                    try reader.headerUnexpected()
+                }
+            }
+        }
         let name = try identifier(&cursor, end: range.upperBound)
         return (name.string, cursor..<range.upperBound)
     }

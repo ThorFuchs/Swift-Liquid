@@ -223,6 +223,20 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                         publicReference = "LiquidError:" + String(describing: error)
                     }
                     try require(actual == publicReference, "native public quote diagnostic or location differs")
+                } else if template == "before\n{% endraw %}" {
+                    // The frozen historical framer retains its generic
+                    // rejection; the native public projection now preserves
+                    // the original parser's actual token location.
+                    let historical = LiquidError.syntax(message: "Unexpected closing directive", line: 2, column: 1)
+                    try require(expected == "LiquidError:" + String(describing: historical), "historical opaque closer rejection changed")
+                    let publicReference: String
+                    do {
+                        _ = try LiquidTemplate(template, syntaxMode: mode)
+                        throw CheckFailure(message: "Legacy orphan closer published AST")
+                    } catch let error as LiquidError {
+                        publicReference = "LiquidError:" + String(describing: error)
+                    }
+                    try require(actual == publicReference, "native public opaque closer diagnostic or location differs")
                 } else {
                     try require(expected.hasPrefix("LiquidError:") && expected == actual, "native diagnostic phase and location")
                 }

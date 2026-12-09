@@ -568,7 +568,9 @@ private struct SODirectAssembly: SPAssemblyContext {
                                                        lexicalOwner: .output(frame)), location: location(opening)))
             case .tag, .statement:
                 let payload = try tape.ownedPayload(frame: part.frame, source: source)
-                let parts = try tagParts(payload.range)
+                let rootTag = tape.hasNativeAuthority && frame.role == .tag && liquidParent == nil && blocks.isEmpty
+                let parts = try tagParts(payload.range, rejectionMode: rootTag && !frame.rightTrim ? mode : nil,
+                                         rejectionDepth: limits.nestingDepth)
                 // The retained lexer maps elseif/else_if to the elsif token.
                 // Only canonicalize that dispatch identity; preserve the
                 // actual header span and spelling. Historical direct probes
@@ -609,7 +611,8 @@ private struct SODirectAssembly: SPAssemblyContext {
                 case .elsif, .otherwise, .when:
                     // The current typed block alone grants branch authority.
                     guard let last = blocks.indices.last, blocks[last].liquidParent == liquidParent else {
-                        throw SPFailure.syntax("Unexpected branch directive", opening)
+                        try rejectContextualDirective(dispatchName, parts: parts, frame: frame,
+                            project: rootTag, fallback: "Unexpected branch directive")
                     }
                     try budget.step(.validation)
                     blockCheckpoint?("branch", opening)
@@ -617,7 +620,11 @@ private struct SODirectAssembly: SPAssemblyContext {
                     blocks[last].bodyStart = frame.complete.upperBound
                     switch blocks[last].content {
                     case .conditional(let state):
-                        guard dispatchName != "when" else { throw SPFailure.syntax("Unexpected branch directive", opening) }
+                        guard dispatchName != "when" else {
+                            try rejectContextualDirective(dispatchName, parts: parts, frame: frame,
+                                project: tape.hasNativeAuthority && blocks.count == 1 && liquidParent == nil,
+                                fallback: "Unexpected branch directive")
+                        }
                         if dispatchName == "else" {
                             if state.elseNodes != nil || state.discarded { state.discarded = true }
                             else { state.finishBranch(); state.elseNodes = [] }
@@ -651,9 +658,15 @@ private struct SODirectAssembly: SPAssemblyContext {
                     }
                 case .close(let kind):
                     guard let last = blocks.indices.last, blocks[last].liquidParent == liquidParent else {
-                        throw SPFailure.syntax("Unexpected closing directive", opening)
+                        try rejectContextualDirective(dispatchName, parts: parts, frame: frame,
+                            project: rootTag, fallback: "Unexpected closing directive")
                     }
-                    guard blocks[last].kind == kind else { throw SPFailure.syntax("Mismatched closing directive", opening) }
+                    guard blocks[last].kind == kind else {
+                        let conditional = blocks[last].kind == .conditional || blocks[last].kind == .unless
+                        try rejectContextualDirective(dispatchName, parts: parts, frame: frame,
+                            project: tape.hasNativeAuthority && conditional && blocks.count == 1 && liquidParent == nil,
+                            fallback: "Mismatched closing directive")
+                    }
                     switch kind {
                     case .conditional, .unless:
                         // Preserve the existing reviewed conditional closing
@@ -673,8 +686,12 @@ private struct SODirectAssembly: SPAssemblyContext {
                     let completed = try block.completed(location: blockLocation, budget: &budget)
                     try append(completed)
                 case .ordinary:
+                    let directConditional = blocks.count == 1 && liquidParent == nil &&
+                        (blocks.last?.kind == .conditional || blocks.last?.kind == .unless)
                     try append(directStatement(parts, in: payload, frame: frame,
-                                               plainUnknownDiagnostic: tape.hasNativeAuthority && blocks.isEmpty))
+                                               plainUnknownDiagnostic: tape.hasNativeAuthority && blocks.isEmpty,
+                                               nativeSimpleMarkupDiagnostic: rootTag ||
+                                                    (tape.hasNativeAuthority && directConditional && frame.role == .tag)))
                 }
             case .liquid:
                 guard frame.payload != nil else { throw SPFailure.invalidOwnership }
@@ -1148,8 +1165,58 @@ private struct SODirectAssembly: SPAssemblyContext {
         return (source.value(start..<rawEnd), (position + 1)..<end)
     }
 
+    // Rejection-only proof for an empty header or one simple complete
+    // lexeme. No semantic reading of unknown-tag markup, no new payload.
+    // More complex lexical precedence and discarded-case ownership stay open.
+    private mutating func hasSimpleRejectionMarkup(_ range: Range<Int>) throws -> Bool {
+        var position = range.lowerBound
+        let end = range.upperBound
+        try skipSpace(&position, end: end, phase: .expression)
+        if position == end { return true }
+        let first = source.bytes[position]
+        if identifierStart(first) {
+            let bytes = source.bytes[position..<end]
+            guard let prefix = try SOFilterNameGrammar.scan(bytes, charge: {
+                try budget.step(.expression)
+            }) else { return false }
+            position += prefix.byteCount
+        } else if first == 34 || first == 39 {
+            position += 1
+            while position < end {
+                try budget.step(.expression)
+                let byte = source.bytes[position]
+                if byte == first { break }
+                guard (65...90).contains(byte) || (97...122).contains(byte) ||
+                        (48...57).contains(byte) || byte == 95 || byte == 45 || byte == 32 else { return false }
+                position += 1
+            }
+            guard position < end else { return false }
+            position += 1
+        } else { return false }
+        try skipSpace(&position, end: end, phase: .expression)
+        return position == end
+    }
+
+    private mutating func rejectContextualDirective(_ name: String, parts: TagParts, frame: SOFrameEvent,
+                                                    project: Bool, fallback: String) throws -> Never {
+        if project, frame.role == .tag, try hasSimpleRejectionMarkup(parts.rest) {
+            try budget.step(.validation)
+            try Task.checkCancellation()
+            let tokenStart = parts.rest.lowerBound - parts.name.utf8.count
+            if name == "endifchanged" {
+                throw retained(ParserError.unknownTag(name))
+            }
+            if name == "elsif" {
+                throw SPFailure.syntax("Unknown tag '\(name)'", tokenStart)
+            }
+            throw SPFailure.syntax("Unexpected token: \(name)", tokenStart)
+        }
+        throw SPFailure.syntax(fallback, frame.complete.lowerBound)
+    }
+
     private mutating func directStatement(_ parts: TagParts, in owner: SOOwnedPayload, frame: SOFrameEvent,
-                                          plainUnknownDiagnostic: Bool) throws -> ASTNode {
+                                          plainUnknownDiagnostic: Bool,
+                                          nativeSimpleMarkupDiagnostic: Bool = false) throws -> ASTNode {
         let position = frame.complete.lowerBound
         let lexicalOwner: SODirectLexicalOwner? = frame.role == .tag
             ? .tag(frame, name: parts.name, rest: parts.rest) : nil
@@ -1183,13 +1250,15 @@ private struct SODirectAssembly: SPAssemblyContext {
             // nonempty or ambiguous markup still require their own policy.
             // In particular, do not shadow the case pre-branch discard
             // semantics or the legacy liquid comment-prefix rewriting.
-            if plainUnknownDiagnostic,
+            if plainUnknownDiagnostic || nativeSimpleMarkupDiagnostic,
                SPExpressionReader.headerKeyword(parts.name) == nil,
                !["#", "doc", "enddoc", "ifchanged", "endifchanged"].contains(parts.name),
                !(frame.role == .statement && parts.name.hasPrefix("comment")) {
                 var cursor = parts.rest.lowerBound
                 try skipSpace(&cursor, end: parts.rest.upperBound, phase: .expression)
-                if cursor == parts.rest.upperBound {
+                let simpleMarkup = nativeSimpleMarkupDiagnostic
+                    ? try hasSimpleRejectionMarkup(cursor..<parts.rest.upperBound) : false
+                if cursor == parts.rest.upperBound || simpleMarkup {
                     try budget.step(.validation)
                     try Task.checkCancellation()
                     // Legacy unknownTag has no source coordinate.

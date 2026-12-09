@@ -134,12 +134,17 @@ struct SOOwnedPayload {
     // Child and header-operand owners deliberately do not inherit
     // complete-output authority, even for an equal-sized child span.
     fileprivate let outputAuthority: SOOutputAuthority
+    // Native policy provenance survives checked children, but does not
+    // confer complete-output authority, a new frame, or a delimiter.
+    fileprivate let nativeGrammar: Bool
     fileprivate init(_ span: SPSourceSpan, plainOutputEnd: Bool = false,
-                     terminalStrayQuote: Int? = nil, outputAuthority: SOOutputAuthority = .none) {
+                     terminalStrayQuote: Int? = nil, outputAuthority: SOOutputAuthority = .none,
+                     nativeGrammar: Bool = false) {
         self.span = span
         self.plainOutputEnd = plainOutputEnd
         self.terminalStrayQuote = terminalStrayQuote
         self.outputAuthority = outputAuthority
+        self.nativeGrammar = nativeGrammar
     }
     var range: Range<Int> { span.range }
 
@@ -148,7 +153,7 @@ struct SOOwnedPayload {
               let child = source.span(range.lowerBound, range.upperBound), span.contains(child) else {
             throw SPFailure.invalidOwnership
         }
-        return SOOwnedPayload(child)
+        return SOOwnedPayload(child, nativeGrammar: nativeGrammar)
     }
 }
 
@@ -175,7 +180,8 @@ struct SOExpressionReader {
                                         terminalStrayQuote: payload.terminalStrayQuote,
                                         ownedLexicalDiagnostics: ownedLexicalDiagnostics,
                                         ownedOutputDiagnostics: completeOutput && ownedLexicalDiagnostics,
-                                        nativeOutputGrammar: completeOutput && payload.outputAuthority == .native)
+                                        nativeOutputGrammar: completeOutput && payload.outputAuthority == .native,
+                                        nativeOwnedGrammar: payload.nativeGrammar)
     }
     var budget: SPBudget { reader.budget }
     var headerOffset: Int { reader.headerOffset }
@@ -244,7 +250,7 @@ struct SOExpressionReader {
         try requireHeaderAuthority()
         let result = try reader.headerOperand(cycleDotLookup: cycleDotLookup)
         guard owner.span.contains(result.consumed) else { throw SPFailure.invalidOwnership }
-        return (result.expression, SOOwnedPayload(result.consumed))
+        return (result.expression, SOOwnedPayload(result.consumed, nativeGrammar: owner.nativeGrammar))
     }
     mutating func requireHeaderEnd() throws {
         try requireHeaderAuthority()
@@ -564,7 +570,22 @@ struct SOFrameTape {
                     trimNext = header.rightTrim
                     continue
                 }
-                if let word = tag?.word, ["endraw", "endcomment", "enddoc"].contains(word) {
+                if let tag, ["endraw", "endcomment", "enddoc"].contains(tag.word) {
+                    // A standalone opaque closer cannot open a block or
+                    // mint a payload. Preserve the legacy public projection
+                    // for the plain, completely bounded closing directive.
+                    var tail = tag.end
+                    while tail < admittedBytes.count && isASCIISpace(admittedBytes[tail]) {
+                        try cursor.budget.step(.framing); tail += 1
+                    }
+                    if pair(tail, 37, 125) {
+                        while cursor.position < tail + 2 { try cursor.advance() }
+                        try Task.checkCancellation()
+                        if tag.word == "enddoc" {
+                            throw LiquidError.syntax(message: "Unknown tag 'enddoc'", line: nil, column: nil)
+                        }
+                        throw SPFailure.syntax("Unknown tag '\(tag.word)'", tag.end - tag.word.utf8.count)
+                    }
                     throw SPFailure.syntax("Unexpected closing directive", start)
                 }
                 if let tag, tag.word == "raw" || tag.word == "comment" || tag.word == "doc" {
@@ -982,7 +1003,7 @@ struct SOFrameTape {
         let authority: SOOutputAuthority = events[index].role == .output
             ? (nativeAuthority ? .native : .historical) : .none
         return SOOwnedPayload(span, plainOutputEnd: authority != .none && !events[index].rightTrim,
-                              terminalStrayQuote: quote, outputAuthority: authority)
+                              terminalStrayQuote: quote, outputAuthority: authority, nativeGrammar: nativeAuthority)
     }
     func executablePayload(frame index: Int, source: SPSourceBuffer) throws -> SPSourceSpan {
         guard terminalQuoteCandidate?.frame != index,

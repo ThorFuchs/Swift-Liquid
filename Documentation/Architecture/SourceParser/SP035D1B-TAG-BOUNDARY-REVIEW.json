@@ -2694,6 +2694,657 @@
         "No unsafe capture conversion, host callbacks, unbounded inputs or storefront implementation. Ruby applies to standard profile only.",
         "Preserve expected tag policy and original evidence; actual outcomes require review, not a blanket PASS. W1.3 remains mandatory."
       ]
+    },
+    "w12bResultReview": {
+      "status": "REVIEWED_COMPLETE_CHARACTERIZATION_REPAIR_CANDIDATE_PENDING",
+      "source": {
+        "commit": "a208e37c5fe39b2daa94e60c3dd6dd25b4e93875",
+        "tree": "705d0aa3295b78610aca27d128b10b370bb908a5"
+      },
+      "evidence": {
+        "name": "W12BResult.json",
+        "bytes": 801309,
+        "sha256": "44a4d6876d619be100f49041546b70cbb3fe9486a05c28cf0a8d71345b00356c"
+      },
+      "originalReceipts": {
+        "swiftSHA256": "4ba486dbbd436e5704f97635b070b108ae4e28eeaf4020882a75b13722b8507a",
+        "rubySHA256": "fc1773b493b2558fe2500571ee698f396bff8fcf8a7d2b988044bffee2975359",
+        "inputManifestSHA256": "731c850a6246bfab162823a61409a9fcd035eae1f76694c552adc5e32b997a0a"
+      },
+      "audit": {
+        "sourceCases": 94,
+        "swiftRows": 564,
+        "referenceRows": 282,
+        "sourceBytesExact": 564,
+        "uniqueSwiftKeys": 564,
+        "uniqueRubyKeys": 282,
+        "caseManifestCanonicalBytes": 12996,
+        "caseManifestFNV1a64": "628bd5ae933bfe8f",
+        "classificationRecomputed": true,
+        "profileSemanticDifferences": 0,
+        "exact": 268,
+        "different": 296,
+        "positiveTagExact": 126,
+        "cleanRenderRegression": 42,
+        "runtimeDiagnosticRegression": 4,
+        "bothRejectDifferent": 250,
+        "experimentalUnsupported": 152,
+        "legacySyntaxNativeUnsupported": 116,
+        "nativeSuccessfulLegacyRejected": 0
+      },
+      "ruby": {
+        "pin": "4e39ae4cc3da73921923c0669e0fc84a66b2f696",
+        "version": "5.14.0",
+        "ruby": "4.0.1",
+        "exit": 0,
+        "cleanOutputExact": 76,
+        "bothParseRejected": 124,
+        "renderReview": 32,
+        "rejectionReview": 50,
+        "scope": "standard profile only; historical reference rows joined by ID/mode. Raw reference inputs and stderr not independently rehashed."
+      },
+      "repair": {
+        "status": "IMPLEMENTED_TARGET_EXECUTION_PENDING",
+        "targetedRows": 226,
+        "targets": [
+          {
+            "id": "orphan-elsif",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "orphan-else",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "orphan-endif",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "orphan-endunless",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "orphan-when",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "orphan-endcase",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "orphan-endfor",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "orphan-endtablerow",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "orphan-endcapture",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "orphan-endifchanged",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "orphan-endcomment",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "orphan-endraw",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "orphan-enddoc",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "excluded-markup-form",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "excluded-markup-paginate",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "excluded-markup-section",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "excluded-markup-schema",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "excluded-markup-layout",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "excluded-markup-javascript",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "excluded-markup-stylesheet",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "wrong-owner-when",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "wrong-owner-endfor",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "unknown-nonempty-tag",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "unknown-in-block",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "tag-nonidentifier",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "tag-empty",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "numeric-filter-name",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "quoted-filter-name",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "assign-reserved-suffix",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "assign-punctuation-suffix",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "strict-reserved-filter-tail",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "single-equals-no-rhs",
+            "modes": [
+              "lax",
+              "strict",
+              "strict2"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "combined-dash-dollar",
+            "modes": [
+              "lax"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "combined-dash-quote",
+            "modes": [
+              "lax"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "quote-inert-dollar",
+            "modes": [
+              "lax"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "quote-paired-punctuation-tail",
+            "modes": [
+              "lax"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "dash-inert-brace",
+            "modes": [
+              "lax"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "assign-multiline-dash",
+            "modes": [
+              "lax"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "assign-comparison-suffix",
+            "modes": [
+              "lax"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "output-two-number-tail",
+            "modes": [
+              "lax"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "output-exclamation-false",
+            "modes": [
+              "lax"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "digit-leading-extra-tail",
+            "modes": [
+              "lax"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "strict-number-range-tail",
+            "modes": [
+              "lax"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "adjacent-logical",
+            "modes": [
+              "lax"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "adjacent-contains",
+            "modes": [
+              "lax"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "condition-pipe",
+            "modes": [
+              "lax",
+              "strict"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          },
+          {
+            "id": "condition-literal-operator",
+            "modes": [
+              "lax",
+              "strict"
+            ],
+            "profiles": [
+              "standard",
+              "closedSystemV1"
+            ],
+            "expected": "exactLegacyObservation"
+          }
+        ],
+        "baselineExactMustRemain": 268,
+        "untargetedDifferentBefore": 70,
+        "contract": "No count-only success. Match original case/source/mode/profile and retained legacy observation; every targeted row must match legacy phase, reason and coordinates or output/inspection/diagnostics. Retain all exact baseline observations; report every remaining difference. Original Ruby rows remain historical only."
+      },
+      "open": [
+        "Later executable frames after stray quotes and trim-marked unmatched quote. Do not grant executable framing authority from an ambiguous quote.",
+        "Genuine invalid doc opening diagnostic presentation. Complex lexical precedence, raw-brace and quoted-pipe ambiguities and terminal-call refusal contract.",
+        "Liquid raw/doc inner line-owner compatibility: 12 Swift clean render rows but Ruby rejects; do not silently drop prior Swift behavior or introduce a rewrite.",
+        "All generic source-site reachability obligations and W1.3 final exact-source replay. Six numeric safety rows not executed against unsafe historical path."
+      ],
+      "limitations": [
+        "Evidence read and recomputed from uploaded derived JSON; original raw T7 files not rehashed independently. No execution of the repair candidate by reviewer.",
+        "The new 226 targets are intended corrections, not measured passes. A site link is not proof of reachability or closure. No production cutover or scope change."
+      ]
     }
   }
 }
