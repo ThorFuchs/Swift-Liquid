@@ -58,10 +58,12 @@ struct SOExpressionReader {
     private var reader: SPExpressionReader
     private let owner: SOOwnedPayload
     init(source: SPSourceBuffer, payload: SOOwnedPayload, mode: LiquidSyntaxMode,
+         extensionProfile: LiquidExtensionProfile = .standard,
          depthLimit: Int, budget: SPBudget) throws {
         guard source.identity === payload.span.start.identity else { throw SPFailure.invalidOwnership }
         owner = payload
         reader = try SPExpressionReader(source: source, span: payload.span, mode: mode,
+                                        extensionProfile: extensionProfile,
                                         depthLimit: depthLimit, budget: budget)
     }
     var budget: SPBudget { reader.budget }

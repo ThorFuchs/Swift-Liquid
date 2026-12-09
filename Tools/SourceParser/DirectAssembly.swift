@@ -9,11 +9,12 @@ struct SODirectResult {
 }
 
 extension LiquidTemplate {
-    fileprivate init(spDirectAST: ASTNode, original: String, mode: LiquidSyntaxMode) {
+    fileprivate init(spDirectAST: ASTNode, original: String, mode: LiquidSyntaxMode,
+                     extensionProfile: LiquidExtensionProfile) {
         self.ast = spDirectAST
         self.source = original
         self.syntaxMode = mode
-        self.extensionProfile = .standard
+        self.extensionProfile = extensionProfile
     }
 }
 
@@ -260,8 +261,9 @@ struct SONativeInvocation: ~Copyable {
         self.budget = budget
     }
 
-    consuming func finish(mode: LiquidSyntaxMode) throws -> SODirectResult {
-        var parser = try SPParser(sealedTape: tape, mode: mode, limits: limits, budget: budget)
+    consuming func finish(mode: LiquidSyntaxMode, extensionProfile: LiquidExtensionProfile = .standard) throws -> SODirectResult {
+        var parser = try SPParser(sealedTape: tape, mode: mode, extensionProfile: extensionProfile,
+                                  limits: limits, budget: budget)
         return try parser.parseDirect(tape: tape)
     }
 }
@@ -269,13 +271,16 @@ struct SONativeInvocation: ~Copyable {
 extension SPParser {
     // The budget is the invocation-owned budget returned by source admission
     // and framing. This initializer remains internal to the experiment.
-    fileprivate init(sealedTape: SOFrameTape, mode: LiquidSyntaxMode, limits: LiquidLimits, budget: SPBudget) throws {
+    fileprivate init(sealedTape: SOFrameTape, mode: LiquidSyntaxMode,
+                     extensionProfile: LiquidExtensionProfile = .standard,
+                     limits: LiquidLimits, budget: SPBudget) throws {
         try limits.validate()
         try Task.checkCancellation()
         let source = sealedTape.sourceBuffer
         guard source.bytes.count <= limits.sourceBytes else { throw LiquidError.limitExceeded("sourceBytes") }
         self.source = source
         self.mode = mode
+        self.extensionProfile = extensionProfile
         self.limits = limits
         self.budget = budget
         afterCompletion = nil
@@ -474,13 +479,15 @@ extension SPParser {
         try validateTemplate(ast, limits: limits)
         try budget.step(.completion)
         afterCompletion?()
-        return SODirectResult(template: LiquidTemplate(spDirectAST: ast, original: source.text, mode: mode),
+        return SODirectResult(template: LiquidTemplate(spDirectAST: ast, original: source.text, mode: mode,
+                                                       extensionProfile: extensionProfile),
                               tape: tape, work: budget.work, recoveries: recoveries)
     }
 
 
     private mutating func directExpression(_ payload: SOOwnedPayload, allowEmpty: Bool = false) throws -> LiquidExpression {
         var expression = try SOExpressionReader(source: source, payload: payload, mode: mode,
+                                                extensionProfile: extensionProfile,
                                                 depthLimit: limits.nestingDepth, budget: budget)
         defer { budget = expression.budget }
         switch try expression.expression(allowEmpty: allowEmpty, checkpoint: recoveryCheckpoint) {
@@ -497,6 +504,7 @@ extension SPParser {
 
     private mutating func directCondition(_ payload: SOOwnedPayload) throws -> LiquidExpression {
         var reader = try SOExpressionReader(source: source, payload: payload, mode: mode,
+                                            extensionProfile: extensionProfile,
                                             depthLimit: limits.nestingDepth, budget: budget)
         let value: LiquidExpression
         do { value = try reader.condition(checkpoint: conditionCheckpoint); budget = reader.budget }
@@ -507,6 +515,7 @@ extension SPParser {
 
     private mutating func directCaseValue(_ payload: SOOwnedPayload) throws -> LiquidExpression {
         var reader = try SOExpressionReader(source: source, payload: payload, mode: mode,
+                                            extensionProfile: extensionProfile,
                                             depthLimit: limits.nestingDepth, budget: budget)
         defer { budget = reader.budget }
         let value = try reader.headerCaseOperand()
@@ -517,6 +526,7 @@ extension SPParser {
 
     private mutating func directWhenHeader(_ payload: SOOwnedPayload) throws -> [LiquidExpression] {
         var reader = try SOExpressionReader(source: source, payload: payload, mode: mode,
+                                            extensionProfile: extensionProfile,
                                             depthLimit: limits.nestingDepth, budget: budget)
         defer { budget = reader.budget }
         var values = [try reader.headerCaseOperand()]
@@ -539,6 +549,7 @@ extension SPParser {
     private mutating func directForHeader(_ payload: SOOwnedPayload, opening: Int) throws -> SODirectLoopState {
         let blockLocation = location(opening, suppressErrorText: mode != .strict2)
         var reader = try SOExpressionReader(source: source, payload: payload, mode: mode,
+                                            extensionProfile: extensionProfile,
                                             depthLimit: limits.nestingDepth, budget: budget)
         defer { budget = reader.budget }
         let variable = try reader.headerIdentifier()
@@ -616,6 +627,7 @@ extension SPParser {
 
     private mutating func directTableHeader(_ payload: SOOwnedPayload) throws -> (InlineString, LiquidExpression, TableRowParams) {
         var reader = try SOExpressionReader(source: source, payload: payload, mode: mode,
+                                            extensionProfile: extensionProfile,
                                             depthLimit: limits.nestingDepth, budget: budget)
         defer { budget = reader.budget }
         let variable = try reader.headerIdentifier()
@@ -662,6 +674,7 @@ extension SPParser {
 
     private mutating func directCaptureTarget(_ payload: SOOwnedPayload) throws -> InlineString {
         var reader = try SOExpressionReader(source: source, payload: payload, mode: mode,
+                                            extensionProfile: extensionProfile,
                                             depthLimit: limits.nestingDepth, budget: budget)
         defer { budget = reader.budget }
         let name = try reader.headerCaptureTarget()
@@ -671,6 +684,7 @@ extension SPParser {
 
     private mutating func directHeaderEnd(_ payload: SOOwnedPayload) throws {
         var reader = try SOExpressionReader(source: source, payload: payload, mode: mode,
+                                            extensionProfile: extensionProfile,
                                             depthLimit: limits.nestingDepth, budget: budget)
         defer { budget = reader.budget }
         try reader.requireHeaderEnd()
@@ -707,6 +721,7 @@ extension SPParser {
     private mutating func directPartialStatement(isRender: Bool, payload: SOOwnedPayload, opening: Int) throws -> ASTNode {
         let renderLocation = location(opening)
         var reader = try SOExpressionReader(source: source, payload: payload, mode: mode,
+                                            extensionProfile: extensionProfile,
                                             depthLimit: limits.nestingDepth, budget: budget)
         defer { budget = reader.budget }
         let renderNameError = "Syntax error in tag 'render' - Template name must be a quoted string"
@@ -782,6 +797,7 @@ extension SPParser {
 
     private mutating func directLeafStatement(_ name: String, payload: SOOwnedPayload) throws -> ASTNode {
         var reader = try SOExpressionReader(source: source, payload: payload, mode: mode,
+                                            extensionProfile: extensionProfile,
                                             depthLimit: limits.nestingDepth, budget: budget)
         defer { budget = reader.budget }
         switch name {

@@ -6,6 +6,7 @@ import Foundation
 struct SPExpressionReader {
     private var cursor: SPBoundedCursor
     private let mode: LiquidSyntaxMode
+    private let extensionProfile: LiquidExtensionProfile
     private let depthLimit: Int
     private(set) var budget: SPBudget
     private var parsingCondition = false
@@ -13,9 +14,11 @@ struct SPExpressionReader {
     private var partialAttributeJunk = false
 
     init(source: SPSourceBuffer, span: SPSourceSpan, mode: LiquidSyntaxMode,
+         extensionProfile: LiquidExtensionProfile = .standard,
          depthLimit: Int, budget: SPBudget) throws {
         cursor = try source.cursor(in: span)
         self.mode = mode
+        self.extensionProfile = extensionProfile
         self.depthLimit = depthLimit
         self.budget = budget
     }
@@ -1151,13 +1154,21 @@ struct SPExpressionReader {
                         continue
                     }
                     try advance()
+                    let dotEnd = cursor.offset
                     try skipSpace()
                     let propertyStart = cursor.offset
-                    let property = try identifier()
-                    if parsingHeaderOperand, let keyword = headerKeyword(property.string) {
-                        throw SPFailure.syntax("Unexpected token: \(keyword)", propertyStart)
+                    let result: Term
+                    if cursor.current == 36 {
+                        // Only the original adjacent .$ spelling grants system
+                        // grammar authority. A bracket key is never converted.
+                        result = try systemAccess(value, afterDot: dotEnd, limit: remaining)
+                    } else {
+                        let property = try identifier()
+                        if parsingHeaderOperand, let keyword = headerKeyword(property.string) {
+                            throw SPFailure.syntax("Unexpected token: \(keyword)", propertyStart)
+                        }
+                        result = try access(value, key: make(.literal(.string(property))), command: true, limit: remaining)
                     }
-                    let result = try access(value, key: make(.literal(.string(property))), command: true, limit: remaining)
                     state = .lookup(result, remaining: remaining, allowBracket: allowBracket, rangeEndpoint: rangeEndpoint)
                 case 91 where allowBracket:
                     guard remaining > 1 else { throw LiquidError.limitExceeded("nestingDepth") }
@@ -1205,6 +1216,40 @@ struct SPExpressionReader {
                 }
             }
         }
+    }
+
+    // The closed vocabulary is owned by LiquidSystemProperty, not by a
+    // duplicate parser table. Lexical admission consumes the whole bounded
+    // identifier-continue run before checking its exact spelling. Do not
+    // accept a known prefix of an unknown longer property.
+    private mutating func systemAccess(_ base: Term, afterDot: Int, limit: Int) throws -> Term {
+        let start = cursor.offset
+        guard extensionProfile == .closedSystemV1, start == afterDot,
+              cursor.current == 36 else {
+            throw SPFailure.syntax("Unexpected character $", start)
+        }
+        try advance()
+        let nameStart = cursor.offset
+        while let byte = cursor.current, identifierStart(byte) || isDigit(byte) {
+            try advance()
+        }
+        guard cursor.offset > nameStart else {
+            throw SPFailure.syntax("Unexpected character $", start)
+        }
+        let name = cursor.source.value(nameStart..<cursor.offset)
+        guard let property = LiquidSystemProperty(rawValue: name.string) else {
+            throw SPFailure.syntax("Unsupported feature: Unknown system property", start)
+        }
+        switch base.expression {
+        case .variable, .access, .systemAccess: break
+        default:
+            throw SPFailure.syntax("System property requires a lookup base", start)
+        }
+        try budget.step(.validation)
+        let depth = base.depth + 1
+        guard depth <= limit else { throw LiquidError.limitExceeded("nestingDepth") }
+        try budget.step(.expression)
+        return Term(.systemAccess(expr: base.expression, property: property), depth: depth)
     }
 
     private mutating func access(_ base: Term, key: Term, command: Bool, limit: Int) throws -> Term {
@@ -1294,6 +1339,7 @@ struct SPExpressionReader {
 
     private mutating func identifier(predicate: Bool = true, header: Bool = false) throws -> InlineString {
         let start = cursor.offset
+        if cursor.current == 36 { throw SPFailure.syntax("Unexpected character $", start) }
         guard let first = cursor.current, identifierStart(first) else {
             if parsingCondition, mode != .lax {
                 let found: String?

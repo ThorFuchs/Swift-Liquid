@@ -502,6 +502,7 @@ private struct SPConditionalBlock {
 struct SPParser {
     let source: SPSourceBuffer
     let mode: LiquidSyntaxMode
+    let extensionProfile: LiquidExtensionProfile
     let limits: LiquidLimits
     var budget: SPBudget
     let afterCompletion: (@Sendable () -> Void)?
@@ -525,6 +526,8 @@ struct SPParser {
         var budget = SPBudget(bytes: size, ceiling: workCeiling, checkpoint: checkpoint)
         self.source = try SPSourceBuffer(source, name: name, budget: &budget)
         self.mode = mode
+        // The retained experimental projector remains the standard oracle.
+        self.extensionProfile = .standard
         self.limits = limits
         self.afterCompletion = afterCompletion
         self.conditionCheckpoint = conditionCheckpoint
@@ -629,6 +632,9 @@ struct SPParser {
                  .access(let left, let right, _):
                 pending.append(left)
                 pending.append(right)
+            case .systemAccess(let value, _):
+                guard extensionProfile == .closedSystemV1 else { throw SPFailure.invalidOwnership }
+                pending.append(value)
             case .literal, .variable:
                 break
             default:
