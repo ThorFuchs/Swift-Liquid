@@ -240,7 +240,24 @@ private struct Vector {
         // SP03.5C2: frozen original lexical reason obligations; retain
         // the same observation IDs and count, strengthening the assertions.
         let requiredLexicalReasons: [String: String] = [
-            "digit-dot-standard-system-gate/lax": "syntax: Unexpected character $ in \"{{ 123foo.$unknown }}\""
+            "digit-dot-standard-system-gate/lax": "syntax: Unexpected character $ in \"{{ 123foo.$unknown }}\"",
+            "bare-missing-close-filter/lax": "syntax: Expected close_square but found pipe in \"{{['foo' | upcase }}\"",
+            "bare-missing-close-filter/strict": "syntax: Expected close_square but found pipe in \"{{['foo' | upcase }}\"",
+            "named-missing-close-quoted/lax": "syntax: Expected close_square but found end_of_string in \"{{ obj['bar' }}\"",
+            "named-missing-close-quoted/strict": "syntax: Expected close_square but found end_of_string in \"{{ obj['bar' }}\"",
+            "named-missing-close-quoted/strict2": "syntax: Expected close_square but found end_of_string in \"{{ obj['bar' }}\"",
+            "named-missing-close-dynamic/lax": "syntax: Expected close_square but found end_of_string in \"{{ obj[foo }}\"",
+            "named-missing-close-dynamic/strict": "syntax: Expected close_square but found end_of_string in \"{{ obj[foo }}\"",
+            "named-missing-close-dynamic/strict2": "syntax: Expected close_square but found end_of_string in \"{{ obj[foo }}\"",
+            "bare-quoted-missing-close/strict": "syntax: Expected close_square but found end_of_string in \"{{['foo'}}\"",
+            "bare-nested-missing-close/strict": "syntax: Expected close_square but found end_of_string in \"{{[['foo']}}\"",
+            "bare-dynamic-missing-close/strict": "syntax: Expected close_square but found end_of_string in \"{{[foo}}\"",
+            "bare-long-key-missing-close/strict": "syntax: Expected close_square but found end_of_string in \"{{[['1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890']}}\"",
+            "digit-missing-dot-property/lax": "syntax: Unexpected token: }}",
+            "digit-root/strict": "syntax: Unexpected token: identifier(abc)",
+            "digit-dot/strict": "syntax: Unexpected token: identifier(foo)",
+            "digit-dot-chain/strict": "syntax: Unexpected token: identifier(foo)",
+            "digit-missing-dot-property/strict": "syntax: Unexpected token: identifier(foo)"
         ]
         var lexicalKeys = Set<String>()
         for index in rows.indices {

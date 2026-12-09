@@ -1,0 +1,151 @@
+{
+  "schema": "SP03.5C4-FROZEN-REASON-OBLIGATIONS-v1",
+  "status": "IMPLEMENTATION_CANDIDATE_REPLAY_PENDING",
+  "baseline": {
+    "commit": "e8bffe53fb422ec428a07e0553f828becfeb79c2",
+    "tree": "981a9057957223a319678c8802289543f3a5192b",
+    "archiveSHA256": "7894bbd0cbbaabc61b7be1871ceebca21d3488af3ff0b075fd4e0d8e651fe790",
+    "diagnosticLedgerSHA256": "99622ff898cb5fbd3f60472d51ac47dd92093bdb61bcd42bc4be8c3f09cfdc6b"
+  },
+  "predecessor": {
+    "commit": "638ee2bd25f9cef4b557ff55e356940f80fe1fe2",
+    "tree": "84ca9e4b230dce9137047fddc5bb59e1d25d5913",
+    "reportedProcessExits": {
+      "AssignmentRHSControls": 0,
+      "OutputCaptureControls": 0,
+      "FilterLexicalControls": 0
+    },
+    "evidence": "Owner terminal transcript; individual C3 JSON receipts not independently inspected"
+  },
+  "counts": {
+    "targeted": 20,
+    "byFamily": {
+      "LookupGrammarControls": 17,
+      "AssignmentRHSControls": 3
+    },
+    "netNewObservations": 0,
+    "focusedObservations": 138
+  },
+  "obligations": [
+    {
+      "family": "LookupGrammarControls",
+      "id": "bare-missing-close-filter",
+      "mode": "lax",
+      "legacyReason": "syntax: Expected close_square but found pipe in \"{{['foo' | upcase }}\""
+    },
+    {
+      "family": "LookupGrammarControls",
+      "id": "bare-missing-close-filter",
+      "mode": "strict",
+      "legacyReason": "syntax: Expected close_square but found pipe in \"{{['foo' | upcase }}\""
+    },
+    {
+      "family": "LookupGrammarControls",
+      "id": "named-missing-close-quoted",
+      "mode": "lax",
+      "legacyReason": "syntax: Expected close_square but found end_of_string in \"{{ obj['bar' }}\""
+    },
+    {
+      "family": "LookupGrammarControls",
+      "id": "named-missing-close-quoted",
+      "mode": "strict",
+      "legacyReason": "syntax: Expected close_square but found end_of_string in \"{{ obj['bar' }}\""
+    },
+    {
+      "family": "LookupGrammarControls",
+      "id": "named-missing-close-quoted",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected close_square but found end_of_string in \"{{ obj['bar' }}\""
+    },
+    {
+      "family": "LookupGrammarControls",
+      "id": "named-missing-close-dynamic",
+      "mode": "lax",
+      "legacyReason": "syntax: Expected close_square but found end_of_string in \"{{ obj[foo }}\""
+    },
+    {
+      "family": "LookupGrammarControls",
+      "id": "named-missing-close-dynamic",
+      "mode": "strict",
+      "legacyReason": "syntax: Expected close_square but found end_of_string in \"{{ obj[foo }}\""
+    },
+    {
+      "family": "LookupGrammarControls",
+      "id": "named-missing-close-dynamic",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected close_square but found end_of_string in \"{{ obj[foo }}\""
+    },
+    {
+      "family": "LookupGrammarControls",
+      "id": "bare-quoted-missing-close",
+      "mode": "strict",
+      "legacyReason": "syntax: Expected close_square but found end_of_string in \"{{['foo'}}\""
+    },
+    {
+      "family": "LookupGrammarControls",
+      "id": "bare-nested-missing-close",
+      "mode": "strict",
+      "legacyReason": "syntax: Expected close_square but found end_of_string in \"{{[['foo']}}\""
+    },
+    {
+      "family": "LookupGrammarControls",
+      "id": "bare-dynamic-missing-close",
+      "mode": "strict",
+      "legacyReason": "syntax: Expected close_square but found end_of_string in \"{{[foo}}\""
+    },
+    {
+      "family": "LookupGrammarControls",
+      "id": "bare-long-key-missing-close",
+      "mode": "strict",
+      "legacyReason": "syntax: Expected close_square but found end_of_string in \"{{[['1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890']}}\""
+    },
+    {
+      "family": "LookupGrammarControls",
+      "id": "digit-missing-dot-property",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected token: }}"
+    },
+    {
+      "family": "LookupGrammarControls",
+      "id": "digit-root",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: identifier(abc)"
+    },
+    {
+      "family": "LookupGrammarControls",
+      "id": "digit-dot",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: identifier(foo)"
+    },
+    {
+      "family": "LookupGrammarControls",
+      "id": "digit-dot-chain",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: identifier(foo)"
+    },
+    {
+      "family": "LookupGrammarControls",
+      "id": "digit-missing-dot-property",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: identifier(foo)"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "liquid-exclamation",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character '!'"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "liquid-exclamation",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character '!'"
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "liquid-dash",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character '-'"
+    }
+  ]
+}

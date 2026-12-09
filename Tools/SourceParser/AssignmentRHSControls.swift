@@ -219,7 +219,10 @@ private func assignment(_ template: LiquidTemplate) throws -> (InlineString, Liq
             "lookup-exclamation/strict2": "syntax: Unexpected character ! in \"x = obj.name !\"",
             "quoted-exclamation/strict": "syntax: Unexpected character ! in \"x = 'V' !\"",
             "quoted-exclamation/strict2": "syntax: Unexpected character ! in \"x = 'V' !\"",
-            "outer-dash/strict": "syntax: Unexpected character - in \"x = false -\""
+            "outer-dash/strict": "syntax: Unexpected character - in \"x = false -\"",
+            "liquid-exclamation/strict": "syntax: Unexpected character '!'",
+            "liquid-exclamation/strict2": "syntax: Unexpected character '!'",
+            "liquid-dash/strict": "syntax: Unexpected character '-'"
         ]
         var lexicalKeys = Set<String>()
         for index in rows.indices {

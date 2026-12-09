@@ -3,6 +3,15 @@
 
 import Foundation
 
+// Rejection-only token evidence. The point identifies the original source
+// and is validated against the complete owned output before presentation.
+// A variableEnd point is the end of the payload, not a synthetic delimiter.
+struct SPExpectedOutputToken: Error {
+    let expected: TokenType
+    let got: TokenType
+    let point: SPSourceIndex
+}
+
 struct SPExpressionReader {
     private var cursor: SPBoundedCursor
     private let mode: LiquidSyntaxMode
@@ -11,6 +20,7 @@ struct SPExpressionReader {
     private let plainOutputEnd: Bool
     private let terminalStrayQuote: Int?
     private let ownedLexicalDiagnostics: Bool
+    private let ownedOutputDiagnostics: Bool
     private(set) var budget: SPBudget
     private var parsingCondition = false
     private var parsingHeaderOperand = false
@@ -19,7 +29,8 @@ struct SPExpressionReader {
     init(source: SPSourceBuffer, span: SPSourceSpan, mode: LiquidSyntaxMode,
          extensionProfile: LiquidExtensionProfile = .standard,
          depthLimit: Int, budget: SPBudget, plainOutputEnd: Bool = false,
-         terminalStrayQuote: Int? = nil, ownedLexicalDiagnostics: Bool = false) throws {
+         terminalStrayQuote: Int? = nil, ownedLexicalDiagnostics: Bool = false,
+         ownedOutputDiagnostics: Bool = false) throws {
         cursor = try source.cursor(in: span)
         self.mode = mode
         self.extensionProfile = extensionProfile
@@ -27,6 +38,7 @@ struct SPExpressionReader {
         self.plainOutputEnd = plainOutputEnd
         self.terminalStrayQuote = terminalStrayQuote
         self.ownedLexicalDiagnostics = ownedLexicalDiagnostics
+        self.ownedOutputDiagnostics = ownedOutputDiagnostics
         self.budget = budget
     }
 
@@ -1067,8 +1079,15 @@ struct SPExpressionReader {
     private mutating func classifyRejectedValueTail(_ byte: UInt8, output: Bool,
                                                      assignment: Bool) throws {
         let start = cursor.offset
-        if byte == 33, ownedLexicalDiagnostics, try following() != 61 {
-            try rejectOwnedLexical(byte, at: start)
+        if byte == 33, try following() != 61 {
+            if ownedLexicalDiagnostics { try rejectOwnedLexical(byte, at: start) }
+            if assignment {
+                // Inner liquid assignment has no retained original header
+                // presentation in the legacy route. Keep its lexical error
+                // explicitly unmapped rather than inventing a source anchor.
+                try budget.step(.expression)
+                throw LexerError.unexpectedCharacter("!", position: start)
+            }
         }
         if byte == 45, !(try nextIsDigit()), mode != .lax {
             if mode == .strict2 {
@@ -1076,6 +1095,10 @@ struct SPExpressionReader {
                 throw SPFailure.syntax("Expected end_of_string but found dash", start)
             }
             if ownedLexicalDiagnostics { try rejectOwnedLexical(byte, at: start) }
+            if assignment {
+                try budget.step(.expression)
+                throw LexerError.unexpectedCharacter("-", position: start)
+            }
         }
         if mode != .lax, byte == 60 || byte == 62 {
             if mode == .strict2 {
@@ -1628,6 +1651,10 @@ struct SPExpressionReader {
                         // grammar authority. A bracket key is never converted.
                         result = try systemAccess(value, afterDot: dotEnd, limit: remaining)
                     } else {
+                        if ownedOutputDiagnostics, cursor.current == nil, mode != .strict2 {
+                            try budget.step(.expression)
+                            throw SPFailure.syntax("Unexpected token: }}", propertyStart)
+                        }
                         let property = try identifier()
                         if parsingHeaderOperand, let keyword = headerKeyword(property.string) {
                             throw SPFailure.syntax("Unexpected token: \(keyword)", propertyStart)
@@ -1667,6 +1694,17 @@ struct SPExpressionReader {
                             try budget.step(.validation)
                             return Term(result.expression, depth: result.depth,
                                         recovery: SPRecovery(diagnostic: "Recovered terminal bare bracket lookup", span: span))
+                        }
+                        // Do not change recovery admission. Only a previously
+                        // rejected bracket at a physical output boundary or a
+                        // pipe can carry this typed token evidence.
+                        if ownedOutputDiagnostics, cursor.current == nil || cursor.current == 124 {
+                            try budget.step(.expression)
+                            guard let point = cursor.source.span(cursor.offset, cursor.offset)?.start else {
+                                throw SPFailure.invalidOwnership
+                            }
+                            throw SPExpectedOutputToken(expected: .rightBracket,
+                                got: cursor.current == nil ? .variableEnd : .filter, point: point)
                         }
                         let reason = parsingCondition && mode != .lax && cursor.current == nil
                             ? "Expected close_square but found end_of_string" : "Expected closing ']'"

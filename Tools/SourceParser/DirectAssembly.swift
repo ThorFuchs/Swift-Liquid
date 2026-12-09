@@ -508,8 +508,17 @@ extension SPParser {
             // Transfer consumed reader work before diagnostic projection.
             // Never overwrite the additional projection budget with defer.
             budget = expression.budget
-            if let error = error as? LexerError, let lexicalOwner {
-                throw try projectOwnedLexical(error, payload: payload, owner: lexicalOwner)
+            if let error = error as? LexerError {
+                if let lexicalOwner {
+                    throw try projectOwnedLexical(error, payload: payload, owner: lexicalOwner)
+                }
+                // The inner liquid assignment route has no original
+                // diagnostic markup owner. Preserve the unmapped public
+                // lexical error instead of attaching unrelated context.
+                if assignmentRHS { throw publicError(error) }
+            }
+            if let error = error as? SPExpectedOutputToken, let lexicalOwner {
+                throw try projectOwnedExpectedToken(error, payload: payload, owner: lexicalOwner)
             }
             throw error
         }
@@ -536,6 +545,47 @@ extension SPParser {
                                               owner: SODirectLexicalOwner) throws -> Error {
         guard case .unexpectedCharacter(let character, let offset, _) = error,
               payload.range.contains(offset) else { throw SPFailure.invalidOwnership }
+        guard let frame = try ownedDiagnosticFrame(payload: payload, owner: owner,
+                                                  spellingBytes: character.utf8.count) else {
+            return publicError(error)
+        }
+        let origin = try DiagnosticSourceSnapshot(admittedUTF8: source.bytes, identity: .anonymous)
+            .unexpectedCharacter(character, at: offset, frame: frame)
+        return publicError(LexerError.unexpectedCharacter(character, position: offset, origin: origin))
+    }
+
+    private mutating func projectOwnedExpectedToken(_ error: SPExpectedOutputToken, payload: SOOwnedPayload,
+                                                   owner: SODirectLexicalOwner) throws -> Error {
+        guard case .output(let event) = owner,
+              event.payload == payload.range,
+              error.point.identity === source.identity,
+              error.expected == .rightBracket else { throw SPFailure.invalidOwnership }
+        let atEnd = error.got == .variableEnd
+        let offset: Int
+        if atEnd {
+            guard error.point.offset == payload.range.upperBound else { throw SPFailure.invalidOwnership }
+            offset = event.complete.upperBound - 2
+        } else {
+            guard error.got == .filter, payload.range.contains(error.point.offset) else {
+                throw SPFailure.invalidOwnership
+            }
+            offset = error.point.offset
+        }
+        let spelling = error.got.sourceLexeme
+        guard let frame = try ownedDiagnosticFrame(payload: payload, owner: owner,
+                                                  spellingBytes: spelling.utf8.count) else {
+            return publicError(ParserError.expectedToken(error.expected, got: error.got))
+        }
+        let origin = try DiagnosticSourceSnapshot(admittedUTF8: source.bytes, identity: .anonymous)
+            .expectedToken(spelling, at: offset, frame: frame, atMarkupEnd: atEnd)
+        return publicError(ParserError.expectedToken(error.expected, got: error.got, origin: origin))
+    }
+
+    // The existing lexical and parser-token projections share exactly one
+    // original frame selection, ambiguity check, and diagnostic work budget.
+    // Nil means the original context is not safely mappable.
+    private mutating func ownedDiagnosticFrame(payload: SOOwnedPayload, owner: SODirectLexicalOwner,
+                                               spellingBytes: Int) throws -> DiagnosticSourceFrame? {
         let event: SOFrameEvent
         let variable: Bool
         let tag: String?
@@ -565,7 +615,7 @@ extension SPParser {
             try budget.step(.validation)
             if (bytes[index] == close && bytes[index + 1] == 125) ||
                 (variable && (bytes[index] == 125 || (bytes[index] == 123 && bytes[index + 1] == 37))) {
-                return publicError(error)
+                return nil
             }
         }
         var lower = body.lowerBound, upper = body.upperBound, anchor = full.lowerBound
@@ -597,7 +647,7 @@ extension SPParser {
         // in bounded chunks (once, only on the rejected invocation).
         let frame = DiagnosticSourceFrame(construct: full, markup: lower..<upper,
             anchor: anchor, presentation: presentation, header: header, headerSpelling: tag)
-        for count in [anchor, upper - lower, header?.count ?? 0, character.utf8.count] {
+        for count in [anchor, upper - lower, header?.count ?? 0, spellingBytes] {
             var remaining = count
             while remaining > 0 {
                 let step = min(remaining, 256)
@@ -609,9 +659,7 @@ extension SPParser {
         // The current public reference is LiquidTemplate's anonymous
         // source. Named root/partial origin integration is deliberately
         // not inferred from the experimental SPSourceIdentity name.
-        let origin = try DiagnosticSourceSnapshot(admittedUTF8: bytes, identity: .anonymous)
-            .unexpectedCharacter(character, at: offset, frame: frame)
-        return publicError(LexerError.unexpectedCharacter(character, position: offset, origin: origin))
+        return frame
     }
 
     private mutating func directCondition(_ payload: SOOwnedPayload) throws -> LiquidExpression {

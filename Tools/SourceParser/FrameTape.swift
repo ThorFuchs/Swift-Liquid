@@ -80,7 +80,8 @@ struct SOExpressionReader {
                                         depthLimit: depthLimit, budget: budget,
                                         plainOutputEnd: payload.plainOutputEnd,
                                         terminalStrayQuote: payload.terminalStrayQuote,
-                                        ownedLexicalDiagnostics: ownedLexicalDiagnostics)
+                                        ownedLexicalDiagnostics: ownedLexicalDiagnostics,
+                                        ownedOutputDiagnostics: completeOutput && ownedLexicalDiagnostics)
     }
     var budget: SPBudget { reader.budget }
     var headerOffset: Int { reader.headerOffset }
