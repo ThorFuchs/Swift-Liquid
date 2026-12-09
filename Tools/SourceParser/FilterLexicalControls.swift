@@ -1,0 +1,238 @@
+// SPDX-License-Identifier: Apache-2.0
+// Focused SP03.5B3C1 controls: owned output filter lexical junk.
+import Foundation
+#if os(Linux)
+import Glibc
+#else
+import Darwin
+#endif
+
+private struct FilterLexicalFailure: Error, CustomStringConvertible {
+    let description: String
+}
+private func require(_ value: Bool, _ why: String) throws {
+    if !value { throw FilterLexicalFailure(description: why) }
+}
+private func native(_ text: String, mode: LiquidSyntaxMode, profile: LiquidExtensionProfile = .standard,
+                    ceiling: Int? = nil, checkpoint: (@Sendable (SPPhase, Int) -> Void)? = nil) throws -> SODirectResult {
+    let invocation = try SONativeInvocation(text: text, name: "root", limits: .default,
+                                            workCeiling: ceiling, checkpoint: checkpoint)
+    return try invocation.finish(mode: mode, extensionProfile: profile)
+}
+private func rejected(_ operation: () throws -> Void, experimental: Bool = false) throws -> String {
+    do {
+        try operation()
+        throw FilterLexicalFailure(description: "Rejected input published an AST")
+    } catch LiquidError.syntax(let message, _, _) {
+        return "syntax: " + message
+    } catch SPFailure.unsupported(let reason, _) where experimental {
+        return "experimental unsupported: " + reason
+    } catch SPFailure.syntax(let reason, _) where experimental {
+        return "experimental framing syntax: " + reason
+    }
+}
+private func outputExpression(_ template: LiquidTemplate) throws -> LiquidExpression {
+    guard case .template(let nodes) = template.ast, nodes.count == 1,
+          case .output(let expression, _) = nodes[0] else {
+        throw FilterLexicalFailure(description: "Output AST shape")
+    }
+    return expression
+}
+private struct Vector {
+    let id: String
+    let source: String
+    let output: String
+    let reason: String?
+    let fragment: String?
+    init(_ id: String, _ source: String, _ output: String,
+         reason: String? = nil, fragment: String? = nil) {
+        self.id = id
+        self.source = source
+        self.output = output
+        self.reason = reason
+        self.fragment = fragment
+    }
+}
+
+@main struct FilterLexicalControls {
+    static func main() async throws {
+        let engine = LiquidEngine()
+        let modes: [LiquidSyntaxMode] = [.lax, .strict, .strict2]
+        let context: LiquidObject = ["obj": ["$key": "V"], "hidden": ["v": "NOT READ"]]
+        let dollar = "Ignored lax filter name dollar junk"
+        let quote = "Ignored paired lax filter quote fragment"
+        let permissive: [Vector] = [
+            .init("dollar-split-reference", "{{ 'hi there' | split$$$: ' ' | first }}", "hi",
+                  reason: dollar, fragment: "$$$"),
+            .init("dollar-pipe", "{{ 'hi' | upcase$$ | append: '!' }}", "HI!",
+                  reason: dollar, fragment: "$$"),
+            .init("dollar-separated", "{{ 'hi' | append $$$: '!' }}", "hi!",
+                  reason: dollar, fragment: "$$$"),
+            .init("paired-quote-reference", "{{ 'abc' | append:\"x\"\" | z\" | append: \"q\" }}", "abcxq",
+                  reason: quote, fragment: "\" | z\""),
+            .init("paired-quote-at-end", "{{ 'abc' | append:\"x\"\" | z\" }}", "abcx",
+                  reason: quote, fragment: "\" | z\""),
+            .init("paired-quote-inert-pipes", "{{ 'abc' | append:\"x\"\" | hidden.v | ignored\" | append: \"q\" }}", "abcxq",
+                  reason: quote, fragment: "\" | hidden.v | ignored\"")
+        ]
+        let ordinary: [Vector] = [
+            .init("quoted-dollar", "{{ '$' | append: '$' }}", "$$"),
+            .init("ordinary-split", "{{ 'hi there' | split:' ' | first }}", "hi"),
+            .init("ordinary-dollar-key", "{{ obj['$key'] | append: '!' }}", "V!"),
+            .init("ordinary-quoted-pipe", "{{ 'x' | append: '|' | append: '!' }}", "x|!")
+        ]
+        let refusals: [(String, String)] = [
+            ("dollar-before-name", "{{ 'x' | $append: '!' }}"),
+            ("dollar-followed-by-word", "{{ 'x' | append$bad: '!' }}"),
+            ("dollar-followed-by-dot", "{{ 'x' | append$$.bad: '!' }}"),
+            ("dollar-as-operand", "{{ 'x' | append: $unknown }}"),
+            ("assignment-no-dollar-junk", "{% assign x = 'x' | append$$: '!' %}{{ x }}"),
+            ("echo-no-dollar-junk", "{% echo 'x' | append$$: '!' %}"),
+            ("unclosed-ordinary-literal", "{{ 'x' | append: 'unterminated }}")
+        ]
+        var rows: [[String: Any]] = []
+        func report(_ id: String, _ mode: LiquidSyntaxMode, _ status: String,
+                    error: String? = nil, legacyReason: String? = nil, nativeReason: String? = nil,
+                    legacyRoute: String? = nil) {
+            var row: [String: Any] = ["id": id, "mode": mode.rawValue, "status": status]
+            if let error { row["error"] = error }
+            if let legacyReason { row["legacyReason"] = legacyReason }
+            if let nativeReason { row["nativeReason"] = nativeReason }
+            if let legacyRoute { row["legacyRoute"] = legacyRoute }
+            rows.append(row)
+        }
+        for mode in modes {
+            for sample in permissive + ordinary {
+                var stage = "legacy parse"
+                var legacyReason: String?
+                var nativeReason: String?
+                do {
+                    if mode == .lax || sample.reason == nil {
+                        let before = try LiquidTemplate(sample.source, syntaxMode: mode)
+                        stage = "native parse"
+                        let after = try native(sample.source, mode: mode)
+                        stage = "AST and inspection"
+                        try require(try outputExpression(before) == outputExpression(after.template), "Filter AST differs")
+                        try require(try engine.inspect(before) == engine.inspect(after.template), "Inspection differs")
+                        try require(after.template.source.utf8.elementsEqual(sample.source.utf8) &&
+                                    after.template.syntaxMode == mode, "Source or mode changed")
+                        if let reason = sample.reason {
+                            try require(after.recoveries.count == 1, "Missing or duplicated recovery witness")
+                            let witness = after.recoveries[0]
+                            let bytes = Array(sample.source.utf8)
+                            try require(witness.span.range.lowerBound >= 0 &&
+                                        witness.span.range.upperBound <= bytes.count, "Recovery outside source")
+                            let fragment = String(decoding: bytes[witness.span.range], as: UTF8.self)
+                            try require(witness.diagnostic == reason && fragment == sample.fragment,
+                                        "Recovery reason or exact fragment differs")
+                        } else {
+                            try require(after.recoveries.isEmpty, "Unexpected recovery")
+                        }
+                        if sample.id == "paired-quote-inert-pipes" {
+                            let inspection = try engine.inspect(after.template)
+                            try require(!inspection.variableRoots.contains("hidden") &&
+                                        !inspection.filterNames.contains("ignored"), "Inert fragment gained authority")
+                        }
+                        stage = "render"
+                        let a = try await engine.renderWithDiagnostics(before, context: context)
+                        let b = try await engine.renderWithDiagnostics(after.template, context: context)
+                        let c = try await engine.render(after.template, context: context)
+                        try require(a.output == sample.output && b.output == a.output && c == a.output &&
+                                    a.diagnostics.isEmpty && b.diagnostics.isEmpty, "Output or diagnostics changed")
+                        let m1 = try await engine.renderWithMetrics(before, context: context)
+                        let m2 = try await engine.renderWithMetrics(after.template, context: context)
+                        try require(m1.metrics.renderSteps == m2.metrics.renderSteps && m1.output == m2.output,
+                                    "Render work differs")
+                    } else {
+                        legacyReason = try rejected { _ = try LiquidTemplate(sample.source, syntaxMode: mode) }
+                        stage = "native rejection"
+                        nativeReason = try rejected({ _ = try native(sample.source, mode: mode) }, experimental: true)
+                    }
+                    report(sample.id, mode, "passed", legacyReason: legacyReason, nativeReason: nativeReason)
+                } catch {
+                    report(sample.id, mode, "failed", error: "\(stage): \(error)",
+                           legacyReason: legacyReason, nativeReason: nativeReason)
+                }
+            }
+            for (id, source) in refusals {
+                var legacyReason: String?
+                var nativeReason: String?
+                do {
+                    legacyReason = try rejected { _ = try LiquidTemplate(source, syntaxMode: mode) }
+                    nativeReason = try rejected({ _ = try native(source, mode: mode) }, experimental: true)
+                    report(id, mode, "passed", legacyReason: legacyReason, nativeReason: nativeReason)
+                } catch {
+                    report(id, mode, "failed", error: String(describing: error),
+                           legacyReason: legacyReason, nativeReason: nativeReason)
+                }
+            }
+        }
+
+        for (id, source) in [
+            ("terminal-dollar-scope", "{{ 'x' | upcase$$ }}"),
+            ("quote-trailing-junk-scope", "{{ 'abc' | append:\"x\"\" | z\"junk | append: \"q\" }}"),
+            ("unmatched-quote-frame-scope", "{{ 'abc' | append:'x'\" }}"),
+            ("combined-recovery-scope", "{{ 'x' | append$$:\"q\"\" | z\" }}")
+        ] {
+            do {
+                let reason = try rejected({ _ = try native(source, mode: .lax) }, experimental: true)
+                report(id, .lax, "passed", nativeReason: reason, legacyRoute: "NOT_EXECUTED_SCOPE_BOUNDARY")
+            } catch {
+                report(id, .lax, "failed", error: String(describing: error), legacyRoute: "NOT_EXECUTED_SCOPE_BOUNDARY")
+            }
+        }
+
+        for (id, profile) in [("standard-filter-dollar-policy", LiquidExtensionProfile.standard),
+                              ("closed-system-filter-dollar-policy", LiquidExtensionProfile.closedSystemV1)] {
+            let source = "{{ 'hi' | append$$: '!' }}"
+            do {
+                let before = try LiquidTemplate(source, syntaxMode: .lax, extensionProfile: profile)
+                let after = try native(source, mode: .lax, profile: profile)
+                try require(try outputExpression(before) == outputExpression(after.template), "Profile changed filter identity")
+                try require(after.template.extensionProfile == profile && after.recoveries.count == 1 &&
+                            after.recoveries[0].diagnostic == dollar, "Profile or lexical witness differs")
+                let bad = "{{ 'hi' | append$$: article.$unknown }}"
+                _ = try rejected { _ = try LiquidTemplate(bad, syntaxMode: .lax, extensionProfile: profile) }
+                _ = try rejected { _ = try native(bad, mode: .lax, profile: profile) }
+                report(id, .lax, "passed")
+            } catch { report(id, .lax, "failed", error: String(describing: error)) }
+        }
+
+        let long = "{{ 'x' | append" + String(repeating: "$", count: 8192) + ": '!' }}"
+        do {
+            let first = try native(long, mode: .lax)
+            let total = first.work.reduce(0, +)
+            let exact = try native(long, mode: .lax, ceiling: total)
+            try require(exact.work == first.work && exact.recoveries.count == 1, "Exact work boundary differs")
+            try require(try await engine.render(exact.template) == "x!", "Inert dollar run changed output")
+            do {
+                _ = try native(long, mode: .lax, ceiling: total - 1)
+                throw FilterLexicalFailure(description: "Insufficient budget published AST")
+            } catch LiquidError.limitExceeded("parseWork") { }
+            report("filter-lexical-work", .lax, "passed")
+        } catch { report("filter-lexical-work", .lax, "failed", error: String(describing: error)) }
+        do {
+            let task = Task { () -> Bool in
+                do {
+                    _ = try native(long, mode: .lax, checkpoint: { phase, work in
+                        if phase == .expression && work >= 256 { withUnsafeCurrentTask { $0?.cancel() } }
+                    })
+                    return false
+                } catch is CancellationError { return true }
+                catch { return false }
+            }
+            try require(await task.value, "Cancellation during lexical junk scan was not terminal")
+            let healthy = try native("{{ 'x' | append$$: '!' }}", mode: .lax)
+            try require(try await engine.render(healthy.template) == "x!", "Healthy reuse failed")
+            report("filter-lexical-cancellation", .lax, "passed")
+        } catch { report("filter-lexical-cancellation", .lax, "failed", error: String(describing: error)) }
+
+        try require(rows.count == 59, "Control inventory changed")
+        let failures = rows.filter { ($0["status"] as? String) != "passed" }
+        print(String(decoding: try JSONSerialization.data(withJSONObject: [
+            "scope": "SP03.5B3C1 bounded owned filter lexical recovery only",
+            "rows": rows, "total": rows.count, "passed": rows.count - failures.count, "failed": failures.count
+        ], options: [.prettyPrinted, .sortedKeys]), as: UTF8.self))
+        if !failures.isEmpty { exit(1) }
+    }
+}

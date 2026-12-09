@@ -479,10 +479,10 @@ struct SPExpressionReader {
             return root
         }
         let base: LiquidExpression
-        var prefixRecovery: SPRecovery?
+        var pendingRecovery: SPRecovery?
         if lax, allowEmpty, cursor.current == 45,
            let next = try following(), isASCIISpace(next) {
-            prefixRecovery = try leadingDashPrefix(checkpoint: checkpoint)
+            pendingRecovery = try leadingDashPrefix(checkpoint: checkpoint)
             base = try make(.variable(InlineString("-"))).expression
         } else if lax, allowEmpty, cursor.current == 91 {
             let term = try primaryMachine(.start(remaining: depthLimit, rangeEndpoint: false),
@@ -497,10 +497,13 @@ struct SPExpressionReader {
         var filters: [Filter] = []
         while let byte = cursor.current {
             if byte != 124 {
-                // One owned recovery span is representable today. Do not lose
-                // the leading-dash witness by admitting a second recovery.
-                if prefixRecovery != nil {
-                    throw SPFailure.unsupported("combined leading dash and suffix recovery", cursor.offset)
+                // Do not lose an earlier owned witness by publishing a
+                // second recovery through a single-span outcome.
+                if let recovery = pendingRecovery {
+                    let reason = recovery.diagnostic == "Interpreted leading lax dash root"
+                        ? "combined leading dash and suffix recovery"
+                        : "combined lexical and suffix recovery"
+                    throw SPFailure.unsupported(reason, cursor.offset)
                 }
                 if lax, allowEmpty, !filters.isEmpty, byte == 41 {
                     let start = cursor.offset
@@ -551,12 +554,29 @@ struct SPExpressionReader {
             }
             let name = try identifier(predicate: false)
             try skipSpace()
+            if lax, allowEmpty, cursor.current == 36 {
+                guard pendingRecovery == nil else {
+                    throw SPFailure.unsupported("combined output lexical recovery", cursor.offset)
+                }
+                pendingRecovery = try filterNameDollarJunk(checkpoint: checkpoint)
+            }
             var arguments: [LiquidExpression] = []
             var namedArguments: [NamedFilterArgument] = []
             if cursor.current == 58 {
                 try advance()
                 try skipSpace()
                 try filterArguments(positional: &arguments, named: &namedArguments)
+                // The retained output filter lexer grants this permission
+                // after a string token. Restrict this slice to a single
+                // positional literal string (no comma/context transition).
+                if lax, allowEmpty, arguments.count == 1, namedArguments.isEmpty,
+                   case .literal(.string) = arguments[0],
+                   let byte = cursor.current, byte == 34 || byte == 39 {
+                    guard pendingRecovery == nil else {
+                        throw SPFailure.unsupported("combined output lexical recovery", cursor.offset)
+                    }
+                    pendingRecovery = try pairedFilterQuoteJunk(delimiter: byte, checkpoint: checkpoint)
+                }
             }
             try budget.step(.expression)
             filters.append(Filter(name: name, arguments: arguments, namedArguments: namedArguments))
@@ -568,8 +588,73 @@ struct SPExpressionReader {
             try budget.step(.expression)
             value = .filtered(expr: base, filters: filters)
         }
-        if let prefixRecovery { return .recovered(value, prefixRecovery) }
+        if let pendingRecovery { return .recovered(value, pendingRecovery) }
         return .success(value)
+    }
+
+    // The filter name was already parsed as an identifier. A run of '$'
+    // bytes before an explicit colon/pipe is lexical junk, not part of the
+    // name and never a lookup. Terminal delimiter/trim distinctions remain
+    // outside this slice: do not inspect bytes beyond the owned payload.
+    private mutating func filterNameDollarJunk(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPRecovery {
+        let start = cursor.offset
+        checkpoint?("filter-dollar-junk", start)
+        try Task.checkCancellation()
+        guard cursor.current == 36 else { throw SPFailure.invalidOwnership }
+        while cursor.current == 36 { try advance() }
+        let end = cursor.offset
+        try skipRecoveryWhitespace()
+        guard let boundary = cursor.current else {
+            throw SPFailure.unsupported("terminal filter dollar junk outside slice", start)
+        }
+        guard boundary == 58 || boundary == 124 else {
+            throw SPFailure.syntax("Unexpected character $", start)
+        }
+        guard let span = cursor.source.span(start, end), cursor.span.contains(span) else {
+            throw SPFailure.invalidOwnership
+        }
+        try Task.checkCancellation()
+        try budget.step(.validation)
+        return SPRecovery(diagnostic: "Ignored lax filter name dollar junk", span: span)
+    }
+
+    // Only a matched quote fragment wholly inside this sealed output may
+    // be inert. In particular we do not use an unmatched quote to redefine
+    // a frame delimiter, or synthesize a quote to reach later source.
+    private mutating func pairedFilterQuoteJunk(delimiter: UInt8,
+                                               checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPRecovery {
+        let start = cursor.offset
+        checkpoint?("filter-quote-junk", start)
+        try Task.checkCancellation()
+        guard cursor.current == delimiter else { throw SPFailure.invalidOwnership }
+        try advance()
+        try skipRecoveryWhitespace()
+        guard cursor.current == 124 else {
+            throw SPFailure.unsupported("unapproved lax filter quote boundary", start)
+        }
+        while let byte = cursor.current, byte != delimiter {
+            // Do not grant new framing or profile authority to discarded
+            // markup. These mixed cases require separate evidence.
+            if byte == 123 || byte == 125 || byte == 36 {
+                throw SPFailure.unsupported("ambiguous lax filter quote fragment", cursor.offset)
+            }
+            try advance()
+        }
+        guard cursor.current == delimiter else {
+            throw SPFailure.unsupported("unpaired lax filter quote fragment", start)
+        }
+        try advance()
+        let end = cursor.offset
+        try skipRecoveryWhitespace()
+        guard cursor.current == nil || cursor.current == 124 else {
+            throw SPFailure.unsupported("lax filter quote trailing junk outside slice", cursor.offset)
+        }
+        guard let span = cursor.source.span(start, end), cursor.span.contains(span) else {
+            throw SPFailure.invalidOwnership
+        }
+        try Task.checkCancellation()
+        try budget.step(.validation)
+        return SPRecovery(diagnostic: "Ignored paired lax filter quote fragment", span: span)
     }
 
     // Preserve the reviewed leading '-' output root and its inert prefix up
