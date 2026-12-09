@@ -12,76 +12,6 @@ struct SPExpectedOutputToken: Error {
     let point: SPSourceIndex
 }
 
-// Candidate shared filter-name grammar, independent of a document lexer.
-// It describes a prefix of already admitted original UTF-8 bytes; it does
-// not mint an executable payload, perform recovery or choose an AST route.
-// D3A measures it against the retained lexer before either caller is switched.
-enum SOFilterNameGrammar {
-    struct Prefix {
-        let byteCount: Int
-        let reservedKeyword: String?
-    }
-
-    // The byte collection must start at a validated scalar boundary. Every
-    // inspected byte, including a hyphen lookahead and a stopping byte,
-    // is charged by the caller. Registration can use String.UTF8View;
-    // a source reader can use its owned bounded byte slice.
-    static func scan<Bytes: Collection>(
-        _ bytes: Bytes, charge: () throws -> Void
-    ) throws -> Prefix? where Bytes.Element == UInt8 {
-        var index = bytes.startIndex
-        guard index != bytes.endIndex else { return nil }
-        try charge()
-        guard identifierStart(bytes[index]) else { return nil }
-        index = bytes.index(after: index)
-        var count = 1
-
-        while index != bytes.endIndex {
-            try charge()
-            let byte = bytes[index]
-            if byte == 63 { // one terminal predicate suffix
-                index = bytes.index(after: index)
-                count += 1
-                break
-            }
-            if byte == 45 {
-                let next = bytes.index(after: index)
-                guard next != bytes.endIndex else { break }
-                try charge()
-                guard identifierStart(bytes[next]) else { break }
-            } else if !identifierStart(byte) && !(48...57).contains(byte) {
-                break
-            }
-            index = bytes.index(after: index)
-            count += 1
-        }
-
-        // All reserved spellings are short ASCII identifiers. Do not copy
-        // or rescan an arbitrarily large admitted identifier for classification.
-        let keyword: String?
-        if count <= 11 {
-            let spelling = String(decoding: bytes[..<index], as: UTF8.self)
-            keyword = spelling == "raw" ? nil : SPExpressionReader.headerKeyword(spelling)
-        } else {
-            keyword = nil
-        }
-        return Prefix(byteCount: count, reservedKeyword: keyword)
-    }
-
-    // Exact registration candidate. No whitespace/lexical recovery is
-    // allowed to erase or normalize a byte of the supplied name.
-    static func admitsCompleteName(_ name: String) throws -> Bool {
-        try Task.checkCancellation()
-        var inspected = 0
-        guard let prefix = try scan(name.utf8, charge: {
-            inspected += 1
-            if inspected.isMultiple(of: 256) { try Task.checkCancellation() }
-        }) else { return false }
-        try Task.checkCancellation()
-        return prefix.reservedKeyword == nil && prefix.byteCount == name.utf8.count
-    }
-}
-
 struct SPExpressionReader {
     private var cursor: SPBoundedCursor
     private let mode: LiquidSyntaxMode
@@ -221,11 +151,7 @@ struct SPExpressionReader {
                 if try headerPeek() == nil { break }
             }
             guard let byte = try headerPeek(), identifierStart(byte) else { try headerUnexpected() }
-            let start = cursor.offset
-            let name = try identifier(header: true)
-            if let keyword = Self.headerKeyword(name.string), keyword != "raw" {
-                throw SPFailure.syntax("Unexpected token: \(keyword)", start)
-            }
+            let name = try filterName()
             var positional: [LiquidExpression] = []
             var named: [NamedFilterArgument] = []
             if try headerConsume(58) {
@@ -462,17 +388,7 @@ struct SPExpressionReader {
     // Shared tag/header token spelling classification; no source or grammar
     // authority is granted by this pure function.
     static func headerKeyword(_ spelling: String) -> String? {
-        switch spelling {
-        case "elseif", "else_if": return "elsif"
-        case "if", "in", "is", "or", "and", "for", "raw", "case", "echo", "else",
-             "when", "with", "break", "cycle", "elsif", "empty", "endif", "assign",
-             "endfor", "endraw", "liquid", "render", "unless", "capture", "comment",
-             "endcase", "include", "contains", "continue", "endblock", "endmacro",
-             "tablerow", "decrement", "endliquid", "endunless", "increment",
-             "endcapture", "endcomment", "endtablerow":
-            return spelling
-        default: return nil
-        }
+        SOFilterNameGrammar.headerKeyword(spelling)
     }
 
     // A one-lexeme boundary observation is used only for local header error
@@ -760,7 +676,7 @@ struct SPExpressionReader {
                 }
                 throw SPFailure.syntax(reason, cursor.offset)
             }
-            let name = try identifier(predicate: false)
+            let name = try filterName()
             try skipSpace()
             if cursor.current == 36 {
                 if lax, allowEmpty {
@@ -2077,6 +1993,28 @@ struct SPExpressionReader {
             throw LexerError.unexpectedCharacter(character, position: offset)
         }
         throw SPFailure.syntax("Unexpected character \(character)", offset)
+    }
+
+    // Every successful filter-name read uses the shared bounded scanner.
+    // The historical non-identifier rejection path cannot admit a name.
+    private mutating func filterName() throws -> InlineString {
+        let start = cursor.offset
+        guard let first = cursor.current, identifierStart(first) else {
+            return try identifier(predicate: false)
+        }
+        let bytes = cursor.source.bytes[start..<cursor.span.end.offset]
+        guard let prefix = try SOFilterNameGrammar.scan(bytes, charge: {
+            try budget.step(.expression)
+        }) else { throw SPFailure.invalidOwnership }
+        let next = start + prefix.byteCount
+        guard let extent = cursor.source.span(start, next),
+              cursor.span.contains(extent) else { throw SPFailure.invalidOwnership }
+        try cursor.advance(to: next)
+        try budget.step(.expression) // Identifier token.
+        if let keyword = prefix.reservedKeyword {
+            throw SPFailure.syntax("Unexpected token: \(keyword)", start)
+        }
+        return cursor.source.value(start..<next)
     }
 
     private mutating func identifier(predicate: Bool = true, header: Bool = false) throws -> InlineString {

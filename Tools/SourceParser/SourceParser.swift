@@ -983,7 +983,7 @@ struct SPParser: SPAssemblyContext {
 }
 
 func identifierStart(_ byte: UInt8) -> Bool {
-    (65...90).contains(byte) || (97...122).contains(byte) || byte == 95 || byte >= 128
+    SOFilterNameGrammar.identifierStart(byte)
 }
 
 func isASCIISpace(_ byte: UInt8) -> Bool {

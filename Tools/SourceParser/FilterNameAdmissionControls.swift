@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// D3A: measured filter-name candidate; existing registration/parser routes unchanged.
+// D3B: shared filter-name admission and native routing; legacy document parser is the retained oracle.
 import Foundation
 
 private struct FilterNameControlFailure: Error, CustomStringConvertible {
@@ -106,9 +106,13 @@ private struct RouteRow: Codable {
         var routes: [RouteRow] = []
         var counts: [String: Int] = [:]
         var mismatches = 0
+        var unexpectedRouteMismatches = 0
+        var knownDocRows = 0
+        var predicateRows = 0
+        var reservedRows = 0
         for (index, name) in names.enumerated() {
-            let prefix = try SOFilterNameGrammar.scan(name.utf8, charge: {})
-            let exact = try SOFilterNameGrammar.admitsCompleteName(name)
+            let prefix = SOFilterNameGrammar.scan(name.utf8, charge: {})
+            let exact = SOFilterNameGrammar.admitsCompleteName(name)
             let previous = legacyIdentifier(name)
             let actualRegistration = try registered(name)
             let candidateRegistration = exact && !standardFilterNames.contains(name)
@@ -154,6 +158,31 @@ private struct RouteRow: Codable {
                         } else {
                             classification = "bothRejectedDifferent"
                         }
+                        // Freeze the D3A population and public observations,
+                        // not merely its aggregate classification counts.
+                        // The terminal doc-token legacy owner defect is still
+                        // an explicit, narrowly bounded W1.2 HOLD.
+                        let expected: Bool
+                        if let keyword = prefix.reservedKeyword {
+                            reservedRows += 1
+                            let column = route == "output" ? 9 : route == "assign" ? 20 : 14
+                            let reason = "Unexpected token: \(keyword) [1,\(column)]"
+                            expected = classification == "bothRejectedExact" &&
+                                old.outcome == "syntax" && old.reason == reason &&
+                                old.filterNames.isEmpty && new.filterNames.isEmpty
+                        } else if name == "doc", route != "output" {
+                            knownDocRows += 1
+                            let reason = mode == .strict2
+                                ? "'doc' tag was never closed [1,1]"
+                                : "Unclosed delimiter 'doc' [nil,nil]"
+                            expected = classification == "nativeOnly" &&
+                                old.outcome == "syntax" && old.reason == reason &&
+                                old.filterNames.isEmpty && exactName(new)
+                        } else {
+                            if name.utf8.last == 63 { predicateRows += 1 }
+                            expected = classification == "bothAcceptedExact"
+                        }
+                        if !expected { unexpectedRouteMismatches += 1 }
                         counts[classification, default: 0] += 1
                         routes.append(RouteRow(nameID: index, route: route, mode: modeName,
                             profile: profileName, legacy: old, native: new, classification: classification))
@@ -166,7 +195,7 @@ private struct RouteRow: Codable {
         // original slice. It must not consume following payload syntax.
         let owned = Array("xxa-β?:tail".utf8)
         let slice = owned[2...]
-        let ownedPrefix = try SOFilterNameGrammar.scan(slice, charge: {})
+        let ownedPrefix = SOFilterNameGrammar.scan(slice, charge: {})
         try require(ownedPrefix?.byteCount == "a-β?".utf8.count && ownedPrefix?.reservedKeyword == nil,
                     "Owned prefix consumed neighboring syntax")
         let long = String(repeating: "a-b", count: 4096) + "?"
@@ -196,22 +225,136 @@ private struct RouteRow: Codable {
         let terminal = await cancelled.value
         try require(terminal, "Name scanner swallowed cancellation")
 
+        // Full malformed-name registration coverage is in admissions.
+        // Also verify that the source reader cannot consume an illegal
+        // hyphen continuation or a second predicate suffix as a filter name.
+        // Record complete-owner suffix diagnostics separately for W1.2.
+        let malformed = ["a-0", "a--b", "a-", "a??", "a?-b", "if-0"]
+        var neighborRows: [RouteRow] = []
+        for name in malformed {
+            guard let item = names.firstIndex(where: { $0.utf8.elementsEqual(name.utf8) }) else {
+                throw FilterNameControlFailure(description: "Missing malformed name")
+            }
+            try require(!SOFilterNameGrammar.admitsCompleteName(name), "Malformed name admitted")
+            for (mode, modeName) in [(LiquidSyntaxMode.lax, "lax"), (.strict, "strict"), (.strict2, "strict2")] {
+                let source = "{{ '' | \(name) }}"
+                let old = try observe { try LiquidTemplate(source, syntaxMode: mode) }
+                let new = try observe {
+                    let invocation = try SONativeInvocation(text: source, name: "filter-neighbor", limits: .default)
+                    return try invocation.finish(mode: mode).template
+                }
+                try require(!new.filterNames.contains(where: { $0.utf8.elementsEqual(name.utf8) }),
+                            "Malformed complete spelling acquired filter authority")
+                let classification: String
+                if old.outcome == new.outcome && old.reason == new.reason &&
+                    old.filterNames.map({ Array($0.utf8) }) == new.filterNames.map({ Array($0.utf8) }) {
+                    classification = "exact"
+                } else { classification = "neighborDifference" }
+                neighborRows.append(RouteRow(nameID: item, route: "output", mode: modeName,
+                    profile: "standard", legacy: old, native: new, classification: classification))
+            }
+        }
+
+        // Prove actual dispatch, not just AST inspection, for the nine
+        // previously missing predicate names in all three modes/routes.
+        var predicateRenders = 0
+        for name in names where SOFilterNameGrammar.admitsCompleteName(name) && name.utf8.last == 63 {
+            let engine = try LiquidEngine(filters: [LiquidFilter(name) { _, _, _ in "called" }],
+                                          strictFilters: true)
+            for mode in [LiquidSyntaxMode.lax, .strict, .strict2] {
+                for source in ["{{ '' | \(name) }}", "{% assign x = '' | \(name) %}{{ x }}", "{% echo '' | \(name) %}"] {
+                    let old = try LiquidTemplate(source, syntaxMode: mode)
+                    let invocation = try SONativeInvocation(text: source, name: "filter-dispatch", limits: .default)
+                    let new = try invocation.finish(mode: mode).template
+                    let oldOutput = try await engine.render(old)
+                    let newOutput = try await engine.render(new)
+                    try require(oldOutput == "called" && newOutput == oldOutput,
+                                "Predicate callback dispatch differs for \(name)")
+                    predicateRenders += 1
+                }
+            }
+        }
+
+        // Header-expression callers share the same rule, while existing
+        // strict2 header permissions remain unchanged.
+        var headerRows = 0
+        let headerSources = [
+            ("{% case 'x' | a? %}{% when 'X' %}A{% endcase %}", false),
+            ("{% case 'X' %}{% when 'x' | a? %}A{% endcase %}", false),
+            ("{% for i in items | a? limit:2 %}{{ i }}{% endfor %}", false),
+            ("{% include 'p' for items | a? as item %}", true)
+        ]
+        for (source, strict2Allowed) in headerSources {
+            for mode in [LiquidSyntaxMode.lax, .strict, .strict2] where mode != .strict2 || strict2Allowed {
+                for profile in [LiquidExtensionProfile.standard, .closedSystemV1] {
+                    let old = try observe { try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile) }
+                    let new = try observe {
+                        let invocation = try SONativeInvocation(text: source, name: "filter-header", limits: .default)
+                        return try invocation.finish(mode: mode, extensionProfile: profile).template
+                    }
+                    try require(old.outcome == "admitted" && new.outcome == "admitted" &&
+                                old.filterNames == ["a?"] && new.filterNames == old.filterNames,
+                                "Header filter authority differs")
+                    headerRows += 1
+                }
+            }
+        }
+
+        // Registration is an existing synchronous configuration operation;
+        // it must not acquire a new cancellation/error precedence merely
+        // because the old synthetic lexer is removed.
+        let cancelledRegistration = Task { () throws -> Int in
+            withUnsafeCurrentTask { $0?.cancel() }
+            var observations = 0
+            for name in ["host_echo", "a?", long, "if", "a-0", ""] {
+                let old = legacyIdentifier(name) && !standardFilterNames.contains(name)
+                let actual = try registered(name)
+                try require(old == actual, "Cancelled registration differs from historical admission")
+                observations += 1
+            }
+            return observations
+        }
+        let registrationCancellationRows = try await cancelledRegistration.value
+
         let encoder = JSONEncoder()
         let admissionData = try encoder.encode(admissions)
         let routeData = try encoder.encode(routes)
+        let neighborData = try encoder.encode(neighborRows)
         let report: [String: Any] = [
-            "scope": "SP03.5D3A filter-name characterization, no caller cutover",
+            "scope": "SP03.5D3B shared name authority, doc-owner residual open",
             "uniqueNames": names.count,
             "registrationMismatches": mismatches,
             "routeObservations": routes.count,
             "routeClasses": counts,
+            "unexpectedRouteMismatches": unexpectedRouteMismatches,
+            "knownDocRows": knownDocRows,
+            "predicateRows": predicateRows,
+            "reservedRows": reservedRows,
+            "predicateRenders": predicateRenders,
+            "headerRows": headerRows,
+            "registrationCancellationRows": registrationCancellationRows,
+            "neighborObservations": neighborRows.count,
+            "neighborDifferences": neighborRows.filter { $0.classification == "neighborDifference" }.count,
+            "neighbors": try JSONSerialization.jsonObject(with: neighborData),
             "scannerControls": 4,
             "longNameWork": work,
             "admissions": try JSONSerialization.jsonObject(with: admissionData),
             "routes": try JSONSerialization.jsonObject(with: routeData)
         ]
         let data = try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
-        print(String(decoding: data, as: UTF8.self))
+        FileHandle.standardOutput.write(data)
+        FileHandle.standardOutput.write(Data([10]))
         try require(mismatches == 0, "Registration candidate differs from the retained oracle")
+        try require(names.count == 253 && routes.count == 3294 &&
+                    admissions.filter { $0.legacyIdentifier }.count == 143 &&
+                    admissions.filter { $0.legacyRegistration }.count == 82,
+                    "Frozen D3A name/route population changed")
+        try require(unexpectedRouteMismatches == 0 && predicateRows == 162 &&
+                    reservedRows == 720 && knownDocRows == 12 &&
+                    counts == ["bothAcceptedExact": 2562, "bothRejectedExact": 720, "nativeOnly": 12],
+                    "Name routing differs outside the retained doc-owner boundary")
+        try require(predicateRenders == 81 && headerRows == 18 &&
+                    registrationCancellationRows == 6 && neighborRows.count == 18,
+                    "Incomplete shared-authority controls")
     }
 }
