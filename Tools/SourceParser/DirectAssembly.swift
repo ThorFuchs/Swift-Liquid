@@ -256,6 +256,7 @@ struct SOFusedInvocation: ~Copyable {
 private enum SONativeFrameAdmission {
     case sealed(SOFrameTape)
     case rejectedOutputQuote(SORejectedOutputQuote)
+    case rejectedDocBlock(SORejectedDocBlock)
 }
 
 struct SONativeInvocation: ~Copyable {
@@ -275,6 +276,8 @@ struct SONativeInvocation: ~Copyable {
                                                            diagnosticIdentity: diagnosticIdentity, limits: limits, budget: &budget))
         } catch let error as SORejectedOutputQuote {
             framing = .rejectedOutputQuote(error)
+        } catch let error as SORejectedDocBlock {
+            framing = .rejectedDocBlock(error)
         }
         self.limits = limits
         self.budget = budget
@@ -295,6 +298,9 @@ struct SONativeInvocation: ~Copyable {
                                       limits: limits, budget: budget)
             return try parser.parseDirect(tape: tape, retainingDiagnostics: true)
         case .rejectedOutputQuote(let error):
+            var remaining = budget
+            throw try error.retainedDiagnostic(mode: mode, budget: &remaining)
+        case .rejectedDocBlock(let error):
             var remaining = budget
             throw try error.retainedDiagnostic(mode: mode, budget: &remaining)
         }

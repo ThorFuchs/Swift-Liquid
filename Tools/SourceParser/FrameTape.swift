@@ -83,6 +83,38 @@ struct SORejectedOutputQuote: Error {
     }
 }
 
+// Genuine doc ownership has already failed. This value cannot issue a
+// tape, child or executable payload. Retain the actual opening token and
+// source identity; select the existing public error only at policy entry.
+struct SORejectedDocBlock: Error {
+    private let opening: Token
+    private let bodyStart: Int
+    private let nested: Bool
+    private let identity: DiagnosticSourceIdentity
+
+    fileprivate init(opening: Token, bodyStart: Int, nested: Bool,
+                     identity: DiagnosticSourceIdentity) {
+        self.opening = opening
+        self.bodyStart = bodyStart
+        self.nested = nested
+        self.identity = identity
+    }
+
+    func retainedDiagnostic(mode: LiquidSyntaxMode, budget: inout SPBudget) throws -> SONativeDiagnostic {
+        try Task.checkCancellation()
+        try budget.step(.validation)
+        let error: LexerError
+        if mode == .strict2 {
+            error = nested ? .invalidDocNesting(opening: opening)
+                           : .unclosedShopifyBlock("doc", opening: opening)
+        } else {
+            error = .unclosedDelimiter(nested ? "nested doc" : "doc", position: bodyStart)
+        }
+        try Task.checkCancellation()
+        return SONativeDiagnostic(sourceIdentity: identity, reason: .lexical(error))
+    }
+}
+
 // Complete-output authority is minted only by the sealed tape. Keep the
 // historical comparator's policy distinct from native output grammar.
 fileprivate enum SOOutputAuthority: Equatable {
@@ -322,6 +354,20 @@ struct SOFrameTape {
             guard offset >= 0, offset < admittedBytes.count, admittedBytes.count - offset >= 2 else { return false }
             return admittedBytes[offset] == a && admittedBytes[offset + 1] == b
         }
+        // Only a genuinely recognized doc opener can reach these terminal
+        // structural failures. Coordinates refer to that original owner,
+        // never the final identifier of another tag or the nested opener.
+        func rejectDocBlock(openingStart: Int, bodyStart: Int, leftTrim: Bool,
+                            nested: Bool) throws -> Never {
+            try Task.checkCancellation()
+            try cursor.budget.step(.validation)
+            let location = try cursor.coordinates(at: openingStart)
+            let token = Token(type: .tagStart, position: openingStart,
+                              line: location.line, column: location.column, trimLeft: leftTrim)
+            throw SORejectedDocBlock(opening: token, bodyStart: bodyStart, nested: nested,
+                                     identity: diagnosticIdentity)
+        }
+
         // A conditional quote may be discharged only in the final
         // executable output. Prove that the remainder is ordinary text
         // with no same-delimiter match and no structural opener. Do not
@@ -593,7 +639,8 @@ struct SOFrameTape {
                             continue
                         }
                         if active.word == "doc" && child.word == "doc" {
-                            throw SPFailure.syntax("Syntax Error in 'doc' - Nested doc tags are not allowed", position)
+                            try rejectDocBlock(openingStart: active.start, bodyStart: active.bodyStart,
+                                               leftTrim: active.leftTrim, nested: true)
                         }
                         let isClose = child.word == "end" + active.word
                         if isClose || (active.word == "comment" && (child.word == "comment" || child.word == "raw")) {
@@ -661,6 +708,10 @@ struct SOFrameTape {
                     }
                     guard let end = closing else {
                         let active = blocks.last!
+                        if active.word == "doc" {
+                            try rejectDocBlock(openingStart: active.start, bodyStart: active.bodyStart,
+                                               leftTrim: active.leftTrim, nested: false)
+                        }
                         throw SPFailure.syntax("'\(active.word)' tag was never closed", active.start)
                     }
                     let body = opening.end..<end.start

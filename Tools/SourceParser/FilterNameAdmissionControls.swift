@@ -160,8 +160,10 @@ private struct RouteRow: Codable {
                         }
                         // Freeze the D3A population and public observations,
                         // not merely its aggregate classification counts.
-                        // The terminal doc-token legacy owner defect is still
-                        // an explicit, narrowly bounded W1.2 HOLD.
+                        // The terminal doc-token legacy owner defect is a
+                        // reviewed bounded correction supported by the W1.2A
+                        // pinned reference and native ownership witnesses.
+                        // Preserve the actual differing legacy observation.
                         let expected: Bool
                         if let keyword = prefix.reservedKeyword {
                             reservedRows += 1
@@ -366,6 +368,7 @@ private struct RouteRow: Codable {
         ]
         var docOwnership: [[String: Any]] = []
         var docOwnershipMismatches = 0
+        var docRejectionExact = 0
         for item in docCases {
             for (mode, modeName) in [(LiquidSyntaxMode.lax, "lax"), (.strict, "strict"), (.strict2, "strict2")] {
                 for (profile, profileName) in [(LiquidExtensionProfile.standard, "standard"), (.closedSystemV1, "closedSystemV1")] {
@@ -413,12 +416,75 @@ private struct RouteRow: Codable {
                         }
                         row["nativeOutcome"] = new.outcome
                         row["nativeReason"] = new.reason ?? ""
-                        let passed = new.outcome == "syntax" && new.filterNames.isEmpty
+                        // Preserve the historical Swift public projection for
+                        // genuine invalid doc blocks. This is separate from
+                        // the intentional positive filter-owner correction.
+                        let expected: String
+                        if mode == .strict2 {
+                            expected = item.id == "real-doc-nested"
+                                ? "Syntax Error in 'doc' - Nested doc tags are not allowed [1,1]"
+                                : "'doc' tag was never closed [1,1]"
+                        } else {
+                            let delimiter = item.id == "real-doc-nested" ? "nested doc" : "doc"
+                            expected = "Unclosed delimiter '\(delimiter)' [nil,nil]"
+                        }
+                        let passed = old.outcome == "syntax" && new.outcome == "syntax" &&
+                            old.reason == expected && new.reason == expected &&
+                            old.filterNames.isEmpty && new.filterNames.isEmpty
                         row["passed"] = passed
+                        row["expectedSwiftReason"] = expected
+                        if passed { docRejectionExact += 1 }
                         if !passed { docOwnershipMismatches += 1 }
                     }
                     docOwnership.append(row)
                 }
+            }
+        }
+
+        // A named original source and a nonzero UTF-8 opening offset
+        // exercise the rejection-only carrier, not a fabricated extent.
+        // Genuine doc rejection must not obtain a sealed frame tape.
+        let identity = DiagnosticSourceIdentity.partial("e\u{301}")
+        let prefix = "é\n😀 "
+        var docOriginRows: [[String: Any]] = []
+        var docOriginMismatches = 0
+        for nested in [false, true] {
+            let suffix = nested ? "{% doc %}{% doc %}{% enddoc %}{% enddoc %}"
+                                : "{% doc %}{{ '' | hidden }}"
+            let source = prefix + suffix
+            let openingOffset = prefix.utf8.count
+            let bodyStart = openingOffset + "{% doc %}".utf8.count
+            for (mode, modeName) in [(LiquidSyntaxMode.lax, "lax"), (.strict, "strict"), (.strict2, "strict2")] {
+                let old = try observe { try LiquidTemplate(source, syntaxMode: mode) }
+                var matched = false
+                var typed = false
+                do {
+                    let invocation = try SONativeInvocation(text: source, name: "doc-origin",
+                        diagnosticIdentity: identity, limits: .default)
+                    _ = try invocation.finishRetainingDiagnostics(mode: mode)
+                } catch let diagnostic as SONativeDiagnostic {
+                    if diagnostic.sourceIdentity == identity, case .lexical(let error) = diagnostic.reason {
+                        switch error {
+                        case .unclosedDelimiter(let delimiter, let offset):
+                            typed = mode != .strict2 && offset == bodyStart &&
+                                delimiter == (nested ? "nested doc" : "doc")
+                        case .invalidDocNesting(let opening):
+                            typed = mode == .strict2 && nested && opening.type == .tagStart &&
+                                opening.position == openingOffset && opening.line == 2 && opening.column == 3
+                        case .unclosedShopifyBlock(let tag, let opening):
+                            typed = mode == .strict2 && !nested && tag == "doc" && opening.type == .tagStart &&
+                                opening.position == openingOffset && opening.line == 2 && opening.column == 3
+                        default: break
+                        }
+                    }
+                    let new = try observe { throw diagnostic.projected() }
+                    matched = old.outcome == "syntax" && new.outcome == "syntax" &&
+                        old.reason == new.reason && old.filterNames.isEmpty && new.filterNames.isEmpty
+                }
+                let passed = matched && typed
+                if !passed { docOriginMismatches += 1 }
+                docOriginRows.append(["nested": nested, "mode": modeName, "source": source,
+                                      "exactPublicProjection": matched, "typedOrigin": typed, "passed": passed])
             }
         }
 
@@ -446,6 +512,10 @@ private struct RouteRow: Codable {
             "docOwnershipObservations": docOwnership.count,
             "docOwnershipMismatches": docOwnershipMismatches,
             "docOwnership": docOwnership,
+            "docRejectionExact": docRejectionExact,
+            "docOriginObservations": docOriginRows.count,
+            "docOriginMismatches": docOriginMismatches,
+            "docOrigins": docOriginRows,
             "scannerControls": 4,
             "longNameWork": work,
             "admissions": try JSONSerialization.jsonObject(with: admissionData),
@@ -469,7 +539,10 @@ private struct RouteRow: Codable {
         try require(neighborContractMismatches == 0 &&
                     neighborRows.allSatisfy { $0.classification == "exact" },
                     "Frozen neighbor diagnostic contract differs")
-        try require(docOwnership.count == 60 && docOwnershipMismatches == 0,
-                    "Doc owner controls differ")
+        try require(docOwnership.count == 60 && docOwnershipMismatches == 0 &&
+                    docRejectionExact == 12,
+                    "Doc owner or genuine-doc rejection contract differs")
+        try require(docOriginRows.count == 6 && docOriginMismatches == 0,
+                    "Doc rejection typed source identity or public projection differs")
     }
 }

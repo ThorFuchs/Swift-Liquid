@@ -1140,6 +1140,71 @@
       "referenceDifferences": null,
       "record": "SP035-W12A.md",
       "remaining": "All source-site and tag full-policy obligations stay open; measured neighbor closure does not discharge generic unsupported sites. W1.3 cumulative replay required."
+    },
+    "w12aReferenceReview": {
+      "status": "REVIEWED_BOUNDED_OWNER_CORRECTION_NATIVE_PROJECTION_REPLAY_PENDING",
+      "source": {
+        "commit": "9aa0029e9e35a3a0b9e80238bff41336943b367d",
+        "tree": "49a3e3f48517f1c87ed11a056808b10050891eb6"
+      },
+      "uploadedEvidence": {
+        "name": "W12AReferenceResult.json",
+        "bytes": 86270,
+        "sha256": "e9f65f295afbeb282905b4370e8cc8455a433e665b338c80520a9e85deaf990e"
+      },
+      "swiftControlSHA256": "cbaf23881d9556a388b3d3a9ead600e46433adeae604884733fed3157340316e",
+      "referenceSHA256": "e8358db4b3061f9523c2eaaf8607846559ab2c88c1e920bab40259ca01564eea",
+      "reference": {
+        "commit": "4e39ae4cc3da73921923c0669e0fc84a66b2f696",
+        "liquid": "5.14.0",
+        "ruby": "4.0.1",
+        "date": "3.5.1",
+        "time": "0.4.2",
+        "exit": 0,
+        "observations": 30,
+        "exactOutput": 24,
+        "parseSyntax": 6,
+        "differences": 0
+      },
+      "native": {
+        "neighbors": 18,
+        "exactNeighbors": 18,
+        "docOwnership": 60,
+        "positive": 48,
+        "negative": 12,
+        "opaqueDenied": 18
+      },
+      "dispositions": [
+        {
+          "id": "W12-DOC-OWNER",
+          "status": "REVIEWED_CORRECTION_DEVELOPMENT_EVIDENCE_ADMITTED",
+          "originalNameMatrixRows": 12,
+          "additionalBeforeRealDocWitnesses": 12,
+          "routes": [
+            "assign",
+            "echo"
+          ],
+          "modes": [
+            "lax",
+            "strict",
+            "strict2"
+          ],
+          "profiles": [
+            "standard",
+            "closedSystemV1"
+          ],
+          "rule": "Genuine doc opening directive only; filter identifier never opens doc owner. Preserve measured positive native behavior and original differing comparator rows. Final replay still required."
+        },
+        {
+          "id": "W12-DOC-NEGATIVE",
+          "status": "SWIFT_DIAGNOSTIC_PRESERVATION_IMPLEMENTED_TARGET_REPLAY_PENDING",
+          "negativeRows": 12,
+          "priorDifferent": 10,
+          "rule": "Retain old Swift public reason/coordinates for the two measured genuine invalid-doc structures using mode-selected typed rejection; not a new public change. Six named-origin subchecks. Broader malformed doc boundaries remain open."
+        }
+      ],
+      "evidenceLevel": "Derived uploaded receipt independently parsed and all rows joined; original raw archives/digests not independently rehashed and no new execution.",
+      "record": "SP035-W12A.md"
     }
   }
 }
