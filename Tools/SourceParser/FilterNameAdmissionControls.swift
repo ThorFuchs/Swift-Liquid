@@ -444,7 +444,7 @@ private struct RouteRow: Codable {
         // A named original source and a nonzero UTF-8 opening offset
         // exercise the rejection-only carrier, not a fabricated extent.
         // Genuine doc rejection must not obtain a sealed frame tape.
-        let identity = DiagnosticSourceIdentity.partial("e\u{301}")
+        let identity = DiagnosticSourceIdentity.partial(ScalarKey("e\u{301}"))
         let prefix = "é\n😀 "
         var docOriginRows: [[String: Any]] = []
         var docOriginMismatches = 0
