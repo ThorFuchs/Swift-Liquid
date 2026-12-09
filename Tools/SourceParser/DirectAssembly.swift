@@ -18,6 +18,13 @@ extension LiquidTemplate {
     }
 }
 
+// Diagnostic context is retained separately from executable payload authority.
+// Only assembly can select an original complete frame and its parsed header.
+private enum SODirectLexicalOwner {
+    case output(SOFrameEvent)
+    case tag(SOFrameEvent, name: String, rest: Range<Int>)
+}
+
 private enum SODirectBlockKind: String {
     case conditional = "if"
     case unless
@@ -352,7 +359,8 @@ extension SPParser {
                 if liquidParent == nil { try append(.comment) }
             case .output:
                 let payload = try tape.ownedPayload(frame: part.frame, source: source)
-                try append(.output(try directExpression(payload, allowEmpty: true), location: location(opening)))
+                try append(.output(try directExpression(payload, allowEmpty: true,
+                                                       lexicalOwner: .output(frame)), location: location(opening)))
             case .tag, .statement:
                 let payload = try tape.ownedPayload(frame: part.frame, source: source)
                 let parts = try tagParts(payload.range)
@@ -454,7 +462,7 @@ extension SPParser {
                     let completed = try block.completed(location: blockLocation, budget: &budget)
                     try append(completed)
                 case .ordinary:
-                    try append(directStatement(parts, in: payload, at: opening))
+                    try append(directStatement(parts, in: payload, frame: frame))
                 }
             case .liquid:
                 guard frame.payload != nil else { throw SPFailure.invalidOwnership }
@@ -486,12 +494,26 @@ extension SPParser {
 
 
     private mutating func directExpression(_ payload: SOOwnedPayload, allowEmpty: Bool = false,
-                                           assignmentRHS: Bool = false) throws -> LiquidExpression {
+                                           assignmentRHS: Bool = false,
+                                           lexicalOwner: SODirectLexicalOwner? = nil) throws -> LiquidExpression {
         var expression = try SOExpressionReader(source: source, payload: payload, mode: mode,
                                                 extensionProfile: extensionProfile,
-                                                depthLimit: limits.nestingDepth, budget: budget, completeOutput: allowEmpty)
-        defer { budget = expression.budget }
-        switch try expression.expression(allowEmpty: allowEmpty, assignmentRHS: assignmentRHS, checkpoint: recoveryCheckpoint) {
+                                                depthLimit: limits.nestingDepth, budget: budget, completeOutput: allowEmpty,
+                                                ownedLexicalDiagnostics: lexicalOwner != nil)
+        let outcome: SPExpressionOutcome
+        do {
+            outcome = try expression.expression(allowEmpty: allowEmpty, assignmentRHS: assignmentRHS, checkpoint: recoveryCheckpoint)
+            budget = expression.budget
+        } catch {
+            // Transfer consumed reader work before diagnostic projection.
+            // Never overwrite the additional projection budget with defer.
+            budget = expression.budget
+            if let error = error as? LexerError, let lexicalOwner {
+                throw try projectOwnedLexical(error, payload: payload, owner: lexicalOwner)
+            }
+            throw error
+        }
+        switch outcome {
         case .success(let value): return value
         case .recovered(let value, let witnesses):
             for witness in witnesses {
@@ -503,6 +525,93 @@ extension SPParser {
             return value
         case .rejected(let failure): throw failure
         }
+    }
+
+    // Reuse the production diagnostic byte owner and public projection.
+    // This is a rejection-only path, not a second lexer. For this increment,
+    // map only when the original sealed frame agrees with the legacy
+    // diagnostic context's first raw delimiter/brace boundary. Ambiguous
+    // contexts remain unmapped; never search for another frame.
+    private mutating func projectOwnedLexical(_ error: LexerError, payload: SOOwnedPayload,
+                                              owner: SODirectLexicalOwner) throws -> Error {
+        guard case .unexpectedCharacter(let character, let offset, _) = error,
+              payload.range.contains(offset) else { throw SPFailure.invalidOwnership }
+        let event: SOFrameEvent
+        let variable: Bool
+        let tag: String?
+        let rest: Range<Int>?
+        switch owner {
+        case .output(let frame):
+            event = frame; variable = true; tag = nil; rest = nil
+        case .tag(let frame, let name, let markup):
+            event = frame; variable = false; tag = name; rest = markup
+        }
+        let full = event.complete
+        guard event.protection == .none, event.parent == nil,
+              event.role == (variable ? .output : .tag),
+              full.count >= 4, source.span(full.lowerBound, full.upperBound) != nil,
+              let body = event.payload,
+              body.lowerBound <= payload.range.lowerBound, payload.range.upperBound <= body.upperBound else {
+            throw SPFailure.invalidOwnership
+        }
+        let bytes = source.bytes
+        let end = full.upperBound - 2
+        let close: UInt8 = variable ? 125 : 37
+        guard bytes[full.lowerBound] == 123, bytes[full.lowerBound + 1] == (variable ? 123 : 37),
+              bytes[end] == close, bytes[end + 1] == 125 else {
+            throw SPFailure.invalidOwnership
+        }
+        for index in (full.lowerBound + 2)..<end {
+            try budget.step(.validation)
+            if (bytes[index] == close && bytes[index + 1] == 125) ||
+                (variable && (bytes[index] == 125 || (bytes[index] == 123 && bytes[index + 1] == 37))) {
+                return publicError(error)
+            }
+        }
+        var lower = body.lowerBound, upper = body.upperBound, anchor = full.lowerBound
+        var presentation: DiagnosticContextPresentation = .outputMarkup
+        var header: Range<Int>?
+        if let tag, let rest {
+            guard rest.upperBound == upper, rest.lowerBound >= lower,
+                  tag.utf8.count <= rest.lowerBound - lower else { throw SPFailure.invalidOwnership }
+            header = (rest.lowerBound - tag.utf8.count)..<rest.lowerBound
+            lower = rest.lowerBound
+            func legacySpace(_ byte: UInt8) -> Bool { byte == 32 || (9...13).contains(byte) }
+            while lower < upper && legacySpace(bytes[lower]) {
+                try budget.step(.validation); lower += 1
+            }
+            anchor = lower
+            if tag != "echo" {
+                presentation = .markup
+                while lower < upper && (bytes[lower] == 0 || legacySpace(bytes[lower])) {
+                    try budget.step(.validation); lower += 1
+                }
+                while upper > lower && (bytes[upper - 1] == 0 || legacySpace(bytes[upper - 1])) {
+                    try budget.step(.validation); upper -= 1
+                }
+            }
+        }
+        // DiagnosticSourceSnapshot validates spelling, source boundaries,
+        // construct/header ranges and computes the established LF/scalar
+        // anchor. Charge its prefix scan and context materialization up front
+        // in bounded chunks (once, only on the rejected invocation).
+        let frame = DiagnosticSourceFrame(construct: full, markup: lower..<upper,
+            anchor: anchor, presentation: presentation, header: header, headerSpelling: tag)
+        for count in [anchor, upper - lower, header?.count ?? 0, character.utf8.count] {
+            var remaining = count
+            while remaining > 0 {
+                let step = min(remaining, 256)
+                try budget.step(.validation, by: step)
+                remaining -= step
+            }
+        }
+        try Task.checkCancellation()
+        // The current public reference is LiquidTemplate's anonymous
+        // source. Named root/partial origin integration is deliberately
+        // not inferred from the experimental SPSourceIdentity name.
+        let origin = try DiagnosticSourceSnapshot(admittedUTF8: bytes, identity: .anonymous)
+            .unexpectedCharacter(character, at: offset, frame: frame)
+        return publicError(LexerError.unexpectedCharacter(character, position: offset, origin: origin))
     }
 
     private mutating func directCondition(_ payload: SOOwnedPayload) throws -> LiquidExpression {
@@ -773,12 +882,16 @@ extension SPParser {
         return (source.value(start..<rawEnd), (position + 1)..<end)
     }
 
-    private mutating func directStatement(_ parts: TagParts, in owner: SOOwnedPayload, at position: Int) throws -> ASTNode {
+    private mutating func directStatement(_ parts: TagParts, in owner: SOOwnedPayload, frame: SOFrameEvent) throws -> ASTNode {
+        let position = frame.complete.lowerBound
+        let lexicalOwner: SODirectLexicalOwner? = frame.role == .tag
+            ? .tag(frame, name: parts.name, rest: parts.rest) : nil
         switch parts.name {
         case "assign":
             let header = try owner.child(parts.rest, source: source)
             let (name, rhs) = try directAssignmentTarget(header)
-            return .assign(variable: name, value: try directExpression(header.child(rhs, source: source), assignmentRHS: true),
+            return .assign(variable: name, value: try directExpression(header.child(rhs, source: source), assignmentRHS: true,
+                                                                       lexicalOwner: lexicalOwner),
                            location: location(position, suppressErrorText: mode != .strict2))
         case "echo":
             // Empty echo is an empty string (not an empty output null).
@@ -790,7 +903,8 @@ extension SPParser {
                 try budget.step(.expression)
                 return .echo(expression: .literal(.string(InlineString(""))))
             }
-            return .echo(expression: try directExpression(owner.child(parts.rest, source: source)), location: location(position))
+            return .echo(expression: try directExpression(owner.child(parts.rest, source: source), lexicalOwner: lexicalOwner),
+                         location: location(position))
         case "increment", "decrement", "break", "continue", "cycle":
             return try directLeafStatement(parts.name, payload: owner.child(parts.rest, source: source))
         case "include", "render":

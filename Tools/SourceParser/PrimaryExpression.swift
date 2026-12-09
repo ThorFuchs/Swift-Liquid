@@ -10,6 +10,7 @@ struct SPExpressionReader {
     private let depthLimit: Int
     private let plainOutputEnd: Bool
     private let terminalStrayQuote: Int?
+    private let ownedLexicalDiagnostics: Bool
     private(set) var budget: SPBudget
     private var parsingCondition = false
     private var parsingHeaderOperand = false
@@ -18,13 +19,14 @@ struct SPExpressionReader {
     init(source: SPSourceBuffer, span: SPSourceSpan, mode: LiquidSyntaxMode,
          extensionProfile: LiquidExtensionProfile = .standard,
          depthLimit: Int, budget: SPBudget, plainOutputEnd: Bool = false,
-         terminalStrayQuote: Int? = nil) throws {
+         terminalStrayQuote: Int? = nil, ownedLexicalDiagnostics: Bool = false) throws {
         cursor = try source.cursor(in: span)
         self.mode = mode
         self.extensionProfile = extensionProfile
         self.depthLimit = depthLimit
         self.plainOutputEnd = plainOutputEnd
         self.terminalStrayQuote = terminalStrayQuote
+        self.ownedLexicalDiagnostics = ownedLexicalDiagnostics
         self.budget = budget
     }
 
@@ -514,6 +516,13 @@ struct SPExpressionReader {
         if mode == .strict2, cursor.current == 45, !(try nextIsDigit()) {
             try rejectExpressionPrimary(kind: "dash", spelling: "-")
         }
+        // A nonnumeric leading dash is lexical failure in strict output
+        // and in the reviewed outer assignment/echo contexts. Do not steal
+        // the successful lax output leading-dash recovery.
+        if ownedLexicalDiagnostics, mode != .strict2, (!lax || !allowEmpty),
+           cursor.current == 45, !(try nextIsDigit()) {
+            try rejectOwnedLexical(45, at: cursor.offset)
+        }
         if lax, allowEmpty, let byte = cursor.current, isDigit(byte),
            let root = try laxDigitLeadingRoot(checkpoint: checkpoint) {
             return root
@@ -567,6 +576,11 @@ struct SPExpressionReader {
                         : "Unexpected token: )"
                     throw SPFailure.syntax(reason, cursor.offset)
                 }
+                // An independent dollar token after the unfiltered base
+                // has no filter-context or dot-lookup authority.
+                if ownedLexicalDiagnostics, filters.isEmpty, byte == 36 {
+                    try rejectOwnedLexical(byte, at: cursor.offset)
+                }
                 if lax, assignmentRHS, filters.isEmpty, precededBySpace() {
                     return try recoverTerminalValueSuffix(base, assignment: true, checkpoint: checkpoint)
                 }
@@ -615,11 +629,15 @@ struct SPExpressionReader {
             }
             let name = try identifier(predicate: false)
             try skipSpace()
-            if lax, allowEmpty, cursor.current == 36 {
-                guard pendingRecoveries.first?.diagnostic != "Interpreted leading lax dash root" else {
-                    throw SPFailure.unsupported("combined leading dash and lexical recovery", cursor.offset)
+            if cursor.current == 36 {
+                if lax, allowEmpty {
+                    guard pendingRecoveries.first?.diagnostic != "Interpreted leading lax dash root" else {
+                        throw SPFailure.unsupported("combined leading dash and lexical recovery", cursor.offset)
+                    }
+                    pendingRecoveries.append(try filterNameDollarJunk(checkpoint: checkpoint))
+                } else if ownedLexicalDiagnostics {
+                    try rejectOwnedLexical(36, at: cursor.offset)
                 }
-                pendingRecoveries.append(try filterNameDollarJunk(checkpoint: checkpoint))
             }
             var arguments: [LiquidExpression] = []
             var namedArguments: [NamedFilterArgument] = []
@@ -668,11 +686,11 @@ struct SPExpressionReader {
         try skipRecoveryWhitespace()
         if let boundary = cursor.current {
             guard boundary == 58 || boundary == 124 else {
-                throw SPFailure.syntax("Unexpected character $", start)
+                try rejectOwnedLexical(36, at: start)
             }
         } else {
             guard plainOutputEnd else {
-                throw SPFailure.syntax("Unexpected character $", start)
+                try rejectOwnedLexical(36, at: start)
             }
         }
         guard let span = cursor.source.span(start, end), cursor.span.contains(span) else {
@@ -1609,7 +1627,7 @@ struct SPExpressionReader {
         let start = cursor.offset
         guard extensionProfile == .closedSystemV1, start == afterDot,
               cursor.current == 36 else {
-            throw SPFailure.syntax("Unexpected character $", start)
+            try rejectOwnedLexical(36, at: start)
         }
         try advance()
         let nameStart = cursor.offset
@@ -1617,7 +1635,7 @@ struct SPExpressionReader {
             try advance()
         }
         guard cursor.offset > nameStart else {
-            throw SPFailure.syntax("Unexpected character $", start)
+            try rejectOwnedLexical(36, at: start)
         }
         let name = cursor.source.value(nameStart..<cursor.offset)
         guard let property = LiquidSystemProperty(rawValue: name.string) else {
@@ -1720,9 +1738,24 @@ struct SPExpressionReader {
         return try make(.literal(.number(negative ? -magnitude : magnitude, isFloat: true)))
     }
 
+    // Emit the existing typed lexical error only from a route that retains
+    // an original owner for presentation. Historical readers keep their
+    // existing reason-only syntax envelope.
+    private mutating func rejectOwnedLexical(_ byte: UInt8, at offset: Int) throws -> Never {
+        try budget.step(.expression)
+        guard cursor.span.range.contains(offset), cursor.source.bytes[offset] == byte else {
+            throw SPFailure.invalidOwnership
+        }
+        let character = Character(UnicodeScalar(byte))
+        if ownedLexicalDiagnostics {
+            throw LexerError.unexpectedCharacter(character, position: offset)
+        }
+        throw SPFailure.syntax("Unexpected character \(character)", offset)
+    }
+
     private mutating func identifier(predicate: Bool = true, header: Bool = false) throws -> InlineString {
         let start = cursor.offset
-        if cursor.current == 36 { throw SPFailure.syntax("Unexpected character $", start) }
+        if cursor.current == 36 { try rejectOwnedLexical(36, at: start) }
         guard let first = cursor.current, identifierStart(first) else {
             if parsingCondition, mode != .lax {
                 let found: String?

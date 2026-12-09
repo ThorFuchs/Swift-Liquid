@@ -70,7 +70,8 @@ struct SOExpressionReader {
     private let owner: SOOwnedPayload
     init(source: SPSourceBuffer, payload: SOOwnedPayload, mode: LiquidSyntaxMode,
          extensionProfile: LiquidExtensionProfile = .standard,
-         depthLimit: Int, budget: SPBudget, completeOutput: Bool = false) throws {
+         depthLimit: Int, budget: SPBudget, completeOutput: Bool = false,
+         ownedLexicalDiagnostics: Bool = false) throws {
         guard source.identity === payload.span.start.identity,
               payload.terminalStrayQuote == nil || completeOutput else { throw SPFailure.invalidOwnership }
         owner = payload
@@ -78,7 +79,8 @@ struct SOExpressionReader {
                                         extensionProfile: extensionProfile,
                                         depthLimit: depthLimit, budget: budget,
                                         plainOutputEnd: payload.plainOutputEnd,
-                                        terminalStrayQuote: payload.terminalStrayQuote)
+                                        terminalStrayQuote: payload.terminalStrayQuote,
+                                        ownedLexicalDiagnostics: ownedLexicalDiagnostics)
     }
     var budget: SPBudget { reader.budget }
     var headerOffset: Int { reader.headerOffset }

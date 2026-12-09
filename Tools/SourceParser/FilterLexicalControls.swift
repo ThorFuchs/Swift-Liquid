@@ -381,6 +381,60 @@ private struct Vector {
         } catch { report("stray-quote-cancellation", .lax, "failed", error: String(describing: error)) }
 
         try require(rows.count == 105, "Control inventory changed")
+        // SP03.5C2: frozen original lexical reason obligations; retain
+        // the same observation IDs and count, strengthening the assertions.
+        let requiredLexicalReasons: [String: String] = [
+            "assignment-no-dollar-junk/lax": "syntax: Unexpected character $ in \"x = 'x' | append$: '!'\"",
+            "assignment-no-dollar-junk/strict": "syntax: Unexpected character $ in \"x = 'x' | append$: '!'\"",
+            "assignment-no-dollar-junk/strict2": "syntax: Unexpected character $ in \"x = 'x' | append$: '!'\"",
+            "combined-recovery-scope/strict": "syntax: Unexpected character $ in \"{{ 'x' | append$:\"q\"\" | z\" }}\"",
+            "combined-recovery-scope/strict2": "syntax: Unexpected character $ in \"{{ 'x' | append$:\"q\"\" | z\" }}\"",
+            "dollar-as-operand/lax": "syntax: Unexpected character $ in \"{{ 'x' | append: $unknown }}\"",
+            "dollar-as-operand/strict": "syntax: Unexpected character $ in \"{{ 'x' | append: $unknown }}\"",
+            "dollar-as-operand/strict2": "syntax: Unexpected character $ in \"{{ 'x' | append: $unknown }}\"",
+            "dollar-before-name/lax": "syntax: Unexpected character $ in \"{{ 'x' | $append: '!' }}\"",
+            "dollar-before-name/strict": "syntax: Unexpected character $ in \"{{ 'x' | $append: '!' }}\"",
+            "dollar-before-name/strict2": "syntax: Unexpected character $ in \"{{ 'x' | $append: '!' }}\"",
+            "dollar-followed-by-dot/lax": "syntax: Unexpected character $ in \"{{ 'x' | append$.bad: '!' }}\"",
+            "dollar-followed-by-dot/strict": "syntax: Unexpected character $ in \"{{ 'x' | append$.bad: '!' }}\"",
+            "dollar-followed-by-dot/strict2": "syntax: Unexpected character $ in \"{{ 'x' | append$.bad: '!' }}\"",
+            "dollar-followed-by-word/lax": "syntax: Unexpected character $ in \"{{ 'x' | append$bad: '!' }}\"",
+            "dollar-followed-by-word/strict": "syntax: Unexpected character $ in \"{{ 'x' | append$bad: '!' }}\"",
+            "dollar-followed-by-word/strict2": "syntax: Unexpected character $ in \"{{ 'x' | append$bad: '!' }}\"",
+            "dollar-pipe/strict": "syntax: Unexpected character $ in \"{{ 'hi' | upcase$ | append: '!' }}\"",
+            "dollar-pipe/strict2": "syntax: Unexpected character $ in \"{{ 'hi' | upcase$ | append: '!' }}\"",
+            "dollar-separated/strict": "syntax: Unexpected character $ in \"{{ 'hi' | append $$: '!' }}\"",
+            "dollar-separated/strict2": "syntax: Unexpected character $ in \"{{ 'hi' | append $$: '!' }}\"",
+            "dollar-split-reference/strict": "syntax: Unexpected character $ in \"{{ 'hi there' | split$$: ' ' | first }}\"",
+            "dollar-split-reference/strict2": "syntax: Unexpected character $ in \"{{ 'hi there' | split$$: ' ' | first }}\"",
+            "echo-no-dollar-junk/lax": "syntax: Unexpected character $ in \"{{'x' | append$: '!' }}\"",
+            "echo-no-dollar-junk/strict": "syntax: Unexpected character $ in \"{{'x' | append$: '!' }}\"",
+            "echo-no-dollar-junk/strict2": "syntax: Unexpected character $ in \"{{'x' | append$: '!' }}\"",
+            "repeated-filter-dollar/strict": "syntax: Unexpected character $ in \"{{ 'x' | upcase$ | append$$: '!' }}\"",
+            "repeated-filter-dollar/strict2": "syntax: Unexpected character $ in \"{{ 'x' | upcase$ | append$$: '!' }}\"",
+            "terminal-dollar-scope/strict": "syntax: Unexpected character $ in \"{{ 'x' | upcase$ }}\"",
+            "terminal-dollar-scope/strict2": "syntax: Unexpected character $ in \"{{ 'x' | upcase$ }}\"",
+            "terminal-dollar-trim-rejected/lax": "syntax: Unexpected character $ in \"{{ 'x' | upcase$ }}\"",
+            "terminal-dollar-trim-rejected/strict": "syntax: Unexpected character $ in \"{{ 'x' | upcase$ }}\"",
+            "terminal-dollar-trim-rejected/strict2": "syntax: Unexpected character $ in \"{{ 'x' | upcase$ }}\""
+        ]
+        var lexicalKeys = Set<String>()
+        for index in rows.indices {
+            guard let id = rows[index]["id"] as? String,
+                  let mode = rows[index]["mode"] as? String else { continue }
+            let key = id + "/" + mode
+            guard let expected = requiredLexicalReasons[key] else { continue }
+            try require(lexicalKeys.insert(key).inserted, "Duplicate frozen lexical obligation")
+            rows[index]["requiredReason"] = expected
+            if (rows[index]["legacyReason"] as? String) != expected ||
+                (rows[index]["nativeReason"] as? String) != expected {
+                rows[index]["status"] = "failed"
+                let old = (rows[index]["legacyReason"] as? String) ?? "missing"
+                let new = (rows[index]["nativeReason"] as? String) ?? "missing"
+                rows[index]["error"] = "Frozen lexical reason mismatch; expected \(expected), legacy \(old), native \(new)"
+            }
+        }
+        try require(lexicalKeys == Set(requiredLexicalReasons.keys), "Missing frozen lexical obligation")
         let failures = rows.filter { ($0["status"] as? String) != "passed" }
         print(String(decoding: try JSONSerialization.data(withJSONObject: [
             "scope": "SP03.5B3C3 conditional terminal quote ownership successor",

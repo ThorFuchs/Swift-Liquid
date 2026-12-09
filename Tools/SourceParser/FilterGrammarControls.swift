@@ -268,6 +268,36 @@ private struct Vector {
         })
         try require(exactRows.count == requiredReasons.count && exactKeys == Set(requiredReasons.keys),
                     "Missing or duplicate frozen diagnostic obligation")
+        // SP03.5C2: frozen original lexical reason obligations; retain
+        // the same observation IDs and count, strengthening the assertions.
+        let requiredLexicalReasons: [String: String] = [
+            "leading-dash-not-assignment/lax": "syntax: Unexpected character - in \"x = - unused\"",
+            "leading-dash-not-assignment/strict": "syntax: Unexpected character - in \"x = - unused\"",
+            "leading-dash-not-echo/lax": "syntax: Unexpected character - in \"{{- unused }}\"",
+            "leading-dash-not-echo/strict": "syntax: Unexpected character - in \"{{- unused }}\"",
+            "output-leading-dash-filter/strict": "syntax: Unexpected character - in \"{{ - unused | append: '!' }}\"",
+            "output-leading-dash-only/strict": "syntax: Unexpected character - in \"{{ - }}\"",
+            "output-leading-dash-quoted/strict": "syntax: Unexpected character - in \"{{ - 'theme.css' - }}\"",
+            "output-leading-dash-trim/strict": "syntax: Unexpected character - in \"{{ - unused }}\"",
+            "output-leading-dash-word/strict": "syntax: Unexpected character - in \"{{ - unused }}\""
+        ]
+        var lexicalKeys = Set<String>()
+        for index in rows.indices {
+            guard let id = rows[index]["id"] as? String,
+                  let mode = rows[index]["mode"] as? String else { continue }
+            let key = id + "/" + mode
+            guard let expected = requiredLexicalReasons[key] else { continue }
+            try require(lexicalKeys.insert(key).inserted, "Duplicate frozen lexical obligation")
+            rows[index]["requiredReason"] = expected
+            if (rows[index]["legacyReason"] as? String) != expected ||
+                (rows[index]["nativeReason"] as? String) != expected {
+                rows[index]["status"] = "failed"
+                let old = (rows[index]["legacyReason"] as? String) ?? "missing"
+                let new = (rows[index]["nativeReason"] as? String) ?? "missing"
+                rows[index]["error"] = "Frozen lexical reason mismatch; expected \(expected), legacy \(old), native \(new)"
+            }
+        }
+        try require(lexicalKeys == Set(requiredLexicalReasons.keys), "Missing frozen lexical obligation")
         let failures = rows.filter { ($0["status"] as? String) != "passed" }
         print(String(decoding: try JSONSerialization.data(withJSONObject: [
             "scope": "SP03.5B3A bounded filter grammar and leading dash only",

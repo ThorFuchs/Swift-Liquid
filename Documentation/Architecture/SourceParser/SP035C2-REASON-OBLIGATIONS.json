@@ -1,0 +1,317 @@
+{
+  "schema": "SP03.5C2-FROZEN-REASON-OBLIGATIONS-v1",
+  "status": "IMPLEMENTATION_CANDIDATE_REPLAY_PENDING",
+  "baseline": {
+    "commit": "e8bffe53fb422ec428a07e0553f828becfeb79c2",
+    "tree": "981a9057957223a319678c8802289543f3a5192b",
+    "archiveSHA256": "7894bbd0cbbaabc61b7be1871ceebca21d3488af3ff0b075fd4e0d8e651fe790",
+    "diagnosticLedgerSHA256": "99622ff898cb5fbd3f60472d51ac47dd92093bdb61bcd42bc4be8c3f09cfdc6b"
+  },
+  "predecessor": {
+    "commit": "580e930dc6ab67beb1bb70fb9fc156b6db03e264",
+    "tree": "55850db18c3b0d2ee10f2d6bbc7df007668ce9bb",
+    "reportedPassed": 77,
+    "requiredExact": 41
+  },
+  "counts": {
+    "targeted": 49,
+    "netNewObservations": 0,
+    "focusedObservations": 400
+  },
+  "obligations": [
+    {
+      "family": "FilterGrammarControls",
+      "id": "leading-dash-not-assignment",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected character - in \"x = - unused\""
+    },
+    {
+      "family": "FilterGrammarControls",
+      "id": "leading-dash-not-assignment",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character - in \"x = - unused\""
+    },
+    {
+      "family": "FilterGrammarControls",
+      "id": "leading-dash-not-echo",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected character - in \"{{- unused }}\""
+    },
+    {
+      "family": "FilterGrammarControls",
+      "id": "leading-dash-not-echo",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character - in \"{{- unused }}\""
+    },
+    {
+      "family": "FilterGrammarControls",
+      "id": "output-leading-dash-filter",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character - in \"{{ - unused | append: '!' }}\""
+    },
+    {
+      "family": "FilterGrammarControls",
+      "id": "output-leading-dash-only",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character - in \"{{ - }}\""
+    },
+    {
+      "family": "FilterGrammarControls",
+      "id": "output-leading-dash-quoted",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character - in \"{{ - 'theme.css' - }}\""
+    },
+    {
+      "family": "FilterGrammarControls",
+      "id": "output-leading-dash-trim",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character - in \"{{ - unused }}\""
+    },
+    {
+      "family": "FilterGrammarControls",
+      "id": "output-leading-dash-word",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character - in \"{{ - unused }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "assignment-no-dollar-junk",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected character $ in \"x = 'x' | append$$: '!'\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "assignment-no-dollar-junk",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character $ in \"x = 'x' | append$$: '!'\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "assignment-no-dollar-junk",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character $ in \"x = 'x' | append$$: '!'\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "combined-recovery-scope",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'x' | append$$:\"q\"\" | z\" }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "combined-recovery-scope",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'x' | append$$:\"q\"\" | z\" }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "dollar-as-operand",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'x' | append: $unknown }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "dollar-as-operand",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'x' | append: $unknown }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "dollar-as-operand",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'x' | append: $unknown }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "dollar-before-name",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'x' | $append: '!' }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "dollar-before-name",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'x' | $append: '!' }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "dollar-before-name",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'x' | $append: '!' }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "dollar-followed-by-dot",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'x' | append$$.bad: '!' }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "dollar-followed-by-dot",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'x' | append$$.bad: '!' }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "dollar-followed-by-dot",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'x' | append$$.bad: '!' }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "dollar-followed-by-word",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'x' | append$bad: '!' }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "dollar-followed-by-word",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'x' | append$bad: '!' }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "dollar-followed-by-word",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'x' | append$bad: '!' }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "dollar-pipe",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'hi' | upcase$$ | append: '!' }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "dollar-pipe",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'hi' | upcase$$ | append: '!' }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "dollar-separated",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'hi' | append $$$: '!' }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "dollar-separated",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'hi' | append $$$: '!' }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "dollar-split-reference",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'hi there' | split$$$: ' ' | first }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "dollar-split-reference",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'hi there' | split$$$: ' ' | first }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "echo-no-dollar-junk",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected character $ in \"{{'x' | append$$: '!' }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "echo-no-dollar-junk",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character $ in \"{{'x' | append$$: '!' }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "echo-no-dollar-junk",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character $ in \"{{'x' | append$$: '!' }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "repeated-filter-dollar",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'x' | upcase$$ | append$$$: '!' }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "repeated-filter-dollar",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'x' | upcase$$ | append$$$: '!' }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "terminal-dollar-scope",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'x' | upcase$$ }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "terminal-dollar-scope",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'x' | upcase$$ }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "terminal-dollar-trim-rejected",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'x' | upcase$$ }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "terminal-dollar-trim-rejected",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'x' | upcase$$ }}\""
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "terminal-dollar-trim-rejected",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'x' | upcase$$ }}\""
+    },
+    {
+      "family": "LookupGrammarControls",
+      "id": "digit-dot-standard-system-gate",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 123foo.$unknown }}\""
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "standalone-dollar",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ value $unknown }}\""
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "standalone-dollar",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ value $unknown }}\""
+    },
+    {
+      "family": "OutputCaptureControls",
+      "id": "standalone-dollar",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ value $unknown }}\""
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "standalone-dollar",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected character $ in \"x = false $unknown\""
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "standalone-dollar",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character $ in \"x = false $unknown\""
+    },
+    {
+      "family": "AssignmentRHSControls",
+      "id": "standalone-dollar",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character $ in \"x = false $unknown\""
+    }
+  ]
+}
