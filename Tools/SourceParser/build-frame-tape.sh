@@ -4,7 +4,7 @@ root=$1
 out=$2
 control="${3:-FrameTapeControls}"
 case "$control" in
-  FrameTapeControls|LeafGrammarControls|MixedBlockControls|CaseIterationControls|CompositionGrammarControls|SystemProfileControls|AssignmentGrammarControls|AssignmentRHSControls|OutputCaptureControls|FilterGrammarControls|LookupGrammarControls|FilterLexicalControls|NativeDiagnosticOriginControls|NativeASTValidationControls|FilterNameAdmissionControls) ;;
+  FrameTapeControls|LeafGrammarControls|MixedBlockControls|CaseIterationControls|CompositionGrammarControls|SystemProfileControls|AssignmentGrammarControls|AssignmentRHSControls|OutputCaptureControls|FilterGrammarControls|LookupGrammarControls|FilterLexicalControls|NativeDiagnosticOriginControls|NativeASTValidationControls|FilterNameAdmissionControls|ResidualGrammarControls) ;;
   *) echo "unknown source-parser development control: $control" >&2; exit 2 ;;
 esac
 mkdir -p "$out"

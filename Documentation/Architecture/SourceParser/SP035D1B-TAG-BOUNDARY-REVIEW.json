@@ -1205,6 +1205,1495 @@
       ],
       "evidenceLevel": "Derived uploaded receipt independently parsed and all rows joined; original raw archives/digests not independently rehashed and no new execution.",
       "record": "SP035-W12A.md"
+    },
+    "w12ar2Review": {
+      "status": "REVIEWED_FOCUSED_PASS",
+      "source": {
+        "commit": "9160be8871120ab8da683d90e8d8bc411df931cd",
+        "tree": "4c62746296380404ca2f0c178e0b437be8ad8056"
+      },
+      "uploadedEvidence": {
+        "name": "W12AR2Result.json",
+        "bytes": 78943,
+        "sha256": "e50ecc0b63a45ffab029b751de3355133d8d094e14812226f4a2a2e1a584d5ee"
+      },
+      "swiftControlSHA256": "fe02a2399747f43f11246c7730698e24654f4f3424a8bc9b6eee9ed8a38f118d",
+      "receiptDirectory": "/Volumes/T7/SL-Runs/w12ar2-20261209-232922-MuQQvJ",
+      "observed": {
+        "nameRows": 253,
+        "routeRows": 3294,
+        "bothAcceptedExact": 2562,
+        "bothRejectedExact": 720,
+        "knownDocNativeOnly": 12,
+        "unexpectedRouteMismatches": 0,
+        "neighborExact": 18,
+        "docOwnership": 60,
+        "docPositive": 48,
+        "docNegativeExact": 12,
+        "typedDocOrigin": 6,
+        "opaquePayloadDenials": 18
+      },
+      "comparison": "Uploaded R2 and W12AReferenceResult independently parsed: all 48 positive witness rows, 18 neighbor rows and 12 doc residual tuples unchanged; ten negative public reasons corrected; all twelve now exact. Reference not rerun; historical reference evidence remains on W1.2A.",
+      "dispositions": [
+        {
+          "id": "W12-DOC-OWNER",
+          "status": "REVIEWED_BOUNDED_CORRECTION_DEVELOPMENT_PASS"
+        },
+        {
+          "id": "W12-DOC-NEGATIVE",
+          "status": "MEASURED_SWIFT_DIAGNOSTIC_PRESERVATION_PASS"
+        },
+        {
+          "id": "W12-FILTER-NEIGHBOR",
+          "status": "MEASURED_18_EXACT_PASS"
+        }
+      ],
+      "limitations": [
+        "Raw T7 files not independently rehashed; extracted receipt rows validated, counts for full name matrix owner-run audit.",
+        "Not G1 closure. Generic unsupported sites and wider malformed doc/tag/quote boundaries remain open. W1.3 and production qualification required."
+      ]
+    },
+    "w12bBatch": {
+      "schema": "W1.2-bounded-residual-matrix-v1",
+      "status": "PREPARED_NOT_EXECUTED",
+      "sourceAnchor": {
+        "commit": "9160be8871120ab8da683d90e8d8bc411df931cd",
+        "tree": "4c62746296380404ca2f0c178e0b437be8ad8056"
+      },
+      "currentSites": [
+        {
+          "id": "D1B-U-001",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 594,
+          "source": "throw SPFailure.unsupported(reason, cursor.offset)",
+          "owner": "private mutating func expressionBody(allowEmpty: Bool, assignmentRHS: Bool, lax: Bool,",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "value-and-filter-boundaries",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-002",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 653,
+          "source": "throw SPFailure.unsupported(\"expression suffix\", cursor.offset)",
+          "owner": "private mutating func expressionBody(allowEmpty: Bool, assignmentRHS: Bool, lax: Bool,",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "value-and-filter-boundaries",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-003",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 710,
+          "source": "throw SPFailure.unsupported(\"combined leading dash and lexical recovery\", cursor.offset)",
+          "owner": "private mutating func expressionBody(allowEmpty: Bool, assignmentRHS: Bool, lax: Bool,",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "value-and-filter-boundaries",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-004",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 731,
+          "source": "throw SPFailure.unsupported(\"combined leading dash and lexical recovery\", cursor.offset)",
+          "owner": "private mutating func expressionBody(allowEmpty: Bool, assignmentRHS: Bool, lax: Bool,",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "value-and-filter-boundaries",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-005",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 806,
+          "source": "throw SPFailure.unsupported(\"unapproved lax filter quote boundary\", start)",
+          "owner": "private mutating func pairedFilterQuoteJunk(delimiter: UInt8,",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "quote-and-leading-dash-ownership",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-006",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 812,
+          "source": "throw SPFailure.unsupported(\"ambiguous lax filter quote fragment\", cursor.offset)",
+          "owner": "private mutating func pairedFilterQuoteJunk(delimiter: UInt8,",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "quote-and-leading-dash-ownership",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-007",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 817,
+          "source": "throw SPFailure.unsupported(\"unpaired lax filter quote fragment\", start)",
+          "owner": "private mutating func pairedFilterQuoteJunk(delimiter: UInt8,",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "quote-and-leading-dash-ownership",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-008",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 828,
+          "source": "throw SPFailure.unsupported(\"ambiguous lax filter quote trailing junk\", cursor.offset)",
+          "owner": "private mutating func pairedFilterQuoteJunk(delimiter: UInt8,",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "quote-and-leading-dash-ownership",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-009",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 856,
+          "source": "throw SPFailure.unsupported(\"ambiguous leading dash prefix\", cursor.offset)",
+          "owner": "private mutating func leadingDashPrefix(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPRecovery {",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "quote-and-leading-dash-ownership",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-010",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 870,
+          "source": "throw SPFailure.unsupported(\"quoted pipe in leading dash prefix\", cursor.offset)",
+          "owner": "private mutating func leadingDashPrefix(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPRecovery {",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "quote-and-leading-dash-ownership",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-011",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 883,
+          "source": "throw SPFailure.unsupported(\"unclosed leading dash prefix\", start)",
+          "owner": "private mutating func leadingDashPrefix(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPRecovery {",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "quote-and-leading-dash-ownership",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-012",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 952,
+          "source": "throw SPFailure.unsupported(refusal, start)",
+          "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "value-and-filter-boundaries",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-013",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 960,
+          "source": "throw SPFailure.unsupported(refusal, start)",
+          "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "value-and-filter-boundaries",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-014",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 965,
+          "source": "throw SPFailure.unsupported(refusal, start)",
+          "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "value-and-filter-boundaries",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-015",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 969,
+          "source": "throw SPFailure.unsupported(refusal, start)",
+          "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "value-and-filter-boundaries",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-016",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 993,
+          "source": "throw SPFailure.unsupported(refusal, start)",
+          "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "value-and-filter-boundaries",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-017",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 1018,
+          "source": "throw SPFailure.unsupported(\"unapproved lax suffix\", start)",
+          "owner": "private mutating func recoverExclamation(_ base: LiquidExpression,",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "value-and-filter-boundaries",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-018",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 1099,
+          "source": "throw SPFailure.unsupported(\"unapproved digit-leading lookup tail\", cursor.offset)",
+          "owner": "private mutating func laxDigitLeadingRoot(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> Term? {",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "value-and-filter-boundaries",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-019",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 1132,
+          "source": "throw SPFailure.unsupported(\"unapproved lax suffix\", start)",
+          "owner": "private mutating func recoverEmptyCall(_ base: LiquidExpression,",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "value-and-filter-boundaries",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-020",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 1139,
+          "source": "throw SPFailure.unsupported(\"unapproved lax suffix\", start)",
+          "owner": "private mutating func recoverEmptyCall(_ base: LiquidExpression,",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "value-and-filter-boundaries",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-021",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 1267,
+          "source": "throw SPFailure.unsupported(\"expression suffix\", start)",
+          "owner": "private mutating func classifyRejectedValueTail(_ byte: UInt8, output: Bool,",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "value-and-filter-boundaries",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-022",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 1274,
+          "source": "throw SPFailure.unsupported(\"expression suffix\", start)",
+          "owner": "private mutating func classifyRejectedValueTail(_ byte: UInt8, output: Bool,",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "value-and-filter-boundaries",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-023",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 1298,
+          "source": "throw SPFailure.unsupported(\"adjacent lax logical operator\", cursor.offset)",
+          "owner": "mutating func condition(checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> LiquidExpression {",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "condition-grammar",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-024",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 1316,
+          "source": "throw SPFailure.unsupported(\"condition suffix\", cursor.offset)",
+          "owner": "mutating func condition(checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> LiquidExpression {",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "condition-grammar",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-025",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 1431,
+          "source": "throw SPFailure.unsupported(\"missing single-equals operand\", cursor.offset)",
+          "owner": "private mutating func comparison() throws -> Term {",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "condition-grammar",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-026",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 1448,
+          "source": "throw SPFailure.unsupported(\"condition suffix\", operatorStart)",
+          "owner": "private mutating func comparison() throws -> Term {",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "condition-grammar",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-027",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 1560,
+          "source": "throw SPFailure.unsupported(\"adjacent lax comparison operator\", cursor.offset)",
+          "owner": "private mutating func comparisonOperator() throws -> BinaryOp? {",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "condition-grammar",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-028",
+          "path": "Tools/SourceParser/PrimaryExpression.swift",
+          "blob": "190bcda347493ebadc00fdb87de6b0bebff4d2b1",
+          "line": 2058,
+          "source": "throw SPFailure.unsupported(\"identifier or primary outside slice\", start)",
+          "owner": "private mutating func identifier(predicate: Bool = true, header: Bool = false) throws -> InlineString {",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "value-and-filter-boundaries",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-029",
+          "path": "Tools/SourceParser/FrameTape.swift",
+          "blob": "9677051119e2271fb1a4f9cc06e9dc2cf3c9b178",
+          "line": 537,
+          "source": "if position != line.upperBound { throw SPFailure.unsupported(\"liquid statement\", start) }",
+          "owner": "func liquidStatements(_ body: Range<Int>, parent: Int) throws {",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "tag-and-liquid-statement-authority",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-030",
+          "path": "Tools/SourceParser/DirectAssembly.swift",
+          "blob": "40770de054afec761622b031acd77ab7086c3abc",
+          "line": 1199,
+          "source": "throw SPFailure.unsupported(\"liquid statement \\(parts.name)\", position)",
+          "owner": "private mutating func directStatement(_ parts: TagParts, in owner: SOOwnedPayload, frame: SOFrameEvent,",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "tag-and-liquid-statement-authority",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-031",
+          "path": "Tools/SourceParser/SourceParser.swift",
+          "blob": "12728f6008b080622809be0a466b2d62a1b47ece",
+          "line": 244,
+          "source": "throw SPFailure.unsupported(\"fused scanner structural framing not implemented\", index)",
+          "owner": "static func scan(_ text: String, name: String, limits: LiquidLimits, budget: inout SPBudget) throws -> SOFusedTextScan {",
+          "scope": "HISTORICAL_ISOLATION_CANDIDATE",
+          "group": "historical-isolation",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-032",
+          "path": "Tools/SourceParser/SourceParser.swift",
+          "blob": "12728f6008b080622809be0a466b2d62a1b47ece",
+          "line": 719,
+          "source": "throw SPFailure.unsupported(\"condition harness body outside slice\", frame.span.end.offset)",
+          "owner": "mutating func conditionHarness() throws -> SPResult {",
+          "scope": "HISTORICAL_ISOLATION_CANDIDATE",
+          "group": "historical-isolation",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-033",
+          "path": "Tools/SourceParser/SourceParser.swift",
+          "blob": "12728f6008b080622809be0a466b2d62a1b47ece",
+          "line": 726,
+          "source": "throw SPFailure.unsupported(\"condition harness branch outside slice\", frame.span.end.offset)",
+          "owner": "mutating func conditionHarness() throws -> SPResult {",
+          "scope": "HISTORICAL_ISOLATION_CANDIDATE",
+          "group": "historical-isolation",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-034",
+          "path": "Tools/SourceParser/SourceParser.swift",
+          "blob": "12728f6008b080622809be0a466b2d62a1b47ece",
+          "line": 766,
+          "source": "throw SPFailure.unsupported(\"condition harness tag arguments\", position)",
+          "owner": "private mutating func emptyTagBody(_ frame: SPOwnedFrame) throws {",
+          "scope": "HISTORICAL_ISOLATION_CANDIDATE",
+          "group": "historical-isolation",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-035",
+          "path": "Tools/SourceParser/SourceParser.swift",
+          "blob": "12728f6008b080622809be0a466b2d62a1b47ece",
+          "line": 566,
+          "source": "throw SPFailure.unsupported(\"condition expression outside slice\", 0)",
+          "owner": "mutating func validateConditionWork(_ expression: LiquidExpression) throws {",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "condition-grammar",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-036",
+          "path": "Tools/SourceParser/SourceParser.swift",
+          "blob": "12728f6008b080622809be0a466b2d62a1b47ece",
+          "line": 930,
+          "source": "throw SPFailure.unsupported(\"liquid statement \\(parts.name)\", position)",
+          "owner": "private mutating func statement(_ parts: TagParts, in owner: SPSourceSpan, at position: Int) throws -> ASTNode {",
+          "scope": "HISTORICAL_ISOLATION_CANDIDATE",
+          "group": "historical-isolation",
+          "disposition": "OPEN"
+        },
+        {
+          "id": "D1B-U-037",
+          "path": "Tools/SourceParser/SourceParser.swift",
+          "blob": "12728f6008b080622809be0a466b2d62a1b47ece",
+          "line": 630,
+          "source": "throw SPFailure.unsupported(\"identifier or primary outside slice\", cursor)",
+          "owner": "mutating func identifier(_ cursor: inout Int, end: Int) throws -> InlineString {",
+          "scope": "NATIVE_OR_SHARED_REVIEW",
+          "group": "tag-and-liquid-statement-authority",
+          "disposition": "OPEN",
+          "correction": "The identifier helper is defined in extension SPAssemblyContext; tagParts uses it at SourceParser.swift:623, and SODirectAssembly calls tagParts at DirectAssembly.swift:565 and :1322. The historical-only classification must not be used to remove this shared helper."
+        },
+        {
+          "id": "D1B-U-038",
+          "path": "Tools/SourceParser/Framing.swift",
+          "blob": "39d9bba3d4fe570c9a34b7bf78503073d44823e3",
+          "line": 400,
+          "source": "throw SPFailure.unsupported(\"liquid statement\", start)",
+          "owner": "private mutating func liquid(_ body: Range<Int>, parent: Int) throws {",
+          "scope": "HISTORICAL_ISOLATION_CANDIDATE",
+          "group": "historical-isolation",
+          "disposition": "OPEN"
+        }
+      ],
+      "counts": {
+        "sources": 94,
+        "nativeOrSharedSitesLinked": 32,
+        "historicalIsolationCandidates": 6,
+        "tagIdentitiesLinked": 41,
+        "swiftRows": 564,
+        "referenceRows": 282
+      },
+      "context": {
+        "value": "V",
+        "unused": "U",
+        "other": "O",
+        "x": "X",
+        "items": [
+          "a",
+          "b"
+        ],
+        "-": "D",
+        "123abc": "digits",
+        "hidden": {
+          "v": "H"
+        }
+      },
+      "partial": "P",
+      "cases": [
+        {
+          "id": "combined-dash-suffix",
+          "source": "{{ - unused | append: '!' ) extra }}",
+          "sites": [
+            "D1B-U-001",
+            "D1B-U-002"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "combined-dash-dollar",
+          "source": "{{ - unused | upcase$ }}",
+          "sites": [
+            "D1B-U-003"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "combined-dash-quote",
+          "source": "{{ - unused | append:'x'\" | upcase\" }}",
+          "sites": [
+            "D1B-U-004"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "quote-nonboundary",
+          "source": "{{ 'x' | append:'y'\"text\" }}",
+          "sites": [
+            "D1B-U-005"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "quote-inert-dollar",
+          "source": "{{ 'x' | append:'y'\" | hidden$\" | upcase }}",
+          "sites": [
+            "D1B-U-006"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "quote-paired-braces",
+          "source": "{{ 'x' | append:'y'\" | {{ hidden }}\" | upcase }}",
+          "sites": [
+            "D1B-U-006"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "quote-without-pair",
+          "source": "{{ 'x' | append:'y'\" | upcase -}}",
+          "sites": [
+            "D1B-U-007"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "quote-paired-punctuation-tail",
+          "source": "{{ 'x' | append:'y'\" | junk\" + | upcase }}",
+          "sites": [
+            "D1B-U-008"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "dash-inert-brace",
+          "source": "{{ - '{' | upcase }}",
+          "sites": [
+            "D1B-U-009"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "dash-quoted-pipe-tail",
+          "source": "{{ - 'x|y' }}TAIL",
+          "sites": [
+            "D1B-U-010"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "dash-unclosed",
+          "source": "{{ - 'unfinished }}",
+          "sites": [
+            "D1B-U-011"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "assign-multiline-dash",
+          "source": "{% assign x = value\n - %}{{ x }}",
+          "sites": [
+            "D1B-U-012"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "assign-comparison-suffix",
+          "source": "{% assign x = value >= %}{{ x }}",
+          "sites": [
+            "D1B-U-013"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "assign-reserved-suffix",
+          "source": "{% assign x = value if %}{{ x }}",
+          "sites": [
+            "D1B-U-014"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "assign-punctuation-suffix",
+          "source": "{% assign x = value ? %}{{ x }}",
+          "sites": [
+            "D1B-U-015"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "output-two-number-tail",
+          "source": "{{ value 1 2 }}",
+          "sites": [
+            "D1B-U-016"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "output-exclamation-false",
+          "source": "{{ value ! false }}",
+          "sites": [
+            "D1B-U-017"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "digit-leading-extra-tail",
+          "source": "{{ 123abc unused }}",
+          "sites": [
+            "D1B-U-018"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "output-call-argument",
+          "source": "{{ value(unused) }}",
+          "sites": [
+            "D1B-U-019"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "output-call-filter",
+          "source": "{{ value() | upcase }}",
+          "sites": [
+            "D1B-U-020"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "strict-number-range-tail",
+          "source": "{{ value 1..2 }}",
+          "sites": [
+            "D1B-U-021"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "strict-reserved-filter-tail",
+          "source": "{% assign x = value | upcase if %}{{ x }}",
+          "sites": [
+            "D1B-U-022"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "adjacent-logical",
+          "source": "{% if 'x'and true %}Y{% else %}N{% endif %}",
+          "sites": [
+            "D1B-U-023"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "condition-pipe",
+          "source": "{% if value | upcase %}Y{% else %}N{% endif %}",
+          "sites": [
+            "D1B-U-024",
+            "D1B-U-035"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "single-equals-no-rhs",
+          "source": "{% if value = %}Y{% else %}N{% endif %}",
+          "sites": [
+            "D1B-U-025"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "condition-literal-operator",
+          "source": "{% if value true unused %}Y{% else %}N{% endif %}",
+          "sites": [
+            "D1B-U-026"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "adjacent-contains",
+          "source": "{% if 'abc'contains 'b' %}Y{% else %}N{% endif %}",
+          "sites": [
+            "D1B-U-027"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "numeric-filter-name",
+          "source": "{{ value | 1 }}",
+          "sites": [
+            "D1B-U-028"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "quoted-filter-name",
+          "source": "{{ value | 'upcase' }}",
+          "sites": [
+            "D1B-U-028"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "liquid-nonidentifier-line",
+          "source": "{% liquid\n  1\n  echo value\n%}",
+          "sites": [
+            "D1B-U-029"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "unknown-nonempty-tag",
+          "source": "{% unfamiliar value %}",
+          "sites": [
+            "D1B-U-030"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "unknown-in-block",
+          "source": "{% if true %}{% unfamiliar value %}{% endif %}",
+          "sites": [
+            "D1B-U-030"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "tag-nonidentifier",
+          "source": "{% 1 %}",
+          "sites": [
+            "D1B-U-037"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "tag-empty",
+          "source": "{% %}",
+          "sites": [
+            "D1B-U-037"
+          ],
+          "tags": [],
+          "kind": "site-probe"
+        },
+        {
+          "id": "later-output-after-stray-quote",
+          "source": "{{ 'abc' | append:'x'\" }}{{ hidden.v }}",
+          "sites": [],
+          "tags": [],
+          "kind": "later-frame"
+        },
+        {
+          "id": "later-assignment-after-stray-quote",
+          "source": "{{ 'hi there' | split:'t'\" | reverse | first }}{% assign z = hidden.v %}",
+          "sites": [],
+          "tags": [],
+          "kind": "later-frame"
+        },
+        {
+          "id": "later-quote-delimiter",
+          "source": "{{ 'abc' | append:'x'\" }}{{ \"later\" }}",
+          "sites": [],
+          "tags": [],
+          "kind": "later-frame"
+        },
+        {
+          "id": "tag-if",
+          "source": "{% if false %}A{% elsif true %}B{% else %}C{% endif %}",
+          "sites": [],
+          "tags": [
+            "if",
+            "elsif",
+            "else",
+            "endif"
+          ],
+          "kind": "positive-tag",
+          "expected": "rendered"
+        },
+        {
+          "id": "tag-unless",
+          "source": "{% unless false %}U{% else %}N{% endunless %}",
+          "sites": [],
+          "tags": [
+            "unless",
+            "else",
+            "endunless"
+          ],
+          "kind": "positive-tag",
+          "expected": "rendered"
+        },
+        {
+          "id": "tag-case",
+          "source": "{% case value %}{% when 'V' %}C{% else %}N{% endcase %}",
+          "sites": [],
+          "tags": [
+            "case",
+            "when",
+            "else",
+            "endcase"
+          ],
+          "kind": "positive-tag",
+          "expected": "rendered"
+        },
+        {
+          "id": "tag-for",
+          "source": "{% for i in items %}{{ i }}{% else %}N{% endfor %}",
+          "sites": [],
+          "tags": [
+            "for",
+            "else",
+            "endfor"
+          ],
+          "kind": "positive-tag",
+          "expected": "rendered"
+        },
+        {
+          "id": "tag-tablerow",
+          "source": "{% tablerow i in items cols:2 %}{{ i }}{% endtablerow %}",
+          "sites": [],
+          "tags": [
+            "tablerow",
+            "endtablerow"
+          ],
+          "kind": "positive-tag",
+          "expected": "rendered"
+        },
+        {
+          "id": "tag-capture",
+          "source": "{% capture x %}C{{ value }}{% endcapture %}{{ x }}",
+          "sites": [],
+          "tags": [
+            "capture",
+            "endcapture"
+          ],
+          "kind": "positive-tag",
+          "expected": "rendered"
+        },
+        {
+          "id": "tag-ifchanged",
+          "source": "{% for i in items %}{% ifchanged %}{{ i }}{% endifchanged %}{% endfor %}",
+          "sites": [],
+          "tags": [
+            "ifchanged",
+            "endifchanged"
+          ],
+          "kind": "positive-tag",
+          "expected": "rendered"
+        },
+        {
+          "id": "tag-comment",
+          "source": "A{% comment %}{{ hidden.v }}{% endcomment %}B",
+          "sites": [],
+          "tags": [
+            "comment",
+            "endcomment"
+          ],
+          "kind": "positive-tag",
+          "expected": "rendered"
+        },
+        {
+          "id": "tag-raw",
+          "source": "A{% raw %}{{ hidden.v }}{% endraw %}B",
+          "sites": [],
+          "tags": [
+            "raw",
+            "endraw"
+          ],
+          "kind": "positive-tag",
+          "expected": "rendered"
+        },
+        {
+          "id": "tag-doc",
+          "source": "A{% doc %}{{ hidden.v }}{% enddoc %}B",
+          "sites": [],
+          "tags": [
+            "doc",
+            "enddoc"
+          ],
+          "kind": "positive-tag",
+          "expected": "rendered"
+        },
+        {
+          "id": "tag-inline-comment",
+          "source": "A{% # {{ hidden.v }} %}B",
+          "sites": [],
+          "tags": [
+            "#"
+          ],
+          "kind": "positive-tag",
+          "expected": "rendered"
+        },
+        {
+          "id": "tag-liquid",
+          "source": "{% liquid\n assign x = value\n echo x | upcase\n%}",
+          "sites": [],
+          "tags": [
+            "liquid",
+            "assign",
+            "echo"
+          ],
+          "kind": "positive-tag",
+          "expected": "rendered"
+        },
+        {
+          "id": "tag-assign",
+          "source": "{% assign x = value | upcase %}{{ x }}",
+          "sites": [],
+          "tags": [
+            "assign"
+          ],
+          "kind": "positive-tag",
+          "expected": "rendered"
+        },
+        {
+          "id": "tag-echo",
+          "source": "{% echo value | upcase %}",
+          "sites": [],
+          "tags": [
+            "echo"
+          ],
+          "kind": "positive-tag",
+          "expected": "rendered"
+        },
+        {
+          "id": "tag-increment",
+          "source": "{% increment counter %}{% increment counter %}",
+          "sites": [],
+          "tags": [
+            "increment"
+          ],
+          "kind": "positive-tag",
+          "expected": "rendered"
+        },
+        {
+          "id": "tag-decrement",
+          "source": "{% decrement counter %}{% decrement counter %}",
+          "sites": [],
+          "tags": [
+            "decrement"
+          ],
+          "kind": "positive-tag",
+          "expected": "rendered"
+        },
+        {
+          "id": "tag-cycle",
+          "source": "{% cycle 'a', 'b' %}{% cycle 'a', 'b' %}",
+          "sites": [],
+          "tags": [
+            "cycle"
+          ],
+          "kind": "positive-tag",
+          "expected": "rendered"
+        },
+        {
+          "id": "tag-break",
+          "source": "{% for i in items %}{{ i }}{% break %}{% endfor %}",
+          "sites": [],
+          "tags": [
+            "for",
+            "break",
+            "endfor"
+          ],
+          "kind": "positive-tag",
+          "expected": "rendered"
+        },
+        {
+          "id": "tag-continue",
+          "source": "{% for i in items %}{% if i == 'a' %}{% continue %}{% endif %}{{ i }}{% endfor %}",
+          "sites": [],
+          "tags": [
+            "for",
+            "if",
+            "continue",
+            "endif",
+            "endfor"
+          ],
+          "kind": "positive-tag",
+          "expected": "rendered"
+        },
+        {
+          "id": "tag-include",
+          "source": "{% include 'p' %}",
+          "sites": [],
+          "tags": [
+            "include"
+          ],
+          "kind": "positive-tag",
+          "expected": "rendered"
+        },
+        {
+          "id": "tag-render",
+          "source": "{% render 'p' %}",
+          "sites": [],
+          "tags": [
+            "render"
+          ],
+          "kind": "positive-tag",
+          "expected": "rendered"
+        },
+        {
+          "id": "orphan-elsif",
+          "source": "{% elsif true %}",
+          "sites": [],
+          "tags": [
+            "elsif"
+          ],
+          "kind": "orphan-contextual",
+          "expected": "syntax"
+        },
+        {
+          "id": "orphan-else",
+          "source": "{% else %}",
+          "sites": [],
+          "tags": [
+            "else"
+          ],
+          "kind": "orphan-contextual",
+          "expected": "syntax"
+        },
+        {
+          "id": "orphan-endif",
+          "source": "{% endif %}",
+          "sites": [],
+          "tags": [
+            "endif"
+          ],
+          "kind": "orphan-contextual",
+          "expected": "syntax"
+        },
+        {
+          "id": "orphan-endunless",
+          "source": "{% endunless %}",
+          "sites": [],
+          "tags": [
+            "endunless"
+          ],
+          "kind": "orphan-contextual",
+          "expected": "syntax"
+        },
+        {
+          "id": "orphan-when",
+          "source": "{% when 'V' %}",
+          "sites": [],
+          "tags": [
+            "when"
+          ],
+          "kind": "orphan-contextual",
+          "expected": "syntax"
+        },
+        {
+          "id": "orphan-endcase",
+          "source": "{% endcase %}",
+          "sites": [],
+          "tags": [
+            "endcase"
+          ],
+          "kind": "orphan-contextual",
+          "expected": "syntax"
+        },
+        {
+          "id": "orphan-endfor",
+          "source": "{% endfor %}",
+          "sites": [],
+          "tags": [
+            "endfor"
+          ],
+          "kind": "orphan-contextual",
+          "expected": "syntax"
+        },
+        {
+          "id": "orphan-endtablerow",
+          "source": "{% endtablerow %}",
+          "sites": [],
+          "tags": [
+            "endtablerow"
+          ],
+          "kind": "orphan-contextual",
+          "expected": "syntax"
+        },
+        {
+          "id": "orphan-endcapture",
+          "source": "{% endcapture %}",
+          "sites": [],
+          "tags": [
+            "endcapture"
+          ],
+          "kind": "orphan-contextual",
+          "expected": "syntax"
+        },
+        {
+          "id": "orphan-endifchanged",
+          "source": "{% endifchanged %}",
+          "sites": [],
+          "tags": [
+            "endifchanged"
+          ],
+          "kind": "orphan-contextual",
+          "expected": "syntax"
+        },
+        {
+          "id": "orphan-endcomment",
+          "source": "{% endcomment %}",
+          "sites": [],
+          "tags": [
+            "endcomment"
+          ],
+          "kind": "orphan-contextual",
+          "expected": "syntax"
+        },
+        {
+          "id": "orphan-endraw",
+          "source": "{% endraw %}",
+          "sites": [],
+          "tags": [
+            "endraw"
+          ],
+          "kind": "orphan-contextual",
+          "expected": "syntax"
+        },
+        {
+          "id": "orphan-enddoc",
+          "source": "{% enddoc %}",
+          "sites": [],
+          "tags": [
+            "enddoc"
+          ],
+          "kind": "orphan-contextual",
+          "expected": "syntax"
+        },
+        {
+          "id": "excluded-form",
+          "source": "{% form %}",
+          "sites": [],
+          "tags": [
+            "form"
+          ],
+          "kind": "excluded-tag",
+          "expected": "syntax"
+        },
+        {
+          "id": "excluded-markup-form",
+          "source": "{% form 'x' %}",
+          "sites": [
+            "D1B-U-030"
+          ],
+          "tags": [
+            "form"
+          ],
+          "kind": "excluded-tag",
+          "expected": "syntax"
+        },
+        {
+          "id": "excluded-paginate",
+          "source": "{% paginate %}",
+          "sites": [],
+          "tags": [
+            "paginate"
+          ],
+          "kind": "excluded-tag",
+          "expected": "syntax"
+        },
+        {
+          "id": "excluded-markup-paginate",
+          "source": "{% paginate 'x' %}",
+          "sites": [
+            "D1B-U-030"
+          ],
+          "tags": [
+            "paginate"
+          ],
+          "kind": "excluded-tag",
+          "expected": "syntax"
+        },
+        {
+          "id": "excluded-section",
+          "source": "{% section %}",
+          "sites": [],
+          "tags": [
+            "section"
+          ],
+          "kind": "excluded-tag",
+          "expected": "syntax"
+        },
+        {
+          "id": "excluded-markup-section",
+          "source": "{% section 'x' %}",
+          "sites": [
+            "D1B-U-030"
+          ],
+          "tags": [
+            "section"
+          ],
+          "kind": "excluded-tag",
+          "expected": "syntax"
+        },
+        {
+          "id": "excluded-schema",
+          "source": "{% schema %}",
+          "sites": [],
+          "tags": [
+            "schema"
+          ],
+          "kind": "excluded-tag",
+          "expected": "syntax"
+        },
+        {
+          "id": "excluded-markup-schema",
+          "source": "{% schema 'x' %}",
+          "sites": [
+            "D1B-U-030"
+          ],
+          "tags": [
+            "schema"
+          ],
+          "kind": "excluded-tag",
+          "expected": "syntax"
+        },
+        {
+          "id": "excluded-layout",
+          "source": "{% layout %}",
+          "sites": [],
+          "tags": [
+            "layout"
+          ],
+          "kind": "excluded-tag",
+          "expected": "syntax"
+        },
+        {
+          "id": "excluded-markup-layout",
+          "source": "{% layout 'x' %}",
+          "sites": [
+            "D1B-U-030"
+          ],
+          "tags": [
+            "layout"
+          ],
+          "kind": "excluded-tag",
+          "expected": "syntax"
+        },
+        {
+          "id": "excluded-javascript",
+          "source": "{% javascript %}",
+          "sites": [],
+          "tags": [
+            "javascript"
+          ],
+          "kind": "excluded-tag",
+          "expected": "syntax"
+        },
+        {
+          "id": "excluded-markup-javascript",
+          "source": "{% javascript 'x' %}",
+          "sites": [
+            "D1B-U-030"
+          ],
+          "tags": [
+            "javascript"
+          ],
+          "kind": "excluded-tag",
+          "expected": "syntax"
+        },
+        {
+          "id": "excluded-stylesheet",
+          "source": "{% stylesheet %}",
+          "sites": [],
+          "tags": [
+            "stylesheet"
+          ],
+          "kind": "excluded-tag",
+          "expected": "syntax"
+        },
+        {
+          "id": "excluded-markup-stylesheet",
+          "source": "{% stylesheet 'x' %}",
+          "sites": [
+            "D1B-U-030"
+          ],
+          "tags": [
+            "stylesheet"
+          ],
+          "kind": "excluded-tag",
+          "expected": "syntax"
+        },
+        {
+          "id": "doc-close-extra",
+          "source": "A{% doc %}{{ hidden.v }}{% enddoc xyz %}B",
+          "sites": [],
+          "tags": [
+            "doc",
+            "enddoc"
+          ],
+          "kind": "tag-boundary",
+          "expected": "rendered"
+        },
+        {
+          "id": "doc-invalid-opening",
+          "source": "{% doc value %}X{% enddoc %}",
+          "sites": [],
+          "tags": [
+            "doc",
+            "enddoc"
+          ],
+          "kind": "tag-boundary",
+          "expected": "syntax"
+        },
+        {
+          "id": "doc-close-prefix",
+          "source": "{% doc %}X{% enddocExtra %}",
+          "sites": [],
+          "tags": [
+            "doc",
+            "enddoc"
+          ],
+          "kind": "tag-boundary",
+          "expected": "syntax"
+        },
+        {
+          "id": "doc-trim",
+          "source": "A {%- doc -%}{{ hidden.v }}{%- enddoc -%} B",
+          "sites": [],
+          "tags": [
+            "doc",
+            "enddoc"
+          ],
+          "kind": "tag-boundary",
+          "expected": "rendered"
+        },
+        {
+          "id": "liquid-opaque-comment",
+          "source": "{% liquid\n comment\n echo hidden.v\n endcomment\n echo value\n%}",
+          "sites": [],
+          "tags": [
+            "liquid",
+            "comment",
+            "endcomment",
+            "echo"
+          ],
+          "kind": "tag-boundary",
+          "expected": "rendered"
+        },
+        {
+          "id": "liquid-doc",
+          "source": "{% liquid\n doc\n echo hidden.v\n enddoc\n echo value\n%}",
+          "sites": [],
+          "tags": [
+            "liquid",
+            "doc",
+            "enddoc"
+          ],
+          "kind": "tag-boundary"
+        },
+        {
+          "id": "liquid-raw",
+          "source": "{% liquid\n raw\n echo hidden.v\n endraw\n echo value\n%}",
+          "sites": [],
+          "tags": [
+            "liquid",
+            "raw",
+            "endraw"
+          ],
+          "kind": "tag-boundary"
+        },
+        {
+          "id": "wrong-owner-when",
+          "source": "{% if true %}{% when 'V' %}{% endif %}",
+          "sites": [],
+          "tags": [
+            "if",
+            "when",
+            "endif"
+          ],
+          "kind": "tag-boundary",
+          "expected": "syntax"
+        },
+        {
+          "id": "wrong-owner-endfor",
+          "source": "{% if true %}{% endfor %}{% endif %}",
+          "sites": [],
+          "tags": [
+            "if",
+            "endfor",
+            "endif"
+          ],
+          "kind": "tag-boundary",
+          "expected": "syntax"
+        }
+      ],
+      "historyIsolation": [
+        {
+          "id": "D1B-U-031",
+          "disposition": "ISOLATION_CANDIDATE_G2_MEMBERSHIP_PROOF_REQUIRED",
+          "owner": "static func scan(_ text: String, name: String, limits: LiquidLimits, budget: inout SPBudget) throws -> SOFusedTextScan {"
+        },
+        {
+          "id": "D1B-U-032",
+          "disposition": "ISOLATION_CANDIDATE_G2_MEMBERSHIP_PROOF_REQUIRED",
+          "owner": "mutating func conditionHarness() throws -> SPResult {"
+        },
+        {
+          "id": "D1B-U-033",
+          "disposition": "ISOLATION_CANDIDATE_G2_MEMBERSHIP_PROOF_REQUIRED",
+          "owner": "mutating func conditionHarness() throws -> SPResult {"
+        },
+        {
+          "id": "D1B-U-034",
+          "disposition": "ISOLATION_CANDIDATE_G2_MEMBERSHIP_PROOF_REQUIRED",
+          "owner": "private mutating func emptyTagBody(_ frame: SPOwnedFrame) throws {"
+        },
+        {
+          "id": "D1B-U-036",
+          "disposition": "ISOLATION_CANDIDATE_G2_MEMBERSHIP_PROOF_REQUIRED",
+          "owner": "private mutating func statement(_ parts: TagParts, in owner: SPSourceSpan, at position: Int) throws -> ASTNode {"
+        },
+        {
+          "id": "D1B-U-038",
+          "disposition": "ISOLATION_CANDIDATE_G2_MEMBERSHIP_PROOF_REQUIRED",
+          "owner": "private mutating func liquid(_ body: Range<Int>, parent: Int) throws {"
+        }
+      ],
+      "limitations": [
+        "Site links are source-reviewed witness candidates, not exact dynamic reachability or closure. Multiple sites can share one reason. A successful or rejected probe does not establish that its linked throw was reached.",
+        "No unsafe capture conversion, host callbacks, unbounded inputs or storefront implementation. Ruby applies to standard profile only.",
+        "Preserve expected tag policy and original evidence; actual outcomes require review, not a blanket PASS. W1.3 remains mandatory."
+      ]
     }
   }
 }
