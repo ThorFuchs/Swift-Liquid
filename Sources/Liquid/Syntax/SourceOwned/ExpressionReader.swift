@@ -420,7 +420,7 @@ struct SPExpressionReader {
 
     private mutating func headerBoundaryLexeme(afterValue: Bool = false, outputToken: Bool = false) throws -> HeaderBoundaryLexeme {
         guard let byte = try headerPeek() else {
-            return .init(kind: "end_of_string", display: "%}")
+            return .init(kind: "end_of_string", display: outputToken ? "}}" : "%}")
         }
         let start = cursor.offset
         if identifierStart(byte) {
@@ -567,6 +567,10 @@ struct SPExpressionReader {
         if cursor.current == 124 {
             try rejectExpressionPrimary(kind: "pipe", spelling: "|")
         }
+        if nativeOwnedGrammar, assignmentRHS, mode == .strict2,
+           cursor.current == 61, try following() != 61, try onlyWhitespace(from: cursor.offset + 1) {
+            throw SPFailure.syntax("Unexpected character =", cursor.offset)
+        }
         if ownedLexicalDiagnostics, cursor.current == 33, try following() != 61 {
             try rejectOwnedLexical(33, at: cursor.offset)
         }
@@ -586,7 +590,14 @@ struct SPExpressionReader {
         }
         let base: LiquidExpression
         var pendingRecoveries: [SPRecovery] = []
-        if lax, allowEmpty, let byte = cursor.current, isDigit(byte),
+        var quotedGrouping = false
+        if nativeOwnedGrammar, lax, cursor.current == 40,
+           let grouping = try laxQuotedGroupPrefix() {
+            quotedGrouping = true
+            pendingRecoveries.append(grouping)
+            base = try make(.literal(.null)).expression
+            if cursor.current == 41 { try advance(); try skipSpace() }
+        } else if lax, allowEmpty, let byte = cursor.current, isDigit(byte),
            let root = try laxDigitLeadingRoot(checkpoint: checkpoint) {
             guard let witness = root.recovery else { throw SPFailure.invalidOwnership }
             if !nativeOutputGrammar { return .recovered(root.expression, [witness]) }
@@ -608,6 +619,10 @@ struct SPExpressionReader {
         }
         var filters: [Filter] = []
         while let byte = cursor.current {
+            if nativeOwnedGrammar, !allowEmpty, mode != .strict2, byte == 35 {
+                try skipHeaderTrivia()
+                continue
+            }
             if byte != 124 {
                 // The native leading-dash root may independently carry
                 // the one reviewed terminal filtered ')' witness. Other
@@ -674,6 +689,15 @@ struct SPExpressionReader {
                     throw LiquidError.syntax(message: "Expression is outside standard Liquid", line: nil, column: nil)
                 }
                 if lax, allowEmpty, filters.isEmpty, byte == 40 {
+                    if nativeOutputGrammar {
+                        var root = base
+                        while case .access(let value, _, let command) = root, command {
+                            try budget.step(.validation); root = value
+                        }
+                        if case .variable = root {
+                            throw LiquidError.syntax(message: "Expression is outside standard Liquid", line: nil, column: nil)
+                        }
+                    }
                     return try recoverEmptyCall(base, checkpoint: checkpoint)
                 }
                 if lax, allowEmpty,
@@ -696,6 +720,14 @@ struct SPExpressionReader {
                 }
                 if !lax, let reason = try strictSuffixReason(byte) {
                     throw SPFailure.syntax(reason, cursor.offset)
+                }
+                if nativeOwnedGrammar {
+                    let offset = cursor.offset
+                    let lexeme = try headerBoundaryLexeme(afterValue: true, outputToken: allowEmpty)
+                    if mode == .strict2, let kind = lexeme.kind {
+                        throw SPFailure.syntax("Expected end_of_string but found \(kind)", offset)
+                    }
+                    throw SPFailure.syntax("Unexpected token: \(lexeme.display)", offset)
                 }
                 throw SPFailure.unsupported("expression suffix", cursor.offset)
             }
@@ -784,6 +816,7 @@ struct SPExpressionReader {
             }
             try budget.step(.expression)
             filters.append(Filter(name: name, arguments: arguments, namedArguments: namedArguments))
+            if quotedGrouping, cursor.current == 41 { try advance(); try skipSpace() }
         }
         let value: LiquidExpression
         if filters.isEmpty {
@@ -794,6 +827,27 @@ struct SPExpressionReader {
         }
         if !pendingRecoveries.isEmpty { return .recovered(value, pendingRecoveries) }
         return .success(value)
+    }
+
+    // A quoted scalar followed by a close or filter pipe is the pinned
+    // lax nil-fragment production, not a new executable expression.
+    private mutating func laxQuotedGroupPrefix() throws -> SPRecovery? {
+        let start = cursor.offset
+        var position = start + 1
+        try rejectionSkipSpace(&position)
+        guard let delimiter = try rejectionByte(at: position), delimiter == 34 || delimiter == 39 else { return nil }
+        position += 1
+        while let byte = try rejectionByte(at: position), byte != delimiter { position += 1 }
+        guard try rejectionByte(at: position) == delimiter else { return nil }
+        position += 1
+        let end = position
+        try rejectionSkipSpace(&position)
+        guard let boundary = try rejectionByte(at: position), boundary == 41 || boundary == 124,
+              let span = cursor.source.span(start, end), cursor.span.contains(span) else { return nil }
+        while cursor.offset < position { try advance() }
+        try Task.checkCancellation()
+        try budget.step(.validation)
+        return SPRecovery(diagnostic: "Ignored lax quoted grouping", span: span)
     }
 
     // The filter name was already parsed as an identifier. A run of '$'
@@ -1396,6 +1450,7 @@ struct SPExpressionReader {
         switch byte {
         case 38, 42, 43, 59, 64, 92, 94, 96: return true
         case 63: return mode != .strict2
+        case 35: return mode == .strict2 || nativeOutputGrammar
         default: return false
         }
     }
@@ -1507,7 +1562,11 @@ struct SPExpressionReader {
         defer { parsingCondition = false }
         var terms: [Term] = [try comparison()]
         var operators: [BinaryOp] = []
-        while cursor.current != nil {
+        while true {
+            if mode == .lax, nativeOwnedGrammar {
+                while cursor.current == 41 { try advance(); try skipSpace() }
+            }
+            guard cursor.current != nil else { break }
             if mode == .lax, !precededBySpace(), !nativeOwnedGrammar {
                 throw SPFailure.unsupported("adjacent lax logical operator", cursor.offset)
             }
@@ -1526,6 +1585,10 @@ struct SPExpressionReader {
                 if mode != .lax, let byte = cursor.current,
                    let reason = try strictConditionSuffixReason(byte) {
                     throw SPFailure.syntax(reason, cursor.offset)
+                }
+                if nativeOwnedGrammar, let byte = cursor.current,
+                   byte == 33, try following() != 61 {
+                    try rejectOwnedLexical(byte, at: cursor.offset)
                 }
                 throw SPFailure.unsupported("condition suffix", cursor.offset)
             }
@@ -1755,7 +1818,32 @@ struct SPExpressionReader {
                 throw SPFailure.syntax("[:comparison, \"contains\"] is not a valid expression", cursor.offset)
             }
         }
-        let term = try primary(remaining: depthLimit)
+        var skippedOpeners = 0
+        if mode == .lax, nativeOwnedGrammar {
+            while try laxConditionOpeningIsFragment() {
+                skippedOpeners += 1
+                guard skippedOpeners < depthLimit else { throw LiquidError.limitExceeded("nestingDepth") }
+                try advance()
+            }
+        }
+        let operandStart = cursor.offset
+        var term = try primary(remaining: depthLimit - skippedOpeners)
+        if mode == .lax, nativeOwnedGrammar, case .literal = term.expression,
+           operandStart < cursor.offset {
+            let first = cursor.source.bytes[operandStart]
+            let adjacentClose = cursor.current == 41 && !precededBySpace()
+            if (identifierStart(first) && (skippedOpeners > 0 || adjacentClose)) ||
+                (isDigit(first) && adjacentClose) {
+                var spellingEnd = cursor.offset
+                while spellingEnd > operandStart && isASCIISpace(cursor.source.bytes[spellingEnd - 1]) {
+                    try budget.step(.expression); spellingEnd -= 1
+                }
+                term = try make(.variable(cursor.source.value(operandStart..<spellingEnd)))
+            }
+        }
+        if nativeOwnedGrammar, mode == .lax, cursor.current == 38 {
+            try discardLaxConditionAmpersandFragment()
+        }
         if nativeOwnedGrammar, cursor.current == 124 {
             // The retained lax condition grammar discards a filter tail.
             // Admit only the measured bounded one-name lexical suffix;
@@ -1791,6 +1879,49 @@ struct SPExpressionReader {
             }
         }
         return term
+    }
+
+    // Adjacent scalar condition fragments are not grouped expressions.
+    // Preserve actual ranges and use only bounded original-token lookahead.
+    private mutating func laxConditionOpeningIsFragment() throws -> Bool {
+        guard cursor.current == 40, let first = try following(),
+              identifierStart(first) || isDigit(first) || first == 40 else { return false }
+        if first == 40 { return true }
+        var position = cursor.offset + 1
+        while let byte = try rejectionByte(at: position),
+              identifierStart(byte) || isDigit(byte) || byte == 45 || byte == 63 {
+            position += 1
+        }
+        try rejectionSkipSpace(&position)
+        if try rejectionByte(at: position) == 46, position + 1 < cursor.span.end.offset,
+           cursor.source.bytes[position + 1] == 46 {
+            try budget.step(.expression)
+            return false
+        }
+        return true
+    }
+
+    // Only the already-owned lax condition grammar discards ampersand
+    // fragments. Resume at an actual logical word, never inside a quote.
+    private mutating func discardLaxConditionAmpersandFragment() throws {
+        var quote: UInt8?
+        while let byte = cursor.current {
+            if let active = quote {
+                try advance()
+                if byte == active { quote = nil }
+                continue
+            }
+            if byte == 34 || byte == 39 { quote = byte; try advance(); continue }
+            if byte == 97 || byte == 111 {
+                let previous = cursor.offset > cursor.span.start.offset
+                    ? cursor.source.bytes[cursor.offset - 1] : UInt8(32)
+                if !identifierStart(previous) && !isDigit(previous) && previous != 45 && previous != 63,
+                   try atLogicalWord() { break }
+            }
+            try advance()
+        }
+        guard quote == nil else { throw SPFailure.syntax("Unclosed condition fragment", cursor.offset) }
+        try Task.checkCancellation()
     }
 
     // Recognize only the current invalid token in an owned strict condition.
@@ -2168,7 +2299,7 @@ struct SPExpressionReader {
                 try skipSpace()
                 let start = cursor.offset
                 guard let first = cursor.current else {
-                    let reason = parsingCondition && mode != .lax
+                    let reason = (mode == .strict2 && nativeOwnedGrammar) || (parsingCondition && mode != .lax)
                         ? "[:end_of_string] is not a valid expression" : "Expected expression"
                     throw SPFailure.syntax(reason, start)
                 }
@@ -2185,11 +2316,14 @@ struct SPExpressionReader {
                     continue
                 }
                 if rangeEndpoint && (first == 46 || first == 41 || first == 124 || first == 44) {
+                    if nativeOwnedGrammar, mode == .strict2, first == 41 {
+                        try rejectExpressionPrimary(kind: "close_round", spelling: ")")
+                    }
                     throw SPFailure.syntax("Expected range endpoint", start)
                 }
                 let signedNumber = first == 45 ? try nextIsDigit() : false
                 if isDigit(first) || signedNumber {
-                    let value = try number()
+                    let value = try number(headerFragment: nativeOwnedGrammar && mode == .lax && !rangeEndpoint)
                     try skipSpace()
                     state = .completed(value)
                 } else if first == 39 || first == 34 {
@@ -2207,13 +2341,13 @@ struct SPExpressionReader {
                     state = .lookup(try make(.variable(InlineString(""))), remaining: remaining,
                                     allowBracket: true, rangeEndpoint: rangeEndpoint)
                 } else if first == 93 {
-                    let reason = parsingCondition && mode != .lax
+                    let reason = (nativeOwnedGrammar && mode == .strict2) || (parsingCondition && mode != .lax)
                         ? "[:close_square, \"]\"] is not a valid expression" : "Expected expression"
                     throw SPFailure.syntax(reason, start)
                 } else {
                     if mode != .lax && first == 43 { throw SPFailure.syntax("Unexpected character +", start) }
                     if mode != .lax && first == 46 {
-                        if parsingCondition, try following() == 46 {
+                        if (parsingCondition || (nativeOwnedGrammar && mode == .strict2)), try following() == 46 {
                             throw SPFailure.syntax("[:dotdot, \"..\"] is not a valid expression", start)
                         }
                         throw SPFailure.syntax("[:dot, \".\"] is not a valid expression", start)
@@ -2229,8 +2363,15 @@ struct SPExpressionReader {
                         if first == 33, try following() != 61 {
                             try rejectOwnedLexical(first, at: start)
                         }
-                        if mode == .strict2, !parsingCondition,
-                           [41, 44, 58, 63, 124, 45, 33, 61, 60, 62].contains(first),
+                    }
+                    if nativeOwnedGrammar, mode == .strict2, !parsingCondition {
+                        if nativeOutputGrammar, first == 61 {
+                            let doubled = try following() == 61
+                            if !doubled || (cursor.span.end.offset - start > 2 && cursor.source.bytes[start + 2] == 61) {
+                                throw SPFailure.syntax("Unexpected token: ==", start)
+                            }
+                        }
+                        if [41, 44, 58, 63, 124, 45, 33, 61, 60, 62].contains(first),
                            let reason = try strictInvalidConditionOperand(first) {
                             throw SPFailure.syntax(reason, start)
                         }
@@ -2238,7 +2379,7 @@ struct SPExpressionReader {
                     var name = try identifier()
                     // In output markup the retained lexer treats contains
                     // as a comparison token, not a variable identifier.
-                    if nativeOutputGrammar, name.equals("contains") {
+                    if nativeOutputGrammar || (nativeOwnedGrammar && mode == .strict2 && !parsingCondition), name.equals("contains") {
                         try budget.step(.expression)
                         let reason = mode == .strict2
                             ? "[:comparison, \"contains\"] is not a valid expression"
@@ -2350,16 +2491,15 @@ struct SPExpressionReader {
                             return Term(result.expression, depth: result.depth,
                                         recovery: SPRecovery(diagnostic: "Recovered terminal bare bracket lookup", span: span))
                         }
-                        // Do not change recovery admission. Only a previously
-                        // rejected bracket at a physical output boundary or a
-                        // pipe can carry this typed token evidence.
-                        if ownedOutputDiagnostics, cursor.current == nil || cursor.current == 124 {
-                            try budget.step(.expression)
-                            guard let point = cursor.source.span(cursor.offset, cursor.offset)?.start else {
-                                throw SPFailure.invalidOwnership
+                        // Reuse the same typed boundary witness for every
+                        // native header, not just output. The enclosing
+                        // assembly owns actual delimiter/header provenance.
+                        if nativeOwnedGrammar {
+                            if let byte = cursor.current, ownedLexicalDiagnostics,
+                               definitelyInvalidValueByte(byte) {
+                                try rejectOwnedLexical(byte, at: cursor.offset)
                             }
-                            throw SPExpectedOutputToken(expected: .rightBracket,
-                                got: cursor.current == nil ? .variableEnd : .filter, point: point)
+                            try rejectExpectedToken(.rightBracket, includeOtherTokens: true)
                         }
                         let reason = parsingCondition && mode != .lax && cursor.current == nil
                             ? "Expected close_square but found end_of_string" : "Expected closing ']'"
@@ -2370,17 +2510,25 @@ struct SPExpressionReader {
                     state = .lookup(result, remaining: remaining, allowBracket: allowBracket, rangeEndpoint: rangeEndpoint)
                 case let .rangeStart(remaining):
                     guard cursor.current == 46, try following() == 46 else {
-                        if parsingCondition, mode != .lax, cursor.current == 44 {
-                            throw SPFailure.syntax("Expected dotdot but found comma", cursor.offset)
+                        if nativeOwnedGrammar, cursor.current == 44 || cursor.current == 124 {
+                            if mode == .strict2 { try rejectExpectedToken(.range) }
+                            let spelling = cursor.current == 44 ? "," : "|"
+                            throw SPFailure.syntax("Unexpected token: \(spelling)", cursor.offset)
                         }
                         throw SPFailure.syntax("Expected range separator '..'", cursor.offset)
                     }
                     try advance()
                     try advance()
+                    // Ruby lax accepts the third dot in a parenthesized
+                    // range. It is not a new value or lookup.
+                    if mode == .lax, nativeOwnedGrammar, cursor.current == 46 { try advance() }
                     pending.append(.rangeEnd(start: value))
                     state = .start(remaining: remaining - 1, rangeEndpoint: true)
                 case let .rangeEnd(start):
                     guard cursor.current == 41 else {
+                        if nativeOwnedGrammar, mode == .strict2, cursor.current == nil {
+                            try rejectExpectedToken(.rightParen)
+                        }
                         let reason = parsingCondition && mode != .lax && cursor.current == nil
                             ? "Expected close_round but found end_of_string" : "Expected closing ')'"
                         throw SPFailure.syntax(reason, cursor.offset)
@@ -2393,6 +2541,38 @@ struct SPExpressionReader {
                 }
             }
         }
+    }
+
+    // Capture only the token at an already failed required-token boundary.
+    // The enclosing frame selects the actual original diagnostic extent.
+    private mutating func rejectExpectedToken(_ expected: TokenType,
+                                              includeOtherTokens: Bool = false) throws -> Never {
+        let start = cursor.offset
+        guard let point = cursor.source.span(start, start)?.start else { throw SPFailure.invalidOwnership }
+        let got: TokenType
+        switch cursor.current {
+        case nil: got = nativeOutputGrammar ? .variableEnd : .tagEnd
+        case 124: got = .filter
+        case 44: got = .comma
+        case 41: got = .rightParen
+        case 93: got = .rightBracket
+        case 91: got = .leftBracket
+        case 40: got = .leftParen
+        case 58: got = .colon
+        case 46: got = try following() == 46 ? .range : .dot
+        case 63: got = .question
+        case 61: got = .equals
+        case let byte? where includeOtherTokens && (byte == 39 || byte == 34):
+            let token = try quoted(delimiter: byte)
+            guard case .literal(.string(let value)) = token.expression else { throw SPFailure.invalidOwnership }
+            got = .string(value)
+        case let byte? where includeOtherTokens && identifierStart(byte):
+            got = .identifier(try identifier(header: !nativeOutputGrammar))
+        default:
+            throw SPFailure.syntax("Expected \(expected)", start)
+        }
+        try budget.step(.expression)
+        throw SPExpectedOutputToken(expected: expected, got: got, point: point)
     }
 
     // The closed vocabulary is owned by LiquidSystemProperty, not by a
@@ -2577,6 +2757,17 @@ struct SPExpressionReader {
                 else if cursor.current == 34 || cursor.current == 39 { found = "string" }
                 else { found = nil }
                 if let found { throw SPFailure.syntax("Expected id but found \(found)", start) }
+            }
+            if nativeOwnedGrammar {
+                if let byte = cursor.current, ownedLexicalDiagnostics, definitelyInvalidValueByte(byte) {
+                    try rejectOwnedLexical(byte, at: start)
+                }
+                let lexeme = try headerBoundaryLexeme(outputToken: nativeOutputGrammar)
+                if mode == .strict2, let kind = lexeme.kind,
+                   ["number", "string", "end_of_string"].contains(kind) {
+                    throw SPFailure.syntax("Expected id but found \(kind)", start)
+                }
+                throw SPFailure.syntax("Unexpected token: \(lexeme.display)", start)
             }
             throw SPFailure.unsupported("identifier or primary outside slice", start)
         }

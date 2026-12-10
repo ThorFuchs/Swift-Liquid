@@ -78,8 +78,12 @@ struct SORejectedOutputQuote: Error {
         let character = Character(UnicodeScalar(bytes[offset]))
         let origin = try DiagnosticSourceSnapshot(admittedUTF8: bytes, identity: identity)
             .unexpectedCharacter(character, at: offset, frame: frame)
+        if case .resolved = origin {
+            return SONativeDiagnostic(sourceIdentity: identity,
+                                      reason: .lexical(.unexpectedCharacter(character, position: offset, origin: origin)))
+        }
         return SONativeDiagnostic(sourceIdentity: identity,
-                                  reason: .lexical(.unexpectedCharacter(character, position: offset, origin: origin)))
+                                  reason: .lexical(.unterminatedString(position: offset)))
     }
 }
 
@@ -92,14 +96,19 @@ struct SORejectedDocBlock: Error {
     private let nested: Bool
     private let identity: DiagnosticSourceIdentity
     private let invalidMarkupToken: Token?
+    private let kind: String
+    private let invalidMarkup: Bool
 
     fileprivate init(opening: Token, bodyStart: Int, nested: Bool,
-                     identity: DiagnosticSourceIdentity, invalidMarkupToken: Token? = nil) {
+                     identity: DiagnosticSourceIdentity, invalidMarkupToken: Token? = nil,
+                     kind: String = "doc", invalidMarkup: Bool = false) {
         self.opening = opening
         self.bodyStart = bodyStart
         self.nested = nested
         self.identity = identity
         self.invalidMarkupToken = invalidMarkupToken
+        self.kind = kind
+        self.invalidMarkup = invalidMarkup
     }
 
     func retainedDiagnostic(mode: LiquidSyntaxMode, budget: inout SPBudget) throws -> SONativeDiagnostic {
@@ -107,9 +116,13 @@ struct SORejectedDocBlock: Error {
         try budget.step(.validation)
         if let token = invalidMarkupToken {
             let error: ParserError = mode == .strict2
-                ? .invalidBlockMarkup("doc", opening: opening)
+                ? .invalidBlockMarkup(kind, opening: opening)
                 : .unexpectedToken(token)
             return SONativeDiagnostic(sourceIdentity: identity, reason: .parser(error))
+        }
+        if invalidMarkup {
+            return SONativeDiagnostic(sourceIdentity: identity,
+                reason: .parser(.invalidBlockMarkup(kind, opening: opening)))
         }
         let error: LexerError
         if mode == .strict2 {
@@ -1012,8 +1025,9 @@ struct SOFrameTape {
             var priorContent = false
             var extendedOwners: [Int: LiquidOpaqueOwner]?
             while start < body.upperBound {
-                let tag = try directiveName(start, upper: body.upperBound, stopAtLF: true)
+                var tag = try directiveName(start, upper: body.upperBound, stopAtLF: true)
                 let inert = !comments.isEmpty || tag?.word == "#"
+                var statementStart = start
                 var position = start
                 var quote: (Int, UInt8)?
                 var quotes: [Range<Int>] = []
@@ -1028,6 +1042,31 @@ struct SOFrameTape {
                 }
                 let line = start..<position
                 let next = position < body.upperBound ? position + 1 : body.upperBound
+                if comments.isEmpty, tag?.word == "liquid" {
+                    // Retain original nested liquid prefixes on a physical
+                    // line. Reuse its innermost leaf extent. Prefixes cannot
+                    // open/close enclosing blocks or mint a new parser.
+                    var levels = 0
+                    while let current = tag, current.word == "liquid" {
+                        levels += 1
+                        guard levels < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
+                        try cursor.budget.step(.validation)
+                        statementStart = current.end
+                        tag = try directiveName(statementStart, upper: line.upperBound, stopAtLF: true)
+                    }
+                    if tag == nil {
+                        var tail = statementStart
+                        while tail < line.upperBound && isASCIISpace(admittedBytes[tail]) {
+                            try cursor.budget.step(.framing); tail += 1
+                        }
+                        guard tail == line.upperBound else { throw SPFailure.unsupported("liquid nested statement", tail) }
+                        start = next
+                        continue
+                    }
+                    guard let nested = tag, ["echo", "assign", "increment", "decrement", "include", "render", "cycle"].contains(nested.word) else {
+                        throw SPFailure.unsupported("liquid nested nonleaf", statementStart)
+                    }
+                }
                 if let tag {
                     // Only the first significant line can enter this
                     // bounded compatibility tranche. A failed proof leaves
@@ -1103,7 +1142,7 @@ struct SOFrameTape {
                     } else if comments.isEmpty {
                         let slot = events.count
                         try cursor.budget.step(.framing)
-                        var event = SOFrameEvent(complete: line, body: line, parent: parent,
+                        var event = SOFrameEvent(complete: line, body: statementStart..<line.upperBound, parent: parent,
                             protection: tag.word == "#" ? .inlineComment : .none, leftTrim: false, rightTrim: false)
                         event.role = tag.word == "#" ? .inlineComment : .statement
                         events.append(event)
@@ -1238,14 +1277,31 @@ struct SOFrameTape {
                                                protection: tag.word == "raw" ? .raw : tag.word == "doc" ? .doc : .comment,
                                                leftTrim: openingBody - start == 3, rightTrim: false))
                     let opening = try opaqueHeader(nameEnd: tag.end, forbidNested: false, quoteAware: tag.word == "doc")
-                    if tag.word == "doc" {
+                    if tag.word == "doc" || tag.word == "raw" {
                         var position = tag.end
                         while position < opening.bodyEnd && isASCIISpace(cursor.bytes[position]) {
                             try cursor.budget.step(.framing); position += 1
                         }
-                        guard position == opening.bodyEnd else {
-                            try rejectSimpleDocMarkup(opening: opening, tokenStart: position)
-                            throw SPFailure.syntax("Syntax Error in 'doc' - Valid syntax: {% doc %}{% enddoc %}", start)
+                        if position != opening.bodyEnd {
+                            if tag.word == "doc" {
+                                try rejectSimpleDocMarkup(opening: opening, tokenStart: position)
+                                throw SPFailure.syntax("Syntax Error in 'doc' - Valid syntax: {% doc %}{% enddoc %}", start)
+                            }
+                            let at = try cursor.coordinates(at: start)
+                            let originalOpening = Token(type: .tagStart, position: start, line: at.line,
+                                column: at.column, trimLeft: opening.leftTrim)
+                            var firstToken: Token?
+                            if let word = try directiveName(position, upper: opening.bodyEnd),
+                               word.word != "#", SOFilterNameGrammar.headerKeyword(word.word) == nil {
+                                let tokenAt = try cursor.coordinates(at: position)
+                                firstToken = Token(type: .identifier(InlineString(word.word)), position: position,
+                                    line: tokenAt.line, column: tokenAt.column)
+                            }
+                            try cursor.budget.step(.validation)
+                            try Task.checkCancellation()
+                            throw SORejectedDocBlock(opening: originalOpening, bodyStart: opening.end,
+                                nested: false, identity: diagnosticIdentity, invalidMarkupToken: firstToken,
+                                kind: "raw", invalidMarkup: true)
                         }
                     }
                     if opening.leftTrim, parts.last?.role == .text, let range = parts.last?.visible {
@@ -1260,8 +1316,12 @@ struct SOFrameTape {
                         let active = blocks[blocks.count - 1]
                         let position = cursor.position
                         if active.word == "comment" {
-                            if let apparent = apparentOutputStart {
-                                if pair(position, 123, 37) { throw SPFailure.syntax("Unclosed delimiter '{{'", apparent) }
+                            if apparentOutputStart != nil {
+                                if pair(position, 123, 37) {
+                                    // An apparent output which never closed
+                                    // cannot grant an endcomment boundary.
+                                    throw SPFailure.syntax("'comment' tag was never closed", active.start)
+                                }
                                 if cursor.current == 39 || cursor.current == 34 {
                                     let quoteStart = position, delimiter = cursor.current!
                                     try cursor.advance()
@@ -1309,7 +1369,23 @@ struct SOFrameTape {
                         }
                         let isClose = child.word == "end" + active.word
                         if isClose || (active.word == "comment" && (child.word == "comment" || child.word == "raw")) {
-                            let directive = try opaqueHeader(nameEnd: child.end, forbidNested: true)
+                            if isClose && active.word == "raw" {
+                                // A raw closer immediately followed by
+                                // another original opener is an incomplete
+                                // candidate, not an actual terminator.
+                                var probe = child.end
+                                while probe < admittedBytes.count && isASCIISpace(admittedBytes[probe]) {
+                                    try cursor.budget.step(.framing); probe += 1
+                                }
+                                if pair(probe, 123, 37) {
+                                    while cursor.position < probe { try cursor.advance() }
+                                    continue
+                                }
+                            }
+                            // The comment closer consumes its whole original
+                            // markup through the next outer terminator.
+                            let directive = try opaqueHeader(nameEnd: child.end,
+                                forbidNested: !(isClose && active.word == "comment"))
                             if isClose {
                                 blocks.removeLast()
                                 if blocks.isEmpty { closing = directive; break }
@@ -1474,8 +1550,9 @@ struct SOFrameTape {
                             previousClosedQuote = isOutput
                         }
                     } else if pair(position, isOutput ? 125 : 37, 125) {
-                        rightTrim = position > bodyStart && cursor.bytes[position - 1] == 45
-                        bodyEnd = position - (rightTrim ? 1 : 0)
+                        let sharedTrim = isOutput && openingBody - start == 3 && position == bodyStart
+                        rightTrim = sharedTrim || (position > bodyStart && cursor.bytes[position - 1] == 45)
+                        bodyEnd = position - (rightTrim && !sharedTrim ? 1 : 0)
                         try cursor.advance(); try cursor.advance()
                         break
                     } else if isLiquid && byte == 10 {
@@ -1596,6 +1673,64 @@ struct SOFrameTape {
                                 }
                             }
                         }
+                    }
+                }
+                if bodyEnd == nil {
+                    // EOF has already proved that no executable frame can
+                    // be published. Locate only the raw diagnostic delimiter,
+                    // never a new executable owner or alternative parse.
+                    var rawClose: Int?
+                    var scan = bodyStart
+                    while scan + 1 < admittedBytes.count {
+                        try cursor.budget.step(.validation)
+                        if pair(scan, isOutput ? 125 : 37, 125) {
+                            rawClose = scan; break
+                        }
+                        scan += 1
+                    }
+                    let openingPosition = try cursor.coordinates(at: start)
+                    let opening = Token(type: isOutput ? .variableStart : .tagStart,
+                        position: start, line: openingPosition.line, column: openingPosition.column,
+                        trimLeft: openingBody - start == 3)
+                    guard let close = rawClose else {
+                        try Task.checkCancellation()
+                        throw SONativeDiagnostic(sourceIdentity: diagnosticIdentity,
+                            reason: .lexical(.unclosedMarkup(variable: isOutput, opening: opening)))
+                    }
+                    if let active = quote {
+                        guard !isLiquid, active.0 < close else {
+                            throw SONativeDiagnostic(sourceIdentity: diagnosticIdentity,
+                                reason: .lexical(.unterminatedString(position: active.0)))
+                        }
+                        let upper = close - (close > bodyStart && admittedBytes[close - 1] == 45 ? 1 : 0)
+                        var lower = bodyStart, markupEnd = upper, anchor = start
+                        var header: Range<Int>?
+                        var headerSpelling: String?
+                        var presentation: DiagnosticContextPresentation = .outputMarkup
+                        if !isOutput, let tag, tag.end <= upper {
+                            header = (tag.end - tag.word.utf8.count)..<tag.end
+                            headerSpelling = tag.word
+                            lower = tag.end
+                            while lower < upper && (admittedBytes[lower] == 32 || (9...13).contains(admittedBytes[lower])) {
+                                try cursor.budget.step(.validation); lower += 1
+                            }
+                            anchor = lower
+                            if tag.word != "echo" {
+                                presentation = tag.word == "when" ? .reasonOnly : .markup
+                                while markupEnd > lower && (admittedBytes[markupEnd - 1] == 32 || (9...13).contains(admittedBytes[markupEnd - 1])) {
+                                    try cursor.budget.step(.validation); markupEnd -= 1
+                                }
+                            }
+                        }
+                        if active.0 >= lower && active.0 < markupEnd {
+                            let frame = DiagnosticSourceFrame(construct: start..<(close + 2),
+                                markup: lower..<markupEnd, anchor: anchor, presentation: presentation,
+                                header: header, headerSpelling: headerSpelling)
+                            throw SORejectedOutputQuote(bytes: admittedBytes, frame: frame, offset: active.0,
+                                                        identity: diagnosticIdentity)
+                        }
+                        throw SONativeDiagnostic(sourceIdentity: diagnosticIdentity,
+                            reason: .lexical(.unterminatedString(position: active.0)))
                     }
                 }
                 guard let endOfBody = bodyEnd else { throw SPFailure.syntax("Unclosed owned frame", start) }

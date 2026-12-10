@@ -35,10 +35,7 @@ private enum SODirectBlockKind: String {
     case table = "tablerow"
 
     var unclosedMessage: String {
-        switch self {
-        case .conditional, .unless: return "Conditional tag was never closed"
-        case .capture, .ifchanged, .caseBlock, .loop, .table: return "'\(rawValue)' tag was never closed"
-        }
+        "'\(rawValue)' tag was never closed"
     }
 }
 
@@ -543,6 +540,7 @@ private struct SODirectAssembly: SPAssemblyContext {
                 // actual header span and spelling. Historical direct probes
                 // retain their old policy.
                 let dispatchName =                     SPExpressionReader.headerKeyword(parts.name) == "elsif" ? "elsif" : parts.name
+                do {
                 switch SODirectDirective(dispatchName) {
                 case .open(let kind):
                     guard blocks.count + 1 < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
@@ -603,7 +601,10 @@ private struct SODirectAssembly: SPAssemblyContext {
                             state.activeCondition = try directCondition(payload.child(parts.rest, source: source))
                         }
                     case .caseBlock(let state):
-                        guard dispatchName != "elsif" else { throw SPFailure.syntax("Unexpected branch directive", opening) }
+                        if dispatchName == "elsif" {
+                            try rejectContextualDirective(dispatchName, parts: parts, frame: frame,
+                                project: frame.role == .tag, fallback: "Unexpected branch directive")
+                        }
                         try blocks[last].finishCaseBranch(budget: &budget)
                         let header = try payload.child(parts.rest, source: source)
                         if dispatchName == "when" {
@@ -613,6 +614,10 @@ private struct SODirectAssembly: SPAssemblyContext {
                             state.phase = .otherwise
                         }
                     case .loop(let state):
+                        if dispatchName == "elsif" {
+                            try rejectContextualDirective(dispatchName, parts: parts, frame: frame,
+                                project: frame.role == .tag, fallback: "Unexpected branch directive")
+                        }
                         guard dispatchName == "else", state.emptyNodes == nil else {
                             throw SPFailure.syntax("Unexpected branch directive", opening)
                         }
@@ -657,6 +662,35 @@ private struct SODirectAssembly: SPAssemblyContext {
                                                plainUnknownDiagnostic: blocks.isEmpty,
                                                nativeSimpleMarkupDiagnostic: rootTag ||
                                                     (directConditional && frame.role == .tag)))
+                }
+                } catch let error as SPExpectedOutputToken {
+                    if frame.role == .tag {
+                        throw try projectOwnedExpectedToken(error, payload: payload,
+                            owner: .tag(frame, name: parts.name, rest: parts.rest))
+                    }
+                    // Rewritten legacy liquid-body presentation has no
+                    // verified original public context.
+                    throw retained(ParserError.expectedToken(error.expected, got: error.got))
+                } catch let error as LexerError {
+                    if case .unexpectedCharacter = error, frame.role == .tag {
+                        throw try projectOwnedLexical(error, payload: payload,
+                            owner: .tag(frame, name: parts.name, rest: parts.rest))
+                    }
+                    throw retained(error)
+                } catch let failure as SPFailure {
+                    // Lexical precedence within an already rejected header.
+                    if case .invalidOwnership = failure { throw failure }
+                    if let lexical = try rejectedHeaderLexicalFailure(parts, owner: payload,
+                                                                       innerLiquid: frame.role == .statement) {
+                        if frame.role == .tag {
+                            throw try projectOwnedLexical(lexical, payload: payload,
+                                owner: .tag(frame, name: parts.name, rest: parts.rest))
+                        }
+                        // Rewritten legacy liquid-body diagnostics have
+                        // no verified public original-source coordinates.
+                        throw retained(lexical)
+                    }
+                    throw failure
                 }
             case .liquid:
                 guard frame.payload != nil else { throw SPFailure.invalidOwnership }
@@ -733,8 +767,36 @@ private struct SODirectAssembly: SPAssemblyContext {
             }
             recoveries.append(contentsOf: witnesses)
             return value
-        case .rejected(let failure): throw failure
+        case .rejected(let failure):
+            if case .invalidOwnership = failure { throw failure }
+            // Strict output has no dollar-junk recovery. A definite
+            // original lexical error in the same rejected owner takes
+            // precedence over a parser-token error, including comma.
+            if mode != .lax, extensionProfile == .standard,
+               let lexicalOwner, case .output = lexicalOwner,
+               let lexical = try rejectedOutputLexicalFailure(payload) {
+                throw try projectOwnedLexical(lexical, payload: payload, owner: lexicalOwner)
+            }
+            throw failure
         }
+    }
+
+    private mutating func rejectedOutputLexicalFailure(_ payload: SOOwnedPayload) throws -> LexerError? {
+        var quote: UInt8?
+        for position in payload.range {
+            try budget.step(.validation)
+            let byte = source.bytes[position]
+            if let active = quote {
+                if byte == active { quote = nil }
+                continue
+            }
+            if byte == 34 || byte == 39 { quote = byte; continue }
+            if byte == 36 || byte == 35 {
+                try Task.checkCancellation()
+                return .unexpectedCharacter(Character(UnicodeScalar(byte)), position: position)
+            }
+        }
+        return nil
     }
 
     // Reuse the production diagnostic byte owner and public projection.
@@ -830,24 +892,35 @@ private struct SODirectAssembly: SPAssemblyContext {
 
     private mutating func projectOwnedExpectedToken(_ error: SPExpectedOutputToken, payload: SOOwnedPayload,
                                                    owner: SODirectLexicalOwner) throws -> SONativeDiagnostic {
-        guard case .output(let event) = owner,
-              event.payload == payload.range,
+        let event: SOFrameEvent
+        let expectedEnd: TokenType
+        switch owner {
+        case .output(let output): event = output; expectedEnd = .variableEnd
+        case .tag(let tag, _, _): event = tag; expectedEnd = .tagEnd
+        }
+        guard let original = event.payload,
+              original.lowerBound <= payload.range.lowerBound, payload.range.upperBound <= original.upperBound,
               error.point.identity === source.identity,
-              error.expected == .rightBracket else { throw SPFailure.invalidOwnership }
-        let atEnd = error.got == .variableEnd
+              [.rightBracket, .rightParen, .range].contains(error.expected) else { throw SPFailure.invalidOwnership }
+        let atEnd = error.got == expectedEnd
         let offset: Int
         if atEnd {
-            guard error.point.offset == payload.range.upperBound else { throw SPFailure.invalidOwnership }
+            guard error.point.offset == original.upperBound else { throw SPFailure.invalidOwnership }
             offset = event.complete.upperBound - 2
         } else {
-            guard error.got == .filter, payload.range.contains(error.point.offset) else {
-                throw SPFailure.invalidOwnership
-            }
+            guard payload.range.contains(error.point.offset) else { throw SPFailure.invalidOwnership }
             offset = error.point.offset
         }
-        let spelling = error.got.sourceLexeme
+        let spelling: String
+        switch error.got {
+        case .variableEnd, .tagEnd, .filter, .comma, .rightParen, .rightBracket,
+             .leftParen, .leftBracket, .colon, .dot, .range, .question, .identifier:
+            spelling = error.got.sourceLexeme
+        default:
+            return retained(ParserError.expectedToken(error.expected, got: error.got))
+        }
         guard let frame = try ownedDiagnosticFrame(payload: payload, owner: owner,
-                                                  spellingBytes: spelling.utf8.count) else {
+                                                   spellingBytes: spelling.utf8.count) else {
             return retained(ParserError.expectedToken(error.expected, got: error.got))
         }
         let origin = try DiagnosticSourceSnapshot(admittedUTF8: source.bytes, identity: source.identity.diagnosticIdentity)
@@ -906,7 +979,7 @@ private struct SODirectAssembly: SPAssemblyContext {
             }
             anchor = lower
             if tag != "echo" {
-                presentation = .markup
+                presentation = tag == "when" ? .reasonOnly : .markup
                 while lower < upper && (bytes[lower] == 0 || legacySpace(bytes[lower])) {
                     try budget.step(.validation); lower += 1
                 }
@@ -933,6 +1006,35 @@ private struct SODirectAssembly: SPAssemblyContext {
         // Logical identity was supplied at admission, never inferred from
         // the experimental SPSourceIdentity label or reconstructed markup.
         return frame
+    }
+
+    // Rejection-only lexical precedence over the complete already-owned
+    // case/when header. Quoted bytes never participate. No source outside
+    // the owner is searched and no alternate grammar is invoked.
+    private mutating func rejectedHeaderLexicalFailure(_ parts: TagParts,
+                                                        owner: SOOwnedPayload,
+                                                        innerLiquid: Bool) throws -> LexerError? {
+        let caseFamily = parts.name == "case" || parts.name == "when"
+        let innerEcho = innerLiquid && parts.name == "echo"
+        guard caseFamily || innerEcho || mode == .strict2 else { return nil }
+        guard owner.range.lowerBound <= parts.rest.lowerBound,
+              owner.range.upperBound == parts.rest.upperBound else { throw SPFailure.invalidOwnership }
+        var quote: UInt8?
+        for position in parts.rest {
+            try budget.step(.validation)
+            let byte = source.bytes[position]
+            if let active = quote {
+                if byte == active { quote = nil }
+                continue
+            }
+            if byte == 34 || byte == 39 { quote = byte; continue }
+            if ((caseFamily || innerEcho) && (byte == 38 || byte == 92)) ||
+                (mode == .strict2 && byte == 35) {
+                try Task.checkCancellation()
+                return .unexpectedCharacter(Character(UnicodeScalar(byte)), position: position)
+            }
+        }
+        return nil
     }
 
     private mutating func directCondition(_ payload: SOOwnedPayload) throws -> LiquidExpression {
@@ -1196,10 +1298,30 @@ private struct SODirectAssembly: SPAssemblyContext {
         }
         try skipSpace(&position, end: end, phase: .expression)
         guard position < end, source.bytes[position] == 61 else {
+            if mode == .strict2, position < end {
+                let reason: String
+                switch source.bytes[position] {
+                case 93: reason = "Expected id but found close_square"
+                case 91: reason = "Expected id but found open_square"
+                case 45: reason = "Expected id but found dash"
+                case 46: reason = "Expected id but found dot"
+                case 48...57: reason = "Expected id but found number"
+                default: reason = invalid
+                }
+                throw SPFailure.syntax(reason, position)
+            }
             throw SPFailure.syntax("Expected assignment '='", position)
         }
         try budget.step(.expression)
         try Task.checkCancellation()
+        if mode == .strict2, position + 1 < end, source.bytes[position + 1] == 61 {
+            try budget.step(.expression)
+            var rhs = position + 2
+            try skipSpace(&rhs, end: end, phase: .expression)
+            if rhs < end, source.bytes[rhs] == 61 {
+                throw SPFailure.syntax("Unexpected character =", rhs)
+            }
+        }
         return (source.value(start..<rawEnd), (position + 1)..<end)
     }
 
@@ -1282,7 +1404,8 @@ private struct SODirectAssembly: SPAssemblyContext {
             let (name, rhs) = try directAssignmentTarget(header)
             return .assign(variable: name, value: try directExpression(header.child(rhs, source: source), assignmentRHS: true,
                                                                        lexicalOwner: lexicalOwner),
-                           location: location(position, suppressErrorText: mode != .strict2))
+                           location: RenderLocation(line: source.line(at: position), suppressErrorText: mode != .strict2,
+                                                    hasOriginalSource: frame.role != .statement))
         case "echo":
             // Empty echo is an empty string (not an empty output null).
             // Preserve the retained location-free empty echo AST. Nonempty
@@ -1294,7 +1417,8 @@ private struct SODirectAssembly: SPAssemblyContext {
                 return .echo(expression: .literal(.string(InlineString(""))))
             }
             return .echo(expression: try directExpression(owner.child(parts.rest, source: source), lexicalOwner: lexicalOwner),
-                         location: location(position))
+                         location: RenderLocation(line: source.line(at: position),
+                                                  suppressErrorText: false, hasOriginalSource: frame.role != .statement))
         case "increment", "decrement", "break", "continue", "cycle":
             return try directLeafStatement(parts.name, payload: owner.child(parts.rest, source: source))
         case "include", "render":
