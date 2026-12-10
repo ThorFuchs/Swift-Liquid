@@ -812,7 +812,11 @@ private struct SODirectAssembly: SPAssemblyContext {
                 continue
             }
             if byte == 34 || byte == 39 { quote = byte; continue }
-            if byte == 36 || byte == 35 {
+            // Strict2's lexer rejects these original unquoted bytes even
+            // after an earlier grammar error in the same complete output.
+            // Keep strict's existing dollar/hash policy; do not recover.
+            if byte == 36 || byte == 35 ||
+                (mode == .strict2 && Self.strict2RejectedMarkupByte(byte)) {
                 try Task.checkCancellation()
                 return .unexpectedCharacter(Character(UnicodeScalar(byte)), position: position)
             }
@@ -1029,9 +1033,18 @@ private struct SODirectAssembly: SPAssemblyContext {
         return frame
     }
 
+    // The pinned strict2 lexer rejects these punctuation bytes outside
+    // a quoted literal. Used only on a terminal grammar-rejection path.
+    private static func strict2RejectedMarkupByte(_ byte: UInt8) -> Bool {
+        switch byte {
+        case 36, 38, 42, 59, 64, 92, 94, 96, 126: return true
+        default: return false
+        }
+    }
+
     // Rejection-only lexical precedence over the complete already-owned
-    // case/when header. Quoted bytes never participate. No source outside
-    // the owner is searched and no alternate grammar is invoked.
+    // header. Quoted bytes never participate. No source outside the owner
+    // is searched and no alternate grammar is invoked.
     private mutating func rejectedHeaderLexicalFailure(_ parts: TagParts,
                                                         owner: SOOwnedPayload,
                                                         innerLiquid: Bool) throws -> LexerError? {
@@ -1053,6 +1066,11 @@ private struct SODirectAssembly: SPAssemblyContext {
                 lower += 1
             }
         }
+        // Strict2 standard headers with expression grammar share the
+        // same invalid-byte precedence as output. Other tag families and
+        // the extension profile retain their existing policy.
+        let strict2ExpressionHeader = mode == .strict2 && extensionProfile == .standard &&
+            ["assign", "case", "when", "cycle", "echo", "for", "include", "render", "tablerow"].contains(parts.name)
         var quote: UInt8?
         for position in lower..<parts.rest.upperBound {
             try budget.step(.validation)
@@ -1063,7 +1081,8 @@ private struct SODirectAssembly: SPAssemblyContext {
             }
             if byte == 34 || byte == 39 { quote = byte; continue }
             if ((caseFamily || innerEcho) && (byte == 38 || byte == 92)) ||
-                (mode == .strict2 && byte == 35) {
+                (mode == .strict2 && byte == 35) ||
+                (strict2ExpressionHeader && Self.strict2RejectedMarkupByte(byte)) {
                 try Task.checkCancellation()
                 return .unexpectedCharacter(Character(UnicodeScalar(byte)), position: position)
             }
@@ -1492,7 +1511,11 @@ private struct SODirectAssembly: SPAssemblyContext {
                !(frame.role == .statement && parts.name.hasPrefix("comment")) {
                 var cursor = parts.rest.lowerBound
                 try skipSpace(&cursor, end: parts.rest.upperBound, phase: .expression)
-                let simpleMarkup = nativeSimpleMarkupDiagnostic
+                // The original, standalone liquid statement has no public
+                // original markup coordinates. Prove only the same simple
+                // unknown-tag suffix as on the ordinary tag route; never
+                // parse it as an executable expression.
+                let simpleMarkup = nativeSimpleMarkupDiagnostic || (plainUnknownDiagnostic && frame.role == .statement)
                     ? try hasSimpleRejectionMarkup(cursor..<parts.rest.upperBound, allowFilterTail: true) : false
                 if cursor == parts.rest.upperBound || simpleMarkup {
                     try budget.step(.validation)

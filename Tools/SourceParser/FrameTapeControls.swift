@@ -79,13 +79,25 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
             for (template, expected) in [("A{% raw %}{{ h.v }}{% endraw %}B", "A{{ h.v }}B"),
                                          ("A{% comment %}before {% comment %}inside{% endcomment %} after{% endcomment %}B", "AB"),
                                          ("A{% comment %}{% raw %}{{ protected.v }}{% endraw %}{% endcomment %}B", "AB"),
-                                         ("A{%- raw -%} x {%- endraw -%} B", "AxB")] {
+                                         // R5: both frozen legacy and pinned Ruby
+                                         // retain the raw body's original spaces.
+                                         // The prototype's "AxB" was a cutover regression.
+                                         ("A{%- raw -%} x {%- endraw -%} B", "A x B"),
+                                         ("> {%- raw -%} inner {%- endraw -%} <", "> inner <"),
+                                         ("> {%- raw -%} inner {%- endraw %} <", "> inner  <"),
+                                         ("{% comment %}\n  {% comment\n    {% assign foo = 1 %}\n  {% endcomment\n  {% assign foo = 1 %}\n{% endcomment %}", ""),
+                                         ("{% comment %}\n  {% assign a = 123 {% comment %}\n{% endcomment %}", "")] {
                 let invocation = try SONativeInvocation(text: template, name: "native-opaque", limits: .default)
                 let actual = try invocation.finish(mode: mode)
                 let output = try await LiquidEngine().render(actual.template)
                 try require(output.utf8.elementsEqual(expected.utf8), "native opaque output")
                 let old = try historicalTemplate(template, syntaxMode: mode)
-                try require(try await LiquidEngine().render(old).utf8.elementsEqual(output.utf8), "native opaque comparison")
+                let oldOutput = try await LiquidEngine().render(old)
+                let product = try LiquidTemplate(template, syntaxMode: mode)
+                let productOutput = try await LiquidEngine().render(product)
+                try require(oldOutput.utf8.elementsEqual(output.utf8) &&
+                            productOutput.utf8.elementsEqual(output.utf8),
+                            "native opaque comparison mode=\(mode) source=\(template.debugDescription) native=\(output.debugDescription) historical=\(oldOutput.debugDescription) public=\(productOutput.debugDescription)")
             }
         }
         for mode: LiquidSyntaxMode in [.lax, .strict, .strict2] {

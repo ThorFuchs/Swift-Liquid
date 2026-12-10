@@ -367,7 +367,7 @@ struct SPExpressionReader {
         } else {
             let lexeme = try headerBoundaryLexeme()
             if mode == .strict2, let kind = lexeme.kind,
-               ["comma", "close_round", "close_square", "colon", "dot", "dotdot", "pipe", "comparison"].contains(kind) {
+               ["comma", "close_round", "close_square", "colon", "dot", "dotdot", "pipe", "comparison", "dash", "question"].contains(kind) {
                 throw SPFailure.syntax("[:\(kind), \"\(lexeme.display)\"] is not a valid expression", start)
             }
             throw SPFailure.syntax("Unexpected token: \(lexeme.display)", start)
@@ -1881,6 +1881,22 @@ struct SPExpressionReader {
             // it cannot become a Filter, lookup, or executable operand.
             let pipe = cursor.offset
             if mode == .lax || mode == .strict {
+                // In lax conditions the retained lexer treats adjacent
+                // pipes as filter tokens, not boolean OR. Admit the same
+                // terminal one-name proof after a pair; no RHS is parsed,
+                // no filter executes and no later owner is granted.
+                if mode == .lax, try following() == 124 {
+                    var terminal = pipe + 2
+                    try rejectionSkipSpace(&terminal)
+                    if let word = try headerWord(at: terminal),
+                       Self.headerKeyword(word.string) == nil || word.equals("true") || word.equals("false"),
+                       try onlyWhitespace(from: terminal + word.utf8Count) {
+                        while cursor.current != nil { try advance() }
+                        try Task.checkCancellation()
+                        try budget.step(.validation)
+                        return term
+                    }
+                }
                 var tokenStart = pipe + 1
                 while tokenStart < cursor.span.end.offset && isASCIISpace(cursor.source.bytes[tokenStart]) {
                     try budget.step(.expression); tokenStart += 1

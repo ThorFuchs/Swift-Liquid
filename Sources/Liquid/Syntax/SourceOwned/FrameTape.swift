@@ -1461,10 +1461,14 @@ struct SOFrameTape {
                                     continue
                                 }
                             }
-                            // The comment closer consumes its whole original
-                            // markup through the next outer terminator.
+                            // A nested comment opener/closer consumes inert
+                            // markup through its first complete terminator,
+                            // matching the retained comment skipper. Any
+                            // apparent tag opener in that markup is data;
+                            // it cannot issue an executable frame or close
+                            // another owner. Raw boundaries stay unchanged.
                             let directive = try opaqueHeader(nameEnd: child.end,
-                                forbidNested: !(isClose && active.word == "comment"))
+                                forbidNested: !(active.word == "comment" && child.word != "raw"))
                             if isClose {
                                 blocks.removeLast()
                                 if blocks.isEmpty { closing = directive; break }
@@ -1511,9 +1515,11 @@ struct SOFrameTape {
                                 } else {
                                     if child.word != "#" {
                                         if byte == 39 || byte == 34 { quote = (here, byte) }
-                                        else if pair(here, 123, 123) || pair(here, 123, 37) {
-                                            throw SPFailure.syntax("Ambiguous nested opener", here)
-                                        }
+                                        // Inside this sealed comment's
+                                        // inert tag, another apparent opener
+                                        // is markup, not an executable or
+                                        // nested comment owner. Only this
+                                        // tag's complete terminator ends it.
                                     }
                                     try cursor.advance()
                                 }
@@ -1551,7 +1557,10 @@ struct SOFrameTape {
                     event.role = raw ? .raw : .opaque
                     events[root] = event
                     parts.append(SOFramePart(role: event.role, frame: root,
-                        visible: raw ? try visible(body, left: opening.rightTrim, right: end.leftTrim) : nil,
+                        // A raw body is verbatim. Opening left trim and
+                        // closing right trim affect adjacent ordinary text,
+                        // never the protected original literal bytes.
+                        visible: raw ? body : nil,
                         sourceIdentity: cursor.identity, tapeIdentity: identity))
                     trimNext = end.rightTrim
                     continue
