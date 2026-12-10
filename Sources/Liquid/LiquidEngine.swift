@@ -41,7 +41,7 @@ public struct LiquidEngine: Sendable {
     /// - Returns: Unique syntactic references, ordered by their exact UTF-8 spelling.
     /// - Throws: Syntax, source/nesting capacity, invalid-limit, or cancellation errors.
     public func inspect(template: String, syntaxMode: LiquidSyntaxMode = .lax) throws -> LiquidTemplateInspection {
-        try inspect(LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits))
+        try inspect(LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root))
     }
 
     /// Inspects a reusable template under this engine's source and syntax-depth limits.
@@ -66,7 +66,7 @@ public struct LiquidEngine: Sendable {
     /// - Throws: Syntax, runtime, or cancellation errors.
     public func render(template: String, context: LiquidObject = [:], templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> String {
         let sourceBytes = try checkSources(template, partials: Array(templates.values))
-        let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits)
+        let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root)
         return try await perform(root.ast, context: context,
             loader: .sources(.init(sources: templates, syntaxMode: syntaxMode, extensionProfile: .standard, limits: limits)),
             sourceBytes: sourceBytes, recovering: false, measurement: nil).result.output
@@ -84,7 +84,7 @@ public struct LiquidEngine: Sendable {
     public func render(template: String, context: LiquidObject = [:], hostObjects: [LiquidHostObject],
                        templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> String {
         let sourceBytes = try checkSources(template, partials: Array(templates.values))
-        let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits)
+        let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root)
         return try await perform(root.ast, context: context,
             loader: .sources(.init(sources: templates, syntaxMode: syntaxMode, extensionProfile: .standard, limits: limits)),
             sourceBytes: sourceBytes, recovering: false, measurement: nil, hostObjects: hostObjects).result.output
@@ -171,7 +171,7 @@ public struct LiquidEngine: Sendable {
     ///   Only explicitly recoverable Liquid failures become diagnostics; other host errors propagate.
     public func renderWithDiagnostics(template: String, context: LiquidObject = [:], templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidRenderResult {
         let sourceBytes = try checkSources(template, partials: Array(templates.values))
-        let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits)
+        let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root)
         return try await perform(root.ast, context: context,
             loader: .sources(.init(sources: templates, syntaxMode: syntaxMode, extensionProfile: .standard, limits: limits)),
             sourceBytes: sourceBytes, recovering: true, measurement: nil).result
@@ -189,7 +189,7 @@ public struct LiquidEngine: Sendable {
     public func renderWithDiagnostics(template: String, context: LiquidObject = [:], hostObjects: [LiquidHostObject],
                                       templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidRenderResult {
         let sourceBytes = try checkSources(template, partials: Array(templates.values))
-        let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits)
+        let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root)
         return try await perform(root.ast, context: context,
             loader: .sources(.init(sources: templates, syntaxMode: syntaxMode, extensionProfile: .standard, limits: limits)),
             sourceBytes: sourceBytes, recovering: true, measurement: nil, hostObjects: hostObjects).result
@@ -452,7 +452,7 @@ public struct LiquidEngine: Sendable {
         let start = clock.now
         let sourceBytes = try checkSources(source, partials: Array(templates.values))
         let parseStart = clock.now
-        let root = try LiquidTemplate(source, syntaxMode: syntaxMode, limits: limits)
+        let root = try LiquidTemplate(source, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root)
         let parseDuration = parseStart.duration(to: clock.now)
         let execution = try await perform(root.ast, context: context,
             loader: .sources(.init(sources: templates, syntaxMode: syntaxMode, extensionProfile: .standard, limits: limits)),
@@ -708,7 +708,7 @@ public struct LiquidEngine: Sendable {
         }
         var preparation = ExactTemplatePreparation(limits: limits, syntaxMode: syntaxMode, measuring: measuring,
                                                    extensionProfile: extensionProfile, captureReportSource: captureReportSource)
-        let template = try preparation.prepare(root)
+        let template = try preparation.prepare(root, compilationSourceID: .root)
         let asts = try preparation.prepareEntries(registry.entries)
         // Raw constructors already validate their ASTs. Retained parsed inputs
         // must be checked under this invocation's current depth profile too.
@@ -787,18 +787,16 @@ internal struct ExactTemplatePreparation {
         self.extensionProfile = extensionProfile; self.captureReportSource = captureReportSource
     }
 
-    mutating func prepare(_ content: LiquidTemplateRegistry.Content) throws -> ASTNode {
+    mutating func prepare(_ content: LiquidTemplateRegistry.Content,
+                          compilationSourceID: LiquidSourceID = .root) throws -> ASTNode {
         try Task.checkCancellation()
         switch content {
         case .parsed(let value): return value.ast
         case .raw(let source):
             let start = measuring ? ContinuousClock().now : nil
-            let value: LiquidTemplate
-            if let extensionProfile {
-                value = try LiquidTemplate(source, syntaxMode: syntaxMode, extensionProfile: extensionProfile, limits: limits)
-            } else {
-                value = try LiquidTemplate(source, syntaxMode: syntaxMode, limits: limits)
-            }
+            let value = try LiquidTemplate(source, syntaxMode: syntaxMode,
+                extensionProfile: extensionProfile ?? .standard, limits: limits,
+                compilationSourceID: compilationSourceID)
             if let start {
                 let elapsed = start.duration(to: ContinuousClock().now)
                 parseDuration = parseDuration.map { $0 + elapsed } ?? elapsed
@@ -813,7 +811,7 @@ internal struct ExactTemplatePreparation {
         asts.reserveCapacity(entries.count)
         for entry in entries {
             try Task.checkCancellation()
-            do { asts.append(try prepare(entry.content)) }
+            do { asts.append(try prepare(entry.content, compilationSourceID: .partial(entry.name))) }
             catch let error as LiquidError {
                 if captureReportSource, error.supportsCompilationSourceProjection {
                     throw ReportPartialSyntaxFailure(name: entry.name, error: error)

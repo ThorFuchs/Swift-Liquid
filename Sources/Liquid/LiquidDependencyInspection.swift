@@ -139,7 +139,10 @@ extension LiquidEngine {
                                         analysisLimits: LiquidDependencyLimits, captureSource: Bool) throws -> LiquidDependencyInspection {
         try admitDependencies(root: template, templates: templates, source: { $0 }, analysisLimits: analysisLimits)
         func parse(_ source: String, id: LiquidSourceID) throws -> LiquidTemplate {
-            do { return try LiquidTemplate(source, syntaxMode: syntaxMode, limits: limits) }
+            do {
+                return try LiquidTemplate(source, syntaxMode: syntaxMode, limits: limits,
+                                          compilationSourceID: id)
+            }
             catch let error as LiquidError {
                 if captureSource, error.supportsCompilationSourceProjection {
                     throw LiquidDependencySyntaxFailure(error: error, sourceID: id)

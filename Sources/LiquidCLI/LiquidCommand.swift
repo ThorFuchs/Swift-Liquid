@@ -79,7 +79,7 @@ struct LiquidCommand {
         let partialSources = try readPartialSources(files, rootSourceBytes: source.utf8.count)
         stage = .compilation
         let template: LiquidTemplate
-        do { template = try LiquidTemplate(source, syntaxMode: mode) }
+        do { template = try LiquidTemplate(source, syntaxMode: mode, compilationSourceID: .root) }
         catch let error as LiquidError { throw CLIParsingFailure(underlying: error, partialName: nil) }
         if command.operation == .validate { stage = .output; print("Valid Liquid template."); return }
         if command.operation == .inspectTemplate {
@@ -91,7 +91,7 @@ struct LiquidCommand {
         }
         var partials: [String: LiquidTemplate] = [:]
         for (name, partialSource) in partialSources {
-            do { partials[name] = try LiquidTemplate(partialSource, syntaxMode: mode) }
+            do { partials[name] = try LiquidTemplate(partialSource, syntaxMode: mode, compilationSourceID: .partial(name)) }
             catch let error as LiquidError { throw CLIParsingFailure(underlying: error, partialName: name) }
         }
         let engine = LiquidEngine(strictFilters: command.strictFilters)

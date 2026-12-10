@@ -722,17 +722,21 @@ extension Renderer {
                 ast = cached
             } else {
                 try Task.checkCancellation()
-                guard let source = sources.sources[resolvedPath] else {
+                guard let index = sources.sources.index(forKey: resolvedPath) else {
                     throw mapTemplateLoaderError(.templateNotFound(templateName), template: templateName)
                 }
+                // Swift Dictionary lookup can match canonically equivalent
+                // spelling. Preserve the actual stored source key, not the
+                // requested/resolved spelling, for compilation provenance.
+                let selected = sources.sources[index]
                 let parsed: LiquidTemplate
                 do {
-                    parsed = try LiquidTemplate(source, syntaxMode: sources.syntaxMode,
-                        extensionProfile: sources.extensionProfile, limits: sources.limits)
+                    parsed = try LiquidTemplate(selected.value, syntaxMode: sources.syntaxMode,
+                        extensionProfile: sources.extensionProfile, limits: sources.limits,
+                        compilationSourceID: .partial(selected.key))
                 } catch let error as LiquidError {
-                    if reportMode, error.supportsCompilationSourceProjection,
-                       let index = sources.sources.index(forKey: resolvedPath) {
-                        throw ReportPartialSyntaxFailure(name: sources.sources[index].key, error: error)
+                    if reportMode, error.supportsCompilationSourceProjection {
+                        throw ReportPartialSyntaxFailure(name: selected.key, error: error)
                     }
                     throw error
                 }
