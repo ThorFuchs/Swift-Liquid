@@ -3350,6 +3350,125 @@
         "Evidence read and recomputed from uploaded derived JSON; original raw T7 files not rehashed independently. No execution of the repair candidate by reviewer.",
         "The new 226 targets are intended corrections, not measured passes. A site link is not proof of reachability or closure. No production cutover or scope change."
       ]
+    },
+    "w12br1OwnerReturn": {
+      "status": "PASS_W12BR1_TARGETS_OTHER_DISPOSITIONS_OPEN",
+      "source": {
+        "commit": "ca34bef8f7b0014f9fff8b0c534fa2f29e52bff0",
+        "tree": "576ca1c9cbd58542369bf158b3521849ccfa0e16"
+      },
+      "receiptDirectory": "/Volumes/T7/SL-Runs/w12br1-20261210-122418-vPg8oH",
+      "toolchain": "Apple Swift 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1), driver 1.168.6, arm64-apple-macosx27.3.0",
+      "controlExit": 0,
+      "overallExit": 0,
+      "inputManifestFiles": 69,
+      "sourceCases": 94,
+      "observations": 564,
+      "exact": 494,
+      "baselineExactRetained": 268,
+      "targetExact": 226,
+      "targetMiss": 0,
+      "baselineRegression": 0,
+      "legacyDrift": 0,
+      "unexpectedAdmission": 0,
+      "issueCount": 0,
+      "different": 70,
+      "nativeSyntax": 360,
+      "nativeRendered": 172,
+      "nativeRenderedWithDiagnostics": 4,
+      "nativeUnsupported": 28,
+      "legacyCleanRenderNativeNot": 22,
+      "legacyDiagnosticRenderNativeNot": 0,
+      "referenceStatus": "HISTORICAL_ONLY_NOT_RERUN",
+      "evidence": "Owner-pasted terminal console; W12BR1Result.json not yet uploaded or independently row-audited. Derive remaining identities from the original frozen matrix and disjoint R1 target set. Do not infer unchanged untargeted reasons or work/recovery receipts.",
+      "rawAudit": "PENDING; R2 runner must validate the exact R1 result on T7 against original baseline and recorded counts before starting a successor build."
+    },
+    "w12br2Repair": {
+      "status": "IMPLEMENTED_REJECTION_ONLY_TARGET_REPLAY_PENDING",
+      "parent": {
+        "commit": "ca34bef8f7b0014f9fff8b0c534fa2f29e52bff0",
+        "tree": "576ca1c9cbd58542369bf158b3521849ccfa0e16"
+      },
+      "targetedRows": 20,
+      "targets": [
+        {
+          "id": "quote-nonboundary",
+          "modes": [
+            "lax"
+          ],
+          "profiles": [
+            "standard",
+            "closedSystemV1"
+          ],
+          "expected": "exactLegacyObservation"
+        },
+        {
+          "id": "quote-paired-punctuation-tail",
+          "modes": [
+            "strict",
+            "strict2"
+          ],
+          "profiles": [
+            "standard",
+            "closedSystemV1"
+          ],
+          "expected": "exactLegacyObservation"
+        },
+        {
+          "id": "output-call-argument",
+          "modes": [
+            "lax",
+            "strict"
+          ],
+          "profiles": [
+            "standard",
+            "closedSystemV1"
+          ],
+          "expected": "exactLegacyObservation"
+        },
+        {
+          "id": "output-call-filter",
+          "modes": [
+            "lax",
+            "strict"
+          ],
+          "profiles": [
+            "standard",
+            "closedSystemV1"
+          ],
+          "expected": "exactLegacyObservation"
+        },
+        {
+          "id": "doc-invalid-opening",
+          "modes": [
+            "lax",
+            "strict"
+          ],
+          "profiles": [
+            "standard",
+            "closedSystemV1"
+          ],
+          "expected": "exactLegacyObservation"
+        },
+        {
+          "id": "combined-dash-dollar",
+          "modes": [
+            "strict2"
+          ],
+          "profiles": [
+            "standard",
+            "closedSystemV1"
+          ],
+          "expected": "exactLegacyObservation"
+        }
+      ],
+      "baselineExactMustRemain": 494,
+      "expectedExactIfTargetsPass": 514,
+      "otherOpenRows": 50,
+      "scope": "Only public rejection projections; no successful grammar or frame boundary change.",
+      "contract": "Before build, validate actual R1 raw result on T7: source identity, 564 unique original tuples, exact legacy parity on 494 rows, exactly the 226 R1 targets and 268 original exact rows, 70 remaining distinct identities, no unexpected admissions or issues. Bind input receipt SHA256; compare all 564 current observations, require 20 disjoint R2 targets exact, preserve 494 exact rows and reject unexpected admission or legacy drift. Historical Ruby not rerun. Record all changed untargeted results.",
+      "remaining": "48 original remaining rejection differences minus 20 R2 targets = 28, plus 22 missing clean renders = 50 intended remaining. No actual R2 counts yet. Ambiguous later/trim quotes, raw dash/pipe and invalid quote fragment with nested brace, inner liquid numeric diagnostics and raw/doc ownership compatibility remain open. Do not grant execution to ambiguous frames.",
+      "decision": "Keep lax/strict named-call rejection, strict2 grammar, actual source-owned invalid-doc coordinates, and lexical-before-parser presentation on bounded proven inputs. No scope/feature expansion."
     }
   }
 }

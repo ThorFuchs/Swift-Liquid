@@ -237,6 +237,19 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                         publicReference = "LiquidError:" + String(describing: error)
                     }
                     try require(actual == publicReference, "native public opaque closer diagnostic or location differs")
+                } else if template == "{% doc invalid %}x{% enddoc %}" {
+                    // Preserve historical framer evidence and compare the
+                    // bounded native rejection projection to production.
+                    let historical = LiquidError.syntax(message: "Syntax Error in 'doc' - Valid syntax: {% doc %}{% enddoc %}", line: 1, column: 1)
+                    try require(expected == "LiquidError:" + String(describing: historical), "historical doc markup rejection changed")
+                    let publicReference: String
+                    do {
+                        _ = try LiquidTemplate(template, syntaxMode: mode)
+                        throw CheckFailure(message: "Legacy invalid doc published AST")
+                    } catch let error as LiquidError {
+                        publicReference = "LiquidError:" + String(describing: error)
+                    }
+                    try require(actual == publicReference, "native public doc markup diagnostic or location differs")
                 } else {
                     try require(expected.hasPrefix("LiquidError:") && expected == actual, "native diagnostic phase and location")
                 }

@@ -549,6 +549,10 @@ struct SPExpressionReader {
             try rejectOwnedLexical(33, at: cursor.offset)
         }
         if mode == .strict2, cursor.current == 45, !(try nextIsDigit()) {
+            if nativeOutputGrammar, ownedOutputDiagnostics, terminalStrayQuote == nil,
+               let dollar = try rejectedDashFilterDollar() {
+                try rejectOwnedLexical(36, at: dollar)
+            }
             try rejectExpressionPrimary(kind: "dash", spelling: "-")
         }
         // A nonnumeric leading dash is lexical failure in strict output
@@ -636,6 +640,17 @@ struct SPExpressionReader {
                 }
                 if lax, allowEmpty, filters.isEmpty, byte == 33, precededBySpace() {
                     return try recoverExclamation(base, checkpoint: checkpoint)
+                }
+                // The old named-primary boundary refuses calls in lax and
+                // strict. The terminal empty lax call has its own existing
+                // recovery. Only a complete, lexically simple rejected
+                // call tail can use the location-free legacy projection.
+                if nativeOutputGrammar, ownedOutputDiagnostics, mode != .strict2,
+                   allowEmpty, filters.isEmpty, byte == 40, terminalStrayQuote == nil,
+                   case .variable = base, try simpleRejectedCallTail() {
+                    try Task.checkCancellation()
+                    try budget.step(.validation)
+                    throw LiquidError.syntax(message: "Expression is outside standard Liquid", line: nil, column: nil)
                 }
                 if lax, allowEmpty, filters.isEmpty, byte == 40 {
                     return try recoverEmptyCall(base, checkpoint: checkpoint)
@@ -814,6 +829,13 @@ struct SPExpressionReader {
             return SPRecovery(diagnostic: diagnostic, span: span)
         }
         guard cursor.current == 124 else {
+            // A complete, ordinary terminal quoted token is not the
+            // approved quote-before-pipe recovery. Present it as the
+            // rejected original token, without granting new authority.
+            if nativeOutputGrammar, ownedOutputDiagnostics, terminalStrayQuote == nil,
+               let spelling = try terminalSimpleQuotedSpelling(from: quoteEnd, delimiter: delimiter) {
+                throw SPFailure.syntax("Unexpected token: string(\(spelling))", start)
+            }
             throw SPFailure.unsupported("unapproved lax filter quote boundary", start)
         }
         while let byte = cursor.current, byte != delimiter {
@@ -1248,7 +1270,8 @@ struct SPExpressionReader {
     // executable production. Do not scan for a later expression or lexical
     // error; whole-owner lexical precedence is still a separate obligation.
     // At an already rejected strict filtered tail, a complete quoted
-    // token may be followed immediately by a lexically invalid dollar.
+    // token may be followed immediately by a lexically invalid dollar
+    // (or a plus in the native complete-output owner).
     // Inspect only that token and following trivia; do not grant any
     // executable authority or scan past a different next token.
     private mutating func rejectDollarAfterQuotedTail(delimiter: UInt8) throws {
@@ -1266,7 +1289,9 @@ struct SPExpressionReader {
             try budget.step(.expression)
             let byte = cursor.source.bytes[position]
             if !isASCIISpace(byte) {
-                if byte == 36 { try rejectOwnedLexical(byte, at: position) }
+                if byte == 36 || (nativeOutputGrammar && byte == 43) {
+                    try rejectOwnedLexical(byte, at: position)
+                }
                 return
             }
             position += 1
@@ -1698,6 +1723,91 @@ struct SPExpressionReader {
         for _ in 0..<width { try advance() }
         try budget.step(.expression)
         return op
+    }
+
+    // Rejection-only, nonconsuming lookahead. Each inspected byte is
+    // charged. These helpers never create a token array or executable AST,
+    // never search outside the owned span and never retry a grammar.
+    private mutating func rejectionByte(at position: Int) throws -> UInt8? {
+        guard position >= cursor.offset, position <= cursor.span.end.offset else {
+            throw SPFailure.invalidOwnership
+        }
+        try budget.step(.expression)
+        return position < cursor.span.end.offset ? cursor.source.bytes[position] : nil
+    }
+
+    private mutating func rejectionSkipSpace(_ position: inout Int) throws {
+        while let byte = try rejectionByte(at: position), isASCIISpace(byte) {
+            position += 1
+        }
+    }
+
+    private mutating func rejectionWordEnd(at start: Int) throws -> Int? {
+        guard let first = try rejectionByte(at: start), isASCIILetterOrUnderscore(first) else { return nil }
+        var position = start + 1
+        while let byte = try rejectionByte(at: position), isASCIILetterOrUnderscore(byte) || isDigit(byte) {
+            position += 1
+        }
+        let word = cursor.source.value(start..<position)
+        guard Self.headerKeyword(word.string) == nil else { return nil }
+        return position
+    }
+
+    private mutating func simpleRejectedCallTail() throws -> Bool {
+        guard cursor.current == 40 else { return false }
+        var position = cursor.offset + 1
+        try rejectionSkipSpace(&position)
+        if let argumentEnd = try rejectionWordEnd(at: position) {
+            position = argumentEnd
+            try rejectionSkipSpace(&position)
+            guard try rejectionByte(at: position) == 41 else { return false }
+            return try onlyWhitespace(from: position + 1)
+        }
+        guard try rejectionByte(at: position) == 41 else { return false }
+        position += 1
+        try rejectionSkipSpace(&position)
+        // Do not change the separately admitted terminal empty-call form.
+        guard try rejectionByte(at: position) == 124 else { return false }
+        position += 1
+        try rejectionSkipSpace(&position)
+        guard let nameEnd = try rejectionWordEnd(at: position) else { return false }
+        return try onlyWhitespace(from: nameEnd)
+    }
+
+    private mutating func rejectedDashFilterDollar() throws -> Int? {
+        guard cursor.current == 45 else { return nil }
+        var position = cursor.offset + 1
+        guard let next = try rejectionByte(at: position), isASCIISpace(next) else { return nil }
+        try rejectionSkipSpace(&position)
+        guard let baseEnd = try rejectionWordEnd(at: position) else { return nil }
+        position = baseEnd
+        try rejectionSkipSpace(&position)
+        guard try rejectionByte(at: position) == 124 else { return nil }
+        position += 1
+        try rejectionSkipSpace(&position)
+        guard let nameEnd = try rejectionWordEnd(at: position) else { return nil }
+        position = nameEnd
+        guard try rejectionByte(at: position) == 36,
+              try onlyWhitespace(from: position + 1) else { return nil }
+        return position
+    }
+
+    private mutating func terminalSimpleQuotedSpelling(from start: Int, delimiter: UInt8) throws -> String? {
+        // Whitespace immediately inside the opening quote has already
+        // been charged by skipRecoveryWhitespace. Use the actual original
+        // substring, including those bytes, for public presentation.
+        guard start <= cursor.offset, start >= cursor.span.start.offset else { throw SPFailure.invalidOwnership }
+        var position = cursor.offset
+        while let byte = try rejectionByte(at: position) {
+            if byte == delimiter {
+                guard try onlyWhitespace(from: position + 1) else { return nil }
+                try budget.step(.validation)
+                return cursor.source.value(start..<position).string
+            }
+            guard isASCIILetterOrUnderscore(byte) || isDigit(byte) || isASCIISpace(byte) else { return nil }
+            position += 1
+        }
+        return nil
     }
 
     private mutating func onlyWhitespace(from start: Int) throws -> Bool {

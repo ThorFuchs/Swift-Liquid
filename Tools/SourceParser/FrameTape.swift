@@ -91,18 +91,26 @@ struct SORejectedDocBlock: Error {
     private let bodyStart: Int
     private let nested: Bool
     private let identity: DiagnosticSourceIdentity
+    private let invalidMarkupToken: Token?
 
     fileprivate init(opening: Token, bodyStart: Int, nested: Bool,
-                     identity: DiagnosticSourceIdentity) {
+                     identity: DiagnosticSourceIdentity, invalidMarkupToken: Token? = nil) {
         self.opening = opening
         self.bodyStart = bodyStart
         self.nested = nested
         self.identity = identity
+        self.invalidMarkupToken = invalidMarkupToken
     }
 
     func retainedDiagnostic(mode: LiquidSyntaxMode, budget: inout SPBudget) throws -> SONativeDiagnostic {
         try Task.checkCancellation()
         try budget.step(.validation)
+        if let token = invalidMarkupToken {
+            let error: ParserError = mode == .strict2
+                ? .invalidBlockMarkup("doc", opening: opening)
+                : .unexpectedToken(token)
+            return SONativeDiagnostic(sourceIdentity: identity, reason: .parser(error))
+        }
         let error: LexerError
         if mode == .strict2 {
             error = nested ? .invalidDocNesting(opening: opening)
@@ -481,6 +489,61 @@ struct SOFrameTape {
             }
             throw SPFailure.syntax(forbidNested ? "Unclosed opaque directive" : "Unclosed owned frame", start)
         }
+        // Rejection-only proof for a genuine doc opener with one simple
+        // invalid identifier. The rest of the original source must be
+        // plain text, one genuine plain enddoc, then plain text. Otherwise
+        // later lexical precedence has not been established. No tape or
+        // payload is returned for the malformed opener in either path.
+        func rejectSimpleDocMarkup(opening: OpaqueHeader, tokenStart: Int) throws {
+            var position = tokenStart
+            let end = opening.bodyEnd
+            guard position < end,
+                  (65...90).contains(admittedBytes[position]) ||
+                  (97...122).contains(admittedBytes[position]) || admittedBytes[position] == 95 else { return }
+            while position < end {
+                try cursor.budget.step(.framing)
+                let byte = admittedBytes[position]
+                if (65...90).contains(byte) || (97...122).contains(byte) || (48...57).contains(byte) || byte == 95 {
+                    position += 1
+                } else { break }
+            }
+            let word = String(decoding: admittedBytes[tokenStart..<position], as: UTF8.self)
+            guard SOFilterNameGrammar.headerKeyword(word) == nil, word != "doc", word != "enddoc" else { return }
+            while position < end && isASCIISpace(admittedBytes[position]) {
+                try cursor.budget.step(.framing); position += 1
+            }
+            guard position == end else { return }
+            position = opening.end
+            while position < admittedBytes.count {
+                try cursor.budget.step(.framing)
+                if admittedBytes[position] == 123 || admittedBytes[position] == 125 { break }
+                position += 1
+            }
+            guard pair(position, 123, 37),
+                  let closing = try directiveName(position + 2), closing.word == "enddoc" else { return }
+            position = closing.end
+            while position < admittedBytes.count && isASCIISpace(admittedBytes[position]) {
+                try cursor.budget.step(.framing); position += 1
+            }
+            guard pair(position, 37, 125) else { return }
+            position += 2
+            while position < admittedBytes.count {
+                try cursor.budget.step(.framing)
+                guard admittedBytes[position] != 123 && admittedBytes[position] != 125 else { return }
+                position += 1
+            }
+            try Task.checkCancellation()
+            try cursor.budget.step(.validation)
+            let openingLocation = try cursor.coordinates(at: opening.start)
+            let tokenLocation = try cursor.coordinates(at: tokenStart)
+            let originalOpening = Token(type: .tagStart, position: opening.start, line: openingLocation.line,
+                                        column: openingLocation.column, trimLeft: opening.leftTrim)
+            let token = Token(type: .identifier(InlineString(word)), position: tokenStart,
+                              line: tokenLocation.line, column: tokenLocation.column)
+            throw SORejectedDocBlock(opening: originalOpening, bodyStart: opening.end, nested: false,
+                                     identity: diagnosticIdentity, invalidMarkupToken: token)
+        }
+
         // The liquid header is already structurally bounded. A second,
         // explicitly charged traversal issues only line-owned statements;
         // it does not rewrite source or rescan an independent document.
@@ -601,6 +664,7 @@ struct SOFrameTape {
                             try cursor.budget.step(.framing); position += 1
                         }
                         guard position == opening.bodyEnd else {
+                            try rejectSimpleDocMarkup(opening: opening, tokenStart: position)
                             throw SPFailure.syntax("Syntax Error in 'doc' - Valid syntax: {% doc %}{% enddoc %}", start)
                         }
                     }
