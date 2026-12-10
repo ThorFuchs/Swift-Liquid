@@ -20,11 +20,14 @@ private func native(_ text: String, mode: LiquidSyntaxMode, limits: LiquidLimits
                                             workCeiling: ceiling, checkpoint: checkpoint)
     return try invocation.finish(mode: mode)
 }
-private func rejected(_ operation: () throws -> Void) throws -> String {
+private func rejected(requireUnlocated: Bool = false, _ operation: () throws -> Void) throws -> String {
     do {
         try operation()
         throw MixedBlockFailure(description: "Invalid source published an AST")
-    } catch LiquidError.syntax(let message, _, _) {
+    } catch LiquidError.syntax(let message, let line, let column) {
+        if requireUnlocated {
+            try require(line == nil && column == nil, "Orphan liquid delimiter invented coordinates")
+        }
         return message
     }
 }
@@ -90,7 +93,10 @@ private final class BlockTrace: @unchecked Sendable {
             "ifchanged-header", "capture-close-suffix", "ifchanged-close-suffix",
             "strict2-quoted-target", "strict2-numeric-target", "strict2-comma", "strict2-open-round"]
         let ownerRejections: [(String, String, String)] = [
-            ("close-outer-from-liquid", "{% capture c %}{% liquid\nendcapture\n%}{% endcapture %}", "Unexpected closing directive"),
+            // Former prototype expectation: "Unexpected closing directive".
+            // The product retains the specific historical orphan-liquid diagnostic,
+            // without granting the statement authority to close the outer block.
+            ("close-outer-from-liquid", "{% capture c %}{% liquid\nendcapture\n%}{% endcapture %}", "'endcapture' is not a valid delimiter for liquid tags. use %}"),
             ("close-inner-from-root", "{% liquid\ncapture c\necho 'x'\n%}{% endcapture %}", "'capture' tag was never closed"),
             ("ifchanged-escape-liquid", "{% liquid\nifchanged\necho 'x'\n%}{% endifchanged %}", "'ifchanged' tag was never closed"),
             ("branch-across-simple-frame", "{% if true %}{% capture c %}X{% else %}Y{% endcapture %}{% endif %}", "Unexpected branch directive")
@@ -128,11 +134,25 @@ private final class BlockTrace: @unchecked Sendable {
                 } catch { report(id, mode, "failed", String(describing: error)) }
             }
             // Source ownership is an explicit new-architecture contract. These
-            // controls do not assert identical legacy acceptance or diagnostics.
+            // controls do not generally assert identical legacy diagnostics; the
+            // two-route diagnostic comparison below is the explicit orphan exception.
             for (id, source, expected) in ownerRejections {
                 do {
-                    let observed = try rejected { _ = try native(source, mode: mode) }
+                    let orphanLiquidDelimiter = id == "close-outer-from-liquid"
+                    let observed = try rejected(requireUnlocated: orphanLiquidDelimiter) { _ = try native(source, mode: mode) }
                     try require(observed == expected, "Wrong owner rejection: \(observed)")
+                    if orphanLiquidDelimiter {
+                        // Each route must independently throw typed syntax, with
+                        // the exact reason and no fabricated original coordinates.
+                        let historical = try rejected(requireUnlocated: true) {
+                            _ = try historicalTemplate(source, syntaxMode: mode)
+                        }
+                        let product = try rejected(requireUnlocated: true) {
+                            _ = try LiquidTemplate(source, syntaxMode: mode)
+                        }
+                        try require(historical == expected && product == expected,
+                                    "Historical or public orphan delimiter diagnostic differs")
+                    }
                     report(id, mode, "passed")
                 } catch { report(id, mode, "failed", String(describing: error)) }
             }

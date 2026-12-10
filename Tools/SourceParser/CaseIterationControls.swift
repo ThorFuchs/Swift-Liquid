@@ -20,11 +20,14 @@ private func native(_ text: String, mode: LiquidSyntaxMode, limits: LiquidLimits
                                             workCeiling: ceiling, checkpoint: checkpoint)
     return try invocation.finish(mode: mode)
 }
-private func rejected(_ operation: () throws -> Void) throws -> String {
+private func rejected(requireUnlocated: Bool = false, _ operation: () throws -> Void) throws -> String {
     do {
         try operation()
         throw CaseIterationFailure(description: "Invalid source published an AST")
-    } catch LiquidError.syntax(let message, _, _) {
+    } catch LiquidError.syntax(let message, let line, let column) {
+        if requireUnlocated {
+            try require(line == nil && column == nil, "Orphan liquid delimiter invented coordinates")
+        }
         return message
     }
 }
@@ -134,7 +137,10 @@ private final class CaseIterationTrace: @unchecked Sendable {
             ("when-cross-for", "{% case 1 %}{% when 1 %}{% for i in items %}{% when 2 %}{% endfor %}{% endcase %}", "Unexpected branch directive"),
             ("endfor-cross-case", "{% for i in items %}{% case i %}{% when 1 %}{% endfor %}{% endcase %}", "Mismatched closing directive"),
             ("endtable-cross-capture", "{% tablerow i in items %}{% capture c %}{% endtablerow %}{% endcapture %}", "Mismatched closing directive"),
-            ("case-outer-liquid", "{% case 1 %}{% when 1 %}{% liquid\nendcase\n%}{% endcase %}", "Unexpected closing directive"),
+            // Former prototype expectation: "Unexpected closing directive".
+            // The product retains the specific historical orphan-liquid diagnostic,
+            // without granting the statement authority to close the outer block.
+            ("case-outer-liquid", "{% case 1 %}{% when 1 %}{% liquid\nendcase\n%}{% endcase %}", "'endcase' is not a valid delimiter for liquid tags. use %}"),
             ("for-inner-liquid", "{% liquid\nfor i in items\necho i\n%}{% endfor %}", "'for' tag was never closed"),
             ("prefix-nested-when", "{% case 1 %}{% if true %}{% when 1 %}{% endif %}{% endcase %}", "Unexpected branch directive")
         ]
@@ -235,8 +241,21 @@ private final class CaseIterationTrace: @unchecked Sendable {
             }
             for (id, source, expected) in ownerRejections {
                 do {
-                    let after = try rejected { _ = try native(source, mode: mode) }
+                    let orphanLiquidDelimiter = id == "case-outer-liquid"
+                    let after = try rejected(requireUnlocated: orphanLiquidDelimiter) { _ = try native(source, mode: mode) }
                     try require(after == expected, "Wrong owner rejection: \(after)")
+                    if orphanLiquidDelimiter {
+                        // Each route must independently throw typed syntax, with
+                        // the exact reason and no fabricated original coordinates.
+                        let historical = try rejected(requireUnlocated: true) {
+                            _ = try historicalTemplate(source, syntaxMode: mode)
+                        }
+                        let product = try rejected(requireUnlocated: true) {
+                            _ = try LiquidTemplate(source, syntaxMode: mode)
+                        }
+                        try require(historical == expected && product == expected,
+                                    "Historical or public orphan delimiter diagnostic differs")
+                    }
                     report(id, mode, "passed")
                 } catch { report(id, mode, "failed", String(describing: error)) }
             }
