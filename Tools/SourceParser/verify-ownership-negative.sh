@@ -6,7 +6,7 @@ mkdir -p "$out"
 sources=()
 while IFS= read -r file; do sources+=("$file"); done < <(find "$root/Sources/Liquid" -name '*.swift' -print | LC_ALL=C sort)
 for name in ForgedPayload SpanInjection UnsealedTape; do
-  command=(swiftc -swift-version 6 -parse-as-library -typecheck -j 2 -module-cache-path "$out/cache" -module-name OwnershipNegative "${sources[@]}" "$root/Tools/SourceParser/SourceParser.swift" "$root/Tools/SourceParser/Framing.swift" "$root/Tools/SourceParser/PrimaryExpression.swift" "$root/Tools/SourceParser/FrameTape.swift" "$root/Tools/SourceParser/OwnershipNegative/$name.swift")
+  command=(swiftc -swift-version 6 -package-name Swift_Liquid -parse-as-library -typecheck -j 2 -module-cache-path "$out/cache" -module-name OwnershipNegative "${sources[@]}" "$root/Tools/SourceParser/SourceParser.swift" "$root/Tools/SourceParser/Framing.swift" "$root/Tools/SourceParser/PrimaryExpression.swift" "${root}/Tools/SourceParser/FrameTape.swift" "$root/Tools/SourceParser/DirectAssembly.swift" "$root/Tools/SourceParser/OwnershipNegative/$name.swift")
   printf '%q ' "${command[@]}" > "$out/$name.command"
   printf '\n' >> "$out/$name.command"
   status_code=0
