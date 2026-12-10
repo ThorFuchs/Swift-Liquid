@@ -765,6 +765,9 @@ private struct SODirectAssembly: SPAssemblyContext {
                 // lexical error instead of attaching unrelated context.
                 if assignmentRHS { throw retained(error) }
             }
+            if let error = error as? SPRawOutputRejection, let lexicalOwner {
+                throw try projectRawOutputRejection(error, payload: payload, owner: lexicalOwner)
+            }
             if let error = error as? SPExpectedOutputToken, let lexicalOwner {
                 throw try projectOwnedExpectedToken(error, payload: payload, owner: lexicalOwner)
             }
@@ -804,6 +807,70 @@ private struct SODirectAssembly: SPAssemblyContext {
         let origin = try DiagnosticSourceSnapshot(admittedUTF8: source.bytes, identity: source.identity.diagnosticIdentity)
             .unexpectedCharacter(character, at: offset, frame: frame)
         return retained(LexerError.unexpectedCharacter(character, position: offset, origin: origin))
+    }
+
+    // Separate terminal raw-lexer diagnostics from the actual quote-aware
+    // frame. The first raw close is a presentation-only extent, not a
+    // replacement tape owner. No recovery or later payload is minted.
+    private mutating func projectRawOutputRejection(_ error: SPRawOutputRejection,
+        payload: SOOwnedPayload, owner: SODirectLexicalOwner) throws -> SONativeDiagnostic {
+        guard mode == .lax, case .output(let event) = owner,
+              event.role == .output, event.parent == nil, event.protection == .none,
+              event.payload == payload.range, error.point.identity === source.identity,
+              payload.range.contains(error.point.offset) else { throw SPFailure.invalidOwnership }
+        let bytes = source.bytes, offset = error.point.offset
+        switch error.reason {
+        case .dashPipeTail(let delimiter, let pipe):
+            // In the retained lexer the closing quote of the discarded
+            // prefix is now an opening quote. It scans through the raw
+            // close and literal suffix. Prove only a nonempty plain ASCII
+            // suffix without a matching quote or any structural marker.
+            let end = event.complete.upperBound
+            guard !event.rightTrim, bytes[offset] == delimiter,
+                  payload.range.contains(pipe), pipe < offset, bytes[pipe] == 124,
+                  end < bytes.count, bytes[end - 2] == 125, bytes[end - 1] == 125 else {
+                throw SPFailure.invalidOwnership
+            }
+            for index in end..<bytes.count {
+                try budget.step(.validation)
+                let byte = bytes[index]
+                guard (65...90).contains(byte) || (97...122).contains(byte) ||
+                      (48...57).contains(byte) || byte == 95 || isASCIISpace(byte) else {
+                    throw SPFailure.unsupported("quoted pipe in leading dash prefix", pipe)
+                }
+            }
+            try Task.checkCancellation()
+            return retained(LexerError.unterminatedString(position: offset))
+        case .pairedBrace(let rawClose):
+            let start = event.complete.lowerBound
+            guard !event.leftTrim, !event.rightTrim, bytes[offset] == 123,
+                  offset + 1 < rawClose, bytes[offset + 1] == 123,
+                  rawClose + 1 < payload.range.upperBound,
+                  bytes[rawClose] == 125, bytes[rawClose + 1] == 125 else {
+                throw SPFailure.unsupported("ambiguous lax filter quote fragment", offset)
+            }
+            for index in payload.range.lowerBound..<rawClose {
+                try budget.step(.validation)
+                if bytes[index] == 125 || (bytes[index] == 123 && bytes[index + 1] == 37) {
+                    throw SPFailure.unsupported("ambiguous lax filter quote fragment", offset)
+                }
+            }
+            let frame = DiagnosticSourceFrame(construct: start..<(rawClose + 2),
+                markup: payload.range.lowerBound..<rawClose, anchor: start,
+                presentation: .outputMarkup, header: nil, headerSpelling: nil)
+            for count in [start, frame.markup.count, 1] {
+                var remaining = count
+                while remaining > 0 {
+                    let step = min(remaining, 256)
+                    try budget.step(.validation, by: step); remaining -= step
+                }
+            }
+            let origin = try DiagnosticSourceSnapshot(admittedUTF8: bytes, identity: source.identity.diagnosticIdentity)
+                .unexpectedCharacter("{", at: offset, frame: frame)
+            guard case .resolved = origin else { throw SPFailure.invalidOwnership }
+            try Task.checkCancellation()
+            return retained(LexerError.unexpectedCharacter("{", position: offset, origin: origin))
+        }
     }
 
     private mutating func projectOwnedExpectedToken(_ error: SPExpectedOutputToken, payload: SOOwnedPayload,

@@ -12,6 +12,18 @@ struct SPExpectedOutputToken: Error {
     let point: SPSourceIndex
 }
 
+// Terminal rejection evidence issued only by the complete native output
+// reader after reaching the existing recovery transition. The raw close
+// is a diagnostic extent, never an executable frame or synthetic source.
+struct SPRawOutputRejection: Error {
+    enum Reason {
+        case pairedBrace(rawClose: Int)
+        case dashPipeTail(delimiter: UInt8, pipe: Int)
+    }
+    let point: SPSourceIndex
+    let reason: Reason
+}
+
 struct SPExpressionReader {
     private var cursor: SPBoundedCursor
     private let mode: LiquidSyntaxMode
@@ -19,6 +31,7 @@ struct SPExpressionReader {
     private let depthLimit: Int
     private let plainOutputEnd: Bool
     private let terminalStrayQuote: Int?
+    private let conditionalLeadingDash: Int?
     private let ownedLexicalDiagnostics: Bool
     private let ownedOutputDiagnostics: Bool
     // Separate grammar authority from diagnostic presentation policy.
@@ -35,13 +48,14 @@ struct SPExpressionReader {
          depthLimit: Int, budget: SPBudget, plainOutputEnd: Bool = false,
          terminalStrayQuote: Int? = nil, ownedLexicalDiagnostics: Bool = false,
          ownedOutputDiagnostics: Bool = false, nativeOutputGrammar: Bool = false,
-         nativeOwnedGrammar: Bool = false) throws {
+         nativeOwnedGrammar: Bool = false, conditionalLeadingDash: Int? = nil) throws {
         cursor = try source.cursor(in: span)
         self.mode = mode
         self.extensionProfile = extensionProfile
         self.depthLimit = depthLimit
         self.plainOutputEnd = plainOutputEnd
         self.terminalStrayQuote = terminalStrayQuote
+        self.conditionalLeadingDash = conditionalLeadingDash
         self.ownedLexicalDiagnostics = ownedLexicalDiagnostics
         self.ownedOutputDiagnostics = ownedOutputDiagnostics
         self.nativeOutputGrammar = nativeOutputGrammar
@@ -496,10 +510,18 @@ struct SPExpressionReader {
                         throw SPFailure.invalidOwnership
                     }
                     previousEnd = witness.span.end.offset
-                    if let quote = terminalStrayQuote,
+                    if conditionalLeadingDash == nil, let quote = terminalStrayQuote,
                        witness.span.start.offset == quote, witness.span.end.offset == quote + 1,
                        (witness.diagnostic == "Ignored terminal lax filter stray quote" ||
                         (nativeOutputGrammar && witness.diagnostic == "Ignored lax filter stray quote before filter")) {
+                        terminalQuoteDischarged = true
+                    }
+                    if let dash = conditionalLeadingDash, let quote = terminalStrayQuote,
+                       nativeOutputGrammar, mode == .lax, witnesses.count == 1,
+                       witness.diagnostic == "Interpreted leading lax dash root",
+                       witness.span.start.offset == dash,
+                       witness.span.range.contains(quote),
+                       witness.span.end.offset == cursor.span.end.offset {
                         terminalQuoteDischarged = true
                     }
                 }
@@ -756,7 +778,9 @@ struct SPExpressionReader {
                     guard nativeOutputGrammar || pendingRecoveries.first?.diagnostic != "Interpreted leading lax dash root" else {
                         throw SPFailure.unsupported("combined leading dash and lexical recovery", cursor.offset)
                     }
-                    pendingRecoveries.append(try pairedFilterQuoteJunk(delimiter: byte, checkpoint: checkpoint))
+                    let allowRawBraceRejection = pendingRecoveries.isEmpty
+                    pendingRecoveries.append(try pairedFilterQuoteJunk(delimiter: byte,
+                        allowRawBraceRejection: allowRawBraceRejection, checkpoint: checkpoint))
                 }
             }
             try budget.step(.expression)
@@ -805,7 +829,7 @@ struct SPExpressionReader {
     // A matched fragment is wholly owned. The separate EOF candidate can
     // discharge only the original terminal stray quote after the already
     // parsed single positional literal string. Never invent a closing quote.
-    private mutating func pairedFilterQuoteJunk(delimiter: UInt8,
+    private mutating func pairedFilterQuoteJunk(delimiter: UInt8, allowRawBraceRejection: Bool,
                                                checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPRecovery {
         let start = cursor.offset
         checkpoint?("filter-quote-junk", start)
@@ -838,10 +862,18 @@ struct SPExpressionReader {
             }
             throw SPFailure.unsupported("unapproved lax filter quote boundary", start)
         }
+        let initialPipe = cursor.offset
         while let byte = cursor.current, byte != delimiter {
             // Do not grant new framing or profile authority to discarded
             // markup. These mixed cases require separate evidence.
             if byte == 123 || byte == 125 || (byte == 36 && !nativeOutputGrammar) {
+                if byte == 123, allowRawBraceRejection, nativeOutputGrammar, ownedOutputDiagnostics,
+                   terminalStrayQuote == nil,
+                   let rawClose = try pairedBraceRawClose(after: initialPipe, delimiter: delimiter),
+                   let point = cursor.source.span(cursor.offset, cursor.offset)?.start {
+                    try Task.checkCancellation()
+                    throw SPRawOutputRejection(point: point, reason: .pairedBrace(rawClose: rawClose))
+                }
                 throw SPFailure.unsupported("ambiguous lax filter quote fragment", cursor.offset)
             }
             try advance()
@@ -872,6 +904,37 @@ struct SPExpressionReader {
         return SPRecovery(diagnostic: "Ignored paired lax filter quote fragment", span: span)
     }
 
+    // Proof limited to a whitespace-separated "{{ ASCII_identifier }}"
+    // inside the paired fragment, immediately followed by its quote. The
+    // raw lexer reaches the opener because its quote search stops at the
+    // first raw close. No child is parsed or admitted.
+    private mutating func pairedBraceRawClose(after pipe: Int, delimiter: UInt8) throws -> Int? {
+        let bytes = cursor.source.bytes, end = cursor.span.end.offset, brace = cursor.offset
+        guard end - brace >= 6, bytes[brace + 1] == 123, pipe < brace else { return nil }
+        for index in (pipe + 1)..<brace {
+            try budget.step(.expression)
+            guard isASCIISpace(bytes[index]) else { return nil }
+        }
+        var position = brace + 2
+        while position < end && isASCIISpace(bytes[position]) {
+            try budget.step(.expression); position += 1
+        }
+        guard position < end, isASCIILetterOrUnderscore(bytes[position]) else { return nil }
+        while position < end {
+            try budget.step(.expression)
+            let byte = bytes[position]
+            if !isASCIILetterOrUnderscore(byte) && !isDigit(byte) { break }
+            position += 1
+        }
+        while position < end && isASCIISpace(bytes[position]) {
+            try budget.step(.expression); position += 1
+        }
+        guard end - position >= 3, bytes[position] == 125,
+              bytes[position + 1] == 125, bytes[position + 2] == delimiter else { return nil }
+        try budget.step(.validation)
+        return position
+    }
+
     // Preserve the reviewed leading '-' output root and its inert prefix up
     // to the first real pipe in this already sealed output payload. The
     // retained lexer scans raw bytes; quote/pipe or delimiter disagreements
@@ -882,6 +945,7 @@ struct SPExpressionReader {
         try Task.checkCancellation()
         try advance() // The '-' itself is the admitted root name.
         var quote: UInt8?
+        var quoteStart: Int?
         while let byte = cursor.current {
             // The retained lax dash scanner discards this prefix. A
             // dollar inside it never becomes a lookup or a profile grant.
@@ -913,18 +977,31 @@ struct SPExpressionReader {
                         try Task.checkCancellation()
                         throw LexerError.unterminatedString(position: offset)
                     }
+                    if nativeOutputGrammar, ownedOutputDiagnostics, plainOutputEnd,
+                       cursor.span.end.offset < cursor.source.bytes.count - 2,
+                       let offset = try dashPipeUnterminatedQuote(delimiter: delimiter),
+                       let point = cursor.source.span(offset, offset)?.start {
+                        try Task.checkCancellation()
+                        // The assembly owner, not the expression reader,
+                        // must establish the later source tail is inert.
+                        throw SPRawOutputRejection(point: point, reason: .dashPipeTail(delimiter: delimiter, pipe: cursor.offset))
+                    }
                     throw SPFailure.unsupported("quoted pipe in leading dash prefix", cursor.offset)
                 }
                 break
             }
             if let active = quote {
-                if byte == active { quote = nil }
+                if byte == active { quote = nil; quoteStart = nil }
             } else if byte == 34 || byte == 39 {
                 quote = byte
+                quoteStart = cursor.offset
             }
             try advance()
         }
-        guard quote == nil, let span = cursor.source.span(start, cursor.offset),
+        let provenUnclosedDash = nativeOutputGrammar && conditionalLeadingDash == start &&
+            terminalStrayQuote != nil && quoteStart == terminalStrayQuote &&
+            cursor.offset == cursor.span.end.offset
+        guard quote == nil || provenUnclosedDash, let span = cursor.source.span(start, cursor.offset),
               cursor.span.contains(span) else {
             throw SPFailure.unsupported("unclosed leading dash prefix", start)
         }

@@ -409,6 +409,231 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
         try require(liquidOpaque == 12 && liquidNumeric == 6 &&
                     liquidRefusals == 48 && liquidBudget == 12, "R4 bounded owner population")
         print("w12br4-liquid-owner-controls-ok opaque=\(liquidOpaque) numeric=\(liquidNumeric) refusals=\(liquidRefusals) budget=\(liquidBudget) cancellation=1")
+        // W1.2B-R5: prove terminal diagnostic extents without granting
+        // nested payload authority; only a native conditional leading dash
+        // can discharge the unmatched quote using its full inert span.
+        var r5Comparisons = 0, r5Mapped = 0, r5Unmapped = 0, r5Owners = 0
+        var r5Refusals = 0, r5Budget = 0
+        let r5Samples: [(source: String, kind: String)] = [
+            ("{{ 'x' | append:'y'\" | {{ hidden }}\" | upcase }}", "brace"),
+            ("{{ - 'x|y' }}TAIL", "pipe"),
+            ("{{ - 'unfinished }}", "dash")
+        ]
+        for mode: LiquidSyntaxMode in [.lax, .strict, .strict2] {
+            for profile: LiquidExtensionProfile in [.standard, .closedSystemV1] {
+                for sample in r5Samples {
+                    let context: LiquidObject = ["-": "D", "hidden": "H"]
+                    let oldError: LiquidError?
+                    let oldOutput: String?
+                    do {
+                        let old = try LiquidTemplate(sample.source, syntaxMode: mode, extensionProfile: profile)
+                        oldOutput = try await LiquidEngine().render(old, context: context)
+                        oldError = nil
+                    } catch let error as LiquidError {
+                        oldOutput = nil
+                        oldError = error
+                    }
+                    do {
+                        let invocation = try SONativeInvocation(text: sample.source, name: "r5-parity",
+                            limits: .default)
+                        let result = try invocation.finish(mode: mode, extensionProfile: profile)
+                        let output = try await LiquidEngine().render(result.template, context: context)
+                        let inspection = try LiquidEngine().inspect(result.template)
+                        try require(sample.kind == "dash" && mode == .lax && oldError == nil &&
+                                    oldOutput == "D" && output == oldOutput &&
+                                    inspection.variableRoots == ["-"] && inspection.filterNames.isEmpty &&
+                                    inspection.literalPartialNames.isEmpty && !inspection.hasDynamicPartials &&
+                                    result.recoveries.count == 1 &&
+                                    result.recoveries[0].diagnostic == "Interpreted leading lax dash root" &&
+                                    result.recoveries[0].span.range == (3..<17),
+                                    "R5 native/legacy dash outcome or inert witness differs")
+                    } catch let error as LiquidError {
+                        guard let oldError,
+                              case .syntax(let message, let line, let column) = error,
+                              case .syntax(let oldMessage, let oldLine, let oldColumn) = oldError else {
+                            throw CheckFailure(message: "R5 unexpected rejection")
+                        }
+                        try require(message == oldMessage && line == oldLine && column == oldColumn,
+                                    "R5 exact public rejection differs")
+                    }
+                    r5Comparisons += 1
+                }
+            }
+        }
+        for profile: LiquidExtensionProfile in [.standard, .closedSystemV1] {
+            let prefix = "é\n"
+            let outer = "{{ 'x' | append:'y'\" | "
+            let source = prefix + outer + "{{ hidden }}\" | upcase }}"
+            let identity = DiagnosticSourceIdentity.partial(ScalarKey("e\u{301}"))
+            // The quote-aware tape still has the full outer output owner.
+            // Its nested braces are inside a protected quote, never a
+            // separately executable output or a synthetic raw-close frame.
+            let braceAdmission = try SONativeSourceAdmission.admit(source, limit: LiquidLimits.default.sourceBytes)
+            var braceBudget = SPBudget(bytes: braceAdmission.byteCount, ceiling: nil, checkpoint: nil)
+            let braceTape = try SOFrameTape.nativeFraming(admission: braceAdmission, name: "r5-brace-frame",
+                diagnosticIdentity: identity, limits: .default, budget: &braceBudget)
+            try require(braceTape.partCount == 2, "nested braces created executable part")
+            let outerPart = try braceTape.part(at: 1)
+            let outerEvent = try braceTape.event(at: outerPart.frame)
+            try require(outerEvent.role == .output && outerEvent.complete.upperBound == source.utf8.count,
+                        "raw diagnostic close replaced actual output close")
+            let braceOffset = (prefix + outer).utf8.count
+            let protected = try (0..<braceTape.frameCount).filter { index in
+                let event = try braceTape.event(at: index)
+                return event.protection == .quoted && event.body.contains(braceOffset)
+            }
+            guard protected.count == 1, let quoteIndex = protected.first else {
+                throw CheckFailure(message: "nested braces lost quote ownership")
+            }
+            let quoteEvent = try braceTape.event(at: quoteIndex)
+            try require(quoteEvent.parent == outerPart.frame && quoteEvent.payload == nil,
+                        "paired quote child was not protected")
+            do {
+                _ = try braceTape.ownedPayload(frame: quoteIndex, source: braceTape.sourceBuffer)
+                throw CheckFailure(message: "paired quote child published owned payload")
+            } catch SPFailure.invalidOwnership { }
+            do {
+                _ = try braceTape.executablePayload(frame: quoteIndex, source: braceTape.sourceBuffer)
+                throw CheckFailure(message: "paired quote child published raw span")
+            } catch SPFailure.invalidOwnership { }
+            do {
+                let invocation = try SONativeInvocation(text: source, name: "r5-brace-origin",
+                    diagnosticIdentity: identity, limits: .default)
+                _ = try invocation.finishRetainingDiagnostics(mode: .lax, extensionProfile: profile)
+                throw CheckFailure(message: "nested brace fragment published AST")
+            } catch let diagnostic as SONativeDiagnostic {
+                let offset = (prefix + outer).utf8.count
+                let close = offset + "{{ hidden ".utf8.count
+                guard case .lexical(.unexpectedCharacter("{", let actual, .resolved(let origin)?)) = diagnostic.reason else {
+                    throw CheckFailure(message: "R5 nested brace did not retain actual typed origin")
+                }
+                try require(actual == offset && diagnostic.sourceIdentity == identity &&
+                    origin.sourceIdentity == identity && origin.construct == (prefix.utf8.count..<(close + 2)) &&
+                    origin.markup == ((prefix.utf8.count + 2)..<close) &&
+                    origin.offending == offset..<(offset + 1) &&
+                    origin.anchor == prefix.utf8.count &&
+                    origin.position == DiagnosticSourcePosition(line: 2, column: 1) &&
+                    origin.contextText.utf8.elementsEqual((outer.dropFirst(2) + "{{ hidden ").utf8),
+                    "R5 raw diagnostic extent vs native owner custody")
+                r5Mapped += 1
+            }
+            let pipeSource = prefix + "{{ - 'x|y' }}TAIL"
+            do {
+                let invocation = try SONativeInvocation(text: pipeSource, name: "r5-pipe-origin",
+                    diagnosticIdentity: identity, limits: .default)
+                _ = try invocation.finishRetainingDiagnostics(mode: .lax, extensionProfile: profile)
+                throw CheckFailure(message: "quoted-pipe tail published AST")
+            } catch let diagnostic as SONativeDiagnostic {
+                guard case .lexical(.unterminatedString(let offset)) = diagnostic.reason,
+                      let error = diagnostic.projected() as? LiquidError,
+                      case .syntax(let message, nil, nil) = error else {
+                    throw CheckFailure(message: "R5 pipe lost typed unmapped rejection")
+                }
+                try require(diagnostic.sourceIdentity == identity &&
+                    offset == (prefix + "{{ - 'x|y").utf8.count && message == "Unterminated string literal",
+                    "R5 actual second quote offset")
+                r5Unmapped += 1
+            }
+            let dashSource = prefix + "{{ - \"hidden2 }}"
+            let admission = try SONativeSourceAdmission.admit(dashSource, limit: LiquidLimits.default.sourceBytes)
+            var local = SPBudget(bytes: admission.byteCount, ceiling: nil, checkpoint: nil)
+            let tape = try SOFrameTape.nativeFraming(admission: admission, name: "r5-conditional-dash",
+                diagnosticIdentity: identity, limits: .default, budget: &local)
+            try require(tape.partCount == 2 && tape.frameCount == 2, "R5 conditional dash minted extra child")
+            let part = try tape.part(at: 1)
+            let buffer = tape.sourceBuffer
+            let payload = try tape.ownedPayload(frame: part.frame, source: buffer)
+            do {
+                _ = try tape.executablePayload(frame: part.frame, source: buffer)
+                throw CheckFailure(message: "conditional dash exposed raw executable span")
+            } catch SPFailure.invalidOwnership { }
+            do {
+                _ = try payload.child(payload.range, source: buffer)
+                throw CheckFailure(message: "conditional dash exposed child payload")
+            } catch SPFailure.invalidOwnership { }
+            do {
+                _ = try SOExpressionReader(source: buffer, payload: payload, mode: .lax,
+                    extensionProfile: profile, depthLimit: 64, budget: local)
+                throw CheckFailure(message: "conditional dash entered generic grammar")
+            } catch SPFailure.invalidOwnership { }
+            var reader = try SOExpressionReader(source: buffer, payload: payload, mode: .lax,
+                extensionProfile: profile, depthLimit: 64, budget: local,
+                completeOutput: true, ownedLexicalDiagnostics: true)
+            do {
+                _ = try reader.headerPeek()
+                throw CheckFailure(message: "conditional dash entered header grammar")
+            } catch SPFailure.invalidOwnership { }
+            let outcome = try reader.expression(allowEmpty: true)
+            guard case .recovered(let expression, let witnesses) = outcome,
+                  case .variable(let root) = expression, root.string == "-",
+                  witnesses.count == 1, witnesses[0].span.range ==
+                    ((prefix + "{{ ").utf8.count..<(dashSource.utf8.count - 2)),
+                  reader.conditionalGrant == nil else {
+                throw CheckFailure(message: "conditional dash wrong discharge or later grant")
+            }
+            for mode: LiquidSyntaxMode in [.strict, .strict2] {
+                var strict = try SOExpressionReader(source: buffer, payload: payload, mode: mode,
+                    extensionProfile: profile, depthLimit: 64, budget: local,
+                    completeOutput: true, ownedLexicalDiagnostics: true)
+                do {
+                    let result = try strict.expression(allowEmpty: true)
+                    guard case .rejected = result else {
+                        throw CheckFailure(message: "strict conditional dash admitted")
+                    }
+                } catch is LexerError { }
+                try require(strict.conditionalGrant == nil, "strict conditional dash issued grant")
+            }
+            r5Owners += 1
+            let invocation = try SONativeInvocation(text: dashSource, name: "r5-work", limits: .default)
+            let parsed = try invocation.finish(mode: .lax, extensionProfile: profile)
+            let expectedWork = parsed.work.reduce(0, +)
+            let exact = try SONativeInvocation(text: dashSource, name: "r5-work-exact",
+                limits: .default, workCeiling: expectedWork)
+            let replay = try exact.finish(mode: .lax, extensionProfile: profile)
+            let output = try await LiquidEngine().render(replay.template, context: ["-": "D"])
+            try require(output == prefix + "D" && replay.work == parsed.work, "conditional dash exact budget")
+            do {
+                let insufficient = try SONativeInvocation(text: dashSource, name: "r5-work-less",
+                    limits: .default, workCeiling: expectedWork - 1)
+                _ = try insufficient.finish(mode: .lax, extensionProfile: profile)
+                throw CheckFailure(message: "conditional dash one-less budget published AST")
+            } catch LiquidError.limitExceeded("parseWork") { }
+            r5Budget += 1
+            for source in [
+                "{{ 'x' | append:'y'\" | {{ hidden.v }}\" | upcase }}",
+                "{{ - 'x|y' }}TAIL'",
+                "{{ - 'x|y' }}{{ hidden }}",
+                "{{ - 'unfinished }}TAIL",
+                "{{ - 'unfinished|suffix }}",
+                "{{ - 'unfinished.v }}",
+                "{{ value }}{{ - 'unfinished }}",
+                "{{ 'unfinished }}"
+            ] {
+                do {
+                    let invocation = try SONativeInvocation(text: source, name: "r5-unproven", limits: .default)
+                    _ = try invocation.finish(mode: .lax, extensionProfile: profile)
+                    throw CheckFailure(message: "R5 unproven neighbor published AST")
+                } catch SPFailure.unsupported { }
+                catch LiquidError.syntax { }
+                r5Refusals += 1
+            }
+        }
+        let r5Cancellation = Task { () -> Bool in
+            let source = "{{ - '" + String(repeating: "a", count: 8192) + " }}"
+            do {
+                let invocation = try SONativeInvocation(text: source, name: "r5-cancel",
+                    limits: .default, checkpoint: { phase, count in
+                        if phase == .framing && count >= 256 { withUnsafeCurrentTask { $0?.cancel() } }
+                    })
+                _ = try invocation.finish(mode: .lax)
+                return false
+            } catch is CancellationError { return true }
+            catch { return false }
+        }
+        try require(await r5Cancellation.value, "R5 conditional dash cancellation")
+        try require(r5Comparisons == 18 && r5Mapped == 2 && r5Unmapped == 2 &&
+            r5Owners == 2 && r5Refusals == 16 && r5Budget == 2, "R5 lexical owner population")
+        print("w12br5-lexical-owner-controls-ok comparison=\(r5Comparisons) mapped=\(r5Mapped) unmapped=\(r5Unmapped) owner=\(r5Owners) refusals=\(r5Refusals) budget=\(r5Budget) cancellation=1")
         for count in [128, 256, 512, 1024, 4096] {
             let template = "{% comment %}" + String(repeating: "{{}}", count: count) + "{% endcomment %}"
             let invocation = try SONativeInvocation(text: template, name: "native-dense", limits: .default)

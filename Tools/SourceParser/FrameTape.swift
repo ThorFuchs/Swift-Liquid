@@ -172,6 +172,19 @@ fileprivate struct SOConditionalQuoteBoundary {
     // extra quote with the next output's opening quote, then encounter
     // its genuine unmatched closing quote outside the first raw frame.
     let strict2UnmappedQuote: Int?
+    // Distinct conditional family: only the existing leading-dash recovery
+    // may discharge this incomplete quote. Never grants a later owner.
+    let leadingDash: Int?
+
+    init(frame: Int, offset: Int, close: Int, laterFrameStart: Int?,
+         strict2UnmappedQuote: Int?, leadingDash: Int? = nil) {
+        self.frame = frame
+        self.offset = offset
+        self.close = close
+        self.laterFrameStart = laterFrameStart
+        self.strict2UnmappedQuote = strict2UnmappedQuote
+        self.leadingDash = leadingDash
+    }
 }
 
 // Only a sealed tape can mint this wrapper. Checked source spans alone
@@ -242,7 +255,8 @@ struct SOExpressionReader {
                                         ownedLexicalDiagnostics: ownedLexicalDiagnostics,
                                         ownedOutputDiagnostics: completeOutput && ownedLexicalDiagnostics,
                                         nativeOutputGrammar: completeOutput && payload.outputAuthority == .native,
-                                        nativeOwnedGrammar: payload.nativeGrammar)
+                                        nativeOwnedGrammar: payload.nativeGrammar,
+                                        conditionalLeadingDash: payload.conditionalBoundary?.leadingDash)
     }
     var budget: SPBudget { reader.budget }
     var headerOffset: Int { reader.headerOffset }
@@ -349,7 +363,9 @@ struct SOExpressionReader {
                 // SPExpressionReader.expression already validated the exact
                 // one-byte quote witness and every ordered recovery span.
                 try Task.checkCancellation()
-                conditionalGrant = SOConditionalTailGrant(tape: tape, frame: boundary.frame)
+                if boundary.leadingDash == nil {
+                    conditionalGrant = SOConditionalTailGrant(tape: tape, frame: boundary.frame)
+                }
             }
         }
         return outcome
@@ -1224,8 +1240,8 @@ struct SOFrameTape {
                         try cursor.advance()
                     }
                 }
-                guard let endOfBody = bodyEnd else {
-                    // No tape is published. Only a physical EOF output
+                if bodyEnd == nil {
+                    // No unconditional tape is published. Only a physical EOF output
                     // close agreeing with the first raw diagnostic boundary
                     // can provide this rejection-only original extent.
                     // A pipe after the unmatched quote is outside this
@@ -1251,13 +1267,64 @@ struct SOFrameTape {
                                     markup: bodyStart..<upper, anchor: start,
                                     presentation: .outputMarkup, header: nil, headerSpelling: nil)
                                 try Task.checkCancellation()
-                                throw SORejectedOutputQuote(bytes: admittedBytes, frame: frame, offset: active.0,
-                                                            identity: cursor.identity.diagnosticIdentity)
+                                // The only new conditional family is a plain
+                                // final output whose first token is a spaced
+                                // dash followed by one unmatched quote and
+                                // a simple identifier-shaped inert suffix.
+                                // All prior parts must be plain text.
+                                var dash: Int?
+                                if terminalQuoteCandidate == nil, openingBody - start == 2, upper == close {
+                                    var p = bodyStart
+                                    while p < active.0 && isASCIISpace(admittedBytes[p]) {
+                                        try cursor.budget.step(.framing); p += 1
+                                    }
+                                    if active.0 - p >= 2 && admittedBytes[p] == 45 &&
+                                        isASCIISpace(admittedBytes[p + 1]) {
+                                        let candidateDash = p
+                                        p += 1
+                                        while p < active.0 && isASCIISpace(admittedBytes[p]) {
+                                            try cursor.budget.step(.framing); p += 1
+                                        }
+                                        if p == active.0 {
+                                            p += 1
+                                            let word = p
+                                            while p < upper {
+                                                try cursor.budget.step(.framing)
+                                                let byte = admittedBytes[p]
+                                                if !(65...90).contains(byte) && !(97...122).contains(byte) &&
+                                                    byte != 95 && (p == word || !(48...57).contains(byte)) { break }
+                                                p += 1
+                                            }
+                                            if p > word {
+                                                while p < upper && isASCIISpace(admittedBytes[p]) {
+                                                    try cursor.budget.step(.framing); p += 1
+                                                }
+                                                if p == upper {
+                                                    var priorTextOnly = true
+                                                    for part in parts {
+                                                        try cursor.budget.step(.framing)
+                                                        if part.role != .text { priorTextOnly = false; break }
+                                                    }
+                                                    if priorTextOnly { dash = candidateDash }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                if let dash {
+                                    terminalQuoteCandidate = SOConditionalQuoteBoundary(frame: parent,
+                                        offset: active.0, close: close, laterFrameStart: nil,
+                                        strict2UnmappedQuote: nil, leadingDash: dash)
+                                    bodyEnd = upper
+                                } else {
+                                    throw SORejectedOutputQuote(bytes: admittedBytes, frame: frame, offset: active.0,
+                                                                identity: cursor.identity.diagnosticIdentity)
+                                }
                             }
                         }
                     }
-                    throw SPFailure.syntax("Unclosed owned frame", start)
                 }
+                guard let endOfBody = bodyEnd else { throw SPFailure.syntax("Unclosed owned frame", start) }
                 if let candidate = terminalQuoteCandidate, candidate.frame == parent {
                     // The provisional raw close is not permission to
                     // override an actual different framed delimiter.
@@ -1325,6 +1392,14 @@ struct SOFrameTape {
                   pair(candidate.close, 125, 125),
                   source.bytes[candidate.offset] == 34 || source.bytes[candidate.offset] == 39 else {
                 throw SPFailure.invalidOwnership
+            }
+            if let dash = candidate.leadingDash {
+                guard event.body.contains(dash), dash < candidate.offset,
+                      source.bytes[dash] == 45, candidate.laterFrameStart == nil,
+                      candidate.strict2UnmappedQuote == nil,
+                      event.complete.upperBound == source.bytes.count,
+                      !event.leftTrim, !event.rightTrim else { throw SPFailure.invalidOwnership }
+                try cursor.budget.step(.validation)
             }
             // Independently validate the single later structural owner.
             // A plain tail can still contain only text. No payload grant
