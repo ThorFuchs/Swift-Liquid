@@ -790,14 +790,88 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                 throw CheckFailure(message: "conditional dash one-less budget published AST")
             } catch LiquidError.limitExceeded("parseWork") { }
             r5Budget += 1
+            // The former three proof-boundary refusals are now positive
+            // compatibility cases. Compare all modes and profiles, rather
+            // than merely removing the old negative assertions.
+            for sample in [
+                ("{{ - 'unfinished }}TAIL", "DTAIL"),
+                ("{{ - 'unfinished.v }}", "D"),
+                ("{{ value }}{{ - 'unfinished }}", "VD")
+            ] {
+                let context: LiquidObject = ["-": "D", "value": "V"]
+                for mode: LiquidSyntaxMode in [.lax, .strict, .strict2] {
+                    let old: Result<String, LiquidError>
+                    do {
+                        let template = try LiquidTemplate(sample.0, syntaxMode: mode, extensionProfile: profile)
+                        old = .success(try await LiquidEngine().render(template, context: context))
+                    } catch let error as LiquidError { old = .failure(error) }
+                    do {
+                        let invocation = try SONativeInvocation(text: sample.0, name: "c3-dash-continuation", limits: .default)
+                        let result = try invocation.finish(mode: mode, extensionProfile: profile)
+                        let output = try await LiquidEngine().render(result.template, context: context)
+                        try require(mode == .lax && output == sample.1 && (try? old.get()) == output &&
+                            result.recoveries.count == 1, "dash continuation compatibility")
+                    } catch let error as LiquidError {
+                        guard case .failure(let expected) = old,
+                              case .syntax(let message, let line, let column) = error,
+                              case .syntax(let oldMessage, let oldLine, let oldColumn) = expected else {
+                            throw CheckFailure(message: "dash continuation wrong rejection")
+                        }
+                        try require(message == oldMessage && line == oldLine && column == oldColumn,
+                                    "dash continuation exact rejection")
+                    }
+                    r5Comparisons += 1
+                }
+            }
+            // The same exact owner-bound grant must guard *both* later
+            // output frames. A strict reader must never issue a grant.
+            let continuation = "{{ 'abc' | append:'x'\" }}{{ hidden.v }}{{ value }}"
+            let continuationAdmission = try SONativeSourceAdmission.admit(continuation, limit: LiquidLimits.default.sourceBytes)
+            var work = SPBudget(bytes: continuationAdmission.byteCount, ceiling: nil, checkpoint: nil)
+            let continuationTape = try SOFrameTape.nativeFraming(admission: continuationAdmission, name: "c3-multiple-continuation",
+                limits: .default, budget: &work)
+            try require(continuationTape.partCount == 3, "conditional continuation part count")
+            let first = try continuationTape.part(at: 0)
+            let firstPayload = try continuationTape.ownedPayload(frame: first.frame, source: continuationTape.sourceBuffer)
+            for index in 1..<3 {
+                let later = try continuationTape.part(at: index)
+                try require(later.role == .output, "conditional continuation role")
+                do {
+                    _ = try continuationTape.ownedPayload(frame: later.frame, source: continuationTape.sourceBuffer)
+                    throw CheckFailure(message: "undischarged later output issued payload")
+                } catch SPFailure.invalidOwnership { }
+                do {
+                    _ = try continuationTape.executablePayload(frame: later.frame, source: continuationTape.sourceBuffer)
+                    throw CheckFailure(message: "undischarged later output issued span")
+                } catch SPFailure.invalidOwnership { }
+            }
+            var continuationReader = try SOExpressionReader(source: continuationTape.sourceBuffer,
+                payload: firstPayload, mode: .lax, extensionProfile: profile,
+                depthLimit: 64, budget: work, completeOutput: true, ownedLexicalDiagnostics: true)
+            guard case .recovered = try continuationReader.expression(allowEmpty: true),
+                  let grant = continuationReader.conditionalGrant else {
+                throw CheckFailure(message: "conditional continuation not discharged")
+            }
+            for index in 1..<3 {
+                let later = try continuationTape.part(at: index)
+                _ = try continuationTape.ownedPayload(frame: later.frame, source: continuationTape.sourceBuffer,
+                                                       conditionalGrant: grant)
+            }
+            for mode: LiquidSyntaxMode in [.strict, .strict2] {
+                var strict = try SOExpressionReader(source: continuationTape.sourceBuffer,
+                    payload: firstPayload, mode: mode, extensionProfile: profile,
+                    depthLimit: 64, budget: work, completeOutput: true, ownedLexicalDiagnostics: true)
+                do {
+                    let result = try strict.expression(allowEmpty: true)
+                    guard case .rejected = result else { throw CheckFailure(message: "strict continuation admitted") }
+                } catch is LexerError { }
+                try require(strict.conditionalGrant == nil, "strict continuation issued grant")
+            }
             for source in [
                 "{{ 'x' | append:'y'\" | {{ hidden.v }}\" | upcase }}",
                 "{{ - 'x|y' }}TAIL'",
                 "{{ - 'x|y' }}{{ hidden }}",
-                "{{ - 'unfinished }}TAIL",
                 "{{ - 'unfinished|suffix }}",
-                "{{ - 'unfinished.v }}",
-                "{{ value }}{{ - 'unfinished }}",
                 "{{ 'unfinished }}"
             ] {
                 do {
@@ -822,8 +896,8 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
             catch { return false }
         }
         try require(await r5Cancellation.value, "R5 conditional dash cancellation")
-        try require(r5Comparisons == 18 && r5Mapped == 2 && r5Unmapped == 2 &&
-            r5Owners == 2 && r5Refusals == 16 && r5Budget == 2, "R5 lexical owner population")
+        try require(r5Comparisons == 36 && r5Mapped == 2 && r5Unmapped == 2 &&
+            r5Owners == 2 && r5Refusals == 10 && r5Budget == 2, "R5 lexical owner population")
         print("w12br5-lexical-owner-controls-ok comparison=\(r5Comparisons) mapped=\(r5Mapped) unmapped=\(r5Unmapped) owner=\(r5Owners) refusals=\(r5Refusals) budget=\(r5Budget) cancellation=1")
         for count in [128, 256, 512, 1024, 4096] {
             let template = "{% comment %}" + String(repeating: "{{}}", count: count) + "{% endcomment %}"

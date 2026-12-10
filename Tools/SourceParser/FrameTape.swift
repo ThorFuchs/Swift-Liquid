@@ -167,7 +167,7 @@ fileprivate struct SOConditionalQuoteBoundary {
     let frame: Int
     let offset: Int
     let close: Int
-    let laterFrameStart: Int?
+    let laterFrameStarts: [Int]
     // Rejection-only: the retained strict2 lexer can pair the first
     // extra quote with the next output's opening quote, then encounter
     // its genuine unmatched closing quote outside the first raw frame.
@@ -176,12 +176,12 @@ fileprivate struct SOConditionalQuoteBoundary {
     // may discharge this incomplete quote. Never grants a later owner.
     let leadingDash: Int?
 
-    init(frame: Int, offset: Int, close: Int, laterFrameStart: Int?,
+    init(frame: Int, offset: Int, close: Int, laterFrameStarts: [Int],
          strict2UnmappedQuote: Int?, leadingDash: Int? = nil) {
         self.frame = frame
         self.offset = offset
         self.close = close
-        self.laterFrameStart = laterFrameStart
+        self.laterFrameStarts = laterFrameStarts
         self.strict2UnmappedQuote = strict2UnmappedQuote
         self.leadingDash = leadingDash
     }
@@ -516,12 +516,11 @@ struct SOFrameTape {
         }
         // Conditional continuation proof, not another scanner authority:
         // the existing tape must subsequently frame the same extent. Admit
-        // either the old literal tail or one immediate, lexically simple
-        // output/assignment followed only by whitespace. No operator,
-        // extra frame, quoted structural byte or executable node is
-        // admitted by this lookahead.
-        func conditionalTail(after close: Int, delimiter: UInt8) throws -> (start: Int?, unmatched: Int?)? {
-            if try plainTail(after: close, delimiter: delimiter) { return (nil, nil) }
+        // the old literal tail or a sequence of lexically simple
+        // output/assignment frames separated by whitespace. Lookahead
+        // grants no executable node; actual framing must agree in order.
+        func conditionalTail(after close: Int, delimiter: UInt8) throws -> (starts: [Int], unmatched: Int?)? {
+            if try plainTail(after: close, delimiter: delimiter) { return ([], nil) }
             var scan = close + 2
             func byte() throws -> UInt8? {
                 try cursor.budget.step(.framing)
@@ -549,55 +548,99 @@ struct SOFrameTape {
                 return true
             }
             try space()
-            let start = scan
-            let output = pair(scan, 123, 123)
-            guard output || pair(scan, 123, 37) else { return nil }
-            scan += 2
-            try space()
+            var starts: [Int] = []
             var unmatched: Int?
-            if output, let quote = try byte(), quote == 34 || quote == 39 {
-                scan += 1
-                // A same-delimiter continuation is admitted only for a
-                // single ordinary ASCII identifier-shaped literal. In
-                // strict2 its closing quote is the actual unmatched token.
-                let content = scan
-                guard let first = try byte(), (65...90).contains(first) ||
-                      (97...122).contains(first) || first == 95 else { return nil }
-                while let b = try byte(), (65...90).contains(b) || (97...122).contains(b) ||
-                        (48...57).contains(b) || b == 95 { scan += 1 }
-                guard scan > content, try byte() == quote else { return nil }
-                if quote == delimiter { unmatched = scan }
-                scan += 1
-            } else if output {
-                guard try lookup() else { return nil }
-            } else {
-                let nameStart = scan
-                // assign is a reserved opening token, not a lookup.
-                for expected in [UInt8(97), 115, 115, 105, 103, 110] {
-                    guard try byte() == expected else { return nil }
+            while scan < admittedBytes.count {
+                // A same-delimiter literal was proved for the original
+                // one-later-owner family only. Multi-owner continuation
+                // stays on the unambiguous original lookup/assign grammar.
+                if unmatched != nil { return nil }
+                let start = scan
+                let output = pair(scan, 123, 123)
+                guard output || pair(scan, 123, 37) else { return nil }
+                scan += 2
+                try space()
+                if output, let quote = try byte(), quote == 34 || quote == 39 {
                     scan += 1
+                    // A same-delimiter continuation is admitted only for a
+                    // single ordinary ASCII identifier-shaped literal. In
+                    // strict2 its closing quote is the actual unmatched token.
+                    let content = scan
+                    guard let first = try byte(), (65...90).contains(first) ||
+                          (97...122).contains(first) || first == 95 else { return nil }
+                    while let b = try byte(), (65...90).contains(b) || (97...122).contains(b) ||
+                            (48...57).contains(b) || b == 95 { scan += 1 }
+                    guard scan > content, try byte() == quote else { return nil }
+                    if quote == delimiter {
+                        guard starts.isEmpty else { return nil }
+                        unmatched = scan
+                    }
+                    scan += 1
+                } else if output {
+                    guard try lookup() else { return nil }
+                } else {
+                    let nameStart = scan
+                    // assign is a reserved opening token, not a lookup.
+                    for expected in [UInt8(97), 115, 115, 105, 103, 110] {
+                        guard try byte() == expected else { return nil }
+                        scan += 1
+                    }
+                    guard scan == nameStart + 6, let separator = try byte(),
+                          isASCIISpace(separator) else { return nil }
+                    try space()
+                    guard try word() else { return nil }
+                    try space()
+                    guard try byte() == 61 else { return nil }
+                    scan += 1
+                    try space()
+                    guard try lookup() else { return nil }
                 }
-                guard scan == nameStart + 6, let separator = try byte(),
-                      isASCIISpace(separator) else { return nil }
                 try space()
-                guard try word() else { return nil }
+                guard pair(scan, output ? 125 : 37, 125) else { return nil }
+                scan += 2
                 try space()
-                guard try byte() == 61 else { return nil }
-                scan += 1
-                try space()
-                guard try lookup() else { return nil }
+                starts.append(start)
             }
-            try space()
-            guard pair(scan, output ? 125 : 37, 125) else { return nil }
-            scan += 2
-            try space()
-            guard scan == admittedBytes.count else { return nil }
-            return (start, unmatched)
+            guard !starts.isEmpty else { return nil }
+            return (starts, unmatched)
+        }
+        func nonterminalDashBoundary(bodyStart: Int, quote: Int, close: Int, delimiter: UInt8) throws -> Int? {
+            var p = bodyStart
+            while p < quote && isASCIISpace(admittedBytes[p]) {
+                try cursor.budget.step(.framing); p += 1
+            }
+            guard quote - p >= 2, admittedBytes[p] == 45, isASCIISpace(admittedBytes[p + 1]) else { return nil }
+            let dash = p
+            p += 1
+            while p < quote && isASCIISpace(admittedBytes[p]) {
+                try cursor.budget.step(.framing); p += 1
+            }
+            guard p == quote else { return nil }
+            p += 1
+            let word = p
+            while p < close {
+                try cursor.budget.step(.framing)
+                let byte = admittedBytes[p]
+                if !(65...90).contains(byte) && !(97...122).contains(byte) &&
+                    byte != 95 && (p == word || (!(48...57).contains(byte) && byte != 46)) { break }
+                p += 1
+            }
+            guard p > word else { return nil }
+            while p < close && isASCIISpace(admittedBytes[p]) {
+                try cursor.budget.step(.framing); p += 1
+            }
+            guard p == close else { return nil }
+            for part in parts {
+                try cursor.budget.step(.framing)
+                guard part.role == .text || part.role == .output else { return nil }
+            }
+            guard try plainTail(after: close, delimiter: delimiter) else { return nil }
+            return dash
         }
         // A pipe after an extra quote may identify a conditional close
         // only before a matching delimiter or brace transition. The tape
         // must agree with the exact close and its physical trim marker.
-        func unmatchedFilterClose(from pipe: Int, delimiter: UInt8) throws -> (close: Int, start: Int?, unmatched: Int?)? {
+        func unmatchedFilterClose(from pipe: Int, delimiter: UInt8) throws -> (close: Int, starts: [Int], unmatched: Int?)? {
             var scan = pipe
             while scan < admittedBytes.count {
                 try cursor.budget.step(.framing)
@@ -605,7 +648,7 @@ struct SOFrameTape {
                 if pair(scan, 125, 125) {
                     guard scan > pipe,
                           let tail = try conditionalTail(after: scan, delimiter: delimiter) else { return nil }
-                    return (scan, tail.start, tail.unmatched)
+                    return (scan, tail.starts, tail.unmatched)
                 }
                 if byte == delimiter || byte == 123 || byte == 125 { return nil }
                 scan += 1
@@ -1363,9 +1406,24 @@ struct SOFrameTape {
                 var previousClosedQuote = false
                 var possibleTerminalStrayQuote = false
                 var sawOutputPipe = false
+                var consideredDashRawClose = false
                 while let byte = cursor.current {
                     let position = cursor.position
                     if let active = quote {
+                        if isOutput, !consideredDashRawClose, terminalQuoteCandidate == nil,
+                           openingBody - start == 2, position < admittedBytes.count - 2,
+                           pair(position, 125, 125) {
+                            consideredDashRawClose = true
+                            if let dash = try nonterminalDashBoundary(bodyStart: bodyStart, quote: active.0,
+                                                                   close: position, delimiter: active.1) {
+                                terminalQuoteCandidate = SOConditionalQuoteBoundary(frame: parent, offset: active.0,
+                                    close: position, laterFrameStarts: [], strict2UnmappedQuote: nil, leadingDash: dash)
+                                bodyEnd = position
+                                quote = nil
+                                try cursor.advance(); try cursor.advance()
+                                break
+                            }
+                        }
                         // Preserve the old physical-EOF candidate even
                         // when no filter pipe was seen (grammar must still
                         // reject it). New candidates need a prior unquoted
@@ -1373,15 +1431,15 @@ struct SOFrameTape {
                         // the raw close retains ordinary quote framing.
                         if isOutput && possibleTerminalStrayQuote && terminalQuoteCandidate == nil {
                             if pair(position, 125, 125) {
-                                let tail: (start: Int?, unmatched: Int?)?
+                                let tail: (starts: [Int], unmatched: Int?)?
                                 if position == admittedBytes.count - 2 {
-                                    tail = (nil, nil)
+                                    tail = ([], nil)
                                 } else if sawOutputPipe {
                                     tail = try conditionalTail(after: position, delimiter: active.1)
                                 } else { tail = nil }
                                 if let tail {
                                     terminalQuoteCandidate = SOConditionalQuoteBoundary(frame: parent, offset: active.0,
-                                        close: position, laterFrameStart: tail.start, strict2UnmappedQuote: tail.unmatched)
+                                        close: position, laterFrameStarts: tail.starts, strict2UnmappedQuote: tail.unmatched)
                                     bodyEnd = position
                                     quote = nil
                                     try cursor.advance(); try cursor.advance()
@@ -1390,7 +1448,7 @@ struct SOFrameTape {
                             } else if byte == 124 && sawOutputPipe,
                                       let proof = try unmatchedFilterClose(from: position, delimiter: active.1) {
                                 terminalQuoteCandidate = SOConditionalQuoteBoundary(frame: parent, offset: active.0,
-                                    close: proof.close, laterFrameStart: proof.start, strict2UnmappedQuote: proof.unmatched)
+                                    close: proof.close, laterFrameStarts: proof.starts, strict2UnmappedQuote: proof.unmatched)
                                 // The original quote byte is conditional
                                 // grammar evidence, not a quoted child.
                                 // Continue the same frame at the pipe.
@@ -1507,7 +1565,7 @@ struct SOFrameTape {
                                                 try cursor.budget.step(.framing)
                                                 let byte = admittedBytes[p]
                                                 if !(65...90).contains(byte) && !(97...122).contains(byte) &&
-                                                    byte != 95 && (p == word || !(48...57).contains(byte)) { break }
+                                                    byte != 95 && (p == word || (!(48...57).contains(byte) && byte != 46)) { break }
                                                 p += 1
                                             }
                                             if p > word {
@@ -1518,7 +1576,7 @@ struct SOFrameTape {
                                                     var priorTextOnly = true
                                                     for part in parts {
                                                         try cursor.budget.step(.framing)
-                                                        if part.role != .text { priorTextOnly = false; break }
+                                                        if part.role != .text && part.role != .output { priorTextOnly = false; break }
                                                     }
                                                     if priorTextOnly { dash = candidateDash }
                                                 }
@@ -1528,7 +1586,7 @@ struct SOFrameTape {
                                 }
                                 if let dash {
                                     terminalQuoteCandidate = SOConditionalQuoteBoundary(frame: parent,
-                                        offset: active.0, close: close, laterFrameStart: nil,
+                                        offset: active.0, close: close, laterFrameStarts: [],
                                         strict2UnmappedQuote: nil, leadingDash: dash)
                                     bodyEnd = upper
                                 } else {
@@ -1610,25 +1668,24 @@ struct SOFrameTape {
             }
             if let dash = candidate.leadingDash {
                 guard event.body.contains(dash), dash < candidate.offset,
-                      source.bytes[dash] == 45, candidate.laterFrameStart == nil,
+                      source.bytes[dash] == 45, candidate.laterFrameStarts.isEmpty,
                       candidate.strict2UnmappedQuote == nil,
-                      event.complete.upperBound == source.bytes.count,
                       !event.leftTrim, !event.rightTrim else { throw SPFailure.invalidOwnership }
                 try cursor.budget.step(.validation)
             }
-            // Independently validate the single later structural owner.
-            // A plain tail can still contain only text. No payload grant
-            // exists yet, even if a later frame was successfully indexed.
+            // Validate every exact, ordered later structural owner.
+            // A plain tail contains only text. No payload grant exists
+            // until the original complete output reader discharges it.
             var seen = false
             var laterCount = 0
             for part in parts {
                 try cursor.budget.step(.validation)
                 if part.frame == candidate.frame { seen = true }
                 else if seen && part.role != .text {
-                    guard let expectedStart = candidate.laterFrameStart,
+                    guard candidate.laterFrameStarts.indices.contains(laterCount),
                           part.role == .output || part.role == .tag,
                           events[part.frame].parent == nil,
-                          events[part.frame].complete.lowerBound == expectedStart else {
+                          events[part.frame].complete.lowerBound == candidate.laterFrameStarts[laterCount] else {
                         throw SPFailure.invalidOwnership
                     }
                     laterCount += 1
@@ -1640,7 +1697,7 @@ struct SOFrameTape {
                     }
                 }
             }
-            guard seen, laterCount == (candidate.laterFrameStart == nil ? 0 : 1) else {
+            guard seen, laterCount == candidate.laterFrameStarts.count else {
                 throw SPFailure.invalidOwnership
             }
         }

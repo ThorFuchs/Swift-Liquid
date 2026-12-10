@@ -313,6 +313,20 @@ struct SONativeInvocation: ~Copyable {
     }
 }
 
+// The production cutover will use this single internal compile entry.
+// It retains the caller's exact logical source identity and returns only
+// the AST validated by the native invocation, never an unchecked tree.
+// No production caller is switched by introducing this seam.
+enum SONativeCompiler {
+    static func compile(_ source: String, diagnosticIdentity: DiagnosticSourceIdentity,
+                        mode: LiquidSyntaxMode, extensionProfile: LiquidExtensionProfile,
+                        limits: LiquidLimits) throws -> ASTNode {
+        let invocation = try SONativeInvocation(text: source, name: "source-owned",
+            diagnosticIdentity: diagnosticIdentity, limits: limits)
+        return try invocation.finish(mode: mode, extensionProfile: extensionProfile).template.ast
+    }
+}
+
 // Historical comparison entry. No native invocation calls this adapter.
 // Preserve the original framer and error projection, and return consumed
 // work/recovery state to the historical caller even when assembly throws.
@@ -834,16 +848,25 @@ private struct SODirectAssembly: SPAssemblyContext {
                   end < bytes.count, bytes[end - 2] == 125, bytes[end - 1] == 125 else {
                 throw SPFailure.invalidOwnership
             }
+            // The raw dash scanner stops at the pipe, making the former
+            // closing quote an opening quote. In the retained lexer a
+            // string can cross the physical raw close. If it stays unclosed,
+            // the rejection is terminal regardless of later frame shapes.
+            // If it closes only in the terminal text tail, no output close
+            // follows and the original output itself is unterminated.
+            var matched = false
             for index in end..<bytes.count {
                 try budget.step(.validation)
-                let byte = bytes[index]
-                guard (65...90).contains(byte) || (97...122).contains(byte) ||
-                      (48...57).contains(byte) || byte == 95 || isASCIISpace(byte) else {
-                    throw SPFailure.unsupported("quoted pipe in leading dash prefix", pipe)
+                if matched {
+                    guard isASCIISpace(bytes[index]) else {
+                        throw SPFailure.unsupported("quoted pipe in leading dash prefix", pipe)
+                    }
+                } else if bytes[index] == delimiter {
+                    matched = true
                 }
             }
             try Task.checkCancellation()
-            return retained(LexerError.unterminatedString(position: offset))
+            return retained(LexerError.unterminatedString(position: matched ? event.complete.lowerBound : offset))
         case .pairedBrace(let rawClose):
             let start = event.complete.lowerBound
             guard !event.leftTrim, !event.rightTrim, bytes[offset] == 123,
@@ -1254,7 +1277,7 @@ private struct SODirectAssembly: SPAssemblyContext {
     // Rejection-only proof for an empty header or one simple complete
     // lexeme. No semantic reading of unknown-tag markup, no new payload.
     // More complex lexical precedence and discarded-case ownership stay open.
-    private mutating func hasSimpleRejectionMarkup(_ range: Range<Int>) throws -> Bool {
+    private mutating func hasSimpleRejectionMarkup(_ range: Range<Int>, allowFilterTail: Bool = false) throws -> Bool {
         var position = range.lowerBound
         let end = range.upperBound
         try skipSpace(&position, end: end, phase: .expression)
@@ -1280,6 +1303,17 @@ private struct SODirectAssembly: SPAssemblyContext {
             position += 1
         } else { return false }
         try skipSpace(&position, end: end, phase: .expression)
+        if allowFilterTail {
+            while position < end && source.bytes[position] == 124 {
+                try budget.step(.expression); position += 1
+                try skipSpace(&position, end: end, phase: .expression)
+                guard position < end, let prefix = try SOFilterNameGrammar.scan(source.bytes[position..<end], charge: {
+                    try budget.step(.expression)
+                }) else { return false }
+                position += prefix.byteCount
+                try skipSpace(&position, end: end, phase: .expression)
+            }
+        }
         return position == end
     }
 
@@ -1343,7 +1377,7 @@ private struct SODirectAssembly: SPAssemblyContext {
                 var cursor = parts.rest.lowerBound
                 try skipSpace(&cursor, end: parts.rest.upperBound, phase: .expression)
                 let simpleMarkup = nativeSimpleMarkupDiagnostic
-                    ? try hasSimpleRejectionMarkup(cursor..<parts.rest.upperBound) : false
+                    ? try hasSimpleRejectionMarkup(cursor..<parts.rest.upperBound, allowFilterTail: true) : false
                 if cursor == parts.rest.upperBound || simpleMarkup {
                     try budget.step(.validation)
                     try Task.checkCancellation()

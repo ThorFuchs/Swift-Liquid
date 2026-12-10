@@ -637,13 +637,49 @@ extension SPAssemblyContext {
                 while probe < range.upperBound && (48...57).contains(source.bytes[probe]) {
                     try budget.step(.expression); probe += 1
                 }
+                let numericEnd = probe
                 try skipSpace(&probe, end: range.upperBound, phase: .expression)
-                if probe == range.upperBound {
+                var simpleTail = probe == range.upperBound
+                if !simpleTail && probe > numericEnd {
+                    // A nonterminal number followed by ordinary words
+                    // still cannot occupy the opening tag-name role.
+                    var position = probe
+                    while position < range.upperBound {
+                        guard let name = try SOFilterNameGrammar.scan(source.bytes[position..<range.upperBound], charge: {
+                            try budget.step(.expression)
+                        }) else { break }
+                        position += name.byteCount
+                        if position == range.upperBound { simpleTail = true; break }
+                        guard isASCIISpace(source.bytes[position]) else { break }
+                        try skipSpace(&position, end: range.upperBound, phase: .expression)
+                        if position == range.upperBound { simpleTail = true }
+                    }
+                }
+                if simpleTail {
                     guard let span = source.span(cursor, range.upperBound) else { throw SPFailure.invalidOwnership }
                     var reader = try SPExpressionReader(source: source, span: span, mode: mode,
                         depthLimit: rejectionDepth, budget: budget)
                     defer { budget = reader.budget }
                     try reader.headerUnexpected()
+                }
+            } else if source.bytes[cursor] == 34 || source.bytes[cursor] == 39 {
+                let delimiter = source.bytes[cursor]
+                var position = cursor + 1
+                while position < range.upperBound {
+                    try budget.step(.expression)
+                    if source.bytes[position] == delimiter { break }
+                    position += 1
+                }
+                if position < range.upperBound {
+                    position += 1
+                    try skipSpace(&position, end: range.upperBound, phase: .expression)
+                    if position == range.upperBound {
+                        guard let span = source.span(cursor, range.upperBound) else { throw SPFailure.invalidOwnership }
+                        var reader = try SPExpressionReader(source: source, span: span, mode: mode,
+                            depthLimit: rejectionDepth, budget: budget)
+                        defer { budget = reader.budget }
+                        try reader.headerUnexpected()
+                    }
                 }
             }
         }
