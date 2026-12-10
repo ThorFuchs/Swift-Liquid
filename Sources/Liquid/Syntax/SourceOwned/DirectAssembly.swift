@@ -711,6 +711,24 @@ private struct SODirectAssembly: SPAssemblyContext {
                         // no verified public original-source coordinates.
                         throw retained(lexical)
                     }
+                    // Restore the existing original-header context for a
+                    // locally observed lexical rejection. This is not a
+                    // second scan for an earlier error: the failed reader
+                    // supplies the exact offset and reason. No grammar,
+                    // recovery, later owner or operational error is changed.
+                    if frame.role == .tag, mode == .strict2, extensionProfile == .standard,
+                       ["if", "unless", "elsif", "capture", "increment", "decrement"].contains(parts.name),
+                       case .syntax(let reason, let offset) = failure,
+                       parts.rest.contains(offset), Self.strict2RejectedMarkupByte(source.bytes[offset]) {
+                        let character = Character(UnicodeScalar(source.bytes[offset]))
+                        if reason == "Unexpected character \(character)" {
+                            try budget.step(.validation)
+                            try Task.checkCancellation()
+                            throw try projectOwnedLexical(.unexpectedCharacter(character, position: offset),
+                                payload: payload, owner: .tag(frame, name: parts.name, rest: parts.rest),
+                                preservingUnmapped: failure)
+                        }
+                    }
                     throw failure
                 }
             case .liquid:
@@ -830,15 +848,23 @@ private struct SODirectAssembly: SPAssemblyContext {
     // diagnostic context's first raw delimiter/brace boundary. Ambiguous
     // contexts remain unmapped; never search for another frame.
     private mutating func projectOwnedLexical(_ error: LexerError, payload: SOOwnedPayload,
-                                              owner: SODirectLexicalOwner) throws -> SONativeDiagnostic {
+                                              owner: SODirectLexicalOwner,
+                                              preservingUnmapped failure: SPFailure? = nil) throws -> SONativeDiagnostic {
         guard case .unexpectedCharacter(let character, let offset, _) = error,
               payload.range.contains(offset) else { throw SPFailure.invalidOwnership }
         guard let frame = try ownedDiagnosticFrame(payload: payload, owner: owner,
                                                   spellingBytes: character.utf8.count) else {
+            if let failure { throw failure }
             return retained(error)
         }
         let origin = try DiagnosticSourceSnapshot(admittedUTF8: source.bytes, identity: source.identity.diagnosticIdentity)
             .unexpectedCharacter(character, at: offset, frame: frame)
+        // The local parser rejection already has its original offset.
+        // Do not replace it with an unproved excerpt or remove that point
+        // merely because the historical markup presentation is ambiguous.
+        if let failure {
+            guard case .resolved = origin else { throw failure }
+        }
         return retained(LexerError.unexpectedCharacter(character, position: offset, origin: origin))
     }
 
