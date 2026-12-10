@@ -32,6 +32,7 @@ struct SPExpressionReader {
     private let plainOutputEnd: Bool
     private let terminalStrayQuote: Int?
     private let conditionalLeadingDash: Int?
+    private let conditionalPairedJunkEnd: Int?
     private let ownedLexicalDiagnostics: Bool
     private let ownedOutputDiagnostics: Bool
     // Separate grammar authority from diagnostic presentation policy.
@@ -48,7 +49,8 @@ struct SPExpressionReader {
          depthLimit: Int, budget: SPBudget, plainOutputEnd: Bool = false,
          terminalStrayQuote: Int? = nil, ownedLexicalDiagnostics: Bool = false,
          ownedOutputDiagnostics: Bool = false, nativeOutputGrammar: Bool = false,
-         nativeOwnedGrammar: Bool = false, conditionalLeadingDash: Int? = nil) throws {
+         nativeOwnedGrammar: Bool = false, conditionalLeadingDash: Int? = nil,
+         conditionalPairedJunkEnd: Int? = nil) throws {
         cursor = try source.cursor(in: span)
         self.mode = mode
         self.extensionProfile = extensionProfile
@@ -56,6 +58,7 @@ struct SPExpressionReader {
         self.plainOutputEnd = plainOutputEnd
         self.terminalStrayQuote = terminalStrayQuote
         self.conditionalLeadingDash = conditionalLeadingDash
+        self.conditionalPairedJunkEnd = conditionalPairedJunkEnd
         self.ownedLexicalDiagnostics = ownedLexicalDiagnostics
         self.ownedOutputDiagnostics = ownedOutputDiagnostics
         self.nativeOutputGrammar = nativeOutputGrammar
@@ -516,6 +519,12 @@ struct SPExpressionReader {
                         (nativeOutputGrammar && witness.diagnostic == "Ignored lax filter stray quote before filter")) {
                         terminalQuoteDischarged = true
                     }
+                    if let end = conditionalPairedJunkEnd, let quote = terminalStrayQuote,
+                       nativeOutputGrammar, mode == .lax,
+                       witness.diagnostic == "Ignored paired lax filter quote fragment",
+                       witness.span.start.offset == quote, witness.span.end.offset == end {
+                        terminalQuoteDischarged = true
+                    }
                     if let dash = conditionalLeadingDash, let quote = terminalStrayQuote,
                        nativeOutputGrammar, mode == .lax, witnesses.count == 1,
                        witness.diagnostic == "Interpreted leading lax dash root",
@@ -891,6 +900,25 @@ struct SPExpressionReader {
         try advance()
         let quoteEnd = cursor.offset
         try skipRecoveryWhitespace()
+        if terminalStrayQuote == start, let end = conditionalPairedJunkEnd {
+            guard nativeOutputGrammar, mode == .lax, cursor.current == 124,
+                  end > cursor.offset, end <= cursor.span.end.offset,
+                  cursor.source.bytes[end - 1] == delimiter,
+                  let span = cursor.source.span(start, end), cursor.span.contains(span) else {
+                throw SPFailure.invalidOwnership
+            }
+            while cursor.offset < end {
+                guard let byte = cursor.current, byte != 123 && byte != 125 else {
+                    throw SPFailure.invalidOwnership
+                }
+                try advance()
+            }
+            try skipRecoveryWhitespace()
+            guard cursor.current == nil || cursor.current == 124 else { throw SPFailure.invalidOwnership }
+            try Task.checkCancellation()
+            try budget.step(.validation)
+            return SPRecovery(diagnostic: "Ignored paired lax filter quote fragment", span: span)
+        }
         if terminalStrayQuote == start {
             guard plainOutputEnd || nativeOutputGrammar,
                   cursor.current == nil || (nativeOutputGrammar && cursor.current == 124),
@@ -1219,17 +1247,17 @@ struct SPExpressionReader {
         if nativeOutputGrammar, ownedLexicalDiagnostics { _ = try following() }
         try advance()
         try budget.step(.expression)
-        let separated = cursor.current.map(isASCIISpace) ?? false
         try skipRecoveryWhitespace()
+        // Only a standalone terminal exclamation is admitted. A second
+        // token is the explicitly deferred malformed-tail policy, not an
+        // expression or boolean literal which may be silently discarded.
         if cursor.current != nil {
-            guard separated, try consumeWord("true"), cursor.current == nil else {
-                checkpoint?("rejection", cursor.offset)
-                try Task.checkCancellation()
-                if nativeOutputGrammar, ownedLexicalDiagnostics {
-                    try rejectOwnedLexical(33, at: start)
-                }
-                throw SPFailure.unsupported("unapproved lax suffix", start)
+            checkpoint?("rejection", cursor.offset)
+            try Task.checkCancellation()
+            if nativeOutputGrammar, ownedLexicalDiagnostics {
+                try rejectOwnedLexical(33, at: start)
             }
+            throw SPFailure.unsupported("unapproved lax suffix", start)
         }
         checkpoint?("validation", cursor.offset)
         try Task.checkCancellation()
@@ -1713,6 +1741,9 @@ struct SPExpressionReader {
         }
         if let op = try comparisonOperator() {
             try skipSpace()
+            if nativeOwnedGrammar, cursor.current == nil, mode != .strict2 {
+                throw SPFailure.syntax("Unexpected token: %}", cursor.offset)
+            }
             let right = try conditionOperand()
             try budget.step(.validation)
             let depth = 1 + max(left.depth, right.depth)

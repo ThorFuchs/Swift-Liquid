@@ -196,15 +196,19 @@ fileprivate struct SOConditionalQuoteBoundary {
     // Distinct conditional family: only the existing leading-dash recovery
     // may discharge this incomplete quote. Never grants a later owner.
     let leadingDash: Int?
+    // Paired fragment ending in a discarded closing quote. This proof
+    // is confined to a single original terminal output owner.
+    let pairedJunkEnd: Int?
 
     init(frame: Int, offset: Int, close: Int, laterFrameStarts: [Int],
-         strict2UnmappedQuote: Int?, leadingDash: Int? = nil) {
+         strict2UnmappedQuote: Int?, leadingDash: Int? = nil, pairedJunkEnd: Int? = nil) {
         self.frame = frame
         self.offset = offset
         self.close = close
         self.laterFrameStarts = laterFrameStarts
         self.strict2UnmappedQuote = strict2UnmappedQuote
         self.leadingDash = leadingDash
+        self.pairedJunkEnd = pairedJunkEnd
     }
 }
 
@@ -277,7 +281,8 @@ struct SOExpressionReader {
                                         ownedOutputDiagnostics: completeOutput && ownedLexicalDiagnostics,
                                         nativeOutputGrammar: completeOutput && payload.outputAuthority == .native,
                                         nativeOwnedGrammar: payload.nativeGrammar,
-                                        conditionalLeadingDash: payload.conditionalBoundary?.leadingDash)
+                                        conditionalLeadingDash: payload.conditionalBoundary?.leadingDash,
+                                        conditionalPairedJunkEnd: payload.conditionalBoundary?.pairedJunkEnd)
     }
     var budget: SPBudget { reader.budget }
     var headerOffset: Int { reader.headerOffset }
@@ -384,7 +389,7 @@ struct SOExpressionReader {
                 // SPExpressionReader.expression already validated the exact
                 // one-byte quote witness and every ordered recovery span.
                 try Task.checkCancellation()
-                if boundary.leadingDash == nil {
+                if boundary.leadingDash == nil && boundary.pairedJunkEnd == nil {
                     conditionalGrant = SOConditionalTailGrant(tape: tape, frame: boundary.frame)
                 }
             }
@@ -651,6 +656,58 @@ struct SOFrameTape {
                 scan += 1
             }
             return nil
+        }
+        // The pinned lax filter scanner pairs an extra quote across a
+        // pipe, then discards its trailing word and closing quote. Prove
+        // only a complete terminal output, with a plain filter-name suffix.
+        // No braces, later owner, child expression or synthesized token.
+        func pairedFilterTail(from pipe: Int, delimiter: UInt8) throws -> (end: Int, close: Int)? {
+            var scan = pipe + 1
+            while scan < admittedBytes.count {
+                try cursor.budget.step(.framing)
+                let byte = admittedBytes[scan]
+                if byte == delimiter { break }
+                if byte == 123 || byte == 125 { return nil }
+                scan += 1
+            }
+            guard scan < admittedBytes.count else { return nil }
+            scan += 1
+            let word = scan
+            while scan < admittedBytes.count {
+                try cursor.budget.step(.framing)
+                let byte = admittedBytes[scan]
+                if (65...90).contains(byte) || (97...122).contains(byte) ||
+                    (48...57).contains(byte) || byte == 95 || byte == 45 {
+                    scan += 1
+                } else { break }
+            }
+            guard scan > word, scan < admittedBytes.count, admittedBytes[scan] == delimiter else { return nil }
+            scan += 1
+            let end = scan
+            while scan < admittedBytes.count && isASCIISpace(admittedBytes[scan]) {
+                try cursor.budget.step(.framing); scan += 1
+            }
+            while scan < admittedBytes.count && admittedBytes[scan] == 124 {
+                try cursor.budget.step(.framing); scan += 1
+                while scan < admittedBytes.count && isASCIISpace(admittedBytes[scan]) {
+                    try cursor.budget.step(.framing); scan += 1
+                }
+                let nameStart = scan
+                while scan < admittedBytes.count {
+                    try cursor.budget.step(.framing)
+                    let byte = admittedBytes[scan]
+                    if (65...90).contains(byte) || (97...122).contains(byte) ||
+                        (scan > nameStart && (48...57).contains(byte)) || byte == 95 || byte == 45 {
+                        scan += 1
+                    } else { break }
+                }
+                guard scan > nameStart else { return nil }
+                while scan < admittedBytes.count && isASCIISpace(admittedBytes[scan]) {
+                    try cursor.budget.step(.framing); scan += 1
+                }
+            }
+            guard scan == admittedBytes.count - 2, pair(scan, 125, 125) else { return nil }
+            return (end, scan)
         }
         func visible(_ range: Range<Int>, left: Bool, right: Bool) throws -> Range<Int> {
             var lower = range.lowerBound, upper = range.upperBound
@@ -1515,6 +1572,7 @@ struct SOFrameTape {
                 var possibleTerminalStrayQuote = false
                 var sawOutputPipe = false
                 var consideredDashRawClose = false
+                var crossedRawOutputClose = false
                 while let byte = cursor.current {
                     let position = cursor.position
                     if let active = quote {
@@ -1565,8 +1623,22 @@ struct SOFrameTape {
                                 previousClosedQuote = false
                                 try cursor.advance()
                                 continue
+                            } else if byte == 124 && sawOutputPipe,
+                                      openingBody - start == 2,
+                                      let proof = try pairedFilterTail(from: position, delimiter: active.1) {
+                                terminalQuoteCandidate = SOConditionalQuoteBoundary(frame: parent,
+                                    offset: active.0, close: proof.close, laterFrameStarts: [],
+                                    strict2UnmappedQuote: nil, pairedJunkEnd: proof.end)
+                                // Conditional inert bytes are never quoted
+                                // children and never executable markup.
+                                while cursor.position < proof.end { try cursor.advance() }
+                                quote = nil
+                                possibleTerminalStrayQuote = false
+                                previousClosedQuote = false
+                                continue
                             }
                         }
+                        if isOutput && pair(position, 125, 125) { crossedRawOutputClose = true }
                         if !isASCIISpace(byte) { possibleTerminalStrayQuote = false }
                         try cursor.advance()
                         if byte == active.1 {
@@ -1607,6 +1679,12 @@ struct SOFrameTape {
                         try cursor.advance()
                     } else {
                         if !inlineLine && liquidComments == 0 {
+                            if isOutput && crossedRawOutputClose && byte == 92 {
+                                try cursor.budget.step(.validation)
+                                try Task.checkCancellation()
+                                throw SONativeDiagnostic(sourceIdentity: diagnosticIdentity,
+                                    reason: .lexical(.unexpectedCharacter("\\", position: position)))
+                            }
                             if byte == 39 || byte == 34 {
                                 possibleTerminalStrayQuote = isOutput && previousClosedQuote
                                 quote = (position, byte)
@@ -1837,6 +1915,15 @@ struct SOFrameTape {
                 guard event.body.contains(dash), dash < candidate.offset,
                       source.bytes[dash] == 45, candidate.laterFrameStarts.isEmpty,
                       candidate.strict2UnmappedQuote == nil,
+                      !event.leftTrim, !event.rightTrim else { throw SPFailure.invalidOwnership }
+                try cursor.budget.step(.validation)
+            }
+            if let end = candidate.pairedJunkEnd {
+                guard end > candidate.offset + 1, end <= event.body.upperBound,
+                      source.bytes[end - 1] == source.bytes[candidate.offset],
+                      candidate.close == source.bytes.count - 2,
+                      candidate.laterFrameStarts.isEmpty,
+                      candidate.leadingDash == nil, candidate.strict2UnmappedQuote == nil,
                       !event.leftTrim, !event.rightTrim else { throw SPFailure.invalidOwnership }
                 try cursor.budget.step(.validation)
             }
