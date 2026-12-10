@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Temporary S0 comparison adapter. Not a production parser or fused scanner.
+// Sealed original-source frame ownership.
 
 enum SOFrameRole: UInt8 {
     case text, output, tag, raw, opaque, liquid, statement, protected
@@ -148,7 +148,7 @@ struct SORejectedLiquidLine: Error {
 // Complete-output authority is minted only by the sealed tape. Keep the
 // historical comparator's policy distinct from native output grammar.
 fileprivate enum SOOutputAuthority: Equatable {
-    case none, historical, native
+    case none, native
 }
 
 // A candidate may prove the position of a later owner without authorizing
@@ -425,46 +425,18 @@ struct SOFrameTape {
     // frame may be structurally indexed, but cannot mint a payload before
     // the complete output reader discharges the original one-byte witness.
     private let terminalQuoteCandidate: SOConditionalQuoteBoundary?
-    private let nativeAuthority: Bool
-
     private init(source: SPSourceBuffer, identity: SOTapeIdentity, events: [SOFrameEvent], parts: [SOFramePart],
-                 terminalQuoteCandidate: SOConditionalQuoteBoundary? = nil,
-                 nativeAuthority: Bool = false) {
+                 terminalQuoteCandidate: SOConditionalQuoteBoundary? = nil) {
         self.source = source
         self.identity = identity
         self.events = events
         self.parts = parts
         self.terminalQuoteCandidate = terminalQuoteCandidate
-        self.nativeAuthority = nativeAuthority
     }
 
     var sourceBuffer: SPSourceBuffer { source }
-    var hasNativeAuthority: Bool { nativeAuthority }
 
-    // S1 text-only scanner: source admission and one structural/indexing pass.
-    // Any structural opener rejects with unsupported rather than being parsed
-    // by an unqualified fallback or promoted into executable authority.
-    static func fusedTextOnly(text: String, name: String, limits: LiquidLimits,
-                              budget: inout SPBudget) throws -> SOFrameTape {
-        let scan = try SOFusedTextScanner.scan(text, name: name, limits: limits, budget: &budget)
-        let source = scan.source
-        let identity = SOTapeIdentity()
-        var events: [SOFrameEvent] = []
-        var parts: [SOFramePart] = []
-        if !source.bytes.isEmpty {
-            try budget.step(.validation)
-            let range = 0..<source.bytes.count
-            var event = SOFrameEvent(complete: range, body: range, parent: nil, protection: .none, leftTrim: false, rightTrim: false)
-            event.role = .text
-            events.append(event)
-            parts.append(SOFramePart(role: .text, frame: 0, visible: range, sourceIdentity: source.identity, tapeIdentity: identity))
-        }
-        try Task.checkCancellation()
-        return SOFrameTape(source: source, identity: identity, events: events, parts: parts)
-    }
-
-    // Native tagged vertical slice: its own structural scan issues the tape.
-    // Complex opaque and multiline states fail closed pending migration.
+    // The source-owned structural scan is the sole tape-minting authority.
     static func nativeFraming(admission: SONativeSourceAdmission, name: String,
                               diagnosticIdentity: DiagnosticSourceIdentity = .anonymous, limits: LiquidLimits,
                               budget: inout SPBudget) throws -> SOFrameTape {
@@ -1707,7 +1679,7 @@ struct SOFrameTape {
         }
         try Task.checkCancellation()
         return SOFrameTape(source: source, identity: identity, events: events, parts: parts,
-                           terminalQuoteCandidate: terminalQuoteCandidate, nativeAuthority: true)
+                           terminalQuoteCandidate: terminalQuoteCandidate)
         } catch SPFailure.syntax(let message, let offset) {
             let location = try cursor.coordinates(at: offset)
             throw LiquidError.syntax(message: message, line: location.line, column: location.column)
@@ -1744,9 +1716,9 @@ struct SOFrameTape {
         let boundary = terminalQuoteCandidate.flatMap { $0.frame == index ? $0 : nil }
         let quote = boundary?.offset
         let authority: SOOutputAuthority = events[index].role == .output
-            ? (nativeAuthority ? .native : .historical) : .none
+            ? .native : .none
         return SOOwnedPayload(span, plainOutputEnd: authority != .none && !events[index].rightTrim,
-                              terminalStrayQuote: quote, outputAuthority: authority, nativeGrammar: nativeAuthority,
+                              terminalStrayQuote: quote, outputAuthority: authority, nativeGrammar: true,
                               conditionalTape: boundary == nil ? nil : identity, conditionalBoundary: boundary)
     }
     func executablePayload(frame index: Int, source: SPSourceBuffer) throws -> SPSourceSpan {
@@ -1770,7 +1742,7 @@ struct SOFrameTape {
     func liquidRawLiteral(part: SOFramePart, source: SPSourceBuffer,
                           budget: inout SPBudget) throws -> InlineString? {
         guard let fragments = part.liquidRawFragments else { return nil }
-        guard nativeAuthority, source.identity === self.source.identity,
+        guard source.identity === self.source.identity,
               part.sourceIdentity === source.identity, part.tapeIdentity === identity,
               events.indices.contains(part.frame), part.role == .raw, part.visible == nil,
               part.liquidNumericBoundary == nil else { throw SPFailure.invalidOwnership }
@@ -1817,7 +1789,7 @@ struct SOFrameTape {
     func liquidNumericDiagnostic(part: SOFramePart, source: SPSourceBuffer,
                                  budget: inout SPBudget) throws -> SONativeDiagnostic? {
         guard let boundary = part.liquidNumericBoundary else { return nil }
-        guard nativeAuthority, source.identity === self.source.identity,
+        guard source.identity === self.source.identity,
               part.sourceIdentity === source.identity, part.tapeIdentity === identity,
               events.indices.contains(part.frame), part.role == .statement, part.visible == nil,
               part.liquidRawFragments == nil else { throw SPFailure.invalidOwnership }
@@ -1851,81 +1823,4 @@ struct SOFrameTape {
         return (source.line(at: offset), source.column(at: offset))
     }
 
-    // Only a complete, validated framing invocation can reach this adapter.
-    // Work for conversion is charged and remains visible to the caller. This
-    // experimental representation is not the final compact S1 FrameTape.
-    static func experimentalFraming(source: SPSourceBuffer, maxDepth: Int, budget: inout SPBudget) throws -> SOFrameTape {
-        var framer = SPFramer(source: source, maxDepth: maxDepth, budget: budget)
-        let document: SPFramedDocument
-        do { document = try framer.frame(); budget = framer.budget }
-        catch { budget = framer.budget; throw error }
-        var events: [SOFrameEvent] = []
-        events.reserveCapacity(document.frames.count)
-        for frame in document.frames {
-            try budget.step(.validation)
-            guard frame.span.start.identity === source.identity, frame.body.start.identity === source.identity,
-                  frame.span.contains(frame.body) else { throw SPFailure.invalidOwnership }
-            let range = frame.span.range
-            let start = range.lowerBound, end = range.upperBound
-            let isFrame = end - start >= 4 && source.bytes[start] == 123 &&
-                (source.bytes[start + 1] == 123 || source.bytes[start + 1] == 37)
-            let leftTrim = isFrame && source.bytes[start + 2] == 45
-            let rightTrim = isFrame && source.bytes[end - 3] == 45
-            let protection: SOProtection
-            if frame.executable { protection = .none }
-            else {
-                switch frame.kind {
-                case "text": protection = .none
-                case "quoted": protection = .quoted
-                case "comment": protection = .comment
-                case "raw": protection = .raw
-                case "doc": protection = .doc
-                case "inert tag": protection = .inertTag
-                case "inline comment": protection = .inlineComment
-                default: throw SPFailure.invalidOwnership
-                }
-            }
-            var event = SOFrameEvent(complete: range, body: frame.body.range,
-                                     parent: frame.parent, protection: protection, leftTrim: leftTrim, rightTrim: rightTrim)
-            if frame.parent != nil && !frame.executable {
-                switch frame.kind {
-                case "quoted": event.role = .quoted
-                case "comment": event.role = .nestedComment
-                case "raw": event.role = .nestedRaw
-                case "doc": event.role = .nestedDoc
-                case "inert tag": event.role = .inertTag
-                case "inline comment": event.role = .inlineComment
-                default: throw SPFailure.invalidOwnership
-                }
-            }
-            events.append(event)
-        }
-        let identity = SOTapeIdentity()
-        var parts: [SOFramePart] = []
-        parts.reserveCapacity(document.parts.count)
-        var seen = [Bool](repeating: false, count: events.count)
-        for part in document.parts {
-            try budget.step(.validation)
-            guard events.indices.contains(part.frame), !seen[part.frame] else { throw SPFailure.invalidOwnership }
-            seen[part.frame] = true
-            if let visible = part.visible {
-                guard let span = source.span(visible.lowerBound, visible.upperBound),
-                      document.frames[part.frame].span.contains(span) else { throw SPFailure.invalidOwnership }
-            }
-            let role: SOFrameRole
-            switch part.kind {
-            case .text: role = .text
-            case .output: role = .output
-            case .tag: role = .tag
-            case .raw: role = .raw
-            case .opaque: role = .opaque
-            case .liquid: role = .liquid
-            case .statement: role = .statement
-            }
-            events[part.frame].role = role
-            parts.append(SOFramePart(role: role, frame: part.frame, visible: part.visible, sourceIdentity: source.identity, tapeIdentity: identity))
-        }
-        try Task.checkCancellation()
-        return SOFrameTape(source: source, identity: identity, events: events, parts: parts)
-    }
 }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Isolated direct-assembly experiment. Not linked by the production package.
+// Sole native assembly and validated compilation entry.
 
 struct SODirectResult {
     let template: LiquidTemplate
@@ -230,27 +230,6 @@ private struct SODirectBlock {
 // Own the scanner's tape and budget together so a fresh budget cannot be
 // substituted between the S1 text slice and S2 assembly. Consumption forbids
 // reusing this invocation; neither type is a public runtime interface.
-struct SOFusedInvocation: ~Copyable {
-    private let tape: SOFrameTape
-    private let limits: LiquidLimits
-    private let budget: SPBudget
-
-    init(text: String, name: String, limits: LiquidLimits, workCeiling: Int? = nil,
-         checkpoint: (@Sendable (SPPhase, Int) -> Void)? = nil) throws {
-        try limits.validate()
-        try Task.checkCancellation()
-        var budget = SPBudget(bytes: text.utf8.count, ceiling: workCeiling, checkpoint: checkpoint)
-        tape = try SOFrameTape.fusedTextOnly(text: text, name: name, limits: limits, budget: &budget)
-        self.limits = limits
-        self.budget = budget
-    }
-
-    consuming func finish(mode: LiquidSyntaxMode) throws -> SODirectResult {
-        var parser = try SODirectAssembly(sealedTape: tape, mode: mode, limits: limits, budget: budget)
-        return try parser.parseDirect(tape: tape)
-    }
-}
-
 // Native S1/S2 path: the legacy framing adapter is never invoked.
 // A rejected quote carries no tape and cannot reach direct assembly.
 private enum SONativeFrameAdmission {
@@ -313,10 +292,8 @@ struct SONativeInvocation: ~Copyable {
     }
 }
 
-// The production cutover will use this single internal compile entry.
-// It retains the caller's exact logical source identity and returns only
-// the AST validated by the native invocation, never an unchecked tree.
-// No production caller is switched by introducing this seam.
+// The sole internal source compile entry. It retains the caller's exact
+// logical source identity and returns only the native validated AST.
 enum SONativeCompiler {
     static func compile(_ source: String, diagnosticIdentity: DiagnosticSourceIdentity,
                         mode: LiquidSyntaxMode, extensionProfile: LiquidExtensionProfile,
@@ -327,34 +304,8 @@ enum SONativeCompiler {
     }
 }
 
-// Historical comparison entry. No native invocation calls this adapter.
-// Preserve the original framer and error projection, and return consumed
-// work/recovery state to the historical caller even when assembly throws.
-extension SPParser {
-    mutating func parseDirect() throws -> SODirectResult {
-        do {
-            recoveries.removeAll(keepingCapacity: true)
-            let tape = try SOFrameTape.experimentalFraming(source: source, maxDepth: limits.nestingDepth, budget: &budget)
-            var assembly = SODirectAssembly(source: source, mode: mode, extensionProfile: extensionProfile,
-                                            limits: limits, budget: budget, afterCompletion: afterCompletion,
-                                            conditionCheckpoint: conditionCheckpoint,
-                                            recoveryCheckpoint: recoveryCheckpoint,
-                                            blockCheckpoint: blockCheckpoint)
-            defer {
-                budget = assembly.budget
-                recoveries = assembly.recoveries
-            }
-            return try assembly.parseDirect(tape: tape)
-        } catch SPFailure.syntax(let message, let offset) {
-            throw LiquidError.syntax(message: message, line: source.line(at: offset), column: source.column(at: offset))
-        }
-    }
-}
-
 // Native final validation: one iterative traversal integrates the existing
-// node/expressions depth contract with the invocation's work budget. This is
-// the candidate replacement for validateTemplate at production extraction.
-// Historical validation remains in the unchanged comparison route.
+// node/expressions depth contract with the invocation's work budget.
 enum SONativeASTValidation {
     static func validate(_ ast: ASTNode, limits: LiquidLimits, budget: inout SPBudget) throws {
         var nodes: [(ASTNode, Int)] = [(ast, 0)]
@@ -487,25 +438,8 @@ private struct SODirectAssembly: SPAssemblyContext {
     var recoveries: [SPRecovery] = []
     private var conditionalTailGrant: SOConditionalTailGrant?
 
-    init(source: SPSourceBuffer, mode: LiquidSyntaxMode,
-         extensionProfile: LiquidExtensionProfile, limits: LiquidLimits, budget: SPBudget,
-         afterCompletion: (@Sendable () -> Void)? = nil,
-         conditionCheckpoint: (@Sendable (String, Int) -> Void)? = nil,
-         recoveryCheckpoint: (@Sendable (String, Int) -> Void)? = nil,
-         blockCheckpoint: (@Sendable (String, Int) -> Void)? = nil) {
-        self.source = source
-        self.mode = mode
-        self.extensionProfile = extensionProfile
-        self.limits = limits
-        self.budget = budget
-        self.afterCompletion = afterCompletion
-        self.conditionCheckpoint = conditionCheckpoint
-        self.recoveryCheckpoint = recoveryCheckpoint
-        self.blockCheckpoint = blockCheckpoint
-    }
-
     // The budget is the invocation-owned budget returned by source admission
-    // and framing. This initializer remains internal to the experiment.
+    // and framing. Only the sealed invocation can enter assembly.
     fileprivate init(sealedTape: SOFrameTape, mode: LiquidSyntaxMode,
                      extensionProfile: LiquidExtensionProfile = .standard,
                      limits: LiquidLimits, budget: SPBudget) throws {
@@ -524,12 +458,11 @@ private struct SODirectAssembly: SPAssemblyContext {
         blockCheckpoint = nil
     }
 
-    fileprivate mutating func parseDirect(tape: SOFrameTape, retainingDiagnostics: Bool = false) throws -> SODirectResult {
+    fileprivate mutating func parseDirect(tape: SOFrameTape, retainingDiagnostics: Bool) throws -> SODirectResult {
         do { return try assembleDirect(tape) }
         catch SPFailure.syntax(let message, let offset) {
             throw LiquidError.syntax(message: message, line: source.line(at: offset), column: source.column(at: offset))
         } catch let diagnostic as SONativeDiagnostic where !retainingDiagnostics {
-            // Preserve the historical comparison and fused-text error contract.
             throw diagnostic.projected()
         }
     }
@@ -550,7 +483,6 @@ private struct SODirectAssembly: SPAssemblyContext {
         var statements: [ASTNode] = []
         var liquidParent: Int?
         var blocks: [SODirectBlock] = []
-        var sawBlock = false
         func append(_ node: ASTNode) throws {
             if !blocks.isEmpty { try budget.step(.validation) }
             if let last = blocks.indices.last, blocks[last].liquidParent == liquidParent {
@@ -597,15 +529,14 @@ private struct SODirectAssembly: SPAssemblyContext {
                     throw diagnostic
                 }
                 let payload = try tape.ownedPayload(frame: part.frame, source: source, conditionalGrant: conditionalTailGrant)
-                let rootTag = tape.hasNativeAuthority && frame.role == .tag && liquidParent == nil && blocks.isEmpty
+                let rootTag = frame.role == .tag && liquidParent == nil && blocks.isEmpty
                 let parts = try tagParts(payload.range, rejectionMode: rootTag && !frame.rightTrim ? mode : nil,
                                          rejectionDepth: limits.nestingDepth)
                 // The retained lexer maps elseif/else_if to the elsif token.
                 // Only canonicalize that dispatch identity; preserve the
                 // actual header span and spelling. Historical direct probes
                 // retain their old policy.
-                let dispatchName = tape.hasNativeAuthority &&
-                    SPExpressionReader.headerKeyword(parts.name) == "elsif" ? "elsif" : parts.name
+                let dispatchName =                     SPExpressionReader.headerKeyword(parts.name) == "elsif" ? "elsif" : parts.name
                 switch SODirectDirective(dispatchName) {
                 case .open(let kind):
                     guard blocks.count + 1 < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
@@ -636,7 +567,6 @@ private struct SODirectAssembly: SPAssemblyContext {
                     }
                     blocks.append(SODirectBlock(content: content, opening: opening, liquidParent: liquidParent,
                                                 bodyStart: frame.complete.upperBound, lastEnd: frame.complete.upperBound))
-                    sawBlock = true
                 case .elsif, .otherwise, .when:
                     // The current typed block alone grants branch authority.
                     guard let last = blocks.indices.last, blocks[last].liquidParent == liquidParent else {
@@ -651,7 +581,7 @@ private struct SODirectAssembly: SPAssemblyContext {
                     case .conditional(let state):
                         guard dispatchName != "when" else {
                             try rejectContextualDirective(dispatchName, parts: parts, frame: frame,
-                                project: tape.hasNativeAuthority && blocks.count == 1 && liquidParent == nil,
+                                project: blocks.count == 1 && liquidParent == nil,
                                 fallback: "Unexpected branch directive")
                         }
                         if dispatchName == "else" {
@@ -693,7 +623,7 @@ private struct SODirectAssembly: SPAssemblyContext {
                     guard blocks[last].kind == kind else {
                         let conditional = blocks[last].kind == .conditional || blocks[last].kind == .unless
                         try rejectContextualDirective(dispatchName, parts: parts, frame: frame,
-                            project: tape.hasNativeAuthority && conditional && blocks.count == 1 && liquidParent == nil,
+                            project: conditional && blocks.count == 1 && liquidParent == nil,
                             fallback: "Mismatched closing directive")
                     }
                     switch kind {
@@ -718,9 +648,9 @@ private struct SODirectAssembly: SPAssemblyContext {
                     let directConditional = blocks.count == 1 && liquidParent == nil &&
                         (blocks.last?.kind == .conditional || blocks.last?.kind == .unless)
                     try append(directStatement(parts, in: payload, frame: frame,
-                                               plainUnknownDiagnostic: tape.hasNativeAuthority && blocks.isEmpty,
+                                               plainUnknownDiagnostic: blocks.isEmpty,
                                                nativeSimpleMarkupDiagnostic: rootTag ||
-                                                    (tape.hasNativeAuthority && directConditional && frame.role == .tag)))
+                                                    (directConditional && frame.role == .tag)))
                 }
             case .liquid:
                 guard frame.payload != nil else { throw SPFailure.invalidOwnership }
@@ -740,17 +670,10 @@ private struct SODirectAssembly: SPAssemblyContext {
             throw SPFailure.syntax(block.kind.unclosedMessage, block.opening)
         }
         let ast = ASTNode.template(nodes)
-        if tape.hasNativeAuthority {
-            try SONativeASTValidation.validate(ast, limits: limits, budget: &budget)
-        } else {
-            // Frozen historical/fused comparison behavior; not a native fallback.
-            if sawBlock || !recoveries.isEmpty { try validateRecoveryASTWork(ast) }
-            if sawBlock { blockCheckpoint?("final-validation", source.bytes.count); try Task.checkCancellation() }
-            try validateTemplate(ast, limits: limits)
-        }
+        try SONativeASTValidation.validate(ast, limits: limits, budget: &budget)
         try budget.step(.completion)
         afterCompletion?()
-        if tape.hasNativeAuthority { try Task.checkCancellation() }
+        try Task.checkCancellation()
         return SODirectResult(template: LiquidTemplate(spDirectAST: ast, original: source.text, mode: mode,
                                                        extensionProfile: extensionProfile),
                               tape: tape, work: budget.work, recoveries: recoveries)

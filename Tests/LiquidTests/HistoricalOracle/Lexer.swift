@@ -8,6 +8,10 @@
 //
 
 import Foundation
+#if !SWIFT_LIQUID_STANDALONE_ORACLE
+@testable import Liquid
+#endif
+// Frozen test-only oracle from 602ef77b8260dba596b8c8dee0f789033b7358fb. Never a Liquid target input.
 
 private enum LexerContext {
     case text        // Outside of any Liquid constructs

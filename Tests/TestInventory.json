@@ -456,7 +456,11 @@
     "LiquidTests.TestRendezvousGateTests/cancellationBeforeBarrierEntryReleasesSuspendedPeer()": null,
     "LiquidTests.TestRendezvousGateTests/cancellationDuringBarrierWaitReleasesAllPeers()": null,
     "LiquidTests.TestRendezvousGateTests/cancellationFromThrowingBarrierParticipantDrainsPeers()": null,
-    "LiquidTests.CommentDelimiterCompatibilityTests/nestedCommentsInsideLiquidKeepTheOuterCommentOpen()": null
+    "LiquidTests.CommentDelimiterCompatibilityTests/nestedCommentsInsideLiquidKeepTheOuterCommentOpen()": null,
+    "LiquidTests.SourceCompilationProjectionTests/parseWorkUsesExistingResourceAndExplicitCompilationBoundary()": null,
+    "LiquidTests.SourceCompilationProjectionTests/syntaxAndOtherResourcesRetainExistingProjection()": null,
+    "LiquidTests.SourceCompilationProjectionTests/cliRootPartialAndDependencyProjection()": null,
+    "LiquidTests.SourceCompilationProjectionTests/callbackThrownParseWorkRemainsForeignInBothPolicies()": null
   },
   "quotedReviewedFunctions": [
     "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()",

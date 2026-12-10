@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Experimental grammar over the body of a validated executable frame.
+// Source-owned grammar over the body of a validated executable frame.
 
 import Foundation
 

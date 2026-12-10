@@ -24,12 +24,12 @@
     },
     {
       "source": "Sources/LiquidLexer/Lexer.swift",
-      "destination": "Sources/Liquid/Syntax/Lexer.swift",
+      "destination": "Tests/LiquidTests/HistoricalOracle/Lexer.swift",
       "upstreamSHA256": "7449d2a85e0726c9b034778a7a71785137220958cf2fb8629578a44fad55043c"
     },
     {
       "source": "Sources/LiquidParser/Parser.swift",
-      "destination": "Sources/Liquid/Syntax/Parser.swift",
+      "destination": "Tests/LiquidTests/HistoricalOracle/Parser.swift",
       "upstreamSHA256": "75e7ed3b1fd1b43568d2e9bb7f4b44508f552287a4dd6dd1663a8bca7cf25a2b"
     },
     {
@@ -155,8 +155,14 @@
     {
       "area": "SP02.3b primitive numeric sort precision",
       "scopeDecision": "Keep native integer and finite mixed numeric comparisons exact in the existing scalar sort comparator; preserve other admissions and fallbacks.",
-      "changes": ["Use direct integer comparison and the established mixed Int/Double helper instead of rounding integer operands through Double."],
-      "files": ["Sources/Liquid/Rendering/Renderer+Utilities.swift", "Tests/LiquidTests/ExactScalarSortTests.swift", "Documentation/Architecture/SourceParser/SP023B-SCALAR.md"],
+      "changes": [
+        "Use direct integer comparison and the established mixed Int/Double helper instead of rounding integer operands through Double."
+      ],
+      "files": [
+        "Sources/Liquid/Rendering/Renderer+Utilities.swift",
+        "Tests/LiquidTests/ExactScalarSortTests.swift",
+        "Documentation/Architecture/SourceParser/SP023B-SCALAR.md"
+      ],
       "qualification": "Separate reference-backed RED/GREEN and combined qualification required."
     },
     {
@@ -193,15 +199,27 @@
     {
       "area": "SP02.3b exact property-sort mixed ordering",
       "scopeDecision": "Use the existing exact mixed Int/Double comparison only for native finite numeric property keys, retaining all other sort paths.",
-      "changes": ["Keep integer precision and correctly reverse mixed comparisons without changing property admission or nonfinite handling."],
-      "files": ["Sources/Liquid/Rendering/Renderer+FilterHelpers.swift", "Tests/LiquidTests/ExactPropertySortTests.swift", "Documentation/Architecture/SourceParser/SP023B.md"],
+      "changes": [
+        "Keep integer precision and correctly reverse mixed comparisons without changing property admission or nonfinite handling."
+      ],
+      "files": [
+        "Sources/Liquid/Rendering/Renderer+FilterHelpers.swift",
+        "Tests/LiquidTests/ExactPropertySortTests.swift",
+        "Documentation/Architecture/SourceParser/SP023B.md"
+      ],
       "qualification": "Independent source-bound property-sort regression and qualification; reconcile separately with SP02.5."
     },
     {
       "area": "SP02.2c range integer-text domain",
       "scopeDecision": "Reject recognized overflowing signed integer prefixes in range endpoints rather than silently rounding them through Double; retain finite-decimal and nonnumeric handling.",
-      "changes": ["Distinguish a missing integer prefix from an out-of-domain prefix and preserve the existing range error and evaluation precedence."],
-      "files": ["Sources/Liquid/Rendering/Renderer+Expressions.swift", "Tests/LiquidTests/RangeIntegerDomainTests.swift", "Documentation/Architecture/SourceParser/SP022C.md"],
+      "changes": [
+        "Distinguish a missing integer prefix from an out-of-domain prefix and preserve the existing range error and evaluation precedence."
+      ],
+      "files": [
+        "Sources/Liquid/Rendering/Renderer+Expressions.swift",
+        "Tests/LiquidTests/RangeIntegerDomainTests.swift",
+        "Documentation/Architecture/SourceParser/SP022C.md"
+      ],
       "qualification": "Independent source-bound integer-prefix regression and qualification; reconcile separately with SP02.5."
     },
     {
@@ -3506,14 +3524,37 @@
         "Retain existing parsed-partial and dependency dictionary paths, schema meanings and compatibility inspection routes."
       ],
       "files": [
-        "Sources/Liquid/LiquidEngine.swift", "Sources/Liquid/LiquidReport.swift", "Sources/Liquid/LiquidDependencyInspection.swift",
-        "Sources/Liquid/Rendering/Renderer+ControlFlow.swift", "Sources/Liquid/Rendering/Renderer+NodeRendering.swift",
-        "Sources/LiquidCLI/CLICommandModel.swift", "Sources/LiquidCLI/CLIDiagnostics.swift", "Sources/LiquidCLI/CLIFileSafety.swift",
-        "Sources/LiquidCLI/CLIReleaseIdentity.swift", "Sources/LiquidCLI/LiquidCommand.swift", "Sources/LiquidCLI/DependencyCommand.swift", "Sources/LiquidCLI/MetricsFile.swift",
-        "Tests/LiquidTests/APII01ReportTests.swift", "Tests/LiquidTests/APII02ProvenanceTests.swift", "Tests/LiquidTests/CLIDiagnosticProjectionTests.swift", "Tests/TestInventory.json", "Package.swift",
-        "Scripts/check_cli.py", "Scripts/check_dependencies.py", "Scripts/check_api_i02_cli.py", "Scripts/check_api_i02_extended.py", "Scripts/check_cli_documentation.py", "Scripts/cli_release_identity.py", "Scripts/ci.py",
-        "Documentation/CLI.md", "Documentation/CLI-Migration-3.0.md", "Documentation/ReportRendering.md", "Documentation/Architecture/PublicSurface/API-I02/IMPLEMENTATION-NOTES.md",
-        "Sources/Liquid/Documentation.docc/CommandLine.md", "README.md", "Examples/READMEConsumer/Sources/LiquidREADMEConsumer/main.swift"
+        "Sources/Liquid/LiquidEngine.swift",
+        "Sources/Liquid/LiquidReport.swift",
+        "Sources/Liquid/LiquidDependencyInspection.swift",
+        "Sources/Liquid/Rendering/Renderer+ControlFlow.swift",
+        "Sources/Liquid/Rendering/Renderer+NodeRendering.swift",
+        "Sources/LiquidCLI/CLICommandModel.swift",
+        "Sources/LiquidCLI/CLIDiagnostics.swift",
+        "Sources/LiquidCLI/CLIFileSafety.swift",
+        "Sources/LiquidCLI/CLIReleaseIdentity.swift",
+        "Sources/LiquidCLI/LiquidCommand.swift",
+        "Sources/LiquidCLI/DependencyCommand.swift",
+        "Sources/LiquidCLI/MetricsFile.swift",
+        "Tests/LiquidTests/APII01ReportTests.swift",
+        "Tests/LiquidTests/APII02ProvenanceTests.swift",
+        "Tests/LiquidTests/CLIDiagnosticProjectionTests.swift",
+        "Tests/TestInventory.json",
+        "Package.swift",
+        "Scripts/check_cli.py",
+        "Scripts/check_dependencies.py",
+        "Scripts/check_api_i02_cli.py",
+        "Scripts/check_api_i02_extended.py",
+        "Scripts/check_cli_documentation.py",
+        "Scripts/cli_release_identity.py",
+        "Scripts/ci.py",
+        "Documentation/CLI.md",
+        "Documentation/CLI-Migration-3.0.md",
+        "Documentation/ReportRendering.md",
+        "Documentation/Architecture/PublicSurface/API-I02/IMPLEMENTATION-NOTES.md",
+        "Sources/Liquid/Documentation.docc/CommandLine.md",
+        "README.md",
+        "Examples/READMEConsumer/Sources/LiquidREADMEConsumer/main.swift"
       ]
     },
     {
@@ -3532,6 +3573,27 @@
         "Scripts/ci.py"
       ],
       "qualification": "Isolated differential comparison on Linux Swift 6.2.1: 1,460,800 input comparisons, zero observed differences; isolated short-pattern ASan control exit 0. Exact integrated Swift 6.4.2 target replay and performance remain required."
+    },
+    {
+      "area": "SP04 source-owned production parser cutover candidate",
+      "scopeDecision": "Replace the sole template compilation implementation on the isolated work/v3-production-cutover branch; preserve the historical comparator and public behavior obligations. G1 owner-reported finite and cumulative replay complete; formal policy review, actual integrated product qualification and release admission remain open.",
+      "changes": [
+        "Physically extract native original source/budget, frame tape, expression reader and validated assembly; remove fused/experimental framing and historical SPParser from compiled sources.",
+        "Move the frozen legacy Lexer and Parser to the test target only, preserving direct historical token assertions. Standalone comparisons must not compare the product with itself.",
+        "Use the existing source-aware compilation seam for all public/package routes. No runtime fallback, no package product/dependency change.",
+        "Reconcile four already existing projection function IDs. Actual cutover build and broad tests remain mandatory; unsupported and internal failures must not be reclassified as successful compatibility."
+      ],
+      "files": [
+        "Sources/Liquid/Syntax/SourceOwned/SourceBuffer.swift",
+        "Sources/Liquid/Syntax/SourceOwned/FrameTape.swift",
+        "Sources/Liquid/Syntax/SourceOwned/ExpressionReader.swift",
+        "Sources/Liquid/Syntax/SourceOwned/DirectAssembly.swift",
+        "Sources/Liquid/LiquidTemplate.swift",
+        "Tests/LiquidTests/HistoricalOracle/Lexer.swift",
+        "Tests/LiquidTests/HistoricalOracle/Parser.swift",
+        "Tests/TestInventory.json"
+      ],
+      "qualification": "Owner-reported 798/798 and 1348/1348 at exact parent 602ef77b8260dba596b8c8dee0f789033b7358fb. No transfer of native execution evidence to the integrated product. Existing historical core and controls remain in immutable parent."
     }
   ]
 }

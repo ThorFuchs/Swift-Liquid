@@ -48,9 +48,7 @@ public struct LiquidTemplate: Sendable {
                       limits: limits, diagnosticIdentity: identity)
     }
 
-    // SP04 replaces the implementation at this single seam. All public and
-    // package callers share it; until G1 admission it retains the existing
-    // parser authority and validation order.
+    // All public and package source callers share the sole native compiler.
     private init(_ source: String, syntaxMode: LiquidSyntaxMode,
                  extensionProfile: LiquidExtensionProfile, limits: LiquidLimits,
                  diagnosticIdentity: DiagnosticSourceIdentity) throws {
@@ -61,10 +59,8 @@ public struct LiquidTemplate: Sendable {
         self.syntaxMode = syntaxMode
         self.extensionProfile = extensionProfile
         do {
-            let tokens = try Lexer(source, sourceProvenance: .original(diagnosticIdentity), syntaxMode: syntaxMode, extensionProfile: extensionProfile).tokenize()
-            self.ast = try Parser(consuming: tokens, source: source, sourceProvenance: .original(diagnosticIdentity), syntaxMode: syntaxMode, extensionProfile: extensionProfile, maxNestingDepth: limits.nestingDepth).parse()
-            try validateTemplate(ast, limits: limits)
-            try Task.checkCancellation()
+            self.ast = try SONativeCompiler.compile(source, diagnosticIdentity: diagnosticIdentity,
+                mode: syntaxMode, extensionProfile: extensionProfile, limits: limits)
         } catch { throw publicError(error) }
     }
 }
