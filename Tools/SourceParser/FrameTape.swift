@@ -301,11 +301,11 @@ struct SOExpressionReader {
     }
     mutating func expression(allowEmpty: Bool = false, assignmentRHS: Bool = false,
                              checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> SPExpressionOutcome {
+        // No grant survives a rejected or subsequent illegal entry.
+        conditionalGrant = nil
         guard allowEmpty == completeOutput, !(completeOutput && assignmentRHS) else {
             return .rejected(.invalidOwnership)
         }
-        // No grant survives a rejected or subsequent illegal entry.
-        conditionalGrant = nil
         let outcome: SPExpressionOutcome
         do {
             outcome = try reader.expression(allowEmpty: allowEmpty, assignmentRHS: assignmentRHS, checkpoint: checkpoint)
@@ -438,10 +438,9 @@ struct SOFrameTape {
                                      identity: diagnosticIdentity)
         }
 
-        // A conditional quote may be discharged only in the final
-        // executable output. Prove that the remainder is ordinary text
-        // with no same-delimiter match and no structural opener. Do not
-        // expose a different executable frame under an unratified boundary.
+        // The original literal-tail proof remains unchanged. The separate
+        // conditional continuation proof below can structurally index one
+        // bounded later owner but cannot issue an executable payload.
         // Lookahead is charged and never moves or resets the native cursor.
         func plainTail(after close: Int, delimiter: UInt8) throws -> Bool {
             var scan = close + 2
@@ -501,6 +500,8 @@ struct SOFrameTape {
                 // single ordinary ASCII identifier-shaped literal. In
                 // strict2 its closing quote is the actual unmatched token.
                 let content = scan
+                guard let first = try byte(), (65...90).contains(first) ||
+                      (97...122).contains(first) || first == 95 else { return nil }
                 while let b = try byte(), (65...90).contains(b) || (97...122).contains(b) ||
                         (48...57).contains(b) || b == 95 { scan += 1 }
                 guard scan > content, try byte() == quote else { return nil }
