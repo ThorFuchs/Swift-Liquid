@@ -465,6 +465,7 @@ private struct SODirectAssembly: SPAssemblyContext {
     let recoveryCheckpoint: (@Sendable (String, Int) -> Void)?
     let blockCheckpoint: (@Sendable (String, Int) -> Void)?
     var recoveries: [SPRecovery] = []
+    private var conditionalTailGrant: SOConditionalTailGrant?
 
     init(source: SPSourceBuffer, mode: LiquidSyntaxMode,
          extensionProfile: LiquidExtensionProfile, limits: LiquidLimits, budget: SPBudget,
@@ -524,6 +525,7 @@ private struct SODirectAssembly: SPAssemblyContext {
     private mutating func assembleDirect(_ tape: SOFrameTape) throws -> SODirectResult {
         guard source.identity === tape.sourceBuffer.identity else { throw SPFailure.invalidOwnership }
         recoveries.removeAll(keepingCapacity: true)
+        conditionalTailGrant = nil
         var nodes: [ASTNode] = []
         var statements: [ASTNode] = []
         var liquidParent: Int?
@@ -563,11 +565,11 @@ private struct SODirectAssembly: SPAssemblyContext {
             case .opaque:
                 if liquidParent == nil { try append(.comment) }
             case .output:
-                let payload = try tape.ownedPayload(frame: part.frame, source: source)
+                let payload = try tape.ownedPayload(frame: part.frame, source: source, conditionalGrant: conditionalTailGrant)
                 try append(.output(try directExpression(payload, allowEmpty: true,
                                                        lexicalOwner: .output(frame)), location: location(opening)))
             case .tag, .statement:
-                let payload = try tape.ownedPayload(frame: part.frame, source: source)
+                let payload = try tape.ownedPayload(frame: part.frame, source: source, conditionalGrant: conditionalTailGrant)
                 let rootTag = tape.hasNativeAuthority && frame.role == .tag && liquidParent == nil && blocks.isEmpty
                 let parts = try tagParts(payload.range, rejectionMode: rootTag && !frame.rightTrim ? mode : nil,
                                          rejectionDepth: limits.nestingDepth)
@@ -765,6 +767,10 @@ private struct SODirectAssembly: SPAssemblyContext {
                 guard witness.span.start.identity === source.identity,
                       payload.range.lowerBound <= witness.span.range.lowerBound,
                       witness.span.range.upperBound <= payload.range.upperBound else { throw SPFailure.invalidOwnership }
+            }
+            if let grant = expression.conditionalGrant {
+                guard conditionalTailGrant == nil else { throw SPFailure.invalidOwnership }
+                conditionalTailGrant = grant
             }
             recoveries.append(contentsOf: witnesses)
             return value

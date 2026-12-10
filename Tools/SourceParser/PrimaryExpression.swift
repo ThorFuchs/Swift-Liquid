@@ -474,7 +474,7 @@ struct SPExpressionReader {
                              checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> SPExpressionOutcome {
         do {
             if let quote = terminalStrayQuote {
-                guard allowEmpty, !assignmentRHS, plainOutputEnd,
+                guard allowEmpty, !assignmentRHS, plainOutputEnd || nativeOutputGrammar,
                       mode == .lax || ownedOutputDiagnostics else {
                     throw SPFailure.syntax("Unclosed owned frame", quote)
                 }
@@ -815,7 +815,7 @@ struct SPExpressionReader {
         let quoteEnd = cursor.offset
         try skipRecoveryWhitespace()
         if terminalStrayQuote == start {
-            guard plainOutputEnd,
+            guard plainOutputEnd || nativeOutputGrammar,
                   cursor.current == nil || (nativeOutputGrammar && cursor.current == 124),
                   let span = cursor.source.span(start, quoteEnd), cursor.span.contains(span) else {
                 throw SPFailure.invalidOwnership

@@ -129,6 +129,29 @@ fileprivate enum SOOutputAuthority: Equatable {
     case none, historical, native
 }
 
+// A candidate may prove the position of a later owner without authorizing
+// its payload. The complete reader alone issues this tape-bound grant after
+// the existing exact, ordered recovery-witness validation succeeds.
+struct SOConditionalTailGrant {
+    fileprivate let tape: SOTapeIdentity
+    fileprivate let frame: Int
+    fileprivate init(tape: SOTapeIdentity, frame: Int) {
+        self.tape = tape
+        self.frame = frame
+    }
+}
+
+fileprivate struct SOConditionalQuoteBoundary {
+    let frame: Int
+    let offset: Int
+    let close: Int
+    let laterFrameStart: Int?
+    // Rejection-only: the retained strict2 lexer can pair the first
+    // extra quote with the next output's opening quote, then encounter
+    // its genuine unmatched closing quote outside the first raw frame.
+    let strict2UnmappedQuote: Int?
+}
+
 // Only a sealed tape can mint this wrapper. Checked source spans alone
 // cannot be passed to SOExpressionReader as executable payloads.
 struct SOOwnedPayload {
@@ -145,14 +168,19 @@ struct SOOwnedPayload {
     // Native policy provenance survives checked children, but does not
     // confer complete-output authority, a new frame, or a delimiter.
     fileprivate let nativeGrammar: Bool
+    fileprivate let conditionalTape: SOTapeIdentity?
+    fileprivate let conditionalBoundary: SOConditionalQuoteBoundary?
     fileprivate init(_ span: SPSourceSpan, plainOutputEnd: Bool = false,
                      terminalStrayQuote: Int? = nil, outputAuthority: SOOutputAuthority = .none,
-                     nativeGrammar: Bool = false) {
+                     nativeGrammar: Bool = false, conditionalTape: SOTapeIdentity? = nil,
+                     conditionalBoundary: SOConditionalQuoteBoundary? = nil) {
         self.span = span
         self.plainOutputEnd = plainOutputEnd
         self.terminalStrayQuote = terminalStrayQuote
         self.outputAuthority = outputAuthority
         self.nativeGrammar = nativeGrammar
+        self.conditionalTape = conditionalTape
+        self.conditionalBoundary = conditionalBoundary
     }
     var range: Range<Int> { span.range }
 
@@ -171,6 +199,8 @@ struct SOExpressionReader {
     private var reader: SPExpressionReader
     private let owner: SOOwnedPayload
     private let completeOutput: Bool
+    private let mode: LiquidSyntaxMode
+    private(set) var conditionalGrant: SOConditionalTailGrant?
     init(source: SPSourceBuffer, payload: SOOwnedPayload, mode: LiquidSyntaxMode,
          extensionProfile: LiquidExtensionProfile = .standard,
          depthLimit: Int, budget: SPBudget, completeOutput: Bool = false,
@@ -181,6 +211,7 @@ struct SOExpressionReader {
               payload.terminalStrayQuote == nil || completeOutput else { throw SPFailure.invalidOwnership }
         owner = payload
         self.completeOutput = completeOutput
+        self.mode = mode
         reader = try SPExpressionReader(source: source, span: payload.span, mode: mode,
                                         extensionProfile: extensionProfile,
                                         depthLimit: depthLimit, budget: budget,
@@ -273,7 +304,33 @@ struct SOExpressionReader {
         guard allowEmpty == completeOutput, !(completeOutput && assignmentRHS) else {
             return .rejected(.invalidOwnership)
         }
-        return try reader.expression(allowEmpty: allowEmpty, assignmentRHS: assignmentRHS, checkpoint: checkpoint)
+        // No grant survives a rejected or subsequent illegal entry.
+        conditionalGrant = nil
+        let outcome: SPExpressionOutcome
+        do {
+            outcome = try reader.expression(allowEmpty: allowEmpty, assignmentRHS: assignmentRHS, checkpoint: checkpoint)
+        } catch let error as LexerError {
+            if mode == .strict2, let boundary = owner.conditionalBoundary,
+               let later = boundary.strict2UnmappedQuote,
+               case .unexpectedCharacter(_, let offset, _) = error,
+               offset == boundary.offset {
+                // Both quote locations were proved by framing. No later
+                // expression reader or payload participates in rejection.
+                try Task.checkCancellation()
+                throw LexerError.unterminatedString(position: later)
+            }
+            throw error
+        }
+        if let boundary = owner.conditionalBoundary, let tape = owner.conditionalTape {
+            if case .recovered = outcome {
+                guard mode == .lax, completeOutput else { throw SPFailure.invalidOwnership }
+                // SPExpressionReader.expression already validated the exact
+                // one-byte quote witness and every ordered recovery span.
+                try Task.checkCancellation()
+                conditionalGrant = SOConditionalTailGrant(tape: tape, frame: boundary.frame)
+            }
+        }
+        return outcome
     }
     mutating func condition(checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> LiquidExpression {
         try requireHeaderAuthority()
@@ -281,7 +338,7 @@ struct SOExpressionReader {
     }
 }
 
-private final class SOTapeIdentity: Sendable {}
+fileprivate final class SOTapeIdentity: Sendable {}
 
 struct SOFramePart {
     let role: SOFrameRole
@@ -303,15 +360,14 @@ struct SOFrameTape {
     private let identity: SOTapeIdentity
     private let events: [SOFrameEvent]
     private let parts: [SOFramePart]
-    // At most one unmatched quote candidate, in the final executable
-    // output. A later literal-text tail is allowed, but no later frame
-    // can gain executable authority. Keep its exact raw close on the tape,
-    // instead of enlarging every frame event.
-    private let terminalQuoteCandidate: (frame: Int, offset: Int, close: Int)?
+    // At most one provisional unmatched quote boundary. A bounded later
+    // frame may be structurally indexed, but cannot mint a payload before
+    // the complete output reader discharges the original one-byte witness.
+    private let terminalQuoteCandidate: SOConditionalQuoteBoundary?
     private let nativeAuthority: Bool
 
     private init(source: SPSourceBuffer, identity: SOTapeIdentity, events: [SOFrameEvent], parts: [SOFramePart],
-                 terminalQuoteCandidate: (frame: Int, offset: Int, close: Int)? = nil,
+                 terminalQuoteCandidate: SOConditionalQuoteBoundary? = nil,
                  nativeAuthority: Bool = false) {
         self.source = source
         self.identity = identity
@@ -358,7 +414,7 @@ struct SOFrameTape {
         var events: [SOFrameEvent] = []
         var parts: [SOFramePart] = []
         var trimNext = false
-        var terminalQuoteCandidate: (frame: Int, offset: Int, close: Int)?
+        var terminalQuoteCandidate: SOConditionalQuoteBoundary?
 
         // The admitted byte array is immutable for the invocation. Capturing
         // it avoids copying the mutable cursor (and its indexed state) for
@@ -398,20 +454,96 @@ struct SOFrameTape {
             }
             return true
         }
-        // A pipe after a possible extra quote is a candidate only if the
-        // first raw plain close precedes any same-delimiter quote. The normal
-        // frame scan must subsequently agree with this close. Leave other
-        // brace/trim ambiguities in the prior policy. If the probe fails,
-        // the ordinary active-quote scan still consumes its original bytes.
-        func unmatchedFilterClose(from pipe: Int, delimiter: UInt8) throws -> Int? {
+        // Conditional continuation proof, not another scanner authority:
+        // the existing tape must subsequently frame the same extent. Admit
+        // either the old literal tail or one immediate, lexically simple
+        // output/assignment followed only by whitespace. No operator,
+        // extra frame, quoted structural byte or executable node is
+        // admitted by this lookahead.
+        func conditionalTail(after close: Int, delimiter: UInt8) throws -> (start: Int?, unmatched: Int?)? {
+            if try plainTail(after: close, delimiter: delimiter) { return (nil, nil) }
+            var scan = close + 2
+            func byte() throws -> UInt8? {
+                try cursor.budget.step(.framing)
+                return scan < admittedBytes.count ? admittedBytes[scan] : nil
+            }
+            func space() throws {
+                while let b = try byte(), isASCIISpace(b) { scan += 1 }
+            }
+            func word() throws -> Bool {
+                guard let first = try byte(),
+                      (65...90).contains(first) || (97...122).contains(first) || first == 95 else { return false }
+                let lower = scan
+                scan += 1
+                while let b = try byte(), (65...90).contains(b) || (97...122).contains(b) ||
+                        (48...57).contains(b) || b == 95 { scan += 1 }
+                let spelling = String(decoding: admittedBytes[lower..<scan], as: UTF8.self)
+                return SOFilterNameGrammar.headerKeyword(spelling) == nil
+            }
+            func lookup() throws -> Bool {
+                guard try word() else { return false }
+                while try byte() == 46 {
+                    scan += 1
+                    guard try word() else { return false }
+                }
+                return true
+            }
+            try space()
+            let start = scan
+            let output = pair(scan, 123, 123)
+            guard output || pair(scan, 123, 37) else { return nil }
+            scan += 2
+            try space()
+            var unmatched: Int?
+            if output, let quote = try byte(), quote == 34 || quote == 39 {
+                scan += 1
+                // A same-delimiter continuation is admitted only for a
+                // single ordinary ASCII identifier-shaped literal. In
+                // strict2 its closing quote is the actual unmatched token.
+                let content = scan
+                while let b = try byte(), (65...90).contains(b) || (97...122).contains(b) ||
+                        (48...57).contains(b) || b == 95 { scan += 1 }
+                guard scan > content, try byte() == quote else { return nil }
+                if quote == delimiter { unmatched = scan }
+                scan += 1
+            } else if output {
+                guard try lookup() else { return nil }
+            } else {
+                let nameStart = scan
+                // assign is a reserved opening token, not a lookup.
+                for expected in [UInt8(97), 115, 115, 105, 103, 110] {
+                    guard try byte() == expected else { return nil }
+                    scan += 1
+                }
+                guard scan == nameStart + 6, let separator = try byte(),
+                      isASCIISpace(separator) else { return nil }
+                try space()
+                guard try word() else { return nil }
+                try space()
+                guard try byte() == 61 else { return nil }
+                scan += 1
+                try space()
+                guard try lookup() else { return nil }
+            }
+            try space()
+            guard pair(scan, output ? 125 : 37, 125) else { return nil }
+            scan += 2
+            try space()
+            guard scan == admittedBytes.count else { return nil }
+            return (start, unmatched)
+        }
+        // A pipe after an extra quote may identify a conditional close
+        // only before a matching delimiter or brace transition. The tape
+        // must agree with the exact close and its physical trim marker.
+        func unmatchedFilterClose(from pipe: Int, delimiter: UInt8) throws -> (close: Int, start: Int?, unmatched: Int?)? {
             var scan = pipe
             while scan < admittedBytes.count {
                 try cursor.budget.step(.framing)
                 let byte = admittedBytes[scan]
                 if pair(scan, 125, 125) {
-                    guard scan > pipe, admittedBytes[scan - 1] != 45,
-                          try plainTail(after: scan, delimiter: delimiter) else { return nil }
-                    return scan
+                    guard scan > pipe,
+                          let tail = try conditionalTail(after: scan, delimiter: delimiter) else { return nil }
+                    return (scan, tail.start, tail.unmatched)
                 }
                 if byte == delimiter || byte == 123 || byte == 125 { return nil }
                 scan += 1
@@ -837,24 +969,24 @@ struct SOFrameTape {
                         // the raw close retains ordinary quote framing.
                         if isOutput && possibleTerminalStrayQuote && terminalQuoteCandidate == nil {
                             if pair(position, 125, 125) {
-                                let provenTail: Bool
+                                let tail: (start: Int?, unmatched: Int?)?
                                 if position == admittedBytes.count - 2 {
-                                    provenTail = true
+                                    tail = (nil, nil)
                                 } else if sawOutputPipe {
-                                    provenTail = try plainTail(after: position, delimiter: active.1)
-                                } else {
-                                    provenTail = false
-                                }
-                                if provenTail {
-                                    terminalQuoteCandidate = (parent, active.0, position)
+                                    tail = try conditionalTail(after: position, delimiter: active.1)
+                                } else { tail = nil }
+                                if let tail {
+                                    terminalQuoteCandidate = SOConditionalQuoteBoundary(frame: parent, offset: active.0,
+                                        close: position, laterFrameStart: tail.start, strict2UnmappedQuote: tail.unmatched)
                                     bodyEnd = position
                                     quote = nil
                                     try cursor.advance(); try cursor.advance()
                                     break
                                 }
                             } else if byte == 124 && sawOutputPipe,
-                                      let close = try unmatchedFilterClose(from: position, delimiter: active.1) {
-                                terminalQuoteCandidate = (parent, active.0, close)
+                                      let proof = try unmatchedFilterClose(from: position, delimiter: active.1) {
+                                terminalQuoteCandidate = SOConditionalQuoteBoundary(frame: parent, offset: active.0,
+                                    close: proof.close, laterFrameStart: proof.start, strict2UnmappedQuote: proof.unmatched)
                                 // The original quote byte is conditional
                                 // grammar evidence, not a quoted child.
                                 // Continue the same frame at the pipe.
@@ -956,7 +1088,7 @@ struct SOFrameTape {
                 if let candidate = terminalQuoteCandidate, candidate.frame == parent {
                     // The provisional raw close is not permission to
                     // override an actual different framed delimiter.
-                    guard !rightTrim, endOfBody == candidate.close,
+                    guard endOfBody == candidate.close - (rightTrim ? 1 : 0),
                           cursor.position == candidate.close + 2 else {
                         throw SPFailure.syntax("Unclosed owned frame", start)
                     }
@@ -1013,24 +1145,41 @@ struct SOFrameTape {
             try cursor.budget.step(.validation)
             guard events.indices.contains(candidate.frame) else { throw SPFailure.invalidOwnership }
             let event = events[candidate.frame]
-            guard event.role == .output, !event.rightTrim,
+            guard event.role == .output,
                   event.complete.upperBound == candidate.close + 2,
-                  event.body.upperBound == candidate.close,
+                  event.body.upperBound == candidate.close - (event.rightTrim ? 1 : 0),
                   event.body.contains(candidate.offset),
                   pair(candidate.close, 125, 125),
                   source.bytes[candidate.offset] == 34 || source.bytes[candidate.offset] == 39 else {
                 throw SPFailure.invalidOwnership
             }
-            // Validate the structural result independently of the raw
-            // lookahead: after the conditional output only text parts
-            // may exist. No subsequent executable owner is exposed.
+            // Independently validate the single later structural owner.
+            // A plain tail can still contain only text. No payload grant
+            // exists yet, even if a later frame was successfully indexed.
             var seen = false
+            var laterCount = 0
             for part in parts {
                 try cursor.budget.step(.validation)
                 if part.frame == candidate.frame { seen = true }
-                else if seen && part.role != .text { throw SPFailure.invalidOwnership }
+                else if seen && part.role != .text {
+                    guard let expectedStart = candidate.laterFrameStart,
+                          part.role == .output || part.role == .tag,
+                          events[part.frame].parent == nil,
+                          events[part.frame].complete.lowerBound == expectedStart else {
+                        throw SPFailure.invalidOwnership
+                    }
+                    laterCount += 1
+                    if let unmatched = candidate.strict2UnmappedQuote {
+                        guard part.role == .output, events[part.frame].body.contains(unmatched),
+                              source.bytes[unmatched] == source.bytes[candidate.offset] else {
+                            throw SPFailure.invalidOwnership
+                        }
+                    }
+                }
             }
-            guard seen else { throw SPFailure.invalidOwnership }
+            guard seen, laterCount == (candidate.laterFrameStart == nil ? 0 : 1) else {
+                throw SPFailure.invalidOwnership
+            }
         }
         try Task.checkCancellation()
         return SOFrameTape(source: source, identity: identity, events: events, parts: parts,
@@ -1052,9 +1201,14 @@ struct SOFrameTape {
         guard parts.indices.contains(index) else { throw SPFailure.invalidOwnership }
         return parts[index]
     }
-    func ownedPayload(frame index: Int, source: SPSourceBuffer) throws -> SOOwnedPayload {
+    func ownedPayload(frame index: Int, source: SPSourceBuffer,
+                      conditionalGrant: SOConditionalTailGrant? = nil) throws -> SOOwnedPayload {
         guard source.identity === self.source.identity, events.indices.contains(index) else {
             throw SPFailure.invalidOwnership
+        }
+        if let candidate = terminalQuoteCandidate, index > candidate.frame {
+            guard let grant = conditionalGrant, grant.tape === identity,
+                  grant.frame == candidate.frame else { throw SPFailure.invalidOwnership }
         }
         guard events[index].protection == .none else { throw SPFailure.invalidOwnership }
         switch events[index].role {
@@ -1063,14 +1217,16 @@ struct SOFrameTape {
         }
         guard let range = events[index].payload,
               let span = source.span(range.lowerBound, range.upperBound) else { throw SPFailure.invalidOwnership }
-        let quote = terminalQuoteCandidate.flatMap { $0.frame == index ? $0.offset : nil }
+        let boundary = terminalQuoteCandidate.flatMap { $0.frame == index ? $0 : nil }
+        let quote = boundary?.offset
         let authority: SOOutputAuthority = events[index].role == .output
             ? (nativeAuthority ? .native : .historical) : .none
         return SOOwnedPayload(span, plainOutputEnd: authority != .none && !events[index].rightTrim,
-                              terminalStrayQuote: quote, outputAuthority: authority, nativeGrammar: nativeAuthority)
+                              terminalStrayQuote: quote, outputAuthority: authority, nativeGrammar: nativeAuthority,
+                              conditionalTape: boundary == nil ? nil : identity, conditionalBoundary: boundary)
     }
     func executablePayload(frame index: Int, source: SPSourceBuffer) throws -> SPSourceSpan {
-        guard terminalQuoteCandidate?.frame != index,
+        guard terminalQuoteCandidate.map({ index < $0.frame }) ?? true,
               source.identity === self.source.identity, events.indices.contains(index),
               let range = events[index].payload, let span = source.span(range.lowerBound, range.upperBound) else {
             throw SPFailure.invalidOwnership

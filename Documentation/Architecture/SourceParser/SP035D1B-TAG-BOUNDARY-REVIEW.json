@@ -3469,6 +3469,112 @@
       "contract": "Before build, validate actual R1 raw result on T7: source identity, 564 unique original tuples, exact legacy parity on 494 rows, exactly the 226 R1 targets and 268 original exact rows, 70 remaining distinct identities, no unexpected admissions or issues. Bind input receipt SHA256; compare all 564 current observations, require 20 disjoint R2 targets exact, preserve 494 exact rows and reject unexpected admission or legacy drift. Historical Ruby not rerun. Record all changed untargeted results.",
       "remaining": "48 original remaining rejection differences minus 20 R2 targets = 28, plus 22 missing clean renders = 50 intended remaining. No actual R2 counts yet. Ambiguous later/trim quotes, raw dash/pipe and invalid quote fragment with nested brace, inner liquid numeric diagnostics and raw/doc ownership compatibility remain open. Do not grant execution to ambiguous frames.",
       "decision": "Keep lax/strict named-call rejection, strict2 grammar, actual source-owned invalid-doc coordinates, and lexical-before-parser presentation on bounded proven inputs. No scope/feature expansion."
+    },
+    "w12br2OwnerReturn": {
+      "status": "PASS_W12BR2_TARGETS_OTHER_DISPOSITIONS_OPEN",
+      "source": {
+        "commit": "1404cefc1d5732a58b6facf94bb61ebdfb76de3a",
+        "tree": "4756d824cb80c4114e9d9daaefa56275c9a73e8d"
+      },
+      "receiptDirectory": "/Volumes/T7/SL-Runs/w12br2-20261210-131221-dfyXE4",
+      "toolchain": "Apple Swift 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1), driver 1.168.6, arm64-apple-macosx27.3.0",
+      "controlExit": 0,
+      "overallExit": 0,
+      "inputManifestFiles": 69,
+      "sourceCases": 94,
+      "observations": 564,
+      "exact": 514,
+      "baselineExactRetained": 494,
+      "targetExact": 20,
+      "targetMiss": 0,
+      "baselineRegression": 0,
+      "legacyDrift": 0,
+      "unexpectedAdmission": 0,
+      "issueCount": 0,
+      "different": 50,
+      "nativeSyntax": 366,
+      "nativeRendered": 172,
+      "nativeRenderedWithDiagnostics": 4,
+      "nativeUnsupported": 22,
+      "legacyCleanRenderNativeNot": 22,
+      "legacyDiagnosticRenderNativeNot": 0,
+      "referenceStatus": "HISTORICAL_ONLY_NOT_RERUN",
+      "r1Audit": {
+        "auditedRawFiles": 10,
+        "joinedRows": 564,
+        "sha256": "7925bd4b8ee7d30bf6730a56c06473c7a4c20d832bc2a626e066db6a86215d17"
+      },
+      "evidence": "Owner-pasted terminal console. Raw R2 result not independently supplied or rehashed; R3 must validate actual R2 receipt and its raw artifacts on T7 before any build."
+    },
+    "w12br3Repair": {
+      "status": "CONDITIONAL_OWNERSHIP_IMPLEMENTED_TARGET_REPLAY_PENDING",
+      "parent": {
+        "commit": "1404cefc1d5732a58b6facf94bb61ebdfb76de3a",
+        "tree": "4756d824cb80c4114e9d9daaefa56275c9a73e8d"
+      },
+      "targetedRows": 24,
+      "targets": [
+        {
+          "id": "quote-without-pair",
+          "modes": [
+            "lax",
+            "strict",
+            "strict2"
+          ],
+          "profiles": [
+            "standard",
+            "closedSystemV1"
+          ],
+          "expected": "exactLegacyObservation"
+        },
+        {
+          "id": "later-output-after-stray-quote",
+          "modes": [
+            "lax",
+            "strict",
+            "strict2"
+          ],
+          "profiles": [
+            "standard",
+            "closedSystemV1"
+          ],
+          "expected": "exactLegacyObservation"
+        },
+        {
+          "id": "later-assignment-after-stray-quote",
+          "modes": [
+            "lax",
+            "strict",
+            "strict2"
+          ],
+          "profiles": [
+            "standard",
+            "closedSystemV1"
+          ],
+          "expected": "exactLegacyObservation"
+        },
+        {
+          "id": "later-quote-delimiter",
+          "modes": [
+            "lax",
+            "strict",
+            "strict2"
+          ],
+          "profiles": [
+            "standard",
+            "closedSystemV1"
+          ],
+          "expected": "exactLegacyObservation"
+        }
+      ],
+      "baselineExactMustRemain": 514,
+      "expectedExactIfTargetsPass": 538,
+      "otherOpenRows": 26,
+      "positiveTargets": 8,
+      "negativeTargets": 16,
+      "rule": "A later frame may be structurally indexed only under the bounded conditional continuation proof; it cannot mint payload or raw executable span until a successful complete lax output read discharges the actual one-byte quote witness. Grant bound to originating tape/frame. Failed, strict, child, generic and foreign-tape entry cannot issue a grant. At most one conditional quote candidate. Trim proof does not grant plain-output recovery. Strict2 same-delimiter simple second quoted output has rejection-only proof of the actual later unmatched quote; no later payload is parsed on that path.",
+      "contract": "Validate actual R2 source and all 564 raw/derived joins, 514 exact and 50 other-open identities, original baseline and R1 SHA. All 24 targets must match prior legacy semantics, 514 prior exact preserved. Newly successful rendering allowed only on exact R3 positive targets with original Ruby output bytes and clean diagnostics; no other admission. Retain original two later frame negative grant controls and add third same-delimiter and foreign-grant controls; final W1.3 unchanged.",
+      "remaining": "If all 24 targets pass, 26 remain: 14 clean render deficits (two dash-unclosed, twelve liquid-doc/raw), 12 rejection differences (paired braces, dash quoted pipe tail, strict dash unclosed, three modes numeric liquid line). These are source identity expectations, not measured R3 results. Broader conditional continuation shapes, multiple provisional boundaries, malformed tail lexical precedence and static site dispositions remain open."
     }
   }
 }

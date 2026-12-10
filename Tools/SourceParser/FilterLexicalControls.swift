@@ -522,23 +522,66 @@ private struct Vector {
                 ownerVariants += 1
             }
             try require(ownerVariants == 2, "Complete output owner variant inventory differs")
-            // A later executable frame is still outside this bounded
-            // admission. Assert no tape at all rather than permitting an
-            // undisclosed alternative ownership partition.
+            // The original two later-frame refusal identities are retained:
+            // a structurally indexed later owner must deny all executable
+            // payload access before actual first-output discharge. Add the
+            // same-delimiter neighbor without removing either prior case.
             var laterFrameRefusals = 0
+            var dischargedLaterFrames = 0
+            var foreignGrantRefusals = 0
             for ambiguous in [
                 "{{ 'abc' | append:'x'\" }}{{ hidden.v }}",
-                "{{ 'hi there' | split:'t'\" | reverse | first }}{% assign z = hidden.v %}"
+                "{{ 'hi there' | split:'t'\" | reverse | first }}{% assign z = hidden.v %}",
+                "{{ 'abc' | append:'x'\" }}{{ \"later\" }}"
             ] {
                 let admitted = try SONativeSourceAdmission.admit(ambiguous, limit: LiquidLimits.default.sourceBytes)
                 var local = SPBudget(bytes: admitted.byteCount, ceiling: nil, checkpoint: nil)
+                let conditional = try SOFrameTape.nativeFraming(admission: admitted, name: "conditional-later-frame",
+                                                                 limits: .default, budget: &local)
+                let buffer = conditional.sourceBuffer
+                let first = try conditional.part(at: 0)
+                let later = try conditional.part(at: 1)
+                try require(first.role == .output && (later.role == .output || later.role == .tag),
+                            "Conditional frame identities")
                 do {
-                    _ = try SOFrameTape.nativeFraming(admission: admitted, name: "unratified-later-frame",
-                                                     limits: .default, budget: &local)
-                    throw FilterLexicalFailure(description: "Unratified later frame received tape")
-                } catch LiquidError.syntax { laterFrameRefusals += 1 }
+                    _ = try conditional.ownedPayload(frame: later.frame, source: buffer)
+                    throw FilterLexicalFailure(description: "Undischarged later frame issued payload")
+                } catch SPFailure.invalidOwnership { laterFrameRefusals += 1 }
+                do {
+                    _ = try conditional.executablePayload(frame: later.frame, source: buffer)
+                    throw FilterLexicalFailure(description: "Undischarged later frame issued raw span")
+                } catch SPFailure.invalidOwnership { }
+                let initial = try conditional.ownedPayload(frame: first.frame, source: buffer)
+                var reader = try SOExpressionReader(source: buffer, payload: initial, mode: .lax,
+                                                   depthLimit: 64, budget: local, completeOutput: true)
+                guard case .recovered = try reader.expression(allowEmpty: true),
+                      let grant = reader.conditionalGrant else {
+                    throw FilterLexicalFailure(description: "Complete output did not issue actual discharge")
+                }
+                _ = try conditional.ownedPayload(frame: later.frame, source: buffer, conditionalGrant: grant)
+                dischargedLaterFrames += 1
+                var otherBudget = SPBudget(bytes: admitted.byteCount, ceiling: nil, checkpoint: nil)
+                let other = try SOFrameTape.nativeFraming(admission: admitted, name: "foreign-conditional",
+                                                          limits: .default, budget: &otherBudget)
+                let foreign = try other.part(at: 1)
+                do {
+                    _ = try other.ownedPayload(frame: foreign.frame, source: other.sourceBuffer, conditionalGrant: grant)
+                    throw FilterLexicalFailure(description: "Foreign tape accepted discharge")
+                } catch SPFailure.invalidOwnership { foreignGrantRefusals += 1 }
+                for mode in [LiquidSyntaxMode.strict, .strict2] {
+                    var rejecting = try SOExpressionReader(source: buffer, payload: initial, mode: mode,
+                        depthLimit: 64, budget: local, completeOutput: true, ownedLexicalDiagnostics: true)
+                    do {
+                        let outcome = try rejecting.expression(allowEmpty: true)
+                        guard case .rejected = outcome else {
+                            throw FilterLexicalFailure(description: "Strict conditional output admitted")
+                        }
+                    } catch is LexerError { }
+                    try require(rejecting.conditionalGrant == nil, "Strict conditional output issued grant")
+                }
             }
-            try require(laterFrameRefusals == 2, "Later-frame refusal inventory")
+            try require(laterFrameRefusals == 3 && dischargedLaterFrames == 3 && foreignGrantRefusals == 3,
+                        "Conditional later-frame grant inventory")
             // A non-recoverable unclosed literal yields rejection evidence,
             // not a frame tape. Even a lax finish must not publish an AST.
             let broken = "{{ 'x' | append: 'unfinished }}"
@@ -563,7 +606,9 @@ private struct Vector {
                 "conditionalWitnessDischarged": true,
                 "ordinaryOutputVariants": ownerVariants,
                 "deniedChildOrGenericOutputEntries": ownerVariants * 3,
-                "unratifiedLaterExecutableFrameRefusals": laterFrameRefusals
+                "undischargedLaterExecutableFrameRefusals": laterFrameRefusals,
+                "dischargedLaterFrames": dischargedLaterFrames,
+                "foreignConditionalGrantRefusals": foreignGrantRefusals
             ] as [String: Any]
         } catch { report("stray-quote-owner-custody", .lax, "failed", error: String(describing: error)) }
 
