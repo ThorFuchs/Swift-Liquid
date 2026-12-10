@@ -5492,6 +5492,686 @@
         "Small safe numbers only; no unsafe legacy numeric conversion, arbitrary host callbacks or unsafe fixture evaluation.",
         "Legacy acceptance does not automatically authorize a new dialect. Compare frozen scope, reference and exact rejection/ownership contracts."
       ]
+    },
+    "w12ClosureCharacterizationReturn": {
+      "status": "OBSERVATIONS_READY_G1_OPEN",
+      "source": {
+        "commit": "255774f4e9df7e2e4f17b6688c82a22aad1fb57e",
+        "tree": "878ff3173b641d85da47279adcf730ea9ed88e74"
+      },
+      "receiptDirectory": "/Volumes/T7/SL-Runs/g1-closure-20261210-152612-HlrJ1U",
+      "result": {
+        "bytes": 392346,
+        "sha256": "eed81e094e4efdff9762466b821f6378926f89ca852d32ed0971b9f40020802c"
+      },
+      "runner": {
+        "bytes": 21672,
+        "sha256": "8ad03d1cf43fb4b1ef4846d0ab7ba8381ef4f8fda16f9512d2ffb3728a66bf57"
+      },
+      "frozenFullRecordsRetained": 564,
+      "observations": 234,
+      "sourceCases": 39,
+      "classes": {
+        "exactObservation": 72,
+        "nativeUnsupportedRejection": 72,
+        "legacyAdmissionNativeNot": 54,
+        "nativeAdmissionLegacyNot": 2,
+        "diagnosticOrOtherDifference": 34
+      },
+      "review": {
+        "uniqueKeys": 234,
+        "exactUTF8": 234,
+        "classificationRecomputed": 234,
+        "differentRowFullJoin": 162,
+        "siteReviewRecomputed": 38,
+        "profileDifferences": 0,
+        "runnerDigestMatched": true,
+        "baselineDigestMatched": true,
+        "declaredBeforeAfterManifestsMatched": true
+      },
+      "limits": [
+        "Uploaded result independently reviewed, T7 raw bytes not independently accessible; successor audits all eight declared root artifacts and raw row joins.",
+        "No native execution by reviewer, no new Ruby run."
+      ]
+    },
+    "w12C1C2Candidate": {
+      "schema": "W1.2-C1C2-target-contract-v1",
+      "status": "IMPLEMENTED_REPLAY_REQUIRED_G1_OPEN",
+      "parent": "255774f4e9df7e2e4f17b6688c82a22aad1fb57e",
+      "receiptSHA256": "eed81e094e4efdff9762466b821f6378926f89ca852d32ed0971b9f40020802c",
+      "targets": [
+        {
+          "id": "closure-condition-reserved-operator",
+          "mode": "lax",
+          "profile": "standard"
+        },
+        {
+          "id": "closure-condition-reserved-operator",
+          "mode": "lax",
+          "profile": "closedSystemV1"
+        },
+        {
+          "id": "closure-condition-reserved-operator",
+          "mode": "strict",
+          "profile": "standard"
+        },
+        {
+          "id": "closure-condition-reserved-operator",
+          "mode": "strict",
+          "profile": "closedSystemV1"
+        },
+        {
+          "id": "closure-condition-reserved-operator",
+          "mode": "strict2",
+          "profile": "standard"
+        },
+        {
+          "id": "closure-condition-reserved-operator",
+          "mode": "strict2",
+          "profile": "closedSystemV1"
+        },
+        {
+          "id": "closure-liquid-number-after-assign",
+          "mode": "lax",
+          "profile": "standard"
+        },
+        {
+          "id": "closure-liquid-number-after-assign",
+          "mode": "lax",
+          "profile": "closedSystemV1"
+        },
+        {
+          "id": "closure-liquid-number-after-assign",
+          "mode": "strict",
+          "profile": "standard"
+        },
+        {
+          "id": "closure-liquid-number-after-assign",
+          "mode": "strict",
+          "profile": "closedSystemV1"
+        },
+        {
+          "id": "closure-liquid-number-after-assign",
+          "mode": "strict2",
+          "profile": "standard"
+        },
+        {
+          "id": "closure-liquid-number-after-assign",
+          "mode": "strict2",
+          "profile": "closedSystemV1"
+        },
+        {
+          "id": "closure-liquid-doc-two-lines",
+          "mode": "lax",
+          "profile": "standard"
+        },
+        {
+          "id": "closure-liquid-doc-two-lines",
+          "mode": "lax",
+          "profile": "closedSystemV1"
+        },
+        {
+          "id": "closure-liquid-doc-two-lines",
+          "mode": "strict",
+          "profile": "standard"
+        },
+        {
+          "id": "closure-liquid-doc-two-lines",
+          "mode": "strict",
+          "profile": "closedSystemV1"
+        },
+        {
+          "id": "closure-liquid-doc-two-lines",
+          "mode": "strict2",
+          "profile": "standard"
+        },
+        {
+          "id": "closure-liquid-doc-two-lines",
+          "mode": "strict2",
+          "profile": "closedSystemV1"
+        },
+        {
+          "id": "closure-liquid-raw-two-lines",
+          "mode": "lax",
+          "profile": "standard"
+        },
+        {
+          "id": "closure-liquid-raw-two-lines",
+          "mode": "lax",
+          "profile": "closedSystemV1"
+        },
+        {
+          "id": "closure-liquid-raw-two-lines",
+          "mode": "strict",
+          "profile": "standard"
+        },
+        {
+          "id": "closure-liquid-raw-two-lines",
+          "mode": "strict",
+          "profile": "closedSystemV1"
+        },
+        {
+          "id": "closure-liquid-raw-two-lines",
+          "mode": "strict2",
+          "profile": "standard"
+        },
+        {
+          "id": "closure-liquid-raw-two-lines",
+          "mode": "strict2",
+          "profile": "closedSystemV1"
+        },
+        {
+          "id": "closure-liquid-doc-after-assign",
+          "mode": "lax",
+          "profile": "standard"
+        },
+        {
+          "id": "closure-liquid-doc-after-assign",
+          "mode": "lax",
+          "profile": "closedSystemV1"
+        },
+        {
+          "id": "closure-liquid-doc-after-assign",
+          "mode": "strict",
+          "profile": "standard"
+        },
+        {
+          "id": "closure-liquid-doc-after-assign",
+          "mode": "strict",
+          "profile": "closedSystemV1"
+        },
+        {
+          "id": "closure-liquid-doc-after-assign",
+          "mode": "strict2",
+          "profile": "standard"
+        },
+        {
+          "id": "closure-liquid-doc-after-assign",
+          "mode": "strict2",
+          "profile": "closedSystemV1"
+        },
+        {
+          "id": "closure-liquid-raw-after-echo",
+          "mode": "lax",
+          "profile": "standard"
+        },
+        {
+          "id": "closure-liquid-raw-after-echo",
+          "mode": "lax",
+          "profile": "closedSystemV1"
+        },
+        {
+          "id": "closure-liquid-raw-after-echo",
+          "mode": "strict",
+          "profile": "standard"
+        },
+        {
+          "id": "closure-liquid-raw-after-echo",
+          "mode": "strict",
+          "profile": "closedSystemV1"
+        },
+        {
+          "id": "closure-liquid-raw-after-echo",
+          "mode": "strict2",
+          "profile": "standard"
+        },
+        {
+          "id": "closure-liquid-raw-after-echo",
+          "mode": "strict2",
+          "profile": "closedSystemV1"
+        },
+        {
+          "id": "closure-liquid-raw-before-assign",
+          "mode": "lax",
+          "profile": "standard"
+        },
+        {
+          "id": "closure-liquid-raw-before-assign",
+          "mode": "lax",
+          "profile": "closedSystemV1"
+        },
+        {
+          "id": "closure-liquid-raw-before-assign",
+          "mode": "strict",
+          "profile": "standard"
+        },
+        {
+          "id": "closure-liquid-raw-before-assign",
+          "mode": "strict",
+          "profile": "closedSystemV1"
+        },
+        {
+          "id": "closure-liquid-raw-before-assign",
+          "mode": "strict2",
+          "profile": "standard"
+        },
+        {
+          "id": "closure-liquid-raw-before-assign",
+          "mode": "strict2",
+          "profile": "closedSystemV1"
+        },
+        {
+          "id": "closure-liquid-raw-assignment",
+          "mode": "lax",
+          "profile": "standard"
+        },
+        {
+          "id": "closure-liquid-raw-assignment",
+          "mode": "lax",
+          "profile": "closedSystemV1"
+        },
+        {
+          "id": "closure-liquid-raw-assignment",
+          "mode": "strict",
+          "profile": "standard"
+        },
+        {
+          "id": "closure-liquid-raw-assignment",
+          "mode": "strict",
+          "profile": "closedSystemV1"
+        },
+        {
+          "id": "closure-liquid-raw-assignment",
+          "mode": "strict2",
+          "profile": "standard"
+        },
+        {
+          "id": "closure-liquid-raw-assignment",
+          "mode": "strict2",
+          "profile": "closedSystemV1"
+        }
+      ],
+      "counts": {
+        "targets": 48,
+        "positiveAdmissions": 36,
+        "negativeCorrections": 12,
+        "frozenFullRecordsRequired": 564,
+        "closureFullNonTargetsRequired": 186,
+        "closureBaselineExact": 72,
+        "closureExpectedExact": 120,
+        "remainingDifferences": 114,
+        "unexpectedNativeAdmissionsExpected": 0
+      },
+      "sourceCensus": {
+        "historicalIdentities": 38,
+        "currentConstructions": 43,
+        "constructions": [
+          {
+            "id": "D1B-U-010",
+            "path": "Tools/SourceParser/DirectAssembly.swift",
+            "blob": "6a5183c7f1c9da2f22e0fc295f2cbecacda22ea3",
+            "line": 842,
+            "source": "throw SPFailure.unsupported(\"quoted pipe in leading dash prefix\", pipe)",
+            "owner": "private mutating func projectRawOutputRejection(_ error: SPRawOutputRejection,"
+          },
+          {
+            "id": "D1B-U-006",
+            "path": "Tools/SourceParser/DirectAssembly.swift",
+            "blob": "6a5183c7f1c9da2f22e0fc295f2cbecacda22ea3",
+            "line": 853,
+            "source": "throw SPFailure.unsupported(\"ambiguous lax filter quote fragment\", offset)",
+            "owner": "private mutating func projectRawOutputRejection(_ error: SPRawOutputRejection,"
+          },
+          {
+            "id": "D1B-U-006",
+            "path": "Tools/SourceParser/DirectAssembly.swift",
+            "blob": "6a5183c7f1c9da2f22e0fc295f2cbecacda22ea3",
+            "line": 858,
+            "source": "throw SPFailure.unsupported(\"ambiguous lax filter quote fragment\", offset)",
+            "owner": "private mutating func projectRawOutputRejection(_ error: SPRawOutputRejection,"
+          },
+          {
+            "id": "D1B-U-030",
+            "path": "Tools/SourceParser/DirectAssembly.swift",
+            "blob": "6a5183c7f1c9da2f22e0fc295f2cbecacda22ea3",
+            "line": 1354,
+            "source": "throw SPFailure.unsupported(\"liquid statement \\(parts.name)\", position)",
+            "owner": "private mutating func directStatement(_ parts: TagParts, in owner: SOOwnedPayload, frame: SOFrameEvent,"
+          },
+          {
+            "id": "D1B-U-030",
+            "path": "Tools/SourceParser/FrameTape.swift",
+            "blob": "dca58c3dd18ccaca3db9b0d6549fd94cdb46e9b1",
+            "line": 1044,
+            "source": "throw SPFailure.unsupported(\"liquid statement \\(tag.word)\", start)",
+            "owner": "func liquidStatements(_ body: Range<Int>, parent: Int) throws {"
+          },
+          {
+            "id": "D1B-U-029",
+            "path": "Tools/SourceParser/FrameTape.swift",
+            "blob": "dca58c3dd18ccaca3db9b0d6549fd94cdb46e9b1",
+            "line": 1141,
+            "source": "throw SPFailure.unsupported(\"liquid statement\", start)",
+            "owner": "func liquidStatements(_ body: Range<Int>, parent: Int) throws {"
+          },
+          {
+            "id": "D1B-U-038",
+            "path": "Tools/SourceParser/Framing.swift",
+            "blob": "39d9bba3d4fe570c9a34b7bf78503073d44823e3",
+            "line": 400,
+            "source": "throw SPFailure.unsupported(\"liquid statement\", start)",
+            "owner": "private mutating func liquid(_ body: Range<Int>, parent: Int) throws {"
+          },
+          {
+            "id": "D1B-U-001",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 631,
+            "source": "throw SPFailure.unsupported(reason, cursor.offset)",
+            "owner": "private mutating func expressionBody(allowEmpty: Bool, assignmentRHS: Bool, lax: Bool,"
+          },
+          {
+            "id": "D1B-U-002",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 701,
+            "source": "throw SPFailure.unsupported(\"expression suffix\", cursor.offset)",
+            "owner": "private mutating func expressionBody(allowEmpty: Bool, assignmentRHS: Bool, lax: Bool,"
+          },
+          {
+            "id": "D1B-U-003",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 758,
+            "source": "throw SPFailure.unsupported(\"combined leading dash and lexical recovery\", cursor.offset)",
+            "owner": "private mutating func expressionBody(allowEmpty: Bool, assignmentRHS: Bool, lax: Bool,"
+          },
+          {
+            "id": "D1B-U-004",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 779,
+            "source": "throw SPFailure.unsupported(\"combined leading dash and lexical recovery\", cursor.offset)",
+            "owner": "private mutating func expressionBody(allowEmpty: Bool, assignmentRHS: Bool, lax: Bool,"
+          },
+          {
+            "id": "D1B-U-005",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 863,
+            "source": "throw SPFailure.unsupported(\"unapproved lax filter quote boundary\", start)",
+            "owner": "private mutating func pairedFilterQuoteJunk(delimiter: UInt8, allowRawBraceRejection: Bool,"
+          },
+          {
+            "id": "D1B-U-006",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 877,
+            "source": "throw SPFailure.unsupported(\"ambiguous lax filter quote fragment\", cursor.offset)",
+            "owner": "private mutating func pairedFilterQuoteJunk(delimiter: UInt8, allowRawBraceRejection: Bool,"
+          },
+          {
+            "id": "D1B-U-007",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 882,
+            "source": "throw SPFailure.unsupported(\"unpaired lax filter quote fragment\", start)",
+            "owner": "private mutating func pairedFilterQuoteJunk(delimiter: UInt8, allowRawBraceRejection: Bool,"
+          },
+          {
+            "id": "D1B-U-008",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 894,
+            "source": "throw SPFailure.unsupported(\"ambiguous lax filter quote trailing junk\", cursor.offset)",
+            "owner": "private mutating func pairedFilterQuoteJunk(delimiter: UInt8, allowRawBraceRejection: Bool,"
+          },
+          {
+            "id": "D1B-U-009",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 965,
+            "source": "throw SPFailure.unsupported(\"ambiguous leading dash prefix\", cursor.offset)",
+            "owner": "private mutating func leadingDashPrefix(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPRecovery {"
+          },
+          {
+            "id": "D1B-U-010",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 989,
+            "source": "throw SPFailure.unsupported(\"quoted pipe in leading dash prefix\", cursor.offset)",
+            "owner": "private mutating func leadingDashPrefix(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPRecovery {"
+          },
+          {
+            "id": "D1B-U-011",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 1006,
+            "source": "throw SPFailure.unsupported(\"unclosed leading dash prefix\", start)",
+            "owner": "private mutating func leadingDashPrefix(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPRecovery {"
+          },
+          {
+            "id": "D1B-U-012",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 1084,
+            "source": "throw SPFailure.unsupported(refusal, start)",
+            "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,"
+          },
+          {
+            "id": "D1B-U-013",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 1095,
+            "source": "throw SPFailure.unsupported(refusal, start)",
+            "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,"
+          },
+          {
+            "id": "D1B-U-014",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 1105,
+            "source": "throw SPFailure.unsupported(refusal, start)",
+            "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,"
+          },
+          {
+            "id": "D1B-U-015",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 1110,
+            "source": "throw SPFailure.unsupported(refusal, start)",
+            "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,"
+          },
+          {
+            "id": "D1B-U-016",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 1137,
+            "source": "throw SPFailure.unsupported(refusal, start)",
+            "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,"
+          },
+          {
+            "id": "D1B-U-017",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 1169,
+            "source": "throw SPFailure.unsupported(\"unapproved lax suffix\", start)",
+            "owner": "private mutating func recoverExclamation(_ base: LiquidExpression,"
+          },
+          {
+            "id": "D1B-U-018",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 1254,
+            "source": "throw SPFailure.unsupported(\"unapproved digit-leading lookup tail\", cursor.offset)",
+            "owner": "private mutating func laxDigitLeadingRoot(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> Term? {"
+          },
+          {
+            "id": "D1B-U-019",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 1287,
+            "source": "throw SPFailure.unsupported(\"unapproved lax suffix\", start)",
+            "owner": "private mutating func recoverEmptyCall(_ base: LiquidExpression,"
+          },
+          {
+            "id": "D1B-U-020",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 1294,
+            "source": "throw SPFailure.unsupported(\"unapproved lax suffix\", start)",
+            "owner": "private mutating func recoverEmptyCall(_ base: LiquidExpression,"
+          },
+          {
+            "id": "D1B-U-021",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 1440,
+            "source": "throw SPFailure.unsupported(\"expression suffix\", start)",
+            "owner": "private mutating func classifyRejectedValueTail(_ byte: UInt8, output: Bool,"
+          },
+          {
+            "id": "D1B-U-022",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 1447,
+            "source": "throw SPFailure.unsupported(\"expression suffix\", start)",
+            "owner": "private mutating func classifyRejectedValueTail(_ byte: UInt8, output: Bool,"
+          },
+          {
+            "id": "D1B-U-023",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 1472,
+            "source": "throw SPFailure.unsupported(\"adjacent lax logical operator\", cursor.offset)",
+            "owner": "mutating func condition(checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> LiquidExpression {"
+          },
+          {
+            "id": "D1B-U-024",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 1490,
+            "source": "throw SPFailure.unsupported(\"condition suffix\", cursor.offset)",
+            "owner": "mutating func condition(checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> LiquidExpression {"
+          },
+          {
+            "id": "D1B-U-025",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 1630,
+            "source": "throw SPFailure.unsupported(\"missing single-equals operand\", cursor.offset)",
+            "owner": "private mutating func comparison() throws -> Term {"
+          },
+          {
+            "id": "D1B-U-026",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 1657,
+            "source": "throw SPFailure.unsupported(\"condition suffix\", operatorStart)",
+            "owner": "private mutating func comparison() throws -> Term {"
+          },
+          {
+            "id": "D1B-U-027",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 1796,
+            "source": "throw SPFailure.unsupported(\"adjacent lax comparison operator\", cursor.offset)",
+            "owner": "private mutating func comparisonOperator() throws -> BinaryOp? {"
+          },
+          {
+            "id": "D1B-U-028",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 2398,
+            "source": "throw SPFailure.unsupported(\"identifier or primary outside slice\", start)",
+            "owner": "private mutating func filterName() throws -> InlineString {"
+          },
+          {
+            "id": "D1B-U-028",
+            "path": "Tools/SourceParser/PrimaryExpression.swift",
+            "blob": "137fecf82aae75f39fef343b68fa256077845c26",
+            "line": 2429,
+            "source": "throw SPFailure.unsupported(\"identifier or primary outside slice\", start)",
+            "owner": "private mutating func identifier(predicate: Bool = true, header: Bool = false) throws -> InlineString {"
+          },
+          {
+            "id": "D1B-U-031",
+            "path": "Tools/SourceParser/SourceParser.swift",
+            "blob": "fb02f42dffd095d465b868d641f63ba45901e392",
+            "line": 244,
+            "source": "throw SPFailure.unsupported(\"fused scanner structural framing not implemented\", index)",
+            "owner": "static func scan(_ text: String, name: String, limits: LiquidLimits, budget: inout SPBudget) throws -> SOFusedTextScan {"
+          },
+          {
+            "id": "D1B-U-035",
+            "path": "Tools/SourceParser/SourceParser.swift",
+            "blob": "fb02f42dffd095d465b868d641f63ba45901e392",
+            "line": 572,
+            "source": "throw SPFailure.unsupported(\"condition expression outside slice\", 0)",
+            "owner": "mutating func validateConditionWork(_ expression: LiquidExpression) throws {"
+          },
+          {
+            "id": "D1B-U-037",
+            "path": "Tools/SourceParser/SourceParser.swift",
+            "blob": "fb02f42dffd095d465b868d641f63ba45901e392",
+            "line": 657,
+            "source": "throw SPFailure.unsupported(\"identifier or primary outside slice\", cursor)",
+            "owner": "mutating func identifier(_ cursor: inout Int, end: Int) throws -> InlineString {"
+          },
+          {
+            "id": "D1B-U-032",
+            "path": "Tools/SourceParser/SourceParser.swift",
+            "blob": "fb02f42dffd095d465b868d641f63ba45901e392",
+            "line": 746,
+            "source": "throw SPFailure.unsupported(\"condition harness body outside slice\", frame.span.end.offset)",
+            "owner": "mutating func conditionHarness() throws -> SPResult {"
+          },
+          {
+            "id": "D1B-U-033",
+            "path": "Tools/SourceParser/SourceParser.swift",
+            "blob": "fb02f42dffd095d465b868d641f63ba45901e392",
+            "line": 753,
+            "source": "throw SPFailure.unsupported(\"condition harness branch outside slice\", frame.span.end.offset)",
+            "owner": "mutating func conditionHarness() throws -> SPResult {"
+          },
+          {
+            "id": "D1B-U-034",
+            "path": "Tools/SourceParser/SourceParser.swift",
+            "blob": "fb02f42dffd095d465b868d641f63ba45901e392",
+            "line": 793,
+            "source": "throw SPFailure.unsupported(\"condition harness tag arguments\", position)",
+            "owner": "private mutating func emptyTagBody(_ frame: SPOwnedFrame) throws {"
+          },
+          {
+            "id": "D1B-U-036",
+            "path": "Tools/SourceParser/SourceParser.swift",
+            "blob": "fb02f42dffd095d465b868d641f63ba45901e392",
+            "line": 957,
+            "source": "throw SPFailure.unsupported(\"liquid statement \\(parts.name)\", position)",
+            "owner": "private mutating func statement(_ parts: TagParts, in owner: SPSourceSpan, at position: Int) throws -> ASTNode {"
+          }
+        ]
+      },
+      "dispositions": [
+        {
+          "id": "D1B-U-026",
+          "status": "CANDIDATE_RESERVED_HEADER_AUTHORITY",
+          "evidence": "Reject native reserved header token in condition operator/suffix, not filter context. All six exact raw diagnostics required; unknown identifier operators retained."
+        },
+        {
+          "id": "D1B-U-029",
+          "status": "CANDIDATE_ORDERED_NUMERIC_REJECTION",
+          "evidence": "Original safe decimal token and legacy-relative line metadata; protected ordered part, no executable span, prefix parsed before rejection. Six target corrections, retained first numeric path."
+        },
+        {
+          "id": "D1B-U-030",
+          "status": "CANDIDATE_PROTECTED_SEQUENCE",
+          "evidence": "One bounded compatible owner plan for multiple exact doc/raw blocks, simple echo/assign lines and blank lines; ordered raw literal projection, no child or parser input. Unknown-tag complex markup remains separately open."
+        }
+      ],
+      "controlMarkers": [
+        "w12br4-liquid-owner-controls-ok opaque=12 numeric=6 refusals=30 budget=12 cancellation=1",
+        "g1-c1c2-owner-controls-ok reserved=6 opaque=42 numeric=12 owner=42 budget=42 sequence=6 cancellation=1",
+        "w12br5-lexical-owner-controls-ok comparison=18 mapped=2 unmapped=2 owner=2 refusals=16 budget=2 cancellation=1",
+        "d1b-tag-boundaries-ok alias-acceptance=72 owner-rejection=48 plain-tag-rejection=120",
+        "frame-tape-controls-ok size=52 stride=56 alignment=8"
+      ],
+      "limitations": [
+        "C1/C2 bounded candidate, actual Swift 6.4.2 target build and replay pending.",
+        "R4 three previous refusal identities intentionally migrated: raw assignment, raw after echo with no suffix, numeric after echo. The remaining five old refusal sources retained across six combinations.",
+        "Generalized compatible line plan still refuses complex markup, CR, comment rewrites, ambiguous closers, and unsupported surrounding statement forms; no complete multiline policy claim.",
+        "R5 work equality protected for prior qualified observations. Remaining 114 closure differences and all broader obligations, historical isolation membership, cumulative W1.3 remain open. No production source changes."
+      ]
     }
   }
 }

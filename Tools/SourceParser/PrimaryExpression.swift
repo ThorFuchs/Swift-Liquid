@@ -1566,11 +1566,19 @@ struct SPExpressionReader {
     }
 
     private mutating func strictConditionSuffixReason(_ byte: UInt8) throws -> String? {
-        if nativeOwnedGrammar, mode == .strict, identifierStart(byte),
-           let name = try headerWord(at: cursor.offset), literal(named: name) != nil,
-           Self.headerKeyword(name.string) == nil {
-            try budget.step(.expression)
-            return "Unexpected token: identifier(\(name))"
+        if nativeOwnedGrammar, identifierStart(byte),
+           let name = try headerWord(at: cursor.offset) {
+            // A reserved header token is not an identifier suffix. The
+            // complete condition has already failed, and the strict lexical
+            // precedence scan has run before reaching this projection.
+            if let keyword = Self.headerKeyword(name.string) {
+                try budget.step(.expression)
+                return "Unexpected token: \(keyword)"
+            }
+            if mode == .strict, literal(named: name) != nil {
+                try budget.step(.expression)
+                return "Unexpected token: identifier(\(name))"
+            }
         }
         if let reason = try strictSuffixReason(byte) { return reason }
         let token: String
@@ -1638,6 +1646,12 @@ struct SPExpressionReader {
               identifierStart(byte), try !atLogicalWord() else { return left }
         let operatorStart = cursor.offset
         let name = try identifier()
+        // The native header owns a reserved-token classification distinct
+        // from the filter-name context (which intentionally admits raw).
+        // Never construct unknownCondition for a reserved header token.
+        if nativeOwnedGrammar, let keyword = Self.headerKeyword(name.string) {
+            throw SPFailure.syntax("Unexpected token: \(keyword)", operatorStart)
+        }
         guard literal(named: name) == nil ||
                 (nativeOwnedGrammar && Self.headerKeyword(name.string) == nil) else {
             throw SPFailure.unsupported("condition suffix", operatorStart)

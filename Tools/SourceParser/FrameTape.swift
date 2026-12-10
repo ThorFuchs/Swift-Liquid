@@ -141,7 +141,7 @@ struct SORejectedLiquidLine: Error {
         try Task.checkCancellation()
         try budget.step(.validation)
         return SONativeDiagnostic(sourceIdentity: identity,
-                                  reason: .liquidLineUnexpectedNumber(value: value, originalOffset: offset))
+                                  reason: .liquidLineUnexpectedNumber(value: value, originalOffset: offset, legacyLine: 1))
     }
 }
 
@@ -378,22 +378,39 @@ struct SOExpressionReader {
 
 fileprivate final class SOTapeIdentity: Sendable {}
 
+// Each projected line still names a real, ordered scalar span inside its
+// protected raw owner. The wrappers are literal render data, not source.
+fileprivate enum SOLiquidRawFragment {
+    case output(Range<Int>)
+    case tag(Range<Int>)
+    case blank(Range<Int>)
+}
+
+fileprivate struct SOLiquidNumericBoundary {
+    let token: Range<Int>
+    let value: Double
+    let legacyLine: Int
+}
+
 struct SOFramePart {
     let role: SOFrameRole
     let frame: Int
     fileprivate var visible: Range<Int>?
-    // Original operand span of the bounded legacy multiline raw-echo
-    // literal. Never an executable payload or a synthetic source span.
-    fileprivate let liquidRawEcho: Range<Int>?
+    fileprivate let liquidRawFragments: [SOLiquidRawFragment]?
+    // A nonexecutable, ordered rejection point in a liquid body. Unlike
+    // early isolated framing rejection it must reach assembly in order.
+    fileprivate let liquidNumericBoundary: SOLiquidNumericBoundary?
     fileprivate let sourceIdentity: SPSourceIdentity
     fileprivate let tapeIdentity: SOTapeIdentity
     fileprivate init(role: SOFrameRole, frame: Int, visible: Range<Int>?,
                      sourceIdentity: SPSourceIdentity, tapeIdentity: SOTapeIdentity,
-                     liquidRawEcho: Range<Int>? = nil) {
+                     liquidRawFragments: [SOLiquidRawFragment]? = nil,
+                     liquidNumericBoundary: SOLiquidNumericBoundary? = nil) {
         self.role = role
         self.frame = frame
         self.visible = visible
-        self.liquidRawEcho = liquidRawEcho
+        self.liquidRawFragments = liquidRawFragments
+        self.liquidNumericBoundary = liquidNumericBoundary
         self.sourceIdentity = sourceIdentity
         self.tapeIdentity = tapeIdentity
     }
@@ -759,14 +776,20 @@ struct SOFrameTape {
             while p < line.upperBound && (admittedBytes[p] == 32 || admittedBytes[p] == 9) {
                 try cursor.budget.step(.framing); p += 1
             }
+            return try simpleLiquidLookup(p..<line.upperBound)
+        }
+        // Shared simple original lookup proof, with unchanged accounting
+        // for the previously admitted single-echo path.
+        func simpleLiquidLookup(_ range: Range<Int>) throws -> Range<Int>? {
+            var p = range.lowerBound
             let operand = p
             func asciiStart(_ byte: UInt8) -> Bool {
                 (65...90).contains(byte) || (97...122).contains(byte) || byte == 95
             }
-            while p < line.upperBound {
+            while p < range.upperBound {
                 guard asciiStart(admittedBytes[p]) else { return nil }
                 let component = p
-                while p < line.upperBound {
+                while p < range.upperBound {
                     try cursor.budget.step(.framing)
                     let byte = admittedBytes[p]
                     guard asciiStart(byte) || (48...57).contains(byte) else { break }
@@ -778,10 +801,10 @@ struct SOFrameTape {
                       !["doc", "enddoc", "raw", "endraw", "comment", "endcomment",
                         "ifchanged", "endifchanged", "true", "false", "nil", "null",
                         "blank", "empty"].contains(word) else { return nil }
-                if p == line.upperBound { return operand..<p }
+                if p == range.upperBound { return operand..<p }
                 guard admittedBytes[p] == 46 else { return nil }
                 try cursor.budget.step(.framing); p += 1
-                guard p < line.upperBound else { return nil }
+                guard p < range.upperBound else { return nil }
             }
             return nil
         }
@@ -792,6 +815,133 @@ struct SOFrameTape {
                 let trimmed = try trimmedLiquidLine(item.line)
                 if !trimmed.isEmpty, try simpleLiquidEcho(item.line) == nil { return false }
                 p = item.next
+            }
+            return true
+        }
+        // Safe statement-shaped line witnesses used for the compatibility
+        // projection only. These are not AST reads and grant no authority.
+        // The existing executable assignment/echo parser remains sole owner
+        // of surrounding actual statements.
+        func simpleLiquidAssignment(_ untrimmed: Range<Int>) throws -> Range<Int>? {
+            let line = try trimmedLiquidLine(untrimmed)
+            guard line.count > 7, line.count <= 256,
+                  try liquidProofWord(line.lowerBound..<(line.lowerBound + 7), "assign ") else { return nil }
+            var p = line.lowerBound + 7
+            while p < line.upperBound && (admittedBytes[p] == 32 || admittedBytes[p] == 9) {
+                try cursor.budget.step(.framing); p += 1
+            }
+            let target = p
+            while p < line.upperBound {
+                try cursor.budget.step(.framing)
+                let byte = admittedBytes[p]
+                if byte == 61 || byte == 32 || byte == 9 { break }
+                p += 1
+            }
+            guard p > target, try simpleLiquidLookup(target..<p) != nil else { return nil }
+            for index in target..<p {
+                try cursor.budget.step(.framing)
+                guard admittedBytes[index] != 46 else { return nil }
+            }
+            while p < line.upperBound && (admittedBytes[p] == 32 || admittedBytes[p] == 9) {
+                try cursor.budget.step(.framing); p += 1
+            }
+            guard p < line.upperBound, admittedBytes[p] == 61 else { return nil }
+            try cursor.budget.step(.framing); p += 1
+            while p < line.upperBound && (admittedBytes[p] == 32 || admittedBytes[p] == 9) {
+                try cursor.budget.step(.framing); p += 1
+            }
+            guard try simpleLiquidLookup(p..<line.upperBound) != nil else { return nil }
+            return line
+        }
+        // Count lines from the first significant token in the legacy body
+        // presentation. Empty leading lines are not part of markupStart.
+        // A nil result is a failed proof, not a syntax classification.
+        func simpleLiquidSequence(_ range: Range<Int>) throws -> Int? {
+            var p = range.lowerBound, count = 0
+            var started = false
+            while p < range.upperBound {
+                let item = try nextLiquidProofLine(from: p, end: range.upperBound)
+                let trimmed = try trimmedLiquidLine(item.line)
+                if !trimmed.isEmpty {
+                    if try simpleLiquidEcho(item.line) == nil {
+                        guard try simpleLiquidAssignment(item.line) != nil else { return nil }
+                    }
+                    started = true
+                }
+                if started { count += 1 }
+                p = item.next
+            }
+            return count
+        }
+        // A complete protected owner can contain any number of the proven
+        // original simple lines, rather than a single echo. Never recurse
+        // or execute a child. Complex markup/CR/comment rewrites and
+        // ambiguous or mismatched closing lines remain open obligations.
+        typealias LiquidOpaqueOwner = (close: Range<Int>, next: Int, fragments: [SOLiquidRawFragment])
+        func extendedLiquidOpaque(from start: Int, end: Int, kind: String) throws -> LiquidOpaqueOwner? {
+            var p = start
+            var fragments: [SOLiquidRawFragment] = []
+            while p < end {
+                let item = try nextLiquidProofLine(from: p, end: end)
+                let trimmed = try trimmedLiquidLine(item.line)
+                if try liquidProofWord(trimmed, "end" + kind) {
+                    return (item.line, item.next, fragments)
+                }
+                let fragment: SOLiquidRawFragment
+                if trimmed.isEmpty {
+                    fragment = .blank(trimmed)
+                } else if let operand = try simpleLiquidEcho(item.line) {
+                    fragment = .output(operand)
+                } else if let markup = try simpleLiquidAssignment(item.line) {
+                    fragment = .tag(markup)
+                } else { return nil }
+                try cursor.budget.step(.framing)
+                if kind == "raw" { fragments.append(fragment) }
+                p = item.next
+            }
+            return nil
+        }
+        // One invocation-local plan proves an entire compatible sequence
+        // (ordinary simple statements interleaved with protected owners).
+        // A later protected block reuses its own entry; never rescan the
+        // whole body per owner or issue any executable payload from a plan.
+        func extendedLiquidOwnerPlan(_ body: Range<Int>) throws -> [Int: LiquidOpaqueOwner]? {
+            var p = body.lowerBound
+            var owners: [Int: LiquidOpaqueOwner] = [:]
+            while p < body.upperBound {
+                let item = try nextLiquidProofLine(from: p, end: body.upperBound)
+                let trimmed = try trimmedLiquidLine(item.line)
+                if trimmed.isEmpty { p = item.next; continue }
+                var kind: String?
+                for word in ["doc", "raw"] {
+                    if try liquidProofWord(trimmed, word) { kind = word; break }
+                }
+                if let kind {
+                    guard let owner = try extendedLiquidOpaque(from: item.next, end: body.upperBound, kind: kind),
+                          owner.next > p else { return nil }
+                    try cursor.budget.step(.framing)
+                    owners[p] = owner
+                    p = owner.next
+                } else {
+                    if try simpleLiquidEcho(item.line) == nil {
+                        guard try simpleLiquidAssignment(item.line) != nil else { return nil }
+                    }
+                    p = item.next
+                }
+            }
+            return owners
+        }
+        func isolatedNumericLiquidContinuation(parent: Int) throws -> Bool {
+            for part in parts {
+                try cursor.budget.step(.framing)
+                if part.role == .text || part.frame == parent { continue }
+                guard events.indices.contains(part.frame),
+                      events[part.frame].parent == parent, part.role == .statement,
+                      events[part.frame].protection == .none else { return false }
+            }
+            for p in cursor.position..<admittedBytes.count {
+                try cursor.budget.step(.framing)
+                guard admittedBytes[p] != 123 && admittedBytes[p] != 125 else { return false }
             }
             return true
         }
@@ -816,6 +966,7 @@ struct SOFrameTape {
             var start = body.lowerBound
             var comments: [(slot: Int, line: Range<Int>, parent: Int)] = []
             var priorContent = false
+            var extendedOwners: [Int: LiquidOpaqueOwner]?
             while start < body.upperBound {
                 let tag = try directiveName(start, upper: body.upperBound, stopAtLF: true)
                 let inert = !comments.isEmpty || tag?.word == "#"
@@ -856,12 +1007,41 @@ struct SOFrameTape {
                                 events.append(event)
                                 parts.append(SOFramePart(role: event.role, frame: slot, visible: nil,
                                     sourceIdentity: cursor.identity, tapeIdentity: identity,
-                                    liquidRawEcho: raw ? operand : nil))
+                                    liquidRawFragments: raw ? [.output(operand)] : nil))
                                 priorContent = true
                                 start = close.next
                                 continue
                             }
                         }
+                    }
+                    // Keep the already qualified single-line path above
+                    // with identical work. Its successor uses the same
+                    // protected event and literal projection for a sequence.
+                    if comments.isEmpty && (tag.word == "doc" || tag.word == "raw"),
+                       try liquidProofWord(trimmedLiquidLine(line), tag.word),
+                       next < body.upperBound {
+                        if extendedOwners == nil {
+                            extendedOwners = try extendedLiquidOwnerPlan(body)
+                        }
+                        if let owner = extendedOwners?[line.lowerBound] {
+                            try Task.checkCancellation()
+                            let raw = tag.word == "raw", slot = events.count
+                            try cursor.budget.step(.framing)
+                            var event = SOFrameEvent(complete: line.lowerBound..<owner.close.upperBound,
+                                body: next..<owner.close.lowerBound, parent: parent,
+                                protection: raw ? .raw : .doc, leftTrim: false, rightTrim: false)
+                            event.role = raw ? .raw : .opaque
+                            events.append(event)
+                            parts.append(SOFramePart(role: event.role, frame: slot, visible: nil,
+                                sourceIdentity: cursor.identity, tapeIdentity: identity,
+                                liquidRawFragments: raw ? owner.fragments : nil))
+                            priorContent = true
+                            start = owner.next
+                            continue
+                        }
+                        // A failed protected-body proof cannot leak inner
+                        // statements into the ordinary executable grammar.
+                        throw SPFailure.unsupported("liquid statement \(tag.word)", start)
                     }
                     priorContent = true
                     if tag.word == "comment" {
@@ -920,6 +1100,41 @@ struct SOFrameTape {
                                     try Task.checkCancellation()
                                     throw SORejectedLiquidLine(value: Double(number), offset: trimmed.lowerBound,
                                                                identity: diagnosticIdentity)
+                                }
+                            }
+                        } else {
+                            let trimmed = try trimmedLiquidLine(line)
+                            // Same finite safe decimal proof as the isolated
+                            // case. Keep earlier assembly/limit precedence:
+                            // mint only an inert rejection part in source order.
+                            if !trimmed.isEmpty && trimmed.count <= 9 &&
+                                (trimmed.count == 1 || admittedBytes[trimmed.lowerBound] != 48) {
+                                var number = 0
+                                var numeric = true
+                                for p in trimmed {
+                                    try cursor.budget.step(.framing)
+                                    let byte = admittedBytes[p]
+                                    guard (48...57).contains(byte) else { numeric = false; break }
+                                    number = number * 10 + Int(byte - 48)
+                                }
+                                if numeric,
+                                   let prefixLines = try simpleLiquidSequence(body.lowerBound..<line.lowerBound),
+                                   prefixLines > 0,
+                                   try simpleLiquidSuffix(from: next, end: body.upperBound),
+                                   try isolatedNumericLiquidContinuation(parent: parent) {
+                                    try Task.checkCancellation()
+                                    let slot = events.count
+                                    try cursor.budget.step(.framing)
+                                    var event = SOFrameEvent(complete: line, body: line, parent: parent,
+                                        protection: .inertTag, leftTrim: false, rightTrim: false)
+                                    event.role = .statement
+                                    events.append(event)
+                                    parts.append(SOFramePart(role: .statement, frame: slot, visible: nil,
+                                        sourceIdentity: cursor.identity, tapeIdentity: identity,
+                                        liquidNumericBoundary: .init(token: trimmed, value: Double(number),
+                                                                     legacyLine: prefixLines + 1)))
+                                    start = next
+                                    continue
                                 }
                             }
                         }
@@ -1489,32 +1704,83 @@ struct SOFrameTape {
         return span
     }
     // Only a sealed native raw part may materialize the measured legacy
-    // literal value. Its operand remains inside the protected original
-    // body; the added braces/newlines are render data, never parser input.
+    // literal value. All projected fragments stay inside the protected
+    // original body; the added delimiters/newlines are render data, not input.
     func liquidRawLiteral(part: SOFramePart, source: SPSourceBuffer,
                           budget: inout SPBudget) throws -> InlineString? {
-        guard let operand = part.liquidRawEcho else { return nil }
+        guard let fragments = part.liquidRawFragments else { return nil }
         guard nativeAuthority, source.identity === self.source.identity,
               part.sourceIdentity === source.identity, part.tapeIdentity === identity,
-              events.indices.contains(part.frame), part.role == .raw, part.visible == nil else {
-            throw SPFailure.invalidOwnership
-        }
+              events.indices.contains(part.frame), part.role == .raw, part.visible == nil,
+              part.liquidNumericBoundary == nil else { throw SPFailure.invalidOwnership }
         let event = events[part.frame]
         guard event.role == .raw, event.protection == .raw, let parent = event.parent,
-              events.indices.contains(parent), events[parent].role == .liquid,
-              event.body.lowerBound <= operand.lowerBound, operand.upperBound <= event.body.upperBound,
-              let span = source.span(operand.lowerBound, operand.upperBound), !operand.isEmpty else {
+              events.indices.contains(parent), events[parent].role == .liquid else {
             throw SPFailure.invalidOwnership
         }
-        try budget.step(.validation, by: 8)
-        var remaining = operand.count
-        while remaining > 0 {
-            let step = min(remaining, 256)
-            try budget.step(.validation, by: step)
-            remaining -= step
+        var literal = "\n", previousEnd = event.body.lowerBound
+        if fragments.isEmpty { try budget.step(.validation) }
+        for fragment in fragments {
+            let range: Range<Int>, prefix: String, suffix: String
+            switch fragment {
+            case .output(let operand): range = operand; prefix = "{{ "; suffix = " }}\n"
+            case .tag(let markup): range = markup; prefix = "{% "; suffix = " %}\n"
+            case .blank(let point): range = point; prefix = ""; suffix = "\n"
+            }
+            guard event.body.lowerBound <= range.lowerBound, range.upperBound <= event.body.upperBound,
+                  previousEnd <= range.lowerBound, range.isEmpty == prefix.isEmpty,
+                  let span = source.span(range.lowerBound, range.upperBound) else {
+                throw SPFailure.invalidOwnership
+            }
+            previousEnd = range.upperBound
+            // Preserve the single output fragment's exact historical charge.
+            try budget.step(.validation, by: prefix.isEmpty ? 1 : 8)
+            var remaining = range.count
+            while remaining > 0 {
+                let step = min(remaining, 256)
+                try budget.step(.validation, by: step)
+                remaining -= step
+            }
+            try Task.checkCancellation()
+            literal.append(prefix)
+            if !range.isEmpty { literal.append(source.value(span.range).string) }
+            literal.append(suffix)
         }
         try Task.checkCancellation()
-        return InlineString("\n{{ " + source.value(span.range).string + " }}\n")
+        return InlineString(literal)
+    }
+
+    // Only the assembly of this original ordered, nonexecutable part may
+    // publish its typed rejection. No raw span or expression reader can
+    // enter the part. The relative legacy line is presentation metadata.
+    func liquidNumericDiagnostic(part: SOFramePart, source: SPSourceBuffer,
+                                 budget: inout SPBudget) throws -> SONativeDiagnostic? {
+        guard let boundary = part.liquidNumericBoundary else { return nil }
+        guard nativeAuthority, source.identity === self.source.identity,
+              part.sourceIdentity === source.identity, part.tapeIdentity === identity,
+              events.indices.contains(part.frame), part.role == .statement, part.visible == nil,
+              part.liquidRawFragments == nil else { throw SPFailure.invalidOwnership }
+        let event = events[part.frame]
+        guard event.role == .statement, event.protection == .inertTag, event.payload == nil,
+              let parent = event.parent, events.indices.contains(parent), events[parent].role == .liquid,
+              event.body.lowerBound <= boundary.token.lowerBound,
+              boundary.token.upperBound <= event.body.upperBound,
+              !boundary.token.isEmpty, boundary.token.count <= 9, boundary.legacyLine > 1,
+              source.span(boundary.token.lowerBound, boundary.token.upperBound) != nil else {
+            throw SPFailure.invalidOwnership
+        }
+        var value = 0
+        for index in boundary.token {
+            try budget.step(.validation)
+            let byte = source.bytes[index]
+            guard (48...57).contains(byte) else { throw SPFailure.invalidOwnership }
+            value = value * 10 + Int(byte - 48)
+        }
+        guard Double(value) == boundary.value else { throw SPFailure.invalidOwnership }
+        try Task.checkCancellation()
+        return SONativeDiagnostic(sourceIdentity: source.identity.diagnosticIdentity,
+            reason: .liquidLineUnexpectedNumber(value: boundary.value, originalOffset: boundary.token.lowerBound,
+                                                 legacyLine: boundary.legacyLine))
     }
 
     func coordinates(at offset: Int, source: SPSourceBuffer) throws -> (line: Int, column: Int) {

@@ -579,6 +579,9 @@ private struct SODirectAssembly: SPAssemblyContext {
                 try append(.output(try directExpression(payload, allowEmpty: true,
                                                        lexicalOwner: .output(frame)), location: location(opening)))
             case .tag, .statement:
+                if let diagnostic = try tape.liquidNumericDiagnostic(part: part, source: source, budget: &budget) {
+                    throw diagnostic
+                }
                 let payload = try tape.ownedPayload(frame: part.frame, source: source, conditionalGrant: conditionalTailGrant)
                 let rootTag = tape.hasNativeAuthority && frame.role == .tag && liquidParent == nil && blocks.isEmpty
                 let parts = try tagParts(payload.range, rejectionMode: rootTag && !frame.rightTrim ? mode : nil,

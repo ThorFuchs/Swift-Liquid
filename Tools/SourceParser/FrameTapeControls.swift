@@ -355,7 +355,7 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                     _ = try invocation.finishRetainingDiagnostics(mode: mode, extensionProfile: profile)
                     throw CheckFailure(message: "numeric line published AST")
                 } catch let diagnostic as SONativeDiagnostic {
-                    guard case .liquidLineUnexpectedNumber(let value, let offset) = diagnostic.reason,
+                    guard case .liquidLineUnexpectedNumber(let value, let offset, let projectedLine) = diagnostic.reason,
                           let projected = diagnostic.projected() as? LiquidError,
                           case .syntax(let message, let line, let column) = projected,
                           case .syntax(let oldMessage, let oldLine, let oldColumn) = legacyError else {
@@ -363,21 +363,19 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                     }
                     try require(diagnostic.sourceIdentity == identity && value == 7 &&
                                 offset == prefix.utf8.count && message == "Unexpected token: number(7.0)" &&
-                                line == 1 && column == 4 &&
+                                projectedLine == 1 && line == 1 && column == 4 &&
                                 message == oldMessage && line == oldLine && column == oldColumn,
                                 "numeric line original offset vs legacy presentation")
                 }
                 liquidNumeric += 1
-                // Negative scope witnesses: no general opaque block, no
-                // malformed suffix/opening/close and no numeric precedence
-                // proof after a prior statement or before lexical junk.
+                // Retain genuine malformed-boundary refusals. The three
+                // former proof-boundary refusals (raw assignment, preceding
+                // echo, numeric after echo) are now tested below against the
+                // measured compatibility/rejection contract.
                 for source in [
                     "{% liquid\n doc invalid\n echo hidden.v\n enddoc\n echo value\n%}",
                     "{% liquid\n raw\n echo hidden.v\n enddoc\n echo value\n%}",
-                    "{% liquid\n raw\n assign x = hidden.v\n endraw\n echo value\n%}",
-                    "{% liquid\n echo value\n raw\n echo hidden.v\n endraw\n%}",
                     "{% liquid\n raw\n echo hidden.v\n endraw\n echo value $junk\n%}",
-                    "{% liquid\n echo value\n 7\n echo value\n%}",
                     "{% liquid\n 7\n echo value $junk\n%}",
                     "{% liquid\n 7\n echo value\n%}{{ $junk }}"
                 ] {
@@ -407,8 +405,201 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
         }
         try require(await liquidCancellation.value, "multiline owner cancellation did not propagate")
         try require(liquidOpaque == 12 && liquidNumeric == 6 &&
-                    liquidRefusals == 48 && liquidBudget == 12, "R4 bounded owner population")
+                    liquidRefusals == 30 && liquidBudget == 12, "R4 retained refusal population")
         print("w12br4-liquid-owner-controls-ok opaque=\(liquidOpaque) numeric=\(liquidNumeric) refusals=\(liquidRefusals) budget=\(liquidBudget) cancellation=1")
+        // G1-C1/C2: measured closure targets and the three promoted R4
+        // boundary controls. Keep the original root, work and cancellation
+        // witnesses; the added opaque sequence never issues inner payloads.
+        var c1Reserved = 0, c2Opaque = 0, c2Numeric = 0, c2Owners = 0, c2Budget = 0, c2Sequence = 0
+        let c2Samples: [(source: String, expected: String, roots: [String], kind: String)] = [
+            ("{% liquid\n doc\n echo hidden.v\n assign x = unused\n enddoc\n echo value\n%}", "V", ["value"], "doc"),
+            ("{% liquid\n raw\n echo hidden.v\n echo value\n endraw\n echo value\n%}", "\n{{ hidden.v }}\n{{ value }}\nV", ["value"], "raw"),
+            ("{% liquid\n assign x = value\n doc\n echo hidden.v\n enddoc\n echo x\n%}", "V", ["value", "x"], "doc"),
+            ("{% liquid\n echo value\n raw\n echo hidden.v\n endraw\n echo value\n%}", "V\n{{ hidden.v }}\nV", ["value"], "raw"),
+            ("{% liquid\n raw\n echo hidden.v\n endraw\n assign x = value\n echo x\n%}", "\n{{ hidden.v }}\nV", ["value", "x"], "raw"),
+            ("{% liquid\n raw\n assign x = hidden.v\n endraw\n echo value\n%}", "\n{% assign x = hidden.v %}\nV", ["value"], "raw"),
+            ("{% liquid\n echo value\n raw\n echo hidden.v\n endraw\n%}", "V\n{{ hidden.v }}\n", ["value"], "raw")
+        ]
+        for mode: LiquidSyntaxMode in [.lax, .strict, .strict2] {
+            for profile: LiquidExtensionProfile in [.standard, .closedSystemV1] {
+                let reserved = "{% if value raw unused %}Y{% else %}N{% endif %}"
+                let oldError: LiquidError
+                do {
+                    _ = try LiquidTemplate(reserved, syntaxMode: mode, extensionProfile: profile)
+                    throw CheckFailure(message: "reserved operator admitted by comparator")
+                } catch let error as LiquidError { oldError = error }
+                do {
+                    let invocation = try SONativeInvocation(text: reserved, name: "c1-reserved", limits: .default)
+                    _ = try invocation.finish(mode: mode, extensionProfile: profile)
+                    throw CheckFailure(message: "reserved operator minted native AST")
+                } catch let error as LiquidError {
+                    guard case .syntax(let message, let line, let column) = error,
+                          case .syntax(let expected, let oldLine, let oldColumn) = oldError else {
+                        throw CheckFailure(message: "reserved operator did not reject at compile")
+                    }
+                    try require(message == "Unexpected token: raw" && line == 1 && column == 13 &&
+                        message == expected && line == oldLine && column == oldColumn,
+                        "reserved condition token projection")
+                }
+                c1Reserved += 1
+                for sample in c2Samples {
+                    let invocation = try SONativeInvocation(text: sample.source, name: "c2-opaque", limits: .default)
+                    let result = try invocation.finish(mode: mode, extensionProfile: profile)
+                    let old = try LiquidTemplate(sample.source, syntaxMode: mode, extensionProfile: profile)
+                    let trace = Trace()
+                    let hosts = [LiquidHostObject("hidden", properties: [LiquidHostProperty("v") {
+                        trace.hit("hidden"); return "H"
+                    }])]
+                    let context: LiquidObject = ["value": "V", "unused": "U"]
+                    let engine = LiquidEngine()
+                    let prior = try await engine.render(old, context: context, hostObjects: hosts)
+                    let priorCalls = trace.take()
+                    let output = try await engine.render(result.template, context: context, hostObjects: hosts)
+                    let calls = trace.take()
+                    let inspection = try engine.inspect(result.template)
+                    let previousInspection = try engine.inspect(old)
+                    try require(output == sample.expected && prior == output &&
+                        calls.isEmpty && priorCalls.isEmpty &&
+                        result.template.source.utf8.elementsEqual(sample.source.utf8) &&
+                        inspection.variableRoots == sample.roots && inspection.variableRoots == previousInspection.variableRoots &&
+                        inspection.filterNames.isEmpty && inspection.literalPartialNames.isEmpty && !inspection.hasDynamicPartials,
+                        "extended protected liquid owner render/inspection/callback contract")
+                    let tape = result.tape, buffer = tape.sourceBuffer
+                    let protected = try (0..<tape.frameCount).filter { index in
+                        try tape.event(at: index).protection == (sample.kind == "doc" ? .doc : .raw)
+                    }
+                    guard protected.count == 1, let index = protected.first else {
+                        throw CheckFailure(message: "extended owner count")
+                    }
+                    let owner = try tape.event(at: index)
+                    guard let parent = owner.parent else { throw CheckFailure(message: "extended liquid parent") }
+                    let parentEvent = try tape.event(at: parent)
+                    let children = try (0..<tape.frameCount).filter { try tape.event(at: $0).parent == index }
+                    try require(parentEvent.role == .liquid && owner.payload == nil && children.isEmpty &&
+                        owner.role == (sample.kind == "doc" ? .opaque : .raw) &&
+                        buffer.value(owner.body).string.contains("hidden.v"), "extended protected frame custody")
+                    do {
+                        _ = try tape.ownedPayload(frame: index, source: buffer)
+                        throw CheckFailure(message: "extended protected owner issued payload")
+                    } catch SPFailure.invalidOwnership { }
+                    do {
+                        _ = try tape.executablePayload(frame: index, source: buffer)
+                        throw CheckFailure(message: "extended protected owner issued span")
+                    } catch SPFailure.invalidOwnership { }
+                    let exactWork = result.work.reduce(0, +)
+                    let exact = try SONativeInvocation(text: sample.source, name: "c2-exact-work",
+                        limits: .default, workCeiling: exactWork)
+                    let exactResult = try exact.finish(mode: mode, extensionProfile: profile)
+                    try require(exactResult.work == result.work, "extended owner exact work")
+                    do {
+                        let limited = try SONativeInvocation(text: sample.source, name: "c2-one-less",
+                            limits: .default, workCeiling: exactWork - 1)
+                        _ = try limited.finish(mode: mode, extensionProfile: profile)
+                        throw CheckFailure(message: "extended owner published AST with insufficient work")
+                    } catch LiquidError.limitExceeded("parseWork") { }
+                    c2Owners += 1; c2Budget += 1; c2Opaque += 1
+                }
+                // Multiple protected owners share one bounded source plan,
+                // including a real empty line in the first raw body.
+                let sequence = "{% liquid\n raw\n echo hidden.v\n\n endraw\n doc\n assign x = unused\n enddoc\n raw\n assign x = hidden.v\n endraw\n echo value\n%}"
+                let sequenceInvocation = try SONativeInvocation(text: sequence, name: "c2-multiple-owners", limits: .default)
+                let sequenceResult = try sequenceInvocation.finish(mode: mode, extensionProfile: profile)
+                let sequenceOld = try LiquidTemplate(sequence, syntaxMode: mode, extensionProfile: profile)
+                let sequenceEngine = LiquidEngine()
+                let sequenceContext: LiquidObject = ["value": "V", "unused": "U", "hidden": ["v": "H"]]
+                let sequenceOutput = try await sequenceEngine.render(sequenceResult.template, context: sequenceContext)
+                let sequencePrevious = try await sequenceEngine.render(sequenceOld, context: sequenceContext)
+                let sequenceInspection = try sequenceEngine.inspect(sequenceResult.template)
+                try require(sequenceOutput == sequencePrevious &&
+                    sequenceOutput == "\n{{ hidden.v }}\n\n\n{% assign x = hidden.v %}\nV" &&
+                    sequenceInspection.variableRoots == ["value"] && sequenceInspection.filterNames.isEmpty,
+                    "multiple protected owners literal sequence")
+                let sequenceTape = sequenceResult.tape
+                let sequenceOwners = try (0..<sequenceTape.frameCount).filter {
+                    let event = try sequenceTape.event(at: $0)
+                    return event.protection == .raw || event.protection == .doc
+                }
+                try require(sequenceOwners.count == 3, "multiple protected owners count")
+                for index in sequenceOwners {
+                    let children = try (0..<sequenceTape.frameCount).filter { try sequenceTape.event(at: $0).parent == index }
+                    try require(children.isEmpty, "multiple protected owner minted child")
+                    do {
+                        _ = try sequenceTape.ownedPayload(frame: index, source: sequenceTape.sourceBuffer)
+                        throw CheckFailure(message: "multiple protected owner issued payload")
+                    } catch SPFailure.invalidOwnership { }
+                    do {
+                        _ = try sequenceTape.executablePayload(frame: index, source: sequenceTape.sourceBuffer)
+                        throw CheckFailure(message: "multiple protected owner issued span")
+                    } catch SPFailure.invalidOwnership { }
+                }
+                c2Sequence += 1
+                for prefixStatement in ["assign x = value", "echo value"] {
+                    let prefix = "é{% liquid\n " + prefixStatement + "\n "
+                    let source = prefix + "7\n echo value\n%}TAIL"
+                    let identity = DiagnosticSourceIdentity.partial(ScalarKey("e\u{301}"))
+                    let legacyError: LiquidError
+                    do {
+                        _ = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile)
+                        throw CheckFailure(message: "numeric continuation unexpectedly admitted by legacy")
+                    } catch let error as LiquidError { legacyError = error }
+                    let admission = try SONativeSourceAdmission.admit(source, limit: LiquidLimits.default.sourceBytes)
+                    var work = SPBudget(bytes: admission.byteCount, ceiling: nil, checkpoint: nil)
+                    let tape = try SOFrameTape.nativeFraming(admission: admission, name: "c2-numeric-tape",
+                        diagnosticIdentity: identity, limits: .default, budget: &work)
+                    let rejected = try (0..<tape.frameCount).filter { try tape.event(at: $0).protection == .inertTag }
+                    guard rejected.count == 1, let index = rejected.first else {
+                        throw CheckFailure(message: "numeric continuation lacks inert rejection part")
+                    }
+                    let event = try tape.event(at: index)
+                    try require(event.role == .statement && event.payload == nil &&
+                        tape.sourceBuffer.value(event.body).string.trimmingCharacters(in: .whitespaces) == "7",
+                        "numeric continuation original source")
+                    do {
+                        _ = try tape.ownedPayload(frame: index, source: tape.sourceBuffer)
+                        throw CheckFailure(message: "numeric rejection issued payload")
+                    } catch SPFailure.invalidOwnership { }
+                    do {
+                        _ = try tape.executablePayload(frame: index, source: tape.sourceBuffer)
+                        throw CheckFailure(message: "numeric rejection issued span")
+                    } catch SPFailure.invalidOwnership { }
+                    do {
+                        let invocation = try SONativeInvocation(text: source, name: "c2-numeric",
+                            diagnosticIdentity: identity, limits: .default)
+                        _ = try invocation.finishRetainingDiagnostics(mode: mode, extensionProfile: profile)
+                        throw CheckFailure(message: "numeric continuation published AST")
+                    } catch let diagnostic as SONativeDiagnostic {
+                        guard case .liquidLineUnexpectedNumber(let value, let offset, let projectedLine) = diagnostic.reason,
+                              let error = diagnostic.projected() as? LiquidError,
+                              case .syntax(let message, let line, let column) = error,
+                              case .syntax(let expected, let oldLine, let oldColumn) = legacyError else {
+                            throw CheckFailure(message: "numeric continuation lost typed rejection")
+                        }
+                        try require(diagnostic.sourceIdentity == identity && value == 7 &&
+                            offset == prefix.utf8.count && projectedLine == 2 &&
+                            line == 2 && column == 4 && message == expected &&
+                            line == oldLine && column == oldColumn,
+                            "numeric continuation legacy presentation vs original offset")
+                    }
+                    c2Numeric += 1
+                }
+            }
+        }
+        let c2Cancellation = Task { () -> Bool in
+            let source = "{% liquid\n raw\n" + String(repeating: " echo hidden.v\n", count: 256) + " endraw\n echo value\n%}"
+            do {
+                let invocation = try SONativeInvocation(text: source, name: "c2-cancel",
+                    limits: .default, checkpoint: { phase, count in
+                        if phase == .framing && count >= 512 { withUnsafeCurrentTask { $0?.cancel() } }
+                    })
+                _ = try invocation.finish(mode: .lax)
+                return false
+            } catch is CancellationError { return true }
+            catch { return false }
+        }
+        try require(await c2Cancellation.value, "extended opaque cancellation")
+        try require(c1Reserved == 6 && c2Opaque == 42 && c2Numeric == 12 &&
+                    c2Owners == 42 && c2Budget == 42 && c2Sequence == 6, "C1/C2 control population")
+        print("g1-c1c2-owner-controls-ok reserved=\(c1Reserved) opaque=\(c2Opaque) numeric=\(c2Numeric) owner=\(c2Owners) budget=\(c2Budget) sequence=\(c2Sequence) cancellation=1")
         // W1.2B-R5: prove terminal diagnostic extents without granting
         // nested payload authority; only a native conditional leading dash
         // can discharge the unmatched quote using its full inert span.
