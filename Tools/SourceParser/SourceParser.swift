@@ -431,6 +431,10 @@ struct SONativeDiagnostic: Error {
     enum Reason: Sendable {
         case lexical(LexerError)
         case parser(ParserError)
+        // The position belongs to the actual numeric source token.
+        // The public line/column are the frozen legacy liquid-body
+        // presentation, not an original-document source location.
+        case liquidLineUnexpectedNumber(value: Double, originalOffset: Int)
     }
 
     let sourceIdentity: DiagnosticSourceIdentity
@@ -440,6 +444,8 @@ struct SONativeDiagnostic: Error {
         switch reason {
         case .lexical(let error): return publicError(error)
         case .parser(let error): return publicError(error)
+        case .liquidLineUnexpectedNumber(let value, _):
+            return LiquidError.syntax(message: "Unexpected token: \(TokenType.number(value))", line: 1, column: 4)
         }
     }
 }

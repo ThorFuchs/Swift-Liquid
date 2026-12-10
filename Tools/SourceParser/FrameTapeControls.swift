@@ -268,6 +268,147 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                 try require(result.utf8.elementsEqual(expected.utf8) && oldOutput.utf8.elementsEqual(result.utf8), "native multiline liquid")
             }
         }
+        // W1.2B-R4: bounded multiline opaque and rejection-only owners.
+        // Keep the existing primary FrameTape control identity and counters.
+        var liquidOpaque = 0, liquidNumeric = 0, liquidRefusals = 0, liquidBudget = 0
+        for mode: LiquidSyntaxMode in [.lax, .strict, .strict2] {
+            for profile: LiquidExtensionProfile in [.standard, .closedSystemV1] {
+                for kind in ["doc", "raw"] {
+                    let source = "A{% liquid\n \(kind)\n echo hidden.v\n end\(kind)\n echo live.v\n%}B"
+                    let expected = kind == "doc" ? "ALB" : "A\n{{ hidden.v }}\nLB"
+                    let invocation = try SONativeInvocation(text: source, name: "r4-liquid-opaque", limits: .default)
+                    let result = try invocation.finish(mode: mode, extensionProfile: profile)
+                    try require(result.template.source.utf8.elementsEqual(source.utf8), "liquid opaque source custody")
+                    let old = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile)
+                    let trace = Trace()
+                    let hosts = [LiquidHostObject("hidden", properties: [LiquidHostProperty("v") {
+                        trace.hit("hidden"); return "H"
+                    }]), LiquidHostObject("live", properties: [LiquidHostProperty("v") {
+                        trace.hit("live"); return "L"
+                    }])]
+                    let engine = LiquidEngine()
+                    let previous = try await engine.render(old, hostObjects: hosts)
+                    let previousCalls = trace.take()
+                    let output = try await engine.render(result.template, hostObjects: hosts)
+                    let calls = trace.take()
+                    let inspection = try engine.inspect(result.template)
+                    let legacyInspection = try engine.inspect(old)
+                    try require(output == expected && previous == expected &&
+                                previousCalls == ["live"] && calls == previousCalls &&
+                                inspection.variableRoots == legacyInspection.variableRoots &&
+                                inspection.variableRoots == ["live"] &&
+                                inspection.filterNames.isEmpty &&
+                                inspection.literalPartialNames.isEmpty && !inspection.hasDynamicPartials,
+                                "multiline opaque output, inspection, or callbacks")
+                    let tape = result.tape, buffer = tape.sourceBuffer
+                    let protected = try (0..<tape.frameCount).filter { index in
+                        let event = try tape.event(at: index)
+                        return event.protection == (kind == "doc" ? .doc : .raw)
+                    }
+                    try require(protected.count == 1, "expected exactly one protected multiline owner")
+                    guard let index = protected.first else { throw CheckFailure(message: "missing protected owner") }
+                    let owner = try tape.event(at: index)
+                    guard let parent = owner.parent else { throw CheckFailure(message: "missing liquid parent") }
+                    let parentEvent = try tape.event(at: parent)
+                    try require(parentEvent.role == .liquid && owner.payload == nil &&
+                                owner.role == (kind == "doc" ? .opaque : .raw) &&
+                                buffer.value(owner.body).string == " echo hidden.v\n" &&
+                                buffer.value(owner.complete).string == " \(kind)\n echo hidden.v\n end\(kind)",
+                                "original protected owner spans")
+                    let childCount = try (0..<tape.frameCount).filter { try tape.event(at: $0).parent == index }.count
+                    try require(childCount == 0, "inert echo must not mint a child")
+                    do {
+                        _ = try tape.ownedPayload(frame: index, source: buffer)
+                        throw CheckFailure(message: "protected liquid owner issued payload")
+                    } catch SPFailure.invalidOwnership { }
+                    do {
+                        _ = try tape.executablePayload(frame: index, source: buffer)
+                        throw CheckFailure(message: "protected liquid owner issued executable span")
+                    } catch SPFailure.invalidOwnership { }
+                    let exactWork = result.work.reduce(0, +)
+                    let exact = try SONativeInvocation(text: source, name: "r4-liquid-work", limits: .default,
+                                                       workCeiling: exactWork)
+                    let exactResult = try exact.finish(mode: mode, extensionProfile: profile)
+                    try require(exactResult.work == result.work, "liquid opaque exact budget differs")
+                    do {
+                        let limited = try SONativeInvocation(text: source, name: "r4-liquid-work-less", limits: .default,
+                                                             workCeiling: exactWork - 1)
+                        _ = try limited.finish(mode: mode, extensionProfile: profile)
+                        throw CheckFailure(message: "liquid opaque one-less budget published AST")
+                    } catch LiquidError.limitExceeded(let name) {
+                        try require(name == "parseWork", "liquid opaque wrong exhaustion identity")
+                    }
+                    liquidBudget += 1
+                    liquidOpaque += 1
+                }
+                let prefix = "é😀{% liquid\n  "
+                let numericSource = prefix + "7\n  echo value\n%}TAIL"
+                let identity = DiagnosticSourceIdentity.partial(ScalarKey("e\u{301}"))
+                let legacyError: LiquidError
+                do {
+                    _ = try LiquidTemplate(numericSource, syntaxMode: mode, extensionProfile: profile)
+                    throw CheckFailure(message: "legacy numeric line unexpectedly admitted")
+                } catch let error as LiquidError { legacyError = error }
+                do {
+                    let invocation = try SONativeInvocation(text: numericSource, name: "r4-liquid-numeric",
+                                                            diagnosticIdentity: identity, limits: .default)
+                    _ = try invocation.finishRetainingDiagnostics(mode: mode, extensionProfile: profile)
+                    throw CheckFailure(message: "numeric line published AST")
+                } catch let diagnostic as SONativeDiagnostic {
+                    guard case .liquidLineUnexpectedNumber(let value, let offset) = diagnostic.reason,
+                          let projected = diagnostic.projected() as? LiquidError,
+                          case .syntax(let message, let line, let column) = projected,
+                          case .syntax(let oldMessage, let oldLine, let oldColumn) = legacyError else {
+                        throw CheckFailure(message: "numeric line wrong typed rejection")
+                    }
+                    try require(diagnostic.sourceIdentity == identity && value == 7 &&
+                                offset == prefix.utf8.count && message == "Unexpected token: number(7.0)" &&
+                                line == 1 && column == 4 &&
+                                message == oldMessage && line == oldLine && column == oldColumn,
+                                "numeric line original offset vs legacy presentation")
+                }
+                liquidNumeric += 1
+                // Negative scope witnesses: no general opaque block, no
+                // malformed suffix/opening/close and no numeric precedence
+                // proof after a prior statement or before lexical junk.
+                for source in [
+                    "{% liquid\n doc invalid\n echo hidden.v\n enddoc\n echo value\n%}",
+                    "{% liquid\n raw\n echo hidden.v\n enddoc\n echo value\n%}",
+                    "{% liquid\n raw\n assign x = hidden.v\n endraw\n echo value\n%}",
+                    "{% liquid\n echo value\n raw\n echo hidden.v\n endraw\n%}",
+                    "{% liquid\n raw\n echo hidden.v\n endraw\n echo value $junk\n%}",
+                    "{% liquid\n echo value\n 7\n echo value\n%}",
+                    "{% liquid\n 7\n echo value $junk\n%}",
+                    "{% liquid\n 7\n echo value\n%}{{ $junk }}"
+                ] {
+                    do {
+                        let invocation = try SONativeInvocation(text: source, name: "r4-liquid-refusal", limits: .default)
+                        _ = try invocation.finishRetainingDiagnostics(mode: mode, extensionProfile: profile)
+                        throw CheckFailure(message: "unproven multiline form published AST")
+                    } catch SPFailure.unsupported { }
+                    catch LiquidError.syntax { }
+                    // A compatibility-projected numeric line is deliberately
+                    // not accepted here: it would hide unproven precedence.
+                    liquidRefusals += 1
+                }
+            }
+        }
+        let liquidCancellation = Task { () -> Bool in
+            let source = "{% liquid\n raw\n echo hidden.v\n endraw\n echo value\n%}"
+            do {
+                let invocation = try SONativeInvocation(text: source, name: "r4-liquid-cancel", limits: .default,
+                    checkpoint: { phase, count in
+                        if phase == .framing && count >= 1 { withUnsafeCurrentTask { $0?.cancel() } }
+                    })
+                _ = try invocation.finish(mode: .strict2)
+                return false
+            } catch is CancellationError { return true }
+            catch { return false }
+        }
+        try require(await liquidCancellation.value, "multiline owner cancellation did not propagate")
+        try require(liquidOpaque == 12 && liquidNumeric == 6 &&
+                    liquidRefusals == 48 && liquidBudget == 12, "R4 bounded owner population")
+        print("w12br4-liquid-owner-controls-ok opaque=\(liquidOpaque) numeric=\(liquidNumeric) refusals=\(liquidRefusals) budget=\(liquidBudget) cancellation=1")
         for count in [128, 256, 512, 1024, 4096] {
             let template = "{% comment %}" + String(repeating: "{{}}", count: count) + "{% endcomment %}"
             let invocation = try SONativeInvocation(text: template, name: "native-dense", limits: .default)

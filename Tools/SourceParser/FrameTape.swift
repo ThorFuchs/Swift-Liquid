@@ -123,6 +123,28 @@ struct SORejectedDocBlock: Error {
     }
 }
 
+// A proven first numeric line in a simple liquid owner cannot mint a
+// statement frame. Preserve its real source offset independently of the
+// legacy nested-template public presentation (line 1, column 4).
+struct SORejectedLiquidLine: Error {
+    private let value: Double
+    private let offset: Int
+    private let identity: DiagnosticSourceIdentity
+
+    fileprivate init(value: Double, offset: Int, identity: DiagnosticSourceIdentity) {
+        self.value = value
+        self.offset = offset
+        self.identity = identity
+    }
+
+    func retainedDiagnostic(budget: inout SPBudget) throws -> SONativeDiagnostic {
+        try Task.checkCancellation()
+        try budget.step(.validation)
+        return SONativeDiagnostic(sourceIdentity: identity,
+                                  reason: .liquidLineUnexpectedNumber(value: value, originalOffset: offset))
+    }
+}
+
 // Complete-output authority is minted only by the sealed tape. Keep the
 // historical comparator's policy distinct from native output grammar.
 fileprivate enum SOOutputAuthority: Equatable {
@@ -344,12 +366,18 @@ struct SOFramePart {
     let role: SOFrameRole
     let frame: Int
     fileprivate var visible: Range<Int>?
+    // Original operand span of the bounded legacy multiline raw-echo
+    // literal. Never an executable payload or a synthetic source span.
+    fileprivate let liquidRawEcho: Range<Int>?
     fileprivate let sourceIdentity: SPSourceIdentity
     fileprivate let tapeIdentity: SOTapeIdentity
-    fileprivate init(role: SOFrameRole, frame: Int, visible: Range<Int>?, sourceIdentity: SPSourceIdentity, tapeIdentity: SOTapeIdentity) {
+    fileprivate init(role: SOFrameRole, frame: Int, visible: Range<Int>?,
+                     sourceIdentity: SPSourceIdentity, tapeIdentity: SOTapeIdentity,
+                     liquidRawEcho: Range<Int>? = nil) {
         self.role = role
         self.frame = frame
         self.visible = visible
+        self.liquidRawEcho = liquidRawEcho
         self.sourceIdentity = sourceIdentity
         self.tapeIdentity = tapeIdentity
     }
@@ -677,12 +705,101 @@ struct SOFrameTape {
                                      identity: diagnosticIdentity, invalidMarkupToken: token)
         }
 
+        // Bounded multiline owner proof. The retained Swift parser transforms
+        // a plain echo line inside raw into literal "{{ operand }}" text.
+        // Prove only this simple shape, in the original admitted byte owner.
+        // No rewrite, secondary lexer, expression, or child authority is
+        // constructed for the inert line. The proof deliberately refuses
+        // CR, complex markup, nested opaque owners, and ambiguous suffixes.
+        func trimmedLiquidLine(_ range: Range<Int>) throws -> Range<Int> {
+            var lower = range.lowerBound, upper = range.upperBound
+            while lower < upper && (admittedBytes[lower] == 32 || admittedBytes[lower] == 9) {
+                try cursor.budget.step(.framing); lower += 1
+            }
+            while lower < upper && (admittedBytes[upper - 1] == 32 || admittedBytes[upper - 1] == 9) {
+                try cursor.budget.step(.framing); upper -= 1
+            }
+            return lower..<upper
+        }
+        func nextLiquidProofLine(from start: Int, end: Int) throws -> (line: Range<Int>, next: Int) {
+            var position = start
+            while position < end {
+                try cursor.budget.step(.framing)
+                if admittedBytes[position] == 10 { break }
+                position += 1
+            }
+            return (start..<position, position < end ? position + 1 : end)
+        }
+        func liquidProofWord(_ range: Range<Int>, _ word: String) throws -> Bool {
+            guard range.count == word.utf8.count else { return false }
+            if !range.isEmpty { try cursor.budget.step(.framing, by: range.count) }
+            return admittedBytes[range].elementsEqual(word.utf8)
+        }
+        func simpleLiquidEcho(_ untrimmed: Range<Int>) throws -> Range<Int>? {
+            let line = try trimmedLiquidLine(untrimmed)
+            guard line.count > 5, line.count <= 256,
+                  try liquidProofWord(line.lowerBound..<(line.lowerBound + 5), "echo ") else { return nil }
+            var p = line.lowerBound + 5
+            while p < line.upperBound && (admittedBytes[p] == 32 || admittedBytes[p] == 9) {
+                try cursor.budget.step(.framing); p += 1
+            }
+            let operand = p
+            func asciiStart(_ byte: UInt8) -> Bool {
+                (65...90).contains(byte) || (97...122).contains(byte) || byte == 95
+            }
+            while p < line.upperBound {
+                guard asciiStart(admittedBytes[p]) else { return nil }
+                let component = p
+                while p < line.upperBound {
+                    try cursor.budget.step(.framing)
+                    let byte = admittedBytes[p]
+                    guard asciiStart(byte) || (48...57).contains(byte) else { break }
+                    p += 1
+                }
+                guard p - component <= 64 else { return nil }
+                let word = String(decoding: admittedBytes[component..<p], as: UTF8.self)
+                guard SOFilterNameGrammar.headerKeyword(word) == nil,
+                      !["doc", "enddoc", "raw", "endraw", "comment", "endcomment",
+                        "ifchanged", "endifchanged", "true", "false", "nil", "null",
+                        "blank", "empty"].contains(word) else { return nil }
+                if p == line.upperBound { return operand..<p }
+                guard admittedBytes[p] == 46 else { return nil }
+                try cursor.budget.step(.framing); p += 1
+                guard p < line.upperBound else { return nil }
+            }
+            return nil
+        }
+        func simpleLiquidSuffix(from start: Int, end: Int) throws -> Bool {
+            var p = start
+            while p < end {
+                let item = try nextLiquidProofLine(from: p, end: end)
+                let trimmed = try trimmedLiquidLine(item.line)
+                if !trimmed.isEmpty, try simpleLiquidEcho(item.line) == nil { return false }
+                p = item.next
+            }
+            return true
+        }
+        func isolatedNumericLiquidOwner() throws -> Bool {
+            // The legacy document lexer runs before the nested liquid
+            // parser. Do not mask an earlier or later executable owner.
+            for part in parts.dropLast() {
+                try cursor.budget.step(.framing)
+                guard part.role == .text else { return false }
+            }
+            for p in cursor.position..<admittedBytes.count {
+                try cursor.budget.step(.framing)
+                guard admittedBytes[p] != 123 && admittedBytes[p] != 125 else { return false }
+            }
+            return true
+        }
+
         // The liquid header is already structurally bounded. A second,
         // explicitly charged traversal issues only line-owned statements;
         // it does not rewrite source or rescan an independent document.
         func liquidStatements(_ body: Range<Int>, parent: Int) throws {
             var start = body.lowerBound
             var comments: [(slot: Int, line: Range<Int>, parent: Int)] = []
+            var priorContent = false
             while start < body.upperBound {
                 let tag = try directiveName(start, upper: body.upperBound, stopAtLF: true)
                 let inert = !comments.isEmpty || tag?.word == "#"
@@ -701,6 +818,36 @@ struct SOFrameTape {
                 let line = start..<position
                 let next = position < body.upperBound ? position + 1 : body.upperBound
                 if let tag {
+                    // Only the first significant line can enter this
+                    // bounded compatibility tranche. A failed proof leaves
+                    // the existing unsupported/ordinary owner path intact.
+                    if !priorContent && comments.isEmpty && (tag.word == "doc" || tag.word == "raw"),
+                       try liquidProofWord(trimmedLiquidLine(line), tag.word),
+                       next < body.upperBound {
+                        let inner = try nextLiquidProofLine(from: next, end: body.upperBound)
+                        if inner.next < body.upperBound, let operand = try simpleLiquidEcho(inner.line) {
+                            let close = try nextLiquidProofLine(from: inner.next, end: body.upperBound)
+                            if try liquidProofWord(trimmedLiquidLine(close.line), "end" + tag.word),
+                               try simpleLiquidSuffix(from: close.next, end: body.upperBound) {
+                                try Task.checkCancellation()
+                                let raw = tag.word == "raw"
+                                let slot = events.count
+                                try cursor.budget.step(.framing)
+                                var event = SOFrameEvent(complete: line.lowerBound..<close.line.upperBound,
+                                    body: next..<close.line.lowerBound, parent: parent,
+                                    protection: raw ? .raw : .doc, leftTrim: false, rightTrim: false)
+                                event.role = raw ? .raw : .opaque
+                                events.append(event)
+                                parts.append(SOFramePart(role: event.role, frame: slot, visible: nil,
+                                    sourceIdentity: cursor.identity, tapeIdentity: identity,
+                                    liquidRawEcho: raw ? operand : nil))
+                                priorContent = true
+                                start = close.next
+                                continue
+                            }
+                        }
+                    }
+                    priorContent = true
                     if tag.word == "comment" {
                         guard comments.count < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
                         let slot = events.count, owner = comments.last?.slot ?? parent
@@ -736,7 +883,32 @@ struct SOFrameTape {
                     while position < line.upperBound && isASCIISpace(cursor.bytes[position]) {
                         try cursor.budget.step(.framing); position += 1
                     }
-                    if position != line.upperBound { throw SPFailure.unsupported("liquid statement", start) }
+                    if position != line.upperBound {
+                        if !priorContent {
+                            let trimmed = try trimmedLiquidLine(line)
+                            // At most nine ASCII decimal digits: exact
+                            // integer conversion, no float/overflow precedence.
+                            if !trimmed.isEmpty && trimmed.count <= 9 &&
+                                (trimmed.count == 1 || admittedBytes[trimmed.lowerBound] != 48) {
+                                var number = 0
+                                var numeric = true
+                                for p in trimmed {
+                                    try cursor.budget.step(.framing)
+                                    let byte = admittedBytes[p]
+                                    guard (48...57).contains(byte) else { numeric = false; break }
+                                    number = number * 10 + Int(byte - 48)
+                                }
+                                if numeric,
+                                   try simpleLiquidSuffix(from: next, end: body.upperBound),
+                                   try isolatedNumericLiquidOwner() {
+                                    try Task.checkCancellation()
+                                    throw SORejectedLiquidLine(value: Double(number), offset: trimmed.lowerBound,
+                                                               identity: diagnosticIdentity)
+                                }
+                            }
+                        }
+                        throw SPFailure.unsupported("liquid statement", start)
+                    }
                 }
                 start = next
             }
@@ -1241,6 +1413,35 @@ struct SOFrameTape {
         guard let span = source.span(range.lowerBound, range.upperBound) else { throw SPFailure.invalidOwnership }
         return span
     }
+    // Only a sealed native raw part may materialize the measured legacy
+    // literal value. Its operand remains inside the protected original
+    // body; the added braces/newlines are render data, never parser input.
+    func liquidRawLiteral(part: SOFramePart, source: SPSourceBuffer,
+                          budget: inout SPBudget) throws -> InlineString? {
+        guard let operand = part.liquidRawEcho else { return nil }
+        guard nativeAuthority, source.identity === self.source.identity,
+              part.sourceIdentity === source.identity, part.tapeIdentity === identity,
+              events.indices.contains(part.frame), part.role == .raw, part.visible == nil else {
+            throw SPFailure.invalidOwnership
+        }
+        let event = events[part.frame]
+        guard event.role == .raw, event.protection == .raw, let parent = event.parent,
+              events.indices.contains(parent), events[parent].role == .liquid,
+              event.body.lowerBound <= operand.lowerBound, operand.upperBound <= event.body.upperBound,
+              let span = source.span(operand.lowerBound, operand.upperBound), !operand.isEmpty else {
+            throw SPFailure.invalidOwnership
+        }
+        try budget.step(.validation, by: 8)
+        var remaining = operand.count
+        while remaining > 0 {
+            let step = min(remaining, 256)
+            try budget.step(.validation, by: step)
+            remaining -= step
+        }
+        try Task.checkCancellation()
+        return InlineString("\n{{ " + source.value(span.range).string + " }}\n")
+    }
+
     func coordinates(at offset: Int, source: SPSourceBuffer) throws -> (line: Int, column: Int) {
         guard source.identity === self.source.identity, source.span(offset, offset) != nil else {
             throw SPFailure.invalidOwnership

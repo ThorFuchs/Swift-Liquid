@@ -257,6 +257,7 @@ private enum SONativeFrameAdmission {
     case sealed(SOFrameTape)
     case rejectedOutputQuote(SORejectedOutputQuote)
     case rejectedDocBlock(SORejectedDocBlock)
+    case rejectedLiquidLine(SORejectedLiquidLine)
 }
 
 struct SONativeInvocation: ~Copyable {
@@ -278,6 +279,8 @@ struct SONativeInvocation: ~Copyable {
             framing = .rejectedOutputQuote(error)
         } catch let error as SORejectedDocBlock {
             framing = .rejectedDocBlock(error)
+        } catch let error as SORejectedLiquidLine {
+            framing = .rejectedLiquidLine(error)
         }
         self.limits = limits
         self.budget = budget
@@ -303,6 +306,9 @@ struct SONativeInvocation: ~Copyable {
         case .rejectedDocBlock(let error):
             var remaining = budget
             throw try error.retainedDiagnostic(mode: mode, budget: &remaining)
+        case .rejectedLiquidLine(let error):
+            var remaining = budget
+            throw try error.retainedDiagnostic(budget: &remaining)
         }
     }
 }
@@ -561,7 +567,11 @@ private struct SODirectAssembly: SPAssemblyContext {
             case .text:
                 try append(.text(source.value(try tape.effectiveText(part: part, source: source)?.range ?? body)))
             case .raw:
-                try append(.raw(source.value(try tape.effectiveText(part: part, source: source)?.range ?? body)))
+                if let literal = try tape.liquidRawLiteral(part: part, source: source, budget: &budget) {
+                    try append(.raw(literal))
+                } else {
+                    try append(.raw(source.value(try tape.effectiveText(part: part, source: source)?.range ?? body)))
+                }
             case .opaque:
                 if liquidParent == nil { try append(.comment) }
             case .output:
