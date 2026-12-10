@@ -630,11 +630,15 @@ struct SOFrameTape {
                 try cursor.budget.step(.framing); p += 1
             }
             guard p == close else { return nil }
+            // Check the forward boundary first. A normal paired quote
+            // fails this test locally; never walk all prior owners for
+            // every such frame. Only the single admitted conditional
+            // boundary may reach the prior-owner census.
+            guard try plainTail(after: close, delimiter: delimiter) else { return nil }
             for part in parts {
                 try cursor.budget.step(.framing)
                 guard part.role == .text || part.role == .output else { return nil }
             }
-            guard try plainTail(after: close, delimiter: delimiter) else { return nil }
             return dash
         }
         // A pipe after an extra quote may identify a conditional close
