@@ -1364,6 +1364,20 @@ struct SOFrameTape {
                             continue
                         }
                         if active.word == "doc" && child.word == "doc" {
+                            // A name alone is not proof of a nested tag.
+                            // The retained EOF case has no public original
+                            // nested opener or mapped diagnostic extent.
+                            var probe = child.end
+                            while probe < admittedBytes.count {
+                                try cursor.budget.step(.validation)
+                                if pair(probe, 37, 125) || admittedBytes[probe] == 123 || admittedBytes[probe] == 125 { break }
+                                probe += 1
+                            }
+                            if probe == admittedBytes.count {
+                                try Task.checkCancellation()
+                                throw SONativeDiagnostic(sourceIdentity: diagnosticIdentity,
+                                    reason: .lexical(.unclosedDelimiter("doc", position: active.bodyStart)))
+                            }
                             try rejectDocBlock(openingStart: active.start, bodyStart: active.bodyStart,
                                                leftTrim: active.leftTrim, nested: true)
                         }

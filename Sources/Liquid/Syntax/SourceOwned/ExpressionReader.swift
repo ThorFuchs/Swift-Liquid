@@ -1867,9 +1867,10 @@ struct SPExpressionReader {
                     try budget.step(.validation)
                     return term
                 }
-                // A sequence of ordinary filter-name tokens is still
-                // discarded condition markup, never a filter execution.
-                if try simpleRejectionFilterTail(from: pipe) {
+                // A lexically proved sequence of ordinary filter names
+                // and simple original arguments is still discarded condition
+                // markup in lax mode, never a filter or lookup execution.
+                if try simpleRejectionFilterTail(from: pipe, allowArgument: mode == .lax) {
                     if mode == .strict { throw SPFailure.syntax("Unexpected token: |", pipe) }
                     try headerDiscardRemainder()
                     try Task.checkCancellation()

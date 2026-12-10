@@ -499,7 +499,9 @@ private struct SODirectAssembly: SPAssemblyContext {
             let frame = try tape.event(at: part.frame)
             if let parent = liquidParent, frame.parent != parent {
                 if let block = blocks.last, block.liquidParent == parent {
-                    throw SPFailure.syntax(block.kind.unclosedMessage, block.opening)
+                    // The historical inner liquid parser has no public
+                    // original-source opening token for this diagnostic.
+                    throw LiquidError.syntax(message: block.kind.unclosedMessage, line: nil, column: nil)
                 }
                 liquidParent = nil
                 try append(.liquid(body: statements))
@@ -627,6 +629,15 @@ private struct SODirectAssembly: SPAssemblyContext {
                         throw SPFailure.syntax("Unexpected branch directive", opening)
                     }
                 case .close(let kind):
+                    if frame.role == .statement,
+                       blocks.last?.liquidParent != liquidParent,
+                       kind != .ifchanged {
+                        // This orphan delimiter belongs to the original
+                        // liquid body, not an outer executable block.
+                        try budget.step(.validation)
+                        throw LiquidError.syntax(message: "'\(dispatchName)' is not a valid delimiter for liquid tags. use %}",
+                                                 line: nil, column: nil)
+                    }
                     guard let last = blocks.indices.last, blocks[last].liquidParent == liquidParent else {
                         try rejectContextualDirective(dispatchName, parts: parts, frame: frame,
                             project: rootTag, fallback: "Unexpected closing directive")
@@ -701,7 +712,7 @@ private struct SODirectAssembly: SPAssemblyContext {
         }
         if let parent = liquidParent {
             if let block = blocks.last, block.liquidParent == parent {
-                throw SPFailure.syntax(block.kind.unclosedMessage, block.opening)
+                throw LiquidError.syntax(message: block.kind.unclosedMessage, line: nil, column: nil)
             }
             liquidParent = nil
             try append(.liquid(body: statements))
@@ -1229,7 +1240,7 @@ private struct SODirectAssembly: SPAssemblyContext {
     // whitespace or '='. The unanchored VariableSignature precheck admits
     // its final matching suffix. This rule belongs only to assignment targets:
     // it grants no expression, filter, system-property or frame authority.
-    private mutating func directAssignmentTarget(_ header: SOOwnedPayload) throws -> (InlineString, Range<Int>) {
+    private mutating func directAssignmentTarget(_ header: SOOwnedPayload, innerLiquid: Bool = false) throws -> (InlineString, Range<Int>) {
         let end = header.range.upperBound
         var position = header.range.lowerBound
         try skipSpace(&position, end: end, phase: .expression)
@@ -1244,7 +1255,12 @@ private struct SODirectAssembly: SPAssemblyContext {
         }
         let rawEnd = position
         let invalid = "Syntax Error in 'assign' - Valid syntax: assign [var] = [source]"
-        guard rawStart < rawEnd else { throw SPFailure.syntax(invalid, rawStart) }
+        guard rawStart < rawEnd else {
+            if innerLiquid && rawStart == end {
+                throw LiquidError.syntax(message: invalid, line: nil, column: nil)
+            }
+            throw SPFailure.syntax(invalid, rawStart)
+        }
 
         // Match the retained strict2 digit-leading token admission before
         // applying the suffix precheck. No numeric conversion is involved.
@@ -1298,6 +1314,9 @@ private struct SODirectAssembly: SPAssemblyContext {
         }
         try skipSpace(&position, end: end, phase: .expression)
         guard position < end, source.bytes[position] == 61 else {
+            if innerLiquid && position == end {
+                throw LiquidError.syntax(message: invalid, line: nil, column: nil)
+            }
             if mode == .strict2, position < end {
                 let reason: String
                 switch source.bytes[position] {
@@ -1401,7 +1420,7 @@ private struct SODirectAssembly: SPAssemblyContext {
         switch parts.name {
         case "assign":
             let header = try owner.child(parts.rest, source: source)
-            let (name, rhs) = try directAssignmentTarget(header)
+            let (name, rhs) = try directAssignmentTarget(header, innerLiquid: frame.role == .statement)
             return .assign(variable: name, value: try directExpression(header.child(rhs, source: source), assignmentRHS: true,
                                                                        lexicalOwner: lexicalOwner),
                            location: RenderLocation(line: source.line(at: position), suppressErrorText: mode != .strict2,
@@ -1478,7 +1497,7 @@ private struct SODirectAssembly: SPAssemblyContext {
             if mode == .strict2 {
                 throw SPFailure.syntax("Expected string but found end_of_string", reader.headerOffset)
             }
-            throw SPFailure.syntax(renderNameError, reader.headerOffset)
+            throw LiquidError.syntax(message: renderNameError, line: nil, column: nil)
         }
         let referenceStart = reader.headerOffset
         let reference = try reader.headerPartialReference()
@@ -1488,7 +1507,10 @@ private struct SODirectAssembly: SPAssemblyContext {
             template = name
         default:
             if isRender {
-                throw SPFailure.syntax(mode == .strict2 ? "Expected string literal" : renderNameError, referenceStart)
+                if mode != .strict2 {
+                    throw LiquidError.syntax(message: renderNameError, line: nil, column: nil)
+                }
+                throw SPFailure.syntax("Expected string literal", referenceStart)
             }
             // Preserve a direct variable's spelling for exact-registry
             // selection. Other evaluated expressions imply no literal name.
