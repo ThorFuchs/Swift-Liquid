@@ -691,6 +691,16 @@ private struct SODirectAssembly: SPAssemblyContext {
                 } catch let failure as SPFailure {
                     // Lexical precedence within an already rejected header.
                     if case .invalidOwnership = failure { throw failure }
+                    // Legacy inner echo has no original comparison-token
+                    // presentation. Retain the generic equality reason
+                    // for the original double-equals token only.
+                    if frame.role == .statement, parts.name == "echo",
+                       case .syntax(let reason, let offset) = failure,
+                       reason == "[:comparison, \"==\"] is not a valid expression",
+                       parts.rest.contains(offset), parts.rest.upperBound - offset >= 2,
+                       source.bytes[offset] == 61, source.bytes[offset + 1] == 61 {
+                        throw SPFailure.syntax("Unexpected token: ==", offset)
+                    }
                     if let lexical = try rejectedHeaderLexicalFailure(parts, owner: payload,
                                                                        innerLiquid: frame.role == .statement) {
                         if frame.role == .tag {
@@ -1030,8 +1040,21 @@ private struct SODirectAssembly: SPAssemblyContext {
         guard caseFamily || innerEcho || mode == .strict2 else { return nil }
         guard owner.range.lowerBound <= parts.rest.lowerBound,
               owner.range.upperBound == parts.rest.upperBound else { throw SPFailure.invalidOwnership }
+        var lower = parts.rest.lowerBound
+        if parts.name == "assign" {
+            // The assignment target has its own raw-token precheck.
+            // A hash inside that original target is not a header hash
+            // token; only scan subsequent markup for lexical precedence.
+            try skipSpace(&lower, end: parts.rest.upperBound, phase: .validation)
+            while lower < parts.rest.upperBound {
+                try budget.step(.validation)
+                let byte = source.bytes[lower]
+                if isASCIISpace(byte) || byte == 61 { break }
+                lower += 1
+            }
+        }
         var quote: UInt8?
-        for position in parts.rest {
+        for position in lower..<parts.rest.upperBound {
             try budget.step(.validation)
             let byte = source.bytes[position]
             if let active = quote {

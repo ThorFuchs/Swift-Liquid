@@ -2227,8 +2227,13 @@ struct SPExpressionReader {
             }
             try budget.step(.expression)
             if let first = cursor.current, identifierStart(first) {
+                let nameStart = cursor.offset
                 let name = try identifier()
                 try skipSpace()
+                if nativeOwnedGrammar, mode == .strict2, name.equals("contains"), cursor.current != 58 {
+                    try budget.step(.expression)
+                    throw SPFailure.syntax("[:comparison, \"contains\"] is not a valid expression", nameStart)
+                }
                 if cursor.current == 58 {
                     try advance()
                     try requireArgument(ownedExpressionDiagnostics: ownedExpressionDiagnostics)
@@ -2258,6 +2263,9 @@ struct SPExpressionReader {
         try skipSpace()
         if ownedExpressionDiagnostics, cursor.current == 44 {
             try rejectExpressionPrimary(kind: "comma", spelling: ",")
+        }
+        if nativeOwnedGrammar, mode == .strict2, cursor.current == 58 {
+            try rejectExpressionPrimary(kind: "colon", spelling: ":")
         }
         guard let byte = cursor.current, byte != 44, byte != 58, byte != 124 else {
             throw SPFailure.syntax("Expected filter argument", cursor.offset)

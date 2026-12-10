@@ -124,6 +124,14 @@ struct SORejectedDocBlock: Error {
             return SONativeDiagnostic(sourceIdentity: identity,
                 reason: .parser(.invalidBlockMarkup(kind, opening: opening)))
         }
+        if kind == "raw" {
+            // Preserve the retained parser's explicit EOF sentinel in
+            // lax/strict; strict2 retains the actual raw opening token.
+            let error: ParserError = mode == .strict2
+                ? .unclosedShopifyBlock("raw", opening: opening)
+                : .unexpectedToken(Token(type: .text(InlineString()), position: 0, line: 0, column: 0))
+            return SONativeDiagnostic(sourceIdentity: identity, reason: .parser(error))
+        }
         let error: LexerError
         if mode == .strict2 {
             error = nested ? .invalidDocNesting(opening: opening)
@@ -1466,6 +1474,15 @@ struct SOFrameTape {
                         if active.word == "doc" {
                             try rejectDocBlock(openingStart: active.start, bodyStart: active.bodyStart,
                                                leftTrim: active.leftTrim, nested: false)
+                        }
+                        if active.word == "raw" {
+                            let at = try cursor.coordinates(at: active.start)
+                            let originalOpening = Token(type: .tagStart, position: active.start,
+                                line: at.line, column: at.column, trimLeft: active.leftTrim)
+                            try cursor.budget.step(.validation)
+                            try Task.checkCancellation()
+                            throw SORejectedDocBlock(opening: originalOpening, bodyStart: active.bodyStart,
+                                nested: false, identity: diagnosticIdentity, kind: "raw")
                         }
                         throw SPFailure.syntax("'\(active.word)' tag was never closed", active.start)
                     }
