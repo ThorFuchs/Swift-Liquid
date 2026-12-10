@@ -16,7 +16,8 @@ metrics when you need them. Each operation owns its mutable state.
 Maintained by [Thorsten Fuchs](https://github.com/ThorFuchs). Select a version
 from the [published releases](https://github.com/ThorFuchs/Swift-Liquid/releases).
 The [2.0.0 release notes](Documentation/Releases/2.0.0.md) describe the major
-version's compatibility changes. `main` and the documentation site track ongoing
+version's compatibility changes. The [3.0.0 release notes](Documentation/Releases/3.0.0.md)
+describe the source-owned parser migration for the 3.0 candidate. `main` and the documentation site track ongoing
 development. Release assets include source, compiled DocC, qualification evidence
 and SHA-256 checksums for the exact version.
 

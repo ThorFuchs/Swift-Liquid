@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 3.0.0 — release candidate
+
+- Replace the production lexer/parser frontend with the single source-owned
+  compilation path; retain historical comparison sources only in tests/tools.
+- Preserve source ownership, bounded compilation work and cooperative
+  cancellation; retain reviewed parsing-mode and diagnostic contracts.
+- Correct literal bracket-key identity, exact range endpoints and mixed numeric
+  ordering as described in the 3.0 change register.
+- Prepare the CLI 3.0.0 identity, typed report and inspection migration guidance,
+  and exact-source release evidence. Publication remains subject to qualification.
+
 ## 2.0.0 — 2026-11-14
 
 - Follow Shopify partial-name evaluation and lazy selected-partial parsing for

@@ -4,11 +4,26 @@
 from pathlib import Path
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
 
 binary = str(Path(sys.argv[1]).resolve())
+# Read the independently source-controlled release identity, never the executable's
+# reported version. Unversioned development builds must still report development.
+identity_root = Path(__file__).resolve().parents[1]
+identity_source = (identity_root / 'Sources/LiquidCLI/CLIReleaseIdentity.swift').read_text(encoding='utf-8')
+identity_rows = re.findall(r'(?m)^    static let releaseVersion: String\? = (nil|"[0-9A-Za-z.\-]+")$', identity_source)
+assert len(identity_rows) == 1, 'Expected exactly one source release identity'
+identity = identity_rows[0]
+if identity == 'nil':
+    expected_version = 'development'
+else:
+    expected_version = identity[1:-1]
+    assert re.fullmatch(r'(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?', expected_version), 'Invalid release identity'
+    notes = (identity_root / 'Documentation/Releases' / (expected_version + '.md')).read_text(encoding='utf-8')
+    assert re.search(r'(?m)^# .*\b' + re.escape(expected_version) + r'\b', notes), 'Release notes identity mismatch'
 cases = 0
 with tempfile.TemporaryDirectory() as directory:
     root = Path(directory)
@@ -53,8 +68,8 @@ with tempfile.TemporaryDirectory() as directory:
     run(['render', str(template), '--data', str(data)], succeeds=False)
     data.write_text('{"name":1,"name":2}')
     run(['render', str(template), '--data', str(data)], succeeds=False)
-    # API-I02 disposition: development source must not claim the published 2.0.0 release.
-    run(['--version'], 'Swift-Liquid development\n')
+    # API-I02: development and release builds must report their exact source identity.
+    run(['--version'], f'Swift-Liquid {expected_version}\n')
     run(['--help'])
     source = "{% raw %}{{ hidden | ignored }}{% endraw %}{{ user[key] | host | escape }}{% render 'folder/card' %}{% include selected %}"
     template.write_text(source)

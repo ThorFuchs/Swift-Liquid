@@ -44,6 +44,7 @@ guides that are compiled from the public Swift symbol graph.
 | [1.1 roadmap](Roadmap.md) | Adopted custom filters, template inspection, delivery sequence and release gates |
 | [1.2 roadmap](Roadmap-1.2.md) | Adopted opt-in render metrics, CLI JSON file, compatibility boundaries and qualification |
 | [1.3.1 release notes](Releases/1.3.1.md) | JSON depth and cancellation fixes, quality gates and retained measurements |
+| [3.0.0 release notes](Releases/3.0.0.md) | Source-owned compilation, upgrade notes and qualification boundaries |
 | [2.0.0 release notes](Releases/2.0.0.md) | Shopify compatibility, upgrade notes and qualification boundaries |
 | [1.3.0 release notes](Releases/1.3.0.md) | Additive dependency tooling, compatibility, measurements and release assets |
 | [Exact registry graphs](ExactRegistryDependencies.md) | Two exact-name overloads, atomic admission and runtime parity |
