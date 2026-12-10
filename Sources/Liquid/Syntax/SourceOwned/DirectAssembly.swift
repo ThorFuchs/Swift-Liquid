@@ -237,6 +237,7 @@ private enum SONativeFrameAdmission {
     case rejectedOutputQuote(SORejectedOutputQuote)
     case rejectedDocBlock(SORejectedDocBlock)
     case rejectedLiquidLine(SORejectedLiquidLine)
+    case rejectedDiagnostic(SONativeDiagnostic)
 }
 
 struct SONativeInvocation: ~Copyable {
@@ -260,6 +261,8 @@ struct SONativeInvocation: ~Copyable {
             framing = .rejectedDocBlock(error)
         } catch let error as SORejectedLiquidLine {
             framing = .rejectedLiquidLine(error)
+        } catch let diagnostic as SONativeDiagnostic {
+            framing = .rejectedDiagnostic(diagnostic)
         }
         self.limits = limits
         self.budget = budget
@@ -288,6 +291,9 @@ struct SONativeInvocation: ~Copyable {
         case .rejectedLiquidLine(let error):
             var remaining = budget
             throw try error.retainedDiagnostic(budget: &remaining)
+        case .rejectedDiagnostic(let diagnostic):
+            try Task.checkCancellation()
+            throw diagnostic
         }
     }
 }
@@ -1200,7 +1206,8 @@ private struct SODirectAssembly: SPAssemblyContext {
     // Rejection-only proof for an empty header or one simple complete
     // lexeme. No semantic reading of unknown-tag markup, no new payload.
     // More complex lexical precedence and discarded-case ownership stay open.
-    private mutating func hasSimpleRejectionMarkup(_ range: Range<Int>, allowFilterTail: Bool = false) throws -> Bool {
+    private mutating func hasSimpleRejectionMarkup(_ range: Range<Int>, allowFilterTail: Bool = false,
+                                                    platformExclusion: Bool = false) throws -> Bool {
         var position = range.lowerBound
         let end = range.upperBound
         try skipSpace(&position, end: end, phase: .expression)
@@ -1212,6 +1219,11 @@ private struct SODirectAssembly: SPAssemblyContext {
                 try budget.step(.expression)
             }) else { return false }
             position += prefix.byteCount
+            if platformExclusion, end - position >= 2,
+               source.bytes[position] == 40, source.bytes[position + 1] == 41 {
+                try budget.step(.expression, by: 2)
+                position += 2
+            }
         } else if first == 34 || first == 39 {
             position += 1
             while position < end {
@@ -1219,7 +1231,8 @@ private struct SODirectAssembly: SPAssemblyContext {
                 let byte = source.bytes[position]
                 if byte == first { break }
                 guard (65...90).contains(byte) || (97...122).contains(byte) ||
-                        (48...57).contains(byte) || byte == 95 || byte == 45 || byte == 32 else { return false }
+                        (48...57).contains(byte) || byte == 95 || byte == 45 || byte == 32 ||
+                        (platformExclusion && byte == 46) else { return false }
                 position += 1
             }
             guard position < end else { return false }
@@ -1287,7 +1300,21 @@ private struct SODirectAssembly: SPAssemblyContext {
         case "include", "render":
             return try directPartialStatement(isRender: parts.name == "render",
                                               payload: owner.child(parts.rest, source: source), opening: position)
+        case "empty":
+            // The retained for grammar uses else, not an empty tag.
+            // This reserved token has no ordinary-statement authority.
+            try budget.step(.validation)
+            throw SPFailure.syntax("Unexpected token: empty", parts.rest.lowerBound - parts.name.utf8.count)
         default:
+            // Known excluded platform tags are still terminal public
+            // language errors with lexically simple markup, including
+            // named empty parentheses and a quoted file spelling.
+            if ["macro", "extends", "debug", "load"].contains(parts.name),
+               try hasSimpleRejectionMarkup(parts.rest, platformExclusion: true) {
+                try budget.step(.validation)
+                try Task.checkCancellation()
+                throw retained(ParserError.unknownTag(parts.name))
+            }
             // Classify only a top-level, identifier-token tag with empty
             // markup. Reserved tokens, contextual/opaque identities and
             // nonempty or ambiguous markup still require their own policy.

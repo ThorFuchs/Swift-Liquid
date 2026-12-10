@@ -663,10 +663,9 @@ struct SPExpressionReader {
                 if lax, allowEmpty, filters.isEmpty, byte == 33, precededBySpace() {
                     return try recoverExclamation(base, checkpoint: checkpoint)
                 }
-                // The old named-primary boundary refuses calls in lax and
-                // strict. The terminal empty lax call has its own existing
-                // recovery. Only a complete, lexically simple rejected
-                // call tail can use the location-free legacy projection.
+                // The public named-primary boundary rejects calls in lax
+                // and strict, including terminal empty calls. Preserve the
+                // location-free projection for a lexically proved tail.
                 if nativeOutputGrammar, ownedOutputDiagnostics, mode != .strict2,
                    allowEmpty, filters.isEmpty, byte == 40, terminalStrayQuote == nil,
                    case .variable = base, try simpleRejectedCallTail() {
@@ -1061,6 +1060,10 @@ struct SPExpressionReader {
         try Task.checkCancellation()
         guard let byte = cursor.current else { throw SPFailure.invalidOwnership }
         let standaloneBang = byte == 33 ? try following() != 61 : false
+        if assignment, nativeOwnedGrammar, ownedLexicalDiagnostics,
+           definitelyInvalidValueByte(byte), byte != 63 {
+            try rejectOwnedLexical(byte, at: start)
+        }
         if assignment, nativeOwnedGrammar, ownedLexicalDiagnostics, byte == 63,
            try simpleRejectionWordTail(from: start + 1) {
             try rejectOwnedLexical(byte, at: start)
@@ -1386,9 +1389,29 @@ struct SPExpressionReader {
         }
     }
 
+    // Lexically impossible bytes at a rejected value transition. The
+    // filter-junk/partial recovery productions run at their own boundaries
+    // before this helper; it grants no additional executable authority.
+    private func definitelyInvalidValueByte(_ byte: UInt8) -> Bool {
+        switch byte {
+        case 38, 42, 43, 59, 64, 92, 94, 96: return true
+        case 63: return mode != .strict2
+        default: return false
+        }
+    }
+
     private mutating func classifyRejectedValueTail(_ byte: UInt8, output: Bool,
                                                      assignment: Bool) throws {
         let start = cursor.offset
+        if nativeOwnedGrammar, ownedLexicalDiagnostics,
+           definitelyInvalidValueByte(byte), byte != 63 {
+            try rejectOwnedLexical(byte, at: start)
+        }
+        if nativeOutputGrammar, ownedOutputDiagnostics, byte == 63 {
+            if mode != .strict2 { try rejectOwnedLexical(byte, at: start) }
+            try budget.step(.expression)
+            throw SPFailure.syntax("Expected end_of_string but found question", start)
+        }
         if assignment, nativeOwnedGrammar {
             if byte == 63, try simpleRejectionWordTail(from: start + 1) {
                 if mode == .strict2 {
@@ -1929,7 +1952,9 @@ struct SPExpressionReader {
         guard try rejectionByte(at: position) == 41 else { return false }
         position += 1
         try rejectionSkipSpace(&position)
-        // Do not change the separately admitted terminal empty-call form.
+        // A terminal empty named call is also outside the public Liquid
+        // language. The older experimental recovery is not this contract.
+        if position == cursor.span.end.offset { return true }
         guard try rejectionByte(at: position) == 124 else { return false }
         position += 1
         try rejectionSkipSpace(&position)
@@ -2193,7 +2218,33 @@ struct SPExpressionReader {
                         }
                         throw SPFailure.syntax("[:dot, \".\"] is not a valid expression", start)
                     }
+                    if nativeOwnedGrammar, ownedLexicalDiagnostics {
+                        // These bytes are not value tokens in this context.
+                        // Reject locally; do not convert an arbitrary
+                        // unsupported production into a public syntax error.
+                        if definitelyInvalidValueByte(first) ||
+                            (nativeOutputGrammar && mode != .strict2 && [60, 62].contains(first)) {
+                            try rejectOwnedLexical(first, at: start)
+                        }
+                        if first == 33, try following() != 61 {
+                            try rejectOwnedLexical(first, at: start)
+                        }
+                        if mode == .strict2, !parsingCondition,
+                           [41, 44, 58, 63, 124, 45, 33, 61, 60, 62].contains(first),
+                           let reason = try strictInvalidConditionOperand(first) {
+                            throw SPFailure.syntax(reason, start)
+                        }
+                    }
                     var name = try identifier()
+                    // In output markup the retained lexer treats contains
+                    // as a comparison token, not a variable identifier.
+                    if nativeOutputGrammar, name.equals("contains") {
+                        try budget.step(.expression)
+                        let reason = mode == .strict2
+                            ? "[:comparison, \"contains\"] is not a valid expression"
+                            : "Unexpected token: contains"
+                        throw SPFailure.syntax(reason, start)
+                    }
                     if parsingHeaderOperand, let keyword = Self.headerKeyword(name.string) {
                         switch keyword {
                         case "empty", "include", "for", "if", "elsif", "else", "unless", "case",
@@ -2240,6 +2291,18 @@ struct SPExpressionReader {
                         if ownedOutputDiagnostics, cursor.current == nil, mode != .strict2 {
                             try budget.step(.expression)
                             throw SPFailure.syntax("Unexpected token: }}", propertyStart)
+                        }
+                        // A number, bracket or second dot is not an
+                        // identifier token after a qualified-name separator.
+                        // Keep the rejection local to the already-owned
+                        // expression and use the bounded lexeme vocabulary.
+                        if nativeOutputGrammar, let byte = cursor.current,
+                           isDigit(byte) || byte == 91 || byte == 46 {
+                            let lexeme = try headerBoundaryLexeme(outputToken: true)
+                            let reason = mode == .strict2 && lexeme.kind == "number"
+                                ? "Expected id but found number"
+                                : "Unexpected token: \(lexeme.display)"
+                            throw SPFailure.syntax(reason, propertyStart)
                         }
                         let property = try identifier()
                         if parsingHeaderOperand, let keyword = Self.headerKeyword(property.string) {

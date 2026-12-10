@@ -670,13 +670,22 @@ struct SOFrameTape {
             let leftTrim: Bool
             let rightTrim: Bool
         }
-        func opaqueHeader(nameEnd: Int, forbidNested: Bool, quoteAware: Bool = false) throws -> OpaqueHeader {
+        func opaqueHeader(nameEnd: Int, forbidNested: Bool, quoteAware: Bool = false,
+                          inlineComment: Bool = false) throws -> OpaqueHeader {
             let start = cursor.position
             let leftTrim = cursor.byte(at: start + 2) == 45
             try cursor.advance(); try cursor.advance()
             if leftTrim { try cursor.advance() }
             let bodyStart = cursor.position
             while cursor.position < nameEnd { try cursor.advance() }
+            // Inline comment markup begins after the first hash and
+            // leading whitespace. Subsequent nonempty lines must start
+            // with their own hash. Preserve the original lexer opening
+            // token for the public typed rejection; never parse the body.
+            if inlineComment {
+                while let byte = cursor.current, isASCIISpace(byte) { try cursor.advance() }
+            }
+            let inlineMarkupStart = cursor.position
             var quote: UInt8?
             while let byte = cursor.current {
                 let position = cursor.position
@@ -691,6 +700,22 @@ struct SOFrameTape {
                     try cursor.advance(); try cursor.advance()
                     return OpaqueHeader(start: start, end: cursor.position, bodyEnd: bodyEnd,
                                         leftTrim: leftTrim, rightTrim: rightTrim)
+                }
+                if inlineComment && byte == 10 {
+                    try cursor.advance()
+                    while let next = cursor.current, isASCIISpace(next) { try cursor.advance() }
+                    let next = cursor.position
+                    if let first = cursor.current, first != 35,
+                       !pair(next, 37, 125), !(first == 45 && pair(next + 1, 37, 125)) {
+                        try Task.checkCancellation()
+                        try cursor.budget.step(.validation)
+                        let location = try cursor.coordinates(at: inlineMarkupStart)
+                        let opening = Token(type: .comment, position: inlineMarkupStart,
+                                            line: location.line, column: location.column)
+                        throw SONativeDiagnostic(sourceIdentity: diagnosticIdentity,
+                            reason: .lexical(.invalidInlineComment(opening: opening)))
+                    }
+                    continue
                 }
                 if quoteAware && (byte == 39 || byte == 34) { quote = byte }
                 else if quoteAware && (pair(position, 123, 123) || pair(position, 123, 37)) {
@@ -1174,7 +1199,7 @@ struct SOFrameTape {
                 let openingBody = start + 2 + (cursor.byte(at: start + 2) == 45 ? 1 : 0)
                 let tag = isOutput ? nil : try directiveName(openingBody)
                 if let tag, tag.word == "#" {
-                    let header = try opaqueHeader(nameEnd: tag.end, forbidNested: false)
+                    let header = try opaqueHeader(nameEnd: tag.end, forbidNested: false, inlineComment: true)
                     if header.leftTrim, parts.last?.role == .text, let range = parts.last?.visible {
                         parts[parts.count - 1].visible = try visible(range, left: false, right: true)
                     }
