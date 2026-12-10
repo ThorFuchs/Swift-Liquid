@@ -104,7 +104,7 @@ private func emptyEcho(_ template: LiquidTemplate) throws {
                 var nativeReason: String?
                 do {
                     if mode == .lax {
-                        let before = try LiquidTemplate(sample.source, syntaxMode: mode)
+                        let before = try historicalTemplate(sample.source, syntaxMode: mode)
                         stage = "native parse"
                         let after = try native(sample.source, mode: mode)
                         stage = "AST and inspection"
@@ -133,7 +133,7 @@ private func emptyEcho(_ template: LiquidTemplate) throws {
                         try require(m1.metrics.renderSteps == m2.metrics.renderSteps && m1.output == m2.output,
                                     "Discarded token changed render work")
                     } else {
-                        legacyReason = try rejection { _ = try LiquidTemplate(sample.source, syntaxMode: mode) }
+                        legacyReason = try rejection { _ = try historicalTemplate(sample.source, syntaxMode: mode) }
                         stage = "native rejection"
                         nativeReason = try rejection({ _ = try native(sample.source, mode: mode) }, experimental: true)
                     }
@@ -146,7 +146,7 @@ private func emptyEcho(_ template: LiquidTemplate) throws {
                 var legacyReason: String?
                 var nativeReason: String?
                 do {
-                    legacyReason = try rejection { _ = try LiquidTemplate(source, syntaxMode: mode) }
+                    legacyReason = try rejection { _ = try historicalTemplate(source, syntaxMode: mode) }
                     nativeReason = try rejection({ _ = try native(source, mode: mode) }, experimental: true)
                     report(id, mode, "passed", legacyReason: legacyReason, nativeReason: nativeReason)
                 } catch {
@@ -155,7 +155,7 @@ private func emptyEcho(_ template: LiquidTemplate) throws {
             }
             for (id, source, expected) in echoes {
                 do {
-                    let before = try LiquidTemplate(source, syntaxMode: mode)
+                    let before = try historicalTemplate(source, syntaxMode: mode)
                     let after = try native(source, mode: mode)
                     if id == "empty-echo" {
                         try emptyEcho(before)
@@ -179,12 +179,12 @@ private func emptyEcho(_ template: LiquidTemplate) throws {
                 var nativeReason: String?
                 do {
                     if mode == .strict2 {
-                        legacyReason = try rejection { _ = try LiquidTemplate(source, syntaxMode: mode) }
+                        legacyReason = try rejection { _ = try historicalTemplate(source, syntaxMode: mode) }
                         nativeReason = try rejection { _ = try native(source, mode: mode) }
                         try require(legacyReason == nativeReason && nativeReason == "syntax: Expected id but found number",
                                     "Numeric capture strict2 rejection differs")
                     } else {
-                        let before = try LiquidTemplate(source, syntaxMode: mode)
+                        let before = try historicalTemplate(source, syntaxMode: mode)
                         let after = try native(source, mode: mode)
                         let a = try captureName(before)
                         let b = try captureName(after.template)

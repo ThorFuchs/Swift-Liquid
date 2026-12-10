@@ -143,9 +143,9 @@ private struct Vector {
             let vectors = common + (mode == .lax ? lax : []) + (mode == .strict2 ? strict2 : [])
             for vector in vectors {
                 do {
-                    let before = try LiquidTemplate(vector.source, syntaxMode: mode)
+                    let before = try historicalTemplate(vector.source, syntaxMode: mode)
                     let after = try native(vector.source, mode: mode)
-                    let oldPartials = try vector.partials.mapValues { try LiquidTemplate($0, syntaxMode: mode) }
+                    let oldPartials = try vector.partials.mapValues { try historicalTemplate($0, syntaxMode: mode) }
                     let newPartials = try vector.partials.mapValues { try native($0, mode: mode).template }
                     let a = try await engine.renderWithDiagnostics(before, context: context, templates: oldPartials)
                     let b = try await engine.renderWithDiagnostics(after.template, context: context, templates: newPartials)
@@ -180,7 +180,7 @@ private struct Vector {
 
             for (id, source) in invalid + (mode == .lax ? [] : strictRejects) {
                 do {
-                    _ = try rejected { _ = try LiquidTemplate(source, syntaxMode: mode) }
+                    _ = try rejected { _ = try historicalTemplate(source, syntaxMode: mode) }
                     _ = try rejected { _ = try native(source, mode: mode) }
                     report(id, mode, "passed")
                 } catch { report(id, mode, "failed", String(describing: error)) }
@@ -188,7 +188,7 @@ private struct Vector {
             if mode == .strict2 {
                 for (id, source, expected) in strict2Reasons {
                     do {
-                        let before = try rejected { _ = try LiquidTemplate(source, syntaxMode: mode) }
+                        let before = try rejected { _ = try historicalTemplate(source, syntaxMode: mode) }
                         let after = try rejected { _ = try native(source, mode: mode) }
                         try require(before == expected && after == expected, "Typed reason differs: \(before) -> \(after)")
                         report(id, mode, "passed")
@@ -203,10 +203,10 @@ private struct Vector {
                     LiquidHostProperty("template") { trace.hit("template"); return "p" },
                     LiquidHostProperty("title") { trace.hit("title"); return "T" }
                 ])
-                let old = try LiquidTemplate(source, syntaxMode: mode)
+                let old = try historicalTemplate(source, syntaxMode: mode)
                 let new = try native(source, mode: mode)
                 let p = "{{ title }}"
-                let oldPartial = try LiquidTemplate(p, syntaxMode: mode)
+                let oldPartial = try historicalTemplate(p, syntaxMode: mode)
                 let newPartial = try native(p, mode: mode).template
                 let inspection = try engine.inspect(new.template)
                 let graph = try engine.inspectDependencies(new.template, templates: ["p": newPartial])
@@ -222,7 +222,7 @@ private struct Vector {
 
             do {
                 let source = "{% include settings.name %}"
-                let old = try LiquidTemplate(source, syntaxMode: mode)
+                let old = try historicalTemplate(source, syntaxMode: mode)
                 let new = try native(source, mode: mode)
                 let registry = try LiquidTemplateRegistry([
                     .init("é", .parsed(try native("A", mode: mode).template)),
@@ -238,9 +238,9 @@ private struct Vector {
             do {
                 let source = "{% render 'p' %}|{% include 'ok' %}"
                 let partial = "P\n{% include 'ok' %}\nQ"
-                let old = try LiquidTemplate(source, syntaxMode: mode)
+                let old = try historicalTemplate(source, syntaxMode: mode)
                 let new = try native(source, mode: mode)
-                let oldPartials = ["p": try LiquidTemplate(partial, syntaxMode: mode), "ok": try LiquidTemplate("OK", syntaxMode: mode)]
+                let oldPartials = ["p": try historicalTemplate(partial, syntaxMode: mode), "ok": try historicalTemplate("OK", syntaxMode: mode)]
                 let newPartials = ["p": try native(partial, mode: mode).template, "ok": try native("OK", mode: mode).template]
                 let a = try await engine.renderWithDiagnostics(old, templates: oldPartials)
                 let b = try await engine.renderWithDiagnostics(new.template, templates: newPartials)
@@ -251,7 +251,7 @@ private struct Vector {
             } catch { report("isolated-render-diagnostic", mode, "failed", String(describing: error)) }
 
             do {
-                let old = try LiquidTemplate("{% include nil %}", syntaxMode: mode)
+                let old = try historicalTemplate("{% include nil %}", syntaxMode: mode)
                 let new = try native("{% include nil %}", mode: mode)
                 let a = try await engine.renderWithDiagnostics(old)
                 let b = try await engine.renderWithDiagnostics(new.template)

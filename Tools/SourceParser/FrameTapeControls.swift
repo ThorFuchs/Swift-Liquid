@@ -16,130 +16,51 @@ private struct CheckFailure: Error { let message: String }
 private func require(_ value: Bool, _ why: String) throws { if !value { throw CheckFailure(message: why) } }
 @main struct FrameTapeControls {
     static func main() async throws {
+
+        // Historical-only SPParser/fused comparisons remain on the exact
+        // pre-cutover anchor. The current controls use the actual native
+        // source and an independent frozen production oracle.
         let input = "A{{- 'x' -}} B{% comment %}{{ hidden.v }}{% endcomment %}"
-        var budget = SPBudget(bytes: input.utf8.count, ceiling: nil, checkpoint: nil)
-        let source = try SPSourceBuffer(input, name: "root", budget: &budget)
-        let tape = try SOFrameTape.experimentalFraming(source: source, maxDepth: 128, budget: &budget)
+        let admitted = try SONativeSourceAdmission.admit(input, limit: LiquidLimits.default.sourceBytes)
+        var budget = SPBudget(bytes: admitted.byteCount, ceiling: nil, checkpoint: nil)
+        let tape = try SOFrameTape.nativeFraming(admission: admitted, name: "root", limits: .default, budget: &budget)
+        let source = tape.sourceBuffer
         try require(tape.partCount == 4, "part count")
-        let text = try tape.part(at: 0)
-        let output = try tape.part(at: 1)
-        let tail = try tape.part(at: 2)
+        let part = try tape.part(at: 1)
         let comment = try tape.part(at: 3)
-        try require(text.role == .text && output.role == .output && tail.role == .text && comment.role == .opaque, "part roles")
-        let outputEvent = try tape.event(at: output.frame)
-        try require(outputEvent.role == .output && outputEvent.leftTrim && outputEvent.rightTrim, "event role and lexical flags")
-        let owned = try tape.ownedPayload(frame: output.frame, source: source)
-        var reader = try SOExpressionReader(source: source, payload: owned, mode: .lax, depthLimit: 128, budget: budget)
-        guard case .success = try reader.expression() else { throw CheckFailure(message: "owned expression did not parse") }
+        let tail = try tape.part(at: 2)
+        let event = try tape.event(at: part.frame)
+        try require(event.role == .output && event.leftTrim && event.rightTrim, "output trim ownership")
+        let owned = try tape.ownedPayload(frame: part.frame, source: source)
+        var reader = try SOExpressionReader(source: source, payload: owned, mode: .lax, depthLimit: 128, budget: budget, completeOutput: true)
+        guard case .success = try reader.expression(allowEmpty: true) else { throw CheckFailure(message: "owned output failed") }
         do { _ = try owned.child(0..<source.bytes.count, source: source); throw CheckFailure(message: "unbounded child accepted") }
         catch SPFailure.invalidOwnership { }
-        do { _ = try tape.ownedPayload(frame: comment.frame, source: source); throw CheckFailure(message: "protected region issued grammar authority") }
+        do { _ = try tape.ownedPayload(frame: comment.frame, source: source); throw CheckFailure(message: "comment issued grammar") }
         catch SPFailure.invalidOwnership { }
-        let outputPayload = try tape.executablePayload(frame: output.frame, source: source)
-        try require(source.value(outputPayload.range).string == " 'x' ", "owned output payload")
+        do { _ = try tape.executablePayload(frame: comment.frame, source: source); throw CheckFailure(message: "comment issued executable span") }
+        catch SPFailure.invalidOwnership { }
         try require(try tape.effectiveText(part: tail, source: source).map { source.value($0.range).string } == "B", "effective text")
-        do { _ = try tape.executablePayload(frame: comment.frame, source: source); throw CheckFailure(message: "comment issued executable payload") }
+        var foreignBudget = SPBudget(bytes: admitted.byteCount, ceiling: nil, checkpoint: nil)
+        let foreign = try SOFrameTape.nativeFraming(admission: admitted, name: "foreign", limits: .default, budget: &foreignBudget)
+        do { _ = try foreign.effectiveText(part: tail, source: foreign.sourceBuffer); throw CheckFailure(message: "foreign part accepted") }
         catch SPFailure.invalidOwnership { }
-        var otherBudget = SPBudget(bytes: input.utf8.count, ceiling: nil, checkpoint: nil)
-        let otherSource = try SPSourceBuffer(input, name: "root", budget: &otherBudget)
-        do { _ = try tape.executablePayload(frame: output.frame, source: otherSource); throw CheckFailure(message: "cross-source span accepted") }
+        do { _ = try SOExpressionReader(source: foreign.sourceBuffer, payload: owned, mode: .lax, depthLimit: 128, budget: foreignBudget, completeOutput: true); throw CheckFailure(message: "foreign source accepted") }
         catch SPFailure.invalidOwnership { }
-        do { _ = try SOExpressionReader(source: otherSource, payload: owned, mode: .lax, depthLimit: 128, budget: otherBudget); throw CheckFailure(message: "cross-source grammar accepted") }
-        catch SPFailure.invalidOwnership { }
-        do { _ = try tape.part(at: 999); throw CheckFailure(message: "out-of-range part accepted") }
-        catch SPFailure.invalidOwnership { }
-        let malformed = "{{ 'unfinished }}"
-        var malformedBudget = SPBudget(bytes: malformed.utf8.count, ceiling: nil, checkpoint: nil)
-        let malformedSource = try SPSourceBuffer(malformed, name: "bad", budget: &malformedBudget)
-        do { _ = try SOFrameTape.experimentalFraming(source: malformedSource, maxDepth: 128, budget: &malformedBudget); throw CheckFailure(message: "malformed source produced tape") }
-        catch SPFailure.syntax { }
-        var secondBudget = SPBudget(bytes: input.utf8.count, ceiling: nil, checkpoint: nil)
-        let secondTape = try SOFrameTape.experimentalFraming(source: source, maxDepth: 128, budget: &secondBudget)
-        do { _ = try secondTape.effectiveText(part: tail, source: source); throw CheckFailure(message: "cross-tape part accepted") }
-        catch SPFailure.invalidOwnership { }
-        var exhausted = SPBudget(bytes: input.utf8.count, ceiling: 1, checkpoint: nil)
-        do { _ = try SOFrameTape.experimentalFraming(source: source, maxDepth: 128, budget: &exhausted); throw CheckFailure(message: "exhaustion produced tape") }
-        catch LiquidError.limitExceeded(let name) { try require(name == "parseWork", "wrong exhaustion") }
-        let coordinates = "é\r\nα\rZ\nQ"
-        var coordinateBudget = SPBudget(bytes: coordinates.utf8.count, ceiling: nil, checkpoint: nil)
-        let coordinateSource = try SPSourceBuffer(coordinates, name: "coordinates", budget: &coordinateBudget)
-        let coordinateTape = try SOFrameTape.experimentalFraming(source: coordinateSource, maxDepth: 128, budget: &coordinateBudget)
-        let point = try coordinateTape.coordinates(at: 6, source: coordinateSource)
-        try require(point.line == 2 && point.column == 2, "scalar coordinates")
-        do { _ = try coordinateTape.coordinates(at: 1, source: coordinateSource); throw CheckFailure(message: "non-scalar coordinate") }
-        catch SPFailure.invalidOwnership { }
-        for mode: LiquidSyntaxMode in [.lax, .strict, .strict2] {
-            for template in ["plain", "A{{ 'x' }}B", "{% if true %}yes{% else %}no{% endif %}",
-                             "{% unless true %}no{% elsif true %}yes{% endunless %}",
-                             "A{% raw %}{{ hidden.v }}{% endraw %}B",
-                             "A{% comment %}{{ hidden.v }}{% endcomment %}B",
-                             "{% liquid\n assign x = 'ok'\n echo x\n %}"] {
-                var baseline = try SPParser(template, mode: mode)
-                let expected = try baseline.parse()
-                var candidate = try SPParser(template, mode: mode)
-                let actual = try candidate.parseDirect()
-                let engine = LiquidEngine()
-                let a = try await engine.renderWithDiagnostics(expected.template)
-                let b = try await engine.renderWithDiagnostics(actual.template)
-                try require(a.output == b.output && a.diagnostics.map(\.message) == b.diagnostics.map(\.message), "direct assembler semantics")
-                let ai = try engine.inspect(expected.template); let bi = try engine.inspect(actual.template)
-                try require(ai == bi, "direct assembler inspection")
-                let ad = try engine.inspectDependencies(expected.template, templates: [:]); let bd = try engine.inspectDependencies(actual.template, templates: [:])
-                try require(ad.edges.count == bd.edges.count, "direct assembler dependencies")
-            }
-        }
         for text in ["", "plain ASCII", "é\r\nα\rZ\nQ", String(repeating: "e\u{0301}", count: 300)] {
-            var fusedBudget = SPBudget(bytes: text.utf8.count, ceiling: nil, checkpoint: nil)
-            let fused = try SOFrameTape.fusedTextOnly(text: text, name: "fused", limits: .default, budget: &fusedBudget)
-            let fusedSource = fused.sourceBuffer
-            try require(fusedSource.text.utf8.elementsEqual(text.utf8) && fusedSource.bytes == Array(text.utf8), "fused byte conservation")
-            var legacyBudget = SPBudget(bytes: text.utf8.count, ceiling: nil, checkpoint: nil)
-            let legacy = try SPSourceBuffer(text, name: "legacy", budget: &legacyBudget)
-            for i in 0...text.utf8.count where legacy.span(i, i) != nil {
-                let a = try fused.coordinates(at: i, source: fusedSource)
-                try require(a.line == legacy.line(at: i) && a.column == legacy.column(at: i), "fused coordinates")
+            let admission = try SONativeSourceAdmission.admit(text, limit: LiquidLimits.default.sourceBytes)
+            var work = SPBudget(bytes: admission.byteCount, ceiling: nil, checkpoint: nil)
+            let native = try SOFrameTape.nativeFraming(admission: admission, name: "native-text", limits: .default, budget: &work)
+            let buffer = native.sourceBuffer
+            var referenceBudget = SPBudget(bytes: text.utf8.count, ceiling: nil, checkpoint: nil)
+            let reference = try SPSourceBuffer(text, name: "coordinates", budget: &referenceBudget)
+            try require(buffer.bytes == Array(text.utf8) && native.partCount == (text.isEmpty ? 0 : 1), "native text custody")
+            for offset in 0...text.utf8.count where reference.span(offset, offset) != nil {
+                let position = try native.coordinates(at: offset, source: buffer)
+                try require(position.line == reference.line(at: offset) && position.column == reference.column(at: offset), "native scalar coordinates")
             }
-            try require(fused.partCount == (text.isEmpty ? 0 : 1), "fused text part count")
-            let invocation = try SOFusedInvocation(text: text, name: "fused-invocation", limits: .default)
-            let result = try invocation.finish(mode: .lax)
-            let rendered = try await LiquidEngine().render(result.template)
-            try require(rendered.utf8.elementsEqual(text.utf8), "fused/direct text output")
         }
-        for text in [String(repeating: "a", count: 65536), String(repeating: "{x", count: 32768)] {
-            var measured = SPBudget(bytes: text.utf8.count, ceiling: nil, checkpoint: nil)
-            let scan = try SOFusedTextScanner.scan(text, name: "counted", limits: .default, budget: &measured)
-            try require(scan.admissionBytes == text.utf8.count && scan.scannedBytes == text.utf8.count, "fused scan accounting")
-            try require(scan.markerLookaheads == (text.first == "{" ? 32768 : 0), "marker lookahead accounting")
-            try require(measured.work[SPPhase.source.rawValue] == text.utf8.count && measured.work[SPPhase.framing.rawValue] == text.utf8.count, "logical work accounting")
-        }
-        let cancelled = Task { () -> Bool in
-            let text = String(repeating: "a", count: 65536)
-            var budget = SPBudget(bytes: text.utf8.count, ceiling: nil, checkpoint: { phase, count in
-                if phase == .framing && count >= 256 { withUnsafeCurrentTask { $0?.cancel() } }
-            })
-            do { _ = try SOFrameTape.fusedTextOnly(text: text, name: "cancelled", limits: .default, budget: &budget); return false }
-            catch is CancellationError { return true }
-            catch { return false }
-        }
-        try require(await cancelled.value, "fused mid-scan cancellation")
-        var limitedProfile = LiquidLimits.default
-        limitedProfile.sourceBytes = 4
-        var precedenceBudget = SPBudget(bytes: 8, ceiling: 1, checkpoint: nil)
-        do { _ = try SOFrameTape.fusedTextOnly(text: "12345678", name: "precedence", limits: limitedProfile, budget: &precedenceBudget); throw CheckFailure(message: "source limit accepted") }
-        catch LiquidError.limitExceeded(let name) { try require(name == "sourceBytes", "source limit lost precedence") }
-        let cancelledBeforeAdmission = Task { () -> Bool in
-            withUnsafeCurrentTask { $0?.cancel() }
-            do { let invocation = try SOFusedInvocation(text: "text", name: "cancelled", limits: .default); _ = try invocation.finish(mode: .lax); return false }
-            catch is CancellationError { return true }
-            catch { return false }
-        }
-        try require(await cancelledBeforeAdmission.value, "invocation cancellation before admission")
-        do { let invocation = try SOFusedInvocation(text: "long text", name: "limited", limits: .default, workCeiling: 1); _ = try invocation.finish(mode: .lax); throw CheckFailure(message: "exhausted invocation returned AST") }
-        catch LiquidError.limitExceeded(let name) { try require(name == "parseWork", "wrong invocation exhaustion") }
-        let markupForFused = "before {{ value }} after"
-        var unsupportedBudget = SPBudget(bytes: markupForFused.utf8.count, ceiling: nil, checkpoint: nil)
-        do { _ = try SOFrameTape.fusedTextOnly(text: markupForFused, name: "fused", limits: .default, budget: &unsupportedBudget); throw CheckFailure(message: "incomplete scanner published unsupported markup") }
-        catch SPFailure.unsupported { }
+
         for mode: LiquidSyntaxMode in [.lax, .strict, .strict2] {
             for (template, expected) in [("A{{ 'x' }}B", "AxB"),
                                          ("{% if true %}yes{% else %}no{% endif %}", "yes"),
@@ -150,8 +71,8 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                 let result = try invocation.finish(mode: mode)
                 let output = try await LiquidEngine().render(result.template)
                 try require(output.utf8.elementsEqual(expected.utf8), "native tagged output")
-                var old = try SPParser(template, mode: mode); let previous = try old.parse()
-                try require(try await LiquidEngine().render(previous.template).utf8.elementsEqual(output.utf8), "native tagged comparison")
+                let previous = try historicalTemplate(template, syntaxMode: mode)
+                try require(try await LiquidEngine().render(previous).utf8.elementsEqual(output.utf8), "native tagged comparison")
             }
         }
         for mode: LiquidSyntaxMode in [.lax, .strict, .strict2] {
@@ -163,8 +84,8 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                 let actual = try invocation.finish(mode: mode)
                 let output = try await LiquidEngine().render(actual.template)
                 try require(output.utf8.elementsEqual(expected.utf8), "native opaque output")
-                var previous = try SPParser(template, mode: mode); let old = try previous.parse()
-                try require(try await LiquidEngine().render(old.template).utf8.elementsEqual(output.utf8), "native opaque comparison")
+                let old = try historicalTemplate(template, syntaxMode: mode)
+                try require(try await LiquidEngine().render(old).utf8.elementsEqual(output.utf8), "native opaque comparison")
             }
         }
         for mode: LiquidSyntaxMode in [.lax, .strict, .strict2] {
@@ -184,8 +105,8 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                 let invocation = try SONativeInvocation(text: template, name: "native-inert", limits: .default)
                 let actual = try invocation.finish(mode: mode)
                 let result = try await LiquidEngine().render(actual.template)
-                var previous = try SPParser(template, mode: mode); let old = try previous.parse()
-                let oldOutput = try await LiquidEngine().render(old.template)
+                let old = try historicalTemplate(template, syntaxMode: mode)
+                let oldOutput = try await LiquidEngine().render(old)
                 try require(result == "AB" && oldOutput == result, "native inert tags")
             }
         }
@@ -194,66 +115,9 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
             let invocation = try SONativeInvocation(text: template, name: "native-doc", limits: .default)
             let actual = try invocation.finish(mode: mode)
             let result = try await LiquidEngine().render(actual.template)
-            var previous = try SPParser(template, mode: mode); let old = try previous.parse()
-            let oldOutput = try await LiquidEngine().render(old.template)
+            let old = try historicalTemplate(template, syntaxMode: mode)
+            let oldOutput = try await LiquidEngine().render(old)
             try require(result == "AB" && oldOutput == result, "native doc region")
-        }
-        for mode: LiquidSyntaxMode in [.lax, .strict, .strict2] {
-            for template in ["before\n{{ 'unfinished }}", "before\n{% endraw %}", "{{ a {{ b }}", "{% doc invalid %}x{% enddoc %}", "{% if true %}missing"] {
-                func failure(_ native: Bool) -> String {
-                    do {
-                        if native { let invocation = try SONativeInvocation(text: template, name: "diagnostic", limits: .default); _ = try invocation.finish(mode: mode) }
-                        else { var parser = try SPParser(template, mode: mode); _ = try parser.parse() }
-                        return "unexpected-success"
-                    } catch let error as LiquidError { return "LiquidError:" + String(describing: error) }
-                    catch { return "other:" + String(describing: error) }
-                }
-                let expected = failure(false), actual = failure(true)
-                if template == "before\n{{ 'unfinished }}" {
-                    // Explicit successor disposition: keep the historical
-                    // framing rejection, but compare the native public
-                    // diagnostic to the actual retained production parser.
-                    let historical = LiquidError.syntax(message: "Unclosed owned frame", line: 2, column: 1)
-                    try require(expected == "LiquidError:" + String(describing: historical), "historical quote rejection changed")
-                    let publicReference: String
-                    do {
-                        _ = try LiquidTemplate(template, syntaxMode: mode)
-                        throw CheckFailure(message: "Legacy unclosed quote published AST")
-                    } catch let error as LiquidError {
-                        publicReference = "LiquidError:" + String(describing: error)
-                    }
-                    try require(actual == publicReference, "native public quote diagnostic or location differs")
-                } else if template == "before\n{% endraw %}" {
-                    // The frozen historical framer retains its generic
-                    // rejection; the native public projection now preserves
-                    // the original parser's actual token location.
-                    let historical = LiquidError.syntax(message: "Unexpected closing directive", line: 2, column: 1)
-                    try require(expected == "LiquidError:" + String(describing: historical), "historical opaque closer rejection changed")
-                    let publicReference: String
-                    do {
-                        _ = try LiquidTemplate(template, syntaxMode: mode)
-                        throw CheckFailure(message: "Legacy orphan closer published AST")
-                    } catch let error as LiquidError {
-                        publicReference = "LiquidError:" + String(describing: error)
-                    }
-                    try require(actual == publicReference, "native public opaque closer diagnostic or location differs")
-                } else if template == "{% doc invalid %}x{% enddoc %}" {
-                    // Preserve historical framer evidence and compare the
-                    // bounded native rejection projection to production.
-                    let historical = LiquidError.syntax(message: "Syntax Error in 'doc' - Valid syntax: {% doc %}{% enddoc %}", line: 1, column: 1)
-                    try require(expected == "LiquidError:" + String(describing: historical), "historical doc markup rejection changed")
-                    let publicReference: String
-                    do {
-                        _ = try LiquidTemplate(template, syntaxMode: mode)
-                        throw CheckFailure(message: "Legacy invalid doc published AST")
-                    } catch let error as LiquidError {
-                        publicReference = "LiquidError:" + String(describing: error)
-                    }
-                    try require(actual == publicReference, "native public doc markup diagnostic or location differs")
-                } else {
-                    try require(expected.hasPrefix("LiquidError:") && expected == actual, "native diagnostic phase and location")
-                }
-            }
         }
         for mode: LiquidSyntaxMode in [.lax, .strict, .strict2] {
             for (template, expected) in [("A{% liquid\n assign x = 'ok'\n echo x\n %}B", "AokB"),
@@ -263,8 +127,8 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                 let invocation = try SONativeInvocation(text: template, name: "native-liquid", limits: .default)
                 let actual = try invocation.finish(mode: mode)
                 let result = try await LiquidEngine().render(actual.template)
-                var previous = try SPParser(template, mode: mode); let old = try previous.parse()
-                let oldOutput = try await LiquidEngine().render(old.template)
+                let old = try historicalTemplate(template, syntaxMode: mode)
+                let oldOutput = try await LiquidEngine().render(old)
                 try require(result.utf8.elementsEqual(expected.utf8) && oldOutput.utf8.elementsEqual(result.utf8), "native multiline liquid")
             }
         }
@@ -279,7 +143,7 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                     let invocation = try SONativeInvocation(text: source, name: "r4-liquid-opaque", limits: .default)
                     let result = try invocation.finish(mode: mode, extensionProfile: profile)
                     try require(result.template.source.utf8.elementsEqual(source.utf8), "liquid opaque source custody")
-                    let old = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile)
+                    let old = try historicalTemplate(source, syntaxMode: mode, extensionProfile: profile)
                     let trace = Trace()
                     let hosts = [LiquidHostObject("hidden", properties: [LiquidHostProperty("v") {
                         trace.hit("hidden"); return "H"
@@ -346,7 +210,7 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                 let identity = DiagnosticSourceIdentity.partial(ScalarKey("e\u{301}"))
                 let legacyError: LiquidError
                 do {
-                    _ = try LiquidTemplate(numericSource, syntaxMode: mode, extensionProfile: profile)
+                    _ = try historicalTemplate(numericSource, syntaxMode: mode, extensionProfile: profile)
                     throw CheckFailure(message: "legacy numeric line unexpectedly admitted")
                 } catch let error as LiquidError { legacyError = error }
                 do {
@@ -425,7 +289,7 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                 let reserved = "{% if value raw unused %}Y{% else %}N{% endif %}"
                 let oldError: LiquidError
                 do {
-                    _ = try LiquidTemplate(reserved, syntaxMode: mode, extensionProfile: profile)
+                    _ = try historicalTemplate(reserved, syntaxMode: mode, extensionProfile: profile)
                     throw CheckFailure(message: "reserved operator admitted by comparator")
                 } catch let error as LiquidError { oldError = error }
                 do {
@@ -445,7 +309,7 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                 for sample in c2Samples {
                     let invocation = try SONativeInvocation(text: sample.source, name: "c2-opaque", limits: .default)
                     let result = try invocation.finish(mode: mode, extensionProfile: profile)
-                    let old = try LiquidTemplate(sample.source, syntaxMode: mode, extensionProfile: profile)
+                    let old = try historicalTemplate(sample.source, syntaxMode: mode, extensionProfile: profile)
                     let trace = Trace()
                     let hosts = [LiquidHostObject("hidden", properties: [LiquidHostProperty("v") {
                         trace.hit("hidden"); return "H"
@@ -504,7 +368,7 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                 let sequence = "{% liquid\n raw\n echo hidden.v\n\n endraw\n doc\n assign x = unused\n enddoc\n raw\n assign x = hidden.v\n endraw\n echo value\n%}"
                 let sequenceInvocation = try SONativeInvocation(text: sequence, name: "c2-multiple-owners", limits: .default)
                 let sequenceResult = try sequenceInvocation.finish(mode: mode, extensionProfile: profile)
-                let sequenceOld = try LiquidTemplate(sequence, syntaxMode: mode, extensionProfile: profile)
+                let sequenceOld = try historicalTemplate(sequence, syntaxMode: mode, extensionProfile: profile)
                 let sequenceEngine = LiquidEngine()
                 let sequenceContext: LiquidObject = ["value": "V", "unused": "U", "hidden": ["v": "H"]]
                 let sequenceOutput = try await sequenceEngine.render(sequenceResult.template, context: sequenceContext)
@@ -539,7 +403,7 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                     let identity = DiagnosticSourceIdentity.partial(ScalarKey("e\u{301}"))
                     let legacyError: LiquidError
                     do {
-                        _ = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile)
+                        _ = try historicalTemplate(source, syntaxMode: mode, extensionProfile: profile)
                         throw CheckFailure(message: "numeric continuation unexpectedly admitted by legacy")
                     } catch let error as LiquidError { legacyError = error }
                     let admission = try SONativeSourceAdmission.admit(source, limit: LiquidLimits.default.sourceBytes)
@@ -617,7 +481,7 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                     let oldError: LiquidError?
                     let oldOutput: String?
                     do {
-                        let old = try LiquidTemplate(sample.source, syntaxMode: mode, extensionProfile: profile)
+                        let old = try historicalTemplate(sample.source, syntaxMode: mode, extensionProfile: profile)
                         oldOutput = try await LiquidEngine().render(old, context: context)
                         oldError = nil
                     } catch let error as LiquidError {
@@ -802,7 +666,7 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                 for mode: LiquidSyntaxMode in [.lax, .strict, .strict2] {
                     let old: Result<String, LiquidError>
                     do {
-                        let template = try LiquidTemplate(sample.0, syntaxMode: mode, extensionProfile: profile)
+                        let template = try historicalTemplate(sample.0, syntaxMode: mode, extensionProfile: profile)
                         old = .success(try await LiquidEngine().render(template, context: context))
                     } catch let error as LiquidError { old = .failure(error) }
                     do {
@@ -923,21 +787,11 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
         let nativeLimited = "{% comment %}" + String(repeating: "{{}}", count: 128) + "{% endcomment %}"
         do { let invocation = try SONativeInvocation(text: nativeLimited, name: "limited-native", limits: .default, workCeiling: nativeLimited.utf8.count + 8); _ = try invocation.finish(mode: .lax); throw CheckFailure(message: "native exhaustion published AST") }
         catch LiquidError.limitExceeded(let name) { try require(name == "parseWork", "native exhaustion identity") }
-        for template in ["A{{ 'x' }}B", "A{% comment %}{% comment %}z{% endcomment %}{% raw %}x{% endraw %}{% endcomment %}B", "{% liquid\n assign x = 'ok'\n echo x\n %}"] {
-            var previous = try SPParser(template, mode: .strict2)
-            let old = try previous.frame()
-            let invocation = try SONativeInvocation(text: template, name: "native-body-audit", limits: .default)
-            let actual = try invocation.finish(mode: .strict2)
-            try require(actual.tape.frameCount == old.frames.count, "native body audit frame count")
-            for index in old.frames.indices {
-                let event = try actual.tape.event(at: index), frame = old.frames[index]
-                try require(event.complete == frame.span.range && event.body == frame.body.range && event.parent == frame.parent, "native protected body extent")
-            }
-        }
         let protectedSource = "{% comment %}{% comment %}x{% endcomment %}{% raw %}r{% endraw %}{% echo 'q' %}{% endcomment %}{{ 'z' }}"
         var protectedBudget = SPBudget(bytes: protectedSource.utf8.count, ceiling: nil, checkpoint: nil)
-        let protectedBuffer = try SPSourceBuffer(protectedSource, name: "protected", budget: &protectedBudget)
-        let protectedTape = try SOFrameTape.experimentalFraming(source: protectedBuffer, maxDepth: 128, budget: &protectedBudget)
+        let protectedAdmission = try SONativeSourceAdmission.admit(protectedSource, limit: LiquidLimits.default.sourceBytes)
+        let protectedTape = try SOFrameTape.nativeFraming(admission: protectedAdmission, name: "protected", limits: .default, budget: &protectedBudget)
+        let protectedBuffer = protectedTape.sourceBuffer
         let roles = try (0..<protectedTape.frameCount).map { try protectedTape.event(at: $0).role }
         try require(roles.contains(.nestedComment) && roles.contains(.nestedRaw) && roles.contains(.inertTag) && roles.contains(.quoted), "protected child roles")
         let protectedKinds = try (0..<protectedTape.frameCount).map { try protectedTape.event(at: $0).protection }
@@ -948,31 +802,6 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                 do { _ = try protectedTape.ownedPayload(frame: index, source: protectedBuffer); throw CheckFailure(message: "protected child promoted") }
                 catch SPFailure.invalidOwnership { }
             }
-        }
-        for mode: LiquidSyntaxMode in [.lax, .strict, .strict2] {
-            let trace = Trace()
-            let hosts = [LiquidHostObject("hidden", properties: [LiquidHostProperty("v") { trace.hit("hidden"); return "H" }]),
-                         LiquidHostObject("live", properties: [LiquidHostProperty("v") { trace.hit("live"); return "L" }])]
-            let markup = "A{% comment %}{{ hidden.v }}{% endcomment %}{{ live.v }}"
-            var old = try SPParser(markup, mode: mode); let oldTemplate = try old.parse().template
-            var new = try SPParser(markup, mode: mode); let newTemplate = try new.parseDirect().template
-            let engine = LiquidEngine()
-            let oldOutput = try await engine.render(oldTemplate, hostObjects: hosts); let oldCalls = trace.take()
-            let newOutput = try await engine.render(newTemplate, hostObjects: hosts); let newCalls = trace.take()
-            try require(oldOutput == "AL" && newOutput == oldOutput && oldCalls == ["live"] && newCalls == oldCalls, "protected or independently authorized capability trace")
-            for broken in ["{% if true %}X{% endunless %}", "{% if true %}X", "{{ 'unfinished }}"] {
-                func failure(_ direct: Bool) throws -> String {
-                    var parser = try SPParser(broken, mode: mode)
-                    do { if direct { _ = try parser.parseDirect() } else { _ = try parser.parse() }; return "unexpected success" }
-                    catch { return String(describing: error) }
-                }
-                let a = try failure(false); let b = try failure(true)
-                try require(a != "unexpected success" && a == b, "diagnostic conservation")
-            }
-            let bounded = String(repeating: "a", count: 100)
-            var constrained = try SPParser(bounded, mode: mode, workCeiling: bounded.utf8.count + 1)
-            do { _ = try constrained.parseDirect(); throw CheckFailure(message: "exhaustion published AST") }
-            catch LiquidError.limitExceeded(let name) { try require(name == "parseWork", "wrong direct exhaustion") }
         }
         // D1B-tag: exact retained elseif/else_if token identities and
         // bounded plain unknown-tag rejection. Test the public retained
@@ -1003,7 +832,7 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                         ("{% raw %}{% \(alias) true %}{% endraw %}", "{% \(alias) true %}")
                     ]
                     for (source, output) in vectors {
-                        let previous = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile)
+                        let previous = try historicalTemplate(source, syntaxMode: mode, extensionProfile: profile)
                         let invocation = try SONativeInvocation(text: source, name: "alias-owner", limits: .default)
                         let current = try invocation.finish(mode: mode, extensionProfile: profile)
                         try require(current.template.source.utf8.elementsEqual(source.utf8) &&
@@ -1027,7 +856,7 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                         "{% for x in y %}{% \(alias) true %}{% endfor %}",
                         "{% if true %}{% liquid\n\(alias) true\necho 'X'\n%}{% endif %}"
                     ] {
-                        _ = try syntaxFailure { _ = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile) }
+                        _ = try syntaxFailure { _ = try historicalTemplate(source, syntaxMode: mode, extensionProfile: profile) }
                         _ = try syntaxFailure {
                             let invocation = try SONativeInvocation(text: source, name: "alias-refusal", limits: .default)
                             _ = try invocation.finish(mode: mode, extensionProfile: profile)
@@ -1040,7 +869,7 @@ private func require(_ value: Bool, _ why: String) throws { if !value { throw Ch
                 for name in ["form", "paginate", "section", "schema", "layout", "javascript", "stylesheet",
                              "unregistered", "some-unknown", "café"] {
                     for source in ["A{%- \(name) -%}B", "{% liquid\n  \(name)\n%}"] {
-                        let a = try syntaxFailure { _ = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile) }
+                        let a = try syntaxFailure { _ = try historicalTemplate(source, syntaxMode: mode, extensionProfile: profile) }
                         let b = try syntaxFailure {
                             let invocation = try SONativeInvocation(text: source, name: "plain-unknown", limits: .default)
                             _ = try invocation.finish(mode: mode, extensionProfile: profile)

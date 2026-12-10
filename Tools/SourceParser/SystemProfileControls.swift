@@ -130,10 +130,10 @@ private struct Vector {
         for mode in modes {
             for vector in vectors {
                 do {
-                    let before = try LiquidTemplate(vector.source, syntaxMode: mode, extensionProfile: .closedSystemV1)
+                    let before = try historicalTemplate(vector.source, syntaxMode: mode, extensionProfile: .closedSystemV1)
                     let after = try native(vector.source, mode: mode)
                     let oldRegistry = try LiquidTemplateRegistry(vector.partials.map { key, source in
-                        .init(key, .parsed(try LiquidTemplate(source, syntaxMode: mode, extensionProfile: .closedSystemV1)))
+                        .init(key, .parsed(try historicalTemplate(source, syntaxMode: mode, extensionProfile: .closedSystemV1)))
                     })
                     let newRegistry = try LiquidTemplateRegistry(vector.partials.map { key, source in
                         .init(key, .parsed(try native(source, mode: mode).template))
@@ -158,7 +158,7 @@ private struct Vector {
             for property in LiquidSystemProperty.allCases {
                 do {
                     let source = "{{ article.$\(property.rawValue) }}"
-                    let before = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: .closedSystemV1)
+                    let before = try historicalTemplate(source, syntaxMode: mode, extensionProfile: .closedSystemV1)
                     let after = try native(source, mode: mode)
                     guard case .template(let oldNodes) = before.ast, oldNodes.count == 1,
                           case .output(let oldExpression, _) = oldNodes[0],
@@ -168,7 +168,7 @@ private struct Vector {
                     }
                     try require(expression == .systemAccess(expr: .variable(InlineString("article")), property: property) &&
                                 expression == oldExpression, "System property not a distinct typed AST node")
-                    _ = try rejected { _ = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: .standard) }
+                    _ = try rejected { _ = try historicalTemplate(source, syntaxMode: mode, extensionProfile: .standard) }
                     _ = try rejected { _ = try native(source, mode: mode, profile: .standard) }
                     report("vocabulary-and-standard-gate-\(property.rawValue)", mode, "passed")
                 } catch { report("vocabulary-and-standard-gate-\(property.rawValue)", mode, "failed", String(describing: error)) }
@@ -176,7 +176,7 @@ private struct Vector {
 
             for (id, source) in invalid {
                 do {
-                    let before = try rejected { _ = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: .closedSystemV1) }
+                    let before = try rejected { _ = try historicalTemplate(source, syntaxMode: mode, extensionProfile: .closedSystemV1) }
                     let after = try rejected { _ = try native(source, mode: mode) }
                     if id.contains("unknown") || id == "case-sensitive-name" {
                         try require(before == "Unsupported feature: Unknown system property" && after == before,
@@ -187,7 +187,7 @@ private struct Vector {
             }
             for (id, source, expected) in unavailable {
                 do {
-                    let before = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: .closedSystemV1)
+                    let before = try historicalTemplate(source, syntaxMode: mode, extensionProfile: .closedSystemV1)
                     let after = try native(source, mode: mode)
                     let a = try await systemFailure { _ = try await engine.render(before, environment: env, registry: emptyRegistry) }
                     let b = try await systemFailure { _ = try await engine.render(after.template, environment: env, registry: emptyRegistry) }
@@ -199,7 +199,7 @@ private struct Vector {
                 let source = "{{ article['$descriptor'] }}|{{ article.descriptor }}"
                 let ordinary = try native(source, mode: mode, profile: .standard)
                 let extended = try native(source, mode: mode)
-                let before = try LiquidTemplate(source, syntaxMode: mode)
+                let before = try historicalTemplate(source, syntaxMode: mode)
                 let context: LiquidObject = ["article": ["$descriptor": "ordinary-dollar", "descriptor": "ordinary-name"]]
                 let a = try await engine.render(before, context: context)
                 let b = try await engine.render(ordinary.template, context: context)

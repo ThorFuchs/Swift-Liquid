@@ -76,7 +76,7 @@ private func rejected(_ operation: () throws -> Void) throws -> String {
                     guard let expected = row.output else {
                         throw AssignmentGrammarFailure(description: "Accepted fixture missing expected output")
                     }
-                    let before = try LiquidTemplate(row.source, syntaxMode: mode)
+                    let before = try historicalTemplate(row.source, syntaxMode: mode)
                     stage = "native parse"
                     let after = try native(row.source, mode: mode)
                     try require(after.template.source.utf8.elementsEqual(row.source.utf8) &&
@@ -100,7 +100,7 @@ private func rejected(_ operation: () throws -> Void) throws -> String {
                     }
                     try require(oldName == newName && oldValue == newValue, "Assignment target or RHS AST differs")
                 } else {
-                    beforeReason = try rejected { _ = try LiquidTemplate(row.source, syntaxMode: mode) }
+                    beforeReason = try rejected { _ = try historicalTemplate(row.source, syntaxMode: mode) }
                     stage = "native rejection"
                     afterReason = try rejected { _ = try native(row.source, mode: mode) }
                     if row.original {
@@ -125,7 +125,7 @@ private func rejected(_ operation: () throws -> Void) throws -> String {
         for mode in modes {
             for (id, source, expected) in boundaries {
                 do {
-                    let before = try LiquidTemplate(source, syntaxMode: mode)
+                    let before = try historicalTemplate(source, syntaxMode: mode)
                     let after = try native(source, mode: mode)
                     let a = try await engine.render(before)
                     let b = try await engine.render(after.template)

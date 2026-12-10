@@ -67,9 +67,12 @@ def snapshot(root):
     algorithm = git(root, "rev-parse", "--show-object-format").decode().strip()
     require(algorithm in ("sha1", "sha256"), "Unknown Git object format")
     selected = {TOOLS + name for name in (
-        "SourceParser.swift", "Framing.swift", "PrimaryExpression.swift", "FrameTape.swift",
-        "DirectAssembly.swift", "build-frame-tape.sh", "replay-focused.py",
-    )} | {TOOLS + name + ".swift" for name, _, _ in FAMILIES} | {FIXTURE, "Package.swift"}
+        "HistoricalTemplateOracle.swift", "build-frame-tape.sh", "replay-focused.py",
+    )} | {TOOLS + name + ".swift" for name, _, _ in FAMILIES} | {
+        FIXTURE, "Package.swift",
+        "Tests/LiquidTests/HistoricalOracle/Lexer.swift",
+        "Tests/LiquidTests/HistoricalOracle/Parser.swift",
+    }
     listing = git(root, "ls-tree", "-r", "-z", head, "--", "Sources/Liquid", *sorted(selected))
     manifest = {}
     for entry in listing.split(b"\0"):

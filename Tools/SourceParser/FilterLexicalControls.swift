@@ -113,7 +113,7 @@ private struct Vector {
                 var nativeReason: String?
                 do {
                     if mode == .lax || sample.reason == nil {
-                        let before = try LiquidTemplate(sample.source, syntaxMode: mode)
+                        let before = try historicalTemplate(sample.source, syntaxMode: mode)
                         stage = "native parse"
                         let after = try native(sample.source, mode: mode)
                         stage = "AST and inspection"
@@ -149,7 +149,7 @@ private struct Vector {
                         try require(m1.metrics.renderSteps == m2.metrics.renderSteps && m1.output == m2.output,
                                     "Render work differs")
                     } else {
-                        legacyReason = try rejected { _ = try LiquidTemplate(sample.source, syntaxMode: mode) }
+                        legacyReason = try rejected { _ = try historicalTemplate(sample.source, syntaxMode: mode) }
                         stage = "native rejection"
                         nativeReason = try rejected({ _ = try native(sample.source, mode: mode) }, experimental: true)
                     }
@@ -163,7 +163,7 @@ private struct Vector {
                 var legacyReason: String?
                 var nativeReason: String?
                 do {
-                    legacyReason = try rejected { _ = try LiquidTemplate(source, syntaxMode: mode) }
+                    legacyReason = try rejected { _ = try historicalTemplate(source, syntaxMode: mode) }
                     nativeReason = try rejected({ _ = try native(source, mode: mode) }, experimental: true)
                     report(id, mode, "passed", legacyReason: legacyReason, nativeReason: nativeReason)
                 } catch {
@@ -204,7 +204,7 @@ private struct Vector {
                 var nativeReason: String?
                 do {
                     if mode == .lax {
-                        let before = try LiquidTemplate(source, syntaxMode: mode)
+                        let before = try historicalTemplate(source, syntaxMode: mode)
                         stage = "native parse"
                         let after = try native(source, mode: mode)
                         stage = "AST and ordered witnesses"
@@ -235,7 +235,7 @@ private struct Vector {
                         try require(m1.metrics.renderSteps == m2.metrics.renderSteps && m1.output == m2.output,
                                     "Render work differs")
                     } else {
-                        legacyReason = try rejected { _ = try LiquidTemplate(source, syntaxMode: mode) }
+                        legacyReason = try rejected { _ = try historicalTemplate(source, syntaxMode: mode) }
                         stage = "native rejection"
                         nativeReason = try rejected({ _ = try native(source, mode: mode) }, experimental: true)
                     }
@@ -251,7 +251,7 @@ private struct Vector {
             var legacyReason: String?
             var nativeReason: String?
             do {
-                legacyReason = try rejected { _ = try LiquidTemplate(source, syntaxMode: mode) }
+                legacyReason = try rejected { _ = try historicalTemplate(source, syntaxMode: mode) }
                 nativeReason = try rejected({ _ = try native(source, mode: mode) }, experimental: true)
                 report("terminal-dollar-trim-rejected", mode, "passed",
                        legacyReason: legacyReason, nativeReason: nativeReason)
@@ -274,7 +274,7 @@ private struct Vector {
             do {
                 let profiles: [(String, LiquidExtensionProfile)] = [("standard", .standard), ("closedSystemV1", .closedSystemV1)]
                 for (profileName, profile) in profiles {
-                    let before = try LiquidTemplate(source, syntaxMode: .lax, extensionProfile: profile)
+                    let before = try historicalTemplate(source, syntaxMode: .lax, extensionProfile: profile)
                     let after = try native(source, mode: .lax, profile: profile)
                     func ownedExpression(_ template: LiquidTemplate) throws -> LiquidExpression {
                         guard case .template(let nodes) = template.ast,
@@ -345,7 +345,7 @@ private struct Vector {
                                      "recovery": reason, "fragment": "\"", "work": total])
                     for mode: LiquidSyntaxMode in [.strict, .strict2] {
                         let required = mode == .strict ? "syntax: Unterminated string literal" : strict2Reason
-                        let old = try rejected { _ = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile) }
+                        let old = try rejected { _ = try historicalTemplate(source, syntaxMode: mode, extensionProfile: profile) }
                         let new = try rejected { _ = try native(source, mode: mode, profile: profile) }
                         try require(old == required && new == required,
                                     "Frozen D1B quote reason mismatch: \(required) / \(old) / \(new)")
@@ -365,13 +365,13 @@ private struct Vector {
                               ("closed-system-filter-dollar-policy", LiquidExtensionProfile.closedSystemV1)] {
             let source = "{{ 'hi' | append$$: '!' }}"
             do {
-                let before = try LiquidTemplate(source, syntaxMode: .lax, extensionProfile: profile)
+                let before = try historicalTemplate(source, syntaxMode: .lax, extensionProfile: profile)
                 let after = try native(source, mode: .lax, profile: profile)
                 try require(try outputExpression(before) == outputExpression(after.template), "Profile changed filter identity")
                 try require(after.template.extensionProfile == profile && after.recoveries.count == 1 &&
                             after.recoveries[0].diagnostic == dollar, "Profile or lexical witness differs")
                 let bad = "{{ 'hi' | append$$: article.$unknown }}"
-                _ = try rejected { _ = try LiquidTemplate(bad, syntaxMode: .lax, extensionProfile: profile) }
+                _ = try rejected { _ = try historicalTemplate(bad, syntaxMode: .lax, extensionProfile: profile) }
                 _ = try rejected { _ = try native(bad, mode: .lax, profile: profile) }
                 report(id, .lax, "passed")
             } catch { report(id, .lax, "failed", error: String(describing: error)) }

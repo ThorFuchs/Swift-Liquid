@@ -83,7 +83,7 @@ private func assignment(_ template: LiquidTemplate) throws -> (InlineString, Liq
                 var nativeReason: String?
                 do {
                     if mode == .lax {
-                        let before = try LiquidTemplate(sample.source, syntaxMode: mode)
+                        let before = try historicalTemplate(sample.source, syntaxMode: mode)
                         stage = "native parse"
                         let after = try native(sample.source, mode: mode)
                         stage = "AST and inspection"
@@ -113,7 +113,7 @@ private func assignment(_ template: LiquidTemplate) throws -> (InlineString, Liq
                         try require(m1.metrics.renderSteps == m2.metrics.renderSteps && m1.output == m2.output,
                                     "Discarded token changed render work")
                     } else {
-                        legacyReason = try rejection { _ = try LiquidTemplate(sample.source, syntaxMode: mode) }
+                        legacyReason = try rejection { _ = try historicalTemplate(sample.source, syntaxMode: mode) }
                         stage = "native rejection"
                         nativeReason = try rejection({ _ = try native(sample.source, mode: mode) }, experimental: true)
                     }
@@ -126,7 +126,7 @@ private func assignment(_ template: LiquidTemplate) throws -> (InlineString, Liq
                 var legacyReason: String?
                 var nativeReason: String?
                 do {
-                    legacyReason = try rejection { _ = try LiquidTemplate(source, syntaxMode: mode) }
+                    legacyReason = try rejection { _ = try historicalTemplate(source, syntaxMode: mode) }
                     nativeReason = try rejection({ _ = try native(source, mode: mode) }, experimental: true)
                     report(id, mode, "passed", legacyReason: legacyReason, nativeReason: nativeReason)
                 } catch {
@@ -135,7 +135,7 @@ private func assignment(_ template: LiquidTemplate) throws -> (InlineString, Liq
             }
             do {
                 let source = "{% assign foo? = x %}"
-                let a = try rejection { _ = try LiquidTemplate(source, syntaxMode: mode) }
+                let a = try rejection { _ = try historicalTemplate(source, syntaxMode: mode) }
                 let b = try rejection { _ = try native(source, mode: mode) }
                 try require(a == "syntax: Unexpected token: identifier(foo?)" && b == a, "Predicate reason differs")
                 report("predicate-target-reason", mode, "passed", legacyReason: a, nativeReason: b)

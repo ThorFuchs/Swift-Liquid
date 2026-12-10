@@ -104,7 +104,7 @@ private final class BlockTrace: @unchecked Sendable {
         for mode in modes {
             for (id, source, expected) in vectors + (mode == .strict2 ? [] : permissive) {
                 do {
-                    let old = try LiquidTemplate(source, syntaxMode: mode)
+                    let old = try historicalTemplate(source, syntaxMode: mode)
                     let new = try native(source, mode: mode)
                     let previous = try await engine.renderWithDiagnostics(old)
                     let observed = try await engine.renderWithDiagnostics(new.template)
@@ -119,7 +119,7 @@ private final class BlockTrace: @unchecked Sendable {
             }
             for (id, source) in invalid + (mode == .strict2 ? strict2Invalid : []) {
                 do {
-                    let previous = try rejected { _ = try LiquidTemplate(source, syntaxMode: mode) }
+                    let previous = try rejected { _ = try historicalTemplate(source, syntaxMode: mode) }
                     let observed = try rejected { _ = try native(source, mode: mode) }
                     if mode == .strict2 && typedStrict2.contains(id) {
                         try require(previous == observed, "Typed reason differs: \(previous) -> \(observed)")
@@ -148,7 +148,7 @@ private final class BlockTrace: @unchecked Sendable {
                 let hidden = LiquidHostObject("hidden", properties: [LiquidHostProperty("v") { trace.hit("hidden"); return "H" }])
                 let live = LiquidHostObject("live", properties: [LiquidHostProperty("v") { trace.hit("live"); return "L" }])
                 let source = "{% if false %}A{% else %}B{% else %}{% capture c %}{{ hidden.v }}{% endcapture %}{% ifchanged %}{{ hidden.v }}{% endifchanged %}{% endif %}{{ live.v }}"
-                let old = try LiquidTemplate(source, syntaxMode: mode)
+                let old = try historicalTemplate(source, syntaxMode: mode)
                 let result = try native(source, mode: mode)
                 try require(trace.take().isEmpty, "Parsing called a host")
                 let inspection = try engine.inspect(result.template)
@@ -162,7 +162,7 @@ private final class BlockTrace: @unchecked Sendable {
 
             do {
                 let source = "before\n{% capture c %}{% if 5 > 'x' %}{% assign y = 1 %}{% endif %}{% endcapture %}after"
-                let old = try LiquidTemplate(source, syntaxMode: mode)
+                let old = try historicalTemplate(source, syntaxMode: mode)
                 let new = try native(source, mode: mode)
                 let a = try await engine.renderWithDiagnostics(old)
                 let b = try await engine.renderWithDiagnostics(new.template)
@@ -178,7 +178,7 @@ private final class BlockTrace: @unchecked Sendable {
         ] {
             for mode in [LiquidSyntaxMode.lax, .strict] {
                 do {
-                    let old = try LiquidTemplate(source, syntaxMode: mode)
+                    let old = try historicalTemplate(source, syntaxMode: mode)
                     let new = try native(source, mode: mode)
                     guard case .template(let before) = old.ast, case .template(let after) = new.template.ast,
                           before.count == 1, after.count == 1,

@@ -154,7 +154,7 @@ private struct Vector {
                 var nativeReason: String?
                 do {
                     if mode == .lax || ordinary.contains(where: { $0.id == sample.id }) {
-                        let before = try LiquidTemplate(sample.source, syntaxMode: mode)
+                        let before = try historicalTemplate(sample.source, syntaxMode: mode)
                         stage = "native parse"
                         let after = try native(sample.source, mode: mode)
                         try require(after.template.source.utf8.elementsEqual(sample.source.utf8) &&
@@ -192,7 +192,7 @@ private struct Vector {
                             try require(!(try engine.inspect(after.template)).variableRoots.contains("unused"), "Inert prefix became a lookup")
                         }
                     } else {
-                        legacyReason = try rejected { _ = try LiquidTemplate(sample.source, syntaxMode: mode) }
+                        legacyReason = try rejected { _ = try historicalTemplate(sample.source, syntaxMode: mode) }
                         stage = "native rejection"
                         nativeReason = try rejected({ _ = try native(sample.source, mode: mode) }, experimental: true)
                     }
@@ -206,7 +206,7 @@ private struct Vector {
                 var legacyReason: String?
                 var nativeReason: String?
                 do {
-                    legacyReason = try rejected { _ = try LiquidTemplate(source, syntaxMode: mode) }
+                    legacyReason = try rejected { _ = try historicalTemplate(source, syntaxMode: mode) }
                     nativeReason = try rejected({ _ = try native(source, mode: mode) }, experimental: true)
                     try requireReason(id, mode, legacyReason, nativeReason)
                     report(id, mode, "passed", legacyReason: legacyReason, nativeReason: nativeReason)
@@ -228,7 +228,7 @@ private struct Vector {
             var evidence: [[String: Any]] = []
             do {
                 for (profileName, profile) in profiles {
-                    let before = try LiquidTemplate(source, syntaxMode: .lax, extensionProfile: profile)
+                    let before = try historicalTemplate(source, syntaxMode: .lax, extensionProfile: profile)
                     let after = try native(source, mode: .lax, profile: profile)
                     guard case .template(let oldNodes) = before.ast, oldNodes.count == 1,
                           case .output(let oldExpression, _) = oldNodes[0],
@@ -277,7 +277,7 @@ private struct Vector {
                                      "nativeAdmission": "accepted", "output": a.output,
                                      "recoveries": reasons, "fragments": actual, "work": total])
                     for mode: LiquidSyntaxMode in [.strict, .strict2] {
-                        let old = try rejected { _ = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile) }
+                        let old = try rejected { _ = try historicalTemplate(source, syntaxMode: mode, extensionProfile: profile) }
                         let new = try rejected({ _ = try native(source, mode: mode, profile: profile) }, experimental: true)
                         evidence.append(["mode": mode.rawValue, "profile": profileName, "legacyAdmission": "rejected",
                                          "nativeAdmission": "rejected", "legacyReason": old, "nativeReason": new])
@@ -309,7 +309,7 @@ private struct Vector {
                 for (profileName, profile) in profiles {
                     for mode in modes {
                         let required = expected(mode)
-                        let old = try rejected { _ = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile) }
+                        let old = try rejected { _ = try historicalTemplate(source, syntaxMode: mode, extensionProfile: profile) }
                         let new = try rejected { _ = try native(source, mode: mode, profile: profile) }
                         try require(old == required && new == required,
                                     "Frozen D1B dash reason mismatch: \(required) / \(old) / \(new)")

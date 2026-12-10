@@ -136,7 +136,7 @@ private struct RouteRow: Codable {
                 for (mode, modeName) in [(LiquidSyntaxMode.lax, "lax"), (.strict, "strict"), (.strict2, "strict2")] {
                     for (profile, profileName) in [(LiquidExtensionProfile.standard, "standard"), (.closedSystemV1, "closedSystemV1")] {
                         let old = try observe {
-                            try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile)
+                            try historicalTemplate(source, syntaxMode: mode, extensionProfile: profile)
                         }
                         let new = try observe {
                             let invocation = try SONativeInvocation(text: source, name: "filter-name-control", limits: .default)
@@ -241,7 +241,7 @@ private struct RouteRow: Codable {
             try require(!SOFilterNameGrammar.admitsCompleteName(name), "Malformed name admitted")
             for (mode, modeName) in [(LiquidSyntaxMode.lax, "lax"), (.strict, "strict"), (.strict2, "strict2")] {
                 let source = "{{ '' | \(name) }}"
-                let old = try observe { try LiquidTemplate(source, syntaxMode: mode) }
+                let old = try observe { try historicalTemplate(source, syntaxMode: mode) }
                 let new = try observe {
                     let invocation = try SONativeInvocation(text: source, name: "filter-neighbor", limits: .default)
                     return try invocation.finish(mode: mode).template
@@ -291,7 +291,7 @@ private struct RouteRow: Codable {
                                           strictFilters: true)
             for mode in [LiquidSyntaxMode.lax, .strict, .strict2] {
                 for source in ["{{ '' | \(name) }}", "{% assign x = '' | \(name) %}{{ x }}", "{% echo '' | \(name) %}"] {
-                    let old = try LiquidTemplate(source, syntaxMode: mode)
+                    let old = try historicalTemplate(source, syntaxMode: mode)
                     let invocation = try SONativeInvocation(text: source, name: "filter-dispatch", limits: .default)
                     let new = try invocation.finish(mode: mode).template
                     let oldOutput = try await engine.render(old)
@@ -315,7 +315,7 @@ private struct RouteRow: Codable {
         for (source, strict2Allowed) in headerSources {
             for mode in [LiquidSyntaxMode.lax, .strict, .strict2] where mode != .strict2 || strict2Allowed {
                 for profile in [LiquidExtensionProfile.standard, .closedSystemV1] {
-                    let old = try observe { try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile) }
+                    let old = try observe { try historicalTemplate(source, syntaxMode: mode, extensionProfile: profile) }
                     let new = try observe {
                         let invocation = try SONativeInvocation(text: source, name: "filter-header", limits: .default)
                         return try invocation.finish(mode: mode, extensionProfile: profile).template
@@ -372,7 +372,7 @@ private struct RouteRow: Codable {
         for item in docCases {
             for (mode, modeName) in [(LiquidSyntaxMode.lax, "lax"), (.strict, "strict"), (.strict2, "strict2")] {
                 for (profile, profileName) in [(LiquidExtensionProfile.standard, "standard"), (.closedSystemV1, "closedSystemV1")] {
-                    let old = try observe { try LiquidTemplate(item.source, syntaxMode: mode, extensionProfile: profile) }
+                    let old = try observe { try historicalTemplate(item.source, syntaxMode: mode, extensionProfile: profile) }
                     var row: [String: Any] = [
                         "id": item.id, "source": item.source, "sourceBytes": Array(item.source.utf8),
                         "mode": modeName, "profile": profileName,
@@ -455,7 +455,7 @@ private struct RouteRow: Codable {
             let openingOffset = prefix.utf8.count
             let bodyStart = openingOffset + "{% doc %}".utf8.count
             for (mode, modeName) in [(LiquidSyntaxMode.lax, "lax"), (.strict, "strict"), (.strict2, "strict2")] {
-                let old = try observe { try LiquidTemplate(source, syntaxMode: mode) }
+                let old = try observe { try historicalTemplate(source, syntaxMode: mode) }
                 var matched = false
                 var typed = false
                 do {

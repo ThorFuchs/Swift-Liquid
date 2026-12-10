@@ -27,7 +27,8 @@ private struct ResidualFailure: Error, CustomStringConvertible {
 }
 
 private func observe(_ source: String, mode: LiquidSyntaxMode, profile: LiquidExtensionProfile,
-                     native: Bool, context: LiquidObject, partial: LiquidTemplate) async throws -> [String: Any] {
+                     native: Bool, context: LiquidObject, partial: LiquidTemplate,
+                     publicProduct: Bool = false) async throws -> [String: Any] {
     var row: [String: Any] = ["phase": "compile"]
     do {
         let template: LiquidTemplate
@@ -39,8 +40,10 @@ private func observe(_ source: String, mode: LiquidSyntaxMode, profile: LiquidEx
             row["recoveries"] = result.recoveries.map { witness -> [String: Any] in
                 ["reason": witness.diagnostic, "lower": witness.span.range.lowerBound, "upper": witness.span.range.upperBound]
             }
-        } else {
+        } else if publicProduct {
             template = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile)
+        } else {
+            template = try historicalTemplate(source, syntaxMode: mode, extensionProfile: profile)
         }
         guard template.source.utf8.elementsEqual(source.utf8),
               template.syntaxMode == mode, template.extensionProfile == profile else {
@@ -123,7 +126,8 @@ private func observe(_ source: String, mode: LiquidSyntaxMode, profile: LiquidEx
         var rows: [[String: Any]] = []
         for (mode, modeName) in [(LiquidSyntaxMode.lax, "lax"), (.strict, "strict"), (.strict2, "strict2")] {
             for (profile, profileName) in [(LiquidExtensionProfile.standard, "standard"), (.closedSystemV1, "closedSystemV1")] {
-                let oldPartial = try LiquidTemplate("P", syntaxMode: mode, extensionProfile: profile)
+                let oldPartial = try historicalTemplate("P", syntaxMode: mode, extensionProfile: profile)
+                let publicPartial = try LiquidTemplate("P", syntaxMode: mode, extensionProfile: profile)
                 let partialInvocation = try SONativeInvocation(text: "P", name: "w12-partial", limits: .default)
                 let newPartial = try partialInvocation.finish(mode: mode, extensionProfile: profile).template
                 for item in batch.cases {
@@ -131,10 +135,12 @@ private func observe(_ source: String, mode: LiquidSyntaxMode, profile: LiquidEx
                                                    context: context, partial: oldPartial)
                     let after = try await observe(item.source, mode: mode, profile: profile, native: true,
                                                   context: context, partial: newPartial)
+                    let product = try await observe(item.source, mode: mode, profile: profile, native: false,
+                        context: context, partial: publicPartial, publicProduct: true)
                     var row: [String: Any] = [
                         "id": item.id, "source": item.source, "sourceBytes": Array(item.source.utf8),
                         "sites": item.sites, "tags": item.tags, "kind": item.kind,
-                        "mode": modeName, "profile": profileName, "legacy": before, "native": after
+                        "mode": modeName, "profile": profileName, "legacy": before, "native": after, "publicProduct": product
                     ]
                     if let expected = item.expected { row["expected"] = expected }
                     rows.append(row)

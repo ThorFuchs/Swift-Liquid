@@ -109,7 +109,7 @@ private struct Vector {
                 var nativeReason: String?
                 do {
                     if sample.admitted.contains(mode) {
-                        let before = try LiquidTemplate(sample.source, syntaxMode: mode)
+                        let before = try historicalTemplate(sample.source, syntaxMode: mode)
                         stage = "native parse"
                         let after = try native(sample.source, mode: mode)
                         stage = "AST and inspection"
@@ -141,7 +141,7 @@ private struct Vector {
                         try require(m1.metrics.renderSteps == m2.metrics.renderSteps && m1.output == m2.output,
                                     "Render work differs")
                     } else {
-                        legacyReason = try rejected { _ = try LiquidTemplate(sample.source, syntaxMode: mode) }
+                        legacyReason = try rejected { _ = try historicalTemplate(sample.source, syntaxMode: mode) }
                         stage = "native rejection"
                         nativeReason = try rejected({ _ = try native(sample.source, mode: mode) }, experimental: true)
                     }
@@ -155,7 +155,7 @@ private struct Vector {
                 var legacyReason: String?
                 var nativeReason: String?
                 do {
-                    legacyReason = try rejected { _ = try LiquidTemplate(source, syntaxMode: mode) }
+                    legacyReason = try rejected { _ = try historicalTemplate(source, syntaxMode: mode) }
                     nativeReason = try rejected({ _ = try native(source, mode: mode) }, experimental: true)
                     report(id, mode, "passed", legacyReason: legacyReason, nativeReason: nativeReason)
                 } catch {
@@ -184,7 +184,7 @@ private struct Vector {
             var evidence: [[String: Any]] = []
             do {
                 for (profileName, profile) in profiles {
-                    let before = try LiquidTemplate(source, syntaxMode: .lax, extensionProfile: profile)
+                    let before = try historicalTemplate(source, syntaxMode: .lax, extensionProfile: profile)
                     let after = try native(source, mode: .lax, profile: profile)
                     try require(try outputExpression(before) == outputExpression(after.template), "D1A lookup AST differs")
                     try require(try engine.inspect(before) == engine.inspect(after.template), "D1A lookup inspection differs")
@@ -219,7 +219,7 @@ private struct Vector {
                                      "nativeAdmission": "accepted", "output": a.output,
                                      "recovery": reason, "fragment": fragment, "work": total])
                     for mode: LiquidSyntaxMode in [.strict, .strict2] {
-                        let old = try rejected { _ = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile) }
+                        let old = try rejected { _ = try historicalTemplate(source, syntaxMode: mode, extensionProfile: profile) }
                         let new = try rejected({ _ = try native(source, mode: mode, profile: profile) }, experimental: true)
                         evidence.append(["mode": mode.rawValue, "profile": profileName, "legacyAdmission": "rejected",
                                          "nativeAdmission": "rejected", "legacyReason": old, "nativeReason": new])
@@ -239,7 +239,7 @@ private struct Vector {
             var legacyReason: String?
             var nativeReason: String?
             do {
-                legacyReason = try rejected { _ = try LiquidTemplate(source, syntaxMode: .lax, extensionProfile: profile) }
+                legacyReason = try rejected { _ = try historicalTemplate(source, syntaxMode: .lax, extensionProfile: profile) }
                 nativeReason = try rejected { _ = try native(source, mode: .lax, profile: profile) }
                 report(id, .lax, "passed", legacyReason: legacyReason, nativeReason: nativeReason)
             } catch {

@@ -84,7 +84,7 @@ private struct RenderVector {
             let vectors = all + (mode == .strict2 ? [] : permissive)
             for vector in vectors {
                 do {
-                    let old = try LiquidTemplate(vector.source, syntaxMode: mode)
+                    let old = try historicalTemplate(vector.source, syntaxMode: mode)
                     let new = try native(vector.source, mode: mode)
                     let previous = try await engine.renderWithDiagnostics(old, context: context)
                     let observed = try await engine.renderWithDiagnostics(new.template, context: context)
@@ -119,7 +119,7 @@ private struct RenderVector {
             }
             for (id, source) in invalidCases {
                 do {
-                    let previous = try syntax { _ = try LiquidTemplate(source, syntaxMode: mode) }
+                    let previous = try syntax { _ = try historicalTemplate(source, syntaxMode: mode) }
                     let observed = try syntax { _ = try native(source, mode: mode) }
                     // Known pinned top-level typed diagnostic witnesses must
                     // retain their reasons. General diagnostic projection is

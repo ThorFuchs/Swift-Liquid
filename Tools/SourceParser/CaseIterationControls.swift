@@ -154,7 +154,7 @@ private final class CaseIterationTrace: @unchecked Sendable {
                 // The shared dictionary foo belongs to the case/when arrow controls.
                 let caseContext: LiquidObject = id == "table-incomplete-attribute" ? [:] : context
                 do {
-                    let old = try LiquidTemplate(source, syntaxMode: mode)
+                    let old = try historicalTemplate(source, syntaxMode: mode)
                     let new = try native(source, mode: mode)
                     let before = try await engine.renderWithDiagnostics(old, context: caseContext)
                     let after = try await engine.renderWithDiagnostics(new.template, context: caseContext)
@@ -179,7 +179,7 @@ private final class CaseIterationTrace: @unchecked Sendable {
                 var stage = "legacy parse"
                 do {
                     let source = "{% tablerow i in (1..3) limit:foo=>bar %}{{ i }}{% endtablerow %}"
-                    let old = try LiquidTemplate(source, syntaxMode: mode)
+                    let old = try historicalTemplate(source, syntaxMode: mode)
                     stage = "native parse"
                     let new = try native(source, mode: mode)
                     stage = "AST and inspection"
@@ -215,7 +215,7 @@ private final class CaseIterationTrace: @unchecked Sendable {
 
             for (id, source) in invalid {
                 do {
-                    let before = try rejected { _ = try LiquidTemplate(source, syntaxMode: mode) }
+                    let before = try rejected { _ = try historicalTemplate(source, syntaxMode: mode) }
                     let after = try rejected { _ = try native(source, mode: mode) }
                     if id == "for-missing-in" || id == "for-unknown-attribute" || id == "table-missing-in" {
                         try require(before == after, "Header reason differs: \(before) -> \(after)")
@@ -226,7 +226,7 @@ private final class CaseIterationTrace: @unchecked Sendable {
             if mode == .strict2 {
                 for (id, source, expected) in strict2Invalid {
                     do {
-                        let before = try rejected { _ = try LiquidTemplate(source, syntaxMode: mode) }
+                        let before = try rejected { _ = try historicalTemplate(source, syntaxMode: mode) }
                         let after = try rejected { _ = try native(source, mode: mode) }
                         try require(before == expected && after == expected, "Typed reason differs: \(before) -> \(after)")
                         report(id, mode, "passed")
@@ -246,7 +246,7 @@ private final class CaseIterationTrace: @unchecked Sendable {
                 let trace = CaseIterationTrace()
                 let hidden = LiquidHostObject("hidden", properties: [LiquidHostProperty("v") { trace.hit("hidden"); return "H" }])
                 let live = LiquidHostObject("live", properties: [LiquidHostProperty("v") { trace.hit("live"); return "L" }])
-                let old = try LiquidTemplate(source, syntaxMode: mode)
+                let old = try historicalTemplate(source, syntaxMode: mode)
                 let new = try native(source, mode: mode)
                 let inspection = try engine.inspect(new.template)
                 try require(trace.take().isEmpty && !inspection.variableRoots.contains("hidden") &&
@@ -261,7 +261,7 @@ private final class CaseIterationTrace: @unchecked Sendable {
 
             do {
                 let source = "{% for i in (1..3) offset: bad %}{% endfor %}"
-                let old = try LiquidTemplate(source, syntaxMode: mode)
+                let old = try historicalTemplate(source, syntaxMode: mode)
                 let new = try native(source, mode: mode)
                 let a = try await engine.renderWithDiagnostics(old, context: context)
                 let b = try await engine.renderWithDiagnostics(new.template, context: context)
