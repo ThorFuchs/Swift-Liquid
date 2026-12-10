@@ -6,6 +6,7 @@ private struct ResidualInput: Decodable {
     let currentReview: Review
     struct Review: Decodable {
         let w12bBatch: Batch
+        let w12ClosureProbeBatch: Batch?
     }
     struct Batch: Decodable {
         let schema: String
@@ -93,13 +94,24 @@ private func observe(_ source: String, mode: LiquidSyntaxMode, profile: LiquidEx
 
 @main struct ResidualGrammarControls {
     static func main() async throws {
-        guard CommandLine.arguments.count == 2 else {
-            throw ResidualFailure(description: "Expected exact residual register path")
+        let arguments = CommandLine.arguments
+        let closure = arguments.count == 3 && arguments[2] == "--closure"
+        guard arguments.count == 2 || closure else {
+            throw ResidualFailure(description: "Expected exact residual register path and optional --closure")
         }
-        let data = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
-        let batch = try JSONDecoder().decode(ResidualInput.self, from: data).currentReview.w12bBatch
-        guard batch.schema == "W1.2-bounded-residual-matrix-v1",
-              batch.cases.count == 94,
+        let data = try Data(contentsOf: URL(fileURLWithPath: arguments[1]))
+        let review = try JSONDecoder().decode(ResidualInput.self, from: data).currentReview
+        let batch: ResidualInput.Batch
+        if closure {
+            guard let separate = review.w12ClosureProbeBatch else {
+                throw ResidualFailure(description: "Missing separate closure boundary population")
+            }
+            batch = separate
+        } else {
+            batch = review.w12bBatch
+        }
+        guard batch.schema == (closure ? "W1.2-closure-boundary-probes-v1" : "W1.2-bounded-residual-matrix-v1"),
+              batch.cases.count == (closure ? 39 : 94),
               Set(batch.cases.map(\.id)).count == batch.cases.count,
               batch.cases.allSatisfy({ $0.source.utf8.count <= 1024 }) else {
             throw ResidualFailure(description: "Residual input inventory changed")
@@ -131,7 +143,8 @@ private func observe(_ source: String, mode: LiquidSyntaxMode, profile: LiquidEx
         }
         let report: [String: Any] = [
             "status": "OBSERVATIONS_ONLY_DISPOSITION_REQUIRED",
-            "scope": "W1.2 finite residual matrix", "sourceCases": batch.cases.count,
+            "scope": closure ? "W1.2 closure boundary characterization" : "W1.2 finite residual matrix",
+            "sourceCases": batch.cases.count,
             "observations": rows.count, "rows": rows
         ]
         let output = try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])

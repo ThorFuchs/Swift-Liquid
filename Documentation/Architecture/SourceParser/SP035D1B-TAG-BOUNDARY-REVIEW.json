@@ -3575,6 +3575,1923 @@
       "rule": "A later frame may be structurally indexed only under the bounded conditional continuation proof; it cannot mint payload or raw executable span until a successful complete lax output read discharges the actual one-byte quote witness. Grant bound to originating tape/frame. Failed, strict, child, generic and foreign-tape entry cannot issue a grant. At most one conditional quote candidate. Trim proof does not grant plain-output recovery. Strict2 same-delimiter simple second quoted output has rejection-only proof of the actual later unmatched quote; no later payload is parsed on that path.",
       "contract": "Validate actual R2 source and all 564 raw/derived joins, 514 exact and 50 other-open identities, original baseline and R1 SHA. All 24 targets must match prior legacy semantics, 514 prior exact preserved. Newly successful rendering allowed only on exact R3 positive targets with original Ruby output bytes and clean diagnostics; no other admission. Retain original two later frame negative grant controls and add third same-delimiter and foreign-grant controls; final W1.3 unchanged.",
       "remaining": "If all 24 targets pass, 26 remain: 14 clean render deficits (two dash-unclosed, twelve liquid-doc/raw), 12 rejection differences (paired braces, dash quoted pipe tail, strict dash unclosed, three modes numeric liquid line). These are source identity expectations, not measured R3 results. Broader conditional continuation shapes, multiple provisional boundaries, malformed tail lexical precedence and static site dispositions remain open."
+    },
+    "w12br5Review": {
+      "status": "PASS_W12BR5_FINITE_MATRIX_INDEPENDENT_JSON_REVIEW",
+      "source": {
+        "commit": "84de956dc3265fcb66efd5b8dd63bd3642e5cef5",
+        "tree": "bca85b705b2605abd5c166d28b15a31abf72df43"
+      },
+      "receiptDirectory": "/Volumes/T7/SL-Runs/w12br5-20261210-145516-mPU4uN",
+      "result": {
+        "bytes": 876693,
+        "sha256": "c794a5af4893af9873a28e5241e996bef01d7faf014fc82042441b810ce83181"
+      },
+      "runnerSHA256": "3a9c42f648f4dbf842d8de7e7762f664493a8ba80ebf41802ada56bd059fba4f",
+      "observations": 564,
+      "exact": 564,
+      "retainedFullNativeRecords": 556,
+      "changedNativeRecords": 8,
+      "legacyDrift": 0,
+      "sourceIdentityDrift": 0,
+      "filterLexicalFullReportIdentical": true,
+      "filterLexical": 105,
+      "nativeOutcomes": {
+        "syntax": 366,
+        "rendered": 194,
+        "renderedWithDiagnostics": 4
+      },
+      "ownerRawAudit": {
+        "root": 18,
+        "filterLexical": 9,
+        "frameTape": 9,
+        "joined": 564
+      },
+      "sourceInputs": 71,
+      "referenceStatus": "HISTORICAL_ONLY_NOT_RERUN",
+      "limitations": [
+        "Independent uploaded R4/R5 JSON join and runner digest, not raw T7 rehash or new Swift execution.",
+        "Finite witness closure only; remaining policy and cumulative replay open."
+      ]
+    },
+    "w12ClosureReview": {
+      "schema": "W1.2-source-site-closure-review-v1",
+      "status": "RECONCILED_STATIC_G1_OPEN",
+      "source": {
+        "commit": "84de956dc3265fcb66efd5b8dd63bd3642e5cef5",
+        "tree": "bca85b705b2605abd5c166d28b15a31abf72df43"
+      },
+      "counts": {
+        "historicalIdentities": 38,
+        "currentConstructions": 42,
+        "mappedConstructions": 42,
+        "historicalIsolationReviewed": 6,
+        "nativeGuardExclusions": 3,
+        "openNativeOrSharedPolicy": 29,
+        "finiteWitnessedNativeOrShared": 32,
+        "tagIdentities": 41,
+        "tagExclusionsWitnessed": 7,
+        "inScopeTagPolicyOpen": 34
+      },
+      "sites": [
+        {
+          "id": "D1B-U-001",
+          "group": "value-and-filter-boundaries",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 631,
+              "source": "throw SPFailure.unsupported(reason, cursor.offset)",
+              "owner": "private mutating func expressionBody(allowEmpty: Bool, assignmentRHS: Bool, lax: Bool,"
+            }
+          ],
+          "r5WitnessCases": [
+            "combined-dash-suffix"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_COMPOSED_RECOVERY",
+          "reason": "Composed pending recovery plus subsequent suffix; preserved valid and invalid combinations not exhausted.",
+          "closureProbeCases": [
+            "closure-composed-dash-dollar-close"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-002",
+          "group": "value-and-filter-boundaries",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 701,
+              "source": "throw SPFailure.unsupported(\"expression suffix\", cursor.offset)",
+              "owner": "private mutating func expressionBody(allowEmpty: Bool, assignmentRHS: Bool, lax: Bool,"
+            }
+          ],
+          "r5WitnessCases": [
+            "combined-dash-suffix"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_SUFFIX_CLASSIFICATION",
+          "reason": "Fallback after primary/filter suffix classification; nonterminal lexical precedence still not proven.",
+          "closureProbeCases": [
+            "closure-composed-dash-dollar-close",
+            "closure-filter-exclamation-tail"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-003",
+          "group": "value-and-filter-boundaries",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 758,
+              "source": "throw SPFailure.unsupported(\"combined leading dash and lexical recovery\", cursor.offset)",
+              "owner": "private mutating func expressionBody(allowEmpty: Bool, assignmentRHS: Bool, lax: Bool,"
+            }
+          ],
+          "r5WitnessCases": [
+            "combined-dash-dollar"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "NATIVE_GUARD_EXCLUSION",
+          "reason": "Both complete-output entries use nativeOutputGrammar=true; this legacy policy guard can fail only when it is false. Keep comparator control and exclude historical policy at W2.1.",
+          "closureProbeCases": [],
+          "remaining": "W1.3 retained authority regression, W2.1 remove historical-only policy without changing native semantics"
+        },
+        {
+          "id": "D1B-U-004",
+          "group": "value-and-filter-boundaries",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 779,
+              "source": "throw SPFailure.unsupported(\"combined leading dash and lexical recovery\", cursor.offset)",
+              "owner": "private mutating func expressionBody(allowEmpty: Bool, assignmentRHS: Bool, lax: Bool,"
+            }
+          ],
+          "r5WitnessCases": [
+            "combined-dash-quote"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "NATIVE_GUARD_EXCLUSION",
+          "reason": "Same sealed complete-output authority as U-003; the paired quote path cannot reach the !nativeOutputGrammar guard from that native entry.",
+          "closureProbeCases": [],
+          "remaining": "W1.3 retained authority regression, W2.1 remove historical-only policy without changing native semantics"
+        },
+        {
+          "id": "D1B-U-005",
+          "group": "quote-and-leading-dash-ownership",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 863,
+              "source": "throw SPFailure.unsupported(\"unapproved lax filter quote boundary\", start)",
+              "owner": "private mutating func pairedFilterQuoteJunk(delimiter: UInt8, allowRawBraceRejection: Bool,"
+            }
+          ],
+          "r5WitnessCases": [
+            "quote-nonboundary"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_QUOTE_PRECEDENCE",
+          "reason": "Non-boundary quoted token forms beyond the simple terminal spelling.",
+          "closureProbeCases": [
+            "closure-nonboundary-quote-tail"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-006",
+          "group": "quote-and-leading-dash-ownership",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 877,
+              "source": "throw SPFailure.unsupported(\"ambiguous lax filter quote fragment\", cursor.offset)",
+              "owner": "private mutating func pairedFilterQuoteJunk(delimiter: UInt8, allowRawBraceRejection: Bool,"
+            },
+            {
+              "path": "Tools/SourceParser/DirectAssembly.swift",
+              "blob": "8c5e9757e7d48aaa4b22d09c07aac811154c1930",
+              "line": 850,
+              "source": "throw SPFailure.unsupported(\"ambiguous lax filter quote fragment\", offset)",
+              "owner": "private mutating func projectRawOutputRejection(_ error: SPRawOutputRejection,"
+            },
+            {
+              "path": "Tools/SourceParser/DirectAssembly.swift",
+              "blob": "8c5e9757e7d48aaa4b22d09c07aac811154c1930",
+              "line": 855,
+              "source": "throw SPFailure.unsupported(\"ambiguous lax filter quote fragment\", offset)",
+              "owner": "private mutating func projectRawOutputRejection(_ error: SPRawOutputRejection,"
+            }
+          ],
+          "r5WitnessCases": [
+            "quote-inert-dollar",
+            "quote-paired-braces"
+          ],
+          "r5WitnessRows": 12,
+          "reviewState": "OPEN_RAW_BOUNDARY",
+          "reason": "Original brace branch plus two raw diagnostic proof failures in assembly; reject only at actual owned extent.",
+          "closureProbeCases": [
+            "closure-paired-braces-lookup"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-007",
+          "group": "quote-and-leading-dash-ownership",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 882,
+              "source": "throw SPFailure.unsupported(\"unpaired lax filter quote fragment\", start)",
+              "owner": "private mutating func pairedFilterQuoteJunk(delimiter: UInt8, allowRawBraceRejection: Bool,"
+            }
+          ],
+          "r5WitnessCases": [
+            "quote-without-pair"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_CONTINUATION",
+          "reason": "Nonterminal/multiple later owner proof; one later owner evidence cannot certify arbitrary continuation.",
+          "closureProbeCases": [
+            "closure-two-later-outputs"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-008",
+          "group": "quote-and-leading-dash-ownership",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 894,
+              "source": "throw SPFailure.unsupported(\"ambiguous lax filter quote trailing junk\", cursor.offset)",
+              "owner": "private mutating func pairedFilterQuoteJunk(delimiter: UInt8, allowRawBraceRejection: Bool,"
+            }
+          ],
+          "r5WitnessCases": [
+            "quote-paired-punctuation-tail"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_INERT_SUFFIX",
+          "reason": "Discarded tail after paired quote: distinguish valid inert junk from actual executable separator.",
+          "closureProbeCases": [
+            "closure-paired-punctuation"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-009",
+          "group": "quote-and-leading-dash-ownership",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 965,
+              "source": "throw SPFailure.unsupported(\"ambiguous leading dash prefix\", cursor.offset)",
+              "owner": "private mutating func leadingDashPrefix(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPRecovery {"
+            }
+          ],
+          "r5WitnessCases": [
+            "dash-inert-brace"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_DASH_PREFIX",
+          "reason": "Discarded brace/quote prefix, bounded single-brace proof does not cover all raw lexer boundaries.",
+          "closureProbeCases": [
+            "closure-dash-double-brace"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-010",
+          "group": "quote-and-leading-dash-ownership",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 989,
+              "source": "throw SPFailure.unsupported(\"quoted pipe in leading dash prefix\", cursor.offset)",
+              "owner": "private mutating func leadingDashPrefix(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPRecovery {"
+            },
+            {
+              "path": "Tools/SourceParser/DirectAssembly.swift",
+              "blob": "8c5e9757e7d48aaa4b22d09c07aac811154c1930",
+              "line": 839,
+              "source": "throw SPFailure.unsupported(\"quoted pipe in leading dash prefix\", pipe)",
+              "owner": "private mutating func projectRawOutputRejection(_ error: SPRawOutputRejection,"
+            }
+          ],
+          "r5WitnessCases": [
+            "dash-quoted-pipe-tail"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_DASH_PIPE",
+          "reason": "Original refusal plus assembly tail proof failure; later quote/structure may change lexical outcome.",
+          "closureProbeCases": [
+            "closure-pipe-tail-quote",
+            "closure-pipe-later-output"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-011",
+          "group": "quote-and-leading-dash-ownership",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 1006,
+              "source": "throw SPFailure.unsupported(\"unclosed leading dash prefix\", start)",
+              "owner": "private mutating func leadingDashPrefix(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> SPRecovery {"
+            }
+          ],
+          "r5WitnessCases": [
+            "dash-unclosed"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_DASH_BOUNDARY",
+          "reason": "Only first simple physical EOF conditional leading dash admitted; later text/owners and nonidentifier inert suffix require evidence.",
+          "closureProbeCases": [
+            "closure-dash-unclosed-text",
+            "closure-dash-unclosed-dot",
+            "closure-dash-prior-output"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-012",
+          "group": "value-and-filter-boundaries",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 1084,
+              "source": "throw SPFailure.unsupported(refusal, start)",
+              "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,"
+            }
+          ],
+          "r5WitnessCases": [
+            "assign-multiline-dash"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_ASSIGNMENT_PRECEDENCE",
+          "reason": "Multiline dash/bang with nonterminal suffix.",
+          "closureProbeCases": [
+            "closure-assign-multiline-tail"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-013",
+          "group": "value-and-filter-boundaries",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 1095,
+              "source": "throw SPFailure.unsupported(refusal, start)",
+              "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,"
+            }
+          ],
+          "r5WitnessCases": [
+            "assign-comparison-suffix"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_ASSIGNMENT_PRECEDENCE",
+          "reason": "Nonterminal comparison lexemes in assignment.",
+          "closureProbeCases": [
+            "closure-assign-comparison-rhs"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-014",
+          "group": "value-and-filter-boundaries",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 1105,
+              "source": "throw SPFailure.unsupported(refusal, start)",
+              "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,"
+            }
+          ],
+          "r5WitnessCases": [
+            "assign-reserved-suffix"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_ASSIGNMENT_PRECEDENCE",
+          "reason": "Nonterminal reserved token suffix.",
+          "closureProbeCases": [
+            "closure-assign-reserved-rhs"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-015",
+          "group": "value-and-filter-boundaries",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 1110,
+              "source": "throw SPFailure.unsupported(refusal, start)",
+              "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,"
+            }
+          ],
+          "r5WitnessCases": [
+            "assign-punctuation-suffix"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_ASSIGNMENT_PRECEDENCE",
+          "reason": "Unclassified punctuation, including inner liquid assignment context.",
+          "closureProbeCases": [
+            "closure-assign-question-rhs"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-016",
+          "group": "value-and-filter-boundaries",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 1137,
+              "source": "throw SPFailure.unsupported(refusal, start)",
+              "owner": "private mutating func recoverTerminalValueSuffix(_ base: LiquidExpression, assignment: Bool,"
+            }
+          ],
+          "r5WitnessCases": [
+            "output-two-number-tail"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_SUFFIX_CLASSIFICATION",
+          "reason": "More than one trailing lexeme; avoid masking later lexical failures.",
+          "closureProbeCases": [
+            "closure-output-string-tail"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-017",
+          "group": "value-and-filter-boundaries",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 1169,
+              "source": "throw SPFailure.unsupported(\"unapproved lax suffix\", start)",
+              "owner": "private mutating func recoverExclamation(_ base: LiquidExpression,"
+            }
+          ],
+          "r5WitnessCases": [
+            "output-exclamation-false"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_OUTPUT_PRECEDENCE",
+          "reason": "Exclamation/!= neighboring forms; preserve legacy standalone lax recovery.",
+          "closureProbeCases": [
+            "closure-filter-exclamation-tail",
+            "closure-output-not-equal"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-018",
+          "group": "value-and-filter-boundaries",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 1254,
+              "source": "throw SPFailure.unsupported(\"unapproved digit-leading lookup tail\", cursor.offset)",
+              "owner": "private mutating func laxDigitLeadingRoot(checkpoint: (@Sendable (String, Int) -> Void)?) throws -> Term? {"
+            }
+          ],
+          "r5WitnessCases": [
+            "digit-leading-extra-tail"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_LOOKUP_SUFFIX",
+          "reason": "Digit-leading root plus multiple trailing lexemes, not numeric conversion safety.",
+          "closureProbeCases": [
+            "closure-digit-multiple-tail"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-019",
+          "group": "value-and-filter-boundaries",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 1287,
+              "source": "throw SPFailure.unsupported(\"unapproved lax suffix\", start)",
+              "owner": "private mutating func recoverEmptyCall(_ base: LiquidExpression,"
+            }
+          ],
+          "r5WitnessCases": [
+            "output-call-argument"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_CALL_REJECTION",
+          "reason": "Call argument shapes outside bounded simple rejection; calls remain excluded, exact diagnostics reviewed.",
+          "closureProbeCases": [
+            "closure-call-dotted-argument"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-020",
+          "group": "value-and-filter-boundaries",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 1294,
+              "source": "throw SPFailure.unsupported(\"unapproved lax suffix\", start)",
+              "owner": "private mutating func recoverEmptyCall(_ base: LiquidExpression,"
+            }
+          ],
+          "r5WitnessCases": [
+            "output-call-filter"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_CALL_REJECTION",
+          "reason": "Call followed by filter/complex suffix; never confer execution authority.",
+          "closureProbeCases": [
+            "closure-call-filter-argument"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-021",
+          "group": "value-and-filter-boundaries",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 1440,
+              "source": "throw SPFailure.unsupported(\"expression suffix\", start)",
+              "owner": "private mutating func classifyRejectedValueTail(_ byte: UInt8, output: Bool,"
+            }
+          ],
+          "r5WitnessCases": [
+            "strict-number-range-tail"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_SUFFIX_CLASSIFICATION",
+          "reason": "Strict2 range/number lexeme neighbors beyond first terminal proof.",
+          "closureProbeCases": [
+            "closure-range-extra-tail"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-022",
+          "group": "value-and-filter-boundaries",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 1447,
+              "source": "throw SPFailure.unsupported(\"expression suffix\", start)",
+              "owner": "private mutating func classifyRejectedValueTail(_ byte: UInt8, output: Bool,"
+            }
+          ],
+          "r5WitnessCases": [
+            "strict-reserved-filter-tail"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_SUFFIX_CLASSIFICATION",
+          "reason": "Reserved/filter tail lexemes beyond terminal case.",
+          "closureProbeCases": [
+            "closure-assign-filter-reserved-tail"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-023",
+          "group": "condition-grammar",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 1472,
+              "source": "throw SPFailure.unsupported(\"adjacent lax logical operator\", cursor.offset)",
+              "owner": "mutating func condition(checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> LiquidExpression {"
+            }
+          ],
+          "r5WitnessCases": [
+            "adjacent-logical"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_CONDITION_PRECEDENCE",
+          "reason": "Adjacent nonquote logical tokens and condition suffix.",
+          "closureProbeCases": [
+            "closure-condition-adjacent-number"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-024",
+          "group": "condition-grammar",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 1490,
+              "source": "throw SPFailure.unsupported(\"condition suffix\", cursor.offset)",
+              "owner": "mutating func condition(checkpoint: (@Sendable (String, Int) -> Void)? = nil) throws -> LiquidExpression {"
+            }
+          ],
+          "r5WitnessCases": [
+            "condition-pipe"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_CONDITION_PRECEDENCE",
+          "reason": "Condition filter pipe with complex suffix; no filter execution permission.",
+          "closureProbeCases": [
+            "closure-condition-two-filters"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-025",
+          "group": "condition-grammar",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 1622,
+              "source": "throw SPFailure.unsupported(\"missing single-equals operand\", cursor.offset)",
+              "owner": "private mutating func comparison() throws -> Term {"
+            }
+          ],
+          "r5WitnessCases": [
+            "single-equals-no-rhs"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "NATIVE_GUARD_EXCLUSION",
+          "reason": "The missing RHS guard throws only for !nativeOwnedGrammar. Native owned children retain this provenance; native condition constructs explicit null operand. Preserve native diagnostics and comparator control.",
+          "closureProbeCases": [],
+          "remaining": "W1.3 retained authority regression, W2.1 remove historical-only policy without changing native semantics"
+        },
+        {
+          "id": "D1B-U-026",
+          "group": "condition-grammar",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 1643,
+              "source": "throw SPFailure.unsupported(\"condition suffix\", operatorStart)",
+              "owner": "private mutating func comparison() throws -> Term {"
+            }
+          ],
+          "r5WitnessCases": [
+            "condition-literal-operator"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_CONDITION_PRECEDENCE",
+          "reason": "Reserved/literal unknown operator policy beyond measured literal case.",
+          "closureProbeCases": [
+            "closure-condition-reserved-operator"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-027",
+          "group": "condition-grammar",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 1782,
+              "source": "throw SPFailure.unsupported(\"adjacent lax comparison operator\", cursor.offset)",
+              "owner": "private mutating func comparisonOperator() throws -> BinaryOp? {"
+            }
+          ],
+          "r5WitnessCases": [
+            "adjacent-contains"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_CONDITION_PRECEDENCE",
+          "reason": "Adjacent contains after nonquote operands.",
+          "closureProbeCases": [
+            "closure-condition-adjacent-contains"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-028",
+          "group": "value-and-filter-boundaries",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 2415,
+              "source": "throw SPFailure.unsupported(\"identifier or primary outside slice\", start)",
+              "owner": "private mutating func identifier(predicate: Bool = true, header: Bool = false) throws -> InlineString {"
+            },
+            {
+              "path": "Tools/SourceParser/PrimaryExpression.swift",
+              "blob": "41c785e296469e3810a4e0ba236b06b366d5636b",
+              "line": 2384,
+              "source": "throw SPFailure.unsupported(\"identifier or primary outside slice\", start)",
+              "owner": "private mutating func filterName() throws -> InlineString {"
+            }
+          ],
+          "r5WitnessCases": [
+            "numeric-filter-name",
+            "quoted-filter-name"
+          ],
+          "r5WitnessRows": 12,
+          "reviewState": "OPEN_IDENTIFIER_REJECTION",
+          "reason": "Original identifier guard plus nonterminal filterName rejection; no retry or fallback.",
+          "closureProbeCases": [
+            "closure-filter-number-next",
+            "closure-filter-string-next"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-029",
+          "group": "tag-and-liquid-statement-authority",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/FrameTape.swift",
+              "blob": "688c327ca49f4f1a293d8c89859541a6482ea519",
+              "line": 926,
+              "source": "throw SPFailure.unsupported(\"liquid statement\", start)",
+              "owner": "func liquidStatements(_ body: Range<Int>, parent: Int) throws {"
+            }
+          ],
+          "r5WitnessCases": [
+            "liquid-nonidentifier-line"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_MULTILINE_REJECTION",
+          "reason": "Nonidentifier liquid statement beyond first simple numeric isolated owner.",
+          "closureProbeCases": [
+            "closure-liquid-number-after-assign"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-030",
+          "group": "tag-and-liquid-statement-authority",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/DirectAssembly.swift",
+              "blob": "8c5e9757e7d48aaa4b22d09c07aac811154c1930",
+              "line": 1351,
+              "source": "throw SPFailure.unsupported(\"liquid statement \\(parts.name)\", position)",
+              "owner": "private mutating func directStatement(_ parts: TagParts, in owner: SOOwnedPayload, frame: SOFrameEvent,"
+            }
+          ],
+          "r5WitnessCases": [
+            "unknown-nonempty-tag",
+            "unknown-in-block",
+            "excluded-markup-form",
+            "excluded-markup-paginate",
+            "excluded-markup-section",
+            "excluded-markup-schema",
+            "excluded-markup-layout",
+            "excluded-markup-javascript",
+            "excluded-markup-stylesheet"
+          ],
+          "r5WitnessRows": 54,
+          "reviewState": "OPEN_TAG_STATEMENT_POLICY",
+          "reason": "Unknown/complex markup; doc/raw multiline shapes outside R4 first single echo proof. Exclusions remain exclusions, valid portable forms cannot be waived.",
+          "closureProbeCases": [
+            "closure-unknown-tag-filter",
+            "closure-liquid-doc-two-lines",
+            "closure-liquid-raw-two-lines",
+            "closure-liquid-doc-after-assign",
+            "closure-liquid-raw-after-echo",
+            "closure-liquid-raw-before-assign",
+            "closure-liquid-raw-assignment"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-031",
+          "group": "historical-isolation",
+          "historicalScope": "HISTORICAL_ISOLATION_CANDIDATE",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/SourceParser.swift",
+              "blob": "2d4341c827b3cd19769a4f2026454125a6b8a8bf",
+              "line": 244,
+              "source": "throw SPFailure.unsupported(\"fused scanner structural framing not implemented\", index)",
+              "owner": "static func scan(_ text: String, name: String, limits: LiquidLimits, budget: inout SPBudget) throws -> SOFusedTextScan {"
+            }
+          ],
+          "r5WitnessCases": [],
+          "r5WitnessRows": 0,
+          "reviewState": "HISTORICAL_ISOLATION_REVIEWED",
+          "reason": "SOFusedInvocation -> SOFrameTape.fusedTextOnly -> SOFusedTextScanner.scan. SONativeInvocation instead calls nativeFraming; do not carry the fused-only entry into production.",
+          "closureProbeCases": [],
+          "remaining": "W2.1 physical exclusion and whole-tree caller/build membership proof"
+        },
+        {
+          "id": "D1B-U-032",
+          "group": "historical-isolation",
+          "historicalScope": "HISTORICAL_ISOLATION_CANDIDATE",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/SourceParser.swift",
+              "blob": "2d4341c827b3cd19769a4f2026454125a6b8a8bf",
+              "line": 746,
+              "source": "throw SPFailure.unsupported(\"condition harness body outside slice\", frame.span.end.offset)",
+              "owner": "mutating func conditionHarness() throws -> SPResult {"
+            }
+          ],
+          "r5WitnessCases": [],
+          "r5WitnessRows": 0,
+          "reviewState": "HISTORICAL_ISOLATION_REVIEWED",
+          "reason": "SPParser.conditionHarness, a synthetic T/F adapter, is not called by SONativeInvocation or SODirectAssembly.",
+          "closureProbeCases": [],
+          "remaining": "W2.1 physical exclusion and whole-tree caller/build membership proof"
+        },
+        {
+          "id": "D1B-U-033",
+          "group": "historical-isolation",
+          "historicalScope": "HISTORICAL_ISOLATION_CANDIDATE",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/SourceParser.swift",
+              "blob": "2d4341c827b3cd19769a4f2026454125a6b8a8bf",
+              "line": 753,
+              "source": "throw SPFailure.unsupported(\"condition harness branch outside slice\", frame.span.end.offset)",
+              "owner": "mutating func conditionHarness() throws -> SPResult {"
+            }
+          ],
+          "r5WitnessCases": [],
+          "r5WitnessRows": 0,
+          "reviewState": "HISTORICAL_ISOLATION_REVIEWED",
+          "reason": "Second synthetic branch guard in SPParser.conditionHarness; same historical caller boundary as U-032.",
+          "closureProbeCases": [],
+          "remaining": "W2.1 physical exclusion and whole-tree caller/build membership proof"
+        },
+        {
+          "id": "D1B-U-034",
+          "group": "historical-isolation",
+          "historicalScope": "HISTORICAL_ISOLATION_CANDIDATE",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/SourceParser.swift",
+              "blob": "2d4341c827b3cd19769a4f2026454125a6b8a8bf",
+              "line": 793,
+              "source": "throw SPFailure.unsupported(\"condition harness tag arguments\", position)",
+              "owner": "private mutating func emptyTagBody(_ frame: SPOwnedFrame) throws {"
+            }
+          ],
+          "r5WitnessCases": [],
+          "r5WitnessRows": 0,
+          "reviewState": "HISTORICAL_ISOLATION_REVIEWED",
+          "reason": "SPParser.emptyTagBody is private, called only inside conditionHarness; retain historical harness externally.",
+          "closureProbeCases": [],
+          "remaining": "W2.1 physical exclusion and whole-tree caller/build membership proof"
+        },
+        {
+          "id": "D1B-U-035",
+          "group": "condition-grammar",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/SourceParser.swift",
+              "blob": "2d4341c827b3cd19769a4f2026454125a6b8a8bf",
+              "line": 572,
+              "source": "throw SPFailure.unsupported(\"condition expression outside slice\", 0)",
+              "owner": "mutating func validateConditionWork(_ expression: LiquidExpression) throws {"
+            }
+          ],
+          "r5WitnessCases": [
+            "condition-pipe"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "OPEN_INVARIANT_PROOF",
+          "reason": "Shared validateConditionWork default; directCondition calls it. Establish actual reachable expression constructors and synthetic negative AST coverage before classifying as internal invariant. Do not blanket-convert the default.",
+          "closureProbeCases": [
+            "closure-condition-two-filters"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-036",
+          "group": "historical-isolation",
+          "historicalScope": "HISTORICAL_ISOLATION_CANDIDATE",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/SourceParser.swift",
+              "blob": "2d4341c827b3cd19769a4f2026454125a6b8a8bf",
+              "line": 957,
+              "source": "throw SPFailure.unsupported(\"liquid statement \\(parts.name)\", position)",
+              "owner": "private mutating func statement(_ parts: TagParts, in owner: SPSourceSpan, at position: Int) throws -> ASTNode {"
+            }
+          ],
+          "r5WitnessCases": [],
+          "r5WitnessRows": 0,
+          "reviewState": "HISTORICAL_ISOLATION_REVIEWED",
+          "reason": "SPParser.statement is private to the historical project route; SODirectAssembly has its own directStatement.",
+          "closureProbeCases": [],
+          "remaining": "W2.1 physical exclusion and whole-tree caller/build membership proof"
+        },
+        {
+          "id": "D1B-U-037",
+          "group": "tag-and-liquid-statement-authority",
+          "historicalScope": "NATIVE_OR_SHARED_REVIEW",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/SourceParser.swift",
+              "blob": "2d4341c827b3cd19769a4f2026454125a6b8a8bf",
+              "line": 657,
+              "source": "throw SPFailure.unsupported(\"identifier or primary outside slice\", cursor)",
+              "owner": "mutating func identifier(_ cursor: inout Int, end: Int) throws -> InlineString {"
+            }
+          ],
+          "r5WitnessCases": [
+            "tag-nonidentifier",
+            "tag-empty"
+          ],
+          "r5WitnessRows": 12,
+          "reviewState": "OPEN_TAG_NAME_REJECTION",
+          "reason": "Nonidentifier outer tag names beyond empty/terminal small number; no synthetic owner.",
+          "closureProbeCases": [
+            "closure-tag-number-markup",
+            "closure-tag-quoted-name"
+          ],
+          "remaining": "Execute linked closure probes, classify full grammar boundary and repair any valid supported mismatch; no general waiver"
+        },
+        {
+          "id": "D1B-U-038",
+          "group": "historical-isolation",
+          "historicalScope": "HISTORICAL_ISOLATION_CANDIDATE",
+          "r5Constructions": [
+            {
+              "path": "Tools/SourceParser/Framing.swift",
+              "blob": "39d9bba3d4fe570c9a34b7bf78503073d44823e3",
+              "line": 400,
+              "source": "throw SPFailure.unsupported(\"liquid statement\", start)",
+              "owner": "private mutating func liquid(_ body: Range<Int>, parent: Int) throws {"
+            }
+          ],
+          "r5WitnessCases": [],
+          "r5WitnessRows": 0,
+          "reviewState": "HISTORICAL_ISOLATION_REVIEWED",
+          "reason": "SPFramer.liquid is private to SPFramer.frame; SPParser.frame and SOFrameTape.experimentalFraming are historical routes. Native framing does not invoke SPFramer.",
+          "closureProbeCases": [],
+          "remaining": "W2.1 physical exclusion and whole-tree caller/build membership proof"
+        }
+      ],
+      "tags": [
+        {
+          "name": "if",
+          "classification": "open-source-standard",
+          "route": "typed direct block assembly",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-if",
+            "tag-continue",
+            "wrong-owner-when",
+            "wrong-owner-endfor"
+          ],
+          "r5WitnessRows": 24,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "unless",
+          "classification": "open-source-standard",
+          "route": "typed direct block assembly",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-unless"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "case",
+          "classification": "open-source-standard",
+          "route": "typed direct block assembly",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-case"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "for",
+          "classification": "open-source-standard",
+          "route": "typed direct block assembly",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-for",
+            "tag-break",
+            "tag-continue"
+          ],
+          "r5WitnessRows": 18,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "tablerow",
+          "classification": "open-source-standard",
+          "route": "typed direct block assembly",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-tablerow"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "capture",
+          "classification": "open-source-standard",
+          "route": "typed direct block assembly",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-capture"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "ifchanged",
+          "classification": "open-source-standard",
+          "route": "typed direct block assembly",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-ifchanged"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "comment",
+          "classification": "open-source-standard",
+          "route": "native opaque framing / line ownership",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-comment",
+            "liquid-opaque-comment"
+          ],
+          "r5WitnessRows": 12,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "raw",
+          "classification": "open-source-standard",
+          "route": "native opaque framing / line ownership",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-raw",
+            "liquid-raw"
+          ],
+          "r5WitnessRows": 12,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "doc",
+          "classification": "open-source-standard",
+          "route": "native opaque framing / line ownership",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-doc",
+            "doc-close-extra",
+            "doc-invalid-opening",
+            "doc-close-prefix",
+            "doc-trim",
+            "liquid-doc"
+          ],
+          "r5WitnessRows": 36,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "#",
+          "classification": "open-source-standard",
+          "route": "native opaque framing / line ownership",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-inline-comment"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "liquid",
+          "classification": "open-source-special-container",
+          "route": "native framing and line-owned statement assembly",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-liquid",
+            "liquid-opaque-comment",
+            "liquid-doc",
+            "liquid-raw"
+          ],
+          "r5WitnessRows": 24,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "assign",
+          "classification": "open-source-standard",
+          "route": "direct statement / owned header reader",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-liquid",
+            "tag-assign"
+          ],
+          "r5WitnessRows": 12,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "echo",
+          "classification": "open-source-standard",
+          "route": "direct statement / owned header reader",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-liquid",
+            "tag-echo",
+            "liquid-opaque-comment"
+          ],
+          "r5WitnessRows": 18,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "increment",
+          "classification": "open-source-standard",
+          "route": "direct statement / owned header reader",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-increment"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "decrement",
+          "classification": "open-source-standard",
+          "route": "direct statement / owned header reader",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-decrement"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "cycle",
+          "classification": "open-source-standard",
+          "route": "direct statement / owned header reader",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-cycle"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "break",
+          "classification": "open-source-standard",
+          "route": "direct statement / owned header reader",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-break"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "continue",
+          "classification": "open-source-standard",
+          "route": "direct statement / owned header reader",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-continue"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "include",
+          "classification": "open-source-standard",
+          "route": "direct statement / owned header reader",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-include"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "render",
+          "classification": "open-source-standard",
+          "route": "direct statement / owned header reader",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-render"
+          ],
+          "r5WitnessRows": 6,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "elsif",
+          "classification": "contextual-directive",
+          "route": "typed direct block assembly",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "aliasCandidates": [
+            "elseif",
+            "else_if"
+          ],
+          "r5WitnessCases": [
+            "tag-if",
+            "orphan-elsif"
+          ],
+          "r5WitnessRows": 12,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "else",
+          "classification": "contextual-directive",
+          "route": "typed direct block assembly",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-if",
+            "tag-unless",
+            "tag-case",
+            "tag-for",
+            "orphan-else"
+          ],
+          "r5WitnessRows": 30,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "endif",
+          "classification": "contextual-directive",
+          "route": "typed direct block assembly",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-if",
+            "tag-continue",
+            "orphan-endif",
+            "wrong-owner-when",
+            "wrong-owner-endfor"
+          ],
+          "r5WitnessRows": 30,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "endunless",
+          "classification": "contextual-directive",
+          "route": "typed direct block assembly",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-unless",
+            "orphan-endunless"
+          ],
+          "r5WitnessRows": 12,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "when",
+          "classification": "contextual-directive",
+          "route": "typed direct block assembly",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-case",
+            "orphan-when",
+            "wrong-owner-when"
+          ],
+          "r5WitnessRows": 18,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "endcase",
+          "classification": "contextual-directive",
+          "route": "typed direct block assembly",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-case",
+            "orphan-endcase"
+          ],
+          "r5WitnessRows": 12,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "endfor",
+          "classification": "contextual-directive",
+          "route": "typed direct block assembly",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-for",
+            "tag-break",
+            "tag-continue",
+            "orphan-endfor",
+            "wrong-owner-endfor"
+          ],
+          "r5WitnessRows": 30,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "endtablerow",
+          "classification": "contextual-directive",
+          "route": "typed direct block assembly",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-tablerow",
+            "orphan-endtablerow"
+          ],
+          "r5WitnessRows": 12,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "endcapture",
+          "classification": "contextual-directive",
+          "route": "typed direct block assembly",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-capture",
+            "orphan-endcapture"
+          ],
+          "r5WitnessRows": 12,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "endifchanged",
+          "classification": "contextual-directive",
+          "route": "typed direct block assembly",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-ifchanged",
+            "orphan-endifchanged"
+          ],
+          "r5WitnessRows": 12,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "endcomment",
+          "classification": "contextual-directive",
+          "route": "native opaque framing / line ownership",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-comment",
+            "orphan-endcomment",
+            "liquid-opaque-comment"
+          ],
+          "r5WitnessRows": 18,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "endraw",
+          "classification": "contextual-directive",
+          "route": "native opaque framing / line ownership",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-raw",
+            "orphan-endraw",
+            "liquid-raw"
+          ],
+          "r5WitnessRows": 18,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "enddoc",
+          "classification": "contextual-directive",
+          "route": "native opaque framing / line ownership",
+          "disposition": "OPEN_FULL_POLICY_REVIEW",
+          "r5WitnessCases": [
+            "tag-doc",
+            "orphan-enddoc",
+            "doc-close-extra",
+            "doc-invalid-opening",
+            "doc-close-prefix",
+            "doc-trim",
+            "liquid-doc"
+          ],
+          "r5WitnessRows": 42,
+          "reviewState": "FINITE_WITNESSES_VERIFIED_FULL_POLICY_OPEN"
+        },
+        {
+          "name": "form",
+          "classification": "shopify-storefront-extension-outside-portable-scope",
+          "route": "plain-unknown-rejection-candidate; nonempty markup review open",
+          "disposition": "EXCLUDED_SCOPE_PRESERVED",
+          "r5WitnessCases": [
+            "excluded-form",
+            "excluded-markup-form"
+          ],
+          "r5WitnessRows": 12,
+          "reviewState": "EXCLUSION_WITNESSES_VERIFIED"
+        },
+        {
+          "name": "paginate",
+          "classification": "shopify-storefront-extension-outside-portable-scope",
+          "route": "plain-unknown-rejection-candidate; nonempty markup review open",
+          "disposition": "EXCLUDED_SCOPE_PRESERVED",
+          "r5WitnessCases": [
+            "excluded-paginate",
+            "excluded-markup-paginate"
+          ],
+          "r5WitnessRows": 12,
+          "reviewState": "EXCLUSION_WITNESSES_VERIFIED"
+        },
+        {
+          "name": "section",
+          "classification": "shopify-storefront-extension-outside-portable-scope",
+          "route": "plain-unknown-rejection-candidate; nonempty markup review open",
+          "disposition": "EXCLUDED_SCOPE_PRESERVED",
+          "r5WitnessCases": [
+            "excluded-section",
+            "excluded-markup-section"
+          ],
+          "r5WitnessRows": 12,
+          "reviewState": "EXCLUSION_WITNESSES_VERIFIED"
+        },
+        {
+          "name": "schema",
+          "classification": "shopify-storefront-extension-outside-portable-scope",
+          "route": "plain-unknown-rejection-candidate; nonempty markup review open",
+          "disposition": "EXCLUDED_SCOPE_PRESERVED",
+          "r5WitnessCases": [
+            "excluded-schema",
+            "excluded-markup-schema"
+          ],
+          "r5WitnessRows": 12,
+          "reviewState": "EXCLUSION_WITNESSES_VERIFIED"
+        },
+        {
+          "name": "layout",
+          "classification": "shopify-storefront-extension-outside-portable-scope",
+          "route": "plain-unknown-rejection-candidate; nonempty markup review open",
+          "disposition": "EXCLUDED_SCOPE_PRESERVED",
+          "r5WitnessCases": [
+            "excluded-layout",
+            "excluded-markup-layout"
+          ],
+          "r5WitnessRows": 12,
+          "reviewState": "EXCLUSION_WITNESSES_VERIFIED"
+        },
+        {
+          "name": "javascript",
+          "classification": "shopify-storefront-extension-outside-portable-scope",
+          "route": "plain-unknown-rejection-candidate; nonempty markup review open",
+          "disposition": "EXCLUDED_SCOPE_PRESERVED",
+          "r5WitnessCases": [
+            "excluded-javascript",
+            "excluded-markup-javascript"
+          ],
+          "r5WitnessRows": 12,
+          "reviewState": "EXCLUSION_WITNESSES_VERIFIED"
+        },
+        {
+          "name": "stylesheet",
+          "classification": "shopify-storefront-extension-outside-portable-scope",
+          "route": "plain-unknown-rejection-candidate; nonempty markup review open",
+          "disposition": "EXCLUDED_SCOPE_PRESERVED",
+          "r5WitnessCases": [
+            "excluded-stylesheet",
+            "excluded-markup-stylesheet"
+          ],
+          "r5WitnessRows": 12,
+          "reviewState": "EXCLUSION_WITNESSES_VERIFIED"
+        }
+      ],
+      "limitations": [
+        "The nine static exclusions are limited to the sealed native route and historical policy guards, not final product build-membership or whole-repository isolation proofs.",
+        "A linked witness is not proof that every successor refusal is unreachable or allowed.",
+        "The shared validator U-035 remains open; no unsupported-to-syntax blanket conversion."
+      ]
+    },
+    "w12ClosureProbeBatch": {
+      "schema": "W1.2-closure-boundary-probes-v1",
+      "status": "OBSERVATIONS_PENDING_DISPOSITION_REQUIRED",
+      "sourceCases": 39,
+      "observations": 234,
+      "cases": [
+        {
+          "id": "closure-composed-dash-dollar-close",
+          "source": "{{ - unused | upcase$ ) }}",
+          "sites": [
+            "D1B-U-001",
+            "D1B-U-002"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "combined recovery and suffix"
+        },
+        {
+          "id": "closure-filter-exclamation-tail",
+          "source": "{{ value | upcase ! false }}",
+          "sites": [
+            "D1B-U-002",
+            "D1B-U-017"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "filter suffix precedence"
+        },
+        {
+          "id": "closure-nonboundary-quote-tail",
+          "source": "{{ 'x' | append:'y'\"more words\" | upcase }}",
+          "sites": [
+            "D1B-U-005"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "nonterminal ordinary quoted token"
+        },
+        {
+          "id": "closure-paired-braces-lookup",
+          "source": "{{ 'x' | append:'y'\" | {{ hidden.v }}\" | upcase }}",
+          "sites": [
+            "D1B-U-006"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "R5 refusal neighbor, dotted protected fragment"
+        },
+        {
+          "id": "closure-two-later-outputs",
+          "source": "{{ 'abc' | append:'x'\" }}{{ hidden.v }}{{ value }}",
+          "sites": [
+            "D1B-U-007"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "two genuine later owners"
+        },
+        {
+          "id": "closure-paired-punctuation",
+          "source": "{{ 'abc' | append:\"x\"\" | z\" ? | append: \"q\" }}",
+          "sites": [
+            "D1B-U-008"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "discarded punctuation"
+        },
+        {
+          "id": "closure-dash-double-brace",
+          "source": "{{ - '{{' | upcase }}",
+          "sites": [
+            "D1B-U-009"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "inert structural-looking bytes"
+        },
+        {
+          "id": "closure-pipe-tail-quote",
+          "source": "{{ - 'x|y' }}TAIL'",
+          "sites": [
+            "D1B-U-010"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "R5 refusal neighbor, later matching quote"
+        },
+        {
+          "id": "closure-pipe-later-output",
+          "source": "{{ - 'x|y' }}{{ hidden }}",
+          "sites": [
+            "D1B-U-010"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "R5 refusal neighbor, later output"
+        },
+        {
+          "id": "closure-dash-unclosed-text",
+          "source": "{{ - 'unfinished }}TAIL",
+          "sites": [
+            "D1B-U-011"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "R5 refusal neighbor, literal tail"
+        },
+        {
+          "id": "closure-dash-unclosed-dot",
+          "source": "{{ - 'unfinished.v }}",
+          "sites": [
+            "D1B-U-011"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "R5 refusal neighbor, inert dot"
+        },
+        {
+          "id": "closure-dash-prior-output",
+          "source": "{{ value }}{{ - 'unfinished }}",
+          "sites": [
+            "D1B-U-011"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "R5 refusal neighbor, preceding executable owner"
+        },
+        {
+          "id": "closure-assign-multiline-tail",
+          "source": "{% assign x = value\n - unused %}{{ x }}",
+          "sites": [
+            "D1B-U-012"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "nonterminal multiline suffix"
+        },
+        {
+          "id": "closure-assign-comparison-rhs",
+          "source": "{% assign x = value >= unused %}{{ x }}",
+          "sites": [
+            "D1B-U-013"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "comparison with RHS"
+        },
+        {
+          "id": "closure-assign-reserved-rhs",
+          "source": "{% assign x = value if unused %}{{ x }}",
+          "sites": [
+            "D1B-U-014"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "nonterminal reserved word"
+        },
+        {
+          "id": "closure-assign-question-rhs",
+          "source": "{% assign x = value ? unused %}{{ x }}",
+          "sites": [
+            "D1B-U-015"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "nonterminal punctuation"
+        },
+        {
+          "id": "closure-output-string-tail",
+          "source": "{{ value 'unused' other }}",
+          "sites": [
+            "D1B-U-016"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "multiple trailing tokens"
+        },
+        {
+          "id": "closure-output-not-equal",
+          "source": "{{ value != false }}",
+          "sites": [
+            "D1B-U-017"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "comparison vs standalone bang"
+        },
+        {
+          "id": "closure-digit-multiple-tail",
+          "source": "{{ 123abc unused other }}",
+          "sites": [
+            "D1B-U-018"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "ordinary digit-leading name; safe small integer"
+        },
+        {
+          "id": "closure-call-dotted-argument",
+          "source": "{{ value(hidden.v) }}",
+          "sites": [
+            "D1B-U-019"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "excluded callable expression; diagnostic precedence"
+        },
+        {
+          "id": "closure-call-filter-argument",
+          "source": "{{ value() | append: hidden.v }}",
+          "sites": [
+            "D1B-U-020"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "excluded call plus filter"
+        },
+        {
+          "id": "closure-range-extra-tail",
+          "source": "{{ value 1..2 3 }}",
+          "sites": [
+            "D1B-U-021"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "small safe range and suffix"
+        },
+        {
+          "id": "closure-assign-filter-reserved-tail",
+          "source": "{% assign x = value | upcase if true %}{{ x }}",
+          "sites": [
+            "D1B-U-022"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "nonterminal filtered reserved suffix"
+        },
+        {
+          "id": "closure-condition-adjacent-number",
+          "source": "{% if 1and true %}Y{% else %}N{% endif %}",
+          "sites": [
+            "D1B-U-023"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "nonquote adjacency, small safe number"
+        },
+        {
+          "id": "closure-condition-two-filters",
+          "source": "{% if value | upcase | downcase %}Y{% else %}N{% endif %}",
+          "sites": [
+            "D1B-U-024",
+            "D1B-U-035"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "condition tail and validation policy"
+        },
+        {
+          "id": "closure-condition-reserved-operator",
+          "source": "{% if value raw unused %}Y{% else %}N{% endif %}",
+          "sites": [
+            "D1B-U-026"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "reserved unknown operator"
+        },
+        {
+          "id": "closure-condition-adjacent-contains",
+          "source": "{% if 1contains '1' %}Y{% else %}N{% endif %}",
+          "sites": [
+            "D1B-U-027"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "nonquote adjacency"
+        },
+        {
+          "id": "closure-filter-number-next",
+          "source": "{{ value | 1 | upcase }}",
+          "sites": [
+            "D1B-U-028"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "nonterminal numeric name, safe small number"
+        },
+        {
+          "id": "closure-filter-string-next",
+          "source": "{{ value | 'upcase' | upcase }}",
+          "sites": [
+            "D1B-U-028"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "nonterminal quoted name"
+        },
+        {
+          "id": "closure-liquid-number-after-assign",
+          "source": "{% liquid\n assign x = value\n 1\n echo x\n%}",
+          "sites": [
+            "D1B-U-029"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "noninitial small number"
+        },
+        {
+          "id": "closure-unknown-tag-filter",
+          "source": "{% unfamiliar value | upcase %}",
+          "sites": [
+            "D1B-U-030"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "unknown tag complex markup"
+        },
+        {
+          "id": "closure-liquid-doc-two-lines",
+          "source": "{% liquid\n doc\n echo hidden.v\n assign x = unused\n enddoc\n echo value\n%}",
+          "sites": [
+            "D1B-U-030"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "inert doc multiple statements"
+        },
+        {
+          "id": "closure-liquid-raw-two-lines",
+          "source": "{% liquid\n raw\n echo hidden.v\n echo value\n endraw\n echo value\n%}",
+          "sites": [
+            "D1B-U-030"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "inert raw multiple statements"
+        },
+        {
+          "id": "closure-liquid-doc-after-assign",
+          "source": "{% liquid\n assign x = value\n doc\n echo hidden.v\n enddoc\n echo x\n%}",
+          "sites": [
+            "D1B-U-030"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "noninitial doc"
+        },
+        {
+          "id": "closure-liquid-raw-after-echo",
+          "source": "{% liquid\n echo value\n raw\n echo hidden.v\n endraw\n echo value\n%}",
+          "sites": [
+            "D1B-U-030"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "noninitial raw"
+        },
+        {
+          "id": "closure-liquid-raw-before-assign",
+          "source": "{% liquid\n raw\n echo hidden.v\n endraw\n assign x = value\n echo x\n%}",
+          "sites": [
+            "D1B-U-030"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "raw followed by ordinary assignment"
+        },
+        {
+          "id": "closure-liquid-raw-assignment",
+          "source": "{% liquid\n raw\n assign x = hidden.v\n endraw\n echo value\n%}",
+          "sites": [
+            "D1B-U-030"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "R4 refusal neighbor, inert non-echo line"
+        },
+        {
+          "id": "closure-tag-number-markup",
+          "source": "{% 1 value %}",
+          "sites": [
+            "D1B-U-037"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "nonterminal numeric tag name"
+        },
+        {
+          "id": "closure-tag-quoted-name",
+          "source": "{% 'doc' %}",
+          "sites": [
+            "D1B-U-037"
+          ],
+          "tags": [],
+          "kind": "closure-boundary",
+          "question": "quoted tag name is not an opaque owner"
+        }
+      ],
+      "limitations": [
+        "Separate characterization population; never replaces or adds to the frozen 94/564 or 1348 identities.",
+        "Small safe numbers only; no unsafe legacy numeric conversion, arbitrary host callbacks or unsafe fixture evaluation.",
+        "Legacy acceptance does not automatically authorize a new dialect. Compare frozen scope, reference and exact rejection/ownership contracts."
+      ]
     }
   }
 }
