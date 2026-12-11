@@ -10,6 +10,12 @@
   cancellation; retain reviewed parsing-mode and diagnostic contracts.
 - Correct literal bracket-key identity, exact range endpoints and mixed numeric
   ordering as described in the 3.0 change register.
+- Add explicit host-object properties, dynamic families, typed indexing and
+  bounded value capabilities; retain explicit host authorization.
+- Add compile and report rendering conveniences, typed issues and resources,
+  exclusive composition, recovery and optional measurements.
+- Preserve literal raw-body whitespace and the protected comment ownership
+  boundary; retain verified original-source syntax diagnostic positions.
 - Prepare the CLI 3.0.0 identity, typed report and inspection migration guidance,
   and exact-source release evidence. Publication remains subject to qualification.
 

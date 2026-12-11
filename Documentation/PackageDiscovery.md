@@ -11,10 +11,11 @@ package index to that same documentation site.
 ## Verify a public installation
 
 Use Swift tools/compiler 6.4 or later, in Swift language mode 6. To build the
-published CLI from a clean directory after 2.0.0 is available:
+published CLI from a clean directory after 3.0.0 is available (use a published
+version until then):
 
 ```sh
-git clone --branch 2.0.0 --depth 1 https://github.com/ThorFuchs/Swift-Liquid.git
+git clone --branch 3.0.0 --depth 1 https://github.com/ThorFuchs/Swift-Liquid.git
 cd Swift-Liquid
 swift build -c release --product liquid
 swift run -c release liquid --version

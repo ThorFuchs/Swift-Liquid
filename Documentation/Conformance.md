@@ -1,5 +1,41 @@
 # Compatibility evidence
 
+## Swift-Liquid 3.0 integrated development evidence
+
+R7 ran on commit `4f72db391f6877af25c669e133efed62ffe258ec`, tree
+`4e188d997a09fd779206371c538ebf7c04a7d6bc`. The external return
+`IntegrationClosureR7Return.zip` has SHA-256
+`32938919fb54358c9752412419d822f6546b26a74005d0c15f9ae86ded1a6d5d`;
+all 467 manifest entries verified. The runner reports 39 successful steps
+and development admission evidence ready for review, not a frozen release.
+
+The 5,112-case independent population contains 4,743 selected variants:
+4,738 matched and five retained reviewed reference conflicts. The raw
+verdict remains failed; the reviewed verdict has zero unexpected failures.
+All 157 measured cutover regressions and 118 diagnostic-context differences
+were restored, with no fixture/eligibility or reference outcome drift.
+The 24 remaining changed matched outcomes are coordinate-only differences;
+see the [3.0 change register](Releases/3.0-Change-Register.md).
+The separate 798-case product matrix is exact, with no work or recovery
+changes relative to R6.
+
+The historical 425-case non-execution register reconciles by identity and
+fixture digest: 56 are now selected and matched, while 369 remain
+non-executed (345 transport-inapplicable, 17 unsupported and seven outside
+the value domain). These are not passes. In particular, the 115 historical
+portable-security-invariant review obligations must retain their applicable
+native/targeted verification; excluding Ruby object transport is not proof
+of the corresponding Swift security property. Ruby-native reflection,
+non-string keys/cycles, foreign typed values, unsupported parser modes and
+Ruby resource-score semantics do not become supported through coercion.
+The existing portable scope remains the proposed release boundary; this
+record does not broaden admissions, change the five-conflict policy or
+authorize a waiver of an in-scope obligation.
+
+All counts in the historical sections below remain attached to their own
+recorded candidates. Final 3.0 claims require qualification on the actual
+post-merge frozen source.
+
 ## Reviewed liquid-spec reference conflicts
 
 The recorded `c9d5a79` candidate run contained 5,112 variants: 4,619 matched,
@@ -36,7 +72,7 @@ digest, the relevant source or data shape, and all other transport boundaries.
 Their actual upstream and Ruby-reference results are retained in the admission
 audit; an admitted case is not counted as a match unless it actually matches.
 The [case-by-case review](LQ1/UNEXECUTED-CASE-REVIEW.md) records the fixture
-identity and current adapter boundary for each of the remaining 425 variants.
+identity and historical adapter boundary for those 425 variants.
 
 Swift-Liquid targets Shopify's open-source Liquid core. The reference is
 Shopify/liquid 5.14.0 at commit `4e39ae4cc3da73921923c0669e0fc84a66b2f696`,
@@ -175,9 +211,10 @@ see the [release notes](Releases/1.3.0.md).
 
 The separate [LQ1 qualification](LQ1/README.md) uses Shopify/liquid-spec at
 `84bf25e0edbca5f7e530574788b0f875ab331f50`, alongside the same pinned Ruby source.
-Its broader corpus exposes unresolved rendering and parser-diagnostic differences.
-The independent lane currently fails; original release inputs and receipts remain
-immutable. Eligibility, recovered errors, operational limits and transport
+Its broader corpus exposed rendering and parser-diagnostic differences in
+historical runs. The raw independent verdict retains the five reference
+conflicts; the R7 reviewed development result is recorded above. Original
+release inputs and receipts remain immutable. Eligibility, recovered errors, operational limits and transport
 exclusions have separate records. See the [adapter contract](LQ1/ADAPTER_LIMITS.md)
 and [mismatch review](LQ1/MISMATCHES.md) before making compatibility claims.
 

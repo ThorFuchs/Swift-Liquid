@@ -56,10 +56,12 @@ tool uses [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON); applications li
 
 ## Installation
 
-After 2.0.0 is published, add the package to `Package.swift`:
+Once 3.0.0 is published, add the package to `Package.swift` as shown below.
+Until then, use an available published version rather than an unpublished
+candidate version.
 
 ```swift
-.package(url: "https://github.com/ThorFuchs/Swift-Liquid.git", from: "2.0.0")
+.package(url: "https://github.com/ThorFuchs/Swift-Liquid.git", from: "3.0.0")
 ```
 
 Then add the library product to your target:

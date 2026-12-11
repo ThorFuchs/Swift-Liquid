@@ -24,7 +24,10 @@ When `collectMetrics` is false, no timing snapshot is collected. For parsed and 
 When the engine parses a selected lazy partial or raw exact-registry entry and
 finds invalid syntax, the report identifies the actual stored partial name with
 an unavailable byte extent. Recovered partial diagnostics also retain the stored
-name's exact UTF-8 bytes. For rewritten multiline source, the root or partial
-identity may be known while original line and column are unavailable. Exact
-original-source byte ranges remain an obligation for the future source-owned
-parser integration. Compatibility routes retain their established error types.
+name's exact UTF-8 bytes. The source-owned compiler retains the original
+source internally, but the report does not automatically expose every
+compiler coordinate or byte range. When a verified public extent or
+coordinate is unavailable, the report leaves it unavailable. A selected
+partial's compilation work-limit failure is also projected with its actual
+stored identity, compilation phase and resource `.other("parseWork")`.
+Compatibility routes retain their established error types.
