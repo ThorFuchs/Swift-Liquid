@@ -1,0 +1,15 @@
+{
+  "id": "output_alias_changes_input",
+  "argv": [
+    "render",
+    "<ROOT>/input.liquid",
+    "--output",
+    "<ROOT>/input.liquid"
+  ],
+  "before": "{{ 'changed' | upcase }}",
+  "after": "CHANGED",
+  "exitCode": 0,
+  "stdout": "",
+  "stderr": "",
+  "scope": "isolated temporary file only"
+}

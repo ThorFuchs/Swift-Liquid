@@ -29,6 +29,29 @@ public struct LiquidTemplate: Sendable {
     /// - Throws: Syntax, capacity or cancellation errors.
     public init(_ source: String, syntaxMode: LiquidSyntaxMode = .lax,
                 extensionProfile: LiquidExtensionProfile, limits: LiquidLimits = .default) throws {
+        try self.init(source, syntaxMode: syntaxMode, extensionProfile: extensionProfile,
+                      limits: limits, diagnosticIdentity: .anonymous)
+    }
+
+    // One package-only source-aware compilation entry for consumers that
+    // know their actual root/selected partial identity. The public reusable
+    // template initializers remain anonymous. No new public API or parse.
+    package init(_ source: String, syntaxMode: LiquidSyntaxMode = .lax,
+                 extensionProfile: LiquidExtensionProfile = .standard, limits: LiquidLimits = .default,
+                 compilationSourceID: LiquidSourceID) throws {
+        let identity: DiagnosticSourceIdentity
+        switch compilationSourceID {
+        case .root: identity = .root
+        case .partial(let name): identity = .partial(ScalarKey(name))
+        }
+        try self.init(source, syntaxMode: syntaxMode, extensionProfile: extensionProfile,
+                      limits: limits, diagnosticIdentity: identity)
+    }
+
+    // All public and package source callers share the sole native compiler.
+    private init(_ source: String, syntaxMode: LiquidSyntaxMode,
+                 extensionProfile: LiquidExtensionProfile, limits: LiquidLimits,
+                 diagnosticIdentity: DiagnosticSourceIdentity) throws {
         try limits.validate()
         try Task.checkCancellation()
         guard source.utf8.count <= limits.sourceBytes else { throw LiquidError.limitExceeded("sourceBytes") }
@@ -36,9 +59,8 @@ public struct LiquidTemplate: Sendable {
         self.syntaxMode = syntaxMode
         self.extensionProfile = extensionProfile
         do {
-            let tokens = try Lexer(source, sourceProvenance: .original(.anonymous), syntaxMode: syntaxMode, extensionProfile: extensionProfile).tokenize()
-            self.ast = try Parser(consuming: tokens, source: source, sourceProvenance: .original(.anonymous), syntaxMode: syntaxMode, extensionProfile: extensionProfile, maxNestingDepth: limits.nestingDepth).parse()
-            try validateTemplate(ast, limits: limits)
+            self.ast = try SONativeCompiler.compile(source, diagnosticIdentity: diagnosticIdentity,
+                mode: syntaxMode, extensionProfile: extensionProfile, limits: limits)
         } catch { throw publicError(error) }
     }
 }

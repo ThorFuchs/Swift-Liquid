@@ -1,0 +1,13 @@
+{
+  "command": [
+    "xcrun",
+    "swiftc",
+    "-swift-version",
+    "6",
+    "-typecheck",
+    "-I",
+    "/private/tmp/api01-current-build/out/Products/Debug",
+    "/private/tmp/api01-continuation/published-consumer.swift"
+  ],
+  "exitCode": 0
+}

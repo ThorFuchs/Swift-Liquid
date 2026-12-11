@@ -1,0 +1,15 @@
+/private/tmp/api01-continuation/probes/raw__dictionary__hosts__located.swift:3:93: error: extra argument 'hostObjects' in call
+1 | import Liquid
+2 | func probe(engine: LiquidEngine, raw: String, parsed: LiquidTemplate, context: LiquidObject, registry: LiquidTemplateRegistry, hosts: [LiquidHostObject], resolver: LiquidTemplateNameResolver, environment: LiquidSystemEnvironment) async throws {
+3 |   _ = try await engine.renderLocatingFailures(template: raw, context: context, hostObjects: hosts, templates: [:])
+  |                                                                                             `- error: extra argument 'hostObjects' in call
+4 | }
+5 | 
+
+/private/tmp/api01-continuation/probes/raw__dictionary__hosts__located.swift:3:57: error: cannot convert value of type 'String' to expected argument type 'LiquidTemplate'
+1 | import Liquid
+2 | func probe(engine: LiquidEngine, raw: String, parsed: LiquidTemplate, context: LiquidObject, registry: LiquidTemplateRegistry, hosts: [LiquidHostObject], resolver: LiquidTemplateNameResolver, environment: LiquidSystemEnvironment) async throws {
+3 |   _ = try await engine.renderLocatingFailures(template: raw, context: context, hostObjects: hosts, templates: [:])
+  |                                                         `- error: cannot convert value of type 'String' to expected argument type 'LiquidTemplate'
+4 | }
+5 | 

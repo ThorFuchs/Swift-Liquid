@@ -1,0 +1,360 @@
+{
+  "version": "SOEP-RQ2-1",
+  "scope": "currently admitted source-owned direct frontend; no later standard tags or arbitrary ASTs",
+  "executableCommit": "b113e6c1d79cc3d2df022634567f783f5fcc5bba",
+  "executableTree": "fd308d5dcf54949d564d995c8ac0bb4246984620",
+  "status": "RESIDUAL_COMPOSITION_OPEN",
+  "sourceLedger": "SOEP-RQ11-PRODUCTION-LEDGER.json",
+  "proof": "SOEP-RQ2-DERIVED-PROFILE.md",
+  "bound": "W <= 5*n+3+4*J+C+X+3*Y+Z",
+  "proofKind": "symbolic, completed parser-origin ASTs; not a numeric capacity",
+  "residualObligations": [
+    {
+      "id": "R2-01",
+      "terms": [
+        "X",
+        "J"
+      ],
+      "families": [
+        "liquid_header",
+        "liquid_statement_pass",
+        "nested_opaque",
+        "raw_island",
+        "doc_region",
+        "inline_comment"
+      ],
+      "required": "Derive global source-byte allocation for overlapping parent, statement, quote, opaque, trim and event work."
+    },
+    {
+      "id": "R2-02",
+      "terms": [
+        "Y"
+      ],
+      "families": [
+        "tag_header_assembly",
+        "range",
+        "lookup",
+        "filters",
+        "arguments",
+        "logical_comparison",
+        "fixed_word_lookahead",
+        "lax_digit_recovery",
+        "recovery_whitespace",
+        "strict_error_scan"
+      ],
+      "required": "Account jointly for all grammar cursors, repeated headers, lookahead and discarded or failing prefixes."
+    },
+    {
+      "id": "R2-03",
+      "terms": [
+        "C",
+        "Z"
+      ],
+      "families": [
+        "conditional_prevalidation",
+        "conditional_recovery_prewalk",
+        "completion"
+      ],
+      "required": "Bound all parsed-but-discarded conditions, branch and append checks without charging final-tree occurrences twice."
+    }
+  ],
+  "rows": [
+    {
+      "id": "source_admission",
+      "source": "SourceParser.swift:258",
+      "sourceConsumption": "0..n",
+      "chargedWork": "one <=256-byte chunk per step; exact n source units",
+      "semanticOccurrences": "none",
+      "validatorObligations": "none",
+      "status": "PROVEN_LOCAL"
+    },
+    {
+      "id": "cursor_framing",
+      "source": "SourceParser.swift:300",
+      "sourceConsumption": "0..n",
+      "chargedWork": "n framing units for successful full source; one unit per advance",
+      "semanticOccurrences": "emits no AST by itself",
+      "validatorObligations": "source ownership and sealed frames separately validated",
+      "status": "PROVEN_LOCAL"
+    },
+    {
+      "id": "markers",
+      "source": "FrameTape.swift:286",
+      "sourceConsumption": "0..n",
+      "chargedWork": "at most two charged checks per original position: <=2n",
+      "semanticOccurrences": "candidate detection has no executable authority",
+      "validatorObligations": "none",
+      "status": "PROVEN_LOCAL"
+    },
+    {
+      "id": "line_index",
+      "source": "SourceParser.swift:135",
+      "sourceConsumption": "0..n",
+      "chargedWork": "1 + LF <= n+1 validation units",
+      "semanticOccurrences": "none",
+      "validatorObligations": "coordinate lookup consumes indexed source",
+      "status": "PROVEN_LOCAL"
+    },
+    {
+      "id": "text_run",
+      "source": "FrameTape.swift:528",
+      "sourceConsumption": "1..n",
+      "chargedWork": "cursor and marker costs in core; one framing event plus trim work",
+      "semanticOccurrences": "one text node per text part",
+      "validatorObligations": "one node and its parent edge",
+      "status": "SYMBOLIC"
+    },
+    {
+      "id": "output_frame",
+      "source": "FrameTape.swift:448",
+      "sourceConsumption": "4..n",
+      "chargedWork": "header byte advances in core; event and quote charges in X",
+      "semanticOccurrences": "one output plus parsed expression",
+      "validatorObligations": "one node, one expression root and expression subtree",
+      "status": "SYMBOLIC"
+    },
+    {
+      "id": "tag_name",
+      "source": "FrameTape.swift:162",
+      "sourceConsumption": "1..n",
+      "chargedWork": "one charged unit per scanned whitespace/identifier byte; may revisit header in later layers",
+      "semanticOccurrences": "none",
+      "validatorObligations": "none",
+      "status": "COMPOSITION_OPEN"
+    },
+    {
+      "id": "nested_opaque",
+      "source": "FrameTape.swift:334",
+      "sourceConsumption": "minimum depends on admitted directive; at most n",
+      "chargedWork": "shared cursor; opaque name-lookahead intervals disjoint within this scan; event/trim in X",
+      "semanticOccurrences": "one opaque/root or raw part; nested records protected",
+      "validatorObligations": "at most emitted comment/raw AST occurrence per part",
+      "status": "LOCAL_INTERVAL_BOUND"
+    },
+    {
+      "id": "raw_island",
+      "source": "FrameTape.swift:369",
+      "sourceConsumption": "minimum depends on nesting; at most n",
+      "chargedWork": "same monotonic opaque cursor, name lookahead and event family",
+      "semanticOccurrences": "protected nested raw; outer raw may emit raw node",
+      "validatorObligations": "protected children do not gain AST authority",
+      "status": "LOCAL_INTERVAL_BOUND"
+    },
+    {
+      "id": "doc_region",
+      "source": "FrameTape.swift:319",
+      "sourceConsumption": "minimum depends on delimiters; at most n",
+      "chargedWork": "opaque cursor plus charged header whitespace in X",
+      "semanticOccurrences": "one opaque part",
+      "validatorObligations": "comment-like AST node when emitted",
+      "status": "COMPOSITION_OPEN"
+    },
+    {
+      "id": "inline_comment",
+      "source": "FrameTape.swift:292",
+      "sourceConsumption": "minimum depends on delimiters; at most n",
+      "chargedWork": "opaque-header cursor plus one event in X",
+      "semanticOccurrences": "opaque part, no executable payload",
+      "validatorObligations": "at most comment node",
+      "status": "COMPOSITION_OPEN"
+    },
+    {
+      "id": "liquid_header",
+      "source": "FrameTape.swift:476",
+      "sourceConsumption": "minimum depends on framing; at most n",
+      "chargedWork": "outer cursor plus line-start name lookahead in X",
+      "semanticOccurrences": "liquid parent frame",
+      "validatorObligations": "wrapper node and statement children",
+      "status": "COMPOSITION_OPEN"
+    },
+    {
+      "id": "liquid_statement_pass",
+      "source": "FrameTape.swift:222",
+      "sourceConsumption": "body m in 0..n",
+      "chargedWork": "line scan <=m; name lookahead <=m; blank rescan <=m; event and quote units <=2m; total <=5m",
+      "semanticOccurrences": "statement/comment/quote records; statements may emit AST",
+      "validatorObligations": "wrapper and statement nodes; expressions separately charged",
+      "status": "PROVEN_LOCAL"
+    },
+    {
+      "id": "tag_header_assembly",
+      "source": "SourceParser.swift:803",
+      "sourceConsumption": "owned part length 0..n",
+      "chargedWork": "tagParts consumes leading whitespace/name; closes call tagParts again in directInertClosingSuffix",
+      "semanticOccurrences": "if/unless/branch/close, assign or echo",
+      "validatorObligations": "conditions/statement expressions validated separately",
+      "status": "COMPOSITION_OPEN"
+    },
+    {
+      "id": "identifier",
+      "source": "PrimaryExpression.swift:809",
+      "sourceConsumption": "m in 1..n",
+      "chargedWork": "m cursor units plus one identifier-token unit",
+      "semanticOccurrences": "variable or property name; make/access separately charged",
+      "validatorObligations": "one expression per constructed node",
+      "status": "PROVEN_LOCAL"
+    },
+    {
+      "id": "quoted_literal",
+      "source": "PrimaryExpression.swift:757",
+      "sourceConsumption": "m in 2..n",
+      "chargedWork": "m cursor units plus one quoted-token and one make unit",
+      "semanticOccurrences": "one literal expression",
+      "validatorObligations": "one expression visit",
+      "status": "PROVEN_LOCAL"
+    },
+    {
+      "id": "number_literal",
+      "source": "PrimaryExpression.swift:769",
+      "sourceConsumption": "m in 1..n",
+      "chargedWork": "monotonic digit scan, token and make; sign lookahead charged separately",
+      "semanticOccurrences": "integer or finite decimal expression",
+      "validatorObligations": "one expression visit",
+      "status": "SYMBOLIC"
+    },
+    {
+      "id": "range",
+      "source": "PrimaryExpression.swift:677",
+      "sourceConsumption": "owned range length within 0..n",
+      "chargedWork": "delimiter advances, recursively owned endpoints, one validation plus one expression construction",
+      "semanticOccurrences": "one range and two endpoint subtrees",
+      "validatorObligations": "one visit, two edges, endpoint occurrences",
+      "status": "COMPOSITION_OPEN"
+    },
+    {
+      "id": "lookup",
+      "source": "PrimaryExpression.swift:702",
+      "sourceConsumption": "owned access length within 0..n",
+      "chargedWork": "each dot/bracket advances; each property key make and access charge; nesting depth checked",
+      "semanticOccurrences": "access per operator; dot creates literal key",
+      "validatorObligations": "one visit and two expression edges per access",
+      "status": "COMPOSITION_OPEN"
+    },
+    {
+      "id": "filters",
+      "source": "PrimaryExpression.swift:43",
+      "sourceConsumption": "owned expression length within 0..n",
+      "chargedWork": "one stage charge per filter; one filtered-wrapper charge; argument grammar separate",
+      "semanticOccurrences": "F descriptors and one filtered expression",
+      "validatorObligations": "one filtered visit, F descriptor iterations and arguments",
+      "status": "COMPOSITION_OPEN"
+    },
+    {
+      "id": "arguments",
+      "source": "PrimaryExpression.swift:567",
+      "sourceConsumption": "owned argument range within 0..n",
+      "chargedWork": "one loop charge per attempted argument, plus primary and delimiter charges",
+      "semanticOccurrences": "positional/named argument occurrences; replacements not refunded",
+      "validatorObligations": "one argument-loop operation and child edge per retained occurrence",
+      "status": "COMPOSITION_OPEN"
+    },
+    {
+      "id": "logical_comparison",
+      "source": "PrimaryExpression.swift:253",
+      "sourceConsumption": "owned condition length within 0..n",
+      "chargedWork": "right-associated construction charged per operator; fixed lookaheads and recursion separately",
+      "semanticOccurrences": "binary or unknown-condition per operator",
+      "validatorObligations": "expression node and operand edges; short-circuit semantics unchanged",
+      "status": "COMPOSITION_OPEN"
+    },
+    {
+      "id": "fixed_word_lookahead",
+      "source": "PrimaryExpression.swift:428",
+      "sourceConsumption": "up to remaining owned span",
+      "chargedWork": "atLogicalWord inspects fixed and/or spellings: <=6 units per call",
+      "semanticOccurrences": "none",
+      "validatorObligations": "none",
+      "status": "PROVEN_LOCAL"
+    },
+    {
+      "id": "lax_digit_recovery",
+      "source": "PrimaryExpression.swift:121",
+      "sourceConsumption": "owned suffix m in 1..n",
+      "chargedWork": "successful alternative <=2m+5 expression units plus one validation; failed work not refunded",
+      "semanticOccurrences": "one recovered variable if accepted",
+      "validatorObligations": "one variable visit; recovery prewalk if present",
+      "status": "PROVEN_LOCAL"
+    },
+    {
+      "id": "recovery_whitespace",
+      "source": "PrimaryExpression.swift:201",
+      "sourceConsumption": "owned suffix m in 0..n",
+      "chargedWork": "<=m+1 units for consumed whitespace and one terminal inspection, in physical chunks <=256",
+      "semanticOccurrences": "none",
+      "validatorObligations": "recovered base retained only on valid suffix",
+      "status": "PROVEN_LOCAL"
+    },
+    {
+      "id": "strict_error_scan",
+      "source": "PrimaryExpression.swift:308",
+      "sourceConsumption": "remaining owned suffix within 0..n",
+      "chargedWork": "monotonic bounded scan; result terminal, not a successful-source capacity guarantee",
+      "semanticOccurrences": "none",
+      "validatorObligations": "no executable AST published on failure",
+      "status": "TERMINAL_ONLY"
+    },
+    {
+      "id": "conditional_prevalidation",
+      "source": "SourceParser.swift:588",
+      "sourceConsumption": "source consumed by all accepted/parsed conditions",
+      "chargedWork": "exactly C charged expression-occurrence visits, including discarded conditions",
+      "semanticOccurrences": "none",
+      "validatorObligations": "conditions validated before final assembly",
+      "status": "SYMBOLIC"
+    },
+    {
+      "id": "conditional_recovery_prewalk",
+      "source": "SourceParser.swift:755",
+      "sourceConsumption": "whole admitted tree; source 0..n",
+      "chargedWork": "if invoked, exactly 2*(N+E)-1 validation units",
+      "semanticOccurrences": "no new AST; traversal occurrences",
+      "validatorObligations": "final validator separately amortized by construction",
+      "status": "PROVEN_SYMBOLIC"
+    },
+    {
+      "id": "frame_event_validation",
+      "source": "FrameTape.swift:544",
+      "sourceConsumption": "events from 0..n source",
+      "chargedWork": "exactly J validation units",
+      "semanticOccurrences": "no new AST",
+      "validatorObligations": "source-bound span/parent ownership",
+      "status": "SYMBOLIC"
+    },
+    {
+      "id": "part_assembly",
+      "source": "DirectAssembly.swift:164",
+      "sourceConsumption": "parts from source",
+      "chargedWork": "exactly P base validation units; branch and append charges in Z",
+      "semanticOccurrences": "at most one node per emitting part plus template root",
+      "validatorObligations": "prior charges map N+E+F+B-1 <= Wpre",
+      "status": "SYMBOLIC"
+    },
+    {
+      "id": "final_validation",
+      "source": "TemplateValidation.swift:3",
+      "sourceConsumption": "AST built from admitted source",
+      "chargedWork": "no direct SPBudget units; amortized validator logical occurrences bounded by prior construction",
+      "semanticOccurrences": "no new AST",
+      "validatorObligations": "N+T+R+E+F+A+1 cancellation checks for successful traversal",
+      "status": "PROVEN_AMORTIZED"
+    },
+    {
+      "id": "completion",
+      "source": "DirectAssembly.swift:283",
+      "sourceConsumption": "source 0..n",
+      "chargedWork": "exactly one completion unit for success",
+      "semanticOccurrences": "published template only after complete validation",
+      "validatorObligations": "final cooperative checkpoint and allowed post-checkpoint race",
+      "status": "PROVEN_LOCAL"
+    }
+  ],
+  "sourceSHA256": {
+    "Tools/SourceParser/SourceParser.swift": "5926e998549c5403b91dfb7472d9e342fa17f1ba0b1558ffc956c1854576d4be",
+    "Tools/SourceParser/FrameTape.swift": "68016a47015c4c3362e78959bdcaf4ea95d90008b64b52ebe370d281d1e8c85b",
+    "Tools/SourceParser/PrimaryExpression.swift": "0249aa8a8107d1a967ee9f968401ec78198a2ef5a7d56d019f5cdeae71104c10",
+    "Tools/SourceParser/DirectAssembly.swift": "e50f02292dc418d8df90d189c71acfb1165c2c0a91f5bb01bef6b00cb0e1a1fb",
+    "Sources/Liquid/Support/TemplateValidation.swift": "f3db301f8894aec25eff45bf1680876c556a1b0f167cd87dbf0d47181ca598a2",
+    "Sources/Liquid/Syntax/ASTNode.swift": "a476644294125b1f6ecd6f035ad94042c1d74ea0e22a1513cae50f7ec146a1be",
+    "Sources/Liquid/LiquidLimits.swift": "a0e8f78ecf683e494a5697ccbfebac92918c15c4ae3491f42dfae86f9db565f1"
+  }
+}

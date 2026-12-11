@@ -9,7 +9,7 @@
 
 import Foundation
 
-internal struct LiquidSourceLocation: Sendable, Equatable, Codable {
+internal struct InternalSourceLocation: Sendable, Equatable, Codable {
     internal let line: Int
     
     internal let column: Int
@@ -32,12 +32,12 @@ internal struct LiquidSourceLocation: Sendable, Equatable, Codable {
         self.templateName = nil
     }
     
-    internal static let unknown = LiquidSourceLocation(line: 0, column: 0, position: 0)
+    internal static let unknown = InternalSourceLocation(line: 0, column: 0, position: 0)
 }
 
 // MARK: - CustomStringConvertible
 
-extension LiquidSourceLocation: CustomStringConvertible {
+extension InternalSourceLocation: CustomStringConvertible {
     internal var description: String {
         if let templateName = templateName {
             return "\(templateName):\(line):\(column)"
@@ -49,8 +49,8 @@ extension LiquidSourceLocation: CustomStringConvertible {
 
 // MARK: - Comparable
 
-extension LiquidSourceLocation: Comparable {
-    internal static func < (lhs: LiquidSourceLocation, rhs: LiquidSourceLocation) -> Bool {
+extension InternalSourceLocation: Comparable {
+    internal static func < (lhs: InternalSourceLocation, rhs: InternalSourceLocation) -> Bool {
         if lhs.line != rhs.line {
             return lhs.line < rhs.line
         }

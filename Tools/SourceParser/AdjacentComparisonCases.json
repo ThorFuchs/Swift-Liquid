@@ -1,0 +1,4322 @@
+[
+  {
+    "id": "sp0251/eq/true/both/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      61,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/eq/true/both/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      61,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/eq/true/both/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      61,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/eq/true/neither/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      61,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/eq/true/neither/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      61,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/eq/true/neither/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      61,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/eq/true/left/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      61,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/eq/true/left/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      61,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/eq/true/left/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      61,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/eq/true/right/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      61,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/eq/true/right/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      61,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/eq/true/right/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      61,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/eq/false/both/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      61,
+      61,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/eq/false/both/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      61,
+      61,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/eq/false/both/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      61,
+      61,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/eq/false/neither/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      61,
+      61,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/eq/false/neither/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      61,
+      61,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/eq/false/neither/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      61,
+      61,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/eq/false/left/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      61,
+      61,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/eq/false/left/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      61,
+      61,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/eq/false/left/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      61,
+      61,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/eq/false/right/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      61,
+      61,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/eq/false/right/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      61,
+      61,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/eq/false/right/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      61,
+      61,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ne/true/both/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      33,
+      61,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ne/true/both/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      33,
+      61,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ne/true/both/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      33,
+      61,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ne/true/neither/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      33,
+      61,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ne/true/neither/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      33,
+      61,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ne/true/neither/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      33,
+      61,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ne/true/left/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      33,
+      61,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ne/true/left/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      33,
+      61,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ne/true/left/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      33,
+      61,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ne/true/right/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      33,
+      61,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ne/true/right/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      33,
+      61,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ne/true/right/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      33,
+      61,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ne/false/both/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      33,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ne/false/both/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      33,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ne/false/both/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      33,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ne/false/neither/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      33,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ne/false/neither/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      33,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ne/false/neither/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      33,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ne/false/left/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      33,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ne/false/left/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      33,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ne/false/left/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      33,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ne/false/right/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      33,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ne/false/right/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      33,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ne/false/right/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      33,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/diamond/true/both/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      60,
+      62,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/diamond/true/both/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      60,
+      62,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/diamond/true/both/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      60,
+      62,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/diamond/true/neither/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      60,
+      62,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/diamond/true/neither/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      60,
+      62,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/diamond/true/neither/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      60,
+      62,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/diamond/true/left/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      60,
+      62,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/diamond/true/left/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      60,
+      62,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/diamond/true/left/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      60,
+      62,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/diamond/true/right/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      60,
+      62,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/diamond/true/right/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      60,
+      62,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/diamond/true/right/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      60,
+      62,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/diamond/false/both/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      60,
+      62,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/diamond/false/both/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      60,
+      62,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/diamond/false/both/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      60,
+      62,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/diamond/false/neither/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      60,
+      62,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/diamond/false/neither/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      60,
+      62,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/diamond/false/neither/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      60,
+      62,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/diamond/false/left/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      60,
+      62,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/diamond/false/left/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      60,
+      62,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/diamond/false/left/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      60,
+      62,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/diamond/false/right/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      60,
+      62,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/diamond/false/right/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      60,
+      62,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/diamond/false/right/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      60,
+      62,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/lt/true/both/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      60,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/lt/true/both/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      60,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/lt/true/both/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      60,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/lt/true/neither/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      60,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/lt/true/neither/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      60,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/lt/true/neither/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      60,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/lt/true/left/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      60,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/lt/true/left/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      60,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/lt/true/left/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      60,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/lt/true/right/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      60,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/lt/true/right/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      60,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/lt/true/right/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      60,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/lt/false/both/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      32,
+      60,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/lt/false/both/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      32,
+      60,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/lt/false/both/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      32,
+      60,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/lt/false/neither/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      60,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/lt/false/neither/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      60,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/lt/false/neither/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      60,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/lt/false/left/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      32,
+      60,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/lt/false/left/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      32,
+      60,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/lt/false/left/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      32,
+      60,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/lt/false/right/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      60,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/lt/false/right/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      60,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/lt/false/right/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      60,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/gt/true/both/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      32,
+      62,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/gt/true/both/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      32,
+      62,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/gt/true/both/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      32,
+      62,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/gt/true/neither/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      62,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/gt/true/neither/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      62,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/gt/true/neither/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      62,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/gt/true/left/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      32,
+      62,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/gt/true/left/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      32,
+      62,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/gt/true/left/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      32,
+      62,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/gt/true/right/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      62,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/gt/true/right/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      62,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/gt/true/right/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      62,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/gt/false/both/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      62,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/gt/false/both/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      62,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/gt/false/both/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      62,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/gt/false/neither/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      62,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/gt/false/neither/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      62,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/gt/false/neither/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      62,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/gt/false/left/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      62,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/gt/false/left/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      62,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/gt/false/left/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      62,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/gt/false/right/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      62,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/gt/false/right/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      62,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/gt/false/right/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      62,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/le/true/both/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      60,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/le/true/both/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      60,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/le/true/both/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      60,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/le/true/neither/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      60,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/le/true/neither/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      60,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/le/true/neither/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      60,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/le/true/left/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      60,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/le/true/left/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      60,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/le/true/left/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      60,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/le/true/right/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      60,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/le/true/right/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      60,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/le/true/right/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      60,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/le/false/both/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      32,
+      60,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/le/false/both/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      32,
+      60,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/le/false/both/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      32,
+      60,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/le/false/neither/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      60,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/le/false/neither/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      60,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/le/false/neither/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      60,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/le/false/left/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      32,
+      60,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/le/false/left/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      32,
+      60,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/le/false/left/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      32,
+      60,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/le/false/right/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      60,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/le/false/right/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      60,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/le/false/right/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      50,
+      60,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ge/true/both/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      62,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ge/true/both/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      62,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ge/true/both/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      62,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ge/true/neither/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      62,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ge/true/neither/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      62,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ge/true/neither/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      62,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ge/true/left/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      62,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ge/true/left/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      62,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ge/true/left/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      62,
+      61,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ge/true/right/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      62,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ge/true/right/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      62,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ge/true/right/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      62,
+      61,
+      32,
+      49,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      84
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ge/false/both/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      62,
+      61,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ge/false/both/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      62,
+      61,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ge/false/both/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      62,
+      61,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ge/false/neither/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      62,
+      61,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ge/false/neither/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      62,
+      61,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ge/false/neither/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      62,
+      61,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ge/false/left/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      62,
+      61,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ge/false/left/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      62,
+      61,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ge/false/left/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      32,
+      62,
+      61,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ge/false/right/lax",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      62,
+      61,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "lax",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ge/false/right/strict",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      62,
+      61,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  },
+  {
+    "id": "sp0251/ge/false/right/strict2",
+    "sourceBytes": [
+      123,
+      37,
+      32,
+      105,
+      102,
+      32,
+      49,
+      62,
+      61,
+      32,
+      50,
+      32,
+      37,
+      125
+    ],
+    "mode": "strict2",
+    "expected": "output",
+    "expectedBytes": [
+      70
+    ],
+    "expectedCalls": {},
+    "trace": []
+  }
+]

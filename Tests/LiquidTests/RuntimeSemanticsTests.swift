@@ -29,7 +29,7 @@ private func checkRuntimeControls(_ controls: [RuntimeRuleControl], mode: Liquid
     }
 }
 
-private let runtimeControlsA: [RuntimeRuleControl] = [
+private var runtimeControlsA: [RuntimeRuleControl] { [
     .init(name: "case-list-None", source: "{% case value %}{% when 1, \"string\", null %}M{% endcase %}", context: LiquidObject([.init("value", .null)]), partials: [:], expected: "M"),
     .init(name: "case-list-'other'", source: "{% case value %}{% when 1, \"string\", null %}M{% endcase %}", context: LiquidObject([.init("value", .string("other"))]), partials: [:], expected: ""),
     .init(name: "case-list-1", source: "{% case value %}{% when 1, \"string\", null %}M{% endcase %}", context: LiquidObject([.init("value", .integer(1))]), partials: [:], expected: "M"),
@@ -49,8 +49,9 @@ private let runtimeControlsA: [RuntimeRuleControl] = [
     .init(name: "liquid-case", source: "{% liquid\ncase value\nwhen null\necho \"N\"\nelse\necho \"E\"\nendcase\n%}", context: LiquidObject([.init("value", .string("other"))]), partials: [:], expected: "E"),
     .init(name: "case-partials", source: "{% case value %}{% when null %}{% render \"n\" %}{% else %}{% include \"e\" %}{% endcase %}", context: LiquidObject([.init("value", .string("other"))]), partials: ["n": "N", "e": "E"], expected: "E")
 ]
+}
 
-private let runtimeControlsB: [RuntimeRuleControl] = [
+private var runtimeControlsB: [RuntimeRuleControl] { [
     .init(name: "map", source: "{{ obj.size }}|{{ obj.length }}|{{ obj[\"size\"] }}|{{ obj[\"length\"] }}|{{ obj[key] }}|{{ obj | size }}", context: LiquidObject([.init("obj", .object(LiquidObject([.init("a", .integer(1)), .init("b", .integer(2))]))), .init("key", .string("size"))]), partials: [:], expected: "2|||||2"),
     .init(name: "map-size", source: "{{ obj.size }}|{{ obj.length }}|{{ obj[\"size\"] }}|{{ obj[\"length\"] }}|{{ obj[key] }}|{{ obj | size }}", context: LiquidObject([.init("obj", .object(LiquidObject([.init("size", .integer(9)), .init("a", .integer(1))]))), .init("key", .string("size"))]), partials: [:], expected: "9||9||9|2"),
     .init(name: "map-length", source: "{{ obj.size }}|{{ obj.length }}|{{ obj[\"size\"] }}|{{ obj[\"length\"] }}|{{ obj[key] }}|{{ obj | size }}", context: LiquidObject([.init("obj", .object(LiquidObject([.init("length", .integer(7)), .init("a", .integer(1))]))), .init("key", .string("size"))]), partials: [:], expected: "2|7||7||2"),
@@ -71,8 +72,9 @@ private let runtimeControlsB: [RuntimeRuleControl] = [
     .init(name: "scalar-keys", source: "{{ obj.size }}|{{ obj[\"é\"] }}|{{ obj[\"é\"] }}|{{ obj.length }}", context: LiquidObject([.init("obj", .object(LiquidObject([.init("é", .integer(1)), .init("é", .integer(2)), .init("length", .integer(7))])))]), partials: [:], expected: "3|1|2|7"),
     .init(name: "review-object-property-size", source: "{{ obj.size }}|{{ obj | size }}|{% if obj.size > 0 %}Y{% endif %}", context: LiquidObject([.init("obj", .object(LiquidObject([.init("a", .integer(1)), .init("b", .integer(2))])))]), partials: [:], expected: "2|2|Y")
 ]
+}
 
-private let runtimeControlsC: [RuntimeRuleControl] = [
+private var runtimeControlsC: [RuntimeRuleControl] { [
     // Maintainer-approved correction of InspectionTests.swift:114; pinned Ruby in all modes/policies.
     .init(name: "authored-host-name", source: "{{ name | upcase }}{% render 'card' %}", context: ["name": "n7"], partials: ["card": "{{ name }}"], expected: "N7n7"),
     .init(name: "review-partial-render-global", source: "{% assign local = \"L\" %}{% render \"p\" %}", context: LiquidObject([.init("title", .string("T"))]), partials: ["p": "{{ title }}|{{ local }}"], expected: "T|"),
@@ -91,6 +93,7 @@ private let runtimeControlsC: [RuntimeRuleControl] = [
     .init(name: "render-cycle-isolation", source: "{% cycle x,\"2\" %}{% render \"p\" %}{% cycle x,\"2\" %}", context: LiquidObject([.init("x", .string("1"))]), partials: ["p": "{% cycle x,\"2\" %}"], expected: "111"),
     .init(name: "explicit-input-forloop", source: "{% for x in xs %}{% render \"p\" %}{% endfor %}", context: LiquidObject([.init("xs", .array([.integer(1)])), .init("forloop", .object(LiquidObject([.init("index", .integer(99))])))]), partials: ["p": "{{ forloop.index }}"], expected: "99")
 ]
+}
 
 @Suite("Pinned runtime semantic regressions", .timeLimit(.minutes(1)))
 struct RuntimeSemanticsTests {

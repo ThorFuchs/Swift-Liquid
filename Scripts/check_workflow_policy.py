@@ -306,15 +306,19 @@ class DocumentationAdmissionTests(unittest.TestCase):
 
     def test_signed_storage_download_receives_no_github_authorization(self):
         calls = []
+        # A real redirect owns a readable response body. Supplying None can
+        # make HTTPError.close() fail on older supported Python versions.
+        redirect_body = io.BytesIO(b'')
         class Opener:
             def open(self, request, timeout):
                 calls.append(request)
                 if len(calls) == 1:
                     raise urllib.error.HTTPError(request.full_url, 302, 'redirect',
-                        {'Location': 'https://test.blob.core.windows.net/artifact?signature=private'}, None)
+                        {'Location': 'https://test.blob.core.windows.net/artifact?signature=private'}, redirect_body)
                 return io.BytesIO(b'zip body')
         api = GitHub('offline-test-token'); api.opener = Opener()
         self.assertEqual(api.download(9), b'zip body')
+        self.assertTrue(redirect_body.closed)
         self.assertIn('Authorization', calls[0].headers)
         self.assertNotIn('Authorization', calls[1].headers)
 
@@ -322,6 +326,7 @@ class DocumentationAdmissionTests(unittest.TestCase):
 class DocumentationTransportTests(unittest.TestCase):
     def specimen(self, root):
         root.mkdir(mode=0o750)
+        root.chmod(0o750)
         files = {'index.html': b'<p>site</p>', '.nojekyll': b'',
                  'data/Δ/!=(_:_:).json': b'{"unchanged":true}'}
         for name, body in files.items():

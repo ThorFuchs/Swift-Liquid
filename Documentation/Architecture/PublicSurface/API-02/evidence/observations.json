@@ -1,0 +1,377 @@
+{
+  "binarySHA256": "2701c3af7e61e48bc2c26288eabb0b4b80d8bb203d43333593b1e81cd4aeb923",
+  "candidateCommit": "f649c43f9897a360fa484a7bbc3fc1c979f21649",
+  "method": "isolated temporary fixtures; macOS ARM64; no semantic comparator",
+  "rows": [
+    {
+      "id": "first_render",
+      "arguments": [
+        "render",
+        "<ROOT>/page.liquid",
+        "--data",
+        "<ROOT>/context.json",
+        "--partials",
+        "<ROOT>/parts"
+      ],
+      "stdinUTF8": "",
+      "exitCode": 0,
+      "stdout": "Hello Ada P:Ada",
+      "stderr": "",
+      "filesAfter": {}
+    },
+    {
+      "id": "stdin",
+      "arguments": [
+        "render",
+        "-",
+        "--data",
+        "<ROOT>/context.json"
+      ],
+      "stdinUTF8": "Hello {{ name }}",
+      "exitCode": 0,
+      "stdout": "Hello Ada",
+      "stderr": "",
+      "filesAfter": {}
+    },
+    {
+      "id": "double_stdin",
+      "arguments": [
+        "render",
+        "-",
+        "--data",
+        "-"
+      ],
+      "stdinUTF8": "{}",
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "liquid: JSON at byte 0: Expected a JSON value\n",
+      "filesAfter": {}
+    },
+    {
+      "id": "validate",
+      "arguments": [
+        "validate",
+        "<ROOT>/page.liquid"
+      ],
+      "stdinUTF8": "",
+      "exitCode": 0,
+      "stdout": "Valid Liquid template.\n",
+      "stderr": "",
+      "filesAfter": {}
+    },
+    {
+      "id": "bad_syntax",
+      "arguments": [
+        "validate",
+        "<ROOT>/bad.liquid",
+        "--syntax-mode",
+        "strict"
+      ],
+      "stdinUTF8": "",
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "liquid: Liquid syntax at 1:7: Unexpected token: %}\n",
+      "filesAfter": {}
+    },
+    {
+      "id": "output",
+      "arguments": [
+        "render",
+        "<ROOT>/page.liquid",
+        "--data",
+        "<ROOT>/context.json",
+        "--partials",
+        "<ROOT>/parts",
+        "--output",
+        "<ROOT>/out.txt"
+      ],
+      "stdinUTF8": "",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "",
+      "filesAfter": {
+        "out.txt": "Hello Ada P:Ada"
+      }
+    },
+    {
+      "id": "output_preserved_on_syntax",
+      "arguments": [
+        "render",
+        "<ROOT>/bad.liquid",
+        "--output",
+        "<ROOT>/out.txt"
+      ],
+      "stdinUTF8": "",
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "liquid: Liquid syntax at 1:7: Unexpected token: %}\n",
+      "filesAfter": {
+        "out.txt": "Hello Ada P:Ada"
+      }
+    },
+    {
+      "id": "inspection",
+      "arguments": [
+        "analyze",
+        "<ROOT>/page.liquid",
+        "--format",
+        "json"
+      ],
+      "stdinUTF8": "",
+      "exitCode": 0,
+      "stdout": "{\n  \"filterNames\" : [\n\n  ],\n  \"hasDynamicPartials\" : false,\n  \"literalPartialNames\" : [\n    \"p\"\n  ],\n  \"schemaVersion\" : 1,\n  \"variableRoots\" : [\n    \"name\"\n  ]\n}\n",
+      "stderr": "",
+      "filesAfter": {}
+    },
+    {
+      "id": "dependencies",
+      "arguments": [
+        "analyze",
+        "<ROOT>/page.liquid",
+        "--dependencies",
+        "--partials",
+        "<ROOT>/parts",
+        "--format",
+        "json"
+      ],
+      "stdinUTF8": "",
+      "exitCode": 0,
+      "stdout": "{\n  \"cycles\" : [\n\n  ],\n  \"dynamicReferences\" : [\n\n  ],\n  \"edges\" : [\n    {\n      \"origin\" : {\n        \"kind\" : \"root\"\n      },\n      \"requestedName\" : \"p\",\n      \"resolvedName\" : \"p\"\n    }\n  ],\n  \"kind\" : \"liquid.dependencies\",\n  \"missingReferences\" : [\n\n  ],\n  \"nodes\" : [\n    {\n      \"id\" : {\n        \"kind\" : \"root\"\n      },\n      \"inspection\" : {\n        \"filterNames\" : [\n\n        ],\n        \"hasDynamicPartials\" : false,\n        \"literalPartialNames\" : [\n          \"p\"\n        ],\n        \"variableRoots\" : [\n          \"name\"\n        ]\n      }\n    },\n    {\n      \"id\" : {\n        \"kind\" : \"partial\",\n        \"name\" : \"p\"\n      },\n      \"inspection\" : {\n        \"filterNames\" : [\n\n        ],\n        \"hasDynamicPartials\" : false,\n        \"literalPartialNames\" : [\n\n        ],\n        \"variableRoots\" : [\n          \"name\"\n        ]\n      }\n    }\n  ],\n  \"schemaVersion\" : 1\n}\n",
+      "stderr": "",
+      "filesAfter": {}
+    },
+    {
+      "id": "duplicate_option",
+      "arguments": [
+        "render",
+        "<ROOT>/page.liquid",
+        "--data",
+        "<ROOT>/context.json",
+        "--data",
+        "<ROOT>/context.json"
+      ],
+      "stdinUTF8": "",
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "liquid: Duplicate --data\n",
+      "filesAfter": {}
+    },
+    {
+      "id": "duplicate_flag",
+      "arguments": [
+        "render",
+        "<ROOT>/page.liquid",
+        "--strict-filters",
+        "--strict-filters"
+      ],
+      "stdinUTF8": "",
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "liquid: Duplicate --strict-filters\n",
+      "filesAfter": {}
+    },
+    {
+      "id": "missing_option",
+      "arguments": [
+        "render",
+        "<ROOT>/page.liquid",
+        "--data"
+      ],
+      "stdinUTF8": "",
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "liquid: Missing value for --data\n",
+      "filesAfter": {}
+    },
+    {
+      "id": "invalid_mode",
+      "arguments": [
+        "validate",
+        "<ROOT>/page.liquid",
+        "--syntax-mode",
+        "bogus"
+      ],
+      "stdinUTF8": "",
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "liquid: Syntax mode must be lax, strict, or strict2\n",
+      "filesAfter": {}
+    },
+    {
+      "id": "analyze_partial_without_dependencies",
+      "arguments": [
+        "analyze",
+        "<ROOT>/page.liquid",
+        "--partials",
+        "<ROOT>/parts"
+      ],
+      "stdinUTF8": "",
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "liquid: analyze accepts --syntax-mode, --format, and --partials only with --dependencies\n",
+      "filesAfter": {}
+    },
+    {
+      "id": "missing_reference_finding",
+      "arguments": [
+        "analyze",
+        "-",
+        "--dependencies",
+        "--format",
+        "json"
+      ],
+      "stdinUTF8": "{% render 'missing' %}",
+      "exitCode": 0,
+      "stdout": "{\n  \"cycles\" : [\n\n  ],\n  \"dynamicReferences\" : [\n\n  ],\n  \"edges\" : [\n    {\n      \"origin\" : {\n        \"kind\" : \"root\"\n      },\n      \"requestedName\" : \"missing\",\n      \"resolvedName\" : null\n    }\n  ],\n  \"kind\" : \"liquid.dependencies\",\n  \"missingReferences\" : [\n    {\n      \"origin\" : {\n        \"kind\" : \"root\"\n      },\n      \"requestedName\" : \"missing\",\n      \"resolvedName\" : null\n    }\n  ],\n  \"nodes\" : [\n    {\n      \"id\" : {\n        \"kind\" : \"root\"\n      },\n      \"inspection\" : {\n        \"filterNames\" : [\n\n        ],\n        \"hasDynamicPartials\" : false,\n        \"literalPartialNames\" : [\n          \"missing\"\n        ],\n        \"variableRoots\" : [\n\n        ]\n      }\n    }\n  ],\n  \"schemaVersion\" : 1\n}\n",
+      "stderr": "",
+      "filesAfter": {}
+    },
+    {
+      "id": "invalid_utf8",
+      "arguments": [
+        "validate",
+        "<ROOT>/invalid.bin"
+      ],
+      "stdinUTF8": "",
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "liquid: Input must be valid UTF-8\n",
+      "filesAfter": {}
+    },
+    {
+      "id": "source_capacity",
+      "arguments": [
+        "validate",
+        "-"
+      ],
+      "stdinUTF8": null,
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "liquid: Input exceeds 1048576 bytes\n",
+      "filesAfter": {},
+      "stdinBytes": 1048577,
+      "stdinSHA256": "154b8ed3c2383ce429058768595935faf7851b5c38db2b1732594be1d88bc05a"
+    },
+    {
+      "id": "strict_unknown_filter",
+      "arguments": [
+        "render",
+        "-",
+        "--strict-filters"
+      ],
+      "stdinUTF8": "{{ name | unknown }}",
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "liquid: Liquid render: Undefined filter 'unknown'\n",
+      "filesAfter": {}
+    },
+    {
+      "id": "unknown_filter_default",
+      "arguments": [
+        "render",
+        "-"
+      ],
+      "stdinUTF8": "{{ name | unknown }}",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "",
+      "filesAfter": {}
+    },
+    {
+      "id": "command_help_preempts_invalid",
+      "arguments": [
+        "render",
+        "--not-real",
+        "--help"
+      ],
+      "stdinUTF8": "",
+      "exitCode": 0,
+      "stdout": "Swift-Liquid — Shopify Liquid templates in Swift\n\nUsage:\n  liquid render TEMPLATE [--data JSON] [--partials DIRECTORY] [--output FILE]\n  liquid validate TEMPLATE\n  liquid analyze TEMPLATE [--format text|json] [--dependencies [--partials DIRECTORY]]\n  liquid --help\n  liquid --version\n\nTEMPLATE may be '-' to read UTF-8 source from stdin.\nOptions:\n  --syntax-mode lax|strict|strict2   Parser mode (default: lax)\n  --strict-filters                  Fail on unknown filters\n  --data JSON                       Context file with a JSON object root\n  --partials DIRECTORY              Explicit directory of .liquid partials\n  --output FILE                     Atomically write complete rendered output\n  --metrics FILE                    Write opt-in render metrics as separate JSON\n  --format text|json                Inspection output format (default: text)\n  --dependencies                    Inspect the explicit partial-dependency bundle\n",
+      "stderr": "",
+      "filesAfter": {}
+    },
+    {
+      "id": "root_version",
+      "arguments": [
+        "--version"
+      ],
+      "stdinUTF8": "",
+      "exitCode": 0,
+      "stdout": "Swift-Liquid 2.0.0\n",
+      "stderr": "",
+      "filesAfter": {}
+    },
+    {
+      "id": "help_short_subcommand",
+      "arguments": [
+        "render",
+        "-h"
+      ],
+      "stdinUTF8": "",
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "liquid: Unknown option -h\n",
+      "filesAfter": {}
+    },
+    {
+      "id": "metrics",
+      "arguments": [
+        "render",
+        "-",
+        "--metrics",
+        "<ROOT>/metrics.json"
+      ],
+      "stdinUTF8": "ok",
+      "exitCode": 0,
+      "stdout": "ok",
+      "stderr": "",
+      "filesAfter": {
+        "metrics.json": "{\n  \"admittedValues\" : 0,\n  \"loopIterations\" : 0,\n  \"outputBytes\" : 2,\n  \"parseNanoseconds\" : null,\n  \"renderSteps\" : 2,\n  \"schemaVersion\" : 1,\n  \"sourceBytes\" : 2,\n  \"totalNanoseconds\" : 93250\n}\n"
+      }
+    },
+    {
+      "id": "output_aliases_input",
+      "arguments": [
+        "render",
+        "<ROOT>/alias.liquid",
+        "--output",
+        "<ROOT>/alias.liquid"
+      ],
+      "stdinUTF8": "",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "",
+      "filesAfter": {
+        "alias.liquid": "input"
+      }
+    },
+    {
+      "id": "non_object_data",
+      "arguments": [
+        "render",
+        "-",
+        "--data",
+        "<ROOT>/array.json"
+      ],
+      "stdinUTF8": "hi",
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "liquid: JSON context root must be an object\n",
+      "filesAfter": {}
+    },
+    {
+      "id": "duplicate_json_keys",
+      "arguments": [
+        "render",
+        "-",
+        "--data",
+        "<ROOT>/dup.json"
+      ],
+      "stdinUTF8": "hi",
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "liquid: JSON at byte 10: Duplicate object key\n",
+      "filesAfter": {}
+    }
+  ]
+}

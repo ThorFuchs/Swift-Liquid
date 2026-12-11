@@ -1,0 +1,198 @@
+{
+  "schema": "SP03.5C5-FROZEN-REASON-OBLIGATIONS-v1",
+  "status": "IMPLEMENTATION_CANDIDATE_REPLAY_PENDING",
+  "baseline": {
+    "commit": "e8bffe53fb422ec428a07e0553f828becfeb79c2",
+    "tree": "981a9057957223a319678c8802289543f3a5192b",
+    "archiveSHA256": "7894bbd0cbbaabc61b7be1871ceebca21d3488af3ff0b075fd4e0d8e651fe790",
+    "diagnosticLedgerSHA256": "99622ff898cb5fbd3f60472d51ac47dd92093bdb61bcd42bc4be8c3f09cfdc6b"
+  },
+  "predecessor": {
+    "commit": "48d786b3a2364daf3cbab80580b2cbcbfb8545ef",
+    "tree": "714646f23c2795af3aea74c72b1894636e259ca2",
+    "reportedProcessExits": {
+      "LookupGrammarControls": 0,
+      "AssignmentRHSControls": 0
+    },
+    "evidence": "Owner terminal transcript; individual C4 JSON and custody receipts not independently inspected"
+  },
+  "counts": {
+    "targeted": 24,
+    "quoteReasons": 18,
+    "competingDollarReasons": 6,
+    "netNewObservations": 0,
+    "focusedObservations": 105,
+    "priorObligations": 190,
+    "combinedObligations": 214
+  },
+  "obligations": [
+    {
+      "family": "FilterLexicalControls",
+      "id": "unclosed-ordinary-literal",
+      "mode": "lax",
+      "legacyReason": "syntax: Unterminated string literal",
+      "oldNativeReason": "syntax: Unclosed owned frame"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "unclosed-ordinary-literal",
+      "mode": "strict",
+      "legacyReason": "syntax: Unterminated string literal",
+      "oldNativeReason": "syntax: Unclosed owned frame"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "stray-quote-numeric-argument",
+      "mode": "lax",
+      "legacyReason": "syntax: Unterminated string literal",
+      "oldNativeReason": "syntax: Unclosed owned frame"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "stray-quote-numeric-argument",
+      "mode": "strict",
+      "legacyReason": "syntax: Unterminated string literal",
+      "oldNativeReason": "syntax: Unclosed owned frame"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "stray-quote-trim-close",
+      "mode": "lax",
+      "legacyReason": "syntax: Unterminated string literal",
+      "oldNativeReason": "syntax: Unclosed owned frame"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "stray-quote-trim-close",
+      "mode": "strict",
+      "legacyReason": "syntax: Unterminated string literal",
+      "oldNativeReason": "syntax: Unclosed owned frame"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "stray-quote-no-filter",
+      "mode": "lax",
+      "legacyReason": "syntax: Unterminated string literal",
+      "oldNativeReason": "experimental unsupported: expression suffix"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "stray-quote-no-filter",
+      "mode": "strict",
+      "legacyReason": "syntax: Unterminated string literal",
+      "oldNativeReason": "syntax: Unclosed owned frame"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "unmatched-quote-frame-scope",
+      "mode": "strict",
+      "legacyReason": "syntax: Unterminated string literal",
+      "oldNativeReason": "syntax: Unclosed owned frame"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "stray-quote-same-delimiter",
+      "mode": "strict",
+      "legacyReason": "syntax: Unterminated string literal",
+      "oldNativeReason": "syntax: Unclosed owned frame"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "stray-quote-whitespace",
+      "mode": "strict",
+      "legacyReason": "syntax: Unterminated string literal",
+      "oldNativeReason": "syntax: Unclosed owned frame"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "unclosed-ordinary-literal",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character ' in \"{{ 'x' | append: 'unterminated }}\"",
+      "oldNativeReason": "syntax: Unclosed owned frame"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "stray-quote-no-filter",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character \" in \"{{ 'x'\" }}\"",
+      "oldNativeReason": "syntax: Unclosed owned frame"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "stray-quote-numeric-argument",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character \" in \"{{ 'x' | append: 1\" }}\"",
+      "oldNativeReason": "syntax: Unclosed owned frame"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "stray-quote-trim-close",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character \" in \"{{ 'x' | append: 'y'\" }}\"",
+      "oldNativeReason": "syntax: Unclosed owned frame"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "unmatched-quote-frame-scope",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character \" in \"{{ 'abc' | append:'x'\" }}\"",
+      "oldNativeReason": "syntax: Unclosed owned frame"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "stray-quote-same-delimiter",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character \" in \"{{ 'abc' | append:\"x\"\" }}\"",
+      "oldNativeReason": "syntax: Unclosed owned frame"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "stray-quote-whitespace",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character \" in \"{{ 'abc' | append:'x' \n \" }}\"",
+      "oldNativeReason": "syntax: Unclosed owned frame"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "combined-terminal-dollar",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'x' | append$:\"q\"\" | z\" | upcase$ }}\"",
+      "oldNativeReason": "experimental unsupported: expression suffix"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "combined-terminal-dollar",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'x' | append$:\"q\"\" | z\" | upcase$ }}\"",
+      "oldNativeReason": "experimental unsupported: expression suffix"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "quote-trailing-dollar-scope",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'abc' | append:\"x\"\" | z\"$junk | append: \"q\" }}\"",
+      "oldNativeReason": "syntax: Expected end_of_string but found string"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "quote-trailing-dollar-scope",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'abc' | append:\"x\"\" | z\"$junk | append: \"q\" }}\"",
+      "oldNativeReason": "syntax: Expected end_of_string but found string"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "stray-quote-with-dollar",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'abc' | append$:'x'\" }}\"",
+      "oldNativeReason": "syntax: Unclosed owned frame"
+    },
+    {
+      "family": "FilterLexicalControls",
+      "id": "stray-quote-with-dollar",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected character $ in \"{{ 'abc' | append$:'x'\" }}\"",
+      "oldNativeReason": "syntax: Unclosed owned frame"
+    }
+  ]
+}

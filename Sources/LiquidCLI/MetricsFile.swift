@@ -11,6 +11,17 @@ struct MetricsFile {
         let destination = Self.canonicalURL(URL(fileURLWithPath: path))
         let parent = destination.deletingLastPathComponent()
         let manager = FileManager.default
+        let sensitivity: Result<Bool?, any Error> = Result {
+            try parent.resourceValues(forKeys: [.volumeSupportsCaseSensitiveNamesKey]).volumeSupportsCaseSensitiveNames
+        }
+        let sensitive = try? sensitivity.get()
+        let protected = inputs + (output.map { [URL(fileURLWithPath: $0)] } ?? [])
+        for original in protected {
+            let other = Self.canonicalURL(original)
+            if CLIFileSafety.aliases(destination, other, caseSensitive: sensitive) {
+                throw CLIError("Metrics destination must not alias an input or output file", code: "cli.usage.destination_alias")
+            }
+        }
         var isDirectory: ObjCBool = false
         guard manager.fileExists(atPath: parent.path, isDirectory: &isDirectory), isDirectory.boolValue,
               manager.isWritableFile(atPath: parent.path) else {
@@ -21,22 +32,14 @@ struct MetricsFile {
                 throw MetricsFileError("Metrics destination must be a regular file")
             }
         }
-        let sensitive = try parent.resourceValues(forKeys: [.volumeSupportsCaseSensitiveNamesKey]).volumeSupportsCaseSensitiveNames ?? false
-        let protected = inputs + (output.map { [URL(fileURLWithPath: $0)] } ?? [])
-        for original in protected {
-            let other = Self.canonicalURL(original)
-            let samePath = sensitive ? destination.path == other.path
-                : destination.path.compare(other.path, options: [.caseInsensitive]) == .orderedSame
-            if samePath || Self.sameFile(destination, other) {
-                throw MetricsFileError("Metrics destination must not alias an input or output file")
-            }
-        }
+        // Preserve the established failure when volume metadata cannot be read.
+        _ = try sensitivity.get()
         url = destination
     }
 
     // Foundation may leave a symlinked parent unresolved when the leaf is absent.
     // Resolve the nearest existing ancestor before restoring nonexistent components.
-    private static func canonicalURL(_ original: URL) -> URL {
+    static func canonicalURL(_ original: URL) -> URL {
         var ancestor = original.standardizedFileURL
         var suffix: [String] = []
         while !FileManager.default.fileExists(atPath: ancestor.path), ancestor.path != "/" {
@@ -50,7 +53,7 @@ struct MetricsFile {
         return resolved
     }
 
-    private static func sameFile(_ first: URL, _ second: URL) -> Bool {
+    static func sameFile(_ first: URL, _ second: URL) -> Bool {
         let manager = FileManager.default
         guard let lhs = try? manager.attributesOfItem(atPath: first.path),
               let rhs = try? manager.attributesOfItem(atPath: second.path),

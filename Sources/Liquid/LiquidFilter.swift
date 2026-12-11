@@ -25,11 +25,7 @@ public struct LiquidFilter: Sendable {
         var result: [ScalarKey: LiquidFilter] = [:]
         for filter in filters {
             let name = filter.name
-            guard let tokens = try? Lexer("{{ '' | \(name) }}").tokenize(), tokens.count == 5,
-                  tokens[0].type == .variableStart, tokens[2].type == .filter,
-                  tokens[4].type == .variableEnd,
-                  case .identifier(let parsed) = tokens[3].type,
-                  parsed.string.utf8.elementsEqual(name.utf8) else {
+            guard SOFilterNameGrammar.admitsCompleteName(name) else {
                 throw LiquidError.invalidValue("Invalid custom filter name '\(name)'")
             }
             guard !standardFilterNames.contains(name) else {

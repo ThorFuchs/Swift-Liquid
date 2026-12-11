@@ -103,6 +103,14 @@ public struct LiquidDependencyInspection: Sendable, Equatable {
     public var dynamicReferences: [LiquidDependencyNodeID] { nodes.filter(\.inspection.hasDynamicPartials).map(\.id) }
 }
 
+// Carries an eligible source compilation failure and the actual owned source
+// identity only across the internal package boundary used by the CLI. Keep
+// the historical type name until the production parser integration.
+package struct LiquidDependencySyntaxFailure: Error {
+    package let error: LiquidError
+    package let sourceID: LiquidSourceID
+}
+
 extension LiquidEngine {
     /// Admits and parses the whole supplied bundle, then inspects literal dependencies reachable from the root.
     /// No expressions, callbacks or context values are evaluated; no I/O is performed.
@@ -115,12 +123,38 @@ extension LiquidEngine {
     public func inspectDependencies(template: String, templates: [String: String] = [:],
                                     syntaxMode: LiquidSyntaxMode = .lax,
                                     analysisLimits: LiquidDependencyLimits = .default) throws -> LiquidDependencyInspection {
+        try inspectRawDependencies(template: template, templates: templates, syntaxMode: syntaxMode,
+                                   analysisLimits: analysisLimits, captureSource: false)
+    }
+
+    // The CLI needs verified source identity without changing public legacy errors
+    // or parsing the same source twice. This is visible only within this package.
+    package func inspectDependenciesForCLI(template: String, templates: [String: String],
+                                           syntaxMode: LiquidSyntaxMode) throws -> LiquidDependencyInspection {
+        try inspectRawDependencies(template: template, templates: templates, syntaxMode: syntaxMode,
+                                   analysisLimits: .default, captureSource: true)
+    }
+
+    private func inspectRawDependencies(template: String, templates: [String: String], syntaxMode: LiquidSyntaxMode,
+                                        analysisLimits: LiquidDependencyLimits, captureSource: Bool) throws -> LiquidDependencyInspection {
         try admitDependencies(root: template, templates: templates, source: { $0 }, analysisLimits: analysisLimits)
-        let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits)
+        func parse(_ source: String, id: LiquidSourceID) throws -> LiquidTemplate {
+            do {
+                return try LiquidTemplate(source, syntaxMode: syntaxMode, limits: limits,
+                                          compilationSourceID: id)
+            }
+            catch let error as LiquidError {
+                if captureSource, error.supportsCompilationSourceProjection {
+                    throw LiquidDependencySyntaxFailure(error: error, sourceID: id)
+                }
+                throw error
+            }
+        }
+        let root = try parse(template, id: .root)
         var parsed: [String: LiquidTemplate] = [:]
         for key in templates.keys.sorted(by: dependencyNameOrder) {
             try Task.checkCancellation()
-            parsed[key] = try LiquidTemplate(templates[key]!, syntaxMode: syntaxMode, limits: limits)
+            parsed[key] = try parse(templates[key]!, id: .partial(key))
         }
         return try inspectDependencies(root, templates: parsed, analysisLimits: analysisLimits)
     }

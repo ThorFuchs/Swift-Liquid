@@ -395,16 +395,18 @@ extension Renderer {
     
     internal func evaluateRangeValues(startValue: Any, endValue: Any) async throws -> Any {
         // Coerce to numeric: non-numeric strings → 0, nil → 0
-        let startNum = numericValue(startValue) ?? 0
-        let endNum = numericValue(endValue)
-
-        // If end is not a number (e.g., "foo"), return empty array
-        guard let endNum else {
-            return [Any]()
+        // Check upper-bound presence before converting either value so an
+        // absent upper bound keeps its established error precedence.
+        let endIsNull = systemPrimary(endValue) is NSNull
+        guard endIsNull || numericValue(endValue) != nil else { return [Any]() }
+        let startInt = try rangeInteger(startValue) ?? 0
+        let endInt: Int
+        if endIsNull {
+            endInt = 0
+        } else {
+            guard let integer = try rangeInteger(endValue) else { return [Any]() }
+            endInt = integer
         }
-
-        guard let startInt = Int(exactly: startNum.rounded(.towardZero)),
-              let endInt = Int(exactly: endNum.rounded(.towardZero)) else { throw RenderError.custom("Range bound exceeds integer range") }
 
         if startInt > endInt {
             return RuntimeRange(start: startInt, end: endInt)
@@ -414,6 +416,52 @@ extension Renderer {
         return RuntimeRange(start: startInt, end: endInt)
     }
     
+    private func rangeInteger(_ input: Any) throws -> Int? {
+        let value = systemPrimary(input)
+        // Dynamic casts from NSNumber can make booleans and floats look like
+        // integers, so the native integer fast path requires exact type identity.
+        if type(of: value) == Int.self, let integer = value as? Int {
+            return integer
+        }
+        if let string = value as? String, let integer = try exactRangeStringInteger(string) {
+            return integer
+        }
+        if let string = value as? InlineString, let integer = try exactRangeStringInteger(string.string) {
+            return integer
+        }
+        if let string = value as? SafeHTML, let integer = Int(string.value) {
+            return integer
+        }
+        guard let number = numericValue(value) else { return nil }
+        guard let integer = Int(exactly: number.rounded(.towardZero)) else {
+            throw RenderError.custom("Range bound exceeds integer range")
+        }
+        return integer
+    }
+
+    private func exactRangeStringInteger(_ text: String) throws -> Int? {
+        // Preserve the decimal path used by coercedNumericString.
+        if text.contains("."), let decimal = Double(text), decimal.isFinite {
+            return nil
+        }
+        let scalars = text.unicodeScalars.drop(while: { [9, 10, 11, 12, 13, 32].contains($0.value) })
+        var prefix = ""
+        var hasDigits = false
+        for scalar in scalars {
+            if prefix.isEmpty && (scalar == "+" || scalar == "-") {
+                prefix.unicodeScalars.append(scalar)
+            } else if (48...57).contains(scalar.value) {
+                prefix.unicodeScalars.append(scalar)
+                hasDigits = true
+            } else {
+                break
+            }
+        }
+        if let integer = Int(prefix) { return integer }
+        if hasDigits { throw RenderError.custom("Range bound exceeds integer range") }
+        return nil
+    }
+
     internal func evaluateTest(expr: LiquidExpression, test: TestOp) async throws -> Any {
         let value = try await evaluateExpression(expr)
         return try await evaluateTestValue(exprValue: value, test: test)

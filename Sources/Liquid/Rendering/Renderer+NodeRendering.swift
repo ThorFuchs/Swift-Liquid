@@ -44,6 +44,7 @@ extension Renderer {
             }
             let message = error.message
             diagnostics.append(.init(message: message, line: location?.line, templateName: diagnosticName))
+            if reportMode { reportIssues.append(reportIssue(error, location: location, name: diagnosticName, sourceKnown: true)) }
             if location?.suppressErrorText == true {
                 switch node {
                 case .if, .unless, .for:
@@ -376,8 +377,39 @@ extension Renderer {
         guard locateFailures, !observedFailure, error.renderErrorCategory != .resource,
               error.renderErrorCategory != .security else { return }
         observedFailure = true
+        let name = diagnosticTemplateNameStack.last ?? currentTemplatePath
         firstFailure = .init(message: error.message, line: location?.hasOriginalSource == true ? location?.line : nil,
-                             templateName: diagnosticTemplateNameStack.last ?? currentTemplatePath)
+                             templateName: name)
+        if reportMode { firstReportIssue = reportIssue(error, location: location, name: name, sourceKnown: true) }
+    }
+
+    internal func reportIssue(_ error: RenderError, location: RenderLocation?, name: String?, sourceKnown: Bool = false) -> LiquidIssue {
+        let code: LiquidDiagnosticCode
+        switch error {
+        case .reportHostFilter, .reportHostFailure: code = .recoverableHost
+        default: code = .runtime
+        }
+        var reportName = name
+        if let path = currentTemplatePath {
+            // Legacy lookup uses Swift String equality. Preserve the actual
+            // stored key's bytes without changing legacy diagnostic text.
+            switch templateLoader {
+            case .sources(let sources):
+                if let index = sources.sources.index(forKey: path) { reportName = sources.sources[index].key }
+            case .legacy(let templates):
+                if let index = templates.templates.index(forKey: path) { reportName = templates.templates[index].key }
+            default: break
+            }
+        }
+        let source: LiquidSourceLocation?
+        if let location, location.hasOriginalSource {
+            source = .init(sourceID: reportName.map { .partial($0) } ?? .root,
+                           extent: .unavailable, line: location.line, column: nil)
+        } else if sourceKnown {
+            source = .init(sourceID: reportName.map { .partial($0) } ?? .root,
+                           extent: .unavailable, line: nil, column: nil)
+        } else { source = nil }
+        return .init(code: code, phase: .rendering, message: error.message, source: source, resource: nil)
     }
 
     internal func outputLocations(in nodes: [ASTNode]) -> [RenderLocation?] {

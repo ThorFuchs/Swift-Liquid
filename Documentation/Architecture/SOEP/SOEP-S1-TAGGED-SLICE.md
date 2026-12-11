@@ -1,0 +1,7 @@
+# S1 native tagged vertical slice
+
+The native scanner constructs and validates the sealed tape directly over an invocation-owned admitted UTF-8 byte buffer; it does not call the legacy framer or adapter. Its structural cursor updates LF line starts and scalar-column checkpoints as each source byte is consumed. The current slice recognizes text runs, output and ordinary tag boundaries, quoted headers, whitespace-trim markers and quoted-child protection; the existing direct assembler consumes its tape under the same invocation-owned budget. It rejects raw, comment, doc, inline-comment and multiline Liquid directives as unsupported until their qualified state transitions are migrated. Complete framing and ownership validation precede tape publication.
+
+This is a focused vertical slice, not complete S1. It has not yet been compared against the full framing population or qualified for all diagnostics, resource limits and cancellation. In particular, nested comments, pending-output grammar, raw/doc islands, multiline statements, broader malformed-input precedence and all reference/corpus/sanitizer requirements remain open. No performance claim follows merely from its implementation.
+
+A subsequent focused diagnostic increment maps scanner syntax failures to the existing `LiquidError.syntax` using the already collected original-source line and scalar-column indexes. Five malformed examples are compared in all three modes; this does not establish complete diagnostic equivalence.

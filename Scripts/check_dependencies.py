@@ -82,16 +82,18 @@ with tempfile.TemporaryDirectory(prefix='liquid-dependencies-') as directory:
         result = subprocess.run([binary,command,str(template),'--dependencies'],capture_output=True,text=True)
         assert result.returncode != 0 and result.stdout == '' and result.stderr.startswith('liquid:')
         cases += 1
+    # API-I02 disposition: exhausted dependency capacities now exit 6 (previously 1).
+    # The original assertions remain in the API-I01 predecessor and failed receipt.
     # Zero-source partials still spend template and name capacities before parsing.
     many = root / 'many'; many.mkdir()
     for i in range(4_096): (many / f'{i}.liquid').touch()
     exhausted = subprocess.run([binary,'analyze','-','--dependencies','--partials',str(many)],input='',capture_output=True,text=True)
-    assert exhausted.returncode == 1 and exhausted.stdout == '' and 'dependencyTemplates' in exhausted.stderr
+    assert exhausted.returncode == 6 and exhausted.stdout == '' and 'dependencyTemplates' in exhausted.stderr
     cases += 1
     names = root / 'names'; names.mkdir()
     for i in range(1_400): (names / (f'{i:04d}' + 'x'*190 + '.liquid')).touch()
     exhausted = subprocess.run([binary,'analyze','-','--dependencies','--partials',str(names)],input='',capture_output=True,text=True)
-    assert exhausted.returncode == 1 and exhausted.stdout == '' and 'dependencyNameBytes' in exhausted.stderr
+    assert exhausted.returncode == 6 and exhausted.stdout == '' and 'dependencyNameBytes' in exhausted.stderr
     cases += 1
     # Canonical-equivalent paths can coexist only on some filesystems. The loader
     # rejects them if supported; macOS volumes commonly normalize them into one file.

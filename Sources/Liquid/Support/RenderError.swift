@@ -10,42 +10,46 @@
 import Foundation
 
 internal enum RenderError: RuntimeLiquidError, Equatable {
-    case undefinedVariable(String, sourceLocation: LiquidSourceLocation? = nil)
+    case undefinedVariable(String, sourceLocation: InternalSourceLocation? = nil)
     
-    case undefinedFilter(String, sourceLocation: LiquidSourceLocation? = nil)
+    case undefinedFilter(String, sourceLocation: InternalSourceLocation? = nil)
     
-    case undefinedBlock(String, sourceLocation: LiquidSourceLocation? = nil)
+    case undefinedBlock(String, sourceLocation: InternalSourceLocation? = nil)
     
-    case invalidComparison(left: String, right: String, sourceLocation: LiquidSourceLocation? = nil)
+    case invalidComparison(left: String, right: String, sourceLocation: InternalSourceLocation? = nil)
     
-    case invalidForLoop(reason: String, sourceLocation: LiquidSourceLocation? = nil)
+    case invalidForLoop(reason: String, sourceLocation: InternalSourceLocation? = nil)
     
-    case invalidRange(start: String, end: String, sourceLocation: LiquidSourceLocation? = nil)
+    case invalidRange(start: String, end: String, sourceLocation: InternalSourceLocation? = nil)
     
-    case filterError(String, underlying: String, sourceLocation: LiquidSourceLocation? = nil)
+    case filterError(String, underlying: String, sourceLocation: InternalSourceLocation? = nil)
+
+    // Report-only provenance for explicitly recoverable application failures.
+    case reportHostFilter(String, underlying: String, sourceLocation: InternalSourceLocation? = nil)
+    case reportHostFailure(String, sourceLocation: InternalSourceLocation? = nil)
     
-    case tagError(String, underlying: String, sourceLocation: LiquidSourceLocation? = nil)
+    case tagError(String, underlying: String, sourceLocation: InternalSourceLocation? = nil)
     
-    case includeError(String, reason: String, sourceLocation: LiquidSourceLocation? = nil)
-    case includeDisabled(sourceLocation: LiquidSourceLocation? = nil)
-    case illegalIncludeName(sourceLocation: LiquidSourceLocation? = nil)
+    case includeError(String, reason: String, sourceLocation: InternalSourceLocation? = nil)
+    case includeDisabled(sourceLocation: InternalSourceLocation? = nil)
+    case illegalIncludeName(sourceLocation: InternalSourceLocation? = nil)
     
-    case circularDependency([String], sourceLocation: LiquidSourceLocation? = nil)
+    case circularDependency([String], sourceLocation: InternalSourceLocation? = nil)
     
-    case templateNotFound(String, sourceLocation: LiquidSourceLocation? = nil)
+    case templateNotFound(String, sourceLocation: InternalSourceLocation? = nil)
     
-    case accessDenied(String, sourceLocation: LiquidSourceLocation? = nil)
+    case accessDenied(String, sourceLocation: InternalSourceLocation? = nil)
     
-    case resourceLimitExceeded(resource: String, limit: Int, sourceLocation: LiquidSourceLocation? = nil)
+    case resourceLimitExceeded(resource: String, limit: Int, sourceLocation: InternalSourceLocation? = nil)
     
-    case typeError(expected: String, actual: String, operation: String, sourceLocation: LiquidSourceLocation? = nil)
+    case typeError(expected: String, actual: String, operation: String, sourceLocation: InternalSourceLocation? = nil)
     
-    case arithmeticError(String, sourceLocation: LiquidSourceLocation? = nil)
-    case divisionByZero(sourceLocation: LiquidSourceLocation? = nil)
+    case arithmeticError(String, sourceLocation: InternalSourceLocation? = nil)
+    case divisionByZero(sourceLocation: InternalSourceLocation? = nil)
     
-    case custom(String, sourceLocation: LiquidSourceLocation? = nil)
+    case custom(String, sourceLocation: InternalSourceLocation? = nil)
     
-    case debugAborted(sourceLocation: LiquidSourceLocation? = nil)
+    case debugAborted(sourceLocation: InternalSourceLocation? = nil)
 }
 
 // MARK: - RuntimeLiquidError Implementation
@@ -55,7 +59,7 @@ extension RenderError {
         return .rendering
     }
     
-    internal var sourceLocation: LiquidSourceLocation? {
+    internal var sourceLocation: InternalSourceLocation? {
         switch self {
         case .undefinedVariable(_, let location),
              .undefinedFilter(_, let location),
@@ -64,6 +68,8 @@ extension RenderError {
              .invalidForLoop(_, let location),
              .invalidRange(_, _, let location),
              .filterError(_, _, let location),
+             .reportHostFilter(_, _, let location),
+             .reportHostFailure(_, let location),
              .tagError(_, _, let location),
              .includeError(_, _, let location),
              .includeDisabled(let location),
@@ -97,6 +103,10 @@ extension RenderError {
             return .invalidRange(start: start, end: end, sourceLocation: context.sourceLocation)
         case .filterError(let name, let underlying, _):
             return .filterError(name, underlying: underlying, sourceLocation: context.sourceLocation)
+        case .reportHostFilter(let name, let underlying, _):
+            return .reportHostFilter(name, underlying: underlying, sourceLocation: context.sourceLocation)
+        case .reportHostFailure(let message, _):
+            return .reportHostFailure(message, sourceLocation: context.sourceLocation)
         case .tagError(let name, let underlying, _):
             return .tagError(name, underlying: underlying, sourceLocation: context.sourceLocation)
         case .includeError(let name, let reason, _):
@@ -146,6 +156,10 @@ extension RenderError {
             return "Invalid range from \(start) to \(end)"
         case .filterError(let filter, let underlying, _):
             return "Filter '\(filter)' failed: \(underlying)"
+        case .reportHostFilter(let filter, let underlying, _):
+            return "Filter '\(filter)' failed: \(underlying)"
+        case .reportHostFailure(let message, _):
+            return message
         case .tagError(let tag, let underlying, _):
             return "Tag '\(tag)' failed: \(underlying)"
         case .includeError(let template, let reason, _):
@@ -181,8 +195,10 @@ extension RenderError {
             return .missing
         case .invalidComparison, .invalidForLoop, .invalidRange, .typeError:
             return .type
-        case .filterError, .tagError:
+        case .filterError, .reportHostFilter, .tagError:
             return .execution
+        case .reportHostFailure:
+            return .custom
         case .includeError, .includeDisabled, .illegalIncludeName, .circularDependency:
             return .template
         case .accessDenied:
@@ -235,6 +251,10 @@ extension RenderError {
             return "Use numeric values for range bounds and ensure start <= end"
         case .filterError(let filter, _, _):
             return "Check the arguments passed to filter '\(filter)'"
+        case .reportHostFilter(let filter, _, _):
+            return "Check the arguments passed to filter '\(filter)'"
+        case .reportHostFailure:
+            return nil
         case .tagError(let tag, _, _):
             return "Check the syntax and arguments for tag '\(tag)'"
         case .includeError(let template, _, _):

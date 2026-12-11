@@ -1,0 +1,3 @@
+release: 332 symbols, 465 graph relationships; identity accounting passed
+current: 382 symbols, 529 graph relationships; identity accounting passed
+Per-declaration semantic and migration reviews remain pending; census accounting is not a compatibility verdict.

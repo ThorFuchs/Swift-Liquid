@@ -1,0 +1,10 @@
+{
+  "schema": "swift-liquid-api03-cli-proposal-fixtures/v1",
+  "status": "PROPOSED_NOT_EXECUTED",
+  "fixtures": [
+    {"id":"stdin-conflict","argv":["render","-","--data","-"],"stdin":"{}","proposedExit":2,"proposedStdout":"","proposedDiagnosticCode":"cli.usage.stdin_conflict","effect":"Reject before reading stdin; input remains unread.","historicalObservation":"API-02/evidence/observations.json#double_stdin"},
+    {"id":"output-template-alias","argv":["render","page.liquid","--output","page.liquid"],"files":{"page.liquid":"{{ 'changed' | upcase }}"},"proposedExit":2,"proposedStdout":"","proposedDiagnosticCode":"cli.usage.destination_alias","effect":"Reject before evaluation and before replacing the template.","historicalObservation":"API-02/evidence/output-alias.json"},
+    {"id":"inspect-template","argv":["inspect","template","page.liquid","--format","json"],"proposedExit":0,"effect":"Forward to existing analyze template operation; retain schema 1 fields and semantics.","historicalObservation":"API-02/evidence/observations.json#inspection"},
+    {"id":"inspect-dependencies","argv":["inspect","dependencies","page.liquid","--partials","parts","--format","json"],"proposedExit":0,"effect":"Forward to existing dependency inspection; missing and dynamic references and cycles remain findings.","historicalObservation":"API-02/evidence/observations.json#dependencies"}
+  ]
+}

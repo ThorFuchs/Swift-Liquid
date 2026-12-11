@@ -1,0 +1,1119 @@
+{
+  "sources": {
+    "documentation": [
+      "https://shopify.github.io/liquid/tags/control-flow/",
+      "https://shopify.github.io/liquid/tags/iteration/",
+      "https://shopify.github.io/liquid/tags/template/",
+      "https://shopify.github.io/liquid/tags/variable/"
+    ],
+    "rubyRevision": "4e39ae4cc3da73921923c0669e0fc84a66b2f696",
+    "rubyRegistry": "lib/liquid/tags.rb",
+    "swiftAST": "Sources/Liquid/Syntax/ASTNode.swift"
+  },
+  "items": [
+    {
+      "name": "if",
+      "classification": "open-source-standard",
+      "lexicalRecognition": "exact UTF-8 directive name in a validated tag or liquid statement frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "condition",
+      "expressionProduction": "condition",
+      "permittedBranchesAndClose": "elsif, else, endif",
+      "sourceOwnership": "opening header and body are original-source bounded spans; opaque contents remain inert",
+      "astProjection": "if",
+      "runtimeSemantics": "Evaluate conditions in order and render only the first selected branch.",
+      "diagnosticsAndRecovery": "pinned parser mode and explicit recovery policy; no cross-frame search or conversion of operational failures",
+      "inspectionAndDependencies": "existing AST inspection and dependency traversal; inert source has no executable roots",
+      "resourceAndCancellation": "invocation-owned frame, expression and validation work; finite nesting and cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/BlockRecoveryCompatibilityTests.swift",
+        "Tests/LiquidTests/ComparisonTokenDiagnosticTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/if.yml",
+        "specs/liquid_ruby/multiline_if.yml",
+        "specs/basics/boolean-chains.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 lib/liquid/tags/if.rb",
+      "migrationMilestone": "SP03.1",
+      "experimentalStatus": "conditional candidate"
+    },
+    {
+      "name": "unless",
+      "classification": "open-source-standard",
+      "lexicalRecognition": "exact UTF-8 directive name in a validated tag or liquid statement frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "condition",
+      "expressionProduction": "condition",
+      "permittedBranchesAndClose": "elsif, else, endunless",
+      "sourceOwnership": "opening header and body are original-source bounded spans; opaque contents remain inert",
+      "astProjection": "unless or if with negated initial condition",
+      "runtimeSemantics": "Negate only the initial condition; subsequent elsif conditions retain their ordinary meaning.",
+      "diagnosticsAndRecovery": "pinned parser mode and explicit recovery policy; no cross-frame search or conversion of operational failures",
+      "inspectionAndDependencies": "existing AST inspection and dependency traversal; inert source has no executable roots",
+      "resourceAndCancellation": "invocation-owned frame, expression and validation work; finite nesting and cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/BlockRecoveryCompatibilityTests.swift",
+        "Tests/LiquidTests/RecoveredDiagnosticTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/unless.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 lib/liquid/tags/unless.rb",
+      "migrationMilestone": "SP03.1",
+      "experimentalStatus": "conditional candidate"
+    },
+    {
+      "name": "case",
+      "classification": "open-source-standard",
+      "lexicalRecognition": "exact UTF-8 directive name in a validated tag or liquid statement frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "expression",
+      "expressionProduction": "expression",
+      "permittedBranchesAndClose": "when, else, endcase",
+      "sourceOwnership": "opening header and body are original-source bounded spans; opaque contents remain inert",
+      "astProjection": "case",
+      "runtimeSemantics": "Evaluate the case value and matching when branches, then optional else.",
+      "diagnosticsAndRecovery": "pinned parser mode and explicit recovery policy; no cross-frame search or conversion of operational failures",
+      "inspectionAndDependencies": "existing AST inspection and dependency traversal; inert source has no executable roots",
+      "resourceAndCancellation": "invocation-owned frame, expression and validation work; finite nesting and cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/CaseReevaluationTests.swift",
+        "Tests/LiquidTests/LaxCaseMarkupTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/case.yml",
+        "specs/liquid_ruby/case_when_matching.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 lib/liquid/tags/case.rb",
+      "migrationMilestone": "SP03.2+",
+      "experimentalStatus": "not yet migrated"
+    },
+    {
+      "name": "for",
+      "classification": "open-source-standard",
+      "lexicalRecognition": "exact UTF-8 directive name in a validated tag or liquid statement frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "variable in iterable; optional limit, offset and reversed",
+      "expressionProduction": "variable in iterable; optional limit, offset and reversed",
+      "permittedBranchesAndClose": "else, endfor",
+      "sourceOwnership": "opening header and body are original-source bounded spans; opaque contents remain inert",
+      "astProjection": "for",
+      "runtimeSemantics": "Iterate the admitted value with loop metadata and optional empty branch.",
+      "diagnosticsAndRecovery": "pinned parser mode and explicit recovery policy; no cross-frame search or conversion of operational failures",
+      "inspectionAndDependencies": "existing AST inspection and dependency traversal; inert source has no executable roots",
+      "resourceAndCancellation": "invocation-owned frame, expression and validation work; finite nesting and cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/LoopHeaderDiagnosticTests.swift",
+        "Tests/LiquidTests/LoopAttributeDiagnosticTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/for.yml",
+        "specs/basics/for-loops.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 lib/liquid/tags/for.rb",
+      "migrationMilestone": "SP03.2+",
+      "experimentalStatus": "not yet migrated"
+    },
+    {
+      "name": "tablerow",
+      "classification": "open-source-standard",
+      "lexicalRecognition": "exact UTF-8 directive name in a validated tag or liquid statement frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "variable in iterable; optional cols, limit, offset",
+      "expressionProduction": "variable in iterable; optional cols, limit, offset",
+      "permittedBranchesAndClose": "endtablerow",
+      "sourceOwnership": "opening header and body are original-source bounded spans; opaque contents remain inert",
+      "astProjection": "tablerow",
+      "runtimeSemantics": "Iterate with table-row metadata and emitted row/cell structure.",
+      "diagnosticsAndRecovery": "pinned parser mode and explicit recovery policy; no cross-frame search or conversion of operational failures",
+      "inspectionAndDependencies": "existing AST inspection and dependency traversal; inert source has no executable roots",
+      "resourceAndCancellation": "invocation-owned frame, expression and validation work; finite nesting and cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/LoopHeaderDiagnosticTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/table_row.yml",
+        "specs/basics/tablerow.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 lib/liquid/tags/table_row.rb",
+      "migrationMilestone": "SP03.2+",
+      "experimentalStatus": "not yet migrated"
+    },
+    {
+      "name": "capture",
+      "classification": "open-source-standard",
+      "lexicalRecognition": "exact UTF-8 directive name in a validated tag or liquid statement frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "assignment identifier",
+      "expressionProduction": "assignment identifier",
+      "permittedBranchesAndClose": "endcapture",
+      "sourceOwnership": "opening header and body are original-source bounded spans; opaque contents remain inert",
+      "astProjection": "capture",
+      "runtimeSemantics": "Render the owned body into a named invocation-local variable.",
+      "diagnosticsAndRecovery": "pinned parser mode and explicit recovery policy; no cross-frame search or conversion of operational failures",
+      "inspectionAndDependencies": "existing AST inspection and dependency traversal; inert source has no executable roots",
+      "resourceAndCancellation": "invocation-owned frame, expression and validation work; finite nesting and cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/CaptureScopeCompatibilityTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/capture.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 lib/liquid/tags/capture.rb",
+      "migrationMilestone": "SP03.2+",
+      "experimentalStatus": "not yet migrated"
+    },
+    {
+      "name": "ifchanged",
+      "classification": "open-source-standard",
+      "lexicalRecognition": "exact UTF-8 directive name in a validated tag or liquid statement frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "empty",
+      "expressionProduction": "empty",
+      "permittedBranchesAndClose": "endifchanged",
+      "sourceOwnership": "opening header and body are original-source bounded spans; opaque contents remain inert",
+      "astProjection": "ifchanged",
+      "runtimeSemantics": "Render the body only when its output differs from the prior value.",
+      "diagnosticsAndRecovery": "pinned parser mode and explicit recovery policy; no cross-frame search or conversion of operational failures",
+      "inspectionAndDependencies": "existing AST inspection and dependency traversal; inert source has no executable roots",
+      "resourceAndCancellation": "invocation-owned frame, expression and validation work; finite nesting and cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/LiquidSpecRegressionTests.swift"
+      ],
+      "referenceFixtures": [],
+      "referenceImplementation": "liquid 5.14.0 lib/liquid/tags/ifchanged.rb",
+      "migrationMilestone": "SP03.2+",
+      "experimentalStatus": "not yet migrated"
+    },
+    {
+      "name": "comment",
+      "classification": "open-source-standard",
+      "lexicalRecognition": "exact UTF-8 directive name in a validated tag or liquid statement frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "empty or comment markup",
+      "expressionProduction": "empty or comment markup",
+      "permittedBranchesAndClose": "endcomment; nested structural comments",
+      "sourceOwnership": "opening header and body are original-source bounded spans; opaque contents remain inert",
+      "astProjection": "comment",
+      "runtimeSemantics": "Suppress the complete owned region and its executable contents.",
+      "diagnosticsAndRecovery": "pinned parser mode and explicit recovery policy; no cross-frame search or conversion of operational failures",
+      "inspectionAndDependencies": "existing AST inspection and dependency traversal; inert source has no executable roots",
+      "resourceAndCancellation": "invocation-owned frame, expression and validation work; finite nesting and cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/CommentDelimiterCompatibilityTests.swift",
+        "Tests/LiquidTests/SourceOwnershipSecurityTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/comment.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 lib/liquid/tags/comment.rb",
+      "migrationMilestone": "SP01",
+      "experimentalStatus": "previously admitted"
+    },
+    {
+      "name": "raw",
+      "classification": "open-source-standard",
+      "lexicalRecognition": "exact UTF-8 directive name in a validated tag or liquid statement frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "empty",
+      "expressionProduction": "empty",
+      "permittedBranchesAndClose": "endraw; raw islands in comments",
+      "sourceOwnership": "opening header and body are original-source bounded spans; opaque contents remain inert",
+      "astProjection": "raw",
+      "runtimeSemantics": "Emit the owned body as literal source.",
+      "diagnosticsAndRecovery": "pinned parser mode and explicit recovery policy; no cross-frame search or conversion of operational failures",
+      "inspectionAndDependencies": "existing AST inspection and dependency traversal; inert source has no executable roots",
+      "resourceAndCancellation": "invocation-owned frame, expression and validation work; finite nesting and cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/LiquidSpecRegressionTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/raw.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 lib/liquid/tags/raw.rb",
+      "migrationMilestone": "SP01",
+      "experimentalStatus": "previously admitted"
+    },
+    {
+      "name": "doc",
+      "classification": "open-source-standard",
+      "lexicalRecognition": "exact UTF-8 directive name in a validated tag or liquid statement frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "empty",
+      "expressionProduction": "empty",
+      "permittedBranchesAndClose": "enddoc",
+      "sourceOwnership": "opening header and body are original-source bounded spans; opaque contents remain inert",
+      "astProjection": "comment",
+      "runtimeSemantics": "Suppress the complete owned documentation region.",
+      "diagnosticsAndRecovery": "pinned parser mode and explicit recovery policy; no cross-frame search or conversion of operational failures",
+      "inspectionAndDependencies": "existing AST inspection and dependency traversal; inert source has no executable roots",
+      "resourceAndCancellation": "invocation-owned frame, expression and validation work; finite nesting and cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/DocDelimiterCompatibilityTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/doc.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 lib/liquid/tags/doc.rb",
+      "migrationMilestone": "SP01",
+      "experimentalStatus": "previously admitted"
+    },
+    {
+      "name": "#",
+      "classification": "open-source-standard",
+      "lexicalRecognition": "exact UTF-8 directive name in a validated tag or liquid statement frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "inline comment text",
+      "expressionProduction": "inline comment text",
+      "permittedBranchesAndClose": "none",
+      "sourceOwnership": "owned directive header; no implicit executable suffix",
+      "astProjection": "comment or inert liquid statement",
+      "runtimeSemantics": "Suppress inline comment text.",
+      "diagnosticsAndRecovery": "pinned parser mode and explicit recovery policy; no cross-frame search or conversion of operational failures",
+      "inspectionAndDependencies": "existing AST inspection and dependency traversal; inert source has no executable roots",
+      "resourceAndCancellation": "invocation-owned frame, expression and validation work; finite nesting and cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/InlineCommentCompatibilityTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/inline_comment.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 lib/liquid/tags/inline_comment.rb",
+      "migrationMilestone": "SP01",
+      "experimentalStatus": "previously admitted"
+    },
+    {
+      "name": "liquid",
+      "classification": "open-source-special-container",
+      "lexicalRecognition": "exact UTF-8 directive name in a validated tag or liquid statement frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "newline-separated standard statements",
+      "expressionProduction": "newline-separated standard statements",
+      "permittedBranchesAndClose": "end of owned liquid body",
+      "sourceOwnership": "opening header and body are original-source bounded spans; opaque contents remain inert",
+      "astProjection": "liquid",
+      "runtimeSemantics": "Execute admitted statement nodes in the original source-owned order.",
+      "diagnosticsAndRecovery": "pinned parser mode and explicit recovery policy; no cross-frame search or conversion of operational failures",
+      "inspectionAndDependencies": "existing AST inspection and dependency traversal; inert source has no executable roots",
+      "resourceAndCancellation": "invocation-owned frame, expression and validation work; finite nesting and cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/LiquidSpecRegressionTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/liquid.yml",
+        "specs/liquid_ruby/liquid_tag.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 lib/liquid/tags/../block_body.rb",
+      "migrationMilestone": "SP01; block transitions SP03.1",
+      "experimentalStatus": "not yet migrated"
+    },
+    {
+      "name": "assign",
+      "classification": "open-source-standard",
+      "lexicalRecognition": "exact UTF-8 directive name in a validated tag or liquid statement frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "identifier = filtered expression",
+      "expressionProduction": "identifier = filtered expression",
+      "permittedBranchesAndClose": "none",
+      "sourceOwnership": "owned directive header; no implicit executable suffix",
+      "astProjection": "assign",
+      "runtimeSemantics": "Evaluate the filtered expression and update the invocation scope.",
+      "diagnosticsAndRecovery": "pinned parser mode and explicit recovery policy; no cross-frame search or conversion of operational failures",
+      "inspectionAndDependencies": "existing AST inspection and dependency traversal; inert source has no executable roots",
+      "resourceAndCancellation": "invocation-owned frame, expression and validation work; finite nesting and cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/AssignmentTargetTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/assign.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 lib/liquid/tags/assign.rb",
+      "migrationMilestone": "SP02",
+      "experimentalStatus": "previously admitted"
+    },
+    {
+      "name": "echo",
+      "classification": "open-source-standard",
+      "lexicalRecognition": "exact UTF-8 directive name in a validated tag or liquid statement frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "filtered expression",
+      "expressionProduction": "filtered expression",
+      "permittedBranchesAndClose": "none",
+      "sourceOwnership": "owned directive header; no implicit executable suffix",
+      "astProjection": "echo",
+      "runtimeSemantics": "Evaluate the filtered expression and emit its output.",
+      "diagnosticsAndRecovery": "pinned parser mode and explicit recovery policy; no cross-frame search or conversion of operational failures",
+      "inspectionAndDependencies": "existing AST inspection and dependency traversal; inert source has no executable roots",
+      "resourceAndCancellation": "invocation-owned frame, expression and validation work; finite nesting and cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/LiquidSpecRegressionTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/echo.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 lib/liquid/tags/echo.rb",
+      "migrationMilestone": "SP02",
+      "experimentalStatus": "previously admitted"
+    },
+    {
+      "name": "increment",
+      "classification": "open-source-standard",
+      "lexicalRecognition": "exact UTF-8 directive name in a validated tag or liquid statement frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "identifier",
+      "expressionProduction": "identifier",
+      "permittedBranchesAndClose": "none",
+      "sourceOwnership": "owned directive header; no implicit executable suffix",
+      "astProjection": "increment",
+      "runtimeSemantics": "Emit and advance the named invocation-local counter.",
+      "diagnosticsAndRecovery": "pinned parser mode and explicit recovery policy; no cross-frame search or conversion of operational failures",
+      "inspectionAndDependencies": "existing AST inspection and dependency traversal; inert source has no executable roots",
+      "resourceAndCancellation": "invocation-owned frame, expression and validation work; finite nesting and cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/LiquidSpecRegressionTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/increment.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 lib/liquid/tags/increment.rb",
+      "migrationMilestone": "SP03.2+",
+      "experimentalStatus": "not yet migrated"
+    },
+    {
+      "name": "decrement",
+      "classification": "open-source-standard",
+      "lexicalRecognition": "exact UTF-8 directive name in a validated tag or liquid statement frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "identifier",
+      "expressionProduction": "identifier",
+      "permittedBranchesAndClose": "none",
+      "sourceOwnership": "owned directive header; no implicit executable suffix",
+      "astProjection": "decrement",
+      "runtimeSemantics": "Decrement and emit the named invocation-local counter.",
+      "diagnosticsAndRecovery": "pinned parser mode and explicit recovery policy; no cross-frame search or conversion of operational failures",
+      "inspectionAndDependencies": "existing AST inspection and dependency traversal; inert source has no executable roots",
+      "resourceAndCancellation": "invocation-owned frame, expression and validation work; finite nesting and cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/LiquidSpecRegressionTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/decrement.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 lib/liquid/tags/decrement.rb",
+      "migrationMilestone": "SP03.2+",
+      "experimentalStatus": "not yet migrated"
+    },
+    {
+      "name": "cycle",
+      "classification": "open-source-standard",
+      "lexicalRecognition": "exact UTF-8 directive name in a validated tag or liquid statement frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "optional group followed by value list",
+      "expressionProduction": "optional group followed by value list",
+      "permittedBranchesAndClose": "none",
+      "sourceOwnership": "owned directive header; no implicit executable suffix",
+      "astProjection": "cycle",
+      "runtimeSemantics": "Select the next value for the invocation-owned cycle site.",
+      "diagnosticsAndRecovery": "pinned parser mode and explicit recovery policy; no cross-frame search or conversion of operational failures",
+      "inspectionAndDependencies": "existing AST inspection and dependency traversal; inert source has no executable roots",
+      "resourceAndCancellation": "invocation-owned frame, expression and validation work; finite nesting and cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/LiquidSpecRegressionTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/cycle.yml",
+        "specs/basics/cycle.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 lib/liquid/tags/cycle.rb",
+      "migrationMilestone": "SP03.2+",
+      "experimentalStatus": "not yet migrated"
+    },
+    {
+      "name": "break",
+      "classification": "open-source-standard",
+      "lexicalRecognition": "exact UTF-8 directive name in a validated tag or liquid statement frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "empty",
+      "expressionProduction": "empty",
+      "permittedBranchesAndClose": "none",
+      "sourceOwnership": "owned directive header; no implicit executable suffix",
+      "astProjection": "break",
+      "runtimeSemantics": "Signal termination of the enclosing iteration.",
+      "diagnosticsAndRecovery": "pinned parser mode and explicit recovery policy; no cross-frame search or conversion of operational failures",
+      "inspectionAndDependencies": "existing AST inspection and dependency traversal; inert source has no executable roots",
+      "resourceAndCancellation": "invocation-owned frame, expression and validation work; finite nesting and cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/LiquidSpecRegressionTests.swift"
+      ],
+      "referenceFixtures": [],
+      "referenceImplementation": "liquid 5.14.0 lib/liquid/tags/break.rb",
+      "migrationMilestone": "SP03.2+",
+      "experimentalStatus": "not yet migrated"
+    },
+    {
+      "name": "continue",
+      "classification": "open-source-standard",
+      "lexicalRecognition": "exact UTF-8 directive name in a validated tag or liquid statement frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "empty",
+      "expressionProduction": "empty",
+      "permittedBranchesAndClose": "none",
+      "sourceOwnership": "owned directive header; no implicit executable suffix",
+      "astProjection": "continue",
+      "runtimeSemantics": "Signal the next enclosing iteration.",
+      "diagnosticsAndRecovery": "pinned parser mode and explicit recovery policy; no cross-frame search or conversion of operational failures",
+      "inspectionAndDependencies": "existing AST inspection and dependency traversal; inert source has no executable roots",
+      "resourceAndCancellation": "invocation-owned frame, expression and validation work; finite nesting and cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/LiquidSpecRegressionTests.swift"
+      ],
+      "referenceFixtures": [],
+      "referenceImplementation": "liquid 5.14.0 lib/liquid/tags/continue.rb",
+      "migrationMilestone": "SP03.2+",
+      "experimentalStatus": "not yet migrated"
+    },
+    {
+      "name": "include",
+      "classification": "open-source-standard",
+      "lexicalRecognition": "exact UTF-8 directive name in a validated tag or liquid statement frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "template expression and optional bindings",
+      "expressionProduction": "template expression and optional bindings",
+      "permittedBranchesAndClose": "none",
+      "sourceOwnership": "owned directive header; no implicit executable suffix",
+      "astProjection": "include(isRender: false)",
+      "runtimeSemantics": "Render an explicitly supplied partial with the include scope rules.",
+      "diagnosticsAndRecovery": "pinned parser mode and explicit recovery policy; no cross-frame search or conversion of operational failures",
+      "inspectionAndDependencies": "existing AST inspection and dependency traversal; inert source has no executable roots",
+      "resourceAndCancellation": "invocation-owned frame, expression and validation work; finite nesting and cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/DynamicIncludeAccessTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/include.yml",
+        "specs/basics/partials.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 lib/liquid/tags/include.rb",
+      "migrationMilestone": "SP03.2+",
+      "experimentalStatus": "not yet migrated"
+    },
+    {
+      "name": "render",
+      "classification": "open-source-standard",
+      "lexicalRecognition": "exact UTF-8 directive name in a validated tag or liquid statement frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "template expression and optional bindings or for alias",
+      "expressionProduction": "template expression and optional bindings or for alias",
+      "permittedBranchesAndClose": "none",
+      "sourceOwnership": "owned directive header; no implicit executable suffix",
+      "astProjection": "include(isRender: true)",
+      "runtimeSemantics": "Render an explicitly supplied partial with isolated render scope.",
+      "diagnosticsAndRecovery": "pinned parser mode and explicit recovery policy; no cross-frame search or conversion of operational failures",
+      "inspectionAndDependencies": "existing AST inspection and dependency traversal; inert source has no executable roots",
+      "resourceAndCancellation": "invocation-owned frame, expression and validation work; finite nesting and cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/ExactRegistryRenderingTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/render.yml",
+        "specs/basics/partials.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 lib/liquid/tags/render.rb",
+      "migrationMilestone": "SP03.2+",
+      "experimentalStatus": "not yet migrated"
+    },
+    {
+      "name": "elsif",
+      "classification": "contextual-directive",
+      "lexicalRecognition": "exact UTF-8 name; legal only in current owning frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "condition",
+      "expressionProduction": "condition",
+      "permittedBranchesAndClose": "owner: if or unless",
+      "sourceOwnership": "current owned block or opaque frame; no outward opener search",
+      "astProjection": "transition within if or unless; not an independent AST node",
+      "runtimeSemantics": "determined by owning block and selected branch",
+      "diagnosticsAndRecovery": "unexpected or mismatched directive rejected; mode-specific ignored markup characterized separately",
+      "inspectionAndDependencies": "participates through owner AST only; discarded branch supplies no executable AST",
+      "resourceAndCancellation": "charged transition and bounded frame work; cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/BlockRecoveryCompatibilityTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/if.yml",
+        "specs/liquid_ruby/multiline_if.yml",
+        "specs/basics/boolean-chains.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 owner tag and block_body.rb",
+      "migrationMilestone": "SP03.1",
+      "experimentalStatus": "conditional transitions only"
+    },
+    {
+      "name": "else",
+      "classification": "contextual-directive",
+      "lexicalRecognition": "exact UTF-8 name; legal only in current owning frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "empty; else markup policy separately characterized",
+      "expressionProduction": "none",
+      "permittedBranchesAndClose": "owner: if, unless, for or case",
+      "sourceOwnership": "current owned block or opaque frame; no outward opener search",
+      "astProjection": "transition within if, unless, for or case; not an independent AST node",
+      "runtimeSemantics": "determined by owning block and selected branch",
+      "diagnosticsAndRecovery": "unexpected or mismatched directive rejected; mode-specific ignored markup characterized separately",
+      "inspectionAndDependencies": "participates through owner AST only; discarded branch supplies no executable AST",
+      "resourceAndCancellation": "charged transition and bounded frame work; cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/BlockRecoveryCompatibilityTests.swift"
+      ],
+      "referenceFixtures": [],
+      "referenceImplementation": "liquid 5.14.0 owner tag and block_body.rb",
+      "migrationMilestone": "SP03.1",
+      "experimentalStatus": "conditional transitions only"
+    },
+    {
+      "name": "endif",
+      "classification": "contextual-directive",
+      "lexicalRecognition": "exact UTF-8 name; legal only in current owning frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "empty; else markup policy separately characterized",
+      "expressionProduction": "none",
+      "permittedBranchesAndClose": "owner: if",
+      "sourceOwnership": "current owned block or opaque frame; no outward opener search",
+      "astProjection": "transition within if; not an independent AST node",
+      "runtimeSemantics": "determined by owning block and selected branch",
+      "diagnosticsAndRecovery": "unexpected or mismatched directive rejected; mode-specific ignored markup characterized separately",
+      "inspectionAndDependencies": "participates through owner AST only; discarded branch supplies no executable AST",
+      "resourceAndCancellation": "charged transition and bounded frame work; cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/BlockRecoveryCompatibilityTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/if.yml",
+        "specs/liquid_ruby/multiline_if.yml",
+        "specs/basics/boolean-chains.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 owner tag and block_body.rb",
+      "migrationMilestone": "SP03.1",
+      "experimentalStatus": "conditional transitions only"
+    },
+    {
+      "name": "endunless",
+      "classification": "contextual-directive",
+      "lexicalRecognition": "exact UTF-8 name; legal only in current owning frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "empty; else markup policy separately characterized",
+      "expressionProduction": "none",
+      "permittedBranchesAndClose": "owner: unless",
+      "sourceOwnership": "current owned block or opaque frame; no outward opener search",
+      "astProjection": "transition within unless; not an independent AST node",
+      "runtimeSemantics": "determined by owning block and selected branch",
+      "diagnosticsAndRecovery": "unexpected or mismatched directive rejected; mode-specific ignored markup characterized separately",
+      "inspectionAndDependencies": "participates through owner AST only; discarded branch supplies no executable AST",
+      "resourceAndCancellation": "charged transition and bounded frame work; cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/BlockRecoveryCompatibilityTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/unless.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 owner tag and block_body.rb",
+      "migrationMilestone": "SP03.1",
+      "experimentalStatus": "conditional transitions only"
+    },
+    {
+      "name": "when",
+      "classification": "contextual-directive",
+      "lexicalRecognition": "exact UTF-8 name; legal only in current owning frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "case match expressions",
+      "expressionProduction": "case operands",
+      "permittedBranchesAndClose": "owner: case",
+      "sourceOwnership": "current owned block or opaque frame; no outward opener search",
+      "astProjection": "transition within case; not an independent AST node",
+      "runtimeSemantics": "determined by owning block and selected branch",
+      "diagnosticsAndRecovery": "unexpected or mismatched directive rejected; mode-specific ignored markup characterized separately",
+      "inspectionAndDependencies": "participates through owner AST only; discarded branch supplies no executable AST",
+      "resourceAndCancellation": "charged transition and bounded frame work; cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/BlockRecoveryCompatibilityTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/case.yml",
+        "specs/liquid_ruby/case_when_matching.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 owner tag and block_body.rb",
+      "migrationMilestone": "SP03.2+ or opaque framing",
+      "experimentalStatus": "owner-specific migration pending or already opaque"
+    },
+    {
+      "name": "endcase",
+      "classification": "contextual-directive",
+      "lexicalRecognition": "exact UTF-8 name; legal only in current owning frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "empty; else markup policy separately characterized",
+      "expressionProduction": "none",
+      "permittedBranchesAndClose": "owner: case",
+      "sourceOwnership": "current owned block or opaque frame; no outward opener search",
+      "astProjection": "transition within case; not an independent AST node",
+      "runtimeSemantics": "determined by owning block and selected branch",
+      "diagnosticsAndRecovery": "unexpected or mismatched directive rejected; mode-specific ignored markup characterized separately",
+      "inspectionAndDependencies": "participates through owner AST only; discarded branch supplies no executable AST",
+      "resourceAndCancellation": "charged transition and bounded frame work; cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/BlockRecoveryCompatibilityTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/case.yml",
+        "specs/liquid_ruby/case_when_matching.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 owner tag and block_body.rb",
+      "migrationMilestone": "SP03.2+ or opaque framing",
+      "experimentalStatus": "owner-specific migration pending or already opaque"
+    },
+    {
+      "name": "endfor",
+      "classification": "contextual-directive",
+      "lexicalRecognition": "exact UTF-8 name; legal only in current owning frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "empty; else markup policy separately characterized",
+      "expressionProduction": "none",
+      "permittedBranchesAndClose": "owner: for",
+      "sourceOwnership": "current owned block or opaque frame; no outward opener search",
+      "astProjection": "transition within for; not an independent AST node",
+      "runtimeSemantics": "determined by owning block and selected branch",
+      "diagnosticsAndRecovery": "unexpected or mismatched directive rejected; mode-specific ignored markup characterized separately",
+      "inspectionAndDependencies": "participates through owner AST only; discarded branch supplies no executable AST",
+      "resourceAndCancellation": "charged transition and bounded frame work; cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/BlockRecoveryCompatibilityTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/for.yml",
+        "specs/basics/for-loops.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 owner tag and block_body.rb",
+      "migrationMilestone": "SP03.2+ or opaque framing",
+      "experimentalStatus": "owner-specific migration pending or already opaque"
+    },
+    {
+      "name": "endtablerow",
+      "classification": "contextual-directive",
+      "lexicalRecognition": "exact UTF-8 name; legal only in current owning frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "empty; else markup policy separately characterized",
+      "expressionProduction": "none",
+      "permittedBranchesAndClose": "owner: tablerow",
+      "sourceOwnership": "current owned block or opaque frame; no outward opener search",
+      "astProjection": "transition within tablerow; not an independent AST node",
+      "runtimeSemantics": "determined by owning block and selected branch",
+      "diagnosticsAndRecovery": "unexpected or mismatched directive rejected; mode-specific ignored markup characterized separately",
+      "inspectionAndDependencies": "participates through owner AST only; discarded branch supplies no executable AST",
+      "resourceAndCancellation": "charged transition and bounded frame work; cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/BlockRecoveryCompatibilityTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/table_row.yml",
+        "specs/basics/tablerow.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 owner tag and block_body.rb",
+      "migrationMilestone": "SP03.2+ or opaque framing",
+      "experimentalStatus": "owner-specific migration pending or already opaque"
+    },
+    {
+      "name": "endcapture",
+      "classification": "contextual-directive",
+      "lexicalRecognition": "exact UTF-8 name; legal only in current owning frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "empty; else markup policy separately characterized",
+      "expressionProduction": "none",
+      "permittedBranchesAndClose": "owner: capture",
+      "sourceOwnership": "current owned block or opaque frame; no outward opener search",
+      "astProjection": "transition within capture; not an independent AST node",
+      "runtimeSemantics": "determined by owning block and selected branch",
+      "diagnosticsAndRecovery": "unexpected or mismatched directive rejected; mode-specific ignored markup characterized separately",
+      "inspectionAndDependencies": "participates through owner AST only; discarded branch supplies no executable AST",
+      "resourceAndCancellation": "charged transition and bounded frame work; cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/BlockRecoveryCompatibilityTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/capture.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 owner tag and block_body.rb",
+      "migrationMilestone": "SP03.2+ or opaque framing",
+      "experimentalStatus": "owner-specific migration pending or already opaque"
+    },
+    {
+      "name": "endifchanged",
+      "classification": "contextual-directive",
+      "lexicalRecognition": "exact UTF-8 name; legal only in current owning frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "empty; else markup policy separately characterized",
+      "expressionProduction": "none",
+      "permittedBranchesAndClose": "owner: ifchanged",
+      "sourceOwnership": "current owned block or opaque frame; no outward opener search",
+      "astProjection": "transition within ifchanged; not an independent AST node",
+      "runtimeSemantics": "determined by owning block and selected branch",
+      "diagnosticsAndRecovery": "unexpected or mismatched directive rejected; mode-specific ignored markup characterized separately",
+      "inspectionAndDependencies": "participates through owner AST only; discarded branch supplies no executable AST",
+      "resourceAndCancellation": "charged transition and bounded frame work; cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/BlockRecoveryCompatibilityTests.swift"
+      ],
+      "referenceFixtures": [],
+      "referenceImplementation": "liquid 5.14.0 owner tag and block_body.rb",
+      "migrationMilestone": "SP03.2+ or opaque framing",
+      "experimentalStatus": "owner-specific migration pending or already opaque"
+    },
+    {
+      "name": "endcomment",
+      "classification": "contextual-directive",
+      "lexicalRecognition": "exact UTF-8 name; legal only in current owning frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "empty; else markup policy separately characterized",
+      "expressionProduction": "none",
+      "permittedBranchesAndClose": "owner: comment",
+      "sourceOwnership": "current owned block or opaque frame; no outward opener search",
+      "astProjection": "transition within comment; not an independent AST node",
+      "runtimeSemantics": "determined by owning block and selected branch",
+      "diagnosticsAndRecovery": "unexpected or mismatched directive rejected; mode-specific ignored markup characterized separately",
+      "inspectionAndDependencies": "participates through owner AST only; discarded branch supplies no executable AST",
+      "resourceAndCancellation": "charged transition and bounded frame work; cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/BlockRecoveryCompatibilityTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/comment.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 owner tag and block_body.rb",
+      "migrationMilestone": "SP03.2+ or opaque framing",
+      "experimentalStatus": "owner-specific migration pending or already opaque"
+    },
+    {
+      "name": "endraw",
+      "classification": "contextual-directive",
+      "lexicalRecognition": "exact UTF-8 name; legal only in current owning frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "empty; else markup policy separately characterized",
+      "expressionProduction": "none",
+      "permittedBranchesAndClose": "owner: raw",
+      "sourceOwnership": "current owned block or opaque frame; no outward opener search",
+      "astProjection": "transition within raw; not an independent AST node",
+      "runtimeSemantics": "determined by owning block and selected branch",
+      "diagnosticsAndRecovery": "unexpected or mismatched directive rejected; mode-specific ignored markup characterized separately",
+      "inspectionAndDependencies": "participates through owner AST only; discarded branch supplies no executable AST",
+      "resourceAndCancellation": "charged transition and bounded frame work; cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/BlockRecoveryCompatibilityTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/raw.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 owner tag and block_body.rb",
+      "migrationMilestone": "SP03.2+ or opaque framing",
+      "experimentalStatus": "owner-specific migration pending or already opaque"
+    },
+    {
+      "name": "enddoc",
+      "classification": "contextual-directive",
+      "lexicalRecognition": "exact UTF-8 name; legal only in current owning frame",
+      "modes": [
+        "lax",
+        "strict",
+        "strict2"
+      ],
+      "headerGrammar": "empty; else markup policy separately characterized",
+      "expressionProduction": "none",
+      "permittedBranchesAndClose": "owner: doc",
+      "sourceOwnership": "current owned block or opaque frame; no outward opener search",
+      "astProjection": "transition within doc; not an independent AST node",
+      "runtimeSemantics": "determined by owning block and selected branch",
+      "diagnosticsAndRecovery": "unexpected or mismatched directive rejected; mode-specific ignored markup characterized separately",
+      "inspectionAndDependencies": "participates through owner AST only; discarded branch supplies no executable AST",
+      "resourceAndCancellation": "charged transition and bounded frame work; cooperative cancellation",
+      "nativeTests": [
+        "Tests/LiquidTests/BlockRecoveryCompatibilityTests.swift"
+      ],
+      "referenceFixtures": [
+        "specs/parser_errors/doc.yml"
+      ],
+      "referenceImplementation": "liquid 5.14.0 owner tag and block_body.rb",
+      "migrationMilestone": "SP03.2+ or opaque framing",
+      "experimentalStatus": "owner-specific migration pending or already opaque"
+    },
+    {
+      "name": "form",
+      "classification": "shopify-storefront-extension-outside-portable-scope",
+      "lexicalRecognition": "not registered by pinned open-source standard tags",
+      "modes": [],
+      "headerGrammar": "outside portable profile",
+      "expressionProduction": "outside portable profile",
+      "permittedBranchesAndClose": "outside portable profile",
+      "sourceOwnership": "no authority in this increment",
+      "astProjection": "none",
+      "runtimeSemantics": "not implemented by this increment",
+      "diagnosticsAndRecovery": "unsupported; not a qualified match",
+      "inspectionAndDependencies": "no implicit hosting capability",
+      "resourceAndCancellation": "not admitted",
+      "nativeTests": [],
+      "referenceFixtures": [],
+      "referenceImplementation": "not in pinned standard tag registry",
+      "migrationMilestone": "separate scope decision",
+      "experimentalStatus": "outside portable scope"
+    },
+    {
+      "name": "paginate",
+      "classification": "shopify-storefront-extension-outside-portable-scope",
+      "lexicalRecognition": "not registered by pinned open-source standard tags",
+      "modes": [],
+      "headerGrammar": "outside portable profile",
+      "expressionProduction": "outside portable profile",
+      "permittedBranchesAndClose": "outside portable profile",
+      "sourceOwnership": "no authority in this increment",
+      "astProjection": "none",
+      "runtimeSemantics": "not implemented by this increment",
+      "diagnosticsAndRecovery": "unsupported; not a qualified match",
+      "inspectionAndDependencies": "no implicit hosting capability",
+      "resourceAndCancellation": "not admitted",
+      "nativeTests": [],
+      "referenceFixtures": [],
+      "referenceImplementation": "not in pinned standard tag registry",
+      "migrationMilestone": "separate scope decision",
+      "experimentalStatus": "outside portable scope"
+    },
+    {
+      "name": "section",
+      "classification": "shopify-storefront-extension-outside-portable-scope",
+      "lexicalRecognition": "not registered by pinned open-source standard tags",
+      "modes": [],
+      "headerGrammar": "outside portable profile",
+      "expressionProduction": "outside portable profile",
+      "permittedBranchesAndClose": "outside portable profile",
+      "sourceOwnership": "no authority in this increment",
+      "astProjection": "none",
+      "runtimeSemantics": "not implemented by this increment",
+      "diagnosticsAndRecovery": "unsupported; not a qualified match",
+      "inspectionAndDependencies": "no implicit hosting capability",
+      "resourceAndCancellation": "not admitted",
+      "nativeTests": [],
+      "referenceFixtures": [],
+      "referenceImplementation": "not in pinned standard tag registry",
+      "migrationMilestone": "separate scope decision",
+      "experimentalStatus": "outside portable scope"
+    },
+    {
+      "name": "schema",
+      "classification": "shopify-storefront-extension-outside-portable-scope",
+      "lexicalRecognition": "not registered by pinned open-source standard tags",
+      "modes": [],
+      "headerGrammar": "outside portable profile",
+      "expressionProduction": "outside portable profile",
+      "permittedBranchesAndClose": "outside portable profile",
+      "sourceOwnership": "no authority in this increment",
+      "astProjection": "none",
+      "runtimeSemantics": "not implemented by this increment",
+      "diagnosticsAndRecovery": "unsupported; not a qualified match",
+      "inspectionAndDependencies": "no implicit hosting capability",
+      "resourceAndCancellation": "not admitted",
+      "nativeTests": [],
+      "referenceFixtures": [],
+      "referenceImplementation": "not in pinned standard tag registry",
+      "migrationMilestone": "separate scope decision",
+      "experimentalStatus": "outside portable scope"
+    },
+    {
+      "name": "layout",
+      "classification": "shopify-storefront-extension-outside-portable-scope",
+      "lexicalRecognition": "not registered by pinned open-source standard tags",
+      "modes": [],
+      "headerGrammar": "outside portable profile",
+      "expressionProduction": "outside portable profile",
+      "permittedBranchesAndClose": "outside portable profile",
+      "sourceOwnership": "no authority in this increment",
+      "astProjection": "none",
+      "runtimeSemantics": "not implemented by this increment",
+      "diagnosticsAndRecovery": "unsupported; not a qualified match",
+      "inspectionAndDependencies": "no implicit hosting capability",
+      "resourceAndCancellation": "not admitted",
+      "nativeTests": [],
+      "referenceFixtures": [],
+      "referenceImplementation": "not in pinned standard tag registry",
+      "migrationMilestone": "separate scope decision",
+      "experimentalStatus": "outside portable scope"
+    },
+    {
+      "name": "javascript",
+      "classification": "shopify-storefront-extension-outside-portable-scope",
+      "lexicalRecognition": "not registered by pinned open-source standard tags",
+      "modes": [],
+      "headerGrammar": "outside portable profile",
+      "expressionProduction": "outside portable profile",
+      "permittedBranchesAndClose": "outside portable profile",
+      "sourceOwnership": "no authority in this increment",
+      "astProjection": "none",
+      "runtimeSemantics": "not implemented by this increment",
+      "diagnosticsAndRecovery": "unsupported; not a qualified match",
+      "inspectionAndDependencies": "no implicit hosting capability",
+      "resourceAndCancellation": "not admitted",
+      "nativeTests": [],
+      "referenceFixtures": [],
+      "referenceImplementation": "not in pinned standard tag registry",
+      "migrationMilestone": "separate scope decision",
+      "experimentalStatus": "outside portable scope"
+    },
+    {
+      "name": "stylesheet",
+      "classification": "shopify-storefront-extension-outside-portable-scope",
+      "lexicalRecognition": "not registered by pinned open-source standard tags",
+      "modes": [],
+      "headerGrammar": "outside portable profile",
+      "expressionProduction": "outside portable profile",
+      "permittedBranchesAndClose": "outside portable profile",
+      "sourceOwnership": "no authority in this increment",
+      "astProjection": "none",
+      "runtimeSemantics": "not implemented by this increment",
+      "diagnosticsAndRecovery": "unsupported; not a qualified match",
+      "inspectionAndDependencies": "no implicit hosting capability",
+      "resourceAndCancellation": "not admitted",
+      "nativeTests": [],
+      "referenceFixtures": [],
+      "referenceImplementation": "not in pinned standard tag registry",
+      "migrationMilestone": "separate scope decision",
+      "experimentalStatus": "outside portable scope"
+    }
+  ]
+}

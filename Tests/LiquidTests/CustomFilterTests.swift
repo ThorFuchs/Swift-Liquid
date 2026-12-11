@@ -13,16 +13,23 @@ private struct FilterCase: Sendable, CustomTestStringConvertible {
 }
 
 private enum FilterFixtures {
-    static let loaded: Result<[FilterCase], Error> = Result {
-        guard let url = Bundle.module.url(forResource: "custom_filters", withExtension: "json", subdirectory: "Fixtures"),
-              case .object(let root) = try LiquidValue(json: String(contentsOf: url, encoding: .utf8)),
-              case .array(let cases) = root["tests"] else { throw CocoaError(.fileReadCorruptFile) }
-        return try cases.map {
-            guard case .object(let object) = $0 else { throw CocoaError(.fileReadCorruptFile) }
-            return FilterCase(object: object)
+    static var loaded: Result<[FilterCase], Error> {
+        Result {
+            guard let url = Bundle.module.url(forResource: "custom_filters", withExtension: "json", subdirectory: "Fixtures"),
+                  case .object(let root) = try LiquidValue(json: String(contentsOf: url, encoding: .utf8)),
+                  case .array(let cases) = root["tests"] else { throw CocoaError(.fileReadCorruptFile) }
+            return try cases.map {
+                guard case .object(let object) = $0 else { throw CocoaError(.fileReadCorruptFile) }
+                return FilterCase(object: object)
+            }
         }
     }
-    static var cases: [FilterCase] { (try? loaded.get()) ?? [] }
+    static var caseIndices: Range<Int> { 0..<15 }
+    static func fixture(at index: Int) throws -> FilterCase {
+        let cases = try loaded.get()
+        guard cases.count == 15, caseIndices.contains(index) else { throw CocoaError(.fileReadCorruptFile) }
+        return cases[index]
+    }
 }
 
 private func hostFilters() -> [LiquidFilter] {
@@ -59,8 +66,9 @@ private func hostFilters() -> [LiquidFilter] {
 struct CustomFilterTests {
     @Test func fixtureIntegrity() throws { #expect(try FilterFixtures.loaded.get().count == 15) }
 
-    @Test("Custom filter reference cases", arguments: FilterFixtures.cases)
-    fileprivate func referenceCases(_ fixture: FilterCase) async throws {
+    @Test("Custom filter reference cases", arguments: FilterFixtures.caseIndices)
+    fileprivate func referenceCases(_ fixtureIndex: Int) async throws {
+        let fixture = try FilterFixtures.fixture(at: fixtureIndex)
         let source = try #require(fixture.string("template"))
         let expected = try #require(fixture.string("result"))
         let context: LiquidObject

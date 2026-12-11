@@ -1,0 +1,307 @@
+{
+  "schema": "SP03.5C1-FROZEN-REASON-OBLIGATIONS-v1",
+  "status": "IMPLEMENTATION_CANDIDATE_REPLAY_PENDING",
+  "baseline": {
+    "commit": "e8bffe53fb422ec428a07e0553f828becfeb79c2",
+    "tree": "981a9057957223a319678c8802289543f3a5192b",
+    "archiveSHA256": "7894bbd0cbbaabc61b7be1871ceebca21d3488af3ff0b075fd4e0d8e651fe790",
+    "diagnosticLedgerSHA256": "99622ff898cb5fbd3f60472d51ac47dd92093bdb61bcd42bc4be8c3f09cfdc6b",
+    "family": "FilterGrammarControls",
+    "harnessBlob": "69388448ad6d5cd1c2b0c98ba9328999576fd7b7"
+  },
+  "counts": {
+    "targeted": 41,
+    "priorExperimentalUnsupported": 38,
+    "priorDifferentReason": 3,
+    "netNewObservations": 0
+  },
+  "obligations": [
+    {
+      "id": "output-close-round",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected end_of_string but found close_round",
+      "oldNativeReason": "experimental unsupported: expression suffix",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "close-round-followed-by-token",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected end_of_string but found close_round",
+      "oldNativeReason": "experimental unsupported: expression suffix",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "close-round-doubled",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected end_of_string but found close_round",
+      "oldNativeReason": "experimental unsupported: expression suffix",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "assignment-no-output-close-round",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected end_of_string but found close_round",
+      "oldNativeReason": "experimental unsupported: expression suffix",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "echo-no-output-close-round",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected end_of_string but found close_round",
+      "oldNativeReason": "experimental unsupported: expression suffix",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "output-terminal-empty-slot",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected id but found end_of_string",
+      "oldNativeReason": "experimental unsupported: identifier or primary outside slice",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "output-filter-terminal-pipe",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected id but found end_of_string",
+      "oldNativeReason": "experimental unsupported: identifier or primary outside slice",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "assignment-empty-slot",
+      "mode": "strict2",
+      "legacyReason": "syntax: Expected id but found end_of_string",
+      "oldNativeReason": "experimental unsupported: identifier or primary outside slice",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "assignment-empty-slot",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: %}",
+      "oldNativeReason": "experimental unsupported: identifier or primary outside slice",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "close-round-followed-by-token",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected token: )",
+      "oldNativeReason": "experimental unsupported: unapproved lax filtered closing suffix",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "close-round-doubled",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected token: )",
+      "oldNativeReason": "experimental unsupported: unapproved lax filtered closing suffix",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "assignment-no-output-close-round",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected token: )",
+      "oldNativeReason": "experimental unsupported: expression suffix",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "echo-no-output-close-round",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected token: )",
+      "oldNativeReason": "experimental unsupported: expression suffix",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "output-close-round",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: )",
+      "oldNativeReason": "experimental unsupported: expression suffix",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "close-round-followed-by-token",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: )",
+      "oldNativeReason": "experimental unsupported: expression suffix",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "close-round-doubled",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: )",
+      "oldNativeReason": "experimental unsupported: expression suffix",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "assignment-no-output-close-round",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: )",
+      "oldNativeReason": "experimental unsupported: expression suffix",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "echo-no-output-close-round",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: )",
+      "oldNativeReason": "experimental unsupported: expression suffix",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "bad-filter-argument",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected token: ,",
+      "oldNativeReason": "syntax: Expected filter argument",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "bad-filter-argument",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: ,",
+      "oldNativeReason": "syntax: Expected filter argument",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "empty-base-filter",
+      "mode": "lax",
+      "legacyReason": "syntax: Unexpected token: |",
+      "oldNativeReason": "experimental unsupported: identifier or primary outside slice",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "output-leading-empty-slot",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: |",
+      "oldNativeReason": "experimental unsupported: identifier or primary outside slice",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "output-interior-empty-slot",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: |",
+      "oldNativeReason": "experimental unsupported: identifier or primary outside slice",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "output-only-empty-slots",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: |",
+      "oldNativeReason": "experimental unsupported: identifier or primary outside slice",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "assignment-interior-empty-slot",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: |",
+      "oldNativeReason": "experimental unsupported: identifier or primary outside slice",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "empty-base-filter",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: |",
+      "oldNativeReason": "experimental unsupported: identifier or primary outside slice",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "output-leading-empty-slot",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected token: |",
+      "oldNativeReason": "experimental unsupported: identifier or primary outside slice",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "output-interior-empty-slot",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected token: |",
+      "oldNativeReason": "experimental unsupported: identifier or primary outside slice",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "output-only-empty-slots",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected token: |",
+      "oldNativeReason": "experimental unsupported: identifier or primary outside slice",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "assignment-interior-empty-slot",
+      "mode": "strict2",
+      "legacyReason": "syntax: Unexpected token: |",
+      "oldNativeReason": "experimental unsupported: identifier or primary outside slice",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "output-terminal-empty-slot",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: }}",
+      "oldNativeReason": "experimental unsupported: identifier or primary outside slice",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "output-filter-terminal-pipe",
+      "mode": "strict",
+      "legacyReason": "syntax: Unexpected token: }}",
+      "oldNativeReason": "experimental unsupported: identifier or primary outside slice",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "bad-filter-argument",
+      "mode": "strict2",
+      "legacyReason": "syntax: [:comma, \",\"] is not a valid expression",
+      "oldNativeReason": "syntax: Expected filter argument",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "output-leading-dash-quoted",
+      "mode": "strict2",
+      "legacyReason": "syntax: [:dash, \"-\"] is not a valid expression",
+      "oldNativeReason": "experimental unsupported: identifier or primary outside slice",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "output-leading-dash-word",
+      "mode": "strict2",
+      "legacyReason": "syntax: [:dash, \"-\"] is not a valid expression",
+      "oldNativeReason": "experimental unsupported: identifier or primary outside slice",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "output-leading-dash-only",
+      "mode": "strict2",
+      "legacyReason": "syntax: [:dash, \"-\"] is not a valid expression",
+      "oldNativeReason": "experimental unsupported: identifier or primary outside slice",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "output-leading-dash-filter",
+      "mode": "strict2",
+      "legacyReason": "syntax: [:dash, \"-\"] is not a valid expression",
+      "oldNativeReason": "experimental unsupported: identifier or primary outside slice",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "output-leading-dash-trim",
+      "mode": "strict2",
+      "legacyReason": "syntax: [:dash, \"-\"] is not a valid expression",
+      "oldNativeReason": "experimental unsupported: identifier or primary outside slice",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "leading-dash-not-assignment",
+      "mode": "strict2",
+      "legacyReason": "syntax: [:dash, \"-\"] is not a valid expression",
+      "oldNativeReason": "experimental unsupported: identifier or primary outside slice",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "leading-dash-not-echo",
+      "mode": "strict2",
+      "legacyReason": "syntax: [:dash, \"-\"] is not a valid expression",
+      "oldNativeReason": "experimental unsupported: identifier or primary outside slice",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    },
+    {
+      "id": "empty-base-filter",
+      "mode": "strict2",
+      "legacyReason": "syntax: [:pipe, \"|\"] is not a valid expression",
+      "oldNativeReason": "experimental unsupported: identifier or primary outside slice",
+      "requiredDisposition": "Exact frozen legacy reason on both legacy and native routes; native must be typed syntax rejection; full source/category/coordinate and precedence remain open."
+    }
+  ]
+}

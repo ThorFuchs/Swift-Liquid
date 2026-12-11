@@ -1,0 +1,10 @@
+[
+ {"name":"empty-call","source":"{{ h['v']() }}","lax":{"outcome":"output","output":"H","calls":{"host":1}},"strict":{"outcome":"syntax"},"strict2":{"outcome":"syntax"}},
+ {"name":"exponent-root","source":"{{ 1e3 }}","lax":{"outcome":"output","output":"exponent-root"},"strict":{"outcome":"syntax"},"strict2":{"outcome":"syntax"}},
+ {"name":"digit-root","source":"{{ 123abc }}","lax":{"outcome":"output","output":"digit-root"},"strict":{"outcome":"syntax"},"strict2":{"outcome":"syntax"}},
+ {"name":"nonempty-call","source":"{{ h.v(hidden.v) }}","lax":{"outcome":"unsupported"},"strict":{"outcome":"syntax"},"strict2":{"outcome":"syntax"}},
+ {"name":"call-filter-tail","source":"{{ h.v() | visible_probe }}","lax":{"outcome":"unsupported"},"strict":{"outcome":"syntax"},"strict2":{"outcome":"syntax"}},
+ {"name":"digit-filter-tail","source":"{{ 1e3 | visible_probe }}","lax":{"outcome":"unsupported"},"strict":{"outcome":"syntax"},"strict2":{"outcome":"syntax"}},
+ {"name":"digit-access-tail","source":"{{ 1e3[hidden.v] }}","lax":{"outcome":"unsupported"},"strict":{"outcome":"syntax"},"strict2":{"outcome":"syntax"}},
+ {"name":"empty-call-neighbor","source":"{{ h.v() }}{{ visible.v }}","lax":{"outcome":"output","output":"HV","calls":{"host":1,"independentHost":1}},"strict":{"outcome":"syntax"},"strict2":{"outcome":"syntax"}}
+]

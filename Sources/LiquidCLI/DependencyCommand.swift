@@ -4,42 +4,15 @@ import Liquid
 
 extension LiquidCommand {
     /// File discovery belongs to the CLI. Admit the complete bundle before parsing any partial.
-    static func readDependencyPartials(_ path: String?, rootSourceBytes: Int) throws -> [String: String] {
-        guard let path else { return [:] }
-        let capacity = LiquidDependencyLimits.default
+    static func readDependencyPartials(_ files: [PartialFile], rootSourceBytes: Int) throws -> [String: String] {
         var sourceRemaining = LiquidLimits.default.sourceBytes - rootSourceBytes
-        var namesRemaining = capacity.nameBytes
-        let root = URL(fileURLWithPath: path, isDirectory: true).standardizedFileURL.resolvingSymlinksInPath()
-        var isDirectory: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: root.path, isDirectory: &isDirectory), isDirectory.boolValue else {
-            throw CLIError("Partial directory does not exist")
-        }
-        let keys: Set<URLResourceKey> = [.isRegularFileKey, .isSymbolicLinkKey]
-        var discoveryError: Error?
-        guard let enumerator = FileManager.default.enumerator(at: root, includingPropertiesForKeys: Array(keys),
-            options: [.skipsHiddenFiles], errorHandler: { _, error in discoveryError = error; return false }) else {
-            throw CLIError("Cannot enumerate partial directory")
-        }
         var partials: [String: String] = [:]
-        for case let url as URL in enumerator {
+        for file in files {
             try Task.checkCancellation()
-            let resource = try url.resourceValues(forKeys: keys)
-            if resource.isSymbolicLink == true { enumerator.skipDescendants(); continue }
-            guard resource.isRegularFile == true, url.pathExtension == "liquid" else { continue }
-            let normalized = url.standardizedFileURL.resolvingSymlinksInPath()
-            let rootComponents = root.pathComponents
-            guard normalized.pathComponents.starts(with: rootComponents) else { throw CLIError("Partial path escapes its directory") }
-            let relative = normalized.pathComponents.dropFirst(rootComponents.count).joined(separator: "/")
-            let key = String(relative.dropLast(".liquid".count))
-            guard partials[key] == nil else { throw CLIError("Ambiguous partial keys under Swift String equality") }
-            guard partials.count < capacity.templates - 1 else { throw LiquidError.limitExceeded("dependencyTemplates") }
-            guard key.utf8.count <= namesRemaining else { throw LiquidError.limitExceeded("dependencyNameBytes") }
-            namesRemaining -= key.utf8.count
-            let source = try readText(normalized.path, maximumBytes: sourceRemaining)
+            let source = try readText(file.url.path, maximumBytes: sourceRemaining)
             sourceRemaining -= source.utf8.count
-            partials[key] = source
+            partials[file.name] = source
         }
-        if let discoveryError { throw discoveryError }
         try Task.checkCancellation()
         return partials
     }

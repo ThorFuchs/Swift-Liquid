@@ -23,6 +23,16 @@ struct LiquidREADMEConsumer {
         }
 
         do {
+            let engine = LiquidEngine()
+            let template = try engine.compile("Hello, {{ name }}!")
+            let report = try await engine.renderReport(
+                template, context: ["name": "Ada"],
+                options: .init(policy: .recover, collectMetrics: true)
+            )
+            print(report.output) // Hello, Ada!
+        }
+
+        do {
             let output = try await LiquidEngine().render(
                 template: "{% render 'card', title: title %}",
                 context: ["title": "Swift & Liquid"],

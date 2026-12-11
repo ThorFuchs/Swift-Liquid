@@ -16,7 +16,8 @@ metrics when you need them. Each operation owns its mutable state.
 Maintained by [Thorsten Fuchs](https://github.com/ThorFuchs). Select a version
 from the [published releases](https://github.com/ThorFuchs/Swift-Liquid/releases).
 The [2.0.0 release notes](Documentation/Releases/2.0.0.md) describe the major
-version's compatibility changes. `main` and the documentation site track ongoing
+version's compatibility changes. The [3.0.0 release notes](Documentation/Releases/3.0.0.md)
+describe the source-owned parser migration for the 3.0 candidate. `main` and the documentation site track ongoing
 development. Release assets include source, compiled DocC, qualification evidence
 and SHA-256 checksums for the exact version.
 
@@ -55,10 +56,12 @@ tool uses [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON); applications li
 
 ## Installation
 
-After 2.0.0 is published, add the package to `Package.swift`:
+Once 3.0.0 is published, add the package to `Package.swift` as shown below.
+Until then, use an available published version rather than an unpublished
+candidate version.
 
 ```swift
-.package(url: "https://github.com/ThorFuchs/Swift-Liquid.git", from: "2.0.0")
+.package(url: "https://github.com/ThorFuchs/Swift-Liquid.git", from: "3.0.0")
 ```
 
 Then add the library product to your target:
@@ -106,6 +109,23 @@ print(output.trimmingCharacters(in: .whitespaces)) // one two
 Keep parsed templates in your application and share them across tasks. Each render
 gets independent state. There is no implicit global cache or mutable registry.
 See [limits and concurrency](https://thorfuchs.github.io/Swift-Liquid/documentation/documentation/limitsandconcurrency/).
+
+## Request a render report
+
+```swift
+import Liquid
+
+let engine = LiquidEngine()
+let template = try engine.compile("Hello, {{ name }}!")
+let report = try await engine.renderReport(
+    template, context: ["name": "Ada"],
+    options: .init(policy: .recover, collectMetrics: true)
+)
+print(report.output) // Hello, Ada!
+```
+
+A report returns recovered diagnostics and optional metrics with completed output.
+Terminal failures and cancellation still throw. See the [report rendering guide](Documentation/ReportRendering.md).
 
 ## Compose templates explicitly
 
@@ -221,8 +241,8 @@ or wall-clock guarantees. See [metrics](Documentation/Metrics.md) and
 swift run -c release liquid render greeting.liquid --data context.json
 swift run -c release liquid render page.liquid --data context.json --partials ./partials --output page.html
 swift run -c release liquid validate page.liquid
-swift run -c release liquid analyze page.liquid --format json
-swift run -c release liquid analyze page.liquid --dependencies --partials ./partials --format json
+swift run -c release liquid inspect template page.liquid --format json
+swift run -c release liquid inspect dependencies page.liquid --partials ./partials --format json
 ```
 
 The CLI writes rendered bytes to stdout or the requested file, diagnostics to

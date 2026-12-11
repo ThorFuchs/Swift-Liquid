@@ -1,0 +1,15 @@
+/private/tmp/api01-continuation/probes/parsed__lazy_resolver__hosts__recovering_metrics.swift:3:55: error: extra arguments at positions #3, #4, #5 in call
+1 | import Liquid
+2 | func probe(engine: LiquidEngine, raw: String, parsed: LiquidTemplate, context: LiquidObject, registry: LiquidTemplateRegistry, hosts: [LiquidHostObject], resolver: LiquidTemplateNameResolver, environment: LiquidSystemEnvironment) async throws {
+3 |   _ = try await engine.renderWithDiagnosticsAndMetrics(parsed, context: context, hostObjects: hosts, partialSources: [:], resolver: resolver)
+  |                                                       `- error: extra arguments at positions #3, #4, #5 in call
+4 | }
+5 | 
+
+/Users/thorfuchs/.codex/worktrees/api01/Swift-Liquid/Sources/Liquid/LiquidEngine.swift:303:17: note: 'renderWithDiagnosticsAndMetrics(_:context:templates:)' declared here
+301 |     /// - Throws: runtime, invalid-value, quota or cancellation errors.
+302 |     ///   Only explicitly recoverable Liquid failures become diagnostics; other host errors propagate.
+303 |     public func renderWithDiagnosticsAndMetrics(_ template: LiquidTemplate, context: LiquidObject = [:], templates: [String: LiquidTemplate] = [:]) async throws -> LiquidMeasuredRenderResult {
+    |                 `- note: 'renderWithDiagnosticsAndMetrics(_:context:templates:)' declared here
+304 |         try await measure(template, context: context, templates: templates, recovering: true,
+305 |                           measurement: .init(start: ContinuousClock().now, parseDuration: nil))

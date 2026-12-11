@@ -1,0 +1,2 @@
+PASS: 382 unique compatibility identities; retained 80-call totals; schema/fixture JSON parse; type-check receipt and canonical signature file match.
+This validates structural accounting only: proposed behavior and schema semantics are not implemented or independently qualified.

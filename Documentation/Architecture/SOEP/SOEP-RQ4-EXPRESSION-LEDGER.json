@@ -1,0 +1,348 @@
+{
+  "scope": "native direct frontend; all PrimaryExpression budget sites plus native shared header/assignment charges",
+  "executableCommit": "b113e6c1d79cc3d2df022634567f783f5fcc5bba",
+  "sourceSHA256": {
+    "Tools/SourceParser/PrimaryExpression.swift": "0249aa8a8107d1a967ee9f968401ec78198a2ef5a7d56d019f5cdeae71104c10",
+    "Tools/SourceParser/SourceParser.swift": "5926e998549c5403b91dfb7472d9e342fa17f1ba0b1558ffc956c1854576d4be",
+    "Tools/SourceParser/DirectAssembly.swift": "e50f02292dc418d8df90d189c71acfb1165c2c0a91f5bb01bef6b00cb0e1a1fb"
+  },
+  "status": "SOURCE_INVENTORY_NOT_CAPACITY_PROOF",
+  "rows": [
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 83,
+      "family": "filter_stage_and_wrapper",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 87,
+      "family": "filter_stage_and_wrapper",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 99,
+      "family": "recovery_exclamation",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 114,
+      "family": "recovery_exclamation",
+      "code": "try budget.step(.validation)",
+      "phase": "validation"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 127,
+      "family": "digit_root_speculation",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 131,
+      "family": "digit_root_speculation",
+      "code": "if position < end { try budget.step(.expression) }",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 138,
+      "family": "digit_root_speculation",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 145,
+      "family": "digit_root_speculation",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 161,
+      "family": "digit_root_speculation",
+      "code": "try budget.step(.validation)",
+      "phase": "validation"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 179,
+      "family": "recovery_empty_call",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 194,
+      "family": "recovery_empty_call",
+      "code": "try budget.step(.validation)",
+      "phase": "validation"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 210,
+      "family": "recovery_whitespace",
+      "code": "try budget.step(.expression, by: consumed)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 214,
+      "family": "recovery_whitespace",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 227,
+      "family": "terminal_lax_suffix",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 283,
+      "family": "logical_operator_and_construction",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 294,
+      "family": "logical_operator_and_construction",
+      "code": "try budget.step(.validation)",
+      "phase": "validation"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 297,
+      "family": "logical_operator_and_construction",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 313,
+      "family": "strict_terminal_lexical_scan",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 328,
+      "family": "strict_terminal_lexical_scan",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 339,
+      "family": "strict_terminal_lexical_scan",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 370,
+      "family": "strict_suffix_classification",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 379,
+      "family": "comparison_or_unknown_construction",
+      "code": "try budget.step(.validation)",
+      "phase": "validation"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 382,
+      "family": "comparison_or_unknown_construction",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 396,
+      "family": "comparison_or_unknown_construction",
+      "code": "try budget.step(.validation)",
+      "phase": "validation"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 399,
+      "family": "comparison_or_unknown_construction",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 419,
+      "family": "comparison_or_unknown_construction",
+      "code": "try budget.step(.validation)",
+      "phase": "validation"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 422,
+      "family": "comparison_or_unknown_construction",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 434,
+      "family": "logical_word_lookahead",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 440,
+      "family": "logical_word_lookahead",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 461,
+      "family": "strict_contains_operand_lookahead",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 502,
+      "family": "strict_suffix_classification",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 515,
+      "family": "strict_suffix_classification",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 541,
+      "family": "comparison_operator",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 554,
+      "family": "fixed_word_lookahead",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 577,
+      "family": "filter_argument_iteration",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 697,
+      "family": "range_construction",
+      "code": "try budget.step(.validation)",
+      "phase": "validation"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 698,
+      "family": "range_construction",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 734,
+      "family": "access_construction",
+      "code": "try budget.step(.validation)",
+      "phase": "validation"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 737,
+      "family": "access_construction",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 742,
+      "family": "primary_node_construction",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 758,
+      "family": "quoted_token",
+      "code": "try budget.step(.expression) // Quoted token.",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 770,
+      "family": "numeric_token",
+      "code": "try budget.step(.expression) // Numeric token.",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 827,
+      "family": "identifier_token",
+      "code": "try budget.step(.expression) // Identifier token.",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 832,
+      "family": "following_byte",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/PrimaryExpression.swift",
+      "line": 845,
+      "family": "reader_cursor_advance",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/SourceParser.swift",
+      "line": 885,
+      "family": "tag_or_assignment_identifier_byte",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    },
+    {
+      "path": "Tools/SourceParser/SourceParser.swift",
+      "line": 893,
+      "family": "header_whitespace_parameterized_phase",
+      "code": "try budget.step(phase)",
+      "phase": "parameterized"
+    },
+    {
+      "path": "Tools/SourceParser/DirectAssembly.swift",
+      "line": 326,
+      "family": "native_assignment_separator",
+      "code": "try budget.step(.expression)",
+      "phase": "expression"
+    }
+  ]
+}

@@ -1,0 +1,295 @@
+[
+  {
+    "name": "equal",
+    "condition": "'a' == 'a'",
+    "output": "T"
+  },
+  {
+    "name": "not-equal",
+    "condition": "'a' != 'b'",
+    "output": "T"
+  },
+  {
+    "name": "less",
+    "condition": "1 < 2",
+    "output": "T"
+  },
+  {
+    "name": "greater",
+    "condition": "3 > 2",
+    "output": "T"
+  },
+  {
+    "name": "less-equal",
+    "condition": "2 <= 2",
+    "output": "T"
+  },
+  {
+    "name": "greater-equal",
+    "condition": "2 >= 2",
+    "output": "T"
+  },
+  {
+    "name": "contains",
+    "condition": "'hello' contains 'ell'",
+    "output": "T"
+  },
+  {
+    "name": "empty",
+    "condition": "' ' == blank",
+    "output": "T"
+  },
+  {
+    "name": "truth-empty",
+    "condition": "''",
+    "output": "T"
+  },
+  {
+    "name": "truth-zero",
+    "condition": "0",
+    "output": "T"
+  },
+  {
+    "name": "truth-nil",
+    "condition": "nil",
+    "output": "F"
+  },
+  {
+    "name": "lookup",
+    "condition": "bounds[left] == 2",
+    "output": "T"
+  },
+  {
+    "name": "quoted-operator",
+    "condition": "'a and b' == 'a and b'",
+    "output": "T"
+  },
+  {
+    "name": "short-and",
+    "condition": "false and gh1.v == 'A'",
+    "output": "F"
+  },
+  {
+    "name": "short-or",
+    "condition": "true or gh1.v == 'A'",
+    "output": "T"
+  },
+  {
+    "name": "right-group",
+    "condition": "true or false and false",
+    "output": "T"
+  },
+  {
+    "name": "missing",
+    "condition": "missing",
+    "output": "F"
+  },
+  {
+    "name": "chain-2-and-and",
+    "condition": "true and false and true",
+    "output": "F"
+  },
+  {
+    "name": "chain-2-and-or",
+    "condition": "true and false or true",
+    "output": "T"
+  },
+  {
+    "name": "chain-2-or-and",
+    "condition": "true or false and true",
+    "output": "T"
+  },
+  {
+    "name": "chain-2-or-or",
+    "condition": "true or false or true",
+    "output": "T"
+  },
+  {
+    "name": "chain-3-and-and-and",
+    "condition": "true and false and true and false",
+    "output": "F"
+  },
+  {
+    "name": "chain-3-and-and-or",
+    "condition": "true and false and true or false",
+    "output": "F"
+  },
+  {
+    "name": "chain-3-and-or-and",
+    "condition": "true and false or true and false",
+    "output": "F"
+  },
+  {
+    "name": "chain-3-and-or-or",
+    "condition": "true and false or true or false",
+    "output": "T"
+  },
+  {
+    "name": "chain-3-or-and-and",
+    "condition": "true or false and true and false",
+    "output": "T"
+  },
+  {
+    "name": "chain-3-or-and-or",
+    "condition": "true or false and true or false",
+    "output": "T"
+  },
+  {
+    "name": "chain-3-or-or-and",
+    "condition": "true or false or true and false",
+    "output": "T"
+  },
+  {
+    "name": "chain-3-or-or-or",
+    "condition": "true or false or true or false",
+    "output": "T"
+  },
+  {
+    "name": "diamond",
+    "condition": "1 <> 2",
+    "output": "T"
+  },
+  {
+    "name": "adjacent-operator",
+    "condition": "1<2",
+    "output": "T",
+    "modeOutcomes": {
+      "lax": "unsupported"
+    }
+  },
+  {
+    "name": "adjacent-equals",
+    "condition": "1==1",
+    "output": "T",
+    "modeOutcomes": {
+      "lax": "unsupported"
+    }
+  },
+  {
+    "name": "malformed-single-equals",
+    "condition": "1 = 1",
+    "modeOutcomes": {
+      "lax": "unsupported",
+      "strict": "unsupported",
+      "strict2": "unsupported"
+    }
+  },
+  {
+    "name": "malformed-missing",
+    "condition": "1 ==",
+    "modeOutcomes": {
+      "lax": "syntax",
+      "strict": "syntax",
+      "strict2": "syntax"
+    }
+  },
+  {
+    "name": "malformed-chain",
+    "condition": "true and",
+    "modeOutcomes": {
+      "lax": "syntax",
+      "strict": "syntax",
+      "strict2": "syntax"
+    }
+  },
+  {
+    "name": "unknown-operator",
+    "condition": "1 nonsense 2",
+    "modeOutcomes": {
+      "lax": "unsupported",
+      "strict": "unsupported",
+      "strict2": "unsupported"
+    }
+  },
+  {
+    "name": "quoted-adjacent",
+    "condition": "'a'=='a'",
+    "output": "T"
+  },
+  {
+    "name": "evaluated-host-chain",
+    "condition": "gh1.v == 'A' and gh2.v == 'B'",
+    "output": "T",
+    "calls": {
+      "gh1": 1,
+      "gh2": 1
+    },
+    "trace": [
+      "gh1",
+      "gh2"
+    ]
+  },
+  {
+    "name": "mixed-skip",
+    "condition": "gh1.v == 'A' or gh2.v == 'B' and gh3.v == 'C'",
+    "output": "T",
+    "calls": {
+      "gh1": 1
+    },
+    "trace": [
+      "gh1"
+    ]
+  },
+  {
+    "name": "mixed-evaluate",
+    "condition": "gh1.v == 'A' and gh2.v == 'B' or gh3.v == 'C'",
+    "output": "T",
+    "calls": {
+      "gh1": 1,
+      "gh2": 1
+    },
+    "trace": [
+      "gh1",
+      "gh2"
+    ]
+  },
+  {
+    "name": "false-skips-host",
+    "condition": "false and gh1.v == 'A' or gh2.v == 'B'",
+    "output": "F",
+    "calls": {},
+    "trace": []
+  },
+  {
+    "name": "true-skips-host",
+    "condition": "true or gh1.v == 'A' and gh2.v == 'B'",
+    "output": "T",
+    "calls": {},
+    "trace": []
+  },
+  {
+    "name": "skipped-host-error-and",
+    "condition": "false and boom.v",
+    "output": "F",
+    "calls": {},
+    "trace": []
+  },
+  {
+    "name": "skipped-host-error-or",
+    "condition": "true or boom.v",
+    "output": "T",
+    "calls": {},
+    "trace": []
+  },
+  {
+    "name": "evaluated-host-error",
+    "condition": "true and boom.v",
+    "output": "Liquid error (line 1): condition host failure",
+    "calls": {
+      "boom": 1
+    },
+    "trace": [
+      "boom"
+    ],
+    "expectedDiagnostics": [
+      "condition host failure"
+    ]
+  },
+  {
+    "name": "protected-host-markup",
+    "condition": "'{% render boom.v %}' == '{% render boom.v %}'",
+    "output": "T",
+    "calls": {},
+    "trace": []
+  }
+]

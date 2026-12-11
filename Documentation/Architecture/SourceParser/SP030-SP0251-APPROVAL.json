@@ -1,0 +1,4081 @@
+{
+  "decision": "SP03 Control Tower: approve the 28 exact characterized lax identities; no broad approval of unrelated transitions",
+  "source": "SP0251/MACOS-ADJACENT-COMPARISON.json and EXTENDED-COMPARISON.json",
+  "approved": [
+    {
+      "id": "sp0251/diamond/false/neither/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        49,
+        60,
+        62,
+        49,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "notEquals",
+          [
+            "integer",
+            "1"
+          ],
+          [
+            "integer",
+            "1"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        70
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/diamond/false/neither/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "1",
+          "lookups": [
+            "1"
+          ]
+        },
+        "operator": null,
+        "right": {
+          "kind": "NilClass",
+          "value": null
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/diamond/false/neither/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": false,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/diamond/false/right/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        49,
+        60,
+        62,
+        32,
+        49,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "notEquals",
+          [
+            "integer",
+            "1"
+          ],
+          [
+            "integer",
+            "1"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        70
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/diamond/false/right/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "1",
+          "lookups": []
+        },
+        "operator": null,
+        "right": {
+          "kind": "Integer",
+          "value": 1
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/diamond/false/right/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": false,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/diamond/true/neither/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        49,
+        60,
+        62,
+        50,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "notEquals",
+          [
+            "integer",
+            "1"
+          ],
+          [
+            "integer",
+            "2"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        84
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/diamond/true/neither/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "1",
+          "lookups": [
+            "2"
+          ]
+        },
+        "operator": null,
+        "right": {
+          "kind": "NilClass",
+          "value": null
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/diamond/true/neither/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": true,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/diamond/true/right/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        49,
+        60,
+        62,
+        32,
+        50,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "notEquals",
+          [
+            "integer",
+            "1"
+          ],
+          [
+            "integer",
+            "2"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        84
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/diamond/true/right/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "1",
+          "lookups": []
+        },
+        "operator": null,
+        "right": {
+          "kind": "Integer",
+          "value": 2
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/diamond/true/right/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": true,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/eq/false/neither/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        49,
+        61,
+        61,
+        50,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "equals",
+          [
+            "integer",
+            "1"
+          ],
+          [
+            "integer",
+            "2"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        70
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/eq/false/neither/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "1",
+          "lookups": [
+            "2"
+          ]
+        },
+        "operator": null,
+        "right": {
+          "kind": "NilClass",
+          "value": null
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/eq/false/neither/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": false,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/eq/false/right/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        49,
+        61,
+        61,
+        32,
+        50,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "equals",
+          [
+            "integer",
+            "1"
+          ],
+          [
+            "integer",
+            "2"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        70
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/eq/false/right/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "1",
+          "lookups": []
+        },
+        "operator": null,
+        "right": {
+          "kind": "Integer",
+          "value": 2
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/eq/false/right/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": false,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/eq/true/neither/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        49,
+        61,
+        61,
+        49,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "equals",
+          [
+            "integer",
+            "1"
+          ],
+          [
+            "integer",
+            "1"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        84
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/eq/true/neither/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "1",
+          "lookups": [
+            "1"
+          ]
+        },
+        "operator": null,
+        "right": {
+          "kind": "NilClass",
+          "value": null
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/eq/true/neither/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": true,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/eq/true/right/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        49,
+        61,
+        61,
+        32,
+        49,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "equals",
+          [
+            "integer",
+            "1"
+          ],
+          [
+            "integer",
+            "1"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        84
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/eq/true/right/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "1",
+          "lookups": []
+        },
+        "operator": null,
+        "right": {
+          "kind": "Integer",
+          "value": 1
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/eq/true/right/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": true,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/ge/false/neither/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        49,
+        62,
+        61,
+        50,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "greaterThanOrEqual",
+          [
+            "integer",
+            "1"
+          ],
+          [
+            "integer",
+            "2"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        70
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/ge/false/neither/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "1",
+          "lookups": [
+            "2"
+          ]
+        },
+        "operator": null,
+        "right": {
+          "kind": "NilClass",
+          "value": null
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/ge/false/neither/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": false,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/ge/false/right/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        49,
+        62,
+        61,
+        32,
+        50,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "greaterThanOrEqual",
+          [
+            "integer",
+            "1"
+          ],
+          [
+            "integer",
+            "2"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        70
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/ge/false/right/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "1",
+          "lookups": []
+        },
+        "operator": null,
+        "right": {
+          "kind": "Integer",
+          "value": 2
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/ge/false/right/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": false,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/ge/true/neither/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        49,
+        62,
+        61,
+        49,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "greaterThanOrEqual",
+          [
+            "integer",
+            "1"
+          ],
+          [
+            "integer",
+            "1"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        84
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/ge/true/neither/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "1",
+          "lookups": [
+            "1"
+          ]
+        },
+        "operator": null,
+        "right": {
+          "kind": "NilClass",
+          "value": null
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/ge/true/neither/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": true,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/ge/true/right/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        49,
+        62,
+        61,
+        32,
+        49,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "greaterThanOrEqual",
+          [
+            "integer",
+            "1"
+          ],
+          [
+            "integer",
+            "1"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        84
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/ge/true/right/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "1",
+          "lookups": []
+        },
+        "operator": null,
+        "right": {
+          "kind": "Integer",
+          "value": 1
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/ge/true/right/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": true,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/gt/false/neither/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        49,
+        62,
+        50,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "greaterThan",
+          [
+            "integer",
+            "1"
+          ],
+          [
+            "integer",
+            "2"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        70
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/gt/false/neither/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "1",
+          "lookups": [
+            "2"
+          ]
+        },
+        "operator": null,
+        "right": {
+          "kind": "NilClass",
+          "value": null
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/gt/false/neither/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": false,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/gt/false/right/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        49,
+        62,
+        32,
+        50,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "greaterThan",
+          [
+            "integer",
+            "1"
+          ],
+          [
+            "integer",
+            "2"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        70
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/gt/false/right/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "1",
+          "lookups": []
+        },
+        "operator": null,
+        "right": {
+          "kind": "Integer",
+          "value": 2
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/gt/false/right/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": false,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/gt/true/neither/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        50,
+        62,
+        49,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "greaterThan",
+          [
+            "integer",
+            "2"
+          ],
+          [
+            "integer",
+            "1"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        84
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/gt/true/neither/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "2",
+          "lookups": [
+            "1"
+          ]
+        },
+        "operator": null,
+        "right": {
+          "kind": "NilClass",
+          "value": null
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/gt/true/neither/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": true,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/gt/true/right/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        50,
+        62,
+        32,
+        49,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "greaterThan",
+          [
+            "integer",
+            "2"
+          ],
+          [
+            "integer",
+            "1"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        84
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/gt/true/right/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "2",
+          "lookups": []
+        },
+        "operator": null,
+        "right": {
+          "kind": "Integer",
+          "value": 1
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/gt/true/right/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": true,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/le/false/neither/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        50,
+        60,
+        61,
+        49,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "lessThanOrEqual",
+          [
+            "integer",
+            "2"
+          ],
+          [
+            "integer",
+            "1"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        70
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/le/false/neither/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "2",
+          "lookups": [
+            "1"
+          ]
+        },
+        "operator": null,
+        "right": {
+          "kind": "NilClass",
+          "value": null
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/le/false/neither/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": false,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/le/false/right/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        50,
+        60,
+        61,
+        32,
+        49,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "lessThanOrEqual",
+          [
+            "integer",
+            "2"
+          ],
+          [
+            "integer",
+            "1"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        70
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/le/false/right/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "2",
+          "lookups": []
+        },
+        "operator": null,
+        "right": {
+          "kind": "Integer",
+          "value": 1
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/le/false/right/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": false,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/le/true/neither/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        49,
+        60,
+        61,
+        49,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "lessThanOrEqual",
+          [
+            "integer",
+            "1"
+          ],
+          [
+            "integer",
+            "1"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        84
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/le/true/neither/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "1",
+          "lookups": [
+            "1"
+          ]
+        },
+        "operator": null,
+        "right": {
+          "kind": "NilClass",
+          "value": null
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/le/true/neither/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": true,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/le/true/right/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        49,
+        60,
+        61,
+        32,
+        49,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "lessThanOrEqual",
+          [
+            "integer",
+            "1"
+          ],
+          [
+            "integer",
+            "1"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        84
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/le/true/right/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "1",
+          "lookups": []
+        },
+        "operator": null,
+        "right": {
+          "kind": "Integer",
+          "value": 1
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/le/true/right/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": true,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/lt/false/neither/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        50,
+        60,
+        49,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "lessThan",
+          [
+            "integer",
+            "2"
+          ],
+          [
+            "integer",
+            "1"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        70
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/lt/false/neither/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "2",
+          "lookups": [
+            "1"
+          ]
+        },
+        "operator": null,
+        "right": {
+          "kind": "NilClass",
+          "value": null
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/lt/false/neither/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": false,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/lt/false/right/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        50,
+        60,
+        32,
+        49,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "lessThan",
+          [
+            "integer",
+            "2"
+          ],
+          [
+            "integer",
+            "1"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        70
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/lt/false/right/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "2",
+          "lookups": []
+        },
+        "operator": null,
+        "right": {
+          "kind": "Integer",
+          "value": 1
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/lt/false/right/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": false,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/lt/true/neither/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        49,
+        60,
+        50,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "lessThan",
+          [
+            "integer",
+            "1"
+          ],
+          [
+            "integer",
+            "2"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        84
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/lt/true/neither/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "1",
+          "lookups": [
+            "2"
+          ]
+        },
+        "operator": null,
+        "right": {
+          "kind": "NilClass",
+          "value": null
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/lt/true/neither/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": true,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/lt/true/right/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        49,
+        60,
+        32,
+        50,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "lessThan",
+          [
+            "integer",
+            "1"
+          ],
+          [
+            "integer",
+            "2"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        84
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/lt/true/right/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "1",
+          "lookups": []
+        },
+        "operator": null,
+        "right": {
+          "kind": "Integer",
+          "value": 2
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/lt/true/right/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": true,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/ne/false/neither/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        49,
+        33,
+        61,
+        49,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "notEquals",
+          [
+            "integer",
+            "1"
+          ],
+          [
+            "integer",
+            "1"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        70
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/ne/false/neither/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "1",
+          "lookups": [
+            "1"
+          ]
+        },
+        "operator": null,
+        "right": {
+          "kind": "NilClass",
+          "value": null
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/ne/false/neither/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": false,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/ne/false/right/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        49,
+        33,
+        61,
+        32,
+        49,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "notEquals",
+          [
+            "integer",
+            "1"
+          ],
+          [
+            "integer",
+            "1"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        70
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/ne/false/right/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "1",
+          "lookups": []
+        },
+        "operator": null,
+        "right": {
+          "kind": "Integer",
+          "value": 1
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/ne/false/right/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": false,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/ne/true/neither/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        49,
+        33,
+        61,
+        50,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "notEquals",
+          [
+            "integer",
+            "1"
+          ],
+          [
+            "integer",
+            "2"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        84
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/ne/true/neither/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "1",
+          "lookups": [
+            "2"
+          ]
+        },
+        "operator": null,
+        "right": {
+          "kind": "NilClass",
+          "value": null
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/ne/true/neither/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": true,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    },
+    {
+      "id": "sp0251/ne/true/right/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        49,
+        33,
+        61,
+        32,
+        50,
+        32,
+        37,
+        125
+      ],
+      "candidateAST": [
+        "if",
+        [
+          "binary",
+          "notEquals",
+          [
+            "integer",
+            "1"
+          ],
+          [
+            "integer",
+            "2"
+          ]
+        ]
+      ],
+      "candidateBytes": [
+        84
+      ],
+      "candidateCalls": {},
+      "rubyAST": {
+        "id": "sp0251/ne/true/right/lax",
+        "left": {
+          "kind": "lookup",
+          "name": "1",
+          "lookups": []
+        },
+        "operator": null,
+        "right": {
+          "kind": "Integer",
+          "value": 2
+        },
+        "outputBytes": [
+          70
+        ]
+      },
+      "rubyObservation": {
+        "id": "sp0251/ne/true/right/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "renderedDifference": true,
+      "disposition": "CONTROL_TOWER_APPROVED_EXACT_IDENTITY"
+    }
+  ],
+  "reviewedExtended": [
+    {
+      "id": "sp0251/extended/boolean/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        116,
+        114,
+        117,
+        101,
+        61,
+        61,
+        116,
+        114,
+        117,
+        101,
+        32,
+        37,
+        125
+      ],
+      "baseline": {
+        "calls": {},
+        "expected": "output",
+        "id": "sp0251/extended/boolean/lax",
+        "mode": "lax",
+        "offset": 10,
+        "outcome": "unsupported",
+        "passed": false,
+        "phase": "parse",
+        "reason": "adjacent lax comparison operator",
+        "trace": [],
+        "work": [
+          19,
+          20,
+          0,
+          10,
+          1,
+          0
+        ]
+      },
+      "candidate": {
+        "ast": [
+          "if",
+          [
+            "binary",
+            "equals",
+            [
+              "boolean",
+              true
+            ],
+            [
+              "boolean",
+              true
+            ]
+          ]
+        ],
+        "bytes": [
+          84
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "output",
+        "frames": [
+          {
+            "body": [
+              2,
+              17
+            ],
+            "executable": true,
+            "kind": "if",
+            "parent": null,
+            "span": [
+              0,
+              19
+            ]
+          }
+        ],
+        "id": "sp0251/extended/boolean/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": []
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": true,
+        "phase": "render",
+        "trace": [],
+        "work": [
+          19,
+          20,
+          0,
+          22,
+          5,
+          1
+        ]
+      },
+      "ruby": {
+        "id": "sp0251/extended/boolean/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "disposition": "CHARACTERIZED_APPLICATION_OF_ADJACENT_SYMBOLIC_RULE",
+      "explanation": "The baseline rejected the owned complete comparison; this candidate evaluates its operands in source order without searching beyond the condition frame. Actual Ruby output and capability trace remain separate."
+    },
+    {
+      "id": "sp0251/extended/decimal/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        49,
+        46,
+        53,
+        60,
+        50,
+        32,
+        37,
+        125
+      ],
+      "baseline": {
+        "calls": {},
+        "expected": "output",
+        "id": "sp0251/extended/decimal/lax",
+        "mode": "lax",
+        "offset": 9,
+        "outcome": "unsupported",
+        "passed": false,
+        "phase": "parse",
+        "reason": "adjacent lax comparison operator",
+        "trace": [],
+        "work": [
+          14,
+          15,
+          0,
+          10,
+          1,
+          0
+        ]
+      },
+      "candidate": {
+        "ast": [
+          "if",
+          [
+            "binary",
+            "lessThan",
+            [
+              "number",
+              "1.5",
+              true
+            ],
+            [
+              "integer",
+              "2"
+            ]
+          ]
+        ],
+        "bytes": [
+          84
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "output",
+        "frames": [
+          {
+            "body": [
+              2,
+              12
+            ],
+            "executable": true,
+            "kind": "if",
+            "parent": null,
+            "span": [
+              0,
+              14
+            ]
+          }
+        ],
+        "id": "sp0251/extended/decimal/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": []
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": true,
+        "phase": "render",
+        "trace": [],
+        "work": [
+          14,
+          15,
+          0,
+          18,
+          5,
+          1
+        ]
+      },
+      "ruby": {
+        "id": "sp0251/extended/decimal/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "disposition": "CHARACTERIZED_APPLICATION_OF_ADJACENT_SYMBOLIC_RULE",
+      "explanation": "The baseline rejected the owned complete comparison; this candidate evaluates its operands in source order without searching beyond the condition frame. Actual Ruby output and capability trace remain separate."
+    },
+    {
+      "id": "sp0251/extended/dynamic-key/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        98,
+        111,
+        117,
+        110,
+        100,
+        115,
+        91,
+        108,
+        101,
+        102,
+        116,
+        93,
+        61,
+        61,
+        50,
+        32,
+        37,
+        125
+      ],
+      "baseline": {
+        "calls": {},
+        "expected": "output",
+        "id": "sp0251/extended/dynamic-key/lax",
+        "mode": "lax",
+        "offset": 18,
+        "outcome": "unsupported",
+        "passed": false,
+        "phase": "parse",
+        "reason": "adjacent lax comparison operator",
+        "trace": [],
+        "work": [
+          24,
+          25,
+          0,
+          21,
+          2,
+          0
+        ]
+      },
+      "candidate": {
+        "ast": [
+          "if",
+          [
+            "binary",
+            "equals",
+            [
+              "access",
+              [
+                "variable",
+                [
+                  98,
+                  111,
+                  117,
+                  110,
+                  100,
+                  115
+                ]
+              ],
+              [
+                "variable",
+                [
+                  108,
+                  101,
+                  102,
+                  116
+                ]
+              ],
+              false
+            ],
+            [
+              "integer",
+              "2"
+            ]
+          ]
+        ],
+        "bytes": [
+          84
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "output",
+        "frames": [
+          {
+            "body": [
+              2,
+              22
+            ],
+            "executable": true,
+            "kind": "if",
+            "parent": null,
+            "span": [
+              0,
+              24
+            ]
+          }
+        ],
+        "id": "sp0251/extended/dynamic-key/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "bounds",
+            "left"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": true,
+        "phase": "render",
+        "trace": [],
+        "work": [
+          24,
+          25,
+          0,
+          30,
+          8,
+          1
+        ]
+      },
+      "ruby": {
+        "id": "sp0251/extended/dynamic-key/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "disposition": "CHARACTERIZED_APPLICATION_OF_ADJACENT_SYMBOLIC_RULE",
+      "explanation": "The baseline rejected the owned complete comparison; this candidate evaluates its operands in source order without searching beyond the condition frame. Actual Ruby output and capability trace remain separate."
+    },
+    {
+      "id": "sp0251/extended/host-both/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        103,
+        104,
+        49,
+        46,
+        118,
+        33,
+        61,
+        103,
+        104,
+        50,
+        46,
+        118,
+        32,
+        37,
+        125
+      ],
+      "baseline": {
+        "calls": {},
+        "expected": "output",
+        "id": "sp0251/extended/host-both/lax",
+        "mode": "lax",
+        "offset": 11,
+        "outcome": "unsupported",
+        "passed": false,
+        "phase": "parse",
+        "reason": "adjacent lax comparison operator",
+        "trace": [],
+        "work": [
+          21,
+          22,
+          0,
+          14,
+          2,
+          0
+        ]
+      },
+      "candidate": {
+        "ast": [
+          "if",
+          [
+            "binary",
+            "notEquals",
+            [
+              "access",
+              [
+                "variable",
+                [
+                  103,
+                  104,
+                  49
+                ]
+              ],
+              [
+                "string",
+                [
+                  118
+                ]
+              ],
+              true
+            ],
+            [
+              "access",
+              [
+                "variable",
+                [
+                  103,
+                  104,
+                  50
+                ]
+              ],
+              [
+                "string",
+                [
+                  118
+                ]
+              ],
+              true
+            ]
+          ]
+        ],
+        "bytes": [
+          84
+        ],
+        "calls": {
+          "gh1": 1,
+          "gh2": 1
+        },
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "output",
+        "frames": [
+          {
+            "body": [
+              2,
+              19
+            ],
+            "executable": true,
+            "kind": "if",
+            "parent": null,
+            "span": [
+              0,
+              21
+            ]
+          }
+        ],
+        "id": "sp0251/extended/host-both/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "gh1",
+            "gh2"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": true,
+        "phase": "render",
+        "trace": [
+          "gh1",
+          "gh2"
+        ],
+        "work": [
+          21,
+          22,
+          0,
+          30,
+          11,
+          1
+        ]
+      },
+      "ruby": {
+        "id": "sp0251/extended/host-both/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [
+          "gh1"
+        ],
+        "calls": {
+          "gh1": 1
+        }
+      },
+      "disposition": "CHARACTERIZED_APPLICATION_OF_ADJACENT_SYMBOLIC_RULE",
+      "explanation": "The baseline rejected the owned complete comparison; this candidate evaluates its operands in source order without searching beyond the condition frame. Actual Ruby output and capability trace remain separate."
+    },
+    {
+      "id": "sp0251/extended/host-false/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        103,
+        104,
+        49,
+        46,
+        118,
+        61,
+        61,
+        103,
+        104,
+        50,
+        46,
+        118,
+        32,
+        37,
+        125
+      ],
+      "baseline": {
+        "calls": {},
+        "expected": "output",
+        "id": "sp0251/extended/host-false/lax",
+        "mode": "lax",
+        "offset": 11,
+        "outcome": "unsupported",
+        "passed": false,
+        "phase": "parse",
+        "reason": "adjacent lax comparison operator",
+        "trace": [],
+        "work": [
+          21,
+          22,
+          0,
+          14,
+          2,
+          0
+        ]
+      },
+      "candidate": {
+        "ast": [
+          "if",
+          [
+            "binary",
+            "equals",
+            [
+              "access",
+              [
+                "variable",
+                [
+                  103,
+                  104,
+                  49
+                ]
+              ],
+              [
+                "string",
+                [
+                  118
+                ]
+              ],
+              true
+            ],
+            [
+              "access",
+              [
+                "variable",
+                [
+                  103,
+                  104,
+                  50
+                ]
+              ],
+              [
+                "string",
+                [
+                  118
+                ]
+              ],
+              true
+            ]
+          ]
+        ],
+        "bytes": [
+          70
+        ],
+        "calls": {
+          "gh1": 1,
+          "gh2": 1
+        },
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "output",
+        "frames": [
+          {
+            "body": [
+              2,
+              19
+            ],
+            "executable": true,
+            "kind": "if",
+            "parent": null,
+            "span": [
+              0,
+              21
+            ]
+          }
+        ],
+        "id": "sp0251/extended/host-false/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "gh1",
+            "gh2"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": true,
+        "phase": "render",
+        "trace": [
+          "gh1",
+          "gh2"
+        ],
+        "work": [
+          21,
+          22,
+          0,
+          30,
+          11,
+          1
+        ]
+      },
+      "ruby": {
+        "id": "sp0251/extended/host-false/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [
+          "gh1"
+        ],
+        "calls": {
+          "gh1": 1
+        }
+      },
+      "disposition": "CHARACTERIZED_APPLICATION_OF_ADJACENT_SYMBOLIC_RULE",
+      "explanation": "The baseline rejected the owned complete comparison; this candidate evaluates its operands in source order without searching beyond the condition frame. Actual Ruby output and capability trace remain separate."
+    },
+    {
+      "id": "sp0251/extended/host-right-assoc/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        103,
+        104,
+        49,
+        46,
+        118,
+        61,
+        61,
+        39,
+        65,
+        39,
+        32,
+        97,
+        110,
+        100,
+        32,
+        103,
+        104,
+        50,
+        46,
+        118,
+        61,
+        61,
+        39,
+        66,
+        39,
+        32,
+        111,
+        114,
+        32,
+        103,
+        104,
+        51,
+        46,
+        118,
+        61,
+        61,
+        39,
+        67,
+        39,
+        32,
+        37,
+        125
+      ],
+      "baseline": {
+        "calls": {},
+        "expected": "output",
+        "id": "sp0251/extended/host-right-assoc/lax",
+        "mode": "lax",
+        "offset": 11,
+        "outcome": "unsupported",
+        "passed": false,
+        "phase": "parse",
+        "reason": "adjacent lax comparison operator",
+        "trace": [],
+        "work": [
+          48,
+          52,
+          0,
+          14,
+          5,
+          0
+        ]
+      },
+      "candidate": {
+        "ast": [
+          "if",
+          [
+            "binary",
+            "and",
+            [
+              "binary",
+              "equals",
+              [
+                "access",
+                [
+                  "variable",
+                  [
+                    103,
+                    104,
+                    49
+                  ]
+                ],
+                [
+                  "string",
+                  [
+                    118
+                  ]
+                ],
+                true
+              ],
+              [
+                "string",
+                [
+                  65
+                ]
+              ]
+            ],
+            [
+              "binary",
+              "or",
+              [
+                "binary",
+                "equals",
+                [
+                  "access",
+                  [
+                    "variable",
+                    [
+                      103,
+                      104,
+                      50
+                    ]
+                  ],
+                  [
+                    "string",
+                    [
+                      118
+                    ]
+                  ],
+                  true
+                ],
+                [
+                  "string",
+                  [
+                    66
+                  ]
+                ]
+              ],
+              [
+                "binary",
+                "equals",
+                [
+                  "access",
+                  [
+                    "variable",
+                    [
+                      103,
+                      104,
+                      51
+                    ]
+                  ],
+                  [
+                    "string",
+                    [
+                      118
+                    ]
+                  ],
+                  true
+                ],
+                [
+                  "string",
+                  [
+                    67
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "bytes": [
+          84
+        ],
+        "calls": {
+          "gh1": 1,
+          "gh2": 1
+        },
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "output",
+        "frames": [
+          {
+            "body": [
+              2,
+              46
+            ],
+            "executable": true,
+            "kind": "if",
+            "parent": null,
+            "span": [
+              0,
+              48
+            ]
+          },
+          {
+            "body": [
+              14,
+              15
+            ],
+            "executable": false,
+            "kind": "quoted",
+            "parent": 0,
+            "span": [
+              13,
+              16
+            ]
+          },
+          {
+            "body": [
+              29,
+              30
+            ],
+            "executable": false,
+            "kind": "quoted",
+            "parent": 0,
+            "span": [
+              28,
+              31
+            ]
+          },
+          {
+            "body": [
+              43,
+              44
+            ],
+            "executable": false,
+            "kind": "quoted",
+            "parent": 0,
+            "span": [
+              42,
+              45
+            ]
+          }
+        ],
+        "id": "sp0251/extended/host-right-assoc/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "gh1",
+            "gh2",
+            "gh3"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": true,
+        "phase": "render",
+        "trace": [
+          "gh1",
+          "gh2"
+        ],
+        "work": [
+          48,
+          52,
+          0,
+          84,
+          29,
+          1
+        ]
+      },
+      "ruby": {
+        "id": "sp0251/extended/host-right-assoc/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [
+          "gh1"
+        ],
+        "calls": {
+          "gh1": 1
+        }
+      },
+      "disposition": "CHARACTERIZED_APPLICATION_OF_ADJACENT_SYMBOLIC_RULE",
+      "explanation": "The baseline rejected the owned complete comparison; this candidate evaluates its operands in source order without searching beyond the condition frame. Actual Ruby output and capability trace remain separate."
+    },
+    {
+      "id": "sp0251/extended/host-short-circuit/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        103,
+        104,
+        49,
+        46,
+        118,
+        61,
+        61,
+        39,
+        65,
+        39,
+        32,
+        111,
+        114,
+        32,
+        103,
+        104,
+        50,
+        46,
+        118,
+        61,
+        61,
+        39,
+        66,
+        39,
+        32,
+        97,
+        110,
+        100,
+        32,
+        103,
+        104,
+        51,
+        46,
+        118,
+        61,
+        61,
+        39,
+        67,
+        39,
+        32,
+        37,
+        125
+      ],
+      "baseline": {
+        "calls": {},
+        "expected": "output",
+        "id": "sp0251/extended/host-short-circuit/lax",
+        "mode": "lax",
+        "offset": 11,
+        "outcome": "unsupported",
+        "passed": false,
+        "phase": "parse",
+        "reason": "adjacent lax comparison operator",
+        "trace": [],
+        "work": [
+          48,
+          52,
+          0,
+          14,
+          5,
+          0
+        ]
+      },
+      "candidate": {
+        "ast": [
+          "if",
+          [
+            "binary",
+            "or",
+            [
+              "binary",
+              "equals",
+              [
+                "access",
+                [
+                  "variable",
+                  [
+                    103,
+                    104,
+                    49
+                  ]
+                ],
+                [
+                  "string",
+                  [
+                    118
+                  ]
+                ],
+                true
+              ],
+              [
+                "string",
+                [
+                  65
+                ]
+              ]
+            ],
+            [
+              "binary",
+              "and",
+              [
+                "binary",
+                "equals",
+                [
+                  "access",
+                  [
+                    "variable",
+                    [
+                      103,
+                      104,
+                      50
+                    ]
+                  ],
+                  [
+                    "string",
+                    [
+                      118
+                    ]
+                  ],
+                  true
+                ],
+                [
+                  "string",
+                  [
+                    66
+                  ]
+                ]
+              ],
+              [
+                "binary",
+                "equals",
+                [
+                  "access",
+                  [
+                    "variable",
+                    [
+                      103,
+                      104,
+                      51
+                    ]
+                  ],
+                  [
+                    "string",
+                    [
+                      118
+                    ]
+                  ],
+                  true
+                ],
+                [
+                  "string",
+                  [
+                    67
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ],
+        "bytes": [
+          84
+        ],
+        "calls": {
+          "gh1": 1
+        },
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "output",
+        "frames": [
+          {
+            "body": [
+              2,
+              46
+            ],
+            "executable": true,
+            "kind": "if",
+            "parent": null,
+            "span": [
+              0,
+              48
+            ]
+          },
+          {
+            "body": [
+              14,
+              15
+            ],
+            "executable": false,
+            "kind": "quoted",
+            "parent": 0,
+            "span": [
+              13,
+              16
+            ]
+          },
+          {
+            "body": [
+              28,
+              29
+            ],
+            "executable": false,
+            "kind": "quoted",
+            "parent": 0,
+            "span": [
+              27,
+              30
+            ]
+          },
+          {
+            "body": [
+              43,
+              44
+            ],
+            "executable": false,
+            "kind": "quoted",
+            "parent": 0,
+            "span": [
+              42,
+              45
+            ]
+          }
+        ],
+        "id": "sp0251/extended/host-short-circuit/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "gh1",
+            "gh2",
+            "gh3"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": true,
+        "phase": "render",
+        "trace": [
+          "gh1"
+        ],
+        "work": [
+          48,
+          52,
+          0,
+          84,
+          29,
+          1
+        ]
+      },
+      "ruby": {
+        "id": "sp0251/extended/host-short-circuit/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [
+          "gh1",
+          "gh2"
+        ],
+        "calls": {
+          "gh1": 1,
+          "gh2": 1
+        }
+      },
+      "disposition": "CHARACTERIZED_APPLICATION_OF_ADJACENT_SYMBOLIC_RULE",
+      "explanation": "The baseline rejected the owned complete comparison; this candidate evaluates its operands in source order without searching beyond the condition frame. Actual Ruby output and capability trace remain separate."
+    },
+    {
+      "id": "sp0251/extended/mixed-int-double/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        57,
+        48,
+        48,
+        55,
+        49,
+        57,
+        57,
+        50,
+        53,
+        52,
+        55,
+        52,
+        48,
+        57,
+        57,
+        51,
+        62,
+        57,
+        48,
+        48,
+        55,
+        49,
+        57,
+        57,
+        50,
+        53,
+        52,
+        55,
+        52,
+        48,
+        57,
+        57,
+        50,
+        46,
+        48,
+        32,
+        37,
+        125
+      ],
+      "baseline": {
+        "calls": {},
+        "expected": "output",
+        "id": "sp0251/extended/mixed-int-double/lax",
+        "mode": "lax",
+        "offset": 22,
+        "outcome": "unsupported",
+        "passed": false,
+        "phase": "parse",
+        "reason": "adjacent lax comparison operator",
+        "trace": [],
+        "work": [
+          44,
+          45,
+          0,
+          22,
+          1,
+          0
+        ]
+      },
+      "candidate": {
+        "ast": [
+          "if",
+          [
+            "binary",
+            "greaterThan",
+            [
+              "integer",
+              "9007199254740993"
+            ],
+            [
+              "number",
+              "9007199254740992.0",
+              true
+            ]
+          ]
+        ],
+        "bytes": [
+          84
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "output",
+        "frames": [
+          {
+            "body": [
+              2,
+              42
+            ],
+            "executable": true,
+            "kind": "if",
+            "parent": null,
+            "span": [
+              0,
+              44
+            ]
+          }
+        ],
+        "id": "sp0251/extended/mixed-int-double/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": []
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": true,
+        "phase": "render",
+        "trace": [],
+        "work": [
+          44,
+          45,
+          0,
+          48,
+          5,
+          1
+        ]
+      },
+      "ruby": {
+        "id": "sp0251/extended/mixed-int-double/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "disposition": "CHARACTERIZED_APPLICATION_OF_ADJACENT_SYMBOLIC_RULE",
+      "explanation": "The baseline rejected the owned complete comparison; this candidate evaluates its operands in source order without searching beyond the condition frame. Actual Ruby output and capability trace remain separate."
+    },
+    {
+      "id": "sp0251/extended/multiline/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        10,
+        49,
+        61,
+        61,
+        49,
+        10,
+        32,
+        37,
+        125
+      ],
+      "baseline": {
+        "calls": {},
+        "expected": "output",
+        "id": "sp0251/extended/multiline/lax",
+        "mode": "lax",
+        "offset": 8,
+        "outcome": "unsupported",
+        "passed": false,
+        "phase": "parse",
+        "reason": "adjacent lax comparison operator",
+        "trace": [],
+        "work": [
+          15,
+          16,
+          0,
+          8,
+          1,
+          0
+        ]
+      },
+      "candidate": {
+        "ast": [
+          "if",
+          [
+            "binary",
+            "equals",
+            [
+              "integer",
+              "1"
+            ],
+            [
+              "integer",
+              "1"
+            ]
+          ]
+        ],
+        "bytes": [
+          84
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "output",
+        "frames": [
+          {
+            "body": [
+              2,
+              13
+            ],
+            "executable": true,
+            "kind": "if",
+            "parent": null,
+            "span": [
+              0,
+              15
+            ]
+          }
+        ],
+        "id": "sp0251/extended/multiline/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": []
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": true,
+        "phase": "render",
+        "trace": [],
+        "work": [
+          15,
+          16,
+          0,
+          18,
+          5,
+          1
+        ]
+      },
+      "ruby": {
+        "id": "sp0251/extended/multiline/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "disposition": "CHARACTERIZED_APPLICATION_OF_ADJACENT_SYMBOLIC_RULE",
+      "explanation": "The baseline rejected the owned complete comparison; this candidate evaluates its operands in source order without searching beyond the condition frame. Actual Ruby output and capability trace remain separate."
+    },
+    {
+      "id": "sp0251/extended/operator-key/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        111,
+        98,
+        106,
+        91,
+        39,
+        97,
+        61,
+        61,
+        98,
+        39,
+        93,
+        61,
+        61,
+        110,
+        105,
+        108,
+        32,
+        37,
+        125
+      ],
+      "baseline": {
+        "calls": {},
+        "expected": "output",
+        "id": "sp0251/extended/operator-key/lax",
+        "mode": "lax",
+        "offset": 17,
+        "outcome": "unsupported",
+        "passed": false,
+        "phase": "parse",
+        "reason": "adjacent lax comparison operator",
+        "trace": [],
+        "work": [
+          25,
+          27,
+          0,
+          20,
+          3,
+          0
+        ]
+      },
+      "candidate": {
+        "ast": [
+          "if",
+          [
+            "binary",
+            "equals",
+            [
+              "access",
+              [
+                "variable",
+                [
+                  111,
+                  98,
+                  106
+                ]
+              ],
+              [
+                "string",
+                [
+                  97,
+                  61,
+                  61,
+                  98
+                ]
+              ],
+              false
+            ],
+            [
+              "nil"
+            ]
+          ]
+        ],
+        "bytes": [
+          84
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "output",
+        "frames": [
+          {
+            "body": [
+              2,
+              23
+            ],
+            "executable": true,
+            "kind": "if",
+            "parent": null,
+            "span": [
+              0,
+              25
+            ]
+          },
+          {
+            "body": [
+              11,
+              15
+            ],
+            "executable": false,
+            "kind": "quoted",
+            "parent": 0,
+            "span": [
+              10,
+              16
+            ]
+          }
+        ],
+        "id": "sp0251/extended/operator-key/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "obj"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": true,
+        "phase": "render",
+        "trace": [],
+        "work": [
+          25,
+          27,
+          0,
+          31,
+          9,
+          1
+        ]
+      },
+      "ruby": {
+        "id": "sp0251/extended/operator-key/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "disposition": "CHARACTERIZED_APPLICATION_OF_ADJACENT_SYMBOLIC_RULE",
+      "explanation": "The baseline rejected the owned complete comparison; this candidate evaluates its operands in source order without searching beyond the condition frame. Actual Ruby output and capability trace remain separate."
+    },
+    {
+      "id": "sp0251/extended/quoted-key/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        111,
+        98,
+        106,
+        91,
+        39,
+        97,
+        46,
+        98,
+        39,
+        93,
+        61,
+        61,
+        39,
+        108,
+        105,
+        116,
+        101,
+        114,
+        97,
+        108,
+        32,
+        100,
+        111,
+        116,
+        39,
+        32,
+        37,
+        125
+      ],
+      "baseline": {
+        "calls": {},
+        "expected": "output",
+        "id": "sp0251/extended/quoted-key/lax",
+        "mode": "lax",
+        "offset": 16,
+        "outcome": "unsupported",
+        "passed": false,
+        "phase": "parse",
+        "reason": "adjacent lax comparison operator",
+        "trace": [],
+        "work": [
+          34,
+          37,
+          0,
+          19,
+          4,
+          0
+        ]
+      },
+      "candidate": {
+        "ast": [
+          "if",
+          [
+            "binary",
+            "equals",
+            [
+              "access",
+              [
+                "variable",
+                [
+                  111,
+                  98,
+                  106
+                ]
+              ],
+              [
+                "string",
+                [
+                  97,
+                  46,
+                  98
+                ]
+              ],
+              false
+            ],
+            [
+              "string",
+              [
+                108,
+                105,
+                116,
+                101,
+                114,
+                97,
+                108,
+                32,
+                100,
+                111,
+                116
+              ]
+            ]
+          ]
+        ],
+        "bytes": [
+          84
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "output",
+        "frames": [
+          {
+            "body": [
+              2,
+              32
+            ],
+            "executable": true,
+            "kind": "if",
+            "parent": null,
+            "span": [
+              0,
+              34
+            ]
+          },
+          {
+            "body": [
+              11,
+              14
+            ],
+            "executable": false,
+            "kind": "quoted",
+            "parent": 0,
+            "span": [
+              10,
+              15
+            ]
+          },
+          {
+            "body": [
+              19,
+              30
+            ],
+            "executable": false,
+            "kind": "quoted",
+            "parent": 0,
+            "span": [
+              18,
+              31
+            ]
+          }
+        ],
+        "id": "sp0251/extended/quoted-key/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "obj"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": true,
+        "phase": "render",
+        "trace": [],
+        "work": [
+          34,
+          37,
+          0,
+          40,
+          10,
+          1
+        ]
+      },
+      "ruby": {
+        "id": "sp0251/extended/quoted-key/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "disposition": "CHARACTERIZED_APPLICATION_OF_ADJACENT_SYMBOLIC_RULE",
+      "explanation": "The baseline rejected the owned complete comparison; this candidate evaluates its operands in source order without searching beyond the condition frame. Actual Ruby output and capability trace remain separate."
+    },
+    {
+      "id": "sp0251/extended/unicode/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        206,
+        187,
+        46,
+        206,
+        186,
+        61,
+        61,
+        39,
+        85,
+        110,
+        105,
+        99,
+        111,
+        100,
+        101,
+        39,
+        32,
+        37,
+        125
+      ],
+      "baseline": {
+        "calls": {},
+        "expected": "output",
+        "id": "sp0251/extended/unicode/lax",
+        "mode": "lax",
+        "offset": 11,
+        "outcome": "unsupported",
+        "passed": false,
+        "phase": "parse",
+        "reason": "adjacent lax comparison operator",
+        "trace": [],
+        "work": [
+          25,
+          27,
+          0,
+          14,
+          3,
+          0
+        ]
+      },
+      "candidate": {
+        "ast": [
+          "if",
+          [
+            "binary",
+            "equals",
+            [
+              "access",
+              [
+                "variable",
+                [
+                  206,
+                  187
+                ]
+              ],
+              [
+                "string",
+                [
+                  206,
+                  186
+                ]
+              ],
+              true
+            ],
+            [
+              "string",
+              [
+                85,
+                110,
+                105,
+                99,
+                111,
+                100,
+                101
+              ]
+            ]
+          ]
+        ],
+        "bytes": [
+          84
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "output",
+        "frames": [
+          {
+            "body": [
+              2,
+              23
+            ],
+            "executable": true,
+            "kind": "if",
+            "parent": null,
+            "span": [
+              0,
+              25
+            ]
+          },
+          {
+            "body": [
+              14,
+              21
+            ],
+            "executable": false,
+            "kind": "quoted",
+            "parent": 0,
+            "span": [
+              13,
+              22
+            ]
+          }
+        ],
+        "id": "sp0251/extended/unicode/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "λ"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": true,
+        "phase": "render",
+        "trace": [],
+        "work": [
+          25,
+          27,
+          0,
+          31,
+          9,
+          1
+        ]
+      },
+      "ruby": {
+        "id": "sp0251/extended/unicode/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "disposition": "CHARACTERIZED_APPLICATION_OF_ADJACENT_SYMBOLIC_RULE",
+      "explanation": "The baseline rejected the owned complete comparison; this candidate evaluates its operands in source order without searching beyond the condition frame. Actual Ruby output and capability trace remain separate."
+    },
+    {
+      "id": "sp0251/extended/word-in-identifier/lax",
+      "mode": "lax",
+      "sourceBytes": [
+        123,
+        37,
+        32,
+        105,
+        102,
+        32,
+        97,
+        97,
+        110,
+        100,
+        98,
+        61,
+        61,
+        110,
+        105,
+        108,
+        32,
+        37,
+        125
+      ],
+      "baseline": {
+        "calls": {},
+        "expected": "output",
+        "id": "sp0251/extended/word-in-identifier/lax",
+        "mode": "lax",
+        "offset": 11,
+        "outcome": "unsupported",
+        "passed": false,
+        "phase": "parse",
+        "reason": "adjacent lax comparison operator",
+        "trace": [],
+        "work": [
+          19,
+          20,
+          0,
+          11,
+          1,
+          0
+        ]
+      },
+      "candidate": {
+        "ast": [
+          "if",
+          [
+            "binary",
+            "equals",
+            [
+              "variable",
+              [
+                97,
+                97,
+                110,
+                100,
+                98
+              ]
+            ],
+            [
+              "nil"
+            ]
+          ]
+        ],
+        "bytes": [
+          84
+        ],
+        "calls": {},
+        "dependencies": 0,
+        "diagnostics": [],
+        "expected": "output",
+        "frames": [
+          {
+            "body": [
+              2,
+              17
+            ],
+            "executable": true,
+            "kind": "if",
+            "parent": null,
+            "span": [
+              0,
+              19
+            ]
+          }
+        ],
+        "id": "sp0251/extended/word-in-identifier/lax",
+        "inspection": {
+          "filters": [],
+          "partials": [],
+          "roots": [
+            "aandb"
+          ]
+        },
+        "mode": "lax",
+        "outcome": "output",
+        "passed": true,
+        "phase": "render",
+        "trace": [],
+        "work": [
+          19,
+          20,
+          0,
+          22,
+          5,
+          1
+        ]
+      },
+      "ruby": {
+        "id": "sp0251/extended/word-in-identifier/lax",
+        "mode": "lax",
+        "phase": "render",
+        "outcome": "output",
+        "outputBytes": [
+          70
+        ],
+        "diagnostics": [],
+        "trace": [],
+        "calls": {}
+      },
+      "disposition": "CHARACTERIZED_APPLICATION_OF_ADJACENT_SYMBOLIC_RULE",
+      "explanation": "The baseline rejected the owned complete comparison; this candidate evaluates its operands in source order without searching beyond the condition frame. Actual Ruby output and capability trace remain separate."
+    }
+  ]
+}

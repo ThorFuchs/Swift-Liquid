@@ -139,15 +139,23 @@ def main():
             run(swift() + ['run', '--package-path', 'Examples/DependencyConsumer', 'LiquidDependencyConsumer'], 'dependency-consumer')
             run(swift() + ['run', '--package-path', 'Examples/RegistryConsumer', 'LiquidRegistryConsumer'], 'registry-consumer')
             run(swift() + ['run', '--package-path', 'Examples/ExactRegistryConsumer', 'LiquidExactRegistryConsumer'], 'exact-registry-consumer')
+            run(swift() + ['run', '--package-path', 'Examples/ReportConsumer', 'LiquidReportConsumer'], 'report-consumer')
             run([sys.executable, '-B', 'Scripts/check_readme_examples.py'], 'readme-consumer')
             binary_path = run(swift() + ['build', '--show-bin-path'], 'binary-path').strip().splitlines()[-1]
             run([sys.executable, '-B', 'Scripts/check_cli.py', str(Path(binary_path) / 'liquid')], 'cli')
+            run([sys.executable, '-B', 'Scripts/check_api_i02_cli.py', str(Path(binary_path) / 'liquid')], 'cli-api-i02')
+            run([sys.executable, '-B', 'Scripts/check_api_i02_extended.py', str(Path(binary_path) / 'liquid')], 'cli-api-i02-extended')
+            run([sys.executable, '-B', 'Scripts/check_cli_documentation.py', str(Path(binary_path) / 'liquid')], 'cli-documentation-examples')
             run([sys.executable, '-B', 'Scripts/check_dependencies.py', str(Path(binary_path) / 'liquid')], 'dependency-cli-schema')
         elif args.lane == 'installation':
             run([sys.executable, '-B', 'Scripts/check_installation.py'], 'published-installation')
         elif args.lane == 'safety':
-            run_tests(['--sanitize', 'address', '--scratch-path', '.build/address'], 'address')
-            run_tests(['--sanitize', 'thread', '--scratch-path', '.build/thread', '--filter', 'concurrentRenders'], 'thread', profile='thread')
+            # The inventory is Swift Testing. On Linux the empty XCTest runner
+            # independently reports leaks even with zero tests. Keep all
+            # inventory admission and sanitizer exit checks; select the runner.
+            testing = ['--disable-xctest', '--enable-swift-testing'] if sys.platform.startswith('linux') else []
+            run_tests(testing + ['--sanitize', 'address', '--scratch-path', '.build/address'], 'address')
+            run_tests(testing + ['--sanitize', 'thread', '--scratch-path', '.build/thread', '--filter', 'concurrentRenders'], 'thread', profile='thread')
         elif args.lane == 'quoted-literal-reviewed':
             run([sys.executable, '-B', 'Scripts/check_quoted_literal_review.py'], 'review-policy')
             run([sys.executable, '-B', 'Scripts/check_quoted_literal_review_contract.py'], 'review-policy-negative-controls')

@@ -1,0 +1,1307 @@
+{
+  "schema": "SP04-P0-production-integration-inventory-v1",
+  "status": "PREPARATORY_REFACTOR_REPLAY_PENDING_NO_CUTOVER",
+  "reviewBase": {
+    "commit": "c6bf0ac85ec3cd124cd876fb5b383d0575a6daf2",
+    "tree": "029d5fc36e840b528de80b74a3f73060b5b3a590"
+  },
+  "preCutover": {
+    "commit": "61343618db57c7e07465738ee78c66a2ab50d3e9",
+    "tree": "55a246cf2d060c1e383f33a373bcdb4d3544b6a0"
+  },
+  "protectedBlobs": [
+    {
+      "path": "Package.swift",
+      "mode": "100644",
+      "blob": "cb86f18eb61eec44b828f61672e2cb7b67c78706"
+    },
+    {
+      "path": "Sources/Liquid/Documentation.docc/CommandLine.md",
+      "mode": "100644",
+      "blob": "dbd2b3ac684ce99e476f2a9121ca10c781b7464f"
+    },
+    {
+      "path": "Sources/Liquid/Documentation.docc/CustomFilters.md",
+      "mode": "100644",
+      "blob": "9211128a805faf1f10183f9ed77710f85044dcd4"
+    },
+    {
+      "path": "Sources/Liquid/Documentation.docc/Dates.md",
+      "mode": "100644",
+      "blob": "ba0b132ad34ca530a73d71e347dbbbc3288a8c6b"
+    },
+    {
+      "path": "Sources/Liquid/Documentation.docc/ErrorRecovery.md",
+      "mode": "100644",
+      "blob": "6eb1c97d0ea636630e687b518cbc7fe516cbcd76"
+    },
+    {
+      "path": "Sources/Liquid/Documentation.docc/ExactRegistryDependencies.md",
+      "mode": "100644",
+      "blob": "8e55615bf855344d4141ffa2986850b7187a8d87"
+    },
+    {
+      "path": "Sources/Liquid/Documentation.docc/ExactRegistryRendering.md",
+      "mode": "100644",
+      "blob": "0a26e8709e32c75eb856e211e0bae7f365d927b7"
+    },
+    {
+      "path": "Sources/Liquid/Documentation.docc/ExactTemplateRegistry.md",
+      "mode": "100644",
+      "blob": "ffe5c98ce7887a9dfd04dc1d19fde68de675c3a4"
+    },
+    {
+      "path": "Sources/Liquid/Documentation.docc/GettingStarted.md",
+      "mode": "100644",
+      "blob": "a6c9fd788edbb87699957ba89080d6510f08efaa"
+    },
+    {
+      "path": "Sources/Liquid/Documentation.docc/LimitsAndConcurrency.md",
+      "mode": "100644",
+      "blob": "cabd9d000ecd5a969ecb69651d0ab02aaa6834d9"
+    },
+    {
+      "path": "Sources/Liquid/Documentation.docc/Liquid.md",
+      "mode": "100644",
+      "blob": "fc4abc51a5b1726510307202b722a2e9409af742"
+    },
+    {
+      "path": "Sources/Liquid/Documentation.docc/PartialDependencies.md",
+      "mode": "100644",
+      "blob": "30557997060a12f4fb3d5e9e15f5eac22c80730e"
+    },
+    {
+      "path": "Sources/Liquid/Documentation.docc/RenderMetrics.md",
+      "mode": "100644",
+      "blob": "c159310eaea641fc90b0994741e9751d34f5e326"
+    },
+    {
+      "path": "Sources/Liquid/Documentation.docc/RenderingAndPartials.md",
+      "mode": "100644",
+      "blob": "1936375741e3d32413f2473bb6b5585189d08812"
+    },
+    {
+      "path": "Sources/Liquid/Documentation.docc/TemplateInspection.md",
+      "mode": "100644",
+      "blob": "33f83eac9c0339c32fe374fa76d5db51a57f9e19"
+    },
+    {
+      "path": "Sources/Liquid/Documentation.docc/TestingAndConformance.md",
+      "mode": "100644",
+      "blob": "82c2777040b553dfcfc9c62e1b41b488b8b61f3d"
+    },
+    {
+      "path": "Sources/Liquid/Documentation.docc/ValuesAndJSON.md",
+      "mode": "100644",
+      "blob": "457778332caf647b32d52bf961608e12e5c656ed"
+    },
+    {
+      "path": "Sources/Liquid/LiquidDependencyInspection.swift",
+      "mode": "100644",
+      "blob": "f3997731652c022417e3d8c90312e3f57b344e40"
+    },
+    {
+      "path": "Sources/Liquid/LiquidEngine.swift",
+      "mode": "100644",
+      "blob": "a3f56a6706f5715ab720a8002a93596686d37351"
+    },
+    {
+      "path": "Sources/Liquid/LiquidError.swift",
+      "mode": "100644",
+      "blob": "1a0d37cdf5a0e68dc2742c99966302679365f498"
+    },
+    {
+      "path": "Sources/Liquid/LiquidExtensionProfile.swift",
+      "mode": "100644",
+      "blob": "1957104e74a759b8b24968fa96cf5c22d261205b"
+    },
+    {
+      "path": "Sources/Liquid/LiquidFilter.swift",
+      "mode": "100644",
+      "blob": "5d4af92b6b34edbdd0a0043c2bb8dd7e694589e3"
+    },
+    {
+      "path": "Sources/Liquid/LiquidHostObject.swift",
+      "mode": "100644",
+      "blob": "54a446628ad8c13372101e4554fb315aacd45b58"
+    },
+    {
+      "path": "Sources/Liquid/LiquidJSON.swift",
+      "mode": "100644",
+      "blob": "a138b6a77dd6252ea0c431c643c81a032b69bbe3"
+    },
+    {
+      "path": "Sources/Liquid/LiquidLimits.swift",
+      "mode": "100644",
+      "blob": "cf07e64bfe1275e5a7743aec15abce8ec7c03353"
+    },
+    {
+      "path": "Sources/Liquid/LiquidRenderMetrics.swift",
+      "mode": "100644",
+      "blob": "59ba9b3d5a4f66d72909944186452108354bb54c"
+    },
+    {
+      "path": "Sources/Liquid/LiquidRenderResult.swift",
+      "mode": "100644",
+      "blob": "3c5c6e1ff527a858b94ad4d491649ace87c9147b"
+    },
+    {
+      "path": "Sources/Liquid/LiquidReport.swift",
+      "mode": "100644",
+      "blob": "2d5b0642609adf8930a45b4013a08c7eb8889d2f"
+    },
+    {
+      "path": "Sources/Liquid/LiquidSyntaxMode.swift",
+      "mode": "100644",
+      "blob": "cb834602a7e6087dac172be197b0156ae6f4ef60"
+    },
+    {
+      "path": "Sources/Liquid/LiquidSystemDescriptor.swift",
+      "mode": "100644",
+      "blob": "eb3d2d21543824a5b675045e55dec98c586a06e1"
+    },
+    {
+      "path": "Sources/Liquid/LiquidSystemEnvironment.swift",
+      "mode": "100644",
+      "blob": "1f301ac8ed98d41cd20129d2a347d71bfe4498db"
+    },
+    {
+      "path": "Sources/Liquid/LiquidSystemError.swift",
+      "mode": "100644",
+      "blob": "480a9540d2b5199e1cb6301084f722d6b7328b96"
+    },
+    {
+      "path": "Sources/Liquid/LiquidSystemPolicyIdentity.swift",
+      "mode": "100644",
+      "blob": "8a8a6721db0bdff5b7571dd148c3c2d56ec01df2"
+    },
+    {
+      "path": "Sources/Liquid/LiquidTemplate.swift",
+      "mode": "100644",
+      "blob": "07086e26fc0af51c8ab533de67936bbfc932e654"
+    },
+    {
+      "path": "Sources/Liquid/LiquidTemplateInspection.swift",
+      "mode": "100644",
+      "blob": "2afcb201a383e677cd8e28dbb9b01aa82890ae8f"
+    },
+    {
+      "path": "Sources/Liquid/LiquidTemplateNameResolver.swift",
+      "mode": "100644",
+      "blob": "311690e2fc93840e62e63936a336af370e83c59a"
+    },
+    {
+      "path": "Sources/Liquid/LiquidTemplateRegistry.swift",
+      "mode": "100644",
+      "blob": "8e1a3f87000b5942b36f9dd4f561ae81faf65319"
+    },
+    {
+      "path": "Sources/Liquid/LiquidValue.swift",
+      "mode": "100644",
+      "blob": "34381f6bffa39b735418e304175e944fa0389b8e"
+    },
+    {
+      "path": "Sources/Liquid/Rendering/Renderer+ControlFlow.swift",
+      "mode": "100644",
+      "blob": "2af600ca5e572477a02f3ad039967a1aac4048e0"
+    },
+    {
+      "path": "Sources/Liquid/Rendering/Renderer+CustomFilters.swift",
+      "mode": "100644",
+      "blob": "39e917470cb45225b677edae656285e13b0baef1"
+    },
+    {
+      "path": "Sources/Liquid/Rendering/Renderer+Expressions.swift",
+      "mode": "100644",
+      "blob": "0de6d93e6a449f30313af429e23619ece0c6740a"
+    },
+    {
+      "path": "Sources/Liquid/Rendering/Renderer+FilterHelpers.swift",
+      "mode": "100644",
+      "blob": "fab7a174b40c9733b4011977534eaebb8b269894"
+    },
+    {
+      "path": "Sources/Liquid/Rendering/Renderer+Filters.swift",
+      "mode": "100644",
+      "blob": "a3e4e0bf023821a6f66252428466b8fe326003b0"
+    },
+    {
+      "path": "Sources/Liquid/Rendering/Renderer+HostObjects.swift",
+      "mode": "100644",
+      "blob": "e356dbc5a5df5875cdf0620b8e5b820aeaadaa2e"
+    },
+    {
+      "path": "Sources/Liquid/Rendering/Renderer+ImmediateTemplates.swift",
+      "mode": "100644",
+      "blob": "6ced8abe92c7a866c423a7fb31a34ff508574282"
+    },
+    {
+      "path": "Sources/Liquid/Rendering/Renderer+NodeRendering.swift",
+      "mode": "100644",
+      "blob": "4f79df61f39e9fd5a541a6d4800b4f449beae5a6"
+    },
+    {
+      "path": "Sources/Liquid/Rendering/Renderer+SystemValues.swift",
+      "mode": "100644",
+      "blob": "2891fa0f877f1fc3c666e7d32b44115874ad975b"
+    },
+    {
+      "path": "Sources/Liquid/Rendering/Renderer+Utilities.swift",
+      "mode": "100644",
+      "blob": "c00a66d1e8fb72f0a287abac167f466d5b548d66"
+    },
+    {
+      "path": "Sources/Liquid/Rendering/Renderer.swift",
+      "mode": "100644",
+      "blob": "f03f44c218a499534047ff7b9a79ccd26de39fdf"
+    },
+    {
+      "path": "Sources/Liquid/Support/DateFormatting.swift",
+      "mode": "100644",
+      "blob": "ecf2790174a5ef2c3694f8b33c1e9e7eb4b566c9"
+    },
+    {
+      "path": "Sources/Liquid/Support/DateParsing.swift",
+      "mode": "100644",
+      "blob": "669ed0b5552abcb06251c72e01fb8780dce8d1dc"
+    },
+    {
+      "path": "Sources/Liquid/Support/HTMLEscape.swift",
+      "mode": "100644",
+      "blob": "bb6ba256c802bfba4ef8ea765a8538ae778c46b1"
+    },
+    {
+      "path": "Sources/Liquid/Support/InlineString.swift",
+      "mode": "100644",
+      "blob": "661862038c84f7f9e02b870da3e4a8929c4fc530"
+    },
+    {
+      "path": "Sources/Liquid/Support/LexerError.swift",
+      "mode": "100644",
+      "blob": "97c2f189a050cb71f75574d0439255549164a25e"
+    },
+    {
+      "path": "Sources/Liquid/Support/LiquidSpecialValue.swift",
+      "mode": "100644",
+      "blob": "3f58a86c94e5de27b00a3bcfeafade6cf2c8223d"
+    },
+    {
+      "path": "Sources/Liquid/Support/ParserError.swift",
+      "mode": "100644",
+      "blob": "0d2ab2c7bfce0730f480ced01234742f3f61a3a0"
+    },
+    {
+      "path": "Sources/Liquid/Support/RenderError.swift",
+      "mode": "100644",
+      "blob": "0fa0d1ac612b37f8876f88dd1ebc4390edb36504"
+    },
+    {
+      "path": "Sources/Liquid/Support/RubyDateParser.swift",
+      "mode": "100644",
+      "blob": "68ad24cff08ded8d2f99ab7bb9c67cc4e52d0122"
+    },
+    {
+      "path": "Sources/Liquid/Support/RuntimeEqualityKey.swift",
+      "mode": "100644",
+      "blob": "7e7bbb5a677a14bdaa73bf148c8f19b8c485a03b"
+    },
+    {
+      "path": "Sources/Liquid/Support/RuntimeError.swift",
+      "mode": "100644",
+      "blob": "6611f72d894343761b145c0d0b703662efebf2b6"
+    },
+    {
+      "path": "Sources/Liquid/Support/RuntimeObject.swift",
+      "mode": "100644",
+      "blob": "4851a5c89b5daa3f6cab79cad0ab48fc5d8afd81"
+    },
+    {
+      "path": "Sources/Liquid/Support/RuntimeSize.swift",
+      "mode": "100644",
+      "blob": "85e094342f0ddf8643000aafc8e7daf2d9264c37"
+    },
+    {
+      "path": "Sources/Liquid/Support/ScalarKey.swift",
+      "mode": "100644",
+      "blob": "81debd3badb9648d5f39c64acd738597b4d5f49f"
+    },
+    {
+      "path": "Sources/Liquid/Support/SourceLocation.swift",
+      "mode": "100644",
+      "blob": "1099b9102babf2f84184ba15b1b0cbaa0d5e64c7"
+    },
+    {
+      "path": "Sources/Liquid/Support/StandardFilters.swift",
+      "mode": "100644",
+      "blob": "2af67b759cd1ece0db410b385ffe902ae6e90acd"
+    },
+    {
+      "path": "Sources/Liquid/Support/StringUtils.swift",
+      "mode": "100644",
+      "blob": "ef0823d9dffc96e63569fd04f2a4352561b81a99"
+    },
+    {
+      "path": "Sources/Liquid/Support/TemplateLoader.swift",
+      "mode": "100644",
+      "blob": "9345526001dca85789b88ba695f38c4fcdbcf621"
+    },
+    {
+      "path": "Sources/Liquid/Support/TemplateValidation.swift",
+      "mode": "100644",
+      "blob": "3bf8d4a010708a339c69dcc9c9f69f44bc58a7e4"
+    },
+    {
+      "path": "Sources/Liquid/Syntax/ASTNode.swift",
+      "mode": "100644",
+      "blob": "6594b5fa379a7335c98d4514a7e5c5889f8874dc"
+    },
+    {
+      "path": "Sources/Liquid/Syntax/DiagnosticSourceOrigin.swift",
+      "mode": "100644",
+      "blob": "087ce1ac5bbccdea940e6b0def60fbd7fd1f5568"
+    },
+    {
+      "path": "Sources/Liquid/Syntax/Expression.swift",
+      "mode": "100644",
+      "blob": "f1f80519595b0f3968bdb369e03fc818dc3d2c04"
+    },
+    {
+      "path": "Sources/Liquid/Syntax/Lexer.swift",
+      "mode": "100644",
+      "blob": "01db47562d5baebe1ca48dd8a66f1f99344c02b5"
+    },
+    {
+      "path": "Sources/Liquid/Syntax/Parser.swift",
+      "mode": "100644",
+      "blob": "902673a748f90d84dde7c10677eb9a364cc5ac17"
+    },
+    {
+      "path": "Sources/Liquid/Syntax/Token.swift",
+      "mode": "100644",
+      "blob": "db38339a4be3e05d0fb85eec1d9ae0f8b5eac21b"
+    },
+    {
+      "path": "Sources/Liquid/Syntax/TokenType.swift",
+      "mode": "100644",
+      "blob": "9b5bd630e63b4e6d99278f346836e9907114b274"
+    },
+    {
+      "path": "Sources/LiquidCLI/CLICommandModel.swift",
+      "mode": "100644",
+      "blob": "96226906a38f6373d01bed0b5e8f5b76609d5fef"
+    },
+    {
+      "path": "Sources/LiquidCLI/CLIDiagnostics.swift",
+      "mode": "100644",
+      "blob": "0d60a2b4a0688ce29309e0e8990adf2f23458bfc"
+    },
+    {
+      "path": "Sources/LiquidCLI/CLIFileSafety.swift",
+      "mode": "100644",
+      "blob": "82076347698837bbe11807143f3cf3e1849968cf"
+    },
+    {
+      "path": "Sources/LiquidCLI/CLIReleaseIdentity.swift",
+      "mode": "100644",
+      "blob": "74c113b2c904f2833f670a91c8ece2a60f568317"
+    },
+    {
+      "path": "Sources/LiquidCLI/DependencyCommand.swift",
+      "mode": "100644",
+      "blob": "3f1b5fd97ebd29659574e9752650d47f2f759ab8"
+    },
+    {
+      "path": "Sources/LiquidCLI/LiquidCommand.swift",
+      "mode": "100644",
+      "blob": "68b8d6a217c7b81d9e667121ceba283804031e72"
+    },
+    {
+      "path": "Sources/LiquidCLI/MetricsFile.swift",
+      "mode": "100644",
+      "blob": "4a914f4367e5cb4fa0bd74977ba7e120d9142b83"
+    },
+    {
+      "path": "Tests/LiquidTests/APII01ReportTests.swift",
+      "mode": "100644",
+      "blob": "bb6ae8b031c522511895645d6493e8c6d612990c"
+    },
+    {
+      "path": "Tests/LiquidTests/APII02ProvenanceTests.swift",
+      "mode": "100644",
+      "blob": "193b3c95e365ec94ae62600ef96e0d7575f0db27"
+    },
+    {
+      "path": "Tests/LiquidTests/AdversarialTests.swift",
+      "mode": "100644",
+      "blob": "a524b4389712a11968827f04d0707bfc660ced21"
+    },
+    {
+      "path": "Tests/LiquidTests/AssignmentAndEmptyOutputTests.swift",
+      "mode": "100644",
+      "blob": "2dbd14b736a38178aac4abe86b34911b967b7385"
+    },
+    {
+      "path": "Tests/LiquidTests/AssignmentPrecheckCompatibilityTests.swift",
+      "mode": "100644",
+      "blob": "f7d55403404c4fb81202299b501b472b070d977b"
+    },
+    {
+      "path": "Tests/LiquidTests/AssignmentTargetTests.swift",
+      "mode": "100644",
+      "blob": "88784466bbdc09e69f40f66615f04d158fe4fd92"
+    },
+    {
+      "path": "Tests/LiquidTests/BlockAndPipeDiagnosticTests.swift",
+      "mode": "100644",
+      "blob": "c050bcf6cdeda698df95c7b28ef3c7ba1cc88236"
+    },
+    {
+      "path": "Tests/LiquidTests/BlockMarkupDiagnosticTests.swift",
+      "mode": "100644",
+      "blob": "12bac6140bb650ff9934a1343dac522287945c02"
+    },
+    {
+      "path": "Tests/LiquidTests/BlockRecoveryCompatibilityTests.swift",
+      "mode": "100644",
+      "blob": "f2d3415fecfbd25167f2656c1843890607f325b5"
+    },
+    {
+      "path": "Tests/LiquidTests/CLIDiagnosticProjectionTests.swift",
+      "mode": "100644",
+      "blob": "81d9f912b177cf79c95aa07024d0aa1242b50972"
+    },
+    {
+      "path": "Tests/LiquidTests/CancellationMaintenanceTests.swift",
+      "mode": "100644",
+      "blob": "2040898771e474f322757a8bc51032a93c1bcf3d"
+    },
+    {
+      "path": "Tests/LiquidTests/CaptureScopeCompatibilityTests.swift",
+      "mode": "100644",
+      "blob": "bf613b30f7fde913591ca77ce56d33e1ee0a7904"
+    },
+    {
+      "path": "Tests/LiquidTests/CaseReevaluationTests.swift",
+      "mode": "100644",
+      "blob": "dba05c863b405ca358a3db843ed6274643d772a6"
+    },
+    {
+      "path": "Tests/LiquidTests/CloseRoundDiagnosticTests.swift",
+      "mode": "100644",
+      "blob": "645ded13daa7478242b4c426100637a58bee20e2"
+    },
+    {
+      "path": "Tests/LiquidTests/CommaDiagnosticTests.swift",
+      "mode": "100644",
+      "blob": "4e2238d64cc00857837cdf1bcc56b922e65925d9"
+    },
+    {
+      "path": "Tests/LiquidTests/CommentDelimiterCompatibilityTests.swift",
+      "mode": "100644",
+      "blob": "6d613bc786bc4d9f60b5e11a6466b0ba21197061"
+    },
+    {
+      "path": "Tests/LiquidTests/ComparisonTokenDiagnosticTests.swift",
+      "mode": "100644",
+      "blob": "9a93e4b6069b0ac7df923b604c1f52d4168e165d"
+    },
+    {
+      "path": "Tests/LiquidTests/CustomFilterTests.swift",
+      "mode": "100644",
+      "blob": "72d16aedeb4ad2258ab2205630423983341c112c"
+    },
+    {
+      "path": "Tests/LiquidTests/CycleCompatibilityTests.swift",
+      "mode": "100644",
+      "blob": "84f99ff106b044fdaee1f1b726cbc3c7ca0bd39d"
+    },
+    {
+      "path": "Tests/LiquidTests/DateFormattingTests.swift",
+      "mode": "100644",
+      "blob": "1fef26d57c9b361c0232681be7cfda9e27c9cc16"
+    },
+    {
+      "path": "Tests/LiquidTests/DateNormalizationTests.swift",
+      "mode": "100644",
+      "blob": "01581097608041a77bd20aa8c2e0e7107f0089f9"
+    },
+    {
+      "path": "Tests/LiquidTests/DateParsingTests.swift",
+      "mode": "100644",
+      "blob": "84ce4357e051bb014ae284dedd2de67715234808"
+    },
+    {
+      "path": "Tests/LiquidTests/DeepParserStackTests.swift",
+      "mode": "100644",
+      "blob": "72151c3951a48b4b1744b13eb308f658893e210c"
+    },
+    {
+      "path": "Tests/LiquidTests/DependencyInspectionTests.swift",
+      "mode": "100644",
+      "blob": "5ae5c6af73db835d6ff41e6a08fcd9b302b60a0a"
+    },
+    {
+      "path": "Tests/LiquidTests/DiagnosticOriginTests.swift",
+      "mode": "100644",
+      "blob": "63eadb036e9b98495008591d56dc14da02ad79f7"
+    },
+    {
+      "path": "Tests/LiquidTests/DocDelimiterCompatibilityTests.swift",
+      "mode": "100644",
+      "blob": "231f0713b21952ec5e0cb967450b4d9808681a2f"
+    },
+    {
+      "path": "Tests/LiquidTests/DynamicIncludeAccessTests.swift",
+      "mode": "100644",
+      "blob": "56a66a67d9eec2bb930f2517229818bc32f03350"
+    },
+    {
+      "path": "Tests/LiquidTests/EngineTests.swift",
+      "mode": "100644",
+      "blob": "57df7d9ea301f3db51f91b73ac8ebc0ec605bfae"
+    },
+    {
+      "path": "Tests/LiquidTests/ExactMixedNumericOrderingTests.swift",
+      "mode": "100644",
+      "blob": "b4318c5668f0b4f096b295bd3651f8460ab13327"
+    },
+    {
+      "path": "Tests/LiquidTests/ExactPropertySortTests.swift",
+      "mode": "100644",
+      "blob": "20081c01f038e836c958338acf3a7d77e779018d"
+    },
+    {
+      "path": "Tests/LiquidTests/ExactRangeTests.swift",
+      "mode": "100644",
+      "blob": "6ca3783e229dc0f5da494e9c3d9d510de9f6a48f"
+    },
+    {
+      "path": "Tests/LiquidTests/ExactRegistryDependencyInspectionTests.swift",
+      "mode": "100644",
+      "blob": "e0ec6d6c4afb2fb97424a1775647d0fe46514bf6"
+    },
+    {
+      "path": "Tests/LiquidTests/ExactRegistryRenderingTests.swift",
+      "mode": "100644",
+      "blob": "8d1d7aad30f52d07d09248e870e6cfadf94b7167"
+    },
+    {
+      "path": "Tests/LiquidTests/ExactScalarSortTests.swift",
+      "mode": "100644",
+      "blob": "441157dfdebf47b8f45242b122229779235cad2f"
+    },
+    {
+      "path": "Tests/LiquidTests/ExpressionTokenDiagnosticTests.swift",
+      "mode": "100644",
+      "blob": "2bd98de0328f5cfb3bb36031bdb1983a7d20c314"
+    },
+    {
+      "path": "Tests/LiquidTests/FilterArgumentBoundaryTests.swift",
+      "mode": "100644",
+      "blob": "d56fd3f114ee2c3b22bd7aef59e7bad990d4f4af"
+    },
+    {
+      "path": "Tests/LiquidTests/FilterEdgeCompatibilityTests.swift",
+      "mode": "100644",
+      "blob": "15521df97a09c6261ec8a109204494c3c8cd1928"
+    },
+    {
+      "path": "Tests/LiquidTests/FilterStringCoercionTests.swift",
+      "mode": "100644",
+      "blob": "eac0e2c647b50503c28801f1ee71b38c323343a1"
+    },
+    {
+      "path": "Tests/LiquidTests/Fixtures/AssignmentTargetCases.json",
+      "mode": "100644",
+      "blob": "bd60f815fe103b6b6c64baf1c3439a42c615170a"
+    },
+    {
+      "path": "Tests/LiquidTests/Fixtures/CUSTOM_FILTERS.md",
+      "mode": "100644",
+      "blob": "b9de8c8f045d3c0b0896aeb88e1932e725715373"
+    },
+    {
+      "path": "Tests/LiquidTests/Fixtures/DiagnosticOriginControls.json",
+      "mode": "100644",
+      "blob": "02865f3f26bb19e4789c07464d5bba66b1487f24"
+    },
+    {
+      "path": "Tests/LiquidTests/Fixtures/LICENSE",
+      "mode": "100644",
+      "blob": "738458d887cf10cc5a8bd8652fe2c71323e8f150"
+    },
+    {
+      "path": "Tests/LiquidTests/Fixtures/LaxQuoteRecoveryCases.json",
+      "mode": "100644",
+      "blob": "780edc982c60a1787489268dac7d9e90ded2ca5f"
+    },
+    {
+      "path": "Tests/LiquidTests/Fixtures/QuotedStringReferenceCases.json",
+      "mode": "100644",
+      "blob": "c852a826e195765f0773fea78cd5f65946fda54c"
+    },
+    {
+      "path": "Tests/LiquidTests/Fixtures/R6ExpectedTokenCases.json",
+      "mode": "100644",
+      "blob": "dccaf4101351ec7683cf821c9d37df74d86b9102"
+    },
+    {
+      "path": "Tests/LiquidTests/Fixtures/README.md",
+      "mode": "100644",
+      "blob": "d2629b5628fd5fbcde65eeda4e9e42b2092c3d6e"
+    },
+    {
+      "path": "Tests/LiquidTests/Fixtures/SL21-02A4-ReviewedPolicy.json",
+      "mode": "100644",
+      "blob": "d1cba4f45587291f805a53ccf6b5323096f21b14"
+    },
+    {
+      "path": "Tests/LiquidTests/Fixtures/U3ExactGraphOracles.json",
+      "mode": "100644",
+      "blob": "ce2d40081e804b80c6e6e04c8527944f6dd888b4"
+    },
+    {
+      "path": "Tests/LiquidTests/Fixtures/WhenDiagnosticControls.json",
+      "mode": "100644",
+      "blob": "b130e53530472985c21a854a33aab8e832704f54"
+    },
+    {
+      "path": "Tests/LiquidTests/Fixtures/compatibility_probes.json",
+      "mode": "100644",
+      "blob": "2f01559e94011a0f988470be8647ddd4577e0622"
+    },
+    {
+      "path": "Tests/LiquidTests/Fixtures/custom_filters.json",
+      "mode": "100644",
+      "blob": "d10543a7991a5e7dcc43011f2a76e41d1f258a09"
+    },
+    {
+      "path": "Tests/LiquidTests/Fixtures/date_filter_cases.json",
+      "mode": "100644",
+      "blob": "2b1c7550698dfd6616e90b4cacb80b8716eb7fd7"
+    },
+    {
+      "path": "Tests/LiquidTests/Fixtures/golden_liquid.json",
+      "mode": "100644",
+      "blob": "0af8353af601e67f7e8aa03c34138c85f73b60c1"
+    },
+    {
+      "path": "Tests/LiquidTests/Fixtures/recovered_errors.json",
+      "mode": "100644",
+      "blob": "d3d3d43639e78c62551a4b43435b5b0d6d2a95ba"
+    },
+    {
+      "path": "Tests/LiquidTests/Fixtures/ruby_date_cases.json",
+      "mode": "100644",
+      "blob": "ad812bbb9f60b0de042372c3d86e8b10ec2667b9"
+    },
+    {
+      "path": "Tests/LiquidTests/Fixtures/ruby_date_parse_source.txt",
+      "mode": "100644",
+      "blob": "720624c02e338be6e52195a2ee051830ae09b1fd"
+    },
+    {
+      "path": "Tests/LiquidTests/GoldenTests.swift",
+      "mode": "100644",
+      "blob": "11117314f328d2071b16127ccd1849effd191478"
+    },
+    {
+      "path": "Tests/LiquidTests/HostObjectTests.swift",
+      "mode": "100644",
+      "blob": "aac1b1b4084782aeb16f09f518907074bc7202f4"
+    },
+    {
+      "path": "Tests/LiquidTests/IdentifierNumberDiagnosticTests.swift",
+      "mode": "100644",
+      "blob": "d085a3ad1ef97ffe8030e8c577d297810cb3acde"
+    },
+    {
+      "path": "Tests/LiquidTests/IdentifierStringDiagnosticTests.swift",
+      "mode": "100644",
+      "blob": "1d3a0285a3be99d80461d7bcb3451e8a4810271c"
+    },
+    {
+      "path": "Tests/LiquidTests/ImmediateTemplateTests.swift",
+      "mode": "100644",
+      "blob": "bcfca992b3bd18e46a492029b2609dd8c5ffe7a9"
+    },
+    {
+      "path": "Tests/LiquidTests/InlineCommentCompatibilityTests.swift",
+      "mode": "100644",
+      "blob": "d44f6b49b4267db5e8c567b70ed73aa96c3bceeb"
+    },
+    {
+      "path": "Tests/LiquidTests/InlineHashDiagnosticTests.swift",
+      "mode": "100644",
+      "blob": "17729241c33e9baf16546c56d71a6c72c7c4686a"
+    },
+    {
+      "path": "Tests/LiquidTests/InspectionTests.swift",
+      "mode": "100644",
+      "blob": "d0e33326d0ee8eccf4df5835e0deddd9312cd9ea"
+    },
+    {
+      "path": "Tests/LiquidTests/InterpolationTests.swift",
+      "mode": "100644",
+      "blob": "ae95a8bcb660669cf82a1e448af62ab8cf8aa3e2"
+    },
+    {
+      "path": "Tests/LiquidTests/LaxCaseMarkupTests.swift",
+      "mode": "100644",
+      "blob": "f426bdf58b5b1b27715132d557f61397e62c2141"
+    },
+    {
+      "path": "Tests/LiquidTests/LaxFilterScanningTests.swift",
+      "mode": "100644",
+      "blob": "158024bf239d4c4fb638c2b428d99ffe152c9672"
+    },
+    {
+      "path": "Tests/LiquidTests/LaxIdentifierFilterTests.swift",
+      "mode": "100644",
+      "blob": "266425a2ee514e59f8c59d50a8cd8ac3ee1b6f02"
+    },
+    {
+      "path": "Tests/LiquidTests/LaxIncompleteLookupTests.swift",
+      "mode": "100644",
+      "blob": "ad6eac19daf702741187e72874213ed585727b07"
+    },
+    {
+      "path": "Tests/LiquidTests/LaxNumericFragmentTests.swift",
+      "mode": "100644",
+      "blob": "97e5ab01b167daa1730cbec2efddba5814a294a0"
+    },
+    {
+      "path": "Tests/LiquidTests/LaxOutputTailTests.swift",
+      "mode": "100644",
+      "blob": "9f6ba00eb05585e915c0aabdfe70800a05587854"
+    },
+    {
+      "path": "Tests/LiquidTests/LaxQuoteRecoveryReferenceTests.swift",
+      "mode": "100644",
+      "blob": "f11214188075887003e3c71532d7186c6adf96dc"
+    },
+    {
+      "path": "Tests/LiquidTests/LaxUnknownConditionTests.swift",
+      "mode": "100644",
+      "blob": "baa39bf65418125f49c7f64e80e1144afd4f97db"
+    },
+    {
+      "path": "Tests/LiquidTests/LiquidSpecRegressionTests.swift",
+      "mode": "100644",
+      "blob": "546d6a504297f94b149ff4b9d40a13b85fc929de"
+    },
+    {
+      "path": "Tests/LiquidTests/LoopAttributeDiagnosticTests.swift",
+      "mode": "100644",
+      "blob": "9574514b9082583aff8a727fd37f1ea06f01a79f"
+    },
+    {
+      "path": "Tests/LiquidTests/LoopHeaderDiagnosticTests.swift",
+      "mode": "100644",
+      "blob": "e60219dfe376051955b1db1da8f3261fb5223e9b"
+    },
+    {
+      "path": "Tests/LiquidTests/LosslessStaticLookupTests.swift",
+      "mode": "100644",
+      "blob": "505de9639032b9527bb5915c882f47b33cdccb5f"
+    },
+    {
+      "path": "Tests/LiquidTests/MapStringCompatibilityTests.swift",
+      "mode": "100644",
+      "blob": "05b555be5c6167411c121ae6d40aa7de2d80dea2"
+    },
+    {
+      "path": "Tests/LiquidTests/MetricsTests.swift",
+      "mode": "100644",
+      "blob": "24eb6711c4d4240b00fbe824fbcd1fcce96c7423"
+    },
+    {
+      "path": "Tests/LiquidTests/NilComparisonTests.swift",
+      "mode": "100644",
+      "blob": "8f1ba658670448995e85eaecacc9bfc984752c51"
+    },
+    {
+      "path": "Tests/LiquidTests/NilTruncationTests.swift",
+      "mode": "100644",
+      "blob": "40388c520687ade0f03047f11cb4241a53f568c3"
+    },
+    {
+      "path": "Tests/LiquidTests/NumericTagDiagnosticTests.swift",
+      "mode": "100644",
+      "blob": "b101da97070bbf67f294b74b9a084f781303f9cf"
+    },
+    {
+      "path": "Tests/LiquidTests/ParserCancellationClosureTests.swift",
+      "mode": "100644",
+      "blob": "995d6af0fc704adcf5cf633aae5fba3e8d64172b"
+    },
+    {
+      "path": "Tests/LiquidTests/PartialArgumentCompatibilityTests.swift",
+      "mode": "100644",
+      "blob": "ec6248ca4f4bbf470ba3936ebff573d2ccb0a36d"
+    },
+    {
+      "path": "Tests/LiquidTests/PartialInterruptCompatibilityTests.swift",
+      "mode": "100644",
+      "blob": "d926acca84d5702305e444ac598958c57b7780cd"
+    },
+    {
+      "path": "Tests/LiquidTests/PublicContractTests.swift",
+      "mode": "100644",
+      "blob": "e50e7bb7a2b933359e064802ca94ba9e091c8dea"
+    },
+    {
+      "path": "Tests/LiquidTests/QualityPropertyTests.swift",
+      "mode": "100644",
+      "blob": "4e0ca8e297c019d8314cbd81da356ce19bc65075"
+    },
+    {
+      "path": "Tests/LiquidTests/QuotedLiteralReviewedTests.swift",
+      "mode": "100644",
+      "blob": "3f382c0e2da833f93adc7c223d80816244c6e2e7"
+    },
+    {
+      "path": "Tests/LiquidTests/QuotedMarkupSecurityTests.swift",
+      "mode": "100644",
+      "blob": "55e30832c88ab5ea4d7bcf78b9bf7c9b407ad4cd"
+    },
+    {
+      "path": "Tests/LiquidTests/QuotedStringCompatibilityTests.swift",
+      "mode": "100644",
+      "blob": "fec0b79fa903f780c96069aa75851d67d5f43c66"
+    },
+    {
+      "path": "Tests/LiquidTests/R6ExpectedTokenTests.swift",
+      "mode": "100644",
+      "blob": "44d81c1aa8c7cad454863153bce77117381ed49d"
+    },
+    {
+      "path": "Tests/LiquidTests/RangeExpectedTokenTests.swift",
+      "mode": "100644",
+      "blob": "0da34e210c3e51ce033e4b6d4003cf841cbc95dc"
+    },
+    {
+      "path": "Tests/LiquidTests/RangeIntegerDomainTests.swift",
+      "mode": "100644",
+      "blob": "634d33380283b04c3464838c5b2901b49a579835"
+    },
+    {
+      "path": "Tests/LiquidTests/RangePropertyTests.swift",
+      "mode": "100644",
+      "blob": "ed70c283bf794697b8c90b0ae53cb51ee66afbfa"
+    },
+    {
+      "path": "Tests/LiquidTests/ReconciledSystemCompatibilityTests.swift",
+      "mode": "100644",
+      "blob": "5da3ebd6f07bf27adf917e0801c54600b7595493"
+    },
+    {
+      "path": "Tests/LiquidTests/RecoveredDiagnosticTests.swift",
+      "mode": "100644",
+      "blob": "6316013dca261403986cb2aa6200b97e3829c12c"
+    },
+    {
+      "path": "Tests/LiquidTests/RecursionOperationalEvidenceTests.swift",
+      "mode": "100644",
+      "blob": "2e42f1d17674beff506459122e7bbfaa893e60cb"
+    },
+    {
+      "path": "Tests/LiquidTests/RegistryConformanceAuditTests.swift",
+      "mode": "100644",
+      "blob": "065842edb72d332bda53834cb1a756931ead8d65"
+    },
+    {
+      "path": "Tests/LiquidTests/RuntimeSemanticsTests.swift",
+      "mode": "100644",
+      "blob": "99cc884f19dc942a487d37644df0e9b29559a8fd"
+    },
+    {
+      "path": "Tests/LiquidTests/SelfScopeConformanceTests.swift",
+      "mode": "100644",
+      "blob": "671b86fcf2b849261dbf28390c709e18652f6e4e"
+    },
+    {
+      "path": "Tests/LiquidTests/SourceOwnershipSecurityTests.swift",
+      "mode": "100644",
+      "blob": "fb53a5ae3d83ddb00731d93e30a7d3ee9750a8e7"
+    },
+    {
+      "path": "Tests/LiquidTests/SplitConformanceTests.swift",
+      "mode": "100644",
+      "blob": "4e68883db73b060367a50b4b0d3774a67945ff87"
+    },
+    {
+      "path": "Tests/LiquidTests/StandardFilterBoundaryTests.swift",
+      "mode": "100644",
+      "blob": "832f6fa84a749e87d6f983e7e0807482da85df91"
+    },
+    {
+      "path": "Tests/LiquidTests/StandardFilterCoercionTests.swift",
+      "mode": "100644",
+      "blob": "7c138adbc76ec9dbb3d49686f48b0bbc9f929006"
+    },
+    {
+      "path": "Tests/LiquidTests/Strict2PunctuationTests.swift",
+      "mode": "100644",
+      "blob": "803f4c1786ee043445d43327e13046e458a8682d"
+    },
+    {
+      "path": "Tests/LiquidTests/SystemDescriptorAdmissionTests.swift",
+      "mode": "100644",
+      "blob": "66dcde87b6a898d487f2e695d4bc3c755525b07b"
+    },
+    {
+      "path": "Tests/LiquidTests/SystemEnvironmentAdmissionTests.swift",
+      "mode": "100644",
+      "blob": "0abac02caef7d113c1cc38811d20ef4170c7b5f1"
+    },
+    {
+      "path": "Tests/LiquidTests/SystemPolicyIdentityTests.swift",
+      "mode": "100644",
+      "blob": "87cba26ba613828f93da4f00b232fb29c940cfd0"
+    },
+    {
+      "path": "Tests/LiquidTests/SystemPrimaryOrderingTests.swift",
+      "mode": "100644",
+      "blob": "08de2d63d50675ca8c2d3ceb358bbd34e8969ad4"
+    },
+    {
+      "path": "Tests/LiquidTests/SystemRenderingTests.swift",
+      "mode": "100644",
+      "blob": "dc030e5d79ccfa398d4d1fcdfacae79dfd915db0"
+    },
+    {
+      "path": "Tests/LiquidTests/TableRowCompatibilityTests.swift",
+      "mode": "100644",
+      "blob": "38decb0b2b405fc22c2d93462904a5e37e168fae"
+    },
+    {
+      "path": "Tests/LiquidTests/TagBoundaryDiagnosticTests.swift",
+      "mode": "100644",
+      "blob": "bc792ed074ecbc6ef7c950a6b835c2ac740aa8c9"
+    },
+    {
+      "path": "Tests/LiquidTests/TemplateRegistryTests.swift",
+      "mode": "100644",
+      "blob": "0a12dabc6cb8ce6b0c9270f31d8cae51b7ea91fb"
+    },
+    {
+      "path": "Tests/LiquidTests/TestRendezvousGate.swift",
+      "mode": "100644",
+      "blob": "49ae593dee5696c1d08ecbc3c6641e60d9bd4958"
+    },
+    {
+      "path": "Tests/LiquidTests/TestSuspensionGate.swift",
+      "mode": "100644",
+      "blob": "cd4b29967a9417a2b00f1573941a8fa844a61e6e"
+    },
+    {
+      "path": "Tests/LiquidTests/TrailingTokenDiagnosticTests.swift",
+      "mode": "100644",
+      "blob": "849860ea07c448388101c5a3020b9eaa074f5a2a"
+    },
+    {
+      "path": "Tests/LiquidTests/UnclosedQuoteDiagnosticTests.swift",
+      "mode": "100644",
+      "blob": "a524da9e5a421a5ffa85d452ff3b6c75718bc317"
+    },
+    {
+      "path": "Tests/LiquidTests/UnterminatedMarkupTests.swift",
+      "mode": "100644",
+      "blob": "d39b791305d688dbc4c0908cdbf1ef22aa4d5d9b"
+    },
+    {
+      "path": "Tests/LiquidTests/WhenDiagnosticTests.swift",
+      "mode": "100644",
+      "blob": "9b92afd3d3389073b286b66187630a3bc47d3763"
+    },
+    {
+      "path": "Tests/LiquidTests/WhereAndLoopLookupTests.swift",
+      "mode": "100644",
+      "blob": "3bdcdf2211ac41f9b344ac2a99f1f297e5eac313"
+    },
+    {
+      "path": "Tests/LiquidTests/ZeroDivisionDiagnosticTests.swift",
+      "mode": "100644",
+      "blob": "fb09b7db54d106d8fb25f49cd7fa367369e7b893"
+    },
+    {
+      "path": "Tests/TestInventory.json",
+      "mode": "100644",
+      "blob": "4f191349d42b21d91b8b254068c47aa068eaa9bb"
+    },
+    {
+      "path": "Tests/U2CaseMap.json",
+      "mode": "100644",
+      "blob": "015e9d4a413f0f63eb0ddbdf09a1c994521061c1"
+    },
+    {
+      "path": "Tests/U3CaseMap.json",
+      "mode": "100644",
+      "blob": "f07ecf9cdb2c7a84ed7c36d411989b168e48df9b"
+    },
+    {
+      "path": "Tests/U4CaseMap.json",
+      "mode": "100644",
+      "blob": "30f6bec068c9ae90c7a948407add21b1ab974c5c"
+    },
+    {
+      "path": "Tests/U4Minimals.json",
+      "mode": "100644",
+      "blob": "dbdf6d81aee66d4e684fdac4afa56c462cf60632"
+    }
+  ],
+  "counts": {
+    "protectedBlobs": 208,
+    "sourceEntries": 81,
+    "testEntries": 126,
+    "productionSwiftFiles": 65,
+    "swiftTestFiles": 103,
+    "productionTemplateConstructorSites": 13,
+    "legacyLexerConstructorSites": 3,
+    "legacyParserConstructorSites": 2,
+    "directLegacyTestFiles": 3
+  },
+  "routes": [
+    {
+      "path": "Sources/Liquid/LiquidTemplate.swift",
+      "lines": [
+        39,
+        40,
+        41
+      ],
+      "role": "SOLE_PUBLIC_TEMPLATE_COMPILE_SEAM",
+      "constructors": {
+        "Lexer": 1,
+        "Parser": 1
+      },
+      "required": "Replace only after D1/D2 closure; native validated AST, anonymous or supplied original diagnostic identity."
+    },
+    {
+      "path": "Sources/Liquid/LiquidEngine.swift",
+      "lines": [
+        44,
+        69,
+        87,
+        174,
+        192,
+        455,
+        798,
+        800,
+        845
+      ],
+      "role": "ROOT_AND_EXACT_COMPILE_CONSUMERS",
+      "constructors": {
+        "LiquidTemplate": 9
+      },
+      "required": "Preserve source admission, eager order, parsed reuse, measurement, explicit mode/profile and report failure phase; pass original root/stored key where known."
+    },
+    {
+      "path": "Sources/Liquid/LiquidDependencyInspection.swift",
+      "lines": [
+        141
+      ],
+      "role": "RAW_DEPENDENCY_COMPILE",
+      "constructors": {
+        "LiquidTemplate": 1
+      },
+      "required": "Keep public errors and package CLI source capture; preserve original .root/.partial(storedKey)."
+    },
+    {
+      "path": "Sources/Liquid/Rendering/Renderer+ControlFlow.swift",
+      "lines": [
+        730
+      ],
+      "role": "LAZY_PARTIAL_COMPILE",
+      "constructors": {
+        "LiquidTemplate": 1
+      },
+      "required": "Preserve actual selected stored key, resolver, lazy timing, invocation cache and no eager side effects."
+    },
+    {
+      "path": "Sources/LiquidCLI/LiquidCommand.swift",
+      "lines": [
+        82,
+        94
+      ],
+      "role": "CLI_EAGER_ROOT_AND_PARTIAL_COMPILE",
+      "constructors": {
+        "LiquidTemplate": 2
+      },
+      "required": "Keep package-scoped source-aware seam and CLI exit/JSON/error contract; no separate parser."
+    },
+    {
+      "path": "Sources/Liquid/LiquidFilter.swift",
+      "lines": [
+        28
+      ],
+      "role": "CUSTOM_FILTER_NAME_LEXER_DEPENDENCY",
+      "constructors": {
+        "Lexer": 1
+      },
+      "required": "Share actual native filter-name grammar; exact byte spelling, predicate/hyphen/Unicode/reserved-token policy, protected aliases and duplicate rules; no synthetic template or callback execution."
+    },
+    {
+      "path": "Sources/Liquid/Syntax/Parser.swift",
+      "lines": [
+        2292,
+        2298
+      ],
+      "role": "REWRITTEN_LIQUID_LEGACY_ROUTE",
+      "constructors": {
+        "Lexer": 1,
+        "Parser": 1
+      },
+      "required": "Remove from linked production only after native liquid grammar and source-origin closure; historical comparator external."
+    }
+  ],
+  "legacyTestConsumers": [
+    {
+      "path": "Tests/LiquidTests/DiagnosticOriginTests.swift",
+      "lines": [
+        83,
+        93,
+        99,
+        107,
+        115
+      ],
+      "action": "Preserve typed lexical/original-byte witnesses through native diagnostic producer; keep historical controls external."
+    },
+    {
+      "path": "Tests/LiquidTests/R6ExpectedTokenTests.swift",
+      "lines": [
+        115,
+        117,
+        118,
+        153
+      ],
+      "action": "Native typed expected-token witness plus independent historical token oracle; retain token presentation checks."
+    },
+    {
+      "path": "Tests/LiquidTests/WhenDiagnosticTests.swift",
+      "lines": [
+        57,
+        59
+      ],
+      "action": "Replace direct legacy lexer diagnostic probe with native evidence; retain exact public reason/coordinates."
+    }
+  ],
+  "proposedExtraction": [
+    {
+      "source": "Tools/SourceParser/SourceParser.swift",
+      "sourceBlob": "14d2bcb923ba5567300eb515c35189fd52f03433",
+      "destination": "Sources/Liquid/Syntax/SourceOwned/SourceBuffer.swift and ParseBudget.swift",
+      "keep": [
+        "SPSourceIdentity",
+        "SPSourceIndex",
+        "SPSourceSpan",
+        "SPSourceBuffer",
+        "SONativeSourceAdmission",
+        "SONativeCursor",
+        "SPBoundedCursor",
+        "SPPhase",
+        "SPBudget",
+        "SPFailure",
+        "SPRecovery",
+        "SPExpressionOutcome",
+        "SPAssemblyContext shared helpers",
+        "identifierStart",
+        "isASCIISpace"
+      ],
+      "isolate": [
+        "SOFusedTextScan",
+        "SOFusedTextScanner",
+        "SPOwnedFrame",
+        "SPResult",
+        "SPBlockDirective",
+        "SPConditionalBlock",
+        "SPParser historical projector/condition harness",
+        "historical-only buffer initializer"
+      ]
+    },
+    {
+      "source": "Tools/SourceParser/FrameTape.swift",
+      "sourceBlob": "f8aaf5ce9ecb155f4094998e8b22ed76a6dcd03a",
+      "destination": "Sources/Liquid/Syntax/SourceOwned/FrameTape.swift",
+      "keep": [
+        "SOFrameEvent",
+        "SOOwnedPayload",
+        "SOExpressionReader",
+        "SORejectedOutputQuote",
+        "SOFrameTape.nativeFraming and ownership checks"
+      ],
+      "isolate": [
+        "fusedTextOnly",
+        "experimentalFraming",
+        "historical output authority and historical adapter branches"
+      ]
+    },
+    {
+      "source": "Tools/SourceParser/PrimaryExpression.swift",
+      "sourceBlob": "a3e9eb74eeadb802c1173894c72f1e2ed3555ac1",
+      "destination": "Sources/Liquid/Syntax/SourceOwned/ExpressionReader.swift",
+      "keep": [
+        "SPExpressionReader",
+        "shared primary machine",
+        "header operand grammar",
+        "typed diagnostic witnesses"
+      ],
+      "isolate": [
+        "historical policy-only branches"
+      ],
+      "open": "28 unsupported constructions, mode/profile/owner boundaries"
+    },
+    {
+      "source": "Tools/SourceParser/DirectAssembly.swift",
+      "sourceBlob": "08892744d9b80da38a3587755aa45ea9ce6a60b7",
+      "destination": "Sources/Liquid/Syntax/SourceOwned/Assembly.swift and Compile.swift",
+      "keep": [
+        "SONativeInvocation",
+        "SODirectAssembly (new preparatory type)",
+        "typed block stack",
+        "owned diagnostic projection"
+      ],
+      "isolate": [
+        "SOFusedInvocation",
+        "SPParser.parseDirect() adapter",
+        "harness-only hooks and returned tape/receipts from production compile result"
+      ],
+      "open": "Expose only validated AST and typed failure evidence from canonical internal compile entry"
+    },
+    {
+      "source": "Tools/SourceParser/Framing.swift",
+      "sourceBlob": "39d9bba3d4fe570c9a34b7bf78503073d44823e3",
+      "destination": null,
+      "keep": [],
+      "isolate": [
+        "Entire historical SPFramer and SPFramedDocument"
+      ]
+    }
+  ],
+  "openGates": [
+    "Integrated D1 replay archive on reviewBase; later executable frame quote boundary and all retained unsupported/tag policy dispositions.",
+    "Thread real DiagnosticSourceIdentity through native source admission and rejected quote/expected-token/lexical projection; publicError currently erases typed origin. Preserve report and CLI unavailable-extent policy until reviewed.",
+    "Use one depth/cancellation/parseWork-charged full AST validation, not uncharged unconditional second pass after conditional recovery validation. Ratify saturating derived parseWork; proposed .other(\"parseWork\") with compilation phase in report, existing LiquidError.limitExceeded and CLI exit 6; no new public limit case.",
+    "Remove LiquidFilter synthetic Lexer name validation and align actual native filter grammar, including predicate, hyphen, Unicode and context-sensitive/reserved identifier behavior.",
+    "Complete repository-wide tool/script/CI/Example caller inventory on target checkout, migrate retained probes or pin external historical builds. Current audit covers every tracked Swift source/test file, not all tool scripts.",
+    "Compiler-derived public API comparison against immutable pre-cutover commit; no new public symbols, removals or signature/conformance changes without explicit review. Source text scan is not a symbol graph or ABI test.",
+    "One production compile authority, zero Lexer/Parser construction or alternate frontend in compiled Liquid target, no fallback; retain diagnostic token descriptors if needed, not tokenizer.",
+    "Run focused package compile, external consumers, public root/partial/report/CLI routes; then exact SP05 release gates, no transfer of pre-cutover evidence."
+  ],
+  "verification": {
+    "method": "Exact GitHub blob read and static text reference scan of 65 production and 103 test Swift files; full protected tree equality to pre-cutover. Not compiled call-graph, symbol graph, binary attestation or toolchain execution.",
+    "sharedHelpersMoved": [
+      "validateConditionWork",
+      "validateRecoveryASTWork",
+      "location",
+      "TagParts",
+      "tagParts",
+      "identifier",
+      "skipSpace"
+    ],
+    "assemblyBodyByteIdentical": true,
+    "nativeInvocationNoSPParserReference": true,
+    "nativeAssemblyNoHistoricalFramerReference": true,
+    "localSyntheticSwiftSeam": "Swift 6.2.1 Linux compiled protocol extension typealias, shared mutating budget helper and defer transfer. Full target build not executed."
+  }
+}

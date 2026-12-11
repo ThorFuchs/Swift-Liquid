@@ -1,0 +1,15 @@
+/private/tmp/api01-continuation/probes/parsed__closed_system__hosts__metrics.swift:3:41: error: extra arguments at positions #2, #3 in call
+1 | import Liquid
+2 | func probe(engine: LiquidEngine, raw: String, parsed: LiquidTemplate, context: LiquidObject, registry: LiquidTemplateRegistry, hosts: [LiquidHostObject], resolver: LiquidTemplateNameResolver, environment: LiquidSystemEnvironment) async throws {
+3 |   _ = try await engine.renderWithMetrics(parsed, environment: environment, hostObjects: hosts, registry: registry)
+  |                                         `- error: extra arguments at positions #2, #3 in call
+4 | }
+5 | 
+
+/Users/thorfuchs/.codex/worktrees/api01/Swift-Liquid/Sources/Liquid/LiquidEngine.swift:403:17: note: 'renderWithMetrics(_:context:registry:syntaxMode:)' declared here
+401 |     /// - Returns: Complete output and successful metrics.
+402 |     /// - Throws: Syntax, admission, runtime, quota, cancellation or original host errors.
+403 |     public func renderWithMetrics(_ template: LiquidTemplate, context: LiquidObject = [:],
+    |                 `- note: 'renderWithMetrics(_:context:registry:syntaxMode:)' declared here
+404 |                        registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult {
+405 |         let execution = try await performExact(.parsed(template), context: context, registry: registry,
