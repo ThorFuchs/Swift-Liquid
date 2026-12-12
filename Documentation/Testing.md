@@ -80,14 +80,16 @@ including when the process exits unsuccessfully. Counts describe runner executio
 not successful Liquid renders: recovered reference errors and the 35 date-year
 policy boundaries retain their separate [conformance accounting](Conformance.md).
 
-The native lane repeats the 23 selected adversarial/cancellation/barrier functions
-twice under normal parallel execution, each with its own exact inventory. The
-full current baseline is 123 functions and 2,278 parameter cases; nonparameterized
-functions do not emit case events. Published 1.0–1.3.1 receipts remain unchanged.
-The thread selector is `concurrentRenders`; the repeat selector is
-`AdversarialTests|cancellation|suspension`. New members of those profiles must
-match their selector as well as the exact inventory. Admission rejects missing
-members even when the test process exits successfully.
+The current development inventory contains 466 functions and 2,558 parameter
+cases, including six nonparameterized fixture-cache controls. The native lane
+repeats the 47 selected adversarial/cancellation/barrier functions twice under
+normal parallel execution, each with its own exact inventory. The thread profile
+contains 34 functions: all 28 prior shared-engine concurrency functions and all
+six fixture-cache controls. The thread selector is
+`concurrentRenders|SuccessfulFixtureCacheTests`; the repeat selector remains
+`AdversarialTests|cancellation|suspension`. Published receipts, including those for
+3.0.0 (460 functions and 2,558 parameter cases), remain unchanged. Admission
+rejects missing members even when the test process exits successfully.
 
 `Scripts/check_test_evidence.py` rejects truncated, malformed, duplicated,
 reordered, incomplete and filtered evidence. Its separate dependency-free
@@ -99,6 +101,19 @@ conformance successes. Their raw streams, logs, commands and admission decisions
 are retained in the native lane's `runner-probe/` directory. Update the reviewed
 inventory alongside intentional test additions; never regenerate it automatically
 as part of qualification.
+
+## Immutable fixture loading
+
+`SuccessfulFixtureCache` is test-only synchronous single-flight memoization of
+immutable `Sendable` input data. Golden, compatibility, recovered-error and both
+date fixture loaders reuse the successful decoded snapshot within each test
+process. The loader must not suspend or reenter the cache. Errors and cancellation
+before publication do not poison the cache; a cancelled caller cannot consume a
+warm value. The six regression controls cover concurrent cold access, error
+retry, cancellation before loading, cancellation before publication, warm-hit
+cancellation and cached optional nil. These are harness controls, not additional
+Liquid conformance cases. Existing fixture bytes, test cases, expected outputs,
+engine calls, time limits and full parallel ASan execution remain unchanged.
 
 ## Noncooperative hosts
 
