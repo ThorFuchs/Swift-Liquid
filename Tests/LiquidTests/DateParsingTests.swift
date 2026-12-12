@@ -22,8 +22,10 @@ private enum DateCases {
             return DateCase(object: object)
         }
     }
-    static var grammar: Result<[DateCase], Error> { Result { try load("ruby_date_cases") } }
-    static var filters: Result<[DateCase], Error> { Result { try load("date_filter_cases") } }
+    private static let grammarCache = SuccessfulFixtureCache<[DateCase]>()
+    static var grammar: Result<[DateCase], Error> { Result { try grammarCache.value { try load("ruby_date_cases") } } }
+    private static let filtersCache = SuccessfulFixtureCache<[DateCase]>()
+    static var filters: Result<[DateCase], Error> { Result { try filtersCache.value { try load("date_filter_cases") } } }
     static var grammarIndices: Range<Int> { 0..<337 }
     static var filterIndices: Range<Int> { 0..<376 }
     static func grammarCase(at index: Int) throws -> DateCase {

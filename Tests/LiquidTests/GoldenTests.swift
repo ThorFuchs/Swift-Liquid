@@ -14,18 +14,21 @@ private struct GoldenCase: Sendable, CustomTestStringConvertible {
 }
 
 private enum GoldenFixtures {
+    private static let cache = SuccessfulFixtureCache<[GoldenCase]>()
     static var loaded: Result<[GoldenCase], Error> {
         Result {
-            guard let url = Bundle.module.url(forResource: "golden_liquid", withExtension: "json", subdirectory: "Fixtures") else {
-                throw CocoaError(.fileNoSuchFile)
-            }
-            let document = try LiquidValue(json: String(contentsOf: url, encoding: .utf8))
-            guard case .object(let root) = document, case .array(let cases) = root["tests"] else {
-                throw CocoaError(.fileReadCorruptFile)
-            }
-            return try cases.map { value in
-                guard case .object(let object) = value else { throw CocoaError(.fileReadCorruptFile) }
-                return GoldenCase(object: object)
+            try cache.value {
+                guard let url = Bundle.module.url(forResource: "golden_liquid", withExtension: "json", subdirectory: "Fixtures") else {
+                    throw CocoaError(.fileNoSuchFile)
+                }
+                let document = try LiquidValue(json: String(contentsOf: url, encoding: .utf8))
+                guard case .object(let root) = document, case .array(let cases) = root["tests"] else {
+                    throw CocoaError(.fileReadCorruptFile)
+                }
+                return try cases.map { value in
+                    guard case .object(let object) = value else { throw CocoaError(.fileReadCorruptFile) }
+                    return GoldenCase(object: object)
+                }
             }
         }
     }
@@ -38,14 +41,17 @@ private enum GoldenFixtures {
 }
 
 private enum CompatibilityProbes {
+    private static let cache = SuccessfulFixtureCache<[GoldenCase]>()
     static var loaded: Result<[GoldenCase], Error> {
         Result {
-            guard let url = Bundle.module.url(forResource: "compatibility_probes", withExtension: "json", subdirectory: "Fixtures") else { throw CocoaError(.fileNoSuchFile) }
-            let document = try LiquidValue(json: String(contentsOf: url, encoding: .utf8))
-            guard case .object(let root) = document, case .array(let cases) = root["tests"] else { throw CocoaError(.fileReadCorruptFile) }
-            return try cases.map { value in
-                guard case .object(let object) = value else { throw CocoaError(.fileReadCorruptFile) }
-                return GoldenCase(object: object)
+            try cache.value {
+                guard let url = Bundle.module.url(forResource: "compatibility_probes", withExtension: "json", subdirectory: "Fixtures") else { throw CocoaError(.fileNoSuchFile) }
+                let document = try LiquidValue(json: String(contentsOf: url, encoding: .utf8))
+                guard case .object(let root) = document, case .array(let cases) = root["tests"] else { throw CocoaError(.fileReadCorruptFile) }
+                return try cases.map { value in
+                    guard case .object(let object) = value else { throw CocoaError(.fileReadCorruptFile) }
+                    return GoldenCase(object: object)
+                }
             }
         }
     }
@@ -58,12 +64,15 @@ private enum CompatibilityProbes {
 }
 
 private enum RecoveredErrors {
+    private static let cache = SuccessfulFixtureCache<LiquidObject>()
     static var loaded: Result<LiquidObject, Error> {
         Result {
-            guard let url = Bundle.module.url(forResource: "recovered_errors", withExtension: "json", subdirectory: "Fixtures"),
-                  case .object(let root) = try LiquidValue(json: String(contentsOf: url, encoding: .utf8)),
-                  case .object(let tests) = root["tests"] else { throw CocoaError(.fileReadCorruptFile) }
-            return tests
+            try cache.value {
+                guard let url = Bundle.module.url(forResource: "recovered_errors", withExtension: "json", subdirectory: "Fixtures"),
+                      case .object(let root) = try LiquidValue(json: String(contentsOf: url, encoding: .utf8)),
+                      case .object(let tests) = root["tests"] else { throw CocoaError(.fileReadCorruptFile) }
+                return tests
+            }
         }
     }
 }

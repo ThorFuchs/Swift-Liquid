@@ -460,7 +460,13 @@
     "LiquidTests.SourceCompilationProjectionTests/parseWorkUsesExistingResourceAndExplicitCompilationBoundary()": null,
     "LiquidTests.SourceCompilationProjectionTests/syntaxAndOtherResourcesRetainExistingProjection()": null,
     "LiquidTests.SourceCompilationProjectionTests/cliRootPartialAndDependencyProjection()": null,
-    "LiquidTests.SourceCompilationProjectionTests/callbackThrownParseWorkRemainsForeignInBothPolicies()": null
+    "LiquidTests.SourceCompilationProjectionTests/callbackThrownParseWorkRemainsForeignInBothPolicies()": null,
+    "LiquidTests.SuccessfulFixtureCacheTests/concurrentCallersPublishOnlyOneSuccessfulLoad()": null,
+    "LiquidTests.SuccessfulFixtureCacheTests/failuresAreRetriedAndWarmHitsDoNotLoad()": null,
+    "LiquidTests.SuccessfulFixtureCacheTests/cancellationBeforeLoadingDoesNotPoisonCache()": null,
+    "LiquidTests.SuccessfulFixtureCacheTests/cancellationBeforePublicationDoesNotPoisonCache()": null,
+    "LiquidTests.SuccessfulFixtureCacheTests/cancellationOnWarmHitRetainsPublishedSuccess()": null,
+    "LiquidTests.SuccessfulFixtureCacheTests/optionalNilIsASuccessfulCachedValue()": null
   },
   "quotedReviewedFunctions": [
     "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()",
@@ -502,7 +508,13 @@
     "LiquidTests.TemplateRegistryTests/concurrentRendersAndRegistryResolutionShareOnlyImmutableInputs()",
     "LiquidTests.ExactRegistryRenderingTests/concurrentRendersKeepExactASTsBudgetsAndContextsInvocationOwned()",
     "LiquidTests.ExactRegistryDependencyInspectionTests/concurrentRendersAndExactGraphInspectionStayInvocationOwned()",
-    "LiquidTests.RegistryConformanceAuditTests/concurrentRendersAndRegistryAuditPreserveRequestIsolation()"
+    "LiquidTests.RegistryConformanceAuditTests/concurrentRendersAndRegistryAuditPreserveRequestIsolation()",
+    "LiquidTests.SuccessfulFixtureCacheTests/concurrentCallersPublishOnlyOneSuccessfulLoad()",
+    "LiquidTests.SuccessfulFixtureCacheTests/failuresAreRetriedAndWarmHitsDoNotLoad()",
+    "LiquidTests.SuccessfulFixtureCacheTests/cancellationBeforeLoadingDoesNotPoisonCache()",
+    "LiquidTests.SuccessfulFixtureCacheTests/cancellationBeforePublicationDoesNotPoisonCache()",
+    "LiquidTests.SuccessfulFixtureCacheTests/cancellationOnWarmHitRetainsPublishedSuccess()",
+    "LiquidTests.SuccessfulFixtureCacheTests/optionalNilIsASuccessfulCachedValue()"
   ],
   "adversarialFunctions": [
     "LiquidTests.APII01ReportTests/cancellationRemainsCancellation()",
@@ -548,6 +560,9 @@
     "LiquidTests.RegistryConformanceAuditTests/cancellationBeforeAdmissionAndDuringSuspendedCallbacksIsTerminal()",
     "LiquidTests.TestRendezvousGateTests/cancellationBeforeBarrierEntryReleasesSuspendedPeer()",
     "LiquidTests.TestRendezvousGateTests/cancellationDuringBarrierWaitReleasesAllPeers()",
-    "LiquidTests.TestRendezvousGateTests/cancellationFromThrowingBarrierParticipantDrainsPeers()"
+    "LiquidTests.TestRendezvousGateTests/cancellationFromThrowingBarrierParticipantDrainsPeers()",
+    "LiquidTests.SuccessfulFixtureCacheTests/cancellationBeforeLoadingDoesNotPoisonCache()",
+    "LiquidTests.SuccessfulFixtureCacheTests/cancellationBeforePublicationDoesNotPoisonCache()",
+    "LiquidTests.SuccessfulFixtureCacheTests/cancellationOnWarmHitRetainsPublishedSuccess()"
   ]
 }

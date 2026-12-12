@@ -155,7 +155,7 @@ def main():
             # inventory admission and sanitizer exit checks; select the runner.
             testing = ['--disable-xctest', '--enable-swift-testing'] if sys.platform.startswith('linux') else []
             run_tests(testing + ['--sanitize', 'address', '--scratch-path', '.build/address'], 'address')
-            run_tests(testing + ['--sanitize', 'thread', '--scratch-path', '.build/thread', '--filter', 'concurrentRenders'], 'thread', profile='thread')
+            run_tests(testing + ['--sanitize', 'thread', '--scratch-path', '.build/thread', '--filter', 'concurrentRenders|SuccessfulFixtureCacheTests'], 'thread', profile='thread')
         elif args.lane == 'quoted-literal-reviewed':
             run([sys.executable, '-B', 'Scripts/check_quoted_literal_review.py'], 'review-policy')
             run([sys.executable, '-B', 'Scripts/check_quoted_literal_review_contract.py'], 'review-policy-negative-controls')
