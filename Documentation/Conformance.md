@@ -1,6 +1,6 @@
 # Compatibility evidence
 
-## Frozen 3.0 correctness candidate
+## Published 3.0.0 correctness evidence
 
 The maintainer admitted G4 on 12 December 2026 for commit
 `8a5d7ebb3847db905a3e2303be7c170666035877`, tree
@@ -23,10 +23,11 @@ and [hosted correctness run 48755815800](https://github.com/ThorFuchs/Swift-Liqu
 - Compiler API comparisons preserve all 332 published 2.0.0 symbol identities
   and add 128, with no removed or changed declarations. This is not an ABI claim.
 
-These are exact-candidate correctness observations, not the qualification of
-a later documentation tree. Complete release admission separately requires
-controlled timing, review, packaging and maintainer authorization. All older
-observations below remain historical, bound to their own source and scope.
+All nine release lanes, the two controlled timing reviews, packaging,
+publication and fresh public-URL installation verification are closed for this
+source. See [3.0.0 release and evidence](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.0) and
+[G0–G7 closure](https://github.com/ThorFuchs/Swift-Liquid/pull/46). This does not qualify a later documentation tree.
+All older observations below remain historical, bound to their own source and scope.
 
 ## Swift-Liquid 3.0 integrated development evidence
 
@@ -56,13 +57,14 @@ native/targeted verification; excluding Ruby object transport is not proof
 of the corresponding Swift security property. Ruby-native reflection,
 non-string keys/cycles, foreign typed values, unsupported parser modes and
 Ruby resource-score semantics do not become supported through coercion.
-The existing portable scope remains the proposed release boundary; this
-record does not broaden admissions, change the five-conflict policy or
-authorize a waiver of an in-scope obligation.
+At this historical R7 checkpoint the existing portable scope was the proposed
+release boundary. The final dispositions are recorded in the published 3.0.0
+closure above; this historical record does not broaden admissions, change the
+five-conflict policy or authorize a waiver of an in-scope obligation.
 
 All counts in the historical sections below remain attached to their own
-recorded candidates. Final 3.0 claims require qualification on the actual
-post-merge frozen source.
+recorded candidates. The final 3.0.0 claims use the separate exact-source
+qualification above.
 
 ## Reviewed liquid-spec reference conflicts
 

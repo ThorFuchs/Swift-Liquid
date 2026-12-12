@@ -14,9 +14,10 @@ state. Explicit host capabilities expose only what the application registers.
 
 [Read the documentation →](https://thorfuchs.github.io/Swift-Liquid/)
 
-Maintained by [Thorsten Fuchs](https://github.com/ThorFuchs). Select a version
-from the [published releases](https://github.com/ThorFuchs/Swift-Liquid/releases).
-The [3.0 release notes](Documentation/Releases/3.0.0.md) describe source-owned
+**Current stable release: [3.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.0)** (12 December 2026).
+Published and verified through a fresh public-URL SwiftPM consumer and CLI build.
+Maintained by [Thorsten Fuchs](https://github.com/ThorFuchs).
+The [3.0 upgrade guide](Documentation/Releases/3.0.0.md) describes source-owned
 compilation, the new typed report API and migration from 2.0.0. See the
 [2.0.0 notes](Documentation/Releases/2.0.0.md) for the previous release.
 The documentation site tracks admitted `main` builds. Release assets include
@@ -55,7 +56,7 @@ the exact version; documentation on a later branch is not part of an older tag.
 | Root package dependencies | None; Foundation comes from the platform SDK |
 | License | Apache-2.0 original code, with retained upstream notices |
 
-The platform evidence is bound to the exact 3.0 candidate in
+The platform evidence is bound to the exact published 3.0.0 source in
 [PR #46](https://github.com/ThorFuchs/Swift-Liquid/pull/46). Simulator compilation
 does not establish device execution or runtime coverage on older Apple OS versions.
 WASI and browser execution are not qualified. The standalone schema qualification
@@ -64,9 +65,7 @@ tool uses [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON); applications li
 
 ## Installation
 
-Once 3.0.0 is published, add the package to `Package.swift` as shown below.
-Until then, use an available published version rather than an unpublished
-candidate version.
+Add the published package to your SwiftPM manifest's dependencies:
 
 ```swift
 .package(url: "https://github.com/ThorFuchs/Swift-Liquid.git", from: "3.0.0")
@@ -78,7 +77,10 @@ Then add the library product to your target:
 .product(name: "Liquid", package: "swift-liquid")
 ```
 
-For clean CLI checkout instructions, published-URL qualification and index status,
+In Xcode, use **File > Add Package Dependencies**, enter the repository URL
+above, select the 3.0 release line and add the `Liquid` library product to your
+target. Use an exact version requirement when you need reproducible resolution.
+For a source-built CLI, public-URL installation verification and index status,
 see [package discovery](Documentation/PackageDiscovery.md).
 
 See the complete [public consumer package](Examples/Consumer). The executable
@@ -287,8 +289,7 @@ with pinned sources and explicit evidence grades.
 The language authority is [Shopify's Liquid reference implementation](https://github.com/Shopify/liquid)
 and its [core language documentation](https://shopify.github.io/liquid/).
 Swift-Liquid targets that open-source core. The [independent liquid-spec track](Documentation/LQ1/README.md) retains the
-unmodified suite verdicts and reference evidence. On the exact 3.0 correctness
-candidate `8a5d7ebb3847db905a3e2303be7c170666035877`, 4,738 of 4,743 selected variants
+unmodified suite verdicts and reference evidence. On the published 3.0.0 source `8a5d7ebb3847db905a3e2303be7c170666035877`, 4,738 of 4,743 selected variants
 matched in a population of 5,112. Five unchanged
 [reviewed reference conflicts](https://github.com/Shopify/liquid-spec/issues/170)
 remain raw failures; 369 variants were not executed. The reviewed gate reports
@@ -333,8 +334,8 @@ and source identity. Review [methodology](Documentation/Performance.md),
 [released qualification archives](https://github.com/ThorFuchs/Swift-Liquid/releases).
 No inherited speedup, zero-overhead or process-memory claim is made.
 
-Historical results remain source-bound and separate from the current correctness
-candidate. See the [development operating policy](Documentation/Maintenance.md).
+Historical results remain source-bound and separate from the published 3.0.0
+qualification. See the [development operating policy](Documentation/Maintenance.md).
 A passing correctness workflow does not establish complete conformance or replace
 controlled timing, review and release admission.
 

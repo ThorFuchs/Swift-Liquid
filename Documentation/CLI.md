@@ -1,10 +1,16 @@
 # CLI reference
 
 Build with `swift build -c release --product liquid` from a checkout. To run the
-binary directly, use the directory reported by
-`swift build -c release --show-bin-path`; alternatively use
-`swift run -c release liquid --help`. The 3.0 candidate embeds
-`Swift-Liquid 3.0.0`; an embedded version is not proof of publication.
+binary directly, add the directory reported by SwiftPM to your shell's PATH:
+
+```sh
+export PATH="$(swift build -c release --show-bin-path):$PATH"
+liquid --version
+```
+
+Alternatively use `swift run -c release liquid --help`. The published 3.0.0
+source embeds `Swift-Liquid 3.0.0`. Verify the tag and source revision when
+reproducing a release; an embedded version alone is not proof of publication.
 A source build without a release identity reports `Swift-Liquid development`.
 Help is available at the root and on each canonical command.
 
@@ -21,6 +27,7 @@ A template path of `-` reads stdin. At most one input role may read stdin. Use `
 ```sh
 printf 'Hello, {{ name | escape }}!' > greeting.liquid
 printf '{"name":"Ada"}' > context.json
+mkdir -p partials
 liquid render greeting.liquid --data context.json
 liquid validate greeting.liquid --syntax-mode strict
 liquid inspect template greeting.liquid --format json

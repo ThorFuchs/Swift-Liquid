@@ -6,8 +6,9 @@ Install one library, supply a typed context and render a Liquid template.
 
 Swift-Liquid requires Swift tools/compiler 6.4 or later and Swift language mode 6.
 Add `https://github.com/ThorFuchs/Swift-Liquid.git` to your SwiftPM dependencies,
-select a released version and add the `Liquid` product to your target. The root
-package has no third-party dependencies. See the
+select [3.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.0) and add the `Liquid` product to your target.
+For Xcode projects, use File > Add Package Dependencies with the same repository
+URL. The root package has no third-party dependencies. See the
 [installation examples](https://github.com/ThorFuchs/Swift-Liquid#installation)
 for complete manifest fragments. The
 [package discovery guide](https://github.com/ThorFuchs/Swift-Liquid/blob/main/Documentation/PackageDiscovery.md)
@@ -15,12 +16,13 @@ provides clean CLI checkout commands, the published-URL installation gate and
 package-index status.
 
 The package declares macOS 14, iOS 17, tvOS 17, watchOS 10 and visionOS 1 minimums.
-The 3.0 correctness candidate completed native and safety qualification on
+The published 3.0.0 source completed native and safety qualification on
 macOS ARM64 and Ubuntu 24.04.5 LTS on x86_64 and ARM64, using Swift 6.4.2.
 Four Apple simulator SDKs have compilation gates; those are not device runtime
 tests. WASI and browser hosting are not qualified. The
 [G4 admission](https://github.com/ThorFuchs/Swift-Liquid/pull/46)
-identifies the exact candidate and evidence limits.
+identifies the exact release source and evidence limits. Fresh public-URL
+library and CLI installation was also verified after publication.
 
 ## Render typed values
 
