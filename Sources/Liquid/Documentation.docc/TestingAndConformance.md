@@ -29,8 +29,12 @@ The README's actual Swift fences are compiled and their documented output checke
 
 CLI regressions exercise files, stdout/stderr, operational failures and versioned
 reports. The isolated schema tool validates actual reports with Swift-JSON.
-AddressSanitizer runs the full suite; ThreadSanitizer covers the five mixed
-concurrency tests. Sanitizers supplement behavioral evidence.
+AddressSanitizer runs the full suite; ThreadSanitizer covers the selected
+shared-engine concurrency profile. The 3.0 candidate completed 460 functions
+and 2,558 parameterized cases in the full profile and 28 functions in the
+thread profile. Exact-source native/safety qualification covers macOS ARM64
+and Ubuntu x86_64/ARM64. Sanitizers supplement behavioral evidence and do not
+prove the absence of all latent defects.
 
 ## Read release qualification
 
@@ -82,9 +86,11 @@ Package-index acceptance and unqualified platform execution are separate observa
 
 The opt-in LQ1 development adapter runs portable suites from
 [Shopify/liquid-spec](https://github.com/Shopify/liquid-spec/tree/84bf25e0edbca5f7e530574788b0f875ab331f50)
-using only the public module. The broader independent gate currently fails with
-open parser, diagnostic and rendering differences. Transport exclusions and
-operational limits remain visible; none revises the immutable historical corpus
-or proves complete language compatibility. See the
+using only the public module. On the 3.0 correctness candidate, 4,738 of 4,743 selected variants matched;
+five reviewed reference conflicts remain raw failures and 369 of the 5,112
+variants were not executed. The reviewed gate reports zero unexpected failures.
+The [G4 admission](https://github.com/ThorFuchs/Swift-Liquid/pull/46) binds the
+counts to the frozen candidate. Exclusions, conflicts and historical observations
+remain visible; none proves complete language compatibility. See the
 [LQ1 verdict and reproduction](https://github.com/ThorFuchs/Swift-Liquid/blob/main/Documentation/LQ1/README.md)
 and [peer API crosswalk](https://github.com/ThorFuchs/Swift-Liquid/blob/main/Documentation/Comparisons/README.md).

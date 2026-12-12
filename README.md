@@ -4,8 +4,9 @@
 
 Render HTML, email, Markdown and configuration files with typed values, reusable
 parsed templates and Swift 6 concurrency. Supply partials and application filters
-explicitly, inspect templates before rendering, and opt into timing and budget
-metrics when you need them. Each operation owns its mutable state.
+explicitly, inspect templates before rendering, and opt into typed render reports,
+timing and budget metrics when you need them. Each operation owns its mutable
+state. Explicit host capabilities expose only what the application registers.
 
 [![CI](https://github.com/ThorFuchs/Swift-Liquid/actions/workflows/ci.yml/badge.svg)](https://github.com/ThorFuchs/Swift-Liquid/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/ThorFuchs/Swift-Liquid)](https://github.com/ThorFuchs/Swift-Liquid/releases/latest)
@@ -15,11 +16,16 @@ metrics when you need them. Each operation owns its mutable state.
 
 Maintained by [Thorsten Fuchs](https://github.com/ThorFuchs). Select a version
 from the [published releases](https://github.com/ThorFuchs/Swift-Liquid/releases).
-The [2.0.0 release notes](Documentation/Releases/2.0.0.md) describe the major
-version's compatibility changes. The [3.0.0 release notes](Documentation/Releases/3.0.0.md)
-describe the source-owned parser migration for the 3.0 candidate. `main` and the documentation site track ongoing
-development. Release assets include source, compiled DocC, qualification evidence
-and SHA-256 checksums for the exact version.
+The [3.0 release notes](Documentation/Releases/3.0.0.md) describe source-owned
+compilation, the new typed report API and migration from 2.0.0. See the
+[2.0.0 notes](Documentation/Releases/2.0.0.md) for the previous release.
+The documentation site tracks admitted `main` builds. Release assets include
+source, compiled DocC, qualification evidence and SHA-256 checksums bound to
+the exact version; documentation on a later branch is not part of an older tag.
+
+**Start here:** [Installation](#installation) · [First render](#render-a-template) ·
+[Render reports](#request-a-render-report) · [CLI](#use-the-cli) ·
+[Developer guides](Documentation/README.md) · [Upgrade to 3.0](Documentation/Releases/3.0.0.md)
 
 ## Why Swift-Liquid?
 
@@ -44,13 +50,15 @@ and SHA-256 checksums for the exact version.
 | Swift tools and compiler | 6.4 or later |
 | Swift language mode | 6 |
 | Declared Apple minimums | macOS 14, iOS 17, tvOS 17, watchOS 10, visionOS 1 |
-| Runtime qualification | macOS 27 with Swift 6.4; four simulator SDK compilation gates |
+| 3.0 correctness qualification | macOS ARM64, Ubuntu 24.04.5 LTS on x86_64 and ARM64, using Swift 6.4.2; four Apple simulator SDK compilation gates |
 | Package products | `Liquid` library and `liquid` executable |
 | Root package dependencies | None; Foundation comes from the platform SDK |
 | License | Apache-2.0 original code, with retained upstream notices |
 
-Simulator compilation is separate from device execution. Linux, WASI and browser
-hosting have no runtime qualification claim. The standalone schema qualification
+The platform evidence is bound to the exact 3.0 candidate in
+[PR #46](https://github.com/ThorFuchs/Swift-Liquid/pull/46). Simulator compilation
+does not establish device execution or runtime coverage on older Apple OS versions.
+WASI and browser execution are not qualified. The standalone schema qualification
 tool uses [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON); applications linking
 `Liquid` acquire no package dependencies.
 
@@ -125,7 +133,11 @@ print(report.output) // Hello, Ada!
 ```
 
 A report returns recovered diagnostics and optional metrics with completed output.
-Terminal failures and cancellation still throw. See the [report rendering guide](Documentation/ReportRendering.md).
+Check `report.hasErrors` or `report.diagnostics` before using recovered output.
+The default policy is `.fail`; known terminal engine failures in this API use
+`LiquidOperationFailure`. Cancellation and unexpected host failures propagate
+unchanged. Existing rendering overloads remain supported. See the
+[report rendering guide](Documentation/ReportRendering.md).
 
 ## Compose templates explicitly
 
@@ -237,17 +249,31 @@ or wall-clock guarantees. See [metrics](Documentation/Metrics.md) and
 
 ## Use the CLI
 
+From a checkout of an available release, build and run the executable with SwiftPM.
+For a first render, create two small inputs:
+
 ```sh
+printf 'Hello, {{ name | escape }}!' > greeting.liquid
+printf '{"name":"Ada"}' > context.json
 swift run -c release liquid render greeting.liquid --data context.json
+```
+
+The expected output is `Hello, Ada!`. For the following examples, supply your
+own `page.liquid` and partial directory.
+
+```sh
 swift run -c release liquid render page.liquid --data context.json --partials ./partials --output page.html
 swift run -c release liquid validate page.liquid
 swift run -c release liquid inspect template page.liquid --format json
 swift run -c release liquid inspect dependencies page.liquid --partials ./partials --format json
 ```
 
-The CLI writes rendered bytes to stdout or the requested file, diagnostics to
-stderr, and a nonzero exit status on operational failure. `--metrics PATH` writes
-an independent JSON metrics file. See [CLI usage and schemas](Documentation/CLI.md).
+The CLI writes rendered bytes to stdout or the requested file and diagnostics
+to stderr. `--diagnostics json` selects a bounded schema-1 diagnostic document;
+`--metrics PATH` writes an independent JSON metrics file. Exit codes distinguish
+usage, input, syntax, runtime, capacity and output failures. See
+[CLI usage and schemas](Documentation/CLI.md) and
+[migration from 2.0](Documentation/CLI-Migration-3.0.md).
 
 ## Coming from another Liquid engine?
 
@@ -260,14 +286,16 @@ with pinned sources and explicit evidence grades.
 
 The language authority is [Shopify's Liquid reference implementation](https://github.com/Shopify/liquid)
 and its [core language documentation](https://shopify.github.io/liquid/).
-Swift-Liquid targets that open-source core. The new [LQ1 independent liquid-spec
-track](Documentation/LQ1/README.md) retains the unmodified suite verdicts and reference evidence.
-The opt-in reviewed profile reports unexpected failures separately from five
-[documented reference conflicts](https://github.com/Shopify/liquid-spec/issues/170).
-On the recorded `57583aa` source snapshot, 4,682 cases matched, five mismatched
-for both Swift-Liquid and the pinned Ruby reference, and 425 were not executed.
-This is a scoped result, not complete Shopify conformance; [the audit](Documentation/Conformance.md)
-describes the reference conflicts and [each unexecuted case](Documentation/LQ1/UNEXECUTED-CASE-REVIEW.md).
+Swift-Liquid targets that open-source core. The [independent liquid-spec track](Documentation/LQ1/README.md) retains the
+unmodified suite verdicts and reference evidence. On the exact 3.0 correctness
+candidate `8a5d7ebb3847db905a3e2303be7c170666035877`, 4,738 of 4,743 selected variants
+matched in a population of 5,112. Five unchanged
+[reviewed reference conflicts](https://github.com/Shopify/liquid-spec/issues/170)
+remain raw failures; 369 variants were not executed. The reviewed gate reports
+zero unexpected failures. Exclusions and conflicts are not passes.
+See the [conformance record](Documentation/Conformance.md) and
+[G4 admission in PR #46](https://github.com/ThorFuchs/Swift-Liquid/pull/46).
+This is a scoped result, not complete Shopify conformance.
 Storefront objects, theme-only tags,
 inheritance, macros, platform data loaders, document rendering and hosting services
 remain outside this package's [language contract](Documentation/Language.md).
@@ -305,10 +333,10 @@ and source identity. Review [methodology](Documentation/Performance.md),
 [released qualification archives](https://github.com/ThorFuchs/Swift-Liquid/releases).
 No inherited speedup, zero-overhead or process-memory claim is made.
 
-Current independent development evidence retains known mismatches and operational
-limits. See the [source-bound conformance record](Documentation/Conformance.md)
-and [development operating policy](Documentation/Maintenance.md). A passing
-correctness workflow does not establish complete conformance or release readiness.
+Historical results remain source-bound and separate from the current correctness
+candidate. See the [development operating policy](Documentation/Maintenance.md).
+A passing correctness workflow does not establish complete conformance or replace
+controlled timing, review and release admission.
 
 ## Documentation and community
 

@@ -28,5 +28,5 @@ remain separate. Old dictionary methods retain their existing String identity.
 Literal first-candidate runtime selection agrees with graph selection. Findings
 also include unexecuted branches; dynamic includes and context-string retries
 are not predicted. No values, filters, callbacks, context or I/O are evaluated.
-Opaque names are not paths or authorization. CLI/Vapor migration, release and
-later conformance gates remain separate owner decisions.
+Opaque names are not paths or authorization. The CLI has its own documented
+directory-based inspection route; hosts choose the registry API explicitly.

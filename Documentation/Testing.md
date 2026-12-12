@@ -1,10 +1,13 @@
 # Adversarial tests and execution evidence
 
-Tests protect the released 1.0–1.3 contracts while keeping the root dependency graph
-empty. Run affected qualification through `Scripts/ci.py`; the native lane includes
-debug/release tests, repeated boundary tests, public consumers and CLI checks. The
-safety lane runs the full suite with AddressSanitizer and the fourteen shared-engine
-concurrency tests with ThreadSanitizer.
+Tests protect the released contracts and the 3.0 source-owned compiler while
+keeping the root dependency graph empty. Run affected qualification through
+`Scripts/ci.py`; the native lane includes debug/release tests, repeated boundary
+tests, public consumers and CLI checks. The safety lane runs the full suite
+(460 functions, 2,558 parameterized cases on the 3.0 candidate) with
+AddressSanitizer and the selected 28-function shared-engine concurrency profile
+with ThreadSanitizer. Counts are tied to the reviewed test inventory; they do not
+establish complete language conformance.
 
 ## Reproduce a boundary
 

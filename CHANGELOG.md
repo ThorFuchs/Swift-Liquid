@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Refresh developer guides, DocC navigation, CLI migration, security reporting and
+  source-bound platform/conformance documentation. No runtime or API change.
+  The 3.0 release candidate and its qualification remain bound to the original source.
+
 ## 3.0.0 — release candidate
 
 - Replace the production lexer/parser frontend with the single source-owned

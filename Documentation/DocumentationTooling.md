@@ -46,7 +46,7 @@ reference. All generated files stay outside Git.
 
 ## Keep examples and links honest
 
-All six runnable README Swift examples are committed as a separate public
+All eight runnable README Swift examples are committed as a separate public
 consumer. The first two Swift fences are installation fragments; subsequent
 fences are standalone programs within separate scopes. Their print statements
 include expected stdout. After editing an example:
@@ -58,7 +58,8 @@ python3 -B Scripts/ci.py --lane docs
 
 The lane compares the exact generated source, compiles and runs it, and checks
 stdout against the README. Compilation alone cannot certify an example's output.
-The five feature consumers still qualify the public integration contracts.
+The feature consumers qualify the public integration contracts; see the native
+lane for the full set of eight independent consumer packages.
 
 DocC warnings are errors. Site qualification checks required guide/data routes,
 client-rendered reference and navigator routes, local HTML links and assets,

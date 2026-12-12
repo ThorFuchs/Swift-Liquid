@@ -64,9 +64,11 @@ every required compiler. Recheck the live page before adding its badges.
 
 ## Platform claims
 
-Runtime qualification covers macOS 27 on the recorded Swift 6.4 host. The four Apple
-simulator-SDK gates establish compilation, not execution on devices or older OS
-versions. Declared deployment minimums remain macOS 14, iOS 17, tvOS 17, watchOS 10
-and visionOS 1. Linux, WASI and browser execution have no runtime qualification
-claim. Index badges, if added later, report the index's own observed matrix and
-must not replace these distinctions.
+The 3.0 correctness candidate completed native and safety qualification on
+macOS ARM64 and Ubuntu 24.04.5 LTS on x86_64 and ARM64 with Swift 6.4.2.
+See the exact-source [G4 admission](https://github.com/ThorFuchs/Swift-Liquid/pull/46)
+for environment identities and retained retries. The four Apple simulator-SDK
+gates establish compilation, not execution on devices or older OS versions.
+Declared deployment minimums remain macOS 14, iOS 17, tvOS 17, watchOS 10 and
+visionOS 1. WASI and browser execution are not qualified. Index badges, if added
+later, report the index's own observed matrix and must not replace these distinctions.

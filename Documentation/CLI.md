@@ -1,6 +1,12 @@
 # CLI reference
 
-Build with `swift build -c release`, then use the `liquid` executable. A source build without a release version reports `Swift-Liquid development`. Help is available at the root and on each canonical command.
+Build with `swift build -c release --product liquid` from a checkout. To run the
+binary directly, use the directory reported by
+`swift build -c release --show-bin-path`; alternatively use
+`swift run -c release liquid --help`. The 3.0 candidate embeds
+`Swift-Liquid 3.0.0`; an embedded version is not proof of publication.
+A source build without a release identity reports `Swift-Liquid development`.
+Help is available at the root and on each canonical command.
 
 | Command | Purpose |
 | --- | --- |
@@ -41,7 +47,7 @@ With `--diagnostics json`, stderr receives one schema-1 `liquid.diagnostics` JSO
 | 8 | Application-observed cancellation |
 | 70 | Internal or unexpected failure |
 
-Signal termination remains an operating-system signal event. The CLI has no recovery or fail-on-finding switch. See [the CLI migration guide](CLI-Migration-3.0.md), [inspection](Inspection.md) and [metrics](RenderMetrics.md).
+Signal termination remains an operating-system signal event. The CLI has no recovery or fail-on-finding switch. See [the CLI migration guide](CLI-Migration-3.0.md), [inspection](Inspection.md) and [metrics](Metrics.md).
 
 ## Release identity
 

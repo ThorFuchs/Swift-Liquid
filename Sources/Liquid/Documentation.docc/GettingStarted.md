@@ -15,8 +15,12 @@ provides clean CLI checkout commands, the published-URL installation gate and
 package-index status.
 
 The package declares macOS 14, iOS 17, tvOS 17, watchOS 10 and visionOS 1 minimums.
-Runtime qualification covers macOS 27; four simulator SDKs have compilation gates.
-Device execution, Linux, WASI and browser hosting have separate qualification needs.
+The 3.0 correctness candidate completed native and safety qualification on
+macOS ARM64 and Ubuntu 24.04.5 LTS on x86_64 and ARM64, using Swift 6.4.2.
+Four Apple simulator SDKs have compilation gates; those are not device runtime
+tests. WASI and browser hosting are not qualified. The
+[G4 admission](https://github.com/ThorFuchs/Swift-Liquid/pull/46)
+identifies the exact candidate and evidence limits.
 
 ## Render typed values
 
@@ -41,8 +45,11 @@ HTML. Supply partials by name instead of relying on implicit loading. Begin with
 
 ## Choose the operation you need
 
-- Render normally for complete output, or opt into recovered diagnostics.
-- Configure typed callbacks with <doc:CustomFilters>.
+- Render normally for complete output; choose <doc:ReportRendering> for typed
+  diagnostics, explicit composition, recovery and optional metrics.
+- Configure typed callbacks with <doc:CustomFilters> or expose explicit
+  application capabilities with <doc:HostCapabilities>.
+- Use <doc:ExactTemplateRegistry> when partial names need byte-exact identity.
 - Inspect syntactic reads with <doc:TemplateInspection>.
 - Inspect an explicit partial bundle with <doc:PartialDependencies>.
 - Collect elapsed durations and charged counts with <doc:RenderMetrics>.

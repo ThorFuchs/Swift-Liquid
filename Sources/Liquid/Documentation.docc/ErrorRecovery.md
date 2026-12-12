@@ -23,3 +23,9 @@ render. Each invocation owns its errors and scopes.
 Lax/strict assignments suppress error text while recording diagnostics; strict2
 emits it. Output expressions and `echo` emit error text. Resource exhaustion,
 unsupported values, cancellation and syntax errors still throw.
+
+For new integrations needing stable issue codes, phases, optional source/resource
+identity and a single explicit composition policy, see <doc:ReportRendering>.
+The report API complements, rather than replaces, these compatibility methods.
+A known terminal report failure is a ``LiquidOperationFailure``; an unexpected
+callback error or cancellation propagates unchanged.

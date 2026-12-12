@@ -1,70 +1,62 @@
-# Documentation
+# Swift-Liquid developer documentation
 
-Start with the [documentation site](https://thorfuchs.github.io/Swift-Liquid/),
-the [README](../README.md) and the [public consumer](../Examples/Consumer).
-The [DocC catalog](../Sources/Liquid/Documentation.docc) contains API reference and
-guides that are compiled from the public Swift symbol graph.
+Start with the [README](../README.md#installation) or the
+[Getting Started guide](../Sources/Liquid/Documentation.docc/GettingStarted.md).
+The [documentation site](https://thorfuchs.github.io/Swift-Liquid/) contains the
+compiled [API reference](https://thorfuchs.github.io/Swift-Liquid/documentation/liquid/)
+and the guides. Use an available release's compiled DocC archive for version-bound
+reference; the site tracks admitted development on `main`.
 
-| Guide | Purpose |
+## Start building
+
+| I want to… | Guide |
 | --- | --- |
-| [Documentation tooling](DocumentationTooling.md) | Public comment coverage, compiled examples, site routes and local previews |
-| [Contribution isolation](ContributionIsolation.md) | Hosted runner provenance, fork approval and publishing boundaries |
-| [Package discovery](PackageDiscovery.md) | Published-URL installation and index status |
-| [Quality sprints](QualityRoadmap.md) | Public quality work, acceptance gates and subsequent audits |
-| [Language](Language.md) | Syntax, standard surface, coercion, and compatibility boundaries |
-| [Errors](Errors.md) | Throwing and recovered output, diagnostics, and invocation ownership |
-| [Closed system environment](SystemEnvironment.md) | Opt-in resident values, representations and trust boundaries |
-| [Custom filters](CustomFilters.md) | Typed engine-scoped callbacks, arguments, admission and failures |
-| [Host properties](HostObjects.md) | Explicit asynchronous host-property bindings and their supported operations |
-| [Inspection](Inspection.md) | AST summary, syntactic references, limits and CLI JSON schema |
-| [Metrics](Metrics.md) | Opt-in elapsed durations, logical budget counts, recovery and CLI metrics schema |
-| [Application reuse](Reuse.md) | Retained root/partial bundles, explicit domain mapping and bounded application caches |
-| [Report rendering](ReportRendering.md) | Explicit composition, diagnostics and optional invocation metrics |
-| [Dates](Dates.md) | Input coercion, Gregorian arithmetic, fractions, offsets, and formatting |
-| [CLI](CLI.md) | Rendering files and JSON input, validation, analysis, options, and exit behavior |
-| [Architecture](Architecture/README.md) | Extraction, values, parser, renderer, and concurrency |
-| [Peer API crosswalk](Comparisons/README.md) | Pinned task-oriented API comparisons and evidence grades |
-| [LQ1-R3 runtime review](LQ1-R3/README.md) | Local runtime integration, case/size and adopted host-input semantics; historical deferral retained |
-| [LQ1-R2 triage](LQ1-R2/README.md) | Three bounded semantic repairs, diagnostic ledger and source-aware RFC |
-| [LQ1 independent conformance](LQ1/README.md) | Isolated liquid-spec tooling, exact failures and next review gate |
-| [Unexecuted case review](LQ1/UNEXECUTED-CASE-REVIEW.md) | Pinned case-by-case reasons and adapter boundaries |
-| [Local conformance console](ConformanceConsole.md) | Run the pinned JSON-RPC suite locally and inspect original case evidence |
-| [Conformance](Conformance.md) | Pinned fixtures, reference comparisons, counts, and limitations |
-| [Performance](Performance.md) | Repeatable release-mode measurements |
-| [1.3.1 benchmark review](PerformanceReview-1.3.1.md) | Prior flags, independent study and release review policy |
-| [Interpolation investigation](PerformanceReview-Interpolation.md) | Controls, rejected hypotheses and bounded synchronous execution |
-| [Caller and date investigation](PerformanceReview-CallerDate.md) | Executor diagnostics, retained variability and rejected formatter hypothesis |
-| [Recurring date investigation](PerformanceReview-RecurringDate.md) | Direct release comparisons, process CPU observations and unresolved historical flags |
-| [CPU and executor tracing](PerformanceReview-DateTracing.md) | Recorded execution paths, repaired symbol coverage, retained failures and unresolved date flags |
-| [Date-recognition CPU costs](PerformanceReview-DateRecognition.md) | Controlled component boundaries, typed audit controls, complete comparisons and unresolved flags |
-| [Parser operation costs](PerformanceReview-ParserOperations.md) | Normalization, matching, captures, original helpers and complete variability review |
-| [Targeted date optimizations](PerformanceReview-DateOptimizations.md) | Measured ASCII normalization, rejected matching candidate and [all 222 comparisons](PerformanceReview-DateOptimizations-Data.md) |
-| [Measured maintenance](MeasuredMaintenance.md) | Larger inputs, observed spread and cancellation response |
-| [Release plan](ReleasePlan.md) | Required gates for 1.0 and subsequent work |
-| [1.1 roadmap](Roadmap.md) | Adopted custom filters, template inspection, delivery sequence and release gates |
-| [1.2 roadmap](Roadmap-1.2.md) | Adopted opt-in render metrics, CLI JSON file, compatibility boundaries and qualification |
-| [1.3.1 release notes](Releases/1.3.1.md) | JSON depth and cancellation fixes, quality gates and retained measurements |
-| [3.0.0 release notes](Releases/3.0.0.md) | Source-owned compilation, upgrade notes and qualification boundaries |
-| [2.0.0 release notes](Releases/2.0.0.md) | Shopify compatibility, upgrade notes and qualification boundaries |
-| [1.3.0 release notes](Releases/1.3.0.md) | Additive dependency tooling, compatibility, measurements and release assets |
-| [Exact registry graphs](ExactRegistryDependencies.md) | Two exact-name overloads, atomic admission and runtime parity |
-| [Dependency inspection](Dependencies.md) | Bounded explicit-bundle graph, findings, capacities and CLI schema |
-| [1.3 roadmap](Roadmap-1.3.md) | Adopted bounded partial-dependency inspection, explicit CLI mode and acceptance gates |
-| [2.1 roadmap](Roadmap-2.1.md) | Host-object conformance work and the outstanding 2.0.0 performance assessment |
-| [Upstream feature review](Architecture/UpstreamFeatureReview.md) | RhoeLiquid capabilities, implementation findings and scope decisions |
+| Install the library or CLI | [Package discovery](PackageDiscovery.md) |
+| Render and reuse templates | [Application reuse](Reuse.md) · [Rendering and partials](../Sources/Liquid/Documentation.docc/RenderingAndPartials.md) |
+| Work with typed inputs | [Values and JSON](../Sources/Liquid/Documentation.docc/ValuesAndJSON.md) |
+| Choose error handling, composition and metrics | [Report rendering](ReportRendering.md) · [Errors](Errors.md) · [Metrics](Metrics.md) |
+| Expose application functionality | [Custom filters](CustomFilters.md) · [Host properties and capabilities](HostObjects.md) |
+| Inspect a template or dependency graph | [Inspection](Inspection.md) · [Dependencies](Dependencies.md) |
+| Preserve byte-exact partial names | [Registry](ExactTemplateRegistry.md) · [Rendering](ExactRegistryRendering.md) · [Dependency graphs](ExactRegistryDependencies.md) |
+| Use the CLI or migrate scripts | [CLI](CLI.md) · [3.0 migration](CLI-Migration-3.0.md) |
 
-Run `python3 Scripts/ci.py --lane docs` to compile the catalog. Generated files go
-under Artifacts and remain outside source control.
+## Language, safety and compatibility
 
-- [Maintained development and CI operations](Maintenance.md)
+- [Language contract](Language.md), [assignment targets](AssignmentTargets.md), [date behavior](Dates.md), and [closed system environment](SystemEnvironment.md).
+- [Limits and concurrency](../Sources/Liquid/Documentation.docc/LimitsAndConcurrency.md), [security reporting](../SECURITY.md), and [support](../SUPPORT.md).
+- [Peer API crosswalk](Comparisons/README.md) and [conformance evidence](Conformance.md).
 
-## Exact-name registry
+## Upgrading and examples
 
-[Exact template registry](ExactTemplateRegistry.md) documents the additive U1
-registry and resolver. [Exact registry rendering](ExactRegistryRendering.md)
-describes the additive U2 runtime bridge. [Exact registry graphs](ExactRegistryDependencies.md)
-documents the two additive U3 inspection overloads. The explicit registry and
-the dictionary APIs use distinct partial-name policies; see the [language contract](Language.md)
-for the current dictionary behavior.
+Read the [3.0 upgrade notes](Releases/3.0.0.md) and [change register](Releases/3.0-Change-Register.md).
+The eight independent public consumer packages cover
+[rendering](../Examples/Consumer), [filters](../Examples/FiltersConsumer),
+[inspection](../Examples/InspectionConsumer), [metrics](../Examples/MetricsConsumer),
+[dependencies](../Examples/DependencyConsumer), [registries](../Examples/RegistryConsumer),
+[exact registries](../Examples/ExactRegistryConsumer), and [reports](../Examples/ReportConsumer).
+The [README consumer](../Examples/READMEConsumer) separately compiles the README examples.
 
-The local [U4-Q independent audit](U4-Q/README.md) separates measured conformance failures from registry API regression qualification.
+Previous release notes: [2.0.0](Releases/2.0.0.md) · [1.3.1](Releases/1.3.1.md) ·
+[1.3.0](Releases/1.3.0.md) · [1.2.0](Releases/1.2.0.md) · [1.1.0](Releases/1.1.0.md).
+See the [changelog](../CHANGELOG.md) for release history.
+
+## Contributing and engineering evidence
+
+The following records are for contributors and maintainers. Historical observations,
+proposals and checkpoints are not current API guidance.
+
+- [Contributing](../CONTRIBUTING.md), [architecture](Architecture/README.md),
+  [extraction provenance](Architecture/ExtractionManifest.json), [documentation tooling](DocumentationTooling.md),
+  [contribution isolation](ContributionIsolation.md), [testing](Testing.md),
+  [maintenance and CI](Maintenance.md), [quality sprints](QualityRoadmap.md) and [release plan](ReleasePlan.md).
+- [Independent suite](LQ1/README.md), [local conformance console](ConformanceConsole.md),
+  [historical unexecuted-case review](LQ1/UNEXECUTED-CASE-REVIEW.md), [LQ1-R2 triage](LQ1-R2/README.md),
+  [LQ1-R3 review](LQ1-R3/README.md) and [U4-Q registry audit](U4-Q/README.md).
+- [Performance methodology](Performance.md) and [measured maintenance](MeasuredMaintenance.md):
+  historical reviews [1.3.1](PerformanceReview-1.3.1.md), [interpolation](PerformanceReview-Interpolation.md),
+  [caller/date](PerformanceReview-CallerDate.md), [recurring date](PerformanceReview-RecurringDate.md),
+  [CPU/executor tracing](PerformanceReview-DateTracing.md), [date recognition](PerformanceReview-DateRecognition.md),
+  [parser operations](PerformanceReview-ParserOperations.md) and [date optimizations](PerformanceReview-DateOptimizations.md)
+  ([data](PerformanceReview-DateOptimizations-Data.md)).
+- Historical roadmaps: [1.1](Roadmap.md), [1.2](Roadmap-1.2.md), [1.3](Roadmap-1.3.md),
+  [2.1](Roadmap-2.1.md) and [upstream feature review](Architecture/UpstreamFeatureReview.md).

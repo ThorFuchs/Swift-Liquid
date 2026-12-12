@@ -5,10 +5,14 @@ There are no third-party package dependencies. The adaptation starts from
 RhoeLiquid commit `9e52492671bc31741932811fe689a86fed76be69`; the extraction
 manifest records source paths and original file hashes.
 
-The public boundary is deliberately small: `LiquidValue`, ordered `LiquidObject`,
-`LiquidTemplate`, `LiquidEngine`, syntax modes, finite limits, public errors, and diagnostic render results.
-Values, engines, and templates use checked Sendable conformance. The adapted
-lexer, parser, AST, evaluator, and utility types are internal implementation details.
+The public boundary is explicit: typed values and contexts, reusable templates,
+engines, filters, registered host capabilities, partial composition, inspection,
+finite limits and typed report/diagnostic results. Values, engines and templates
+use checked Sendable conformance. The 3.0 production frontend compiles original
+UTF-8 through a single source-owned path to a validated internal AST; the historical
+lexer and parser are retained only as test/tool comparators, never a runtime fallback.
+The AST, evaluator and supporting types remain internal implementation details.
+See the [3.0 notes](../Releases/3.0.0.md) and [report API](../ReportRendering.md).
 
 Each render creates its own renderer and budget. No actor serializes unrelated
 render operations; no mutable cache or registry is shared between callers.

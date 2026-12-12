@@ -17,10 +17,10 @@ let selected = try names.resolve("card")
 // selected?.name is the stored spelling "card.liquid".
 ```
 
-The development U2 runtime APIs connect this primitive to the existing renderer;
-see <doc:ExactRegistryRendering>. Existing `templates:` APIs retain legacy identity.
-Exact dependency inspection is available in the local U3 checkpoint. Vapor migration remains a separate gate. Registry
-construction alone still does not qualify content for rendering.
+Exact-name rendering and dependency inspection use the registry's stored-name
+authority; see <doc:ExactRegistryRendering> and <doc:ExactRegistryDependencies>.
+Existing `templates:` APIs retain their separate String identity policy.
+Registry construction alone does not qualify content for rendering.
 
 ## Limits and ownership
 
