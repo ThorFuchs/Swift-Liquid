@@ -16,7 +16,7 @@ private struct WhenDiagnosticControl: Decodable, Sendable {
 
 private func whenDiagnosticControls() throws -> [WhenDiagnosticControl] {
     struct Controls: Decodable { let rubyPin: String; let cases: [WhenDiagnosticControl] }
-    let url = try #require(Bundle.module.url(forResource: "WhenDiagnosticControls", withExtension: "json", subdirectory: "Fixtures"))
+    let url = try #require(fixtureURL("WhenDiagnosticControls"))
     let controls = try JSONDecoder().decode(Controls.self, from: Data(contentsOf: url))
     #expect(controls.rubyPin == "4e39ae4cc3da73921923c0669e0fc84a66b2f696")
     #expect(controls.cases.count == 20)

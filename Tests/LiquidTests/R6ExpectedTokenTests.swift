@@ -16,7 +16,7 @@ private struct R6Case: Decodable, Sendable {
 
 private func r6Cases() throws -> [R6Case] {
     struct Fixture: Decodable { let specPin: String; let rubyPin: String; let cases: [R6Case] }
-    let url = try #require(Bundle.module.url(forResource: "R6ExpectedTokenCases", withExtension: "json", subdirectory: "Fixtures"))
+    let url = try #require(fixtureURL("R6ExpectedTokenCases"))
     let f = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url))
     #expect(f.specPin == "84bf25e0edbca5f7e530574788b0f875ab331f50")
     #expect(f.rubyPin == "4e39ae4cc3da73921923c0669e0fc84a66b2f696")

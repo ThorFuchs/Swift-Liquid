@@ -13,7 +13,7 @@ private struct AssignmentCase: Decodable, Sendable {
 }
 
 private func assignmentCases(original: Bool) throws -> [AssignmentCase] {
-    let url = try #require(Bundle.module.url(forResource: "AssignmentTargetCases", withExtension: "json", subdirectory: "Fixtures"))
+    let url = try #require(fixtureURL("AssignmentTargetCases"))
     let rows = try JSONDecoder().decode([AssignmentCase].self, from: Data(contentsOf: url))
     #expect(rows.count == 141)
     return rows.filter { $0.original == original }

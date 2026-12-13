@@ -16,7 +16,7 @@ private struct OriginControls: Decodable {
     let rubyPin: String
 }
 private func originControls() throws -> [OriginControl] {
-    let url = try #require(Bundle.module.url(forResource: "DiagnosticOriginControls", withExtension: "json", subdirectory: "Fixtures"))
+    let url = try #require(fixtureURL("DiagnosticOriginControls"))
     let values = try JSONDecoder().decode(OriginControls.self, from: Data(contentsOf: url))
     #expect(values.rubyPin == "4e39ae4cc3da73921923c0669e0fc84a66b2f696")
     #expect(values.cases.count == 14)

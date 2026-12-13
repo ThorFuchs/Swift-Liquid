@@ -26,7 +26,7 @@ private final class OwnershipCounts: @unchecked Sendable {
 struct SourceOwnershipSecurityTests {
     @Test(arguments: [LiquidSyntaxMode.lax, .strict, .strict2])
     func wellFormedLiteralBytesMatchReference(mode: LiquidSyntaxMode) async throws {
-        let url = try #require(Bundle.module.url(forResource: "QuotedStringReferenceCases", withExtension: "json", subdirectory: "Fixtures"))
+        let url = try #require(fixtureURL("QuotedStringReferenceCases"))
         let fixture = try JSONDecoder().decode(LiteralByteFixture.self, from: Data(contentsOf: url))
         let excluded = Set(["single_escaped_delimiter", "double_escaped_delimiter", "single_unterminated", "double_unterminated"])
         let cases = fixture.cases.filter { $0.mode == mode.rawValue && !excluded.contains($0.name) }
