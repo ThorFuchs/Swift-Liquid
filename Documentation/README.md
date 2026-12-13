@@ -49,14 +49,9 @@ proposals and checkpoints are not current API guidance.
   [extraction provenance](Architecture/ExtractionManifest.json), [documentation tooling](DocumentationTooling.md),
   [contribution isolation](ContributionIsolation.md), [testing](Testing.md),
   [maintenance and CI](Maintenance.md), [quality sprints](QualityRoadmap.md) and [release plan](ReleasePlan.md).
-- [Independent suite](LQ1/README.md), [local conformance console](ConformanceConsole.md),
-  [historical unexecuted-case review](LQ1/UNEXECUTED-CASE-REVIEW.md), [LQ1-R2 triage](LQ1-R2/README.md),
-  [LQ1-R3 review](LQ1-R3/README.md) and [U4-Q registry audit](U4-Q/README.md).
-- [Performance methodology](Performance.md) and [measured maintenance](MeasuredMaintenance.md):
-  historical reviews [1.3.1](PerformanceReview-1.3.1.md), [interpolation](PerformanceReview-Interpolation.md),
-  [caller/date](PerformanceReview-CallerDate.md), [recurring date](PerformanceReview-RecurringDate.md),
-  [CPU/executor tracing](PerformanceReview-DateTracing.md), [date recognition](PerformanceReview-DateRecognition.md),
-  [parser operations](PerformanceReview-ParserOperations.md) and [date optimizations](PerformanceReview-DateOptimizations.md)
-  ([data](PerformanceReview-DateOptimizations-Data.md)).
-- Historical roadmaps: [1.1](Roadmap-1.1.md), [1.2](Roadmap-1.2.md), [1.3](Roadmap-1.3.md),
-  [2.1](Roadmap-2.1.md) and [upstream feature review](Architecture/UpstreamFeatureReview.md).
+- [Independent suite](LQ1/README.md), [local conformance console](ConformanceConsole.md)
+  and [historical unexecuted-case review](LQ1/UNEXECUTED-CASE-REVIEW.md).
+- [Performance methodology](Performance.md), [measured maintenance](MeasuredMaintenance.md)
+  and the [upstream feature review](Architecture/UpstreamFeatureReview.md).
+- [Engineering records](Records/README.md): completed performance investigations,
+  earlier release roadmaps and closed conformance reviews (LQ1-R2 to R6, U4-Q).

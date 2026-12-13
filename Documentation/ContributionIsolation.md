@@ -47,9 +47,12 @@ matching pin in `Scripts/workflow_policy.py`.
 ## Correctness, measurements and documentation
 
 Routine PR, main and manual correctness runs execute native, safety, docs,
-reference, platforms and installation, then the full clean archive lane. The
-always-run `Repository correctness` job accepts only successful qualification and
-archive dependencies. Failed, missing, skipped, cancelled and neutral work cannot
+reference, platforms and installation, then the full clean archive lane. In
+parallel, `Swift 6.4 / Linux native` runs the native lane on a GitHub-hosted
+`ubuntu-24.04` x86_64 runner inside the official Swift 6.4.2 Ubuntu 24.04 image,
+pinned by digest. The job installs only Ubuntu's `python3` and `ruby` packages.
+The always-run `Repository correctness` job accepts only successful qualification,
+Linux and archive dependencies. Failed, missing, skipped, cancelled and neutral work cannot
 be accepted by its program. The exact emitted check context must be observed on
 an actual hosted run before branch protection requires it. Local semantic tests
 are evidence about the policy; they do not install repository protection.

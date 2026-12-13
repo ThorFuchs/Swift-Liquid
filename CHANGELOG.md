@@ -12,6 +12,11 @@
   and a supported-versions table in SECURITY.md. Strip trailing spaces from
   library sources and rename the historical 1.1 roadmap to `Roadmap-1.1.md`.
   No runtime or API change.
+- Run the native lane on every pull request and `main` push on Ubuntu 24.04 x86_64
+  with the digest-pinned Swift 6.4.2 image; `Repository correctness` now requires it.
+- Move completed performance investigations, earlier release roadmaps and closed
+  conformance reviews (LQ1-R2 to R6, U4-Q) to `Documentation/Records/` with an
+  index, so the documentation root holds current guides and process documents.
 
 ## [3.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.0) — 2026-12-12
 
@@ -167,7 +172,7 @@
 - Avoid repeated failed bridge casts for native strings at custom-filter boundaries,
   preserving typed values, exact text and cumulative admission budgets.
 
-- Adopt the [1.3 roadmap](Documentation/Roadmap-1.3.md) and add bounded source/parsed
+- Adopt the [1.3 roadmap](Documentation/Records/Roadmaps/Roadmap-1.3.md) and add bounded source/parsed
   partial-dependency inspection, retaining exact names, missing/dynamic references
   and deterministic strongly connected cycle groups without evaluation or I/O.
 - Add explicit `liquid analyze --dependencies` with a separate versioned report,

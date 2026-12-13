@@ -37,7 +37,7 @@ and construct/header position. These positions use one-based LF lines and Unicod
 scalar columns; Ruby column parity is not claimed. Ambiguous, rewritten and inner
 `liquid` contexts keep their existing failure when an original context cannot be
 established. Syntax errors still throw through every rendering policy. See the
-[internal source-origin contract](LQ1-R5/INTERNAL_SOURCE_ORIGIN.md) for coverage and
+[internal source-origin contract](Records/Conformance/LQ1-R5/INTERNAL_SOURCE_ORIGIN.md) for coverage and
 the distinction between source, construct and offending-character positions.
 `when` lexical errors present the bare reason, matching pinned Ruby's direct
 branch parser, while retaining their verified origin and position. Other

@@ -3622,6 +3622,21 @@
         "Sources/Liquid/Syntax/TokenType.swift"
       ],
       "qualification": "git diff -w reports no change. Swift lanes run on the pull request's hosted CI."
+    },
+    {
+      "area": "Documentation records separation",
+      "scopeDecision": "Separate retained engineering history from current guides. Records keep their wording and evidence links; only relative links changed. Script-bound records (ControlTower, PublicAPI-1.3.0.json) and the active LQ1 track stay in place.",
+      "changes": [
+        "Documentation/PerformanceReview-*.md moved to Documentation/Records/Performance/.",
+        "Documentation/Roadmap-1.1.md, Roadmap-1.2.md, Roadmap-1.3.md and Roadmap-2.1.md moved to Documentation/Records/Roadmaps/.",
+        "Documentation/LQ1-R2, LQ1-R3, LQ1-R5, LQ1-R6 and U4-Q moved to Documentation/Records/Conformance/.",
+        "Earlier manifest entries and retained receipts keep the original paths they recorded."
+      ],
+      "files": [
+        "Documentation/Records/README.md",
+        "Documentation/README.md"
+      ],
+      "qualification": "Local Markdown link check: no broken relative links or anchors."
     }
   ]
 }
