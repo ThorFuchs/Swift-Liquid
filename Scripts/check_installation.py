@@ -8,6 +8,7 @@ import shlex
 import subprocess
 import tempfile
 from ci import ROOT, environment, swift
+from package_boundary import check_dumped_manifest, check_pins
 
 URL = 'https://github.com/ThorFuchs/Swift-Liquid.git'
 VERSION = '1.3.0'
@@ -48,8 +49,10 @@ try:
                   '--cache-path', str(workspace / 'cache'), '--config-path', str(workspace / 'config'),
                   '--security-path', str(workspace / 'security')]
         manifest = json.loads(run(swift() + ['package', *common, 'dump-package'], 'manifest'))
-        if manifest['dependencies'] != [] or {item['name'] for item in manifest['products']} != {'Liquid', 'liquid'}:
-            raise RuntimeError('Published package product/dependency boundary changed')
+        # Anchors before 4.0 have an empty graph; 4.x must hold exactly the ADR-0001 allow-list.
+        boundary = check_dumped_manifest(manifest, require_dependency=int(VERSION.split('.')[0]) >= 4)
+        if boundary or {item['name'] for item in manifest['products']} != {'Liquid', 'liquid'}:
+            raise RuntimeError('Published package product/dependency boundary changed: ' + '; '.join(boundary))
         (OUTPUT / 'published-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
         run(swift() + ['build', *common, '-c', 'release', '--product', 'liquid', '-Xswiftc', '-warnings-as-errors'], 'cli-build')
         binary = Path(run(swift() + ['build', *common, '-c', 'release', '--show-bin-path'], 'binary-path').strip().splitlines()[-1]) / 'liquid'
@@ -82,10 +85,14 @@ let package = Package(name: "InstalledConsumer", platforms: [.macOS(.v14)],
         if resolved != 'Public consumer examples passed.\n':
             raise RuntimeError('Fresh repository-URL consumer did not complete its public assertions')
         pins = json.loads((consumer / 'Package.resolved').read_text())
-        if len(pins['pins']) != 1 or pins['pins'][0]['state'] != {'revision': REVISION, 'version': VERSION}:
-            raise RuntimeError('URL consumer resolved an unexpected revision or additional dependency')
+        problems, json_pin = check_pins(pins, REVISION, VERSION)
+        if problems or not any(pin['identity'] == 'swift-liquid' for pin in pins['pins']):
+            raise RuntimeError('URL consumer resolved an unexpected revision or additional dependency: ' + '; '.join(problems))
+        if bool(json_pin) != bool(manifest['dependencies']):
+            raise RuntimeError('URL consumer resolution does not match the published dependency graph')
+        receipt['resolvedSwiftJSON'] = json_pin['state'] if json_pin else None
         (OUTPUT / 'Package.resolved').write_text(json.dumps(pins, indent=2) + '\n')
-        receipt.update(status='passed', products=['Liquid', 'liquid'], transitivePackages=0,
+        receipt.update(status='passed', products=['Liquid', 'liquid'], transitivePackages=1 if json_pin else 0,
                        cleanSourceAndScratch=True, runtimeQualification='macOS only')
 except (OSError, RuntimeError, ValueError, KeyError) as error:
     receipt['error'] = str(error)

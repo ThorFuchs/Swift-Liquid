@@ -64,6 +64,15 @@ Scope: the dependency exists and every gate knows about it. No behavior changes 
 - Exit evidence: native, archive, installation, platforms and Linux lanes are green.
   A planted second dependency, or a second Swift-JSON product, fails `public_check` and
   `installation`.
+- Status (2026-12-13): implemented against Swift-JSON 1.12.1.
+  - Linux: library, CLI and tests build with `-warnings-as-errors`; the native lane runs
+    on CI. The macOS lanes (archive, installation, platforms) run on CI only.
+  - The allow-list lives in `Scripts/package_boundary.py` and is shared by `public_check`
+    and `installation`; its self-test plants a second package, a second product and a
+    second resolved pin, and each fails.
+  - The installation lane qualifies the published 1.3.0 anchor, whose graph is empty.
+    It accepts that graph for anchors before 4.0 and requires the allow-list from 4.x on;
+    the Swift-JSON revision appears in its receipt once a 4.x anchor is published.
 
 ## WP2: Core JSON bridge and number rule
 

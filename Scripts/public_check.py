@@ -6,6 +6,7 @@ import json
 import re
 import subprocess
 from workflow_policy import audit, load_yaml
+from package_boundary import check_manifest_source
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,7 +35,9 @@ assert hashlib.sha256((ROOT / source_pin['path']).read_bytes()).hexdigest() == s
 assert 'Redistribution and use' in (ROOT / 'Licenses/RubyDate/BSDL').read_text(), 'Missing Ruby BSD terms'
 assert 'MIT License' in (fixture.parent / 'LICENSE').read_text(), 'Missing corpus license'
 manifest = (ROOT / 'Package.swift').read_text()
-assert 'dependencies: []' in manifest, 'Root dependency graph must be empty'
+boundary = check_manifest_source(manifest)
+assert not boundary, 'Root dependency boundary (ADR-0001): ' + '; '.join(boundary)
+assert (ROOT / 'Package.resolved').is_file(), 'Package.resolved must be committed (decision D2)'
 assert '.library(name: "Liquid"' in manifest and '.executable(name: "liquid"' in manifest
 for path in (ROOT / 'Sources').rglob('*.swift'):
     source = path.read_text()

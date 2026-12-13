@@ -35,6 +35,13 @@
   values take `Int64`. On 32-bit `wasm32` and watchOS `arm64_32`, arithmetic past
   `Int32.max`, 64-bit literals and dates after 2038 now render as they do on 64-bit
   hosts, and integer `size` is 8 everywhere. Results on 64-bit hosts are unchanged.
+- **4.0 (breaking):** the root package depends on Swift-JSON (`JSON` product only,
+  `from: "1.12.1"` as the interim baseline until the WP0 release) and the platform floors
+  rise to macOS 15, iOS 18, tvOS 18, watchOS 11 and visionOS 2 (WP1, ADR 0001).
+  `Package.resolved` is committed. The public and installation gates enforce an exact
+  dependency allow-list, the archive lane fails if a clean extraction resolves other pins,
+  and the platforms lane builds at the new floors. Examples and tools require macOS 15;
+  `Tools/SchemaQualification` moves to Swift-JSON 1.12.1. No behavior change yet.
 
 ## [3.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.0) — 2026-12-12
 
