@@ -14,7 +14,7 @@ names below describe the reviewed implementation; they do not transfer its
 qualification or performance claims to Swift-Liquid.
 
 The [adopted 1.3 roadmap](../Roadmap-1.3.md) records the adopted scope.
-The adopted [1.2](../Roadmap-1.2.md) and [1.1](../Roadmap.md) roadmaps retain their
+The adopted [1.2](../Roadmap-1.2.md) and [1.1](../Roadmap-1.1.md) roadmaps retain their
 shipped scope and acceptance criteria. The maintainer adopted the 1.3 roadmap
 on 2026-10-15; remaining extensions need independent scope decisions.
 

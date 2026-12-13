@@ -6,7 +6,7 @@
 4 | }
 5 | 
 
-/Users/thorfuchs/.codex/worktrees/api01/Swift-Liquid/Sources/Liquid/LiquidEngine.swift:386:17: note: 'renderWithMetrics(template:context:registry:syntaxMode:)' declared here
+$CHECKOUT/Sources/Liquid/LiquidEngine.swift:386:17: note: 'renderWithMetrics(template:context:registry:syntaxMode:)' declared here
 384 |     /// - Returns: Complete output and successful metrics.
 385 |     /// - Throws: Syntax, admission, runtime, quota, cancellation or original host errors.
 386 |     public func renderWithMetrics(template: String, context: LiquidObject = [:],

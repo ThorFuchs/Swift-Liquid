@@ -11,22 +11,22 @@ import Foundation
 
 internal struct Token: Sendable, Equatable {
     // MARK: - Properties
-    
+
     internal let type: TokenType
-    
+
     internal let position: Int
-    
+
     internal let line: Int
-    
+
     internal let column: Int
-    
+
     internal let trimLeft: Bool
-    
+
     internal let trimRight: Bool
     internal let exactInteger: Int?
-    
+
     // MARK: - Initialization
-    
+
     internal init(
         type: TokenType,
         position: Int,
@@ -57,7 +57,7 @@ extension Token {
             return false
         }
     }
-    
+
     internal var isOpeningDelimiter: Bool {
         switch type {
         case .variableStart, .tagStart:
@@ -66,7 +66,7 @@ extension Token {
             return false
         }
     }
-    
+
     internal var isClosingDelimiter: Bool {
         switch type {
         case .variableEnd, .tagEnd:
@@ -75,21 +75,21 @@ extension Token {
             return false
         }
     }
-    
+
     internal var isText: Bool {
         if case .text = type {
             return true
         }
         return false
     }
-    
+
     internal var isIdentifier: Bool {
         if case .identifier = type {
             return true
         }
         return false
     }
-    
+
     internal var isLiteral: Bool {
         switch type {
         case .string, .number:
@@ -104,7 +104,7 @@ extension Token {
             return false
         }
     }
-    
+
     internal var stringValue: String? {
         switch type {
         case .text(let content), .identifier(let content), .string(let content):
@@ -113,7 +113,7 @@ extension Token {
             return nil
         }
     }
-    
+
     internal var numberValue: Double? {
         if case .number(let value, _) = type {
             return value
@@ -132,7 +132,7 @@ extension Token {
             column: column
         )
     }
-    
+
     internal var positionDescription: String {
         "line \(line), column \(column)"
     }
@@ -140,11 +140,11 @@ extension Token {
 
 internal struct SourceLocation: Sendable, Equatable {
     internal let position: Int
-    
+
     internal let line: Int
-    
+
     internal let column: Int
-    
+
     internal init(position: Int, line: Int, column: Int) {
         self.position = position
         self.line = line
@@ -156,7 +156,7 @@ internal struct SourceLocation: Sendable, Equatable {
 
 extension Token: CustomStringConvertible {
     internal var description: String {
-        let trimInfo = (trimLeft || trimRight) ? 
+        let trimInfo = (trimLeft || trimRight) ?
             " (trim: \(trimLeft ? "left" : "")\(trimLeft && trimRight ? "+" : "")\(trimRight ? "right" : ""))" : ""
         return "\(type) at \(positionDescription)\(trimInfo)"
     }
@@ -174,11 +174,11 @@ extension Collection where Element == Token {
     internal func first(where type: TokenType) -> Token? {
         return first { $0.type == type }
     }
-    
+
     internal func filter(by type: TokenType) -> [Token] {
         return filter { $0.type == type }
     }
-    
+
     internal func contains(type: TokenType) -> Bool {
         return contains { $0.type == type }
     }

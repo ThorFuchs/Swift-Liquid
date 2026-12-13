@@ -1,6 +1,6 @@
 import json, hashlib, difflib, collections
 from pathlib import Path
-work=Path('/Users/thorfuchs/.codex/worktrees/api01-durable/Swift-Liquid'); release=Path('/private/tmp/api01-release'); root=Path('/private/tmp/api01-continuation'); out=root/'deliverables'; base=work/'Documentation/Architecture/PublicSurface'; I=json.loads((base/'PUBLIC-API-INVENTORY.json').read_text())
+work=Path('$CHECKOUT'); release=Path('/private/tmp/api01-release'); root=Path('/private/tmp/api01-continuation'); out=root/'deliverables'; base=work/'Documentation/Architecture/PublicSurface'; I=json.loads((base/'PUBLIC-API-INVENTORY.json').read_text())
 
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 rels={}

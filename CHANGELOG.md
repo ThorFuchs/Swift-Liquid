@@ -5,6 +5,13 @@
 - Refresh developer guides, DocC navigation, CLI migration, security reporting and
   source-bound platform/conformance documentation. No runtime or API change.
   The published 3.0.0 source and its qualification remain bound to the original tag.
+- Repository hygiene: replace personal local paths in retained API review evidence
+  with placeholders (hash mapping in `Documentation/Architecture/PublicSurface/REDACTIONS.md`)
+  and reject personal home directories in tracked files during the public check.
+  Add `.editorconfig`, grouped monthly Dependabot proposals for workflow actions
+  and a supported-versions table in SECURITY.md. Strip trailing spaces from
+  library sources and rename the historical 1.1 roadmap to `Roadmap-1.1.md`.
+  No runtime or API change.
 
 ## [3.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.0) — 2026-12-12
 

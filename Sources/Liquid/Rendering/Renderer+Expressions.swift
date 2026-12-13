@@ -11,7 +11,7 @@ import Foundation
 
 extension Renderer {
     // MARK: - LiquidExpression Evaluation
-    
+
     internal func renderExpression(_ expression: LiquidExpression) async throws -> String {
         return try await renderExpressionFast(expression)
     }
@@ -41,7 +41,7 @@ extension Renderer {
     @inline(__always)
 
 
-    
+
     internal func evaluateExpression(_ expression: LiquidExpression) async throws -> Any {
         return try await evaluateExpressionFast(expression)
     }
@@ -147,7 +147,7 @@ extension Renderer {
 
 
 
-    
+
     internal func evaluateValue(_ value: Value) throws -> Any {
         switch value {
         case .string(let str):
@@ -180,13 +180,13 @@ extension Renderer {
             return result
         }
     }
-    
+
     internal func evaluateAccess(expr: LiquidExpression, key: LiquidExpression) async throws -> Any {
         let object = try await evaluateExpression(expr)
         let keyValue = try await evaluateExpression(key)
         return try await evaluateAccessValueWithKey(baseValue: object, keyValue: keyValue)
     }
-    
+
     internal func evaluateAccessValue(baseValue: Any, key: LiquidExpression) async throws -> Any {
         switch key {
         case .literal(.string(let keyName)):
@@ -198,7 +198,7 @@ extension Renderer {
             return try await evaluateAccessValueWithKey(baseValue: baseValue, keyValue: keyValue)
         }
     }
-    
+
     internal func evaluateAccessValueWithKey(baseValue: Any, keyValue: Any) async throws -> Any {
         let keyValue = systemPrimary(keyValue)
         // Ruby Liquid does not stringify a range into a hash key or use it
@@ -281,7 +281,7 @@ extension Renderer {
         }
         return ""
     }
-    
+
     internal func evaluateFiltered(expr: LiquidExpression, filters: [Filter]) async throws -> Any {
         let value = try await evaluateExpression(expr)
         return try await evaluateFilteredValue(baseValue: value, filters: filters)
@@ -304,7 +304,7 @@ extension Renderer {
             return try await evaluateExpressionFast(expression)
         }
     }
-    
+
     internal func evaluateFilteredValue(baseValue: Any, filters: [Filter]) async throws -> Any {
         return try await evaluateFilteredValueFast(baseValue: baseValue, filters: filters)
     }
@@ -324,13 +324,13 @@ extension Renderer {
             return value
         }
     }
-    
+
     internal func evaluateBinary(left: LiquidExpression, op: BinaryOp, right: LiquidExpression) async throws -> Any {
         let leftValue = try await evaluateExpression(left)
         let rightValue = try await evaluateExpression(right)
         return try await evaluateBinaryValues(leftValue: leftValue, op: op, rightValue: rightValue)
     }
-    
+
     internal func evaluateBinaryValues(leftValue: Any, op: BinaryOp, rightValue: Any) async throws -> Any {
         switch op {
         case .equals:
@@ -363,12 +363,12 @@ extension Renderer {
             return try modulo(leftValue, rightValue)
         }
     }
-    
+
     internal func evaluateUnary(op: UnaryOp, expr: LiquidExpression) async throws -> Any {
         let value = try await evaluateExpression(expr)
         return try await evaluateUnaryValue(op: op, value: value)
     }
-    
+
     internal func evaluateUnaryValue(op: UnaryOp, value: Any) async throws -> Any {
         switch op {
         case .not:
@@ -380,7 +380,7 @@ extension Renderer {
             return -num
         }
     }
-    
+
     internal func evaluateRange(start: LiquidExpression, end: LiquidExpression) async throws -> Any {
         let startValue = try await evaluateExpression(start)
         let endValue = try await evaluateExpression(end)
@@ -392,7 +392,7 @@ extension Renderer {
         }
         return try await evaluateRangeValues(startValue: startValue, endValue: endValue)
     }
-    
+
     internal func evaluateRangeValues(startValue: Any, endValue: Any) async throws -> Any {
         // Coerce to numeric: non-numeric strings → 0, nil → 0
         // Check upper-bound presence before converting either value so an
@@ -415,7 +415,7 @@ extension Renderer {
         guard !overflow, distance < budget.limits.loopIterations else { throw RenderError.custom("Range exceeds iteration limit") }
         return RuntimeRange(start: startInt, end: endInt)
     }
-    
+
     private func rangeInteger(_ input: Any) throws -> Int? {
         let value = systemPrimary(input)
         // Dynamic casts from NSNumber can make booleans and floats look like
@@ -466,7 +466,7 @@ extension Renderer {
         let value = try await evaluateExpression(expr)
         return try await evaluateTestValue(exprValue: value, test: test)
     }
-    
+
     internal func evaluateTestValue(exprValue: Any, test: TestOp) async throws -> Any {
         switch test {
         case .defined:
@@ -511,7 +511,7 @@ extension Renderer {
             return num.isFinite
         }
     }
-    
+
     internal func evaluateCall(
         name: InlineString,
         arguments: [CallArgument],
@@ -519,6 +519,6 @@ extension Renderer {
     ) async throws -> Any {
         throw RenderError.custom("Function calls are not part of standard Liquid")
     }
-    
+
 
 }

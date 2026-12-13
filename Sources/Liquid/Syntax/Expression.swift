@@ -11,34 +11,34 @@ import Foundation
 
 internal indirect enum LiquidExpression: Sendable, Equatable {
     // MARK: - Basic Values
-    
+
     case literal(Value)
-    
+
     case variable(InlineString)
-    
+
     // MARK: - Operations
-    
+
     case binary(left: LiquidExpression, op: BinaryOp, right: LiquidExpression)
 
     // Lax parsing defers unknown condition operators until evaluation.
     case unknownCondition(left: LiquidExpression, name: InlineString, right: LiquidExpression)
-    
+
     case unary(op: UnaryOp, expr: LiquidExpression)
-    
+
     case range(start: LiquidExpression, end: LiquidExpression)
-    
+
     // MARK: - Filters and Tests
-    
+
     case filtered(expr: LiquidExpression, filters: [Filter])
-    
+
     case test(expr: LiquidExpression, test: TestOp)
-    
+
     // MARK: - Collection Access
-    
+
     case access(expr: LiquidExpression, key: LiquidExpression, command: Bool = false)
 
     case systemAccess(expr: LiquidExpression, property: LiquidSystemProperty)
-    
+
     case call(name: InlineString, arguments: [CallArgument])
 }
 
@@ -70,17 +70,17 @@ extension CallArgument {
 
 internal enum Value: Sendable, Equatable, Hashable {
     case string(InlineString)
-    
+
     case number(Double, isFloat: Bool = false)
     case integer(Int)
-    
+
     case boolean(Bool)
-    
+
     case null
     case special(LiquidSpecialValue)
-    
+
     case array([Value])
-    
+
     case dictionary([String: Value])
 }
 
@@ -144,14 +144,14 @@ internal struct Filter: Sendable, Equatable {
     }
 
     internal let name: InlineString
-    
+
     internal let arguments: [LiquidExpression]
-    
+
     internal let namedArguments: [NamedFilterArgument]
 
     internal let builtinKind: BuiltinKind?
     internal let singleLiteralIntegerArgument: Int?
-    
+
     internal init(
         name: InlineString,
         arguments: [LiquidExpression] = [],
@@ -235,14 +235,14 @@ internal enum BinaryOp: String, Sendable, CaseIterable, Equatable {
     case greaterThan = ">"
     case lessThanOrEqual = "<="
     case greaterThanOrEqual = ">="
-    
+
     // Logical operators
     case and = "and"
     case or = "or"
-    
+
     // Membership operator
     case contains = "contains"
-    
+
     // Arithmetic operators (for future extension)
     case plus = "+"
     case minus = "-"
@@ -253,7 +253,7 @@ internal enum BinaryOp: String, Sendable, CaseIterable, Equatable {
 
 internal enum UnaryOp: String, Sendable, CaseIterable, Equatable {
     case not = "not"
-    
+
     case negate = "-"
 }
 
@@ -261,26 +261,26 @@ internal enum TestOp: String, Sendable, CaseIterable, Equatable {
     // Existence tests
     case defined = "defined"
     case undefined = "undefined"
-    
+
     // Content tests
     case empty = "empty"
     case blank = "blank"
     case present = "present"
-    
+
     // Type tests
     case number = "number"
     case string = "string"
     case array = "array"
     case boolean = "boolean"
     case object = "object"
-    
+
     // Numeric tests
     case odd = "odd"
     case even = "even"
     case positive = "positive"
     case negative = "negative"
     case zero = "zero"
-    
+
     // Collection tests
     case iterable = "iterable"
     case finite = "finite"
@@ -340,14 +340,14 @@ extension LiquidExpression {
         }
         return false
     }
-    
+
     internal var isVariable: Bool {
         if case .variable = self {
             return true
         }
         return false
     }
-    
+
     internal var containsVariables: Bool {
         switch self {
         case .literal:
@@ -377,7 +377,7 @@ extension LiquidExpression {
             return arguments.contains { $0.containsVariables }
         }
     }
-    
+
     internal var referencedVariables: Set<String> {
         switch self {
         case .literal:
@@ -415,7 +415,7 @@ extension LiquidExpression {
             }
         }
     }
-    
+
     internal var complexityScore: Int {
         switch self {
         case .literal:
@@ -457,7 +457,7 @@ extension Value {
         if case .boolean(let value) = self { return value }
         return true
     }
-    
+
     internal var isEmpty: Bool {
         switch self {
         case .special: return false
@@ -473,7 +473,7 @@ extension Value {
             return false
         }
     }
-    
+
     internal var isBlank: Bool {
         switch self {
         case .special: return true
@@ -483,7 +483,7 @@ extension Value {
             return isEmpty
         }
     }
-    
+
     internal var typeName: String {
         switch self {
         case .string: return "string"
@@ -496,7 +496,7 @@ extension Value {
         case .dictionary: return "object"
         }
     }
-    
+
     internal func toAny() -> Any {
         switch self {
         case .string(let str):
@@ -516,7 +516,7 @@ extension Value {
             return dict.mapValues { $0.toAny() }
         }
     }
-    
+
     internal static func from(_ any: Any) -> Value {
         switch any {
         case let str as String:
@@ -562,11 +562,11 @@ extension BinaryOp {
             return 1
         }
     }
-    
+
     internal var isLeftAssociative: Bool {
         return true // All current operators are left-associative
     }
-    
+
     internal var isComparison: Bool {
         switch self {
         case .equals, .notEquals, .lessThan, .greaterThan, .lessThanOrEqual, .greaterThanOrEqual:
@@ -575,7 +575,7 @@ extension BinaryOp {
             return false
         }
     }
-    
+
     internal var isLogical: Bool {
         switch self {
         case .and, .or:
@@ -657,11 +657,11 @@ extension Filter: CustomStringConvertible {
         if arguments.isEmpty && namedArguments.isEmpty {
             return name.description
         }
-        
+
         var argStrings: [String] = []
         argStrings.append(contentsOf: arguments.map { $0.description })
         argStrings.append(contentsOf: namedArguments.map { "\($0.name): \($0.value.description)" })
-        
+
         return "\(name): \(argStrings.joined(separator: ", "))"
     }
 }

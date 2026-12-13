@@ -2737,7 +2737,7 @@
     },
     {
       "command": [
-        "/Users/thorfox/.local/bin/python3.14",
+        "$HOME/.local/bin/python3.14",
         "-B",
         "Scripts/public_check.py"
       ],
@@ -2746,7 +2746,7 @@
     },
     {
       "command": [
-        "/Users/thorfox/.local/bin/python3.14",
+        "$HOME/.local/bin/python3.14",
         "-B",
         "Scripts/check_quoted_literal_review.py"
       ],
@@ -2755,7 +2755,7 @@
     },
     {
       "command": [
-        "/Users/thorfox/.local/bin/python3.14",
+        "$HOME/.local/bin/python3.14",
         "-B",
         "Scripts/check_quoted_literal_review_contract.py"
       ],
@@ -2764,7 +2764,7 @@
     },
     {
       "command": [
-        "/Users/thorfox/.local/bin/python3.14",
+        "$HOME/.local/bin/python3.14",
         "-B",
         "Scripts/check_liquid_spec_review.py"
       ],
@@ -2773,7 +2773,7 @@
     },
     {
       "command": [
-        "/Users/thorfox/.local/bin/python3.14",
+        "$HOME/.local/bin/python3.14",
         "-B",
         "Scripts/check_archive_provenance.py"
       ],
@@ -2782,7 +2782,7 @@
     },
     {
       "command": [
-        "/Users/thorfox/.local/bin/python3.14",
+        "$HOME/.local/bin/python3.14",
         "-B",
         "Scripts/check_workflow_policy.py"
       ],
@@ -2791,7 +2791,7 @@
     },
     {
       "command": [
-        "/Users/thorfox/.local/bin/python3.14",
+        "$HOME/.local/bin/python3.14",
         "-B",
         "Scripts/check_release_evidence.py"
       ],
@@ -2800,7 +2800,7 @@
     },
     {
       "command": [
-        "/Users/thorfox/.local/bin/python3.14",
+        "$HOME/.local/bin/python3.14",
         "-B",
         "Scripts/check_test_evidence.py"
       ],
@@ -2826,7 +2826,7 @@
         "--event-stream-version",
         "0",
         "--event-stream-output-path",
-        "/Users/thorfox/q1-t33-f649-transfer-20261207/checkout/Artifacts/native/debug-tests.events.jsonl"
+        "$HOME/q1-t33-f649-transfer-20261207/checkout/Artifacts/native/debug-tests.events.jsonl"
       ],
       "exitCode": 0,
       "log": "debug-tests.log"
@@ -2854,7 +2854,7 @@
         "--event-stream-version",
         "0",
         "--event-stream-output-path",
-        "/Users/thorfox/q1-t33-f649-transfer-20261207/checkout/Artifacts/native/release-tests.events.jsonl"
+        "$HOME/q1-t33-f649-transfer-20261207/checkout/Artifacts/native/release-tests.events.jsonl"
       ],
       "exitCode": 0,
       "log": "release-tests.log"
@@ -2869,7 +2869,7 @@
         "--event-stream-version",
         "0",
         "--event-stream-output-path",
-        "/Users/thorfox/q1-t33-f649-transfer-20261207/checkout/Artifacts/native/adversarial-repeat-1.events.jsonl"
+        "$HOME/q1-t33-f649-transfer-20261207/checkout/Artifacts/native/adversarial-repeat-1.events.jsonl"
       ],
       "exitCode": 0,
       "log": "adversarial-repeat-1.log"
@@ -2884,7 +2884,7 @@
         "--event-stream-version",
         "0",
         "--event-stream-output-path",
-        "/Users/thorfox/q1-t33-f649-transfer-20261207/checkout/Artifacts/native/adversarial-repeat-2.events.jsonl"
+        "$HOME/q1-t33-f649-transfer-20261207/checkout/Artifacts/native/adversarial-repeat-2.events.jsonl"
       ],
       "exitCode": 0,
       "log": "adversarial-repeat-2.log"
@@ -2975,7 +2975,7 @@
     },
     {
       "command": [
-        "/Users/thorfox/.local/bin/python3.14",
+        "$HOME/.local/bin/python3.14",
         "-B",
         "Scripts/check_readme_examples.py"
       ],
@@ -2994,20 +2994,20 @@
     },
     {
       "command": [
-        "/Users/thorfox/.local/bin/python3.14",
+        "$HOME/.local/bin/python3.14",
         "-B",
         "Scripts/check_cli.py",
-        "/Users/thorfox/q1-t33-f649-transfer-20261207/checkout/.build/out/Products/Debug/liquid"
+        "$HOME/q1-t33-f649-transfer-20261207/checkout/.build/out/Products/Debug/liquid"
       ],
       "exitCode": 0,
       "log": "cli.log"
     },
     {
       "command": [
-        "/Users/thorfox/.local/bin/python3.14",
+        "$HOME/.local/bin/python3.14",
         "-B",
         "Scripts/check_dependencies.py",
-        "/Users/thorfox/q1-t33-f649-transfer-20261207/checkout/.build/out/Products/Debug/liquid"
+        "$HOME/q1-t33-f649-transfer-20261207/checkout/.build/out/Products/Debug/liquid"
       ],
       "exitCode": 0,
       "log": "dependency-cli-schema.log"

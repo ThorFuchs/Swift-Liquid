@@ -11,7 +11,7 @@
 import Foundation
 
 internal enum HTMLEscape {
-    
+
     private static let escapeMap: [Character: String] = [
         "&": "&amp;",
         "<": "&lt;",
@@ -19,11 +19,11 @@ internal enum HTMLEscape {
         "\"": "&quot;",
         "'": "&#39;"
     ]
-    
+
     internal static func escape(_ string: String) -> String {
         var escaped = ""
         escaped.reserveCapacity(string.count * 2) // Pre-allocate for performance
-        
+
         for char in string {
             if let replacement = escapeMap[char] {
                 escaped.append(replacement)
@@ -31,20 +31,20 @@ internal enum HTMLEscape {
                 escaped.append(char)
             }
         }
-        
+
         return escaped
     }
-    
+
     internal static func escapeOnce(_ string: String) -> String {
         // Strategy: Parse the string and identify existing entities, then escape only raw characters
         var result = ""
         result.reserveCapacity(string.count * 2)
-        
+
         var index = string.startIndex
-        
+
         while index < string.endIndex {
             let char = string[index]
-            
+
             // Check if this is the start of an HTML entity
             if char == "&" {
                 // Look ahead to see if this is a valid entity
@@ -60,37 +60,37 @@ internal enum HTMLEscape {
                     continue
                 }
             }
-            
+
             // Check for characters that need escaping (excluding &)
             if let replacement = escapeMapExceptAmpersand[char] {
                 result.append(replacement)
             } else {
                 result.append(char)
             }
-            
+
             index = string.index(after: index)
         }
-        
+
         return result
     }
-    
+
     private static let escapeMapExceptAmpersand: [Character: String] = [
         "<": "&lt;",
         ">": "&gt;",
         "\"": "&quot;",
         "'": "&#39;"
     ]
-    
+
     private static func findEntityEnd(in string: String, from startIndex: String.Index) -> String.Index? {
         guard string[startIndex] == "&" else { return nil }
-        
+
         var index = string.index(after: startIndex)
         var entityContent = ""
-        
+
         // Look for the semicolon, with reasonable length limit
         while index < string.endIndex && entityContent.count < 20 {
             let char = string[index]
-            
+
             if char == ";" {
                 // Found potential entity end - validate the content
                 if isValidHTMLEntity(entityContent) {
@@ -99,7 +99,7 @@ internal enum HTMLEscape {
                     return nil // Not a valid entity
                 }
             }
-            
+
             // Only allow alphanumeric characters and # for entities
             if char.isLetter || char.isNumber || char == "#" {
                 entityContent.append(char)
@@ -109,16 +109,16 @@ internal enum HTMLEscape {
                 return nil
             }
         }
-        
+
         // Reached end of string or length limit without finding semicolon
         return nil
     }
-    
+
     private static func isValidHTMLEntity(_ entity: String) -> Bool {
         // Check numeric entities
         if entity.hasPrefix("#") {
             let numberPart = String(entity.dropFirst())
-            
+
             if numberPart.hasPrefix("x") || numberPart.hasPrefix("X") {
                 // Hexadecimal entity like &#xFF;
                 let hexPart = String(numberPart.dropFirst())
@@ -128,16 +128,16 @@ internal enum HTMLEscape {
                 return !numberPart.isEmpty && numberPart.allSatisfy { $0.isNumber }
             }
         }
-        
+
         // Check named entities
         return knownHTMLEntities.contains(entity.lowercased())
     }
-    
+
     private static let knownHTMLEntities: Set<String> = [
         // Basic entities
         "amp", "lt", "gt", "quot", "apos",
-        
-        // Common named entities  
+
+        // Common named entities
         "nbsp", "copy", "reg", "trade", "hellip", "mdash", "ndash",
         "lsquo", "rsquo", "ldquo", "rdquo", "bull", "middot",
         "laquo", "raquo", "iexcl", "iquest", "sect", "para",
@@ -146,17 +146,17 @@ internal enum HTMLEscape {
         "alpha", "beta", "gamma", "delta", "epsilon", "pi", "sigma",
         "hearts", "diams", "clubs", "spades",
         "larr", "uarr", "rarr", "darr", "harr",
-        
+
         // Additional common entities
         "acute", "cedil", "circ", "macr", "ring", "tilde", "uml",
         "ensp", "emsp", "thinsp", "zwnj", "zwj", "lrm", "rlm",
         "shy", "deg", "ordm", "ordf"
     ]
-    
+
     internal static func escapeAttribute(_ string: String) -> String {
         var escaped = ""
         escaped.reserveCapacity(string.count * 2)
-        
+
         for char in string {
             switch char {
             case "&":
@@ -191,14 +191,14 @@ internal enum HTMLEscape {
                 }
             }
         }
-        
+
         return escaped
     }
-    
+
     internal static func escapeJavaScript(_ string: String) -> String {
         var escaped = ""
         escaped.reserveCapacity(string.count * 2)
-        
+
         for char in string {
             switch char {
             case "\\":
@@ -228,14 +228,14 @@ internal enum HTMLEscape {
                 escaped.append(char)
             }
         }
-        
+
         return escaped
     }
-    
+
     internal static func escapeURL(_ string: String) -> String {
         return string.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? string
     }
-    
+
     internal static func containsDangerousHTML(_ string: String) -> Bool {
         let dangerousPatterns = [
             "<script",
@@ -253,14 +253,14 @@ internal enum HTMLEscape {
             "vbscript:",
             "data:text/html"
         ]
-        
+
         let lowercased = string.lowercased()
         for pattern in dangerousPatterns {
             if lowercased.contains(pattern) {
                 return true
             }
         }
-        
+
         return false
     }
 }
@@ -283,11 +283,11 @@ extension Substring: HTMLEscapable {
 
 internal struct SafeHTML: Sendable {
     internal let value: String
-    
+
     internal init(_ value: String) {
         self.value = value
     }
-    
+
     internal init(unsafe value: String) {
         // In production, you might want to validate or sanitize here
         self.value = value

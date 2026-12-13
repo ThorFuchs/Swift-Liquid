@@ -6,7 +6,7 @@
 4 | }
 5 | 
 
-/Users/thorfuchs/.codex/worktrees/api01/Swift-Liquid/Sources/Liquid/LiquidEngine.swift:144:17: note: 'renderLocatingFailures(_:context:templates:)' declared here
+$CHECKOUT/Sources/Liquid/LiquidEngine.swift:144:17: note: 'renderLocatingFailures(_:context:templates:)' declared here
 142 |     /// - Returns: The complete output when rendering succeeds.
 143 |     /// - Throws: A located Liquid failure, or an unchanged terminal error.
 144 |     public func renderLocatingFailures(_ template: LiquidTemplate, context: LiquidObject = [:],

@@ -11,21 +11,21 @@ import Foundation
 
 internal enum LexerError: Error, Sendable, Equatable {
     case unexpectedCharacter(Character, position: Int, origin: DiagnosticOriginResolution? = nil)
-    
+
     case unterminatedString(position: Int)
-    
+
     case invalidNumber(String, position: Int)
-    
+
     case invalidEscapeSequence(Character, position: Int)
-    
+
     case invalidUTF8(position: Int)
-    
+
     case unclosedDelimiter(String, position: Int)
     case unclosedShopifyBlock(String, opening: Token)
     case invalidDocNesting(opening: Token)
     case invalidInlineComment(opening: Token)
     case unclosedMarkup(variable: Bool, opening: Token)
-    
+
     case unexpectedEndOfInput(position: Int)
 }
 
@@ -62,7 +62,7 @@ extension LexerError {
             return "Unexpected end of input"
         }
     }
-    
+
     internal var position: Int {
         switch self {
         case .unclosedShopifyBlock(_, let opening), .invalidDocNesting(let opening), .invalidInlineComment(let opening), .unclosedMarkup(_, let opening): return opening.position
@@ -76,7 +76,7 @@ extension LexerError {
             return pos
         }
     }
-    
+
     internal var category: ErrorCategory {
         switch self {
         case .unexpectedCharacter, .invalidUTF8:
@@ -159,7 +159,7 @@ extension LexerError: LocalizedError {
     internal var errorDescription: String? {
         return description
     }
-    
+
     internal var recoverySuggestion: String? {
         return suggestion
     }

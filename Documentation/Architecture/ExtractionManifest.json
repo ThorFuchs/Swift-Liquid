@@ -3594,6 +3594,34 @@
         "Tests/TestInventory.json"
       ],
       "qualification": "Owner-reported 798/798 and 1348/1348 at exact parent 602ef77b8260dba596b8c8dee0f789033b7358fb. No transfer of native execution evidence to the integrated product. Existing historical core and controls remain in immutable parent."
+    },
+    {
+      "area": "Repository hygiene: trailing whitespace in adapted sources",
+      "scopeDecision": "Remove trailing spaces from library sources so the tree matches the repository's .editorconfig. Whitespace only; no behavior, API, diagnostic or documentation-comment change. The frozen historical oracle in the test target is intentionally unchanged.",
+      "changes": [
+        "Strip trailing spaces from whitespace-only lines and four code/comment line endings; no line is added, removed or reordered and no string literal is affected.",
+        "Upstream SHA-256 values in this manifest continue to identify the original RhoeLiquid inputs."
+      ],
+      "files": [
+        "Sources/Liquid/Rendering/Renderer+ControlFlow.swift",
+        "Sources/Liquid/Rendering/Renderer+Expressions.swift",
+        "Sources/Liquid/Rendering/Renderer+FilterHelpers.swift",
+        "Sources/Liquid/Rendering/Renderer+Filters.swift",
+        "Sources/Liquid/Rendering/Renderer+NodeRendering.swift",
+        "Sources/Liquid/Rendering/Renderer+Utilities.swift",
+        "Sources/Liquid/Rendering/Renderer.swift",
+        "Sources/Liquid/Support/HTMLEscape.swift",
+        "Sources/Liquid/Support/LexerError.swift",
+        "Sources/Liquid/Support/ParserError.swift",
+        "Sources/Liquid/Support/RenderError.swift",
+        "Sources/Liquid/Support/RuntimeError.swift",
+        "Sources/Liquid/Support/SourceLocation.swift",
+        "Sources/Liquid/Syntax/ASTNode.swift",
+        "Sources/Liquid/Syntax/Expression.swift",
+        "Sources/Liquid/Syntax/Token.swift",
+        "Sources/Liquid/Syntax/TokenType.swift"
+      ],
+      "qualification": "git diff -w reports no change. Swift lanes run on the pull request's hosted CI."
     }
   ]
 }

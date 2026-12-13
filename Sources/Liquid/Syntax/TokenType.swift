@@ -12,18 +12,18 @@ import Foundation
 internal enum TokenType: Equatable, Sendable {
     // MARK: - Text Content
     case text(InlineString)
-    
+
     // MARK: - Liquid Delimiters
     case variableStart
     case variableEnd
     case tagStart
     case tagEnd
-    
+
     // MARK: - Identifiers and Literals
     case identifier(InlineString)
     case string(InlineString)
     case number(Double, isFloat: Bool = false)
-    
+
     // MARK: - Operators and Punctuation
     case filter
     case colon
@@ -42,13 +42,13 @@ internal enum TokenType: Equatable, Sendable {
     case rightParen
     case leftBracket
     case rightBracket
-    
+
     // MARK: - Logical Operators
     case contains
     case and
     case or
     case `is`
-    
+
     // MARK: - Control Flow Tags
     case `if`
     case elsif
@@ -59,7 +59,7 @@ internal enum TokenType: Equatable, Sendable {
     case `case`
     case when
     case endcase
-    
+
     // MARK: - Loop Tags
     case `for`
     case endfor
@@ -70,14 +70,14 @@ internal enum TokenType: Equatable, Sendable {
     case tablerow
     case endtablerow
     case cycle
-    
+
     // MARK: - Variable Tags
     case assign
     case capture
     case endcapture
     case increment
     case decrement
-    
+
     // MARK: - Include and Template Tags
     case include
     case render
@@ -93,7 +93,7 @@ internal enum TokenType: Equatable, Sendable {
     case with
     case recursive
     case loop
-    
+
     // MARK: - Utility Tags
     case comment
     case endcomment
@@ -301,17 +301,17 @@ extension TokenType {
             return false
         }
     }
-    
+
     internal var isControlFlow: Bool {
         switch self {
-        case .if, .elsif, .else, .endif, .unless, .endunless, 
+        case .if, .elsif, .else, .endif, .unless, .endunless,
              .case, .when, .endcase:
             return true
         default:
             return false
         }
     }
-    
+
     internal var isLoop: Bool {
         switch self {
         case .for, .endfor, .in, .empty, .break, .continue, .tablerow, .endtablerow, .cycle:
@@ -320,7 +320,7 @@ extension TokenType {
             return false
         }
     }
-    
+
     internal var isOperator: Bool {
         switch self {
         case .filter, .equals, .notEquals, .lessThan, .greaterThan,
@@ -330,7 +330,7 @@ extension TokenType {
             return false
         }
     }
-    
+
     internal var endTag: TokenType? {
         switch self {
         case .if: return .endif

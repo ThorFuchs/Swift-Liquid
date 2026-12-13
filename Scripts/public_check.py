@@ -3,6 +3,8 @@
 """Check fixture integrity, attribution and package boundaries without building."""
 import hashlib
 import json
+import re
+import subprocess
 from workflow_policy import audit, load_yaml
 from pathlib import Path
 
@@ -39,6 +41,31 @@ for path in (ROOT / 'Sources').rglob('*.swift'):
     assert '@unchecked' not in source, f'Unchecked concurrency: {path}'
     assert 'SPDX-License-Identifier: Apache-2.0' in source, f'Missing license: {path}'
 print(f'Public checks passed; {len(cases)} intact independent fixtures and {len(probe_cases)} authored probes.')
+
+# Tracked files must not carry personal home directories. Hosted runner and
+# documented generic accounts remain allowed. The checkers below name a
+# private path deliberately as a negative control.
+HOME_PATH = re.compile(rb'/(?:Users|home)/(?!(?:runner|ubuntu|user|Shared)/)[A-Za-z0-9._-]+/')
+HOME_PATH_CONTROLS = {'Scripts/build_documentation_site.py', 'Scripts/check_documentation_contract.py',
+                      'Scripts/public_check.py'}
+IGNORED_PARTS = {'.git', '.build', '.swiftpm', 'Artifacts', '__pycache__'}
+
+
+def tracked_paths():
+    if (ROOT / '.git').exists():
+        listed = subprocess.run(['git', 'ls-files', '-z'], cwd=ROOT, capture_output=True, check=True).stdout
+        return [name.decode() for name in listed.split(b'\0') if name]
+    # A clean source archive contains exactly the tracked inventory.
+    return [path.relative_to(ROOT).as_posix() for path in ROOT.rglob('*')
+            if path.is_file() and not IGNORED_PARTS.intersection(path.relative_to(ROOT).parts)]
+
+
+assert HOME_PATH.search(b'/Users/someone/project/file') and not HOME_PATH.search(b'/Users/runner/work/x')
+private_paths = sorted(name for name in tracked_paths()
+                       if name not in HOME_PATH_CONTROLS and (ROOT / name).is_file()
+                       and HOME_PATH.search((ROOT / name).read_bytes()))
+assert not private_paths, f'Personal home directories in tracked files: {private_paths[:10]}'
+print('No personal home directories in tracked files.')
 
 audit(ROOT / '.github/workflows/ci.yml')
 spi = load_yaml((ROOT / '.spi.yml').read_text())

@@ -6,7 +6,7 @@
 4 | }
 5 | 
 
-/Users/thorfuchs/.codex/worktrees/api01/Swift-Liquid/Sources/Liquid/LiquidEngine.swift:265:17: note: 'renderWithMetrics(template:context:templates:syntaxMode:)' declared here
+$CHECKOUT/Sources/Liquid/LiquidEngine.swift:265:17: note: 'renderWithMetrics(template:context:templates:syntaxMode:)' declared here
 263 |     /// - Returns: Complete output and timing/budget observations.
 264 |     /// - Throws: Syntax, runtime, invalid-value, quota or cancellation errors.
 265 |     public func renderWithMetrics(template: String, context: LiquidObject = [:], templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult {

@@ -11,15 +11,15 @@ import Foundation
 
 internal protocol RuntimeLiquidError: Error, Sendable, CustomStringConvertible {
     var category: LiquidErrorCategory { get }
-    
+
     var message: String { get }
-    
+
     var sourceLocation: InternalSourceLocation? { get }
-    
+
     var suggestion: String? { get }
-    
+
     var severity: LiquidErrorSeverity { get }
-    
+
     func withContext(_ context: ErrorContext) -> Self
 }
 
@@ -36,7 +36,7 @@ internal enum LiquidErrorSeverity: String, Sendable, CaseIterable {
     case error = "Error"
     case warning = "Warning"
     case info = "Info"
-    
+
     internal var shouldStop: Bool {
         switch self {
         case .error:
@@ -49,13 +49,13 @@ internal enum LiquidErrorSeverity: String, Sendable, CaseIterable {
 
 internal struct ErrorContext: Sendable {
     internal let sourceLocation: InternalSourceLocation
-    
+
     internal let templateName: String?
-    
+
     internal let callStack: [String]
-    
+
     internal let metadata: [String: String]
-    
+
     internal init(
         sourceLocation: InternalSourceLocation,
         templateName: String? = nil,
@@ -67,7 +67,7 @@ internal struct ErrorContext: Sendable {
         self.callStack = callStack
         self.metadata = metadata
     }
-    
+
     internal init(from token: Token) {
         self.sourceLocation = InternalSourceLocation(from: token)
         self.templateName = nil
@@ -81,22 +81,22 @@ internal struct ErrorContext: Sendable {
 extension RuntimeLiquidError {
     internal var description: String {
         var result = "[\(category.rawValue)] \(message)"
-        
+
         if let location = sourceLocation {
             result = "\(location): \(result)"
         }
-        
+
         if let suggestion = suggestion {
             result += "\n  Suggestion: \(suggestion)"
         }
-        
+
         return result
     }
-    
+
     internal var suggestion: String? {
         return nil
     }
-    
+
     internal var severity: LiquidErrorSeverity {
         return .error
     }
@@ -106,15 +106,15 @@ extension RuntimeLiquidError {
 
 internal struct ErrorCollection: Error, Sendable {
     internal let errors: [any RuntimeLiquidError]
-    
+
     internal init(errors: [any RuntimeLiquidError]) {
         self.errors = errors
     }
-    
+
     internal var hasStoppingErrors: Bool {
         return errors.contains { $0.severity.shouldStop }
     }
-    
+
     internal var errorsByCategory: [LiquidErrorCategory: [any RuntimeLiquidError]] {
         return Dictionary(grouping: errors) { $0.category }
     }
@@ -139,7 +139,7 @@ internal struct ErrorHandler {
             )
         }
     }
-    
+
     internal static func handleAsync<T>(
         _ operation: () async throws -> T,
         context: ErrorContext
@@ -162,28 +162,28 @@ internal struct ErrorHandler {
 
 internal struct UnknownError: RuntimeLiquidError {
     internal let underlyingError: Error
-    
+
     internal let sourceLocation: InternalSourceLocation?
-    
+
     internal init(underlyingError: Error, sourceLocation: InternalSourceLocation? = nil) {
         self.underlyingError = underlyingError
         self.sourceLocation = sourceLocation
     }
-    
+
     // MARK: - RuntimeLiquidError Implementation
-    
+
     internal var category: LiquidErrorCategory {
         return .runtime
     }
-    
+
     internal var message: String {
         return "Unknown error: \(underlyingError.localizedDescription)"
     }
-    
+
     internal var suggestion: String? {
         return "This is an unexpected error. Please report it as a bug."
     }
-    
+
     internal func withContext(_ context: ErrorContext) -> UnknownError {
         return UnknownError(
             underlyingError: underlyingError,

@@ -6,7 +6,7 @@
 4 | }
 5 | 
 
-/Users/thorfuchs/.codex/worktrees/api01/Swift-Liquid/Sources/Liquid/LiquidEngine.swift:291:17: note: 'renderWithDiagnosticsAndMetrics(template:context:templates:syntaxMode:)' declared here
+$CHECKOUT/Sources/Liquid/LiquidEngine.swift:291:17: note: 'renderWithDiagnosticsAndMetrics(template:context:templates:syntaxMode:)' declared here
 289 |     /// - Throws: Syntax, runtime, invalid-value, quota or cancellation errors.
 290 |     ///   Only explicitly recoverable Liquid failures become diagnostics; other host errors propagate.
 291 |     public func renderWithDiagnosticsAndMetrics(template: String, context: LiquidObject = [:], templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult {

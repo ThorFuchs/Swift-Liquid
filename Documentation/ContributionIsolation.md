@@ -40,6 +40,9 @@ with `persist-credentials: false`. Actions use full commit pins. Artifact downlo
 stay within their own run; there is no privileged workflow triggered by PR artifacts.
 The artifact downloader uses an audited Node 24 revision. Changing runner labels,
 action pins, triggers, caches or privileges requires explicit maintainer review.
+Dependabot proposes grouped monthly action updates. Its pull requests fail the
+policy gate until a maintainer reviews the new action source and updates the
+matching pin in `Scripts/workflow_policy.py`.
 
 ## Correctness, measurements and documentation
 

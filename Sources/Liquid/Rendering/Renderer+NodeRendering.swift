@@ -11,7 +11,7 @@ import Foundation
 
 extension Renderer {
     // MARK: - Node Rendering
-    
+
     internal func renderNode(_ node: ASTNode) async throws -> String {
         try budget.enter()
         defer { budget.activeDepth -= 1 }
@@ -155,7 +155,7 @@ extension Renderer {
 
         }
     }
-    
+
     internal func renderTemplate(_ nodes: [ASTNode], staticCapacityHint: Int? = nil) async throws -> String {
         switch nodes.count {
         case 0:
@@ -683,7 +683,7 @@ extension Renderer {
 
 
 
-    
+
     internal func renderAssign(variable: InlineString, value: LiquidExpression) async throws -> String {
         let evaluatedValue = try await evaluateExpression(value)
         // Shopify Liquid: assign always sets at root scope so variables persist after loops/blocks

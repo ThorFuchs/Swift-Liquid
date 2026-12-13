@@ -11,44 +11,44 @@ import Foundation
 
 internal enum RenderError: RuntimeLiquidError, Equatable {
     case undefinedVariable(String, sourceLocation: InternalSourceLocation? = nil)
-    
+
     case undefinedFilter(String, sourceLocation: InternalSourceLocation? = nil)
-    
+
     case undefinedBlock(String, sourceLocation: InternalSourceLocation? = nil)
-    
+
     case invalidComparison(left: String, right: String, sourceLocation: InternalSourceLocation? = nil)
-    
+
     case invalidForLoop(reason: String, sourceLocation: InternalSourceLocation? = nil)
-    
+
     case invalidRange(start: String, end: String, sourceLocation: InternalSourceLocation? = nil)
-    
+
     case filterError(String, underlying: String, sourceLocation: InternalSourceLocation? = nil)
 
     // Report-only provenance for explicitly recoverable application failures.
     case reportHostFilter(String, underlying: String, sourceLocation: InternalSourceLocation? = nil)
     case reportHostFailure(String, sourceLocation: InternalSourceLocation? = nil)
-    
+
     case tagError(String, underlying: String, sourceLocation: InternalSourceLocation? = nil)
-    
+
     case includeError(String, reason: String, sourceLocation: InternalSourceLocation? = nil)
     case includeDisabled(sourceLocation: InternalSourceLocation? = nil)
     case illegalIncludeName(sourceLocation: InternalSourceLocation? = nil)
-    
+
     case circularDependency([String], sourceLocation: InternalSourceLocation? = nil)
-    
+
     case templateNotFound(String, sourceLocation: InternalSourceLocation? = nil)
-    
+
     case accessDenied(String, sourceLocation: InternalSourceLocation? = nil)
-    
+
     case resourceLimitExceeded(resource: String, limit: Int, sourceLocation: InternalSourceLocation? = nil)
-    
+
     case typeError(expected: String, actual: String, operation: String, sourceLocation: InternalSourceLocation? = nil)
-    
+
     case arithmeticError(String, sourceLocation: InternalSourceLocation? = nil)
     case divisionByZero(sourceLocation: InternalSourceLocation? = nil)
-    
+
     case custom(String, sourceLocation: InternalSourceLocation? = nil)
-    
+
     case debugAborted(sourceLocation: InternalSourceLocation? = nil)
 }
 
@@ -58,7 +58,7 @@ extension RenderError {
     internal var category: LiquidErrorCategory {
         return .rendering
     }
-    
+
     internal var sourceLocation: InternalSourceLocation? {
         switch self {
         case .undefinedVariable(_, let location),
@@ -86,7 +86,7 @@ extension RenderError {
             return location
         }
     }
-    
+
     internal func withContext(_ context: ErrorContext) -> RenderError {
         switch self {
         case .undefinedVariable(let name, _):
@@ -188,7 +188,7 @@ extension RenderError {
             return "Debug session was aborted by user"
         }
     }
-    
+
     internal var renderErrorCategory: RenderErrorCategory {
         switch self {
         case .undefinedVariable, .undefinedFilter, .undefinedBlock, .templateNotFound:
@@ -213,7 +213,7 @@ extension RenderError {
             return .execution
         }
     }
-    
+
     internal var severity: LiquidErrorSeverity {
         switch self {
         case .undefinedVariable:
@@ -279,7 +279,7 @@ extension RenderError {
             return "Debugging was stopped. You can resume or restart the debug session."
         }
     }
-    
+
     private func checkFilterNameSuggestion(for filter: String) -> String? {
         let commonFilters = [
             "upcase", "downcase", "capitalize", "strip", "lstrip", "rstrip",
@@ -288,17 +288,17 @@ extension RenderError {
             "abs", "default", "escape", "where", "map", "sort", "sort_by", "reverse",
             "uniq", "compact", "group_by", "find", "json", "date", "url_encode"
         ]
-        
+
         // Find similar filter names
         let suggestions = commonFilters.filter { levenshteinDistance(filter, $0) <= 2 }
-        
+
         if !suggestions.isEmpty {
             return "Did you mean: \(suggestions.joined(separator: ", "))?"
         } else {
             return "Register this filter or use a built-in filter"
         }
     }
-    
+
     private func getForLoopSuggestion(for reason: String) -> String? {
         if reason.contains("collection") {
             return "Ensure you're iterating over an array or range"
@@ -310,7 +310,7 @@ extension RenderError {
             return "Check the for loop syntax and parameters"
         }
     }
-    
+
     internal var defaultValue: String {
         switch renderErrorCategory {
         case .missing:
@@ -342,15 +342,15 @@ private func levenshteinDistance(_ a: String, _ b: String) -> Int {
     let bChars = Array(b)
     let aCount = aChars.count
     let bCount = bChars.count
-    
+
     if aCount == 0 { return bCount }
     if bCount == 0 { return aCount }
-    
+
     var matrix = Array(repeating: Array(repeating: 0, count: bCount + 1), count: aCount + 1)
-    
+
     for i in 0...aCount { matrix[i][0] = i }
     for j in 0...bCount { matrix[0][j] = j }
-    
+
     for i in 1...aCount {
         for j in 1...bCount {
             let cost = aChars[i-1] == bChars[j-1] ? 0 : 1
@@ -361,7 +361,7 @@ private func levenshteinDistance(_ a: String, _ b: String) -> Int {
             )
         }
     }
-    
+
     return matrix[aCount][bCount]
 }
 
@@ -378,7 +378,7 @@ extension RenderError: LocalizedError {
     internal var errorDescription: String? {
         return description
     }
-    
+
     internal var recoverySuggestion: String? {
         return suggestion
     }
