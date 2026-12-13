@@ -13,6 +13,24 @@ ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = Path('Examples/READMEConsumer/Sources/LiquidREADMEConsumer/main.swift')
 BASELINE = Path('Documentation/PublicAPI-1.3.0.json')
 BASELINE_SHA256 = '09271e97eeae6236ae1059325ec4b9ebffe39d12b4e8d7a2317c44cc90fc09ed'
+# Deliberate 4.0 breaks of the 1.3.0 baseline. Each entry names the exact published
+# declaration, its exact replacement and the decision that approved it. An entry only
+# admits that one replacement; a stale entry or any other change still fails. WP6
+# replaces this register with the 4.0 baseline and its reviewed diff.
+APPROVED_BREAKS = {
+    's:6Liquid0A5ValueO7integeryACSicACmF': {
+        'declaration': 'case integer(Int)',
+        'replacement': 's:6Liquid0A5ValueO7integeryACs5Int64VcACmF',
+        'replacementDeclaration': 'case integer(Int64)',
+        'decision': 'ADR-0003 (D7, WP14): platform-independent Int64 integer domain',
+    },
+    's:6Liquid0A5ValueO14integerLiteralACSi_tcfc': {
+        'declaration': 'init(integerLiteral value: Int)',
+        'replacement': 's:6Liquid0A5ValueO14integerLiteralACs5Int64V_tcfc',
+        'replacementDeclaration': 'init(integerLiteral value: Int64)',
+        'decision': 'ADR-0003 (D7, WP14): platform-independent Int64 integer domain',
+    },
+}
 
 
 def public_symbols(graph, root=ROOT):
@@ -51,15 +69,28 @@ def verify_comments(symbols):
             'policy': 'Summaries and named parameters on every authored public declaration; synthesis and extension containers excluded.'}
 
 
-def verify_public_baseline(symbols, baseline):
+def verify_public_baseline(symbols, baseline, approved={}):
     declarations = baseline.get('declarations', [])
     if not declarations or len({s['identifier'] for s in declarations}) != len(declarations):
         raise ValueError('Empty or duplicate published public API baseline')
     current = {s['identifier']['precise']: ''.join(f['spelling'] for f in s['declarationFragments']) for s in symbols}
-    errors = []
+    errors, admitted = [], []
+    published = {s['identifier']: s for s in declarations}
+    for identifier, entry in approved.items():
+        if identifier not in published or published[identifier]['declaration'] != entry['declaration']:
+            errors.append(identifier + ': approved break does not name a published declaration')
     for symbol in declarations:
         label = '.'.join(symbol['path'])
-        if symbol['identifier'] not in current:
+        entry = approved.get(symbol['identifier'])
+        if entry and symbol['identifier'] not in current and entry['declaration'] == symbol['declaration']:
+            if current.get(entry['replacement']) == entry['replacementDeclaration']:
+                admitted.append({'path': label, 'from': entry['declaration'],
+                                 'to': entry['replacementDeclaration'], 'decision': entry['decision']})
+            else:
+                errors.append(label + ': approved replacement absent or changed')
+        elif entry:
+            errors.append(label + ': approved break is stale')
+        elif symbol['identifier'] not in current:
             errors.append(label + ': published declaration removed')
         elif current[symbol['identifier']] != symbol['declaration']:
             # Swift 6.4's symbol graph prints stored properties with observers
@@ -73,7 +104,8 @@ def verify_public_baseline(symbols, baseline):
             if not observed_stored_property:
                 errors.append(label + ': published declaration changed')
     return {'baselineRelease': baseline['release'], 'baselineCommit': baseline['commit'],
-            'baselineDeclarations': len(declarations), 'currentDeclarations': len(symbols), 'errors': errors}
+            'baselineDeclarations': len(declarations), 'currentDeclarations': len(symbols),
+            'approvedBreaks': admitted, 'errors': errors}
 
 
 def published_baseline():
