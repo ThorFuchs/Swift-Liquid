@@ -333,6 +333,23 @@ temporary patches:
 - Exit: the suite passes under WASI with the same counts as on Linux. Any exclusion is
   listed and reasoned. The README and PackageDiscovery then state WASI support with
   exactly that evidence.
+- Status (2026-12-13): lane implemented, suite not yet green; not in the CI workflow.
+  - `Scripts/ci.py --lane wasi` (`Scripts/check_wasi.py`) installs the SDK by checksum,
+    builds `liquid` for `wasm32-unknown-wasip1` with warnings as errors, and requires the
+    WASI CLI to reproduce the native CLI byte for byte (version, boundary render with
+    `--data`, validate): passed.
+  - Fixtures load under WASI through `fixtureURL(_:)` (Foundation drops the last extension
+    character in `Bundle.url(forResource:…)` there).
+  - Test builds link a 64 MiB wasm stack. The default shadow stack overflowed silently in
+    deep-nesting tests and corrupted the heap (trap in `dlfree`).
+  - Under `wasmkit` the release suite now runs to completion with the inventory's counts
+    (471 functions, 101 suites, 2,558 cases), but records 627 issues. They come from the
+    interpreter's speed: every test starts at once on the single WASI thread, the run takes
+    about 250 seconds, and tests with a one-minute `timeLimit` are cancelled
+    (`CancellationError` where a `LiquidError` is expected follows from that). Serially,
+    single property tests alone exceed one minute under `wasmkit`.
+  - Open: run the suite under a compiling WASI runtime (for example `wasmtime`, through
+    `LIQUID_WASI_RUNTIME`), or decide another way to qualify the suite, then add the job.
 
 ## Decisions (resolved 2026-12-13)
 

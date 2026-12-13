@@ -47,6 +47,10 @@
   writes `--output` and `--metrics` files in place under WASI, which has no temporary
   files for an atomic write. Other platforms keep atomic writes. WASI support is not
   claimed until the WP16 qualification lane passes.
+- Add the `wasi` qualification lane (`Scripts/ci.py --lane wasi`, WP16): pinned Swift
+  WASM SDK, a byte-for-byte comparison of the WASI and native CLI, and the test suite under a
+  WASI runtime. Tests load fixtures under WASI despite a Foundation resource-path defect, and
+  WASI test builds link a 64 MiB stack. The lane is not in CI yet and WASI is not claimed.
 
 ## [3.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.0) — 2026-12-12
 
