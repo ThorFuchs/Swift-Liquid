@@ -37,7 +37,7 @@ private let rangePropertyControls: [RangePropertyControl] = [
 
 private let rangePropertySource = "{% assign r = (lower..upper) %}{{ r.first }}|{{ r.last }}|{{ r.size }}"
 
-@Suite("Range property commands", .timeLimit(.minutes(1)))
+@Suite("Range property commands", .liquidTimeLimit(.minutes(1)))
 struct RangePropertyTests {
     @Test(arguments: [LiquidSyntaxMode.lax, .strict, .strict2])
     func rangePropertiesMatchPinnedRubyAcrossPolicies(mode: LiquidSyntaxMode) async throws {

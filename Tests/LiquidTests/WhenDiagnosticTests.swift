@@ -23,7 +23,7 @@ private func whenDiagnosticControls() throws -> [WhenDiagnosticControl] {
     return controls.cases
 }
 
-@Suite("When lexical diagnostic presentation", .timeLimit(.minutes(1)))
+@Suite("When lexical diagnostic presentation", .liquidTimeLimit(.minutes(1)))
 struct WhenDiagnosticTests {
     // Reference strings come from native pinned Ruby strict2. Swift's existing
     // lax/strict rejections remain rejections even when Ruby accepts the source.

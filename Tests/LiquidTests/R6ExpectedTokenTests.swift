@@ -24,7 +24,7 @@ private func r6Cases() throws -> [R6Case] {
     return f.cases
 }
 
-@Suite("R6 typed expected-token diagnostics", .timeLimit(.minutes(1)))
+@Suite("R6 typed expected-token diagnostics", .liquidTimeLimit(.minutes(1)))
 struct R6ExpectedTokenTests {
     @Test(arguments: Array(0..<19))
     func originalNineteenMatchPinnedTypedPresentation(index: Int) async throws {

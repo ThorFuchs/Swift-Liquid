@@ -22,7 +22,7 @@ private struct CancellingDescription: CustomStringConvertible, Sendable {
     }
 }
 
-@Suite("Small template execution", .timeLimit(.minutes(1)))
+@Suite("Small template execution", .liquidTimeLimit(.minutes(1)))
 struct ImmediateTemplateTests {
     @Test(arguments: [false, true], [
         "", "plain", "{{ value }}", "A{{ value }}", "{{ value }}B", "A{{ value }}B",

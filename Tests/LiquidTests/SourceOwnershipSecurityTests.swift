@@ -22,7 +22,7 @@ private final class OwnershipCounts: @unchecked Sendable {
     func snapshot() -> [String: Int] { lock.withLock { storage } }
 }
 
-@Suite("Source ownership and host capabilities", .timeLimit(.minutes(1)))
+@Suite("Source ownership and host capabilities", .liquidTimeLimit(.minutes(1)))
 struct SourceOwnershipSecurityTests {
     @Test(arguments: [LiquidSyntaxMode.lax, .strict, .strict2])
     func wellFormedLiteralBytesMatchReference(mode: LiquidSyntaxMode) async throws {

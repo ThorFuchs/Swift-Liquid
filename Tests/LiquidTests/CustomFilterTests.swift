@@ -62,7 +62,7 @@ private func hostFilters() -> [LiquidFilter] {
     ]
 }
 
-@Suite("Custom filter host extensions", .timeLimit(.minutes(1)))
+@Suite("Custom filter host extensions", .liquidTimeLimit(.minutes(1)))
 struct CustomFilterTests {
     @Test func fixtureIntegrity() throws { #expect(try FilterFixtures.loaded.get().count == 15) }
 

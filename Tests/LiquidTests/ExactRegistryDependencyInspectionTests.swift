@@ -28,7 +28,7 @@ private struct GraphOracles: Decodable {
     struct Edge: Decodable, Equatable { let origin: String, requested: String; let resolved: String? }
 }
 
-@Suite("Exact registry dependency inspection", .timeLimit(.minutes(2)))
+@Suite("Exact registry dependency inspection", .liquidTimeLimit(.minutes(2)))
 struct ExactRegistryDependencyInspectionTests {
     @Test(arguments: [false, true])
     func suppliedByteOraclesUseStoredRanks(parsed: Bool) throws {

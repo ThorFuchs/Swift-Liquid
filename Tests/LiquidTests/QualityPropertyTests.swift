@@ -11,7 +11,7 @@ private struct SeededValues {
     }
 }
 
-@Suite("Public contract properties", .timeLimit(.minutes(1)))
+@Suite("Public contract properties", .liquidTimeLimit(.minutes(1)))
 struct QualityPropertyTests {
     @Test(arguments: [UInt64(0), 1, 0x5eed, .max])
     func renderingEntryPointsAgree(seed: UInt64) async throws {

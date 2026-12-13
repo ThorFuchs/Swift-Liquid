@@ -15,7 +15,7 @@ private struct AdversarialInput {
     }
 }
 
-@Suite("Adversarial public boundaries", .timeLimit(.minutes(1)))
+@Suite("Adversarial public boundaries", .liquidTimeLimit(.minutes(1)))
 struct AdversarialTests {
     @Test(arguments: [UInt64(0), 1, 0xc0ffee, .max])
     func unicodeOperationsUseScalarsWithoutNormalizing(seed: UInt64) async throws {

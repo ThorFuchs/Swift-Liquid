@@ -2,7 +2,7 @@
 import Liquid
 import Testing
 
-@Suite("Interpolation compatibility", .timeLimit(.minutes(1)))
+@Suite("Interpolation compatibility", .liquidTimeLimit(.minutes(1)))
 struct InterpolationTests {
     @Test(arguments: [false, true], 0..<4)
     func interpolationPreservesBytesTypesMetricsAndQuotas(parsedInput: Bool, policy: Int) async throws {

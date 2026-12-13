@@ -43,7 +43,7 @@ private actor ExactCallbackCount {
     func visit() { count += 1 }
 }
 
-@Suite("Exact registry runtime", .timeLimit(.minutes(2)))
+@Suite("Exact registry runtime", .liquidTimeLimit(.minutes(2)))
 struct ExactRegistryRenderingTests {
     @Test(arguments: [LiquidSyntaxMode.lax, .strict, .strict2])
     func allEightFamiliesResolveNestedCanonicalSiblings(mode: LiquidSyntaxMode) async throws {

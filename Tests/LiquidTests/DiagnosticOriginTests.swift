@@ -23,7 +23,7 @@ private func originControls() throws -> [OriginControl] {
     return values.cases
 }
 
-@Suite("Original-source unexpected-character diagnostics", .timeLimit(.minutes(1)))
+@Suite("Original-source unexpected-character diagnostics", .liquidTimeLimit(.minutes(1)))
 struct DiagnosticOriginTests {
     // Native pinned Ruby strict2 reason/context/line evidence. All Swift modes
     // retain their original acceptance; this is not lax/strict Ruby acceptance parity.

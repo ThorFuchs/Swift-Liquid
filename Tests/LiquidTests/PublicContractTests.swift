@@ -173,7 +173,7 @@ func malformedJSONIsRejected(source: String) {
     #expect(throws: LiquidError.self) { try LiquidTemplate(source) }
 }
 
-@Test(.timeLimit(.minutes(1)), arguments: [false, true])
+@Test(.liquidTimeLimit(.minutes(1)), arguments: [false, true])
 func cancellationStopsAnEnteredLoopAndPreservesSiblingRender(parsedInput: Bool) async throws {
     let gate = TestSuspensionGate()
     let engine = try LiquidEngine(filters: [LiquidFilter("pause") { value, _, _ in

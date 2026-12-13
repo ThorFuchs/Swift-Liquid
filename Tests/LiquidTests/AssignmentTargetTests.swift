@@ -19,7 +19,7 @@ private func assignmentCases(original: Bool) throws -> [AssignmentCase] {
     return rows.filter { $0.original == original }
 }
 
-@Suite("Assignment target admission", .timeLimit(.minutes(1)))
+@Suite("Assignment target admission", .liquidTimeLimit(.minutes(1)))
 struct AssignmentTargetTests {
     // Exact original twenty identities, each expanded to all three public modes.
     @Test(arguments: 0..<60)

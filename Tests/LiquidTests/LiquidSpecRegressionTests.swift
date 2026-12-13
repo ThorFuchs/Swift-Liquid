@@ -2,7 +2,7 @@
 import Liquid
 import Testing
 
-@Suite("Independent liquid-spec regressions", .timeLimit(.minutes(1)))
+@Suite("Independent liquid-spec regressions", .liquidTimeLimit(.minutes(1)))
 struct LiquidSpecRegressionTests {
     @Test func finiteDoubleRenderingPreservesSignificantDigits() async throws {
         let engine = LiquidEngine()
