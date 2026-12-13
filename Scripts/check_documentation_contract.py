@@ -51,6 +51,27 @@ class DocumentationContractTests(unittest.TestCase):
         duplicate = copy.deepcopy(baseline); duplicate['declarations'] *= 2
         with self.assertRaises(ValueError): verify_public_baseline([symbol()], duplicate)
 
+    def test_approved_break_admits_only_its_exact_replacement(self):
+        baseline = {'release': '1.3.0', 'commit': 'published', 'declarations': [
+            {'identifier': 'old', 'path': ['Example', 'integer(_:)'], 'declaration': 'case integer(Int)'}]}
+        approved = {'old': {'declaration': 'case integer(Int)', 'replacement': 'new',
+                            'replacementDeclaration': 'case integer(Int64)', 'decision': 'ADR'}}
+        item = symbol(); item['identifier']['precise'] = 'new'
+        item['declarationFragments'][0]['spelling'] = 'case integer(Int64)'
+        report = verify_public_baseline([item], baseline, approved)
+        self.assertEqual(report['errors'], []); self.assertEqual(len(report['approvedBreaks']), 1)
+        self.assertTrue(verify_public_baseline([item], baseline, {})['errors'])
+        self.assertTrue(verify_public_baseline([], baseline, approved)['errors'])
+        wrong = copy.deepcopy(item); wrong['declarationFragments'][0]['spelling'] = 'case integer(Int32)'
+        self.assertTrue(verify_public_baseline([wrong], baseline, approved)['errors'])
+        retained = symbol(); retained['identifier']['precise'] = 'old'
+        retained['declarationFragments'][0]['spelling'] = 'case integer(Int)'
+        self.assertTrue(verify_public_baseline([retained, item], baseline, approved)['errors'])
+        foreign = {'absent': dict(approved['old'])}
+        self.assertTrue(verify_public_baseline([item, retained], baseline, foreign)['errors'])
+        mismatched = copy.deepcopy(approved); mismatched['old']['declaration'] = 'case integer(UInt)'
+        self.assertTrue(verify_public_baseline([item], baseline, mismatched)['errors'])
+
     def test_observed_stored_limit_requires_the_exact_public_accessors(self):
         ident = 's:6Liquid0A6LimitsV12nestingDepthSivp'
         baseline = {'release': '1.3.0', 'commit': 'published', 'declarations': [

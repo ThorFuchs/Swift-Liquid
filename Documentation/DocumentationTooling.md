@@ -29,7 +29,11 @@ symbols. Coverage excludes compiler-synthesized declarations and extension
 containers; it requires useful summaries and named parameters on every authored
 public declaration. The published baseline contains 126 authored declarations
 extracted from qualified 1.3.0 source. A removed or changed declaration fails;
-compatible additions are allowed. This source-level check supplements public
+compatible additions are allowed. The only exceptions are the deliberate 4.0 breaks
+listed in `APPROVED_BREAKS` in `Scripts/documentation_catalog.py`: each names the exact
+1.3.0 declaration, its exact replacement and the approving decision (ADR-0003 for
+`LiquidValue.integer(_:)` and `init(integerLiteral:)`), and `api-compatibility.json`
+reports them under `approvedBreaks`. WP6 replaces the register with a 4.0 baseline. This source-level check supplements public
 consumers and does not claim binary ABI compatibility across compiler versions.
 
 To preview the site while preserving its production base path:

@@ -3648,7 +3648,8 @@
         "Debug builds check that no native Int reaches the Liquid value domain (assertLiquidIntegerDomain; LIQUID_INT_TRIPWIRE=log lists sites instead of trapping). Release builds compile the check out.",
         "The integer literal error message names the 64-bit domain.",
         "Tests/LiquidTests/HistoricalOracle/Lexer.swift: one line adapts the exactInteger argument to the Int64 Token field (Int(spelling) becomes Int64(spelling)); the frozen oracle is otherwise unchanged.",
-        "Existing test expectations are unchanged; tests only change the types of values they construct. New IntegerDomainTests pin the 32-bit and 64-bit boundaries, dates past 2038 and narrowing."
+        "Existing test expectations are unchanged; tests only change the types of values they construct. New IntegerDomainTests pin the 32-bit and 64-bit boundaries, dates past 2038 and narrowing.",
+        "The documentation lane's 1.3.0 API compatibility gate admits exactly the two approved replacements (LiquidValue.integer(_:) and init(integerLiteral:) from Int to Int64) through an explicit register in Scripts/documentation_catalog.py; every other removed or changed 1.3.0 declaration still fails, and WP6 replaces the register with the 4.0 baseline."
       ],
       "files": [
         "Sources/Liquid/LiquidHostObject.swift",
@@ -3692,7 +3693,11 @@
         "Tests/LiquidTests/SelfScopeConformanceTests.swift",
         "Tests/LiquidTests/StandardFilterCoercionTests.swift",
         "Tests/LiquidTests/SystemPrimaryOrderingTests.swift",
-        "Tests/LiquidTests/SystemRenderingTests.swift"
+        "Tests/LiquidTests/SystemRenderingTests.swift",
+        "Scripts/build_documentation.py",
+        "Scripts/check_documentation_contract.py",
+        "Scripts/documentation_catalog.py",
+        "Documentation/DocumentationTooling.md"
       ],
       "qualification": "Linux x86_64, Swift 6.4.2: full suite passes with the debug integer-domain check in log mode and reports no site. The Liquid library builds for WASI (swift-6.4.2-RELEASE_wasm) without patches; a scratch consumer run under WasmKit on wasm32 renders the 32-bit and 64-bit boundary, 2038 date, counter and narrowing cases correctly. The liquid CLI and the test target do not build for WASI yet (WP15)."
     }
