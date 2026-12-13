@@ -1,0 +1,29 @@
+# Editor defaults for authored files. https://editorconfig.org
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+
+[*.{swift,py}]
+indent_size = 4
+
+[*.{rb,sh,js,json,yml,yaml}]
+indent_size = 2
+
+[*.md]
+indent_size = 2
+trim_trailing_whitespace = false
+
+# Pinned fixtures, frozen oracles, liquid inputs and retained evidence are
+# byte-exact records: editors must not normalize them.
+[{Tests/LiquidTests/Fixtures/**,Tests/LiquidTests/HistoricalOracle/**,Tools/**/Fixtures/**,**/evidence/**,*.liquid,*.stderr,*.stdout,*.log,*.diff,*.sha256,*-supplied.md}]
+charset = unset
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+indent_style = unset
+indent_size = unset

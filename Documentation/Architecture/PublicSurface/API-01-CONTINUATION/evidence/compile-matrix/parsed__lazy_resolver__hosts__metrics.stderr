@@ -6,7 +6,7 @@
 4 | }
 5 | 
 
-/Users/thorfuchs/.codex/worktrees/api01/Swift-Liquid/Sources/Liquid/LiquidEngine.swift:276:17: note: 'renderWithMetrics(_:context:templates:)' declared here
+$CHECKOUT/Sources/Liquid/LiquidEngine.swift:276:17: note: 'renderWithMetrics(_:context:templates:)' declared here
 274 |     /// - Returns: Complete output and timing/budget observations.
 275 |     /// - Throws: runtime, invalid-value, quota or cancellation errors.
 276 |     public func renderWithMetrics(_ template: LiquidTemplate, context: LiquidObject = [:], templates: [String: LiquidTemplate] = [:]) async throws -> LiquidMeasuredRenderResult {

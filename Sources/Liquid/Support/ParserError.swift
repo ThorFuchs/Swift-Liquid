@@ -23,44 +23,44 @@ internal enum ParserError: Error, Sendable, Equatable {
     case expectedIdentifierAtMarkupEnd(Token)
     case expectedIdentifierBeforeNumber(Token)
     case expectedIdentifierBeforeString(Token)
-    
+
     case expectedToken(TokenType, got: TokenType, origin: DiagnosticOriginResolution? = nil)
-    
+
     case expectedIdentifier
-    
+
     case expectedNumber
-    
+
     case expectedString
-    
+
     case expectedExpression
-    
+
     case expectedTestOperator
-    
+
     case unknownTag(String)
 
     case unsupportedFeature(String)
-    
+
     case unclosedTag(String)
     case unclosedShopifyBlock(String, opening: Token)
     case invalidBlockMarkup(String, opening: Token)
-    
+
     case invalidForLoopParameter
-    
+
     case unknownForLoopParameter(String)
-    
+
     case invalidRange
-    
+
     case malformedFilter(String)
-    
+
     case nestingTooDeep(Int)
-    
+
     case invalidAssignmentTarget
     case invalidAssignmentTargetAt(Token)
-    
+
     case duplicateParameter(String)
-    
+
     case missingRequiredParameter(String)
-    
+
     case invalidParameterValue(String, expected: String)
 }
 
@@ -141,7 +141,7 @@ extension ParserError {
             return "Invalid value for parameter '\(param)' (expected \(expected))"
         }
     }
-    
+
     internal var category: ParserErrorCategory {
         switch self {
         case .unexpectedToken, .invalidCommaExpression, .invalidCloseRoundExpression, .invalidOperatorExpression, .unexpectedTrailingIdentifier, .unexpectedTrailingToken,
@@ -154,7 +154,7 @@ extension ParserError {
             return .semantic
         case .unclosedTag, .unclosedShopifyBlock, .invalidBlockMarkup:
             return .structure
-        case .invalidForLoopParameter, .invalidRange, .malformedFilter, 
+        case .invalidForLoopParameter, .invalidRange, .malformedFilter,
              .invalidAssignmentTarget, .invalidAssignmentTargetAt, .invalidParameterValue:
             return .semantic
         case .nestingTooDeep:
@@ -163,7 +163,7 @@ extension ParserError {
             return .parameter
         }
     }
-    
+
     internal var sourceLocation: SourceLocation? {
         switch self {
         case .unexpectedToken(let token), .invalidCommaExpression(let token), .invalidCloseRoundExpression(let token), .invalidOperatorExpression(let token, _, _), .unexpectedTrailingIdentifier(let token), .unexpectedTrailingToken(let token, _),
@@ -256,7 +256,7 @@ extension ParserError {
             return "Provide a \(expected) value for parameter '\(param)'"
         }
     }
-    
+
     private func checkTagNameSuggestion(for tag: String) -> String? {
         let commonTags = [
             "if", "elsif", "else", "endif",
@@ -269,10 +269,10 @@ extension ParserError {
             "raw", "endraw",
             "cycle", "tablerow", "endtablerow"
         ]
-        
+
         // Simple Levenshtein distance for typo detection
         let suggestions = commonTags.filter { levenshteinDistance(tag, $0) <= 2 }
-        
+
         if !suggestions.isEmpty {
             return "Did you mean: \(suggestions.joined(separator: ", "))?"
         } else {
@@ -297,15 +297,15 @@ private func levenshteinDistance(_ a: String, _ b: String) -> Int {
     let bChars = Array(b)
     let aCount = aChars.count
     let bCount = bChars.count
-    
+
     if aCount == 0 { return bCount }
     if bCount == 0 { return aCount }
-    
+
     var matrix = Array(repeating: Array(repeating: 0, count: bCount + 1), count: aCount + 1)
-    
+
     for i in 0...aCount { matrix[i][0] = i }
     for j in 0...bCount { matrix[0][j] = j }
-    
+
     for i in 1...aCount {
         for j in 1...bCount {
             let cost = aChars[i-1] == bChars[j-1] ? 0 : 1
@@ -316,7 +316,7 @@ private func levenshteinDistance(_ a: String, _ b: String) -> Int {
             )
         }
     }
-    
+
     return matrix[aCount][bCount]
 }
 
@@ -334,7 +334,7 @@ extension ParserError: LocalizedError {
     internal var errorDescription: String? {
         return description
     }
-    
+
     internal var recoverySuggestion: String? {
         return suggestion
     }

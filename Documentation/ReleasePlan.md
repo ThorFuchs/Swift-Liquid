@@ -22,7 +22,7 @@ Required gates:
 Repository publication and a stable version release are separate milestones.
 Publishing development source does not certify that the 1.0 gates passed.
 
-The adopted [1.1 roadmap](Roadmap.md) adds scoped typed custom filters and read-only
+The adopted [1.1 roadmap](Roadmap-1.1.md) adds scoped typed custom filters and read-only
 template inspection. The [upstream feature review](Architecture/UpstreamFeatureReview.md)
 records the remaining RhoeLiquid capabilities and why they are deferred or belong
 in integrations. Custom tags, cache APIs, richer adapters, document rendering,

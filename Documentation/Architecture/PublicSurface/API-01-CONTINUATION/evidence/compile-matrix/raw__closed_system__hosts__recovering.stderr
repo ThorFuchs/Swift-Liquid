@@ -6,7 +6,7 @@
 4 | }
 5 | 
 
-/Users/thorfuchs/.codex/worktrees/api01/Swift-Liquid/Sources/Liquid/LiquidEngine.swift:352:17: note: 'renderWithDiagnostics(template:context:registry:syntaxMode:)' declared here
+$CHECKOUT/Sources/Liquid/LiquidEngine.swift:352:17: note: 'renderWithDiagnostics(template:context:registry:syntaxMode:)' declared here
 350 |     /// - Returns: Complete output and recovered diagnostics.
 351 |     /// - Throws: Syntax, admission, runtime, quota, cancellation or original host errors.
 352 |     public func renderWithDiagnostics(template: String, context: LiquidObject = [:],

@@ -29,7 +29,7 @@ extension Renderer {
     }
 
     // MARK: - Filter Application
-    
+
     internal func applyFilter(_ filter: Filter, to value: Any, isChained: Bool = false, chainPosition: Int = 0) async throws -> Any {
         return try await applyFilterFast(filter, to: value)
     }

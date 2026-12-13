@@ -11,15 +11,15 @@ import Foundation
 
 extension Renderer {
     // MARK: - Filter Helper Functions
-    
+
     internal func truncateString(_ str: String, length: Int, ending: String) -> String {
         if str.unicodeScalars.count <= length { return str }
-        
+
         let endingLength = ending.unicodeScalars.count
         let truncateLength = length > endingLength ? length - endingLength : 0
         return String(String.UnicodeScalarView(str.unicodeScalars.prefix(truncateLength))) + ending
     }
-    
+
     internal func truncateWords(_ str: String, count: Int, ending: String) -> String {
         // Ruby String#split(" ") recognizes ASCII whitespace, not every
         // Unicode whitespace scalar.
@@ -30,7 +30,7 @@ extension Renderer {
 
         return words.prefix(count).map { String(String.UnicodeScalarView($0)) }.joined(separator: " ") + ending
     }
-    
+
     internal func stripHTML(_ str: String) -> String {
         var result = str
         // Shopify applies one case-sensitive block expression before removing tags.
@@ -42,24 +42,24 @@ extension Renderer {
         }
         return regex.stringByReplacingMatches(in: result, range: NSRange(location: 0, length: result.utf16.count), withTemplate: "")
     }
-    
+
     internal func slugify(_ str: String) -> String {
         var slug = str.lowercased()
         slug = slug.replacingOccurrences(of: " ", with: "-")
-        
+
         let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-"))
         slug = slug.unicodeScalars
             .filter { allowed.contains($0) }
             .map { String($0) }
             .joined()
-        
+
         while slug.contains("--") {
             slug = slug.replacingOccurrences(of: "--", with: "-")
         }
-        
+
         return slug.trimmingCharacters(in: CharacterSet(charactersIn: "-"))
     }
-    
+
     internal func compactArray(_ value: Any, key: String? = nil) -> Any {
         // Non-array: wrap as single-element array (Shopify behavior)
         let array: [Any]
@@ -113,7 +113,7 @@ extension Renderer {
         }
         return unique
     }
-    
+
     internal func formatDate(_ value: Any, format: String) throws -> Any {
         guard !format.isEmpty else { return value }
         let date: LiquidDate
@@ -166,7 +166,7 @@ extension Renderer {
         }
         return selected
     }
-    
+
     internal func mapFilter(_ value: Any, args: [Any]) throws -> Any {
         // map filter: extracts a property from each element in an array
         // Usage: {{ products | map: 'title' }}
@@ -215,7 +215,7 @@ extension Renderer {
         }
         return result
     }
-    
+
     internal func getObjectProperty(_ object: Any, key: String) -> Any? {
         if hostOpaqueContextEnabled && object is RuntimeHostOpaque { return ScalarKey(key) == ScalarKey("to_liquid") ? object : nil }
         if boxedStringContextEnabled && object is RuntimeHostString { return nil }
@@ -235,7 +235,7 @@ extension Renderer {
         }
         return nil
     }
-    
+
     internal func areValuesEqual(_ a: Any?, _ b: Any?) -> Bool {
         let a = a.map { systemPrimary($0) }; let b = b.map { systemPrimary($0) }
         // Handle nil/NSNull — treat Swift nil and NSNull as equivalent
@@ -243,7 +243,7 @@ extension Renderer {
         let bIsNil = b == nil || b is NSNull
         if aIsNil && bIsNil { return true }
         if aIsNil || bIsNil { return false }
-        
+
         // Unwrap the values
         let valueA = a!
         let valueB = b!
@@ -251,7 +251,7 @@ extension Renderer {
             if let lhs = valueA as? RuntimeHostOpaque, let rhs = valueB as? RuntimeHostOpaque { return lhs.identity === rhs.identity }
             if valueA is RuntimeHostOpaque || valueB is RuntimeHostOpaque { return false }
         }
-        
+
         // Compare based on types
         switch (valueA, valueB) {
         case let (strA as String, strB as String):
@@ -273,7 +273,7 @@ extension Renderer {
             return stringify(valueA) == stringify(valueB)
         }
     }
-    
+
     internal func sortFilter(_ value: Any, args: [Any]) throws -> Any {
         // sort filter: sorts an array by a property or by the elements themselves
         // Usage: {{ products | sort }} or {{ products | sort: 'price' }}
@@ -406,7 +406,7 @@ extension Renderer {
         }
         return result
     }
-    
+
     internal func jsonEncode(_ value: Any) throws -> Any {
         // Handle scalar types that need special JSON encoding
         switch value {
@@ -453,7 +453,7 @@ extension Renderer {
             return SafeHTML(jsonString)
         }
     }
-    
+
     internal func convertToJSONCompatible(_ value: Any) -> Any {
         switch value {
         case let array as [Any]:
@@ -484,6 +484,6 @@ extension Renderer {
             return String(describing: value)
         }
     }
-    
+
 
 }

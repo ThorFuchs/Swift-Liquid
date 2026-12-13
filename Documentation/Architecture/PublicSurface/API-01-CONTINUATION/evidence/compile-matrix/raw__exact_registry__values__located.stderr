@@ -14,7 +14,7 @@
 4 | }
 5 | 
 
-/Users/thorfuchs/.codex/worktrees/api01/Swift-Liquid/Sources/Liquid/LiquidEngine.swift:157:17: note: 'renderLocatingFailures(_:context:partialSources:resolver:)' declared here
+$CHECKOUT/Sources/Liquid/LiquidEngine.swift:157:17: note: 'renderLocatingFailures(_:context:partialSources:resolver:)' declared here
 155 |     /// - Returns: Complete output.
 156 |     /// - Throws: A located Liquid failure or a terminal syntax, limit, host or cancellation error.
 157 |     public func renderLocatingFailures(_ template: LiquidTemplate, context: LiquidObject = [:],

@@ -11,27 +11,27 @@ import Foundation
 
 internal struct InternalSourceLocation: Sendable, Equatable, Codable {
     internal let line: Int
-    
+
     internal let column: Int
-    
+
     internal let position: Int
-    
+
     internal let templateName: String?
-    
+
     internal init(line: Int, column: Int, position: Int, templateName: String? = nil) {
         self.line = line
         self.column = column
         self.position = position
         self.templateName = templateName
     }
-    
+
     internal init(from token: Token) {
         self.line = token.line
         self.column = token.column
         self.position = token.position
         self.templateName = nil
     }
-    
+
     internal static let unknown = InternalSourceLocation(line: 0, column: 0, position: 0)
 }
 

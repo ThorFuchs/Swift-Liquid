@@ -31,14 +31,14 @@ internal enum LoopControlSignal: Error {
 
 internal struct RendererConfiguration: Sendable {
     internal let autoEscape: Bool
-    
+
     internal let strictMode: Bool
-    
+
     internal let maxNestingDepth: Int
-    
+
     internal let maxLoopIterations: Int
-    
-    
+
+
     internal init(
         autoEscape: Bool = false,
         strictMode: Bool = false,
@@ -50,9 +50,9 @@ internal struct RendererConfiguration: Sendable {
         self.maxNestingDepth = maxNestingDepth
         self.maxLoopIterations = maxLoopIterations
     }
-    
+
     internal static let `default` = RendererConfiguration()
-    
+
     internal static let secure = RendererConfiguration(
         autoEscape: true,
         strictMode: true,
@@ -63,7 +63,7 @@ internal struct RendererConfiguration: Sendable {
 
 internal final class Renderer {
     // MARK: - Properties
-    
+
     internal let budget: RuntimeBudget
     internal let recoveryEnabled: Bool
     internal let locateFailures: Bool
@@ -130,7 +130,7 @@ internal final class Renderer {
 
 
     // MARK: - Initialization
-    
+
     internal init(configuration: RendererConfiguration = .default, limits: LiquidLimits = .default,
                   recoveryEnabled: Bool = false, locateFailures: Bool = false, referenceTime: Date = Date(), filters: [ScalarKey: LiquidFilter] = [:],
                   systemContextEnabled: Bool = false, hostContextEnabled: Bool = false, reportMode: Bool = false) {
@@ -160,9 +160,9 @@ internal final class Renderer {
 
 
 
-    
+
     // MARK: - Public Interface
-    
+
     internal func render(_ node: borrowing ASTNode, with variables: RuntimeVariables = [:]) async throws -> String {
         context.setVariables(variables)
         resetTemplatePathStack()
@@ -176,7 +176,7 @@ internal final class Renderer {
     }
 
 
-    
+
 }
 
 // MARK: - Rendering Context
@@ -241,8 +241,8 @@ internal final class RenderingContext {
     private var loopDepth: Int = 0
     private var counters: [String: Int] { get { selfScope.counters } set { selfScope.counters = newValue } }
     private var cycleCounters: [ObjectIdentifier: Int] = [:]
-    
-    
+
+
     func setVariables(
         _ vars: RuntimeVariables
     ) {
@@ -261,7 +261,7 @@ internal final class RenderingContext {
 
 
     }
-    
+
     func getVariable(_ name: String) -> Any? {
         let value: Any?
 
@@ -360,7 +360,7 @@ internal final class RenderingContext {
 
         return value
     }
-    
+
     func setVariable(_ name: String, value: Any) {
         if currentScope != nil {
             currentScope?[name] = value
@@ -390,14 +390,14 @@ internal final class RenderingContext {
         cycleCounters[ObjectIdentifier(site)] = value
     }
 
-    
+
     func pushScope(_ scope: RuntimeVariables = [:]) {
         if let currentScope {
             scopes.append(currentScope)
         }
         currentScope = scope
     }
-    
+
     func popScope() {
         currentScope = scopes.popLast()
     }
@@ -455,9 +455,9 @@ internal final class RenderingContext {
             }
         }
     }
-    
 
-    
+
+
     static func isStaticallyBlankBlock(_ nodes: [ASTNode]) -> Bool {
         for node in nodes {
             switch node {
@@ -491,7 +491,7 @@ internal final class RenderingContext {
     }
 
 
-    
+
 
 
     struct SavedState {

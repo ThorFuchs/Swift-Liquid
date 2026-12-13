@@ -6,7 +6,7 @@
 4 | }
 5 | 
 
-/Users/thorfuchs/.codex/worktrees/api01/Swift-Liquid/Sources/Liquid/LiquidEngine.swift:206:17: note: 'renderWithDiagnostics(_:context:hostObjects:templates:)' declared here
+$CHECKOUT/Sources/Liquid/LiquidEngine.swift:206:17: note: 'renderWithDiagnostics(_:context:hostObjects:templates:)' declared here
 204 |     /// - Returns: Complete output and recovered diagnostics.
 205 |     /// - Throws: Unexpected host, invalid-value, quota or cancellation errors.
 206 |     public func renderWithDiagnostics(_ template: LiquidTemplate, context: LiquidObject = [:], hostObjects: [LiquidHostObject],

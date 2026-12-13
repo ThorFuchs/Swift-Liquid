@@ -17,7 +17,7 @@ internal struct RuntimeNonFinite: Sendable {
 
 extension Renderer {
     // MARK: - Utility Functions
-    
+
     @inline(__always)
     internal func formatDouble(_ num: Double) -> String {
         if num == floor(num), !num.isInfinite, !num.isNaN {
@@ -277,7 +277,7 @@ extension Renderer {
             return nil
         }
     }
-    
+
     internal func isTruthy(_ value: Any) -> Bool {
         let value = systemPrimary(value)
         switch value {
@@ -289,7 +289,7 @@ extension Renderer {
             return true
         }
     }
-    
+
     internal func isEqual(_ left: Any, _ right: Any) throws -> Bool {
         let left = systemPrimary(left)
         let right = systemPrimary(right)
@@ -472,7 +472,7 @@ extension Renderer {
         // Incompatible types — error (Shopify behavior)
         throw RenderError.typeError(expected: "comparable types", actual: "\(type(of: left)) vs \(type(of: right))", operation: "comparison")
     }
-    
+
     @inline(__always)
     internal func isFloatLike(_ value: Any) -> Bool {
         let value = systemPrimary(value)
@@ -748,12 +748,12 @@ extension Renderer {
         }
         return false
     }
-    
+
     internal func getSize(_ value: Any) -> Int {
         let value = systemPrimary(value)
         return runtimeValueSize(value) ?? dictCount(value) ?? 0
     }
-    
+
 
     internal func getFirst(_ value: Any) -> Any {
         let value = systemPrimary(value)
@@ -775,7 +775,7 @@ extension Renderer {
         }
         return ""
     }
-    
+
     internal func isNilOrEmpty(_ value: Any) -> Bool {
         let value = systemPrimary(value)
         if hostOpaqueContextEnabled, value is RuntimeHostOpaque { return false }
@@ -798,7 +798,7 @@ extension Renderer {
             return str.isEmpty || str == "\"\""
         }
     }
-    
+
     internal func isEmpty(_ value: Any) -> Bool {
         let value = systemPrimary(value)
         switch value {
@@ -809,7 +809,7 @@ extension Renderer {
         default: return false
         }
     }
-    
+
     internal func isBlank(_ value: Any) -> Bool {
         let value = systemPrimary(value)
         if let boolean = value as? Bool { return !boolean }
@@ -817,7 +817,7 @@ extension Renderer {
         if let string = value as? String { return string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         return isEmpty(value)
     }
-    
+
     internal func joinSeparator(_ value: Any) throws -> String {
         let value = systemPrimary(value)
         if value is RuntimeObject || value is [String: Any] || value is [Any] { return try rubyInspect(value) }
@@ -875,7 +875,7 @@ extension Renderer {
         }
         return result
     }
-    
+
     internal func reverseValue(_ value: Any) -> Any {
         let value = systemPrimary(value)
         if let array = value as? [Any] {
@@ -883,7 +883,7 @@ extension Renderer {
         }
         return value
     }
-    
+
     internal func sortValue(_ value: Any) -> Any {
         let value = systemPrimary(value)
         if let array = value as? [Any] {
@@ -891,7 +891,7 @@ extension Renderer {
         }
         return value
     }
-    
+
     internal func roundNumber(_ value: Any, precision: Int) -> Any {
         if value is Bool { return 0 }
         let num: Double
@@ -970,7 +970,7 @@ extension Renderer {
         }
         return (num * multiplier).rounded() / multiplier
     }
-    
+
     internal func getProperty(from object: Any, key: String) -> Any? {
         let object = systemPrimary(object)
         // This is a simplified implementation

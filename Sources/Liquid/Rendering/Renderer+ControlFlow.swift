@@ -225,7 +225,7 @@ extension Renderer {
         if params.reversed {
             items = items.reversed()
         }
-        
+
         // Check if collection is empty and render empty clause if present
         if items.isEmpty {
             if let emptyNodes = empty {
@@ -405,7 +405,7 @@ extension Renderer {
         }
         let offset: Int? = if let expression = params.offset { try await tableInteger(expression) } else { nil }
         let limit: Int? = if let expression = params.limit { try await tableInteger(expression) } else { nil }
-        
+
         // Convert collection to array
         var items: [Any] = []
         if hostSequenceContextEnabled, let sequence = collectionValue as? RuntimeHostSequence {
@@ -420,12 +420,12 @@ extension Renderer {
             // Shopify Liquid: non-empty strings iterate as a single item
             items = str.isEmpty ? [] : [str]
         } else { items = [] }
-        
+
         // Apply offset
         if !(collectionValue is String), let offset, offset > 0 {
             items = Array(items.dropFirst(offset))
         }
-        
+
         // Apply limit
         if !(collectionValue is String), let limit {
             items = Array(items.prefix(max(0, limit)))
@@ -531,7 +531,7 @@ extension Renderer {
         }
 
         let itemCountInt = itemCount
-        
+
         var output = ""
         let bodyStaticCapacity = estimatedStaticCapacity(for: body)
         if bodyStaticCapacity > 0 {
@@ -545,14 +545,14 @@ extension Renderer {
             context.popScope()
             context.leaveLoop()
         }
-        
+
         // Generate table rows
         for (index, item) in items.enumerated() {
                 try budget.iterate()
                 try budget.output(output)
             let rowIndex = index / columnCount
             let colIndex = index % columnCount
-            
+
             // Start new row
             if colIndex == 0 {
                 output.append("<tr class=\"row\(rowIndex + 1)\">"  + (rowIndex == 0 ? "\n" : ""))
@@ -600,13 +600,13 @@ extension Renderer {
 
         return output
     }
-    
+
     internal func renderCapture(variable: InlineString, body: [ASTNode]) async throws -> String {
         let capturedOutput = try await renderNodeListFast(body)
         context.setRootVariable(variable.string, value: capturedOutput)
         return "" // Capture produces no output
     }
-    
+
     internal func renderIncrement(name: InlineString) async throws -> String {
         // Increment/decrement use a separate counter namespace (Shopify behavior)
         // They do NOT interfere with assigned variables
@@ -624,7 +624,7 @@ extension Renderer {
     }
 
 
-    
+
     internal func renderCycle(group: LiquidExpression?, items: [LiquidExpression], site: CycleSiteIdentity) async throws -> String {
         guard !items.isEmpty else { return "" }
 
@@ -674,7 +674,7 @@ extension Renderer {
 
         return result
     }
-    
+
     internal func renderInclude(template: InlineString, with withVars: PartialBindings?, as asVar: InlineString?, isRender: Bool = false, allowContextFallback: Bool = true) async throws -> String {
         guard let templateLoader else {
             throw RenderError.includeError(
@@ -1041,7 +1041,7 @@ extension Renderer {
 
 
 
-    
+
     internal func renderCase(value: LiquidExpression, branches: [CaseBranch]) async throws -> String {
         var output = ""
         var anyPrecedingWhenMatched = false
@@ -1071,9 +1071,9 @@ extension Renderer {
     }
 
 
-    
 
-    
+
+
 
 
 

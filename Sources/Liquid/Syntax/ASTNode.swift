@@ -176,9 +176,9 @@ internal struct ForParams: Sendable, Equatable {
 
 internal struct TableRowParams: Sendable, Equatable {
     internal let cols: LiquidExpression?
-    
+
     internal let limit: LiquidExpression?
-    
+
     internal let offset: LiquidExpression?
 
     internal let staticBodySegment: InlineString?
