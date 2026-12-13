@@ -135,7 +135,7 @@ private func renderGoldenFixture(_ fixture: GoldenCase) async throws {
         let observedErrors = LiquidValue.array(result.diagnostics.map { diagnostic in
             var entries: [LiquidObject.Entry] = [
                 .init("message", .string(diagnostic.message)),
-                .init("line", diagnostic.line.map(LiquidValue.integer) ?? .null)
+                .init("line", diagnostic.line.map { LiquidValue.integer(Int64($0)) } ?? .null)
             ]
             if let name = diagnostic.templateName { entries.append(.init("templateName", .string(name))) }
             return .object(LiquidObject(entries))

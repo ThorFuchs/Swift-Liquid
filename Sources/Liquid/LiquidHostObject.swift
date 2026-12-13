@@ -43,8 +43,8 @@ public struct LiquidHostDynamicProperty: Sendable {
 public enum LiquidHostIndexKey: Sendable, Equatable {
     /// A string key, retaining its exact Unicode spelling.
     case string(String)
-    /// An integer key in the native Int domain.
-    case integer(Int)
+    /// An integer key in the 64-bit Liquid integer domain.
+    case integer(Int64)
     /// A key of another Liquid type; no coercion is performed.
     case other
 }
@@ -113,7 +113,7 @@ internal final class RuntimeHostNodeIdentity: Sendable {}
 /// does not declare a Ruby `to_number` conversion. Property callbacks are trusted
 /// Sendable application code and are invoked only for explicit names.
 public struct LiquidHostNode: Sendable {
-    internal let integerValue: Int
+    internal let integerValue: Int64
     internal let properties: [LiquidHostNodeProperty]
     internal let identity = RuntimeHostNodeIdentity()
 
@@ -121,7 +121,7 @@ public struct LiquidHostNode: Sendable {
     /// - Parameters:
     ///   - integerValue: Integer represented by the node.
     ///   - properties: Explicit operations in declaration order.
-    public init(integerValue: Int, properties: [LiquidHostNodeProperty] = []) {
+    public init(integerValue: Int64, properties: [LiquidHostNodeProperty] = []) {
         self.integerValue = integerValue
         self.properties = properties
     }
@@ -163,7 +163,7 @@ public struct LiquidHostObject: Sendable {
     internal let dynamicProperties: [LiquidHostDynamicProperty]
     internal let indexer: LiquidHostIndexer?
     internal let booleanValue: Bool?
-    internal let numberValue: Int?
+    internal let numberValue: Int64?
     internal let stringValue: LiquidHostStringBox?
     internal let arrayValues: [LiquidHostArrayElement]?
     internal let sequenceValue: LiquidHostSequenceBox?
@@ -261,8 +261,8 @@ public struct LiquidHostObject: Sendable {
     /// object access and yields a missing value for every key.
     /// - Parameters:
     ///   - name: Root binding name, distinct from ordinary context names.
-    ///   - numberValue: Native-width integer represented by this host object.
-    public init(_ name: String, numberValue: Int) {
+    ///   - numberValue: 64-bit integer represented by this host object.
+    public init(_ name: String, numberValue: Int64) {
         self.name = name
         self.properties = []
         self.dynamicProperties = []

@@ -266,6 +266,16 @@ renders `2147483648`.
   - Tests that assume a 64-bit `Int` use explicit `Int64`.
   - Sizes, counts, indices and limits stay `Int`, with checked narrowing.
   - The platforms lane adds an `arm64_32-apple-watchos11.0` device build.
+- Status (2026-12-13): implemented.
+  - The full suite passes on Linux x86_64. Debug builds check that no native `Int`
+    reaches the value domain, and that check reports no site.
+  - The `Liquid` library builds for WASI without patches. A scratch consumer under
+    WasmKit on `wasm32` renders the boundary cases correctly (`Int32.max` + 1, the
+    `Int64` bounds, dates after 2038, counters, narrowing).
+  - The platforms lane builds `arm64_32-apple-watchos10.0`; it moves to 11.0 with the
+    WP1 floors.
+  - Open, in WP15 and WP16: the CLI and the test target do not build for WASI yet,
+    so the fixtures have not run under WASI.
 
 ## WP15: WebAssembly (WASI) portability
 

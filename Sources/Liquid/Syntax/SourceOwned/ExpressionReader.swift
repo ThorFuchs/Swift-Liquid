@@ -2707,12 +2707,12 @@ struct SPExpressionReader {
         let negative = cursor.current == 45
         if negative { try advance() }
 
-        // Accumulate toward Int.min so the signed minimum remains representable.
-        var integer = 0
+        // Accumulate toward Int64.min so the signed minimum remains representable.
+        var integer: Int64 = 0
         var overflow = false
         var whole: Double = 0
         while let byte = cursor.current, isDigit(byte) {
-            let digit = Int(byte - 48)
+            let digit = Int64(byte - 48)
             if !overflow {
                 let (shifted, productOverflow) = integer.multipliedReportingOverflow(by: 10)
                 let (next, digitOverflow) = shifted.subtractingReportingOverflow(digit)
@@ -2732,8 +2732,8 @@ struct SPExpressionReader {
             hasDecimal = headerFragment ? (try following() != 46) : (try nextIsDigit())
         } else { hasDecimal = false }
         guard hasDecimal else {
-            guard !overflow, negative || integer != Int.min else {
-                throw SPFailure.syntax("Integer literal outside Swift Int domain", start)
+            guard !overflow, negative || integer != Int64.min else {
+                throw SPFailure.syntax("Integer literal outside the 64-bit integer domain", start)
             }
             return try make(.literal(.integer(negative ? integer : -integer)))
         }

@@ -15,7 +15,7 @@ struct InterpolationTests {
             (.string("<&>\"'"), "<&>\"'", 1),
             (.string("A\0B\r\n"), "A\0B\r\n", 1),
             (.integer(9_007_199_254_740_993), "9007199254740993", 1),
-            (.integer(Int.min), String(Int.min), 1),
+            (.integer(Int64.min), String(Int64.min), 1),
             (.number(5.0), "5.0", 1),
             (.number(1.5), "1.5", 1),
             (.bool(true), "true", 1),

@@ -1214,8 +1214,10 @@ private struct SODirectAssembly: SPAssemblyContext {
                 let value = try reader.headerOperand().expression
                 let integer: Int?
                 switch value {
-                case .literal(.string(let spelling)): integer = Int(spelling.string)
-                case .literal(let literal): integer = literal.parameterInteger
+                // Loop limits and offsets are counts: parsed in the Int64 domain,
+                // then clamped to the native count type.
+                case .literal(.string(let spelling)): integer = Int64(spelling.string)?.clampedCount
+                case .literal(let literal): integer = literal.parameterInteger?.clampedCount
                 default: integer = nil
                 }
                 if let integer {

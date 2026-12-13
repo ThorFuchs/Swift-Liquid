@@ -47,6 +47,12 @@ extension Renderer {
     }
 
     internal func evaluateExpressionFast(_ expression: LiquidExpression) async throws -> Any {
+        let value = try await evaluateExpressionCore(expression)
+        assertLiquidIntegerDomain(value, String(describing: expression).prefix(160).description)
+        return value
+    }
+
+    private func evaluateExpressionCore(_ expression: LiquidExpression) async throws -> Any {
         try budget.step()
         switch expression {
         case .literal(let value):
@@ -84,7 +90,7 @@ extension Renderer {
                 if let string = dynamic as? String { return try await hostProperty(object, key: string) }
                 guard object.indexer != nil else { throw LiquidError.invalidValue("Host properties require a string key") }
                 if dynamic is Bool { return try await hostIndex(object, key: .other) }
-                if let integer = dynamic as? Int { return try await hostIndex(object, key: .integer(integer)) }
+                if let integer = dynamic as? Int64 { return try await hostIndex(object, key: .integer(integer)) }
                 return try await hostIndex(object, key: .other)
             }
             let unconvertedBase = try await evaluateExpressionFast(expr)
@@ -106,7 +112,7 @@ extension Renderer {
             case .literal(.string(let keyName)):
                 return try ordinaryHostValue(evaluateAccessValueWithStringKey(baseValue: baseValue, key: keyName.string, command: command))
             case .literal(.number(let number, _)):
-                return try ordinaryHostValue(evaluateAccessValueWithIndex(baseValue: baseValue, index: integerValue(number) ?? Int.max))
+                return try ordinaryHostValue(evaluateAccessValueWithIndex(baseValue: baseValue, index: integerValue(number) ?? Int64.max))
             default:
                 let keyValue = try await evaluateExpressionFast(key)
                 return try await ordinaryHostValue(evaluateAccessValueWithKey(baseValue: baseValue, keyValue: keyValue))
@@ -157,10 +163,10 @@ extension Renderer {
             if isFloat {
                 return num  // Keep as Double — source had decimal point
             }
-            // Integer literal — convert to Int for proper stringification
+            // Integer literal — convert to Int64 for proper stringification
             if num == floor(num), !num.isInfinite, !num.isNaN,
-               num >= Double(Int.min), num < Double(Int.max) {
-                return Int(num)
+               num >= Double(Int64.min), num < Double(Int64.max) {
+                return Int64(num)
             }
             return num
         case .integer(let value): return value
@@ -192,7 +198,7 @@ extension Renderer {
         case .literal(.string(let keyName)):
             return evaluateAccessValueWithStringKey(baseValue: baseValue, key: keyName.string)
         case .literal(.number(let number, _)):
-            return evaluateAccessValueWithIndex(baseValue: baseValue, index: integerValue(number) ?? Int.max)
+            return evaluateAccessValueWithIndex(baseValue: baseValue, index: integerValue(number) ?? Int64.max)
         default:
             let keyValue = try await evaluateExpression(key)
             return try await evaluateAccessValueWithKey(baseValue: baseValue, keyValue: keyValue)
@@ -204,11 +210,11 @@ extension Renderer {
         // Ruby Liquid does not stringify a range into a hash key or use it
         // as an array slice when it appears in bracket lookup.
         if keyValue is RuntimeRange { return NSNull() }
-        if let index = keyValue as? Int {
+        if let index = keyValue as? Int64 {
             return evaluateAccessValueWithIndex(baseValue: baseValue, index: index)
         }
         if let index = keyValue as? Double {
-            return evaluateAccessValueWithIndex(baseValue: baseValue, index: integerValue(index) ?? Int.max)
+            return evaluateAccessValueWithIndex(baseValue: baseValue, index: integerValue(index) ?? Int64.max)
         }
         if let key = keyValue as? String {
             return evaluateAccessValueWithStringKey(baseValue: baseValue, key: key)
@@ -224,18 +230,19 @@ extension Renderer {
     }
 
     @inline(__always)
-    internal func evaluateAccessValueWithIndex(baseValue: Any, index: Int) -> Any {
+    internal func evaluateAccessValueWithIndex(baseValue: Any, index: Int64) -> Any {
         let baseValue = systemPrimary(baseValue)
         if let selfValue = baseValue as? RuntimeSelf { return selfValue.lookup(String(index)) ?? NSNull() }
         guard let array = baseValue as? [Any] else {
             return NSNull()
         }
         // Support negative indexing (Shopify behavior: a[-1] is last element)
-        let resolvedIndex = index < 0 ? array.count + index : index
-        guard resolvedIndex >= 0 && resolvedIndex < array.count else {
+        let size = array.count.liquidInteger
+        let resolvedIndex = index < 0 ? size + index : index
+        guard resolvedIndex >= 0 && resolvedIndex < size else {
             return NSNull()
         }
-        return array[resolvedIndex]
+        return array[Int(resolvedIndex)]
     }
 
     @inline(__always)
@@ -400,7 +407,7 @@ extension Renderer {
         let endIsNull = systemPrimary(endValue) is NSNull
         guard endIsNull || numericValue(endValue) != nil else { return [Any]() }
         let startInt = try rangeInteger(startValue) ?? 0
-        let endInt: Int
+        let endInt: Int64
         if endIsNull {
             endInt = 0
         } else {
@@ -412,15 +419,15 @@ extension Renderer {
             return RuntimeRange(start: startInt, end: endInt)
         }
         let (distance, overflow) = endInt.subtractingReportingOverflow(startInt)
-        guard !overflow, distance < budget.limits.loopIterations else { throw RenderError.custom("Range exceeds iteration limit") }
+        guard !overflow, distance < budget.limits.loopIterations.liquidInteger else { throw RenderError.custom("Range exceeds iteration limit") }
         return RuntimeRange(start: startInt, end: endInt)
     }
 
-    private func rangeInteger(_ input: Any) throws -> Int? {
+    private func rangeInteger(_ input: Any) throws -> Int64? {
         let value = systemPrimary(input)
         // Dynamic casts from NSNumber can make booleans and floats look like
         // integers, so the native integer fast path requires exact type identity.
-        if type(of: value) == Int.self, let integer = value as? Int {
+        if type(of: value) == Int64.self, let integer = value as? Int64 {
             return integer
         }
         if let string = value as? String, let integer = try exactRangeStringInteger(string) {
@@ -429,17 +436,17 @@ extension Renderer {
         if let string = value as? InlineString, let integer = try exactRangeStringInteger(string.string) {
             return integer
         }
-        if let string = value as? SafeHTML, let integer = Int(string.value) {
+        if let string = value as? SafeHTML, let integer = Int64(string.value) {
             return integer
         }
         guard let number = numericValue(value) else { return nil }
-        guard let integer = Int(exactly: number.rounded(.towardZero)) else {
+        guard let integer = Int64(exactly: number.rounded(.towardZero)) else {
             throw RenderError.custom("Range bound exceeds integer range")
         }
         return integer
     }
 
-    private func exactRangeStringInteger(_ text: String) throws -> Int? {
+    private func exactRangeStringInteger(_ text: String) throws -> Int64? {
         // Preserve the decimal path used by coercedNumericString.
         if text.contains("."), let decimal = Double(text), decimal.isFinite {
             return nil
@@ -457,7 +464,7 @@ extension Renderer {
                 break
             }
         }
-        if let integer = Int(prefix) { return integer }
+        if let integer = Int64(prefix) { return integer }
         if hasDigits { throw RenderError.custom("Range bound exceeds integer range") }
         return nil
     }
@@ -491,10 +498,11 @@ extension Renderer {
             return exprValue is [String: Any] || exprValue is RuntimeObject
         case .odd:
             guard let num = exprValue as? Double else { return false }
-            return Int(num) % 2 == 1
+            // Same result as Int(num) % 2 for every value that fits, without trapping.
+            return num.rounded(.towardZero).truncatingRemainder(dividingBy: 2) == 1
         case .even:
             guard let num = exprValue as? Double else { return false }
-            return Int(num) % 2 == 0
+            return num.rounded(.towardZero).truncatingRemainder(dividingBy: 2) == 0
         case .positive:
             guard let num = exprValue as? Double else { return false }
             return num > 0

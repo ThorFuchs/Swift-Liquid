@@ -26,7 +26,7 @@ struct QualityPropertyTests {
             for _ in 0..<16 {
                 let text = texts[values.next(texts.count)]
                 let context: LiquidObject = ["text": .string(text), "flag": .bool(values.next(2) == 0),
-                                             "items": .array((0..<values.next(5)).map { .integer($0) })]
+                                             "items": .array((0..<values.next(5)).map { .integer(Int64($0)) })]
                 let source = sources[values.next(sources.count)]
                 let partials = ["card": "[{{ text | escape }}]"]
                 let parsed = try LiquidTemplate(source, syntaxMode: mode)

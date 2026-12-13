@@ -183,7 +183,7 @@ struct DiagnosticOriginTests {
                         #expect(message == "Unexpected character & in \"{{ x & }}\"")
                         #expect(line == index + 1 && column == 1)
                     }
-                    #expect(try await engine.render(healthy, context: ["value": .integer(index)]) == String(index))
+                    #expect(try await engine.render(healthy, context: ["value": .integer(Int64(index))]) == String(index))
                 }
             }
             try await group.waitForAll()

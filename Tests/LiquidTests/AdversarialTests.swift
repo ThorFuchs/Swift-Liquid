@@ -26,7 +26,7 @@ struct AdversarialTests {
             let scalars = text.unicodeScalars.map(String.init)
             let start = input.next(scalars.count + 1)
             let length = input.next(5)
-            let context: LiquidObject = ["text": .string(text), "start": .integer(start), "length": .integer(length)]
+            let context: LiquidObject = ["text": .string(text), "start": .integer(Int64(start)), "length": .integer(Int64(length))]
             let source = "{{ text | size }}|{{ text.first }}|{{ text.last }}|{{ text | slice: start, length }}|{{ text | split: '' | join: '·' }}"
             let expected = "\(scalars.count)|\(scalars.first ?? "")|\(scalars.last ?? "")|" + scalars.dropFirst(start).prefix(length).joined() + "|" + scalars.joined(separator: "·")
             let actual = try await engine.render(template: source, context: context)

@@ -154,7 +154,7 @@ struct RuntimeSemanticsTests {
         try await withThrowingTaskGroup(of: Void.self) { group in
             for index in 0..<16 {
                 group.addTask { () async throws -> Void in
-                    let object = LiquidObject((0..<index).map { .init(String($0), .integer($0)) })
+                    let object = LiquidObject((0..<index).map { .init(String($0), .integer(Int64($0))) })
                     let choice: LiquidValue = index.isMultiple(of: 2) ? .null : false
                     let context: LiquidObject = ["choice": choice, "obj": .object(object)]
                     let expected = index.isMultiple(of: 2) ? "\(index)|" : "E"

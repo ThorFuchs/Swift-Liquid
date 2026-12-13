@@ -24,7 +24,7 @@ extension Renderer {
     ]
 
     private func filterArgumentPrimary(_ value: Any, name: InlineString) -> Any {
-        if hostNodeContextEnabled, value is RuntimeHostNode, Self.hostNodeNumericFilters.contains(name.string) { return 0 }
+        if hostNodeContextEnabled, value is RuntimeHostNode, Self.hostNodeNumericFilters.contains(name.string) { return Int64(0) }
         return systemPrimary(value)
     }
 
@@ -37,6 +37,7 @@ extension Renderer {
     @inline(__always)
     internal func applyFilterFast(_ filter: Filter, to input: Any) async throws -> Any {
         let value = try await applyFilterCore(filter, to: input)
+        assertLiquidIntegerDomain(value, filter.name.string)
         if let number = value as? Double, !number.isFinite {
             if input is RuntimeNonFinite { return RuntimeNonFinite(value: number) }
             throw LiquidError.invalidValue("Arithmetic produced a non-finite number")
@@ -64,7 +65,7 @@ extension Renderer {
             }
         }
         if hostNodeContextEnabled, input is RuntimeHostNode {
-            if filter.name.equals("size"), filter.arguments.isEmpty, filter.namedArguments.isEmpty { return 0 }
+            if filter.name.equals("size"), filter.arguments.isEmpty, filter.namedArguments.isEmpty { return Int64(0) }
             if filter.name.equals("default"), filter.arguments.count <= 2 {
                 _ = try await evaluateFilterArgumentsFast(filter.arguments)
                 if let allow = filter.namedArguments.first(where: { $0.name == "allow_false" })?.value {
@@ -78,7 +79,7 @@ extension Renderer {
         }
         if hostSequenceContextEnabled, let sequence = input as? RuntimeHostSequence {
             if filter.arguments.isEmpty, filter.namedArguments.isEmpty {
-                if filter.name.equals("size") { return sequence.values.count }
+                if filter.name.equals("size") { return sequence.values.count.liquidInteger }
                 if filter.name.equals("first") { return sequence.values.first ?? NSNull() }
                 if filter.name.equals("last") { return sequence.values.last ?? NSNull() }
             }
@@ -96,7 +97,7 @@ extension Renderer {
         }
         if boxedStringContextEnabled, let boxed = input as? RuntimeHostString {
             if filter.arguments.isEmpty, filter.namedArguments.isEmpty {
-                if filter.name.equals("size") { return 0 }
+                if filter.name.equals("size") { return Int64(0) }
                 if filter.name.equals("first") || filter.name.equals("last") { return NSNull() }
             }
             if filter.name.equals("default"), filter.arguments.count <= 2 {
@@ -157,7 +158,7 @@ extension Renderer {
             }
         }
         if input is RuntimeHostNumber {
-            if filter.name.equals("size"), filter.arguments.isEmpty, filter.namedArguments.isEmpty { return 0 }
+            if filter.name.equals("size"), filter.arguments.isEmpty, filter.namedArguments.isEmpty { return Int64(0) }
             if filter.name.equals("default"), filter.arguments.count == 1 {
                 _ = try await evaluateFilterArgumentFast(filter.arguments[0])
                 if let allow = filter.namedArguments.first(where: { $0.name == "allow_false" })?.value {
@@ -266,8 +267,8 @@ extension Renderer {
             return stringify(value, escape: false)
                 .replacingOccurrences(of: "\\s+$", with: "", options: .regularExpression)
         case .abs:
-            if let intVal = value as? Int {
-                guard intVal != Int.min else { throw LiquidError.invalidValue("Integer overflow") }
+            if let intVal = value as? Int64 {
+                guard intVal != Int64.min else { throw LiquidError.invalidValue("Integer overflow") }
                 return Swift.abs(intVal)
             }
             if let double = value as? Double { return Swift.abs(double) }
@@ -310,15 +311,15 @@ extension Renderer {
         case .dividedBy:
             return try divide(value, argument)
         case .round:
-            return roundNumber(value, precision: integerValue(argument) ?? 0)
+            return roundNumber(value, precision: integerValue(argument)?.clampedCount ?? 0)
         case .atLeast:
-            if let l = value as? Int, let r = argument as? Int { return Swift.max(l, r) }
+            if let l = value as? Int64, let r = argument as? Int64 { return Swift.max(l, r) }
             let left = numericValue(value) ?? 0, right = numericValue(argument) ?? 0
             let result = Swift.max(left, right)
             if result == result.rounded(.towardZero) { return try checkedInteger(result) }
             return result
         case .atMost:
-            if let l = value as? Int, let r = argument as? Int { return Swift.min(l, r) }
+            if let l = value as? Int64, let r = argument as? Int64 { return Swift.min(l, r) }
             let left = numericValue(value) ?? 0, right = numericValue(argument) ?? 0
             let result = Swift.min(left, right)
             if result == result.rounded(.towardZero) { return try checkedInteger(result) }
@@ -331,10 +332,10 @@ extension Renderer {
             return try sortFilter(value, args: [argument])
         case .limit:
             guard let array = value as? [Any] else { return value }
-            return Array(array.prefix(integerValue(argument) ?? 0))
+            return Array(array.prefix(integerValue(argument)?.clampedCount ?? 0))
         case .offset:
             guard let array = value as? [Any] else { return value }
-            return Array(array.dropFirst(integerValue(argument) ?? 0))
+            return Array(array.dropFirst(integerValue(argument)?.clampedCount ?? 0))
         case .default:
             return isNilOrEmpty(value) ? argument : value
         default:
@@ -482,35 +483,35 @@ extension Renderer {
             return stringify(prefix) + stringify(value)
         }
         if filterName.equals("plus") {
-            let addend = args.first ?? 0
+            let addend = args.first ?? Int64(0)
             return try add(value, addend)
         }
         if filterName.equals("minus") {
-            let subtrahend = args.first ?? 0
+            let subtrahend = args.first ?? Int64(0)
             return try subtract(value, subtrahend)
         }
         if filterName.equals("times") {
-            let multiplier = args.first ?? 1
+            let multiplier = args.first ?? Int64(1)
             return try multiply(value, multiplier)
         }
         if filterName.equals("divided_by") {
-            let divisor = args.first ?? 1
+            let divisor = args.first ?? Int64(1)
             return try divide(value, divisor)
         }
         if filterName.equals("modulo") {
-            let divisor = args.first ?? 1
+            let divisor = args.first ?? Int64(1)
             return try modulo(value, divisor)
         }
         if filterName.equals("round") {
-            let precision = args.first.flatMap(integerValue) ?? 0
+            let precision = args.first.flatMap(integerValue)?.clampedCount ?? 0
             return roundNumber(value, precision: precision)
         }
         if filterName.equals("ceil") {
-            if value is Int { return value }
+            if value is Int64 { return value }
             return try checkedInteger(ceil(numericValue(value) ?? 0))
         }
         if filterName.equals("floor") {
-            if value is Int { return value }
+            if value is Int64 { return value }
             return try checkedInteger(floor(numericValue(value) ?? 0))
         }
         if filterName.equals("raw") {
@@ -528,7 +529,7 @@ extension Renderer {
         }
         if filterName.equals("truncate") {
             if value is NSNull { return NSNull() }
-            let length: Int
+            let length: Int64
             if let firstArg = args.first {
                 guard !(firstArg is Double), !(firstArg is Bool), let coerced = integerValue(firstArg) else {
                     throw RenderError.custom("invalid integer")
@@ -547,7 +548,7 @@ extension Renderer {
         }
         if filterName.equals("truncatewords") {
             if value is NSNull { return NSNull() }
-            let count: Int
+            let count: Int64
             if let firstArg = args.first {
                 guard !(firstArg is Double), !(firstArg is Bool), let coerced = integerValue(firstArg) else {
                     throw RenderError.custom("invalid integer")
@@ -616,8 +617,8 @@ extension Renderer {
                 .replacingOccurrences(of: "\\s+$", with: "", options: .regularExpression)
         }
         if filterName.equals("abs") {
-            if let intVal = value as? Int {
-                guard intVal != Int.min else { throw LiquidError.invalidValue("Integer overflow") }
+            if let intVal = value as? Int64 {
+                guard intVal != Int64.min else { throw LiquidError.invalidValue("Integer overflow") }
                 return Swift.abs(intVal)
             }
             if let double = value as? Double { return Swift.abs(double) }
@@ -625,12 +626,12 @@ extension Renderer {
             return a == a.rounded(.towardZero) ? try checkedInteger(a) : a
         }
         if filterName.equals("at_least") {
-            if let l = value as? Int, let r = args.first as? Int { return Swift.max(l, r) }
+            if let l = value as? Int64, let r = args.first as? Int64 { return Swift.max(l, r) }
             let r = Swift.max(numericValue(value) ?? 0, args.first.flatMap(numericValue) ?? 0)
             return r == r.rounded(.towardZero) ? try checkedInteger(r) : r
         }
         if filterName.equals("at_most") {
-            if let l = value as? Int, let r = args.first as? Int { return Swift.min(l, r) }
+            if let l = value as? Int64, let r = args.first as? Int64 { return Swift.min(l, r) }
             let r = Swift.min(numericValue(value) ?? 0, args.first.flatMap(numericValue) ?? 0)
             return r == r.rounded(.towardZero) ? try checkedInteger(r) : r
         }
@@ -732,7 +733,7 @@ extension Renderer {
                 throw RenderError.custom("invalid integer")
             }
             // Second arg: NSNull/undefined → default to 1; float → error
-            var length = 1
+            var length: Int64 = 1
             if args.count > 1 {
                 let secondArg = args[1]
                 if secondArg is Double || isFloatLike(secondArg) {
@@ -749,35 +750,38 @@ extension Renderer {
             }
 
             // Array slice
+            // Offsets are computed in Int64 and narrowed only after the bounds check.
             if let array = value as? [Any] {
+                let size = array.count.liquidInteger
                 var offset = rawOffset
-                if offset < 0 { offset = array.count + offset }
-                guard offset >= 0, offset < array.count, length > 0 else { return NSNull() }
-                let endOffset = offset + min(length, array.count - offset)
-                return Array(array[offset ..< endOffset])
+                if offset < 0 { offset = size + offset }
+                guard offset >= 0, offset < size, length > 0 else { return NSNull() }
+                let endOffset = offset + min(length, size - offset)
+                return Array(array[Int(offset) ..< Int(endOffset)])
             }
 
             // String slice
             let str = stringify(value).unicodeScalars
+            let size = str.count.liquidInteger
             var offset = rawOffset
-            if offset < 0 { offset = str.count + offset }
-            guard offset >= 0, offset < str.count, length > 0 else { return "" }
-            let startIdx = str.index(str.startIndex, offsetBy: offset)
-            let endOffset = offset + min(length, str.count - offset)
+            if offset < 0 { offset = size + offset }
+            guard offset >= 0, offset < size, length > 0 else { return "" }
+            let startIdx = str.index(str.startIndex, offsetBy: Int(offset))
+            let endOffset = offset + min(length, size - offset)
             guard endOffset > offset else { return "" }
-            let endIdx = str.index(str.startIndex, offsetBy: endOffset)
+            let endIdx = str.index(str.startIndex, offsetBy: Int(endOffset))
             return String(String.UnicodeScalarView(str[startIdx ..< endIdx]))
         }
         if filterName.equals("limit") {
             guard let array = value as? [Any],
                   let limit = args.first else { return value }
-            let count = integerValue(limit) ?? 0
+            let count = integerValue(limit)?.clampedCount ?? 0
             return Array(array.prefix(count))
         }
         if filterName.equals("offset") {
             guard let array = value as? [Any],
                   let offset = args.first else { return value }
-            let skip = integerValue(offset) ?? 0
+            let skip = integerValue(offset)?.clampedCount ?? 0
             return Array(array.dropFirst(skip))
         }
         if filterName.equals("default") {
@@ -906,9 +910,9 @@ extension Renderer {
                 let search = stringify(args.first ?? "")
                 if args.count > 1 {
                     let target = stringify(args[1])
-                    if str.contains(search) && search == target { return 0 }
+                    if str.contains(search) && search == target { return Int64(0) }
                 } else {
-                    if str.contains(search) { return 0 }
+                    if str.contains(search) { return Int64(0) }
                 }
                 return NSNull()
             }
@@ -930,9 +934,9 @@ extension Renderer {
                     for (index, item) in array.enumerated() {
                         guard isDictLike(item) else { continue }
                         if hasTarget {
-                            if areValuesEqual(dictValue(item, forKey: property), args[1]) { return index }
+                            if areValuesEqual(dictValue(item, forKey: property), args[1]) { return index.liquidInteger }
                         } else {
-                            if let val = dictValue(item, forKey: property), !(val is NSNull), isTruthy(val) { return index }
+                            if let val = dictValue(item, forKey: property), !(val is NSNull), isTruthy(val) { return index.liquidInteger }
                         }
                     }
                 } else {
@@ -944,9 +948,9 @@ extension Renderer {
                         if boxedStringContextEnabled && item is RuntimeHostString { continue }
                         if let str = systemPrimary(item) as? String {
                             if hasTarget {
-                                if areValuesEqual(str, args[1]) { return index }
+                                if areValuesEqual(str, args[1]) { return index.liquidInteger }
                             } else {
-                                if str.contains(property) { return index }
+                                if str.contains(property) { return index.liquidInteger }
                             }
                         }
                     }
@@ -954,7 +958,7 @@ extension Renderer {
             } else if hasTarget {
                 let target = args[1]
                 for (index, item) in array.enumerated() {
-                    if areValuesEqual(item, target) { return index }
+                    if areValuesEqual(item, target) { return index.liquidInteger }
                 }
             }
             return NSNull()
@@ -975,7 +979,7 @@ extension Renderer {
                         let dictVal = dictValue(value, forKey: key)
                         let target = args[1]
                         // Strict: Int vs String never equal
-                        if (dictVal is Int && target is String) || (dictVal is String && target is Int) {
+                        if (dictVal is Int64 && target is String) || (dictVal is String && target is Int64) {
                             return false
                         }
                         return areValuesEqual(dictVal, target)
@@ -1024,7 +1028,7 @@ extension Renderer {
                     let hasNonStringNonDict = array.contains { !(systemPrimary($0) is String) && !isDictLike($0) && !(systemPrimary($0) is NSNull) }
                     if hasNonStringNonDict {
                         // Pure int arrays → throw; mixed arrays → return nil
-                        let allInts = array.allSatisfy { systemPrimary($0) is Int }
+                        let allInts = array.allSatisfy { systemPrimary($0) is Int64 }
                         if allInts {
                             throw RenderError.typeError(expected: "string or hash", actual: "int array", operation: "has")
                         }
@@ -1057,7 +1061,7 @@ extension Renderer {
                 for item in items {
                     try budget.step()
                     if isDictLike(item) || (boxedStringContextEnabled && item is RuntimeHostString) || (hostOpaqueContextEnabled && item is RuntimeHostOpaque) { continue } // A missing key selects nil.
-                    if systemPrimary(item) is String || systemPrimary(item) is Int {
+                    if systemPrimary(item) is String || systemPrimary(item) is Int64 {
                         throw RenderError.custom("cannot select the property ''")
                     }
                     // Ruby stops the entire selection on the first value without
@@ -1137,7 +1141,7 @@ extension Renderer {
                     // If array has non-string items (nil, bool, int), throw or return empty
                     let hasNonString = array.contains { !(boxedStringContextEnabled && $0 is RuntimeHostString) && !(systemPrimary($0) is String) }
                     if hasNonString {
-                        if array.contains(where: { systemPrimary($0) is Int }) {
+                        if array.contains(where: { systemPrimary($0) is Int64 }) {
                             throw RenderError.typeError(expected: "string or hash", actual: "Int", operation: "reject")
                         }
                         return [Any]()

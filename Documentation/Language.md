@@ -91,9 +91,11 @@ provide additional names for one engine. Empty configuration preserves the 1.0
 surface. Standard names and aliases cannot be overridden, and template parsing
 does not retain host callbacks or gain a second dialect.
 
-The supported numeric domain is Swift `Int` plus finite binary `Double`, rather
-than Ruby's arbitrary-precision integers. JSON values outside `Int` may round to
-Double; strings are appropriate when exact large-decimal representation matters.
+The supported numeric domain is signed 64-bit `Int64` plus finite binary `Double`,
+rather than Ruby's arbitrary-precision integers. The integer domain is the same on
+every platform, including 32-bit `wasm32` and watchOS `arm64_32`
+([ADR 0003](Architecture/Decisions/ADR-0003-Platform-Independent-Integer-Domain.md)).
+JSON values outside `Int64` may round to Double; strings are appropriate when exact large-decimal representation matters.
 Numeric overflow/non-finite input must fail as an operational error, never crash.
 Floating-point division by zero can produce invocation-local `Infinity`,
 `-Infinity`, or `NaN` as in Ruby Liquid; these are not admitted as host inputs
@@ -111,8 +113,8 @@ uses UTC; explicit offsets and
 parsed decimal fractions are preserved. Calendar years are bounded to 1...9999.
 Ruby Date's loose grammar and Time.parse's defaults are implemented, including
 partial dates and embedded fragments. See [dates](Dates.md) for the UTC hosting
-policy, reference clock, coercion, and supported range. Integer `size` follows the native integer storage
-width (8 bytes on the qualified 64-bit host).
+policy, reference clock, coercion, and supported range. Integer `size` is the 64-bit storage
+width, 8 bytes, on every platform.
 
 Finite limits can reject an otherwise valid template. The raising render API throws on syntax/runtime failures and quota exhaustion;
 cancellation remains `CancellationError`. Explicit diagnostic rendering can

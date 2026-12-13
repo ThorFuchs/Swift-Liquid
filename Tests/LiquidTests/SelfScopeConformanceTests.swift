@@ -45,7 +45,7 @@ struct SelfScopeConformanceTests {
         let template = try LiquidTemplate("{% assign s = self %}{{ s.value }}", syntaxMode: .strict2)
         try await withThrowingTaskGroup(of: Bool.self) { group in
             for value in 0..<30 {
-                group.addTask { try await engine.render(template, context: ["value": .integer(value)]) == String(value) }
+                group.addTask { try await engine.render(template, context: ["value": .integer(Int64(value))]) == String(value) }
             }
             for try await matched in group { #expect(matched) }
         }

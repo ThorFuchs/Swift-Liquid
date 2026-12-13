@@ -142,7 +142,7 @@ private struct LiquidJSONReader {
             readDigits()
         }
         let lexeme = String(decoding: bytes[start..<position], as: UTF8.self)
-        if let integer = Int(lexeme) { return .integer(integer) }
+        if let integer = Int64(lexeme) { return .integer(integer) }
         guard let number = Double(lexeme), number.isFinite else { throw error("Number exceeds finite numeric range") }
         return .number(number)
     }

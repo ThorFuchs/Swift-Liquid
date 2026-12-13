@@ -1417,7 +1417,7 @@ internal final class Lexer {
             position: start.position,
             line: start.line,
             column: start.column,
-            exactInteger: hasDot ? nil : Int(spelling)
+            exactInteger: hasDot ? nil : Int64(spelling)
         ))
     }
     

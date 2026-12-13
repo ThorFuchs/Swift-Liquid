@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Compile the public library for each declared Apple simulator platform."""
+"""Compile the public library for each declared Apple simulator platform and for
+the 32-bit watchOS device architecture (arm64_32, ADR-0003)."""
 import json
 from pathlib import Path
 import subprocess
@@ -16,6 +17,7 @@ if sys.platform != 'darwin':
 for sdk, triple in [('iphonesimulator', 'arm64-apple-ios17.0-simulator'),
                     ('appletvsimulator', 'arm64-apple-tvos17.0-simulator'),
                     ('watchsimulator', 'arm64-apple-watchos10.0-simulator'),
+                    ('watchos', 'arm64_32-apple-watchos10.0'),
                     ('xrsimulator', 'arm64-apple-xros1.0-simulator')]:
     sdk_path = subprocess.check_output(['xcrun', '--sdk', sdk, '--show-sdk-path'], env=env, text=True).strip()
     version = subprocess.check_output(['xcrun', '--sdk', sdk, '--show-sdk-version'], env=env, text=True).strip()

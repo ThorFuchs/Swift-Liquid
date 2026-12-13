@@ -199,12 +199,12 @@ func cancellationStopsAnEnteredLoopAndPreservesSiblingRender(parsedInput: Bool) 
 
 @Test func arithmeticOverflowAndNonfiniteContextThrow() async throws {
     await #expect(throws: LiquidError.self) {
-        try await LiquidEngine().render(template: "{{ value | plus: 1 }}", context: ["value": .integer(Int.max)])
+        try await LiquidEngine().render(template: "{{ value | plus: 1 }}", context: ["value": .integer(Int64.max)])
     }
     await #expect(throws: LiquidError.self) {
         try await LiquidEngine().render(template: "{{ value }}", context: ["value": .number(.infinity)])
     }
-    #expect(try await LiquidEngine().render(template: "{{ value | modulo: -1 }}", context: ["value": .integer(Int.min)]) == "0")
+    #expect(try await LiquidEngine().render(template: "{{ value | modulo: -1 }}", context: ["value": .integer(Int64.min)]) == "0")
 }
 
 @Test func integerLiteralsAndFiltersDoNotRoundThroughDouble() async throws {
@@ -213,13 +213,13 @@ func cancellationStopsAnEnteredLoopAndPreservesSiblingRender(parsedInput: Bool) 
     #expect(output == "9007199254740993|9007199254740994|yes")
     #expect(try await engine.render(template: "{{ items | sum }}", context: ["items": [9_007_199_254_740_993, 1]]) == "9007199254740994")
     await #expect(throws: LiquidError.self) {
-        try await engine.render(template: "{{ value | abs }}", context: ["value": .integer(Int.min)])
+        try await engine.render(template: "{{ value | abs }}", context: ["value": .integer(Int64.min)])
     }
 }
 
 @Test func dateRangeAndFormattingRespectOperationalLimits() async throws {
     let engine = LiquidEngine()
-    for value in [LiquidValue.integer(Int.min), .integer(Int.max), .string(String(repeating: "9", count: 100))] {
+    for value in [LiquidValue.integer(Int64.min), .integer(Int64.max), .string(String(repeating: "9", count: 100))] {
         do {
             _ = try await engine.render(template: "{{ value | date: '%F' }}", context: ["value": value])
             Issue.record("Expected a date range error")

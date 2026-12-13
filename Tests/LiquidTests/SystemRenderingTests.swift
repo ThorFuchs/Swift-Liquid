@@ -204,12 +204,12 @@ struct SystemRenderingTests {
     }
 
     @Test func decoratedIntegerArgumentsPreservePrecisionAndOverflow() async throws {
-        let large = 9_007_199_254_740_993
-        let wrapped: LiquidSystemValue = .decorated(.init(primary: .ordinary(.integer(large))))
-        let max: LiquidSystemValue = .decorated(.init(primary: .ordinary(.integer(Int.max))))
+        let large: Int64 = 9_007_199_254_740_993
+        let wrapped: LiquidSystemValue = .decorated(.init(primary: .ordinary(.integer(Int64(large)))))
+        let max: LiquidSystemValue = .decorated(.init(primary: .ordinary(.integer(Int64.max))))
         let neg: LiquidSystemValue = .decorated(.init(primary: .ordinary(.integer(-1))))
-        let minimum: LiquidSystemValue = .decorated(.init(primary: .ordinary(.integer(Int.min))))
-        let env = try LiquidSystemEnvironment([.init("plain", .ordinary(.integer(large))), .init("wrapped", wrapped), .init("max", max), .init("min", minimum), .init("neg", neg)])
+        let minimum: LiquidSystemValue = .decorated(.init(primary: .ordinary(.integer(Int64.min))))
+        let env = try LiquidSystemEnvironment([.init("plain", .ordinary(.integer(Int64(large)))), .init("wrapped", wrapped), .init("max", max), .init("min", minimum), .init("neg", neg)])
         let engine = LiquidEngine(); let registry = try LiquidTemplateRegistry([])
         for filter in ["plus", "minus", "times", "divided_by", "modulo"] {
             let plain = try LiquidTemplate("{{ 1 | \(filter): plain }}", extensionProfile: .closedSystemV1)

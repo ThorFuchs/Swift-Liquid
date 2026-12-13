@@ -44,9 +44,9 @@ private actor DynamicAccessCounter {
 }
 
 private func makeIntegerNode(_ value: Int) -> LiquidHostNode {
-    LiquidHostNode(integerValue: value, properties: [
+    LiquidHostNode(integerValue: Int64(value), properties: [
         LiquidHostNodeProperty("self") { .current },
-        LiquidHostNodeProperty("plain") { .value(.integer(value)) },
+        LiquidHostNodeProperty("plain") { .value(.integer(Int64(value))) },
         LiquidHostNodeProperty("next") {
             let (next, overflow) = value.addingReportingOverflow(1)
             guard !overflow else { throw LiquidError.invalidValue("Node overflow") }
@@ -129,7 +129,7 @@ struct HostObjectTests {
         let outputs = try await withThrowingTaskGroup(of: String.self) { group in
             for i in 0..<24 {
                 group.addTask {
-                    let host = LiquidHostObject("source", partialBindingIndexer: LiquidHostIndexer { _ in .integer(i) })
+                    let host = LiquidHostObject("source", partialBindingIndexer: LiquidHostIndexer { _ in .integer(Int64(i)) })
                     return try await engine.render(root, hostObjects: [host], templates: ["card": partial])
                 }
             }
@@ -344,7 +344,7 @@ struct HostObjectTests {
         let emptySource = "{% if d %}truthy{% endif %}|{% if d == empty %}empty{% else %}not empty{% endif %}|{{ d | default: 'fallback' }}|{{ d.size }}|[{{ d.first }}]|{% for x in d %}{{ x }}{% else %}none{% endfor %}"
         #expect(try await engine.render(template: emptySource, hostObjects: [empty]) == "truthy|not empty|EmptySequence|0|[]|none")
         let custom = try LiquidEngine(filters: [LiquidFilter("host_count") { value, _, _ in
-            if case .array(let values) = value { return .integer(values.count) }; return "wrong"
+            if case .array(let values) = value { return .integer(Int64(values.count)) }; return "wrong"
         }])
         #expect(try await custom.render(template: "{{ d | host_count }}", hostObjects: [host]) == "3")
     }
@@ -368,7 +368,7 @@ struct HostObjectTests {
         await #expect(throws: LiquidError.self) {
             try await LiquidEngine(limits: .init(renderSteps: 10, contextValues: 200)).render(template: "static", hostObjects: [many])
         }
-        let ordered = LiquidHostObject("d", sequence: (0..<40).reversed().map { .integer($0) })
+        let ordered = LiquidHostObject("d", sequence: (0..<40).reversed().map { .integer(Int64($0)) })
         await #expect(throws: LiquidError.self) {
             try await LiquidEngine(limits: .init(renderSteps: 70, contextValues: 100)).render(template: "{{ d.sort | size }}", hostObjects: [ordered])
         }
@@ -398,7 +398,7 @@ struct HostObjectTests {
         let template = try LiquidTemplate("{% for x in d %}{{ x }},{% endfor %}")
         let outputs = try await withThrowingTaskGroup(of: String.self) { group in
             for index in 0..<24 {
-                group.addTask { try await engine.render(template, hostObjects: [LiquidHostObject("d", sequence: [.integer(index)])]) }
+                group.addTask { try await engine.render(template, hostObjects: [LiquidHostObject("d", sequence: [.integer(Int64(index))])]) }
             }
             var values: [String] = []
             for try await value in group { values.append(value) }
@@ -524,7 +524,7 @@ struct HostObjectTests {
         let engine = LiquidEngine()
         let source = "{{ d }}|{% if d %}T{% else %}F{% endif %}|{% if d == 0 %}Z{% else %}N{% endif %}|{% if d == empty %}E{% else %}N{% endif %}|{{ d | plus: 1 }}|{{ d | size }}|{{ d | first }}|{{ d | last }}|[{{ d.size }}]|[{{ d[0] }}]"
         for (value, expected) in [(0, "0|T|Z|N|1|0|||[]|[]"), (41, "41|T|N|N|42|0|||[]|[]"), (-2, "-2|T|N|N|-1|0|||[]|[]")] {
-            let host = LiquidHostObject("d", numberValue: value)
+            let host = LiquidHostObject("d", numberValue: Int64(value))
             for mode in [LiquidSyntaxMode.lax, .strict, .strict2] {
                 #expect(try await engine.render(template: source, hostObjects: [host], syntaxMode: mode) == expected)
                 #expect(try await engine.render(LiquidTemplate(source, syntaxMode: mode), hostObjects: [host]) == expected)
@@ -534,7 +534,7 @@ struct HostObjectTests {
             }
         }
         for value in [Int.min, Int.max] {
-            #expect(try await engine.render(template: "{{ d }}", hostObjects: [LiquidHostObject("d", numberValue: value)]) == String(value))
+            #expect(try await engine.render(template: "{{ d }}", hostObjects: [LiquidHostObject("d", numberValue: Int64(value))]) == String(value))
         }
         let custom = try LiquidEngine(filters: [LiquidFilter("is_integer") { value, _, _ in
             if case .integer = value { return "integer" }; return "wrong"
@@ -551,7 +551,7 @@ struct HostObjectTests {
         let outputs = try await withThrowingTaskGroup(of: Int.self) { group in
             for index in 0..<32 {
                 group.addTask {
-                    let text = try await engine.render(template, hostObjects: [LiquidHostObject("d", numberValue: index)])
+                    let text = try await engine.render(template, hostObjects: [LiquidHostObject("d", numberValue: Int64(index))])
                     return Int(text) ?? -1
                 }
             }
@@ -649,7 +649,7 @@ struct HostObjectTests {
         let outputs = try await withThrowingTaskGroup(of: String.self) { group in
             for index in 0..<32 {
                 group.addTask {
-                    let host = LiquidHostObject("drop", indexer: LiquidHostIndexer { _ in .integer(index) })
+                    let host = LiquidHostObject("drop", indexer: LiquidHostIndexer { _ in .integer(Int64(index)) })
                     return try await engine.render(template, hostObjects: [host])
                 }
             }
@@ -722,7 +722,7 @@ struct HostObjectTests {
             for index in 0..<32 {
                 group.addTask {
                     let object = LiquidHostObject("drop", dynamicProperties: [
-                        LiquidHostDynamicProperty(prefix: "value_") { _ in .integer(index) }
+                        LiquidHostDynamicProperty(prefix: "value_") { _ in .integer(Int64(index)) }
                     ])
                     return try await engine.render(template, hostObjects: [object])
                 }
@@ -838,7 +838,7 @@ struct HostObjectTests {
         let outputs = try await withThrowingTaskGroup(of: String.self) { group in
             for index in 0..<32 {
                 group.addTask {
-                    let object = LiquidHostObject("host", properties: [LiquidHostProperty("value") { .integer(index) }])
+                    let object = LiquidHostObject("host", properties: [LiquidHostProperty("value") { .integer(Int64(index)) }])
                     return try await engine.render(template, hostObjects: [object])
                 }
             }

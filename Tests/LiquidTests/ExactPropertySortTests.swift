@@ -27,8 +27,8 @@ struct ExactPropertySortTests {
         let engine = LiquidEngine()
         let source = "{{ items | sort: 'k' | map: 'id' | join: ',' }}"
         let pairs: [(LiquidValue, LiquidValue, String)] = [
-            (["k": .number(9223372036854775808.0), "id": "double"], ["k": .integer(Int.max), "id": "integer"], "integer,double"),
-            (["k": .integer(Int.min), "id": "integer"], ["k": .number(-9223372036854777856.0), "id": "double"], "double,integer"),
+            (["k": .number(9223372036854775808.0), "id": "double"], ["k": .integer(Int64.max), "id": "integer"], "integer,double"),
+            (["k": .integer(Int64.min), "id": "integer"], ["k": .number(-9223372036854777856.0), "id": "double"], "double,integer"),
             (["k": .integer(-1), "id": "integer"], ["k": .number(-1.5), "id": "double"], "double,integer"),
             (["k": .number(1.5), "id": "double"], ["k": .integer(1), "id": "integer"], "integer,double")
         ]

@@ -30,6 +30,11 @@
   from 4.0.0 the Liquid integer domain is `Int64` on every platform. A WASI trial build
   showed that `Int` is 32 bits wide on `wasm32`, as it is on watchOS `arm64_32` devices.
   No 3.x code change.
+- **4.0 (breaking):** Liquid integers are `Int64` on every platform (WP14, ADR 0003).
+  `LiquidValue.integer`, `LiquidHostIndexKey.integer` and integer `LiquidHostNode`
+  values take `Int64`. On 32-bit `wasm32` and watchOS `arm64_32`, arithmetic past
+  `Int32.max`, 64-bit literals and dates after 2038 now render as they do on 64-bit
+  hosts, and integer `size` is 8 everywhere. Results on 64-bit hosts are unchanged.
 
 ## [3.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.0) — 2026-12-12
 

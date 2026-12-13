@@ -9,8 +9,8 @@ public indirect enum LiquidValue: Sendable, Equatable {
     case null
     /// A Boolean value.
     case bool(Bool)
-    /// A signed machine-width integer.
-    case integer(Int)
+    /// A signed 64-bit integer, the same on every platform.
+    case integer(Int64)
     /// A finite binary floating-point number.
     case number(Double)
     /// Unicode text.
@@ -77,9 +77,9 @@ extension LiquidValue: ExpressibleByStringLiteral, ExpressibleByIntegerLiteral, 
     /// Creates a text value from a Swift string literal.
     /// - Parameter value: Text retained without Unicode normalization.
     public init(stringLiteral value: String) { self = .string(value) }
-    /// Creates a machine-width integer from a Swift literal.
-    /// - Parameter value: Exact native integer value.
-    public init(integerLiteral value: Int) { self = .integer(value) }
+    /// Creates a 64-bit integer from a Swift literal.
+    /// - Parameter value: Exact integer value.
+    public init(integerLiteral value: Int64) { self = .integer(value) }
     /// Creates a floating-point value; operations reject non-finite numbers.
     /// - Parameter value: Native Double value; this is not an exact decimal model.
     public init(floatLiteral value: Double) { self = .number(value) }
