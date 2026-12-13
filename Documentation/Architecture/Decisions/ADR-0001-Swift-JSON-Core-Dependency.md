@@ -44,10 +44,10 @@ in the ecosystem and leave the `liquid` CLI on the weaker reader.
    macOS and iOS match Swift-JSON; tvOS, watchOS and visionOS use the same OS
    generation. This is a breaking change, so the work ships as Swift-Liquid 4.0.0.
 3. Swift-JSON's `JSON` is the public JSON interchange type for contexts, reports and
-   CLI documents. `LiquidValue` stays Liquid's evaluation value domain: native
-   `Int`, finite `Double`, strings, booleans, arrays, ordered objects and `nil`.
+   CLI documents. `LiquidValue` stays Liquid's evaluation value domain: `Int64`
+   (per [ADR 0003](ADR-0003-Platform-Independent-Integer-Domain.md)), finite `Double`, strings, booleans, arrays, ordered objects and `nil`.
 4. Number conversion is explicit and never silent. By default, a number converts
-   only when it is exactly representable as `Int` or as a finite `Double`; any
+   only when it is exactly representable as `Int64` (amended by ADR 0003) or as a finite `Double`; any
    other number is a typed input error that names its JSON Pointer. Lossy policies
    are opt-in and clearly named. The maintainer confirmed this default on 2026-12-13.
 5. Liquid does not re-export the `JSON` module. Callers import `JSON` where its
@@ -117,7 +117,7 @@ JSON Schema validation to the core. Each needs its own scope decision.
 
 ## Required evidence for 4.0
 
-- Conversion tests at `Int.min`, `Int.max` and their neighbours, and for integers
+- Conversion tests at `Int64.min`, `Int64.max` and their neighbours, and for integers
   beyond 2^53.
 - Conversion tests for decimal and exponent extremes, underflow and signed zero,
   and every number policy.

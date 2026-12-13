@@ -6,7 +6,8 @@ adopts Swift-JSON as the core JSON foundation for 4.0.
 [ADR 0002](Decisions/ADR-0002-Jekyll-Compatibility-Profile.md) adds the `LiquidJekyll`
 library product with Swift-GFM and Swift-Highlight for 4.0. The
 [4.0 work packages](Decisions/Swift-Liquid-4.0-Work-Packages.md) plan both, together with
-WebAssembly qualification. The adaptation starts from
+WebAssembly qualification under [ADR 0003](Decisions/ADR-0003-Platform-Independent-Integer-Domain.md)
+(a 64-bit integer domain on every platform). The adaptation starts from
 RhoeLiquid commit `9e52492671bc31741932811fe689a86fed76be69`; the extraction
 manifest records source paths and original file hashes.
 

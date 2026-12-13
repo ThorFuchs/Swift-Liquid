@@ -3,22 +3,24 @@
 Status: planned (2026-12-13); open decisions resolved by the maintainer the same day. Implements
 [ADR-0001](ADR-0001-Swift-JSON-Core-Dependency.md) (WP0 to WP8) and
 [ADR-0002](ADR-0002-Jekyll-Compatibility-Profile.md) (WP9 to WP13), and plans WebAssembly
-qualification (WP14 to WP16, pending decision D7). Each package lands as its own pull
+qualification under [ADR-0003](ADR-0003-Platform-Independent-Integer-Domain.md)
+(WP14 to WP16). Each package lands as its own pull
 request against `main`, passes `Scripts/ci.py` for the lanes it touches, and records its
 adaptations in `Documentation/Architecture/ExtractionManifest.json`. Nothing here is
 published until WP8's release gates pass and the maintainer requests publication.
 
 Order: WP0 runs in Swift-JSON and can start at once. WP1 is the foundation for all
 Swift-Liquid packages. WP2 to WP5 follow in order: WP3 and WP4 may run in parallel after
-WP2. WP6 and WP7 close documentation and evidence, and WP8 qualifies the release.
+WP2. WP14 (the `Int64` domain) lands before WP2, because the JSON number rule depends on
+it. WP6 and WP7 close documentation and evidence, and WP8 qualifies the release.
 
 ```
 WP0 ─┐
-     ├─ WP1 ─ WP2 ─┬─ WP3 ─┐
-     │             ├─ WP4 ─┼─ WP5 ─ WP6 ─ WP7 ─ WP8
-     │             └───────┘        ▲      ▲
+     ├─ WP1 ─ WP14 ─ WP2 ─┬─ WP3 ─┐
+     │                    ├─ WP4 ─┼─ WP5 ─ WP6 ─ WP7 ─ WP8
+     │                    └───────┘        ▲      ▲
 WP9 (hooks, after WP1) ─ WP10 ─ WP11 ─ WP12 ─ WP13 ─┘
-WP14 (integer domain, after WP1) ─ WP15 ─ WP16 ─────┘
+WP15 (WASI portability, after WP14) ─ WP16 ─────────┘
 ```
 
 WP6, WP7 and WP8 cover the Jekyll and WebAssembly packages too: one API baseline, one
@@ -72,7 +74,7 @@ Scope: the semantic core of ADR-0001.
   - `JSON(_ value: LiquidValue)`, which is total; non-finite Double cannot occur by
     construction.
   - `LiquidValue(parsing: some Collection<UInt8>, limits: JSONLimits = .balanced, numbers:)`
-- `LiquidJSONNumberPolicy`: by default only an exact `Int` or a finite `Double` converts,
+- `LiquidJSONNumberPolicy`: by default only an exact `Int64` or a finite `Double` converts,
   otherwise the conversion throws. Named lossy policies are opt-in, for example
   `.nearestDouble`. Every rejection names a JSON Pointer.
 - `LiquidJSONError`: keep the type and add `line`, `column` and `pointer`. Keep the byte
@@ -84,7 +86,7 @@ Scope: the semantic core of ADR-0001.
   Swift-JSON parser under the default rule. This is the documented behavior change:
   integers outside `Int` now throw instead of becoming `Double`.
 - Tests:
-  - number boundaries: `Int.min`, `Int.max`, ±1 beyond them, `1e308`, `1e309`,
+  - number boundaries: `Int64.min`, `Int64.max`, ±1 beyond them, `1e308`, `1e309`,
     `-0`, `0.1`, `1.0`, `1E2`, 20-digit integers;
   - each lossy policy;
   - pointer paths into nested arrays and objects, including `~0`/`~1` escaping;
@@ -245,7 +247,7 @@ Scope: the semantic core of ADR-0001.
 - Third-party notices for cmark-gfm, highlight.js, HighlightKit and the ported Jekyll
   behavior.
 
-## WP14: Platform-independent integer domain (decision D7)
+## WP14: Platform-independent integer domain (ADR-0003)
 
 Finding from 2026-12-13: on `wasm32`, `Int` is 32 bits wide. The same is true for
 watchOS on `arm64_32` devices, which watchOS 11 still supports. The platforms lane
@@ -254,7 +256,7 @@ therefore has a different value domain on those targets. The CLI showed it under
 WASI: `{{ 2147483647 | plus: 1 }}` fails with "Integer overflow", while a 64-bit host
 renders `2147483648`.
 
-- Proposal: in 4.0, change the integer domain to `Int64` everywhere:
+- Change the integer domain to `Int64` everywhere (decision D7, ADR-0003):
   - `LiquidValue.integer(Int64)`;
   - the internal runtime values (about 41 `as? Int` sites and 777 `Int` references
     in `Sources/Liquid`);
@@ -262,6 +264,8 @@ renders `2147483648`.
 - Exit:
   - The same fixtures produce the same results on 64-bit hosts and under WASI.
   - Tests that assume a 64-bit `Int` use explicit `Int64`.
+  - Sizes, counts, indices and limits stay `Int`, with checked narrowing.
+  - The platforms lane adds an `arm64_32-apple-watchos11.0` device build.
 
 ## WP15: WebAssembly (WASI) portability
 
@@ -305,9 +309,4 @@ The maintainer adopted the recommendation for each open point.
 | D4 | JSON contexts use a single generic context path, not one overload per existing entry point. The WP3 survey fixes the exact signature, and the public API diff justifies it | WP3, WP6 |
 | D5 | Jekyll compatibility ships in 4.0 as the second library product `LiquidJekyll`, with Swift-GFM and Swift-Highlight (ADR-0002) | WP9 to WP13 |
 | D6 | WebAssembly (WASI) support is qualified for 4.0 | WP15, WP16 |
-
-## Open decision
-
-| ID | Question | Recommendation |
-| --- | --- | --- |
-| D7 | Integer domain: platform `Int` (32-bit on wasm32 and arm64_32), or `Int64` everywhere | `Int64` everywhere in 4.0. It is a breaking change, so it can only happen in a major release |
+| D7 | The Liquid integer value domain is `Int64` on every platform. Sizes, counts and indices stay `Int`, with checked narrowing ([ADR-0003](ADR-0003-Platform-Independent-Integer-Domain.md)) | WP2, WP14 to WP16 |

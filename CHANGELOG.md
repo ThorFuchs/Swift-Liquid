@@ -25,8 +25,11 @@
   a Jekyll compatibility profile ships in 4.0.0 as a second library product,
   `LiquidJekyll`, built on Swift-GFM and Swift-Highlight. No 3.x code change.
 - Plan the [4.0 work packages](Documentation/Architecture/Decisions/Swift-Liquid-4.0-Work-Packages.md),
-  including WebAssembly (WASI) qualification. A trial build found that `Int` is 32 bits
-  wide on `wasm32`, which leaves the integer domain open as decision D7.
+  including WebAssembly (WASI) qualification.
+- Record [ADR 0003](Documentation/Architecture/Decisions/ADR-0003-Platform-Independent-Integer-Domain.md):
+  from 4.0.0 the Liquid integer domain is `Int64` on every platform. A WASI trial build
+  showed that `Int` is 32 bits wide on `wasm32`, as it is on watchOS `arm64_32` devices.
+  No 3.x code change.
 
 ## [3.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.0) — 2026-12-12
 
