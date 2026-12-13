@@ -8,8 +8,9 @@ is maintained by [Thorsten Fuchs](https://github.com/ThorFuchs).
 ## Set up the package
 
 Use Swift tools/compiler 6.4 or later in Swift language mode 6. The hosted
-correctness matrix runs on macOS with the supported Xcode SDKs; 3.0 also has
-separate native and safety receipts on Ubuntu 24.04.5 LTS, x86_64 and ARM64.
+correctness matrix runs on macOS with the supported Xcode SDKs, and every pull
+request also runs the native lane on Ubuntu 24.04 x86_64 with Swift 6.4.2. 3.0
+also has separate native and safety receipts on Ubuntu 24.04.5 LTS, x86_64 and ARM64.
 Declared Apple deployment minimums remain those in [Package.swift](Package.swift).
 No package dependency install is required for the library or CLI. Qualification
 tooling additionally uses Python 3 and Ruby with YAML/JSON support; the pinned

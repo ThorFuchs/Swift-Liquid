@@ -25,7 +25,7 @@ flowchart LR
 
 [LQ1](LQ1/README.md) implemented the JSON-RPC adapter, protocol and bridge tests,
 eligibility matrix, original comparator verdicts and stricter phase qualification.
-[R2](LQ1-R2/README.md) added diagnostic evidence; [R6](LQ1-R6/EXPECTED_TOKEN_DIAGNOSTICS.md)
+[R2](Records/Conformance/LQ1-R2/README.md) added diagnostic evidence; [R6](Records/Conformance/LQ1-R6/EXPECTED_TOKEN_DIAGNOSTICS.md)
 improved nineteen expected-token identities. The [conformance record](Conformance.md)
 keeps exact historical source identities and failed snapshots.
 

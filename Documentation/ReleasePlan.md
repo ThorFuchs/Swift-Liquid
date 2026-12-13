@@ -22,7 +22,7 @@ Required gates:
 Repository publication and a stable version release are separate milestones.
 Publishing development source does not certify that the 1.0 gates passed.
 
-The adopted [1.1 roadmap](Roadmap-1.1.md) adds scoped typed custom filters and read-only
+The adopted [1.1 roadmap](Records/Roadmaps/Roadmap-1.1.md) adds scoped typed custom filters and read-only
 template inspection. The [upstream feature review](Architecture/UpstreamFeatureReview.md)
 records the remaining RhoeLiquid capabilities and why they are deferred or belong
 in integrations. Custom tags, cache APIs, richer adapters, document rendering,
@@ -53,7 +53,7 @@ qualification and version-resolution verification.
 
 ## 1.2.0 release gates
 
-The maintainer adopted the [1.2 roadmap](Roadmap-1.2.md) on 2026-10-15: opt-in
+The maintainer adopted the [1.2 roadmap](Records/Roadmaps/Roadmap-1.2.md) on 2026-10-15: opt-in
 render metrics and a CLI JSON metrics file. The [metrics contract](Metrics.md)
 defines the API and schema. The roadmap retains compatibility and failure contracts,
 public acceptance cases, measurement against immutable 1.1.0 and all eight final
@@ -79,7 +79,7 @@ main commit again before any separately requested publication.
 
 ## Adopted 1.3 release gates
 
-The [1.3 roadmap](Roadmap-1.3.md) adopts bounded partial-dependency inspection
+The [1.3 roadmap](Records/Roadmaps/Roadmap-1.3.md) adopts bounded partial-dependency inspection
 and an explicit CLI dependency mode. Scope adoption and public API/JSON contracts
 precede implementation. Preserve all 1.0–1.2 APIs, existing inspection/metrics
 schemas, root package products/dependency graph and pinned fixture accounting.
@@ -139,7 +139,7 @@ prior PR #14 observations and one independent-host study of its possible
 checkpoint cost; do not replace flagged runs. The final candidate's checksum-bound
 review must assess every new flag before packaging. Keep graph, larger workload
 and cancellation observations separate. See the
-[benchmark review](PerformanceReview-1.3.1.md) for findings and limits.
+[benchmark review](Records/Performance/PerformanceReview-1.3.1.md) for findings and limits.
 
 Publish source, compiled DocC and qualification archives, notes and checksums
 only after exact-main qualification, benchmark review and the maintainer's

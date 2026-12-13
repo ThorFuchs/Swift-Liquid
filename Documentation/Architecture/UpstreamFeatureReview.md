@@ -13,8 +13,8 @@ The source repository's remote HEAD still matched that commit on 2026-10-15. Fea
 names below describe the reviewed implementation; they do not transfer its
 qualification or performance claims to Swift-Liquid.
 
-The [adopted 1.3 roadmap](../Roadmap-1.3.md) records the adopted scope.
-The adopted [1.2](../Roadmap-1.2.md) and [1.1](../Roadmap-1.1.md) roadmaps retain their
+The [adopted 1.3 roadmap](../Records/Roadmaps/Roadmap-1.3.md) records the adopted scope.
+The adopted [1.2](../Records/Roadmaps/Roadmap-1.2.md) and [1.1](../Records/Roadmaps/Roadmap-1.1.md) roadmaps retain their
 shipped scope and acceptance criteria. The maintainer adopted the 1.3 roadmap
 on 2026-10-15; remaining extensions need independent scope decisions.
 
@@ -97,7 +97,7 @@ bundle. Report missing names and dynamic includes as observations, and report
 cycles as finite strongly connected groups. Conditional branches and unresolved
 dynamic names prevent a static report from certifying execution or renderability.
 Count supplied entries, name bytes and edges, check cancellation and avoid
-enumerating every path or simple cycle. The [roadmap](../Roadmap-1.3.md) makes
+enumerating every path or simple cycle. The [roadmap](../Records/Roadmaps/Roadmap-1.3.md) makes
 those contracts, the separate CLI schema and acceptance cases explicit.
 
 ### The 1.2 metrics reuse invocation state
@@ -188,5 +188,5 @@ code can still introduce ambient I/O or application policy.
 
 Future integration packages should depend on Swift-Liquid. Swift-Liquid should
 retain an empty package dependency list, one public library, one executable,
-and host-owned I/O. The [1.3 roadmap](../Roadmap-1.3.md) adopts one tooling feature
+and host-owned I/O. The [1.3 roadmap](../Records/Roadmaps/Roadmap-1.3.md) adopts one tooling feature
 and its acceptance gates; no other upstream subsystem is a stretch goal.

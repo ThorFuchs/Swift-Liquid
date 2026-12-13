@@ -9,18 +9,18 @@ references, dynamic includes and cycles without rendering the bundle.
 
 This is one tooling feature with two entry points. It builds on the AST
 inspection shipped in 1.1 and preserves the opt-in metrics shipped in
-[1.2.0](Releases/1.2.0.md). The [RhoeLiquid feature review](Architecture/UpstreamFeatureReview.md)
+[1.2.0](../../Releases/1.2.0.md). The [RhoeLiquid feature review](../../Architecture/UpstreamFeatureReview.md)
 records the source findings and the other capabilities that remain deferred.
-The maintainer adopted this scope on 2026-10-15. The [dependency contract](Dependencies.md)
+The maintainer adopted this scope on 2026-10-15. The [dependency contract](../../Dependencies.md)
 freezes the public API, capacities and separate CLI report schema. JSON Schema
 qualification uses the published Swift-JSON package in isolated tooling, keeping
 the root dependency graph empty.
 
 ## Why dependency inspection next
 
-The current [inspection API](Inspection.md) describes one template and deliberately
+The current [inspection API](../../Inspection.md) describes one template and deliberately
 does not follow partials. Hosts already retain explicit root/partial bundles for
-[reuse](Reuse.md), so they can supply every source without introducing a loader
+[reuse](../../Reuse.md), so they can supply every source without introducing a loader
 into the library. A dependency report helps editors, build tools and applications
 inspect those bundles before choosing what to render or invalidate.
 
@@ -58,7 +58,7 @@ implementation ready for extraction.
 Provide source and reusable parsed-template entry points accepting a root and an
 explicit named partial map, matching the existing composition model. Source
 inputs use the selected parser mode. Parsed inputs keep each template's original
-parser mode and do not reparse it. The [dependency contract](Dependencies.md) specifies the public names and signatures.
+parser mode and do not reparse it. The [dependency contract](../../Dependencies.md) specifies the public names and signatures.
 
 Admit and inspect the whole supplied bundle before constructing the graph,
 including unused partials. Apply cumulative source admission and syntax-depth
@@ -86,7 +86,7 @@ keys cannot represent separate entries. The contract must preserve that lookup
 behavior while retaining exact UTF-8 spellings in reported names; adding a new
 name-resolution model is outside this scope.
 
-The [dependency contract](Dependencies.md) defines deterministic UTF-8 ordering,
+The [dependency contract](../../Dependencies.md) defines deterministic UTF-8 ordering,
 exact-spelling equality, edge deduplication and cycle-group ordering. Traversal must visit each
 resolved template once and use bounded worklists. Shared dependencies in a
 diamond graph must not cause repeated expansion or an exponential path list.
@@ -104,7 +104,7 @@ finite analysis capacity profile for supplied template count, cumulative supplie
 name bytes and retained edges. Count the root and all supplied entries before
 allocating graph storage; empty sources must not bypass the count bound. Count
 admitted names and literal references with overflow-safe arithmetic. The
-[dependency contract](Dependencies.md) records finite defaults and exact charging rules.
+[dependency contract](../../Dependencies.md) records finite defaults and exact charging rules.
 
 Keep syntax depth distinct from graph cycles and graph size. Implement cycle
 detection without unbounded call-stack recursion. Do not spend or reset rendering
@@ -174,7 +174,7 @@ stderr convention and emit no graph. An automatic CI rejection policy or a new
 ## Delivery sequence and release gates
 
 The implementation in PR #9 was merged for release preparation on 2026-10-15.
-The [1.3.0 release notes](Releases/1.3.0.md) describe the delivered API and CLI.
+The [1.3.0 release notes](../../Releases/1.3.0.md) describe the delivered API and CLI.
 Final qualification compares all 26 common 1.2 records and the 24-pair candidate
 metrics phase; the four new graph workloads remain separate observations.
 

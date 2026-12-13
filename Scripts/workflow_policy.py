@@ -52,10 +52,15 @@ PINS = {
     'actions/deploy-pages': '368f82528645a54fb793d4d04e342629a3f51346',
     'ruby/setup-ruby': '651ff0d62c5c79bed6d53ec518387aae20e72c1a',
 }
+LINUX_IMAGE = 'swift:6.4.2-noble@sha256:97b9d09f1e922ee794067ea8eec4874083c97d2d5027a6a409e398d82ebca016'
+LINUX_TOOLS = '''apt-get update
+apt-get install --yes --no-install-recommends python3 ruby
+git config --global --add safe.directory "$GITHUB_WORKSPACE"
+'''
 AGGREGATE_RUN = '''python3 - <<'PY'
 import json, os
 needs = json.loads(os.environ['NEEDS_JSON'])
-if set(needs) != {'qualify', 'archive'} or any(
+if set(needs) != {'qualify', 'archive', 'linux'} or any(
     needs[name].get('result') != 'success' for name in needs
 ):
     raise SystemExit('Every required lane and clean archive must succeed')
@@ -124,14 +129,14 @@ def validate(document, kind='ci'):
     if document.get('permissions') != {'contents': 'read'}:
         raise RuntimeError('Workflow defaults must be contents: read')
     jobs = document.get('jobs', {})
-    membership = {'ci': {'qualify', 'archive', 'correctness'}, 'benchmarks': {'benchmarks'},
+    membership = {'ci': {'qualify', 'archive', 'linux', 'correctness'}, 'benchmarks': {'benchmarks'},
                   'documentation': {'admit', 'deploy'}}
     demand(kind in membership and set(jobs) == membership[kind], 'Review changed workflow/job membership')
     for name, job in jobs.items():
         allowed = {'name', 'runs-on', 'timeout-minutes', 'steps'}
         if kind == 'ci':
             allowed |= {'qualify': {'strategy', 'env'}, 'archive': {'needs', 'env'},
-                        'correctness': {'needs', 'if'}}[name]
+                        'linux': {'container', 'env'}, 'correctness': {'needs', 'if'}}[name]
         elif kind == 'benchmarks':
             allowed |= {'env'}
         else:
@@ -140,9 +145,11 @@ def validate(document, kind='ci'):
         demand(set(job) == allowed, 'Review job defaults, environment, container or execution substitution')
         expected_env = {'DEVELOPER_DIR': '/Applications/Xcode_27.2.app/Contents/Developer', 'PYTHONDONTWRITEBYTECODE': '1'}
         if kind == 'ci' and name == 'archive': expected_env['LIQUID_SWIFTPM_FLAGS'] = '--jobs 2'
+        if kind == 'ci' and name == 'linux': expected_env = {'PYTHONDONTWRITEBYTECODE': '1', 'LIQUID_SWIFTPM_FLAGS': '--jobs 2'}
         if 'env' in allowed: demand(job['env'] == expected_env, 'Review compiler/tool/environment substitution')
         privileged = kind == 'documentation' and name == 'deploy'
-        expected_runner = 'xcode-27' if kind == 'benchmarks' or (kind == 'ci' and name != 'correctness') else 'ubuntu-latest'
+        expected_runner = 'xcode-27' if kind == 'benchmarks' or (kind == 'ci' and name not in ['correctness', 'linux']) else 'ubuntu-latest'
+        if kind == 'ci' and name == 'linux': expected_runner = 'ubuntu-24.04'
         if job.get('runs-on') != expected_runner:
             raise RuntimeError('Only the reviewed GitHub-hosted image labels are permitted')
         steps(job, 'privileged' if privileged else 'read-only')
@@ -163,12 +170,12 @@ def validate(document, kind='ci'):
         demand(isinstance(triggers, dict) and set(triggers) == {'push', 'pull_request', 'workflow_dispatch'}
                and triggers['push'] == {'branches': ['main']} and triggers['pull_request'] is None
                and triggers['workflow_dispatch'] is None, 'Correctness events must remain complete without path filters')
-        q, a, c = (jobs[name] for name in ['qualify', 'archive', 'correctness'])
+        q, a, l, c = (jobs[name] for name in ['qualify', 'archive', 'linux', 'correctness'])
         demand(q.get('strategy') == {'fail-fast': False, 'matrix': {'lane': LANES}}, 'All six correctness lanes required')
         demand('if' not in q and 'if' not in a and 'needs' not in q and a.get('needs') == 'qualify',
                'Correctness/archive cannot be conditionally skipped or depend on timing')
         demand(c.get('name') == 'Repository correctness' and c.get('if') == 'always()'
-               and c.get('needs') == ['qualify', 'archive'] and len(c['steps']) == 2,
+               and c.get('needs') == ['qualify', 'archive', 'linux'] and len(c['steps']) == 2,
                'Fail-closed always-run aggregate required')
         step = run_step(c, 'Admit every required result', AGGREGATE_RUN)
         demand(step.get('env') == {'NEEDS_JSON': '${{ toJSON(needs) }}'}, 'Aggregate must use actual dependency results')
@@ -223,6 +230,15 @@ git -C "$LIQUID_REFERENCE_PATH" checkout --detach FETCH_HEAD
                  'name': 'liquid-archive', 'path': 'Artifacts/archive/', 'if-no-files-found': 'error', 'retention-days': 30}}],
             'Strict archive has a closed uncached action/command/evidence graph')
         demand(set(c['steps'][1]) == {'name', 'env', 'run'}, 'Aggregate execution boundary changed')
+        demand(l.get('name') == 'Swift 6.4 / Linux native' and 'if' not in l and 'needs' not in l
+               and l.get('container') == {'image': LINUX_IMAGE}, 'Linux job identity, ordering or digest-pinned image changed')
+        demand(l['steps'] == [HOST_GUARD, checkout,
+            {'name': 'Install Linux qualification tools', 'run': LINUX_TOOLS},
+            {'name': 'Qualify Linux native', 'run': 'python3 -B Scripts/ci.py --lane native'},
+            {'name': 'Retain Linux qualification evidence', 'if': 'always()',
+             'uses': 'actions/upload-artifact@' + PINS['actions/upload-artifact'], 'with': {
+                 'name': 'liquid-linux-native', 'path': 'Artifacts/native/', 'if-no-files-found': 'error', 'retention-days': 30}}],
+            'Linux native has a closed uncached action/command/evidence graph')
         demand(document['concurrency'] == {'group': 'liquid-${{ github.workflow }}-${{ github.ref }}', 'cancel-in-progress': True},
                'Correctness cancellation policy changed')
         demand(not any(word in serialized for word in ['performance', 'deploy-pages', 'configure-pages', 'upload-pages-artifact', 'github.token']),
