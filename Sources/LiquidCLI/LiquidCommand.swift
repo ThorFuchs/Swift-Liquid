@@ -3,8 +3,10 @@ import Foundation
 import Liquid
 #if canImport(Darwin)
 import Darwin
-#else
+#elseif canImport(Glibc)
 import Glibc
+#elseif canImport(WASILibc)
+import WASILibc
 #endif
 
 @main
@@ -102,7 +104,7 @@ struct LiquidCommand {
         stage = .output
         try CLIFileSafety.validate(destinations: destinations, inputs: inputs)
         let bytes = Data(output.utf8)
-        if let destination = options["--output"] { try bytes.write(to: URL(fileURLWithPath: destination), options: .atomic) }
+        if let destination = options["--output"] { try CLIFileSafety.write(bytes, to: URL(fileURLWithPath: destination)) }
         else { try FileHandle.standardOutput.write(contentsOf: bytes) }
         if let metricsFile, let metrics {
             try CLIFileSafety.validate(destinations: destinations, inputs: inputs)

@@ -42,6 +42,11 @@
   dependency allow-list, the archive lane fails if a clean extraction resolves other pins,
   and the platforms lane builds at the new floors. Examples and tools require macOS 15;
   `Tools/SchemaQualification` moves to Swift-JSON 1.12.1. No behavior change yet.
+- The `liquid` CLI builds for WebAssembly (`wasm32-unknown-wasip1`, Swift 6.4.2 WASM SDK)
+  without patches (WP15): it imports `WASILibc` where neither Darwin nor Glibc exists, and
+  writes `--output` and `--metrics` files in place under WASI, which has no temporary
+  files for an atomic write. Other platforms keep atomic writes. WASI support is not
+  claimed until the WP16 qualification lane passes.
 
 ## [3.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.0) — 2026-12-12
 

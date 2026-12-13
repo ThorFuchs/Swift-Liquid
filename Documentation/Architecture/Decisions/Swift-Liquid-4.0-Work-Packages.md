@@ -303,6 +303,24 @@ temporary patches:
   are. Swift-GFM documents a WASI build in its own CI.
 - Scope: the `Liquid` and `LiquidJekyll` libraries, and the `liquid` CLI under a WASI
   runtime. Browser hosting (JavaScriptKit) and Embedded Swift are out of scope for 4.0.
+- Status (2026-12-13): implemented for `Liquid` and `liquid` (`LiquidJekyll` does not
+  exist yet; WP9 to WP13).
+  - `LiquidCLI` imports `WASILibc` after `Darwin` and `Glibc`. `CLIFileSafety.write` writes
+    in place under `os(WASI)` and atomically everywhere else; `--output` and `--metrics`
+    use it, after the existing destination validation.
+  - Library, CLI and test target build for `wasm32-unknown-wasip1` in debug and release
+    with `-warnings-as-errors`.
+  - Under `wasmkit run --dir .`: `--version`, `render` with `--data`, `--output` and
+    `--metrics`, and `validate` produce the native output, including `Int32.max + 1`
+    and a date in 2040. A destination that aliases an input is still rejected.
+  - Findings for WP16, from a first test run under `wasmkit`:
+    - Fixture loading: `Bundle.module.url(forResource:withExtension:subdirectory:)` returns
+      a path that drops the last character of the extension (`golden_liquid.jso`), so all
+      fixture-backed cases (2,035) fail to load their input.
+    - The default interpreter stack is exhausted in a deep render test; with
+      `--stack-size 268435456` the run gets further and then traps with an out-of-bounds
+      memory access in `bareBracketRequiresReceiverOnlyInStrict2`.
+    - Two cancellation tests exceed their 60-second limit under the interpreter.
 
 ## WP16: WASI qualification lane
 
