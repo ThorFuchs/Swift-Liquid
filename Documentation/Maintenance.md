@@ -40,9 +40,11 @@ thresholds, raw distributions and adverse flags stay unchanged.
 The request helper validates identities, not human authority or a quiet host.
 Agree the host/protocol/window and preservation policy in that separate commission
 before dispatch. The workflow creates no automatic waiver or retry. Measurements
-remain unaccepted until reviewed. PF1-005/PF1-006 are terminal; all 120 historical
-performance dispositions and `HOLD_PERFORMANCE_PENDING_QUIET_WINDOW` persist.
-PR23's optimization is a separate held line. No timing is part of closeout CI.
+remain unaccepted until reviewed. Historical PF1-005/PF1-006 records, all 120
+historical performance dispositions, their HOLD state and PR23's separate
+optimization line remain preserved as historical evidence. The two controlled
+3.0.0 measurements were separately reviewed and accepted; see the published
+release and G5 closure in PR #46. No timing is part of ordinary correctness CI.
 
 ## Explicit documentation deployment
 
@@ -68,11 +70,13 @@ No ordinary push, PR update or merge deploys the site.
 
 ## Compatibility, integration and release
 
-The [conformance record](Conformance.md) identifies the exact R6 full independent
-snapshot and known failures. New policy-only source may cite it only with a
-verified unchanged-runtime/adapter/fixture bridge. Neither passing unit tests nor
-an archive makes the independent conformance gate green. Known limitations need
-an accountable maintainer, impact, disposition and release consequence.
+The [conformance record](Conformance.md) identifies the published 3.0.0
+exact-source qualification and retains earlier independent snapshots. New
+documentation-only source may report that release's results as historical,
+source-bound facts; it must not claim the new tree was release-qualified.
+Neither passing unit tests nor an archive makes the independent raw conformance
+gate green. Known limitations need an accountable maintainer, impact,
+disposition and release consequence.
 
 Integrate through a reviewed PR, actual successful correctness checks and effective
 main protection, using a history-preserving merge. Resolve conversations and retain

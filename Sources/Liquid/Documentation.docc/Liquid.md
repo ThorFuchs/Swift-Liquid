@@ -37,7 +37,36 @@ or `escape_once` when inserting text into HTML.
 - <doc:ErrorRecovery>
 - ``LiquidRenderResult``
 - ``LiquidDiagnostic``
+
+### Typed reports and diagnostics
+
+- <doc:ReportRendering>
+- ``LiquidRenderReport``
+- ``LiquidReportOptions``
+- ``LiquidComposition``
+- ``LiquidExecutionPolicy``
+- ``LiquidOperationFailure``
+- ``LiquidIssue``
+- ``LiquidDiagnosticCode``
+- ``LiquidOperationPhase``
+- ``LiquidSourceID``
+- ``LiquidSourceLocation``
+- ``LiquidSourceExtent``
+- ``LiquidResource``
+
+### Explicit host capabilities
+
+- <doc:HostCapabilities>
+- ``LiquidHostObject``
+- ``LiquidHostProperty``
+- ``LiquidHostDynamicProperty``
+- ``LiquidHostIndexer``
+- ``LiquidHostIndexKey``
 - ``LiquidHostFailure``
+- ``LiquidHostNode``
+- ``LiquidHostNodeProperty``
+- ``LiquidHostNodeResult``
+- ``LiquidHostArrayElement``
 
 ### Application filters
 
@@ -50,7 +79,7 @@ or `escape_once` when inserting text into HTML.
 - <doc:TemplateInspection>
 - ``LiquidTemplateInspection``
 
-### Development exact-name primitive
+### Exact-name registry
 
 - <doc:ExactTemplateRegistry>
 - <doc:ExactRegistryRendering>

@@ -1,5 +1,34 @@
 # Compatibility evidence
 
+## Published 3.0.0 correctness evidence
+
+The maintainer admitted G4 on 12 December 2026 for commit
+`8a5d7ebb3847db905a3e2303be7c170666035877`, tree
+`7a359cdcd56a9f43327c7a5c38e5ba12e7493809`.
+See [the exact-source closure and dispositions](https://github.com/ThorFuchs/Swift-Liquid/pull/46)
+and [hosted correctness run 48755815800](https://github.com/ThorFuchs/Swift-Liquid/actions/runs/48755815800).
+
+- Native and Safety profiles passed on macOS ARM64 and Ubuntu 24.04.5 LTS
+  x86_64/ARM64 with Swift 6.4.2. The original macOS and x86_64 ASan attempts
+  each recorded two timeouts on the same cancellation test variants; unchanged
+  complete Safety retries passed. Their root cause remains unproven.
+- The independent comparison retained 4,738 matches, five reviewed conflicts
+  and 369 non-executions (5,112 total, 4,743 selected), with zero unexpected
+  reviewed failures. The 56 individually targeted Drop cases also matched.
+- All 1,348 focused observations, 798 frozen/closure comparisons, and 1,566
+  retained historical comparison identities were replayed on the candidate
+  and reviewed under their individual policies. The retained replay compared
+  saved Ruby observations on macOS, not a new Linux differential or exact
+  Ruby diagnostic-coordinate proof.
+- Compiler API comparisons preserve all 332 published 2.0.0 symbol identities
+  and add 128, with no removed or changed declarations. This is not an ABI claim.
+
+All nine release lanes, the two controlled timing reviews, packaging,
+publication and fresh public-URL installation verification are closed for this
+source. See [3.0.0 release and evidence](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.0) and
+[G0–G7 closure](https://github.com/ThorFuchs/Swift-Liquid/pull/46). This does not qualify a later documentation tree.
+All older observations below remain historical, bound to their own source and scope.
+
 ## Swift-Liquid 3.0 integrated development evidence
 
 R7 ran on commit `4f72db391f6877af25c669e133efed62ffe258ec`, tree
@@ -28,13 +57,14 @@ native/targeted verification; excluding Ruby object transport is not proof
 of the corresponding Swift security property. Ruby-native reflection,
 non-string keys/cycles, foreign typed values, unsupported parser modes and
 Ruby resource-score semantics do not become supported through coercion.
-The existing portable scope remains the proposed release boundary; this
-record does not broaden admissions, change the five-conflict policy or
-authorize a waiver of an in-scope obligation.
+At this historical R7 checkpoint the existing portable scope was the proposed
+release boundary. The final dispositions are recorded in the published 3.0.0
+closure above; this historical record does not broaden admissions, change the
+five-conflict policy or authorize a waiver of an in-scope obligation.
 
 All counts in the historical sections below remain attached to their own
-recorded candidates. Final 3.0 claims require qualification on the actual
-post-merge frozen source.
+recorded candidates. The final 3.0.0 claims use the separate exact-source
+qualification above.
 
 ## Reviewed liquid-spec reference conflicts
 

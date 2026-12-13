@@ -7,11 +7,14 @@ is maintained by [Thorsten Fuchs](https://github.com/ThorFuchs).
 
 ## Set up the package
 
-Use Swift tools/compiler 6.4 or later in Swift language mode 6. Complete native
-qualification currently runs on macOS 27 with the supported Xcode SDKs. The
-package's declared deployment minimums remain those in [Package.swift](Package.swift).
-No dependency install is required for the library or CLI. The isolated schema
-qualification package resolves a pinned Swift-JSON release.
+Use Swift tools/compiler 6.4 or later in Swift language mode 6. The hosted
+correctness matrix runs on macOS with the supported Xcode SDKs; 3.0 also has
+separate native and safety receipts on Ubuntu 24.04.5 LTS, x86_64 and ARM64.
+Declared Apple deployment minimums remain those in [Package.swift](Package.swift).
+No package dependency install is required for the library or CLI. Qualification
+tooling additionally uses Python 3 and Ruby with YAML/JSON support; the pinned
+reference lane has its own Ruby requirements. The isolated schema tool resolves
+a pinned Swift-JSON release.
 
 Read [AGENTS.md](AGENTS.md), the [architecture](Documentation/Architecture/README.md)
 and the relevant [behavior contract](Documentation/README.md) before changing

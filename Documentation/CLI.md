@@ -1,6 +1,18 @@
 # CLI reference
 
-Build with `swift build -c release`, then use the `liquid` executable. A source build without a release version reports `Swift-Liquid development`. Help is available at the root and on each canonical command.
+Build with `swift build -c release --product liquid` from a checkout. To run the
+binary directly, add the directory reported by SwiftPM to your shell's PATH:
+
+```sh
+export PATH="$(swift build -c release --show-bin-path):$PATH"
+liquid --version
+```
+
+Alternatively use `swift run -c release liquid --help`. The published 3.0.0
+source embeds `Swift-Liquid 3.0.0`. Verify the tag and source revision when
+reproducing a release; an embedded version alone is not proof of publication.
+A source build without a release identity reports `Swift-Liquid development`.
+Help is available at the root and on each canonical command.
 
 | Command | Purpose |
 | --- | --- |
@@ -15,6 +27,7 @@ A template path of `-` reads stdin. At most one input role may read stdin. Use `
 ```sh
 printf 'Hello, {{ name | escape }}!' > greeting.liquid
 printf '{"name":"Ada"}' > context.json
+mkdir -p partials
 liquid render greeting.liquid --data context.json
 liquid validate greeting.liquid --syntax-mode strict
 liquid inspect template greeting.liquid --format json
@@ -41,7 +54,7 @@ With `--diagnostics json`, stderr receives one schema-1 `liquid.diagnostics` JSO
 | 8 | Application-observed cancellation |
 | 70 | Internal or unexpected failure |
 
-Signal termination remains an operating-system signal event. The CLI has no recovery or fail-on-finding switch. See [the CLI migration guide](CLI-Migration-3.0.md), [inspection](Inspection.md) and [metrics](RenderMetrics.md).
+Signal termination remains an operating-system signal event. The CLI has no recovery or fail-on-finding switch. See [the CLI migration guide](CLI-Migration-3.0.md), [inspection](Inspection.md) and [metrics](Metrics.md).
 
 ## Release identity
 

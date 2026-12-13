@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-## 3.0.0 — release candidate
+- Refresh developer guides, DocC navigation, CLI migration, security reporting and
+  source-bound platform/conformance documentation. No runtime or API change.
+  The published 3.0.0 source and its qualification remain bound to the original tag.
+
+## [3.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.0) — 2026-12-12
 
 - Replace the production lexer/parser frontend with the single source-owned
   compilation path; retain historical comparison sources only in tests/tools.
@@ -16,8 +20,13 @@
   exclusive composition, recovery and optional measurements.
 - Preserve literal raw-body whitespace and the protected comment ownership
   boundary; retain verified original-source syntax diagnostic positions.
-- Prepare the CLI 3.0.0 identity, typed report and inspection migration guidance,
-  and exact-source release evidence. Publication remains subject to qualification.
+- Deliver the CLI 3.0.0 identity, typed report and inspection migration guidance,
+  and exact-source release evidence.
+- Complete native and safety qualification on macOS ARM64 and Ubuntu x86_64/ARM64,
+  the nine-lane release process and two controlled timing runs. Verify the
+  published 3.0.0 tag, all four assets and an independent public-URL library/CLI
+  installation. Review the [upgrade and qualification notes](Documentation/Releases/3.0.0.md)
+  for measured tradeoffs and scope limits.
 
 ## 2.0.0 — 2026-11-14
 

@@ -43,6 +43,7 @@ syntax, capacity, cancellation and unexpected host errors remain terminal, witho
 partial output/metrics. Logical budgets do not bound process memory or interrupt
 synchronous standard-library operations. Hosts own authorization and error policy.
 
-Existing `templates:` calls retain canonical String lookup. Exact dependency
-inspection, CLI and Vapor migration remain separate gates. No new grammar, I/O,
-cache, automatic escaping or release is implied.
+Existing `templates:` calls retain their separate String lookup policy.
+See <doc:ExactRegistryDependencies> for inspection. The CLI uses its documented
+directory/dictionary loader rather than this explicit registry API. The registry
+does not add a grammar, I/O, global cache or automatic escaping policy.

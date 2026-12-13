@@ -11,8 +11,7 @@ package index to that same documentation site.
 ## Verify a public installation
 
 Use Swift tools/compiler 6.4 or later, in Swift language mode 6. To build the
-published CLI from a clean directory after 3.0.0 is available (use a published
-version until then):
+published 3.0.0 CLI from a clean directory:
 
 ```sh
 git clone --branch 3.0.0 --depth 1 https://github.com/ThorFuchs/Swift-Liquid.git
@@ -20,6 +19,8 @@ cd Swift-Liquid
 swift build -c release --product liquid
 swift run -c release liquid --version
 ```
+
+Expected version output: `Swift-Liquid 3.0.0`.
 
 Select the supported Xcode using `DEVELOPER_DIR` if your default compiler is older.
 For a library target, use the repository URL and `Liquid` product shown in the
@@ -40,9 +41,20 @@ caches are temporary and fresh; global Git credentials/configuration are disable
 The receipt retains commands, resolved revision, manifest, lockfile and output hash.
 No build output, reference clone or credentials enter Git.
 
-The native and clean-archive lanes separately qualify the current candidate's
-public consumers. The installation lane complements those checks by testing the
-published URL path. It is part of the CI matrix and release-evidence admission.
+The native and clean-archive lanes separately qualify public consumers.
+The installation lane complements those checks by testing the historical
+published URL anchor. It is part of routine CI and release-evidence admission.
+
+### Published 3.0.0 verification
+
+On 12 December 2026 the maintainer verified a fresh public clone and an
+independent SwiftPM consumer at exact version 3.0.0. Both resolved
+`8a5d7ebb3847db905a3e2303be7c170666035877`; CLI build, version, rendering and
+validation passed with Apple Swift 6.4.2 on ARM64 macOS. The consumer executed
+its public examples, reported both package products and resolved zero
+transitive packages. All four public release asset digests matched.
+This post-publication verification is distinct from the 1.3.0 CI anchor.
+See the [published release](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.0) and [G7 closure](https://github.com/ThorFuchs/Swift-Liquid/pull/46).
 
 ## Package-index status
 
@@ -64,9 +76,11 @@ every required compiler. Recheck the live page before adding its badges.
 
 ## Platform claims
 
-Runtime qualification covers macOS 27 on the recorded Swift 6.4 host. The four Apple
-simulator-SDK gates establish compilation, not execution on devices or older OS
-versions. Declared deployment minimums remain macOS 14, iOS 17, tvOS 17, watchOS 10
-and visionOS 1. Linux, WASI and browser execution have no runtime qualification
-claim. Index badges, if added later, report the index's own observed matrix and
-must not replace these distinctions.
+The published 3.0.0 source completed native and safety qualification on
+macOS ARM64 and Ubuntu 24.04.5 LTS on x86_64 and ARM64 with Swift 6.4.2.
+See the exact-source [G4 admission](https://github.com/ThorFuchs/Swift-Liquid/pull/46)
+for environment identities and retained retries. The four Apple simulator-SDK
+gates establish compilation, not execution on devices or older OS versions.
+Declared deployment minimums remain macOS 14, iOS 17, tvOS 17, watchOS 10 and
+visionOS 1. WASI and browser execution are not qualified. Index badges, if added
+later, report the index's own observed matrix and must not replace these distinctions.
