@@ -1,7 +1,9 @@
-# ADR-0001 implementation plan: Swift-Liquid 4.0 work packages
+# Swift-Liquid 4.0 implementation plan: work packages
 
 Status: planned (2026-12-13); open decisions resolved by the maintainer the same day. Implements
-[ADR-0001](ADR-0001-Swift-JSON-Core-Dependency.md). Each package lands as its own pull
+[ADR-0001](ADR-0001-Swift-JSON-Core-Dependency.md) (WP0 to WP8) and
+[ADR-0002](ADR-0002-Jekyll-Compatibility-Profile.md) (WP9 to WP13), and plans WebAssembly
+qualification (WP14 to WP16, pending decision D7). Each package lands as its own pull
 request against `main`, passes `Scripts/ci.py` for the lanes it touches, and records its
 adaptations in `Documentation/Architecture/ExtractionManifest.json`. Nothing here is
 published until WP8's release gates pass and the maintainer requests publication.
@@ -14,8 +16,13 @@ WP2. WP6 and WP7 close documentation and evidence, and WP8 qualifies the release
 WP0 ─┐
      ├─ WP1 ─ WP2 ─┬─ WP3 ─┐
      │             ├─ WP4 ─┼─ WP5 ─ WP6 ─ WP7 ─ WP8
-     │             └───────┘
+     │             └───────┘        ▲      ▲
+WP9 (hooks, after WP1) ─ WP10 ─ WP11 ─ WP12 ─ WP13 ─┘
+WP14 (integer domain, after WP1) ─ WP15 ─ WP16 ─────┘
 ```
+
+WP6, WP7 and WP8 cover the Jekyll and WebAssembly packages too: one API baseline, one
+change register, one release qualification.
 
 ## WP0: Swift-JSON platform declarations (Swift-JSON repository)
 
@@ -163,6 +170,129 @@ Scope: the semantic core of ADR-0001.
 - Swift-JSON revision recorded in the release evidence.
 - Publication only on the maintainer's explicit request.
 
+## WP9: Core hooks and the `LiquidJekyll` product
+
+- `Package.swift`:
+  - add the second library product `LiquidJekyll`;
+  - add Swift-GFM (`SwiftGFM`) and Swift-Highlight (`SwiftHighlight`) for that target only;
+  - extend the allow-lists of `public_check` and `check_installation` to exactly the
+    table in ADR-0002.
+- Core hooks with `package` access only:
+  - a profile-aware tag parser (Jekyll `include` syntax, `include_relative`, `link`,
+    `post_url`, `highlight`);
+  - filter resolution that a profile can override;
+  - include resolution through the existing template registry and resolver.
+- `LiquidExtensionProfile`: add the Jekyll case, or make the type extensible, in 4.0.
+- Remove the unreachable non-standard `slugify` helper from the core renderer.
+- `AGENTS.md` and `CONTRIBUTING.md`: "one library product" becomes exactly `Liquid` and
+  `LiquidJekyll`.
+- Exit:
+  - A consumer of `Liquid` alone builds neither `GitHubCMark` nor `SwiftHighlight`
+    (installation lane).
+  - The core's conformance counts are unchanged.
+- Cross-repository: Swift-Highlight declares tvOS 18, watchOS 11 and visionOS 2.
+
+## WP10: Jekyll reference lane
+
+- A pinned Ruby environment: Jekyll 4.4.1, plus pages-gem for the GitHub Pages delta,
+  outside Git like the existing reference clones.
+- A generator that renders the case catalog and writes checksummed fixtures with
+  licenses and parser-mode metadata.
+- Record which commonmarker the pages-gem build resolves: 0.23.x wraps cmark-gfm,
+  1.0 and later wrap comrak.
+- Exit: the fixtures and the manifest are committed. Exclusions are listed, never
+  counted as passes.
+
+## WP11: Jekyll tags and filters (Stage 1)
+
+- Tags:
+  - `include`, with `key=value` parameters, `include.*` and dynamic names
+  - `include_relative`
+  - `link` and `post_url`, through a site index the host supplies
+- Filters:
+  - `jsonify`, via Swift-JSON
+  - `xml_escape`, `cgi_escape`, `uri_escape`
+  - `slugify`, all modes
+  - `normalize_whitespace`, `number_of_words`, `array_to_sentence_string`
+  - `where`, `where_exp`, `find`, `find_exp`, `group_by`, `group_by_exp`, `sort`
+  - `push`, `pop`, `shift`, `unshift`, `inspect`, `to_integer`
+  - the four `date_to_*` filters
+  - `absolute_url` and `relative_url`
+- Exit: every Stage 1 fixture from WP10 passes. Divergences from Liquid 4 versus 5
+  are documented as listed exclusions.
+
+## WP12: `markdownify` and highlighting
+
+- `markdownify` through Swift-GFM. Header IDs come from the AST, using the
+  `CommonMarkGhPages` algorithm with `-N` disambiguation.
+- Code blocks and `{% highlight %}` (including `linenos`) through Swift-Highlight
+  tokens. They use the Rouge wrapper markup and a published mapping from
+  highlight.js scopes to Rouge classes. Unknown languages fall back to plain
+  `<pre><code class="language-X">`.
+- Exit:
+  - The cmark-gfm upstream fixtures pass through `LiquidJekyll`.
+  - Header-ID cases pass.
+  - Mapping tests pass.
+
+## WP13: Jekyll documentation
+
+- A profile guide covering:
+  - what is supported, and against which reference;
+  - the `markdownify` and highlighting contract (no kramdown or Rouge token identity);
+  - the GitHub Pages delta;
+  - how a host supplies `site`, `page`, includes and the site index.
+- A DocC article in the `LiquidJekyll` catalog.
+- Third-party notices for cmark-gfm, highlight.js, HighlightKit and the ported Jekyll
+  behavior.
+
+## WP14: Platform-independent integer domain (decision D7)
+
+Finding from 2026-12-13: on `wasm32`, `Int` is 32 bits wide. The same is true for
+watchOS on `arm64_32` devices, which watchOS 11 still supports. The platforms lane
+builds only 64-bit simulators, so it cannot see this. `LiquidValue.integer(Int)`
+therefore has a different value domain on those targets. The CLI showed it under
+WASI: `{{ 2147483647 | plus: 1 }}` fails with "Integer overflow", while a 64-bit host
+renders `2147483648`.
+
+- Proposal: in 4.0, change the integer domain to `Int64` everywhere:
+  - `LiquidValue.integer(Int64)`;
+  - the internal runtime values (about 41 `as? Int` sites and 777 `Int` references
+    in `Sources/Liquid`);
+  - the ADR-0001 number rule ("exact Int64").
+- Exit:
+  - The same fixtures produce the same results on 64-bit hosts and under WASI.
+  - Tests that assume a 64-bit `Int` use explicit `Int64`.
+
+## WP15: WebAssembly (WASI) portability
+
+The library and CLI were built from `cd56ca0` with the Swift 6.4.2 WASM SDK, using
+temporary patches:
+
+- The `Liquid` target needs only one fix: two date-range literals in
+  `Support/DateParsing.swift` overflow a 32-bit `Int`. WP14 removes the cause.
+- `LiquidCLI` needs:
+  - `#elseif canImport(WASILibc)` next to `Glibc`;
+  - a non-atomic write path, because WASI has no temporary files for
+    `Data.write(options: .atomic)`.
+- Under `wasmkit`, rendering, loops, filters, dates and `--data` produced correct
+  output.
+- Swift-JSON (`JSON`) and Swift-Highlight (`SwiftHighlight`) build for WASI as they
+  are. Swift-GFM documents a WASI build in its own CI.
+- Scope: the `Liquid` and `LiquidJekyll` libraries, and the `liquid` CLI under a WASI
+  runtime. Browser hosting (JavaScriptKit) and Embedded Swift are out of scope for 4.0.
+
+## WP16: WASI qualification lane
+
+- A CI job that:
+  - installs the pinned WASM SDK (with a checksum);
+  - builds `Liquid`, `LiquidJekyll` and `liquid` for `wasm32-unknown-wasip1`;
+  - runs the test suite under `wasmkit`.
+- The test target must build without `LiquidCLI`-only Darwin/Glibc assumptions, and
+  fixtures must be reachable as resources under WASI.
+- Exit: the suite passes under WASI with the same counts as on Linux. Any exclusion is
+  listed and reasoned. The README and PackageDiscovery then state WASI support with
+  exactly that evidence.
+
 ## Decisions (resolved 2026-12-13)
 
 The maintainer adopted the recommendation for each open point.
@@ -173,3 +303,11 @@ The maintainer adopted the recommendation for each open point.
 | D2 | `Package.resolved` is committed and checked by the archive and installation lanes | WP1 |
 | D3 | `--data-pointer` is optional for 4.0: it ships if WP5 has room, otherwise in 4.1 | WP5 |
 | D4 | JSON contexts use a single generic context path, not one overload per existing entry point. The WP3 survey fixes the exact signature, and the public API diff justifies it | WP3, WP6 |
+| D5 | Jekyll compatibility ships in 4.0 as the second library product `LiquidJekyll`, with Swift-GFM and Swift-Highlight (ADR-0002) | WP9 to WP13 |
+| D6 | WebAssembly (WASI) support is qualified for 4.0 | WP15, WP16 |
+
+## Open decision
+
+| ID | Question | Recommendation |
+| --- | --- | --- |
+| D7 | Integer domain: platform `Int` (32-bit on wasm32 and arm64_32), or `Int64` everywhere | `Int64` everywhere in 4.0. It is a breaking change, so it can only happen in a major release |

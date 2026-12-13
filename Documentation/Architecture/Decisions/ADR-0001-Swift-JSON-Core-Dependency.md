@@ -143,4 +143,4 @@ The maintainer resolved the remaining questions on 2026-12-13:
 
 ## Implementation plan
 
-The work packages for 4.0 are in [ADR-0001-Work-Packages.md](ADR-0001-Work-Packages.md).
+The work packages for 4.0 are in [Swift-Liquid-4.0-Work-Packages.md](Swift-Liquid-4.0-Work-Packages.md).

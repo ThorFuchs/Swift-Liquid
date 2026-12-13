@@ -29,9 +29,13 @@ and source entry points when both are affected. Use deterministic seeds for
 property tests and retain failing inputs. Shared engines and templates must remain
 checked Sendable, with mutable work owned by each invocation.
 
-Keep one `Liquid` library and one `liquid` executable. The root dependency graph
-stays empty in 3.x; from 4.0 it holds only Swift-JSON's `JSON` product, as decided
-in [ADR 0001](Documentation/Architecture/Decisions/ADR-0001-Swift-JSON-Core-Dependency.md).
+Keep one `Liquid` library and one `liquid` executable in 3.x. From 4.0 the library
+products are exactly `Liquid` and `LiquidJekyll`. The root dependency graph stays empty
+in 3.x. From 4.0 it holds only Swift-JSON's `JSON` product, decided in
+[ADR 0001](Documentation/Architecture/Decisions/ADR-0001-Swift-JSON-Core-Dependency.md),
+plus Swift-GFM's `SwiftGFM` and Swift-Highlight's `SwiftHighlight` for `LiquidJekyll`
+only, decided in
+[ADR 0002](Documentation/Architecture/Decisions/ADR-0002-Jekyll-Compatibility-Profile.md).
 Any other dependency needs its own decision. Language extensions, new platforms and hosting integrations need a scope
 decision. Do not add unsafe concurrency annotations or change fixture expectations
 to accommodate an implementation failure.
