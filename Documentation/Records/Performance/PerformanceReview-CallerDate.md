@@ -113,7 +113,7 @@ Changing public engine isolation to remove round trips would also change where
 application work executes; this investigation preserves that behavior.
 
 Applications that intentionally want a whole batch loop off their actor can choose
-an explicit concurrent entry. The [public consumer](../Examples/Consumer/Sources/LiquidConsumer/main.swift)
+an explicit concurrent entry. The [public consumer](../../../Examples/Consumer/Sources/LiquidConsumer/main.swift)
 compiles and runs such a helper with checked-Sendable engine/templates/context,
 entry/final cancellation checks and each engine call's existing checks. It remains
 one structured async call. Each render keeps its own capacities; the example adds

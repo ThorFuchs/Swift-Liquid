@@ -163,5 +163,5 @@ Graph construction, larger workloads and cancellation response have distinct
 timing boundaries. Retain their output checks and all cancellation outcomes;
 normal completion races are not cancellation successes. There is no hard deadline,
 process-memory bound or comparison with another Liquid engine. See
-[performance methodology](Performance.md) and
-[measured maintenance](MeasuredMaintenance.md).
+[performance methodology](../../Performance.md) and
+[measured maintenance](../../MeasuredMaintenance.md).

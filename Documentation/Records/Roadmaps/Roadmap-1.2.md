@@ -9,11 +9,11 @@ retaining the same rendering behavior, explicit partial maps and immutable
 engines. These are two parts of one observability feature, with no language
 extensions or package dependencies.
 
-This scope follows [1.1.0](Releases/1.1.0.md), which shipped typed custom
-filters and AST inspection. The updated [RhoeLiquid review](Architecture/UpstreamFeatureReview.md)
+This scope follows [1.1.0](../../Releases/1.1.0.md), which shipped typed custom
+filters and AST inspection. The updated [RhoeLiquid review](../../Architecture/UpstreamFeatureReview.md)
 compares the remaining features against that release. The
-[metrics contract](Metrics.md) specifies the public API and CLI schema.
-Metrics and CLI implementation shipped in [1.2.0](Releases/1.2.0.md), published
+[metrics contract](../../Metrics.md) specifies the public API and CLI schema.
+Metrics and CLI implementation shipped in [1.2.0](../../Releases/1.2.0.md), published
 on 2026-10-15 with matched 1.1.0 measurements and final release qualification.
 The [adopted 1.3 roadmap](Roadmap-1.3.md) records the next adopted scope.
 The [adopted 1.1 roadmap](Roadmap-1.1.md) remains the
@@ -21,7 +21,7 @@ record of the previous scope decision.
 
 ## Why metrics next
 
-The existing [inspection API](Inspection.md) describes syntax without executing
+The existing [inspection API](../../Inspection.md) describes syntax without executing
 it. Runtime metrics answer how much work this particular invocation consumed,
 including its partials and application filters. Both source rendering and
 parsed-template reuse should be measurable.
@@ -56,7 +56,7 @@ Add measured entry points for source and parsed templates, with the same context
 partial and syntax-mode inputs as their existing counterparts. Return an
 immutable, checked Sendable result containing output and metrics. Provide an
 explicit counterpart for diagnostic rendering so callers can retain recovered
-diagnostics without switching error policy. The [contract](Metrics.md) selects
+diagnostics without switching error policy. The [contract](../../Metrics.md) selects
 `renderWithMetrics`, `renderWithDiagnosticsAndMetrics`, `LiquidRenderMetrics`
 and `LiquidMeasuredRenderResult` for these boundaries.
 
@@ -181,7 +181,7 @@ Custom tags need a grammar, nested-content, scope and host-error design. Exact
 output provenance needs source ranges and execution instrumentation; interactive
 debugging adds bounded session state. Neither follows automatically from counters.
 Caches, compiled paths and pooling need measured demand beyond
-[application-owned parsed-template reuse](Reuse.md).
+[application-owned parsed-template reuse](../../Reuse.md).
 
 Recursive partial graphs need explicit input maps, dynamic-reference semantics,
 cycles and graph limits. Additional filters can use the 1.1 host API. Data

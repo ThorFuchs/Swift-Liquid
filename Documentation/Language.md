@@ -68,12 +68,12 @@ Loop interrupts remain inside an isolated `render`; `include` shares the
 caller's interrupt flow. Output produced before an interrupt is retained.
 For `include ... for`, output from earlier partial iterations is retained too,
 and the temporary iteration binding is restored when the interrupt propagates.
-See the [adopted host-input decision](LQ1-R3/RENDER-GLOBALS-ADR.md).
+See the [adopted host-input decision](Records/Conformance/LQ1-R3/RENDER-GLOBALS-ADR.md).
 
 A case evaluates its current operand before each when value, in source order.
 Earlier branch bodies can change that operand. Comma/or alternatives each compare
 again, and an else tests only preceding matches without evaluating the operand.
-See [case evaluation](LQ1-R3/CASE-REEVALUATION.md) for the pinned Ruby rule and evidence.
+See [case evaluation](Records/Conformance/LQ1-R3/CASE-REEVALUATION.md) for the pinned Ruby rule and evidence.
 
 Only nil and false are falsy. Output is not automatically HTML-escaped. Logical
 operators associate right to left. `blank` and `empty` are distinct comparison
@@ -132,4 +132,4 @@ resolved or explicitly scoped before a stable compatibility claim is released.
 Range dot commands `first`, `last` and `size` read admitted endpoints and count.
 For `(5..1)` they return `5`, `1`, `0`; iteration remains empty. Bracket strings
 are key lookups and do not invoke range commands. See the
-[reference-backed range decision](LQ1-R3/RANGE-PROPERTIES.md) for scope and limits.
+[reference-backed range decision](Records/Conformance/LQ1-R3/RANGE-PROPERTIES.md) for scope and limits.

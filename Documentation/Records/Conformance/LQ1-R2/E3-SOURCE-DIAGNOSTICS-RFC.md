@@ -2,7 +2,7 @@
 
 Status: design-only; sole API study proposed for a later reviewed release.
 Signed **Codex, 2026-10-15**; maintainer approval pending. Supersedes no API.
-Builds on [the LQ1 decision](../LQ1/Decisions/E3-source-analysis.md).
+Builds on [the LQ1 decision](../../../LQ1/Decisions/E3-source-analysis.md).
 
 ## Problem and evidence
 

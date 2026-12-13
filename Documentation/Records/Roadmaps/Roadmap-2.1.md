@@ -15,7 +15,7 @@ liquid-spec `84bf25e0edbca5f7e530574788b0f875ab331f50`, with Ruby Liquid
 recorded variants comprise 4,682 matches, five reference conflicts and 425
 unexecuted variants. The upstream verdict remains failed for the five conflicts;
 the separate reviewed profile has zero unexpected failures. The 425 are neither
-passes nor measured failures. The [case-by-case review](LQ1/UNEXECUTED-CASE-REVIEW.md)
+passes nor measured failures. The [case-by-case review](../../LQ1/UNEXECUTED-CASE-REVIEW.md)
 retains identities, fixture digests and first recorded exclusion reasons.
 
 The counts below are mutually exclusive **first recorded reasons**, not a proof
@@ -64,7 +64,7 @@ waiver and all blocked host cohorts. Use the exact 2.0.0 commit and tree in an
 isolated checkout, with the pinned 1.3.0 baseline commit
 `9963591f18ef8aa1d1a8d9cd9bcc5508c82b5d4e` and the unchanged canonical harness,
 manifest, fixtures, output checksums, ordering and sample policy in
-[performance measurements](Performance.md).
+[performance measurements](../../Performance.md).
 
 Before a new finite cohort, verify source, baseline objects, toolchain, output
 preservation, capacity and the effective environment. Select a genuinely quiet
@@ -104,7 +104,7 @@ faithfully represent the object. Verify behavior with the pinned Ruby reference
 and the standard [test-drop contract](https://github.com/Shopify/liquid-spec/blob/84bf25e0edbca5f7e530574788b0f875ab331f50/docs/test_drops.md).
 The 56 are an upper bound for this first slice, not a promised pass count.
 
-The [first capability study](LQ1/STANDARD-DROPS-2.1.md) found seven differences
+The [first capability study](../../LQ1/STANDARD-DROPS-2.1.md) found seven differences
 in 78 Ruby controls between boxed drops and primitive substitutions. Therefore
 do not flatten boxed drops in general; any narrower representation must first
 prove equivalence for its complete supported contract. Do not precompute dynamic properties, turn

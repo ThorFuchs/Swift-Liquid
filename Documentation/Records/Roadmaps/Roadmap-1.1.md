@@ -8,13 +8,13 @@ engine, and read-only template inspection shared by the library and CLI. This
 gives applications a small integration surface and better tooling while keeping
 Shopify core behavior, reusable templates, and the dependency graph intact.
 
-The [upstream feature review](Architecture/UpstreamFeatureReview.md) records the
+The [upstream feature review](../../Architecture/UpstreamFeatureReview.md) records the
 features retained in RhoeLiquid and the implementation boundaries behind this
-selection. Both [typed custom filters](CustomFilters.md) and the
-[AST summary and CLI JSON contract](Inspection.md) are implemented. The 1.1.0
-release includes [reuse guidance](Reuse.md), matched benchmarks and final
+selection. Both [typed custom filters](../../CustomFilters.md) and the
+[AST summary and CLI JSON contract](../../Inspection.md) are implemented. The 1.1.0
+release includes [reuse guidance](../../Reuse.md), matched benchmarks and final
 qualification, and was published on 2026-10-15. The scope decision
-authorizes these additions under [AGENTS.md](../AGENTS.md); publishing a 1.1 version
+authorizes these additions under [AGENTS.md](../../../AGENTS.md); publishing a 1.1 version
 requires an explicit maintainer request, provided for 1.1.0 on 2026-10-14.
 
 The [adopted 1.2 roadmap](Roadmap-1.2.md) shipped metrics, and the

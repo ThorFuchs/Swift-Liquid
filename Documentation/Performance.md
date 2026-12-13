@@ -34,7 +34,7 @@ process-memory usage. A matched reference comparison needs the same fixtures,
 outputs, warmup, sample policy, and environment. A 10% median change triggers
 review against an explicitly retained baseline; it is not automatically a release failure.
 
-No speedup claim is carried over from RhoeLiquid. The [1.1 benchmark review](PerformanceReview-1.1.md)
+No speedup claim is carried over from RhoeLiquid. The [1.1 benchmark review](Records/Performance/PerformanceReview-1.1.md)
 records the initial comparison and its limits. Each release-candidate CI run retains
 its own complete comparison and review flags.
 
@@ -101,7 +101,7 @@ The 1.3.0 common harness and manifest have the same hashes as the previously use
 1.2.0 harness. Advancing the pinned library baseline changes no common workload,
 output or sample policy. Historical comparisons retain their original baseline.
 
-The historical [1.1 review](PerformanceReview-1.1.md) and released 1.0–1.3 evidence
+The historical [1.1 review](Records/Performance/PerformanceReview-1.1.md) and released 1.0–1.3 evidence
 remain unchanged. Final candidate CI is authoritative for that source inventory;
 inspect both flag lists before preparing release assets. Packaging requires a
 separate reviewed record bound to the comparison SHA-256. These measurements
@@ -131,50 +131,50 @@ timing boundaries, admission and cancellation limitations. These observations ar
 separate from the common cross-version and metrics comparisons. No runtime
 optimization or latency guarantee follows from adding a measurement.
 
-The [1.3.1 maintenance review](PerformanceReview-1.3.1.md) records the PR #14
+The [1.3.1 maintenance review](Records/Performance/PerformanceReview-1.3.1.md) records the PR #14
 flags and the independent-host investigation of possible output-checkpoint cost.
 The final qualification archive retains every observation and the bound release
 decision; earlier measurements are not substituted for the final candidate.
 
-The [interpolation investigation](PerformanceReview-Interpolation.md) retains
+The [interpolation investigation](Records/Performance/PerformanceReview-Interpolation.md) retains
 controlled 1.3.1 comparisons and rejected hypotheses separately from the pinned
 release comparison. Caller context and identical-source controls are explicit.
 
-The [caller/date follow-up](PerformanceReview-CallerDate.md) separates actor round
+The [caller/date follow-up](Records/Performance/PerformanceReview-CallerDate.md) separates actor round
 trips from render work, retains all cross-version and identical-source observations,
 and rejects a formatter candidate whose benefit was not corroborated under both
 callers. The production engine remains unchanged after that investigation.
 
-The [recurring date investigation](PerformanceReview-RecurringDate.md) directly
+The [recurring date investigation](Records/Performance/PerformanceReview-RecurringDate.md) directly
 compares 1.3.0 with merged main using wall and process CPU observations, explicit
 callers and identical-source controls. It retains the unresolved historical date
 flags and the adverse filter control without changing the production engine.
 
-The [CPU and executor trace follow-up](PerformanceReview-DateTracing.md) retains
+The [CPU and executor trace follow-up](Records/Performance/PerformanceReview-DateTracing.md) retains
 sampled stacks, actual executor events, image-identity symbolication and every
 untraced review flag. Recorder failures and incomplete cohorts remain explicit.
 Trace elapsed values are separate from ordinary benchmarks; no production change
 or historical date-regression clearance follows.
 
-The [controlled recognition study](PerformanceReview-DateRecognition.md) separates
+The [controlled recognition study](Records/Performance/PerformanceReview-DateRecognition.md) separates
 lowercasing, full date recognition, loose-parser construction/parsing and known-date
 formatting under explicit callers, with typed audit controls and independently
-built identical-source comparisons. Its [complete aggregate appendix](PerformanceReview-DateRecognition-Data.md)
+built identical-source comparisons. Its [complete aggregate appendix](Records/Performance/PerformanceReview-DateRecognition-Data.md)
 retains all 404 comparisons and both flag lists. Grammar work is the next observed
 CPU target for these inputs; the production engine and cancellation checkpoints
 remain unchanged, and historical date flags remain unresolved.
 
-The [parser operation study](PerformanceReview-ParserOperations.md) further isolates
+The [parser operation study](Records/Performance/PerformanceReview-ParserOperations.md) further isolates
 normalization, construction, matching, capture materialization and original
 find/take helpers, with checked Sendable range snapshots and typed audit controls.
-Its [complete aggregate appendix](PerformanceReview-ParserOperations-Data.md)
+Its [complete aggregate appendix](Records/Performance/PerformanceReview-ParserOperations-Data.md)
 retains all 852 comparisons, including substantial identical-source spread.
 Matching and normalization are next investigation targets for the selected inputs;
 no runtime optimization or historical regression clearance is adopted.
 
-The [targeted normalization and matching experiment](PerformanceReview-DateOptimizations.md)
+The [targeted normalization and matching experiment](Records/Performance/PerformanceReview-DateOptimizations.md)
 compares independent production candidates with merged main and identical-source
-controls. Its [complete aggregate appendix](PerformanceReview-DateOptimizations-Data.md)
+controls. Its [complete aggregate appendix](Records/Performance/PerformanceReview-DateOptimizations-Data.md)
 retains all 222 comparisons. The ASCII normalization candidate meets the frozen
 RFC criterion and proceeds to final qualification; the matching-range candidate
 is rejected. Unicode fallback, cancellation checks and historical uncertainty
