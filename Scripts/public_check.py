@@ -38,6 +38,11 @@ manifest = (ROOT / 'Package.swift').read_text()
 boundary = check_manifest_source(manifest)
 assert not boundary, 'Root dependency boundary (ADR-0001): ' + '; '.join(boundary)
 assert (ROOT / 'Package.resolved').is_file(), 'Package.resolved must be committed (decision D2)'
+root_pins = json.loads((ROOT / 'Package.resolved').read_text())['pins']
+for example in sorted((ROOT / 'Examples').glob('*/Package.swift')):
+    pinned = example.parent / 'Package.resolved'
+    assert pinned.is_file() and json.loads(pinned.read_text())['pins'] == root_pins, \
+        f'Example pins must be committed and match the root Package.resolved: {pinned.parent.name}'
 assert '.library(name: "Liquid"' in manifest and '.executable(name: "liquid"' in manifest
 for path in (ROOT / 'Sources').rglob('*.swift'):
     source = path.read_text()
