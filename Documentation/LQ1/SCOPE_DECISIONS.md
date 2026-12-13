@@ -14,7 +14,7 @@ The one core repair restores a reference rule within the existing value domain.
 | [E2 custom tags/blocks](Decisions/E2-custom-tags.md) | Defer; no registry or grammar plugin code |
 | [E3 richer analysis](Decisions/E3-source-analysis.md) | Sole future implementation proposal selected for review, conditional on correctness backlog |
 | [E4 host loader/output sink](Decisions/E4-host-io.md) | Defer to optional host module with explicit transactional semantics |
-| [E5 JSON fidelity](Decisions/E5-json-fidelity.md) | Defer to optional Swift-JSON bridge; no core dependency |
+| [E5 JSON fidelity](Decisions/E5-json-fidelity.md) | Defer to optional Swift-JSON bridge; no core dependency. Superseded by [ADR 0001](../Architecture/Decisions/ADR-0001-Swift-JSON-Core-Dependency.md) for 4.0 |
 
 **Next priority proposal: E3, source-index diagnostics and richer static analysis.**
 The independent parser corpus exposes both accepted-invalid syntax and diagnostic

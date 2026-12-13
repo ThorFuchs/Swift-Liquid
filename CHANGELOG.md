@@ -18,6 +18,10 @@
   conformance reviews (LQ1-R2 to R6, U4-Q) to `Documentation/Records/` with an
   index, so the documentation root holds current guides and process documents.
 
+- Record [ADR 0001](Documentation/Architecture/Decisions/ADR-0001-Swift-JSON-Core-Dependency.md):
+  Swift-JSON becomes the core JSON foundation in 4.0.0, with macOS 15, iOS 18,
+  tvOS 18, watchOS 11 and visionOS 2 floors. It supersedes the E5 companion-bridge study. No 3.x code change.
+
 ## [3.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.0) — 2026-12-12
 
 - Replace the production lexer/parser frontend with the single source-owned

@@ -1,7 +1,8 @@
 # Architecture
 
 The public package contains one `Liquid` library and one `liquid` executable.
-There are no third-party package dependencies. The adaptation starts from
+There are no package dependencies in 3.x. [ADR 0001](Decisions/ADR-0001-Swift-JSON-Core-Dependency.md)
+adopts Swift-JSON as the core JSON foundation for 4.0. The adaptation starts from
 RhoeLiquid commit `9e52492671bc31741932811fe689a86fed76be69`; the extraction
 manifest records source paths and original file hashes.
 
