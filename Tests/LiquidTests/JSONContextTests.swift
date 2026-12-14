@@ -95,7 +95,15 @@ struct JSONContextTests {
                                           extensionProfile: .closedSystemV1)
         let output = try await LiquidEngine().render(template, environment: environment, registry: LiquidTemplateRegistry([]))
         #expect(output == "1000 Entry number 999 entry-999")
-        // Headroom: twice the size still fits the profile.
-        #expect(throws: Never.self) { try LiquidSystemEnvironment(try site(entries: 2_000), limits: .site) }
+        // Headroom: twice the size still fits both profiles; the default render budget does not.
+        let large = try LiquidSystemEnvironment(try site(entries: 2_000), limits: .site)
+        let plain = try LiquidTemplate("x", extensionProfile: .closedSystemV1)
+        let exhausted = await #expect(throws: LiquidError.self) {
+            try await LiquidEngine().render(plain, environment: large, registry: LiquidTemplateRegistry([]))
+        }
+        #expect(exhausted.map { String(describing: $0).contains("contextValues") } == true)
+        let index = try LiquidTemplate("{% for p in views.recent %}{{ p.id }},{% endfor %}", extensionProfile: .closedSystemV1)
+        let listed = try await LiquidEngine(limits: .site).render(index, environment: large, registry: LiquidTemplateRegistry([]))
+        #expect(listed.hasPrefix("entry-0,entry-1,") && listed.hasSuffix("entry-1999,"))
     }
 }

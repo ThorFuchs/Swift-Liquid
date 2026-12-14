@@ -3738,7 +3738,7 @@
       "scopeDecision": "One context path: JSON and Encodable inputs convert to LiquidObject, which every existing LiquidEngine entry point accepts; no render overloads are added. Closed system environments accept JSON roots and gain a site-sized limit profile requested by Content Collections.",
       "changes": [
         "LiquidValue(encoding:options:numbers:), LiquidObject(_:numbers:), LiquidObject(encoding:options:numbers:).",
-        "LiquidSystemEnvironment(_:numbers:limits:) from a JSONObject; LiquidSystemEnvironment.Limits.site.",
+        "LiquidSystemEnvironment(_:numbers:limits:) from a JSONObject; LiquidSystemEnvironment.Limits.site and the matching render budget LiquidLimits.site.",
         "LiquidJSONNumberPolicy.shortestRoundTrip.",
         "JSONContextTests (5 functions) are public consumer tests; the reviewed test inventory admits them."
       ],
@@ -3748,7 +3748,8 @@
         "Sources/Liquid/Documentation.docc/ValuesAndJSON.md",
         "Documentation/SystemEnvironment.md",
         "Tests/LiquidTests/JSONContextTests.swift",
-        "Tests/TestInventory.json"
+        "Tests/TestInventory.json",
+        "Sources/Liquid/LiquidLimits.swift"
       ]
     }
   ]

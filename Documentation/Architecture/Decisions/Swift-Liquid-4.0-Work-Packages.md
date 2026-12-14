@@ -146,7 +146,9 @@ Scope: the semantic core of ADR-0001.
     `LiquidSystemEnvironment(_ json: JSONObject, numbers:, limits:)` admits each member
     as one `.ordinary` root, converted once and counted once, with JSON Pointer errors.
     `LiquidSystemEnvironment.Limits.site` admits a 1,000-entry site that the default
-    rejects (test with 2,000-entry headroom). `LiquidJSONNumberPolicy.shortestRoundTrip`
+    rejects (test with 2,000-entry headroom). `LiquidLimits.site` is the matching render
+    budget, because each render counts the whole bridged environment against
+    `contextValues` (Content Collections measurement, 2026-12-14). `LiquidJSONNumberPolicy.shortestRoundTrip`
     matches the adapter's lossless rule, so the adapter can drop its own conversion.
   - Tests: `JSONContextTests` render Encodable models and `JSONObject` contexts through
     the public API, admit JSON system roots, and qualify the `.site` profile.

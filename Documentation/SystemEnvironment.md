@@ -41,6 +41,10 @@ for a generated site: about 1,000 content entries with rendered bodies, each lis
 in its collection and in several views. A test admits a synthetic 1,000-entry site
 under `.site`, which `.default` rejects at its representation-byte capacity, and
 admits 2,000 entries as headroom. Every `.site` value fits a 32-bit `Int`.
+Each render bridges the whole admitted environment and counts its values against
+`LiquidLimits.contextValues`, so use `LiquidLimits.site` for the engine as well:
+with the default render limits, a 2,000-entry site fails even for a constant
+template.
 
 From JSON, `LiquidSystemEnvironment(_:numbers:limits:)` admits each member of a
 `JSONObject` as one ordinary root. Each value is converted once under the JSON

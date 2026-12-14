@@ -57,7 +57,8 @@
   model into a reusable render context for every existing `LiquidEngine` entry point;
   `LiquidValue(encoding:options:numbers:)` uses Swift-JSON's `JSONValueEncoder`.
   `LiquidSystemEnvironment(_:numbers:limits:)` admits JSON roots without wrappers, and
-  `LiquidSystemEnvironment.Limits.site` admits a 1,000-entry content site.
+  `LiquidSystemEnvironment.Limits.site` admits a 1,000-entry content site, and
+  `LiquidLimits.site` gives the matching render budget.
   `LiquidJSONNumberPolicy.shortestRoundTrip` rejects decimals that a `Double` cannot spell.
 - The `liquid` CLI builds for WebAssembly (`wasm32-unknown-wasip1`, Swift 6.4.2 WASM SDK)
   without patches (WP15): it imports `WASILibc` where neither Darwin nor Glibc exists, and
