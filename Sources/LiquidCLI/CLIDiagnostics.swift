@@ -162,7 +162,7 @@ struct CLIDiagnostics {
             }
             guard bounded(items) else { return nil }
             let object: [String: Any] = ["kind":"liquid.diagnostics", "schemaVersion":1, "diagnostics":items]
-            guard let data = try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys, .withoutEscapingSlashes]), data.count < maximum else { return nil }
+            guard let data = try? CLIJSON.compact(CLIJSON.value(object)), data.count < maximum else { return nil }
             return data + Data([10])
         }
         return encode(diagnostics) ?? encode([fallback])!

@@ -64,6 +64,14 @@
   `LiquidDependencyInspection` (with its node IDs and edges) and `LiquidRenderMetrics`
   reproduces the CLI's 3.0 documents; compact output is byte-identical. `JSON(_:)` keeps
   each integer's decimal spelling.
+- **4.0:** the `liquid` CLI reads and writes JSON through Swift-JSON (WP5, decision D11).
+  `--data` errors name the input (`<stdin>` for `-`) and give byte, line and column or
+  a JSON Pointer, for example `ctx.json: JSON at byte 15 (line 2, column 14): Invalid
+  JSON syntax`. Pretty documents (`inspect … --format json`, metrics files) now write
+  `"key": value` and `{}`/`[]` and escape control characters as `\u00XX`; their keys,
+  values and order are unchanged. Compact output (JSON diagnostics, text-mode lists)
+  stays byte-identical. New `render --data-pointer POINTER` selects the context object
+  inside `--data` by JSON Pointer (RFC 6901), for example `--data-pointer /site`.
 - The `liquid` CLI builds for WebAssembly (`wasm32-unknown-wasip1`, Swift 6.4.2 WASM SDK)
   without patches (WP15): it imports `WASILibc` where neither Darwin nor Glibc exists, and
   writes `--output` and `--metrics` files in place under WASI, which has no temporary
