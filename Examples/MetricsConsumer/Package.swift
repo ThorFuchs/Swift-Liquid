@@ -4,7 +4,7 @@ import PackageDescription
 
 let package = Package(
     name: "LiquidMetricsConsumer",
-    platforms: [.macOS(.v14)],
+    platforms: [.macOS(.v15)],
     dependencies: [.package(name: "Swift-Liquid", path: "../..")],
     targets: [.executableTarget(name: "LiquidMetricsConsumer", dependencies: [.product(name: "Liquid", package: "Swift-Liquid")])],
     swiftLanguageModes: [.v6]

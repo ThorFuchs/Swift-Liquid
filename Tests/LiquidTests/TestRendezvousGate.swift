@@ -59,7 +59,7 @@ actor TestRendezvousGate {
     }
 }
 
-@Suite(.timeLimit(.minutes(1)))
+@Suite(.liquidTimeLimit(.minutes(1)))
 struct TestRendezvousGateTests {
     @Test func cancellationBeforeBarrierEntryReleasesSuspendedPeer() async throws {
         let gate = TestRendezvousGate(target: 2)

@@ -28,11 +28,11 @@ private struct GraphOracles: Decodable {
     struct Edge: Decodable, Equatable { let origin: String, requested: String; let resolved: String? }
 }
 
-@Suite("Exact registry dependency inspection", .timeLimit(.minutes(2)))
+@Suite("Exact registry dependency inspection", .liquidTimeLimit(.minutes(2)))
 struct ExactRegistryDependencyInspectionTests {
     @Test(arguments: [false, true])
     func suppliedByteOraclesUseStoredRanks(parsed: Bool) throws {
-        let url = try #require(Bundle.module.url(forResource: "U3ExactGraphOracles", withExtension: "json", subdirectory: "Fixtures"))
+        let url = try #require(fixtureURL("U3ExactGraphOracles"))
         let oracles = try JSONDecoder().decode(GraphOracles.self, from: Data(contentsOf: url)).oracles
         #expect(oracles.count == 7)
         for oracle in oracles {

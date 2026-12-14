@@ -66,11 +66,20 @@ import Foundation
             try Data("output".utf8).write(to: upper)
             #expect(!CLIFileSafety.aliases(lower, upper, caseSensitive: nil))
             try manager.removeItem(at: upper)
+            #if !os(WASI)
+            // Listed WASI exclusion (plan WP16): WASI runtimes refuse hard links (EPERM), so
+            // the hard-link alias case runs on every other platform only.
             try manager.linkItem(at: lower, to: upper)
             #expect(CLIFileSafety.aliases(lower, upper, caseSensitive: nil))
             #expect(CLIFileSafety.aliases(lower, upper, caseSensitive: true))
             try manager.removeItem(at: upper)
+            #endif
+            #if os(WASI)
+            // WASI forbids absolute symlink targets; a relative target is the same dangling link.
+            try manager.createSymbolicLink(atPath: upper.path, withDestinationPath: "absent")
+            #else
             try manager.createSymbolicLink(at: upper, withDestinationURL: root.appendingPathComponent("absent"))
+            #endif
             #expect(CLIFileSafety.aliases(lower, upper, caseSensitive: nil))
         }
         let missing = root.appendingPathComponent("missing")

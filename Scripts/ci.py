@@ -37,7 +37,7 @@ def swift():
     return ['xcrun', 'swift'] if sys.platform == 'darwin' else ['swift']
 
 def source_snapshot():
-    paths = [ROOT / name for name in ['Package.swift', 'README.md', 'CHANGELOG.md', 'LICENSE', 'NOTICE',
+    paths = [ROOT / name for name in ['Package.swift', 'Package.resolved', 'README.md', 'CHANGELOG.md', 'LICENSE', 'NOTICE',
         'THIRD_PARTY_NOTICES.md', 'CONTRIBUTING.md', 'CODE_OF_CONDUCT.md', 'SECURITY.md', 'SUPPORT.md', 'RELEASING.md', 'AGENTS.md', '.editorconfig', '.gitignore', '.spi.yml']]
     for folder in ['Sources', 'Tests', 'Scripts', 'Documentation', 'Examples', 'Tools', 'Licenses', '.github']:
         paths += [p for p in (ROOT / folder).rglob('*') if p.is_file() and '.build' not in p.parts and '__pycache__' not in p.parts]
@@ -54,7 +54,7 @@ def source_revision(archive_provenance=None):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--lane', choices=['native', 'safety', 'docs', 'performance', 'reference', 'development', 'platforms', 'archive', 'matched-performance', 'installation', 'liquid-spec', 'liquid-spec-reviewed', 'conformance-console', 'fixture-inventory', 'quoted-literal-reviewed', 'quoted-literal-raw', 'method-drop', 'index-drop', 'boolean-drop', 'number-drop', 'string-drop', 'sequence-drop', 'nested-drop', 'nil-drop', 'opaque-drop', 'error-drop', 'error-drop-inline'], default='native')
+    parser.add_argument('--lane', choices=['native', 'safety', 'docs', 'performance', 'reference', 'development', 'platforms', 'archive', 'matched-performance', 'installation', 'wasi', 'liquid-spec', 'liquid-spec-reviewed', 'conformance-console', 'fixture-inventory', 'quoted-literal-reviewed', 'quoted-literal-raw', 'method-drop', 'index-drop', 'boolean-drop', 'number-drop', 'string-drop', 'sequence-drop', 'nested-drop', 'nil-drop', 'opaque-drop', 'error-drop', 'error-drop-inline'], default='native')
     parser.add_argument('--output-root', type=Path,
                         help='External artifacts root for isolated liquid-spec or conformance-console runs')
     parser.add_argument('--reference-path', type=Path, help='Clean checkout of the pinned Shopify reference (reference or liquid-spec lane)')
@@ -255,6 +255,8 @@ def main():
             run([sys.executable, '-B', 'Scripts/check_platforms.py'], 'platforms')
         elif args.lane == 'matched-performance':
             run([sys.executable, '-B', 'Scripts/compare_benchmarks.py'], 'matched-benchmarks')
+        elif args.lane == 'wasi':
+            run([sys.executable, '-B', 'Scripts/check_wasi.py'], 'wasi')
         elif args.lane == 'archive':
             run([sys.executable, '-B', 'Scripts/check_archive.py'], 'archive')
         else:

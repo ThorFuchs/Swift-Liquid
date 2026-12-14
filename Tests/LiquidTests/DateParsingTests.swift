@@ -14,7 +14,7 @@ private struct DateCase: Sendable, CustomTestStringConvertible {
 
 private enum DateCases {
     static func load(_ name: String) throws -> [DateCase] {
-        guard let url = Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Fixtures"),
+        guard let url = fixtureURL(name),
               case .object(let root) = try LiquidValue(json: String(contentsOf: url, encoding: .utf8)),
               case .array(let cases) = root["tests"] else { throw CocoaError(.fileReadCorruptFile) }
         return try cases.map { value in

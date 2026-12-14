@@ -5,7 +5,7 @@ import Testing
 // ADR-0003: Liquid integers are 64-bit on every platform, including wasm32 and
 // watchOS arm64_32, where the native `Int` is 32 bits wide. These cases pin the
 // boundaries that differ between the two widths and run through the public engine.
-@Suite("Platform-independent integer domain", .timeLimit(.minutes(1)))
+@Suite("Platform-independent integer domain", .liquidTimeLimit(.minutes(1)))
 struct IntegerDomainTests {
     @Test func arithmeticCrossesThe32BitBoundary() async throws {
         let engine = LiquidEngine()

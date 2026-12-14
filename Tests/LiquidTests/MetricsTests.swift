@@ -3,7 +3,7 @@ import Foundation
 import Liquid
 import Testing
 
-@Suite("Opt-in render metrics", .timeLimit(.minutes(1)))
+@Suite("Opt-in render metrics", .liquidTimeLimit(.minutes(1)))
 struct MetricsTests {
     @Test(arguments: [LiquidSyntaxMode.lax, .strict, .strict2])
     func sourceAndParsedRenderingPreserveBehavior(mode: LiquidSyntaxMode) async throws {

@@ -77,7 +77,7 @@ struct MetricsFile {
         ]
         var data = try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys])
         data.append(0x0A)
-        try data.write(to: url, options: .atomic)
+        try CLIFileSafety.write(data, to: url)
     }
 
     private static func nanoseconds(_ duration: Duration) throws -> Int64 {

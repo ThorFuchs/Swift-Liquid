@@ -22,11 +22,11 @@ private final class OwnershipCounts: @unchecked Sendable {
     func snapshot() -> [String: Int] { lock.withLock { storage } }
 }
 
-@Suite("Source ownership and host capabilities", .timeLimit(.minutes(1)))
+@Suite("Source ownership and host capabilities", .liquidTimeLimit(.minutes(1)))
 struct SourceOwnershipSecurityTests {
     @Test(arguments: [LiquidSyntaxMode.lax, .strict, .strict2])
     func wellFormedLiteralBytesMatchReference(mode: LiquidSyntaxMode) async throws {
-        let url = try #require(Bundle.module.url(forResource: "QuotedStringReferenceCases", withExtension: "json", subdirectory: "Fixtures"))
+        let url = try #require(fixtureURL("QuotedStringReferenceCases"))
         let fixture = try JSONDecoder().decode(LiteralByteFixture.self, from: Data(contentsOf: url))
         let excluded = Set(["single_escaped_delimiter", "double_escaped_delimiter", "single_unterminated", "double_unterminated"])
         let cases = fixture.cases.filter { $0.mode == mode.rawValue && !excluded.contains($0.name) }
