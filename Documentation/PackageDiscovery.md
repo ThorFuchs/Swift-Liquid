@@ -24,8 +24,9 @@ Expected version output: `Swift-Liquid 3.0.0`.
 
 Select the supported Xcode using `DEVELOPER_DIR` if your default compiler is older.
 For a library target, use the repository URL and `Liquid` product shown in the
-[README](../README.md#installation). The root package has no package dependencies;
-Foundation and Swift Testing are supplied by the SDK/toolchain.
+[README](../README.md#installation). Through 3.0.0 the root package has no package
+dependencies; from 4.0 it depends only on [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON)'s
+`JSON` product. Foundation and Swift Testing are supplied by the SDK/toolchain.
 
 ```sh
 python3 -B Scripts/ci.py --lane installation
@@ -81,6 +82,10 @@ macOS ARM64 and Ubuntu 24.04.5 LTS on x86_64 and ARM64 with Swift 6.4.2.
 See the exact-source [G4 admission](https://github.com/ThorFuchs/Swift-Liquid/pull/46)
 for environment identities and retained retries. The four Apple simulator-SDK
 gates establish compilation, not execution on devices or older OS versions.
-Declared deployment minimums remain macOS 14, iOS 17, tvOS 17, watchOS 10 and
-visionOS 1. WASI and browser execution are not qualified. Index badges, if added
+3.0.0 declares deployment minimums of macOS 14, iOS 17, tvOS 17, watchOS 10 and
+visionOS 1. From 4.0 they are macOS 15, iOS 18, tvOS 18, watchOS 11 and visionOS 2
+(ADR 0001). On `main` (4.0), the required `Swift 6.4 / WASI` CI job builds for
+`wasm32-unknown-wasip1` with the Swift 6.4.2 WASM SDK and runs the library tests and
+the `liquid` CLI under wasmtime (`python3 -B Scripts/ci.py --lane wasi`). 3.0.0 makes
+no WASI claim, and browser execution is not qualified. Index badges, if added
 later, report the index's own observed matrix and must not replace these distinctions.

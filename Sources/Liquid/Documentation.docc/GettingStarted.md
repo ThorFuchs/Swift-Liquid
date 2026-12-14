@@ -8,18 +8,23 @@ Swift-Liquid requires Swift tools/compiler 6.4 or later and Swift language mode 
 Add `https://github.com/ThorFuchs/Swift-Liquid.git` to your SwiftPM dependencies,
 select [3.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.0) and add the `Liquid` product to your target.
 For Xcode projects, use File > Add Package Dependencies with the same repository
-URL. The root package has no third-party dependencies. See the
+URL. Through 3.0.0 the root package has no package dependencies; from 4.0 its only
+dependency is [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON) (`JSON` product). See the
 [installation examples](https://github.com/ThorFuchs/Swift-Liquid#installation)
 for complete manifest fragments. The
 [package discovery guide](https://github.com/ThorFuchs/Swift-Liquid/blob/main/Documentation/PackageDiscovery.md)
 provides clean CLI checkout commands, the published-URL installation gate and
 package-index status.
 
-The package declares macOS 14, iOS 17, tvOS 17, watchOS 10 and visionOS 1 minimums.
+3.0.0 declares macOS 14, iOS 17, tvOS 17, watchOS 10 and visionOS 1 minimums.
+From 4.0 the minimums are macOS 15, iOS 18, tvOS 18, watchOS 11 and visionOS 2;
+see the [4.0 migration guide](https://github.com/ThorFuchs/Swift-Liquid/blob/main/Documentation/Releases/4.0-Migration.md).
 The published 3.0.0 source completed native and safety qualification on
 macOS ARM64 and Ubuntu 24.04.5 LTS on x86_64 and ARM64, using Swift 6.4.2.
 Four Apple simulator SDKs have compilation gates; those are not device runtime
-tests. WASI and browser hosting are not qualified. The
+tests. On `main` (4.0), the library tests and the `liquid` CLI also run on WebAssembly
+(`wasm32-unknown-wasip1`) under wasmtime in a required CI job; 3.0.0 makes no WASI
+claim. Browser hosting is not qualified. The
 [G4 admission](https://github.com/ThorFuchs/Swift-Liquid/pull/46)
 identifies the exact release source and evidence limits. Fresh public-URL
 library and CLI installation was also verified after publication.

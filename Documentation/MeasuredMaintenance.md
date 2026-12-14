@@ -3,7 +3,8 @@
 Sprint 4 retains observations that explain performance and cancellation behavior
 without changing the released 1.0–1.3 engine contracts. The standalone
 `Tools/MaintenanceBenchmarks` package links only the local public Liquid library.
-The root package retains one library, one CLI and no package dependencies.
+At the time, the root package retained one library, one CLI and no package dependencies
+(from 4.0 it depends on Swift-JSON).
 
 ```sh
 python3 -B Scripts/ci.py --lane performance
