@@ -177,8 +177,8 @@ Scope: the semantic core of ADR-0001.
   - Pretty output cannot match 3.0 byte for byte. Foundation writes `"key" : value` and
     a blank line inside empty containers, and on Linux it sorts keys case-insensitively.
     Swift-JSON writes `"key": value` and `{}`/`[]`. Member order matches for the CLI's
-    ASCII schemas. Whether WP5 changes the pretty CLI format is the maintainer's
-    decision (asked 2026-12-14).
+    ASCII schemas. Decision D11: WP5 moves the pretty CLI output to the Swift-JSON
+    format.
 
 ## WP5: CLI migration
 
@@ -433,3 +433,4 @@ The maintainer adopted the recommendation for each open point.
 | D8 | The WASI test suite runs under a pinned, checksum-verified `wasmtime`; `wasmkit` runs the CLI comparison | WP16 |
 | D9 | JSON numbers: an integer spelling must fit `Int64` exactly; a fraction or exponent becomes the nearest finite `Double` (maintainer, 2026-12-14) | WP2 |
 | D10 | `LiquidJekyll` ships in 4.1, not 4.0.0; this amends D5. 4.0.0 is WP0 to WP8 and WP14 to WP16 (maintainer, 2026-12-14) | WP6 to WP13 |
+| D11 | Pretty CLI JSON (`inspect`, `dependencies`, metrics files) switches to Swift-JSON's format (`"key": value`, `{}`/`[]`); content, keys and order stay; compact outputs stay byte-identical (maintainer, 2026-12-14) | WP4, WP5 |
