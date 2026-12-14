@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
+import JSON
 import Liquid
 
 extension LiquidCommand {
@@ -18,40 +19,17 @@ extension LiquidCommand {
     }
 
     static func writeDependencies(_ result: LiquidDependencyInspection, format: String) throws {
-        func id(_ value: LiquidDependencyNodeID) -> [String: Any] {
-            switch value {
-            case .root: ["kind": "root"]
-            case .partial(let name): ["kind": "partial", "name": name]
-            }
-        }
-        func edge(_ value: LiquidDependencyEdge) -> [String: Any] {
-            ["origin": id(value.origin), "requestedName": value.requestedName,
-             "resolvedName": value.resolvedName.map { $0 as Any } ?? NSNull()]
-        }
-        let object: [String: Any] = [
-            "kind": "liquid.dependencies", "schemaVersion": 1,
-            "nodes": result.nodes.map { node in
-                ["id": id(node.id), "inspection": [
-                    "variableRoots": node.inspection.variableRoots, "filterNames": node.inspection.filterNames,
-                    "literalPartialNames": node.inspection.literalPartialNames,
-                    "hasDynamicPartials": node.inspection.hasDynamicPartials]] as [String: Any]
-            },
-            "edges": result.edges.map(edge), "missingReferences": result.missingReferences.map(edge),
-            "dynamicReferences": result.dynamicReferences.map(id), "cycles": result.cycles.map { $0.map(id) }
-        ]
         let output: Data
         if format == "json" {
-            output = try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
+            output = try CLIJSON.pretty(result.json)
         } else {
             // JSON notation keeps arbitrary supplied names unambiguous in text, too.
-            func json(_ value: Any) throws -> String {
-                String(decoding: try JSONSerialization.data(withJSONObject: value, options: [.sortedKeys, .withoutEscapingSlashes]), as: UTF8.self)
-            }
+            func json(_ value: JSON) throws -> String { String(decoding: try CLIJSON.compact(value), as: UTF8.self) }
             var lines = ["Partial dependencies:"]
-            for node in result.nodes { lines.append("Node: " + (try json(id(node.id)))) }
-            for value in result.edges { lines.append("Edge: " + (try json(edge(value)))) }
-            lines.append("Dynamic references: " + (try json(result.dynamicReferences.map(id))))
-            lines.append("Cycles: " + (try json(result.cycles.map { $0.map(id) })))
+            for node in result.nodes { lines.append("Node: " + (try json(node.id.json))) }
+            for value in result.edges { lines.append("Edge: " + (try json(value.json))) }
+            lines.append("Dynamic references: " + (try json(.array(try result.dynamicReferences.map { try $0.json }))))
+            lines.append("Cycles: " + (try json(.array(try result.cycles.map { .array(try $0.map { try $0.json }) }))))
             output = Data(lines.joined(separator: "\n").utf8)
         }
         try FileHandle.standardOutput.write(contentsOf: output + Data([10]))

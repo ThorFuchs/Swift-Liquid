@@ -9,7 +9,7 @@ import JSON
 /// nearest finite `Double`. Anything else is rejected with a JSON Pointer, unless a
 /// named lossy policy admits it. See ADR 0001 (decision D9) and ADR 0003.
 public struct LiquidJSONNumberPolicy: Sendable, Equatable, CustomStringConvertible {
-    enum Rule: Sendable, Equatable { case standard, nearestDouble }
+    enum Rule: Sendable, Equatable { case standard, nearestDouble, shortestRoundTrip }
     let rule: Rule
 
     /// The default rule: integers must fit `Int64`; fractions and exponents
@@ -20,11 +20,17 @@ public struct LiquidJSONNumberPolicy: Sendable, Equatable, CustomStringConvertib
     /// `Double` range still throw.
     public static let nearestDouble = Self(rule: .nearestDouble)
 
+    /// A strict rule for content pipelines: like ``standard``, but a fraction or
+    /// exponent converts only when Swift's shortest `Double` spelling denotes the same
+    /// decimal. `0.1` converts; `0.10000000000000000001` throws with its pointer.
+    public static let shortestRoundTrip = Self(rule: .shortestRoundTrip)
+
     /// The policy name.
     public var description: String {
         switch rule {
         case .standard: "standard"
         case .nearestDouble: "nearestDouble"
+        case .shortestRoundTrip: "shortestRoundTrip"
         }
     }
 }
@@ -73,6 +79,78 @@ extension LiquidValue {
     }
 }
 
+extension LiquidValue {
+    /// Encodes a model with Swift-JSON's `JSONValueEncoder` and converts the result.
+    ///
+    /// The encoder uses no reflection. Swift integers become Liquid integers and
+    /// `Double` values stay floating-point, under the chosen number policy.
+    /// - Parameters:
+    ///   - value: The model to encode.
+    ///   - options: Swift-JSON coding options, including limits and date strategy.
+    ///   - numbers: The number conversion policy.
+    /// - Throws: ``LiquidJSONError``, the model's `EncodingError`, or `CancellationError`.
+    public init(encoding value: some Encodable, options: JSONCodingOptions = .init(),
+                numbers: LiquidJSONNumberPolicy = .standard) throws {
+        let json: JSON
+        do { json = try JSONValueEncoder(options: options).encode(value) }
+        catch let failure as JSONFailure { throw LiquidJSONError(failure, pointer: nil) }
+        self = try LiquidJSONConversion.value(json, limits: options.limits, numbers: numbers)
+    }
+}
+
+extension LiquidObject {
+    /// Converts a JSON object into a render context, preserving member order.
+    ///
+    /// This is the JSON context path for every `LiquidEngine` entry point: convert
+    /// once, then reuse the object for any number of renders.
+    /// - Parameters:
+    ///   - json: The JSON object.
+    ///   - numbers: The number conversion policy.
+    /// - Throws: ``LiquidJSONError`` naming the JSON Pointer of a rejected number,
+    ///   or `CancellationError`.
+    public init(_ json: JSONObject, numbers: LiquidJSONNumberPolicy = .standard) throws {
+        guard case .object(let object) = try LiquidJSONConversion.value(.object(json), limits: .balanced, numbers: numbers) else {
+            preconditionFailure("A JSON object converts to a Liquid object")
+        }
+        self = object
+    }
+
+    /// Encodes a model whose JSON form is an object and converts it into a render context.
+    ///
+    /// - Parameters:
+    ///   - value: The model to encode; it must encode as a JSON object.
+    ///   - options: Swift-JSON coding options, including limits and date strategy.
+    ///   - numbers: The number conversion policy.
+    /// - Throws: ``LiquidJSONError`` (also when the model does not encode as an
+    ///   object), the model's `EncodingError`, or `CancellationError`.
+    public init(encoding value: some Encodable, options: JSONCodingOptions = .init(),
+                numbers: LiquidJSONNumberPolicy = .standard) throws {
+        guard case .object(let object) = try LiquidValue(encoding: value, options: options, numbers: numbers) else {
+            throw LiquidJSONError(byteOffset: 0, message: "Encoded value is not an object", pointer: "")
+        }
+        self = object
+    }
+}
+
+extension LiquidSystemEnvironment {
+    /// Admits a JSON object as resident roots, one ``LiquidSystemValue/ordinary(_:)``
+    /// root per member, in member order.
+    ///
+    /// Each member is converted once and held as an ordinary value, so admission
+    /// counts each JSON value once and no decoration wrappers are allocated. Use
+    /// ``Limits/site`` for site-sized data.
+    /// - Parameters:
+    ///   - json: The JSON object whose members become roots.
+    ///   - numbers: The number conversion policy.
+    ///   - limits: Independent finite construction capacities.
+    /// - Throws: ``LiquidJSONError`` naming the JSON Pointer of a rejected number,
+    ///   ``AdmissionError``, or `CancellationError`.
+    public init(_ json: JSONObject, numbers: LiquidJSONNumberPolicy = .standard, limits: Limits = .default) throws {
+        let object = try LiquidObject(json, numbers: numbers)
+        try self.init(object.entries.map { .init($0.key, .ordinary($0.value)) }, limits: limits)
+    }
+}
+
 extension JSON {
     /// Converts a Liquid value to JSON, preserving object entry order.
     ///
@@ -99,6 +177,12 @@ enum LiquidJSONConversion {
             case .object(let members, let index, _): members[index].key.string
             }
         }
+    }
+
+    /// An integer with its decimal spelling retained, so preserved-style writers print
+    /// `40` rather than the normalized `4e1`.
+    static func integerNumber(_ value: some BinaryInteger, limits: JSONLimits = .balanced) throws -> JSONNumber {
+        try JSONNumber(parsing: String(value), limits: limits)
     }
 
     static func pointer(_ tokens: some Sequence<String>) -> String {
@@ -152,7 +236,11 @@ enum LiquidJSONConversion {
         guard isInteger else {
             // Swift-JSON keeps one zero identity; the spelling keeps the sign of -0.0, as in 3.0.
             if number.isZero, number.originalLexeme?.utf8.first == 45 { return .number(-0.0) }
-            return .number(try number.doubleValue(policy: .rounded, limits: limits))
+            let double = try number.doubleValue(policy: .rounded, limits: limits)
+            if numbers.rule == .shortestRoundTrip, try JSONNumber.fromFiniteDouble(double, limits: limits) != number {
+                throw JSONFailure(.conversion, code: .inexactConversion)
+            }
+            return .number(double)
         }
         do { return .integer(try number.integer(as: Int64.self, limits: limits)) }
         catch let failure as JSONFailure where failure.code == .inexactConversion && numbers.rule == .nearestDouble {
@@ -183,7 +271,7 @@ enum LiquidJSONConversion {
                     case .null: done = .null
                     case .bool(let value): done = .boolean(value)
                     case .string(let value): done = .string(value)
-                    case .integer(let value): done = .number(JSONNumber(integer: value))
+                    case .integer(let value): done = .number(try integerNumber(value, limits: limits))
                     case .number(let value):
                         guard value.isFinite else {
                             throw LiquidJSONError(byteOffset: 0, message: "Number is not finite", pointer: pointer(frames.map(\.token)))

@@ -3732,6 +3732,60 @@
         "Tests/LiquidTests/QuotedLiteralReviewedTests.swift",
         "Tests/LiquidTests/RangePropertyTests.swift"
       ]
+    },
+    {
+      "area": "JSON contexts, Encodable bridge and site environments (4.0 WP3, D4)",
+      "scopeDecision": "One context path: JSON and Encodable inputs convert to LiquidObject, which every existing LiquidEngine entry point accepts; no render overloads are added. Closed system environments accept JSON roots and gain a site-sized limit profile requested by Content Collections.",
+      "changes": [
+        "LiquidValue(encoding:options:numbers:), LiquidObject(_:numbers:), LiquidObject(encoding:options:numbers:).",
+        "LiquidSystemEnvironment(_:numbers:limits:) from a JSONObject; LiquidSystemEnvironment.Limits.site and the matching render budget LiquidLimits.site.",
+        "LiquidJSONNumberPolicy.shortestRoundTrip.",
+        "JSONContextTests (5 functions) are public consumer tests; the reviewed test inventory admits them."
+      ],
+      "files": [
+        "Sources/Liquid/LiquidValue+JSON.swift",
+        "Sources/Liquid/LiquidSystemEnvironment.swift",
+        "Sources/Liquid/Documentation.docc/ValuesAndJSON.md",
+        "Documentation/SystemEnvironment.md",
+        "Tests/LiquidTests/JSONContextTests.swift",
+        "Tests/TestInventory.json",
+        "Sources/Liquid/LiquidLimits.swift"
+      ]
+    },
+    {
+      "area": "JSON projections of CLI reports (4.0 WP4)",
+      "scopeDecision": "Library types gain json projections that reproduce the 3.0 CLI documents, so WP5 can drop JSONSerialization. Integers keep their decimal spelling because Swift-JSON's normalized writer style prints 40 as 4e1.",
+      "changes": [
+        "json on LiquidTemplateInspection, LiquidDependencyNodeID, LiquidDependencyEdge, LiquidDependencyInspection and LiquidRenderMetrics.",
+        "JSON(_ value: LiquidValue) builds integers from their decimal spelling.",
+        "ReportJSONProjectionTests compare against frozen copies of the 3.0 CLI builders: compact bytes are identical, and the pretty 3.0 output parses to the same value and member order."
+      ],
+      "files": [
+        "Sources/Liquid/LiquidReports+JSON.swift",
+        "Sources/Liquid/LiquidValue+JSON.swift",
+        "Tests/LiquidTests/ReportJSONProjectionTests.swift",
+        "Tests/TestInventory.json"
+      ]
+    },
+    {
+      "area": "CLI JSON through Swift-JSON (4.0 WP5)",
+      "scopeDecision": "The CLI drops Foundation JSONSerialization. Compact output uses Swift-JSON's RFC 8785 canonical writer, whose bytes match 3.0 for the CLI's ASCII-key schemas; pretty documents use Swift-JSON's format per decision D11. --data-pointer ships in 4.0 per decision D3.",
+      "changes": [
+        "--data parses with Swift-JSON balanced limits; errors name the input and give byte, line and column or a JSON Pointer.",
+        "render --data-pointer selects the context object by RFC 6901 pointer.",
+        "Diagnostics, dependency and inspection documents, text-mode lists and metrics files are written with JSONCanonicalWriter or JSONWriter."
+      ],
+      "files": [
+        "Sources/LiquidCLI/CLIJSON.swift",
+        "Sources/LiquidCLI/CLICommandModel.swift",
+        "Sources/LiquidCLI/CLIDiagnostics.swift",
+        "Sources/LiquidCLI/DependencyCommand.swift",
+        "Sources/LiquidCLI/LiquidCommand.swift",
+        "Sources/LiquidCLI/MetricsFile.swift",
+        "Tests/LiquidTests/CLIJSONTests.swift",
+        "Tests/TestInventory.json",
+        "Documentation/CLI.md"
+      ]
     }
   ]
 }

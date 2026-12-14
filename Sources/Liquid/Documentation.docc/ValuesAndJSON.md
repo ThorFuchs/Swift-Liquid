@@ -42,3 +42,18 @@ strings when an application needs them.
 `JSON(_:limits:)` converts a ``LiquidValue`` back. Import `JSON` where its types
 appear in your code. The deprecated `LiquidValue(json:)` forwards to the parser
 with the standard rule.
+
+## JSON contexts and Encodable models
+
+Every `LiquidEngine` entry point takes a ``LiquidObject`` context. Convert JSON
+or an `Encodable` model to one once and reuse it for any number of renders:
+
+```swift
+let context = try LiquidObject(encoding: page)        // Encodable, no reflection
+let other = try LiquidObject(jsonObject)               // Swift-JSON JSONObject
+```
+
+`LiquidValue(encoding:options:numbers:)` encodes any model through Swift-JSON's
+`JSONValueEncoder`. ``LiquidJSONNumberPolicy/shortestRoundTrip`` is a strict policy
+for content pipelines: a fraction converts only when Swift's shortest `Double`
+spelling denotes the same decimal.
