@@ -42,7 +42,11 @@ HOST_GUARD = {
            'echo "LIQUID_RUNNER_ENVIRONMENT=$RUNNER_ENVIRONMENT" >> "$GITHUB_ENV"\n'
 }
 MAIN_DISPATCH = "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'"
-LANES = ['native', 'safety', 'docs', 'reference', 'platforms', 'installation']
+# Platform-independent lanes run on Linux; xcode-27 keeps only Apple-host lanes.
+MACOS_LANES = ['docs', 'platforms']
+LINUX_LANES = ['native', 'safety', 'installation']
+LANES = MACOS_LANES + ['reference'] + LINUX_LANES
+CI_JOBS = ['qualify', 'archive', 'linux', 'reference', 'wasi']
 PINS = {
     'actions/checkout': '3d3c42e5aac5ba805825da76410c181273ba90b1',
     'actions/upload-artifact': 'cf430e030ddbb5b0abf93d22962f4752f3646cd9',
@@ -57,10 +61,17 @@ LINUX_TOOLS = '''apt-get update
 apt-get install --yes --no-install-recommends python3 ruby
 git config --global --add safe.directory "$GITHUB_WORKSPACE"
 '''
+REFERENCE_PREPARATION = '''gem install date --version 3.5.1 --no-document
+gem install time --version 0.4.2 --no-document
+git init "$LIQUID_REFERENCE_PATH"
+git -C "$LIQUID_REFERENCE_PATH" remote add origin https://github.com/Shopify/liquid.git
+git -C "$LIQUID_REFERENCE_PATH" fetch --depth 1 origin 4e39ae4cc3da73921923c0669e0fc84a66b2f696
+git -C "$LIQUID_REFERENCE_PATH" checkout --detach FETCH_HEAD
+'''
 AGGREGATE_RUN = '''python3 - <<'PY'
 import json, os
 needs = json.loads(os.environ['NEEDS_JSON'])
-if set(needs) != {'qualify', 'archive', 'linux', 'wasi'} or any(
+if set(needs) != {'qualify', 'archive', 'linux', 'reference', 'wasi'} or any(
     needs[name].get('result') != 'success' for name in needs
 ):
     raise SystemExit('Every required lane and clean archive must succeed')
@@ -129,15 +140,15 @@ def validate(document, kind='ci'):
     if document.get('permissions') != {'contents': 'read'}:
         raise RuntimeError('Workflow defaults must be contents: read')
     jobs = document.get('jobs', {})
-    membership = {'ci': {'qualify', 'archive', 'linux', 'wasi', 'correctness'}, 'benchmarks': {'benchmarks'},
+    membership = {'ci': set(CI_JOBS) | {'correctness'}, 'benchmarks': {'benchmarks'},
                   'documentation': {'admit', 'deploy'}}
     demand(kind in membership and set(jobs) == membership[kind], 'Review changed workflow/job membership')
     for name, job in jobs.items():
         allowed = {'name', 'runs-on', 'timeout-minutes', 'steps'}
         if kind == 'ci':
-            allowed |= {'qualify': {'strategy', 'env'}, 'archive': {'needs', 'env'},
-                        'linux': {'container', 'env'}, 'wasi': {'container', 'env'},
-                        'correctness': {'needs', 'if'}}[name]
+            allowed |= {'qualify': {'strategy', 'env'}, 'archive': {'needs', 'container', 'env'},
+                        'linux': {'strategy', 'container', 'env'}, 'reference': {'env'},
+                        'wasi': {'container', 'env'}, 'correctness': {'needs', 'if'}}[name]
         elif kind == 'benchmarks':
             allowed |= {'env'}
         else:
@@ -145,12 +156,12 @@ def validate(document, kind='ci'):
             if name == 'deploy': allowed |= {'needs', 'environment'}
         demand(set(job) == allowed, 'Review job defaults, environment, container or execution substitution')
         expected_env = {'DEVELOPER_DIR': '/Applications/Xcode_27.2.app/Contents/Developer', 'PYTHONDONTWRITEBYTECODE': '1'}
-        if kind == 'ci' and name == 'archive': expected_env['LIQUID_SWIFTPM_FLAGS'] = '--jobs 2'
-        if kind == 'ci' and name in ['linux', 'wasi']: expected_env = {'PYTHONDONTWRITEBYTECODE': '1', 'LIQUID_SWIFTPM_FLAGS': '--jobs 2'}
+        if kind == 'ci' and name in ['archive', 'linux', 'wasi']: expected_env = {'PYTHONDONTWRITEBYTECODE': '1', 'LIQUID_SWIFTPM_FLAGS': '--jobs 2'}
+        if kind == 'ci' and name == 'reference': expected_env = {'PYTHONDONTWRITEBYTECODE': '1'}
         if 'env' in allowed: demand(job['env'] == expected_env, 'Review compiler/tool/environment substitution')
         privileged = kind == 'documentation' and name == 'deploy'
         expected_runner = 'xcode-27' if kind == 'benchmarks' or (kind == 'ci' and name not in ['correctness', 'linux', 'wasi']) else 'ubuntu-latest'
-        if kind == 'ci' and name in ['linux', 'wasi']: expected_runner = 'ubuntu-24.04'
+        if kind == 'ci' and name in ['archive', 'linux', 'reference', 'wasi']: expected_runner = 'ubuntu-24.04'
         if job.get('runs-on') != expected_runner:
             raise RuntimeError('Only the reviewed GitHub-hosted image labels are permitted')
         steps(job, 'privileged' if privileged else 'read-only')
@@ -171,84 +182,84 @@ def validate(document, kind='ci'):
         demand(isinstance(triggers, dict) and set(triggers) == {'push', 'pull_request', 'workflow_dispatch'}
                and triggers['push'] == {'branches': ['main']} and triggers['pull_request'] is None
                and triggers['workflow_dispatch'] is None, 'Correctness events must remain complete without path filters')
-        q, a, l, w, c = (jobs[name] for name in ['qualify', 'archive', 'linux', 'wasi', 'correctness'])
-        demand(q.get('strategy') == {'fail-fast': False, 'matrix': {'lane': LANES}}, 'All six correctness lanes required')
-        demand('if' not in q and 'if' not in a and 'needs' not in q and a.get('needs') == 'qualify',
-               'Correctness/archive cannot be conditionally skipped or depend on timing')
-        demand(c.get('name') == 'Repository correctness' and c.get('if') == 'always()'
-               and c.get('needs') == ['qualify', 'archive', 'linux', 'wasi'] and len(c['steps']) == 2,
-               'Fail-closed always-run aggregate required')
-        step = run_step(c, 'Admit every required result', AGGREGATE_RUN)
-        demand(step.get('env') == {'NEEDS_JSON': '${{ toJSON(needs) }}'}, 'Aggregate must use actual dependency results')
+        q, a, l, r, w, c = (jobs[name] for name in CI_JOBS + ['correctness'])
+        checkout = {'uses': 'actions/checkout@' + PINS['actions/checkout'], 'with': {'persist-credentials': False}}
+        tools = {'name': 'Install Linux qualification tools', 'run': LINUX_TOOLS}
+
+        def evidence(name, artifact, path):
+            return {'name': name, 'if': 'always()', 'uses': 'actions/upload-artifact@' + PINS['actions/upload-artifact'],
+                    'with': {'name': artifact, 'path': path, 'if-no-files-found': 'error', 'retention-days': 30}}
+
+        # Apple-host lanes on xcode-27.
+        demand(q.get('strategy') == {'fail-fast': False, 'matrix': {'lane': MACOS_LANES}}, 'Apple-host lanes changed')
+        demand(q.get('name') == 'Swift 6.4 / ${{ matrix.lane }}', 'Apple-host job identity changed')
+        demand('if' not in q and 'needs' not in q, 'Correctness lanes cannot be conditionally skipped or depend on timing')
         run_step(q, 'Qualify', "env LIQUID_SWIFTPM_FLAGS='--jobs 2' python3 -B Scripts/ci.py --lane '${{ matrix.lane }}'",
-                 "matrix.lane != 'reference' && matrix.lane != 'docs'")
+                 "matrix.lane != 'docs'")
         run_step(q, 'Qualify documentation', 'env -u LIQUID_SWIFTPM_FLAGS python3 -B Scripts/ci.py --lane docs', "matrix.lane == 'docs'")
-        run_step(q, 'Qualify reference behavior', 'python3 -B Scripts/ci.py --lane reference --reference-path "$LIQUID_REFERENCE_PATH"', "matrix.lane == 'reference'")
-        demand(len(q['steps']) == 8 and [step.get('name') for step in q['steps']] == [
-            HOST_GUARD['name'], None, 'Set up pinned Ruby reference runtime', 'Prepare pinned reference',
-            'Qualify', 'Qualify documentation', 'Qualify reference behavior', 'Retain qualification evidence'],
+        demand([step.get('name') for step in q['steps']] == [
+            HOST_GUARD['name'], None, 'Qualify', 'Qualify documentation', 'Retain qualification evidence'],
             'Review changed correctness execution steps')
-        demand(q['steps'][2].get('if') == "matrix.lane == 'reference'"
-               and q['steps'][2].get('with') == {'ruby-version': '4.0.1'}, 'Pinned Ruby setup changed')
-        demand(q['steps'][3].get('if') == "matrix.lane == 'reference'"
-               and q['steps'][3].get('run') == '''gem install date --version 3.5.1 --no-document
-gem install time --version 0.4.2 --no-document
-git init "$LIQUID_REFERENCE_PATH"
-git -C "$LIQUID_REFERENCE_PATH" remote add origin https://github.com/Shopify/liquid.git
-git -C "$LIQUID_REFERENCE_PATH" fetch --depth 1 origin 4e39ae4cc3da73921923c0669e0fc84a66b2f696
-git -C "$LIQUID_REFERENCE_PATH" checkout --detach FETCH_HEAD
-''', 'Reference pin/runtime acquisition changed')
+        demand(q['steps'][1] == checkout, 'Only credential-free checkout permitted')
+        for index in [2, 3]: demand(set(q['steps'][index]) == {'name', 'if', 'run'}, 'Review qualification step substitution')
         artifact = q['steps'][-1]
         demand(artifact.get('if') == 'always()' and artifact.get('with') == {
             'name': 'liquid-${{ matrix.lane }}',
             'path': 'Artifacts/${{ matrix.lane }}/\n!Artifacts/docs/Liquid.doccarchive/**\n!Artifacts/docs/site/**\n',
             'if-no-files-found': 'error', 'retention-days': 30,
             'include-hidden-files': "${{ matrix.lane == 'docs' }}"}, 'Complete bounded lane/site evidence required')
-        checkout = {'uses': 'actions/checkout@' + PINS['actions/checkout'], 'with': {'persist-credentials': False}}
-        demand(q['steps'][1] == checkout and q['steps'][2] == {
-            'name': 'Set up pinned Ruby reference runtime', 'if': "matrix.lane == 'reference'",
-            'uses': 'ruby/setup-ruby@' + PINS['ruby/setup-ruby'], 'with': {'ruby-version': '4.0.1'}},
-            'Only credential-free checkout and uncached pinned Ruby setup permitted')
-        demand(set(q['steps'][3]) == {'name', 'if', 'env', 'run'}
-               and q['steps'][3]['env'] == {'LIQUID_REFERENCE_PATH': '${{ runner.temp }}/shopify-liquid'}, 'Reference environment changed')
-        for index in [4, 5]: demand(set(q['steps'][index]) == {'name', 'if', 'run'}, 'Review qualification step substitution')
-        demand(set(q['steps'][6]) == {'name', 'if', 'env', 'run'} and q['steps'][6]['env'] == {
-            'LIQUID_REFERENCE_PATH': '${{ runner.temp }}/shopify-liquid', 'LIQUID_SWIFTPM_FLAGS': '--jobs 2'}, 'Reference invocation environment changed')
         demand(set(artifact) == {'name', 'if', 'uses', 'with'}
                and artifact['uses'] == 'actions/upload-artifact@' + PINS['actions/upload-artifact'], 'Lane evidence action changed')
-        demand(a.get('name') == 'Qualify clean source archive'
-               and a.get('env', {}).get('LIQUID_SWIFTPM_FLAGS') == '--jobs 2', 'Clean archive identity/environment changed')
-        demand([step.get('run') for step in a['steps'] if 'run' in step] == [HOST_GUARD['run'], 'python3 -B Scripts/ci.py --lane archive'],
-               'Archive must execute the full unchanged strict lane')
+
+        # Clean source archive on Linux, consuming this run's documentation.
+        demand(a.get('name') == 'Qualify clean source archive' and 'if' not in a and a.get('needs') == 'qualify'
+               and a.get('container') == {'image': LINUX_IMAGE}, 'Clean archive identity, ordering or image changed')
         downloads = [step for step in a['steps'] if step.get('uses', '').startswith('actions/download-artifact@')]
         demand(len(downloads) == 1 and downloads[0].get('with') == {'name': 'liquid-docs', 'path': 'Artifacts/docs'},
                'Archive must consume its own run documentation')
-        demand(a['steps'] == [HOST_GUARD, checkout,
+        demand(a['steps'] == [HOST_GUARD, checkout, tools,
             {'uses': 'actions/download-artifact@' + PINS['actions/download-artifact'], 'with': {'name': 'liquid-docs', 'path': 'Artifacts/docs'}},
             {'run': 'python3 -B Scripts/ci.py --lane archive'},
-            {'name': 'Retain correctness archive assets', 'if': 'always()',
-             'uses': 'actions/upload-artifact@' + PINS['actions/upload-artifact'], 'with': {
-                 'name': 'liquid-archive', 'path': 'Artifacts/archive/', 'if-no-files-found': 'error', 'retention-days': 30}}],
+            evidence('Retain correctness archive assets', 'liquid-archive', 'Artifacts/archive/')],
             'Strict archive has a closed uncached action/command/evidence graph')
-        demand(set(c['steps'][1]) == {'name', 'env', 'run'}, 'Aggregate execution boundary changed')
-        demand(l.get('name') == 'Swift 6.4 / Linux native' and 'if' not in l and 'needs' not in l
+
+        # Portable Swift lanes on Linux.
+        demand(l.get('name') == 'Swift 6.4 / Linux ${{ matrix.lane }}' and 'if' not in l and 'needs' not in l
                and l.get('container') == {'image': LINUX_IMAGE}, 'Linux job identity, ordering or digest-pinned image changed')
-        demand(l['steps'] == [HOST_GUARD, checkout,
-            {'name': 'Install Linux qualification tools', 'run': LINUX_TOOLS},
-            {'name': 'Qualify Linux native', 'run': 'python3 -B Scripts/ci.py --lane native'},
-            {'name': 'Retain Linux qualification evidence', 'if': 'always()',
-             'uses': 'actions/upload-artifact@' + PINS['actions/upload-artifact'], 'with': {
-                 'name': 'liquid-linux-native', 'path': 'Artifacts/native/', 'if-no-files-found': 'error', 'retention-days': 30}}],
-            'Linux native has a closed uncached action/command/evidence graph')
+        demand(l.get('strategy') == {'fail-fast': False, 'matrix': {'lane': LINUX_LANES}}, 'All Linux correctness lanes required')
+        demand(l['steps'] == [HOST_GUARD, checkout, tools,
+            {'name': 'Qualify Linux lane', 'run': "python3 -B Scripts/ci.py --lane '${{ matrix.lane }}'"},
+            evidence('Retain Linux qualification evidence', 'liquid-linux-${{ matrix.lane }}', 'Artifacts/${{ matrix.lane }}/')],
+            'Linux lanes have a closed uncached action/command/evidence graph')
+
+        # Pinned Ruby reference on a plain hosted Linux image (Ruby only, no Swift toolchain).
+        demand(r.get('name') == 'Swift 6.4 / reference' and 'if' not in r and 'needs' not in r and 'container' not in r,
+               'Reference job identity or ordering changed')
+        reference_env = {'LIQUID_REFERENCE_PATH': '${{ runner.temp }}/shopify-liquid'}
+        demand(r['steps'] == [HOST_GUARD, checkout,
+            {'name': 'Set up pinned Ruby reference runtime', 'uses': 'ruby/setup-ruby@' + PINS['ruby/setup-ruby'],
+             'with': {'ruby-version': '4.0.1'}},
+            {'name': 'Prepare pinned reference', 'env': reference_env, 'run': REFERENCE_PREPARATION},
+            {'name': 'Qualify reference behavior', 'env': reference_env,
+             'run': 'python3 -B Scripts/ci.py --lane reference --reference-path "$LIQUID_REFERENCE_PATH"'},
+            evidence('Retain reference evidence', 'liquid-reference', 'Artifacts/reference/')],
+            'Reference pin/runtime acquisition or evidence changed')
+
+        # WASI.
         demand(w.get('name') == 'Swift 6.4 / WASI' and 'if' not in w and 'needs' not in w
                and w.get('container') == {'image': LINUX_IMAGE}, 'WASI job identity, ordering or digest-pinned image changed')
-        demand(w['steps'] == [HOST_GUARD, checkout,
-            {'name': 'Install Linux qualification tools', 'run': LINUX_TOOLS},
+        demand(w['steps'] == [HOST_GUARD, checkout, tools,
             {'name': 'Qualify WASI', 'run': 'python3 -B Scripts/ci.py --lane wasi'},
-            {'name': 'Retain WASI qualification evidence', 'if': 'always()',
-             'uses': 'actions/upload-artifact@' + PINS['actions/upload-artifact'], 'with': {
-                 'name': 'liquid-wasi', 'path': 'Artifacts/wasi/', 'if-no-files-found': 'error', 'retention-days': 30}}],
+            evidence('Retain WASI qualification evidence', 'liquid-wasi', 'Artifacts/wasi/')],
             'WASI has a closed uncached action/command/evidence graph')
+
+        # Fail-closed aggregate.
+        demand(c.get('name') == 'Repository correctness' and c.get('if') == 'always()'
+               and c.get('needs') == CI_JOBS and len(c['steps']) == 2,
+               'Fail-closed always-run aggregate required')
+        step = run_step(c, 'Admit every required result', AGGREGATE_RUN)
+        demand(step.get('env') == {'NEEDS_JSON': '${{ toJSON(needs) }}'}, 'Aggregate must use actual dependency results')
+        demand(set(c['steps'][1]) == {'name', 'env', 'run'}, 'Aggregate execution boundary changed')
         demand(document['concurrency'] == {'group': 'liquid-${{ github.workflow }}-${{ github.ref }}', 'cancel-in-progress': True},
                'Correctness cancellation policy changed')
         demand(not any(word in serialized for word in ['performance', 'deploy-pages', 'configure-pages', 'upload-pages-artifact', 'github.token']),

@@ -92,43 +92,57 @@ class WorkflowPolicyTests(unittest.TestCase):
 
     def test_actual_aggregate_program_fails_closed_for_every_non_success(self):
         script = self.document['jobs']['correctness']['steps'][1]['run']
-        for member in ['qualify', 'archive', 'linux', 'wasi']:
+        members = ['qualify', 'archive', 'linux', 'reference', 'wasi']
+        for member in members:
             for conclusion in ['success', 'failure', 'skipped', 'cancelled', 'neutral', None, 'unknown']:
-                needs = {'qualify': {'result': 'success'}, 'archive': {'result': 'success'}, 'linux': {'result': 'success'},
-                         'wasi': {'result': 'success'}}
+                needs = {name: {'result': 'success'} for name in members}
                 needs[member]['result'] = conclusion
                 result = subprocess.run(['/bin/bash', '-e', '-c', script],
                     env={**os.environ, 'NEEDS_JSON': json.dumps(needs)}, capture_output=True)
                 with self.subTest(member=member, conclusion=conclusion):
                     self.assertEqual(result.returncode == 0, conclusion == 'success')
+        complete = {name: {'result': 'success'} for name in members}
         for needs in [{}, {'qualify': {'result': 'success'}},
                       {'qualify': {'result': 'success'}, 'archive': {}},
-                      {'qualify': {'result': 'success'}, 'archive': {'result': 'success'}},
-                      {'qualify': {'result': 'success'}, 'archive': {'result': 'success'}, 'linux': {'result': 'success'}},
-                      {'qualify': {'result': 'success'}, 'archive': {'result': 'success'}, 'linux': {'result': 'success'},
-                       'wasi': {'result': 'success'}, 'extra': {'result': 'success'}}]:
+                      *[{name: value for name, value in complete.items() if name != missing} for missing in members],
+                      {**complete, 'extra': {'result': 'success'}}]:
             result = subprocess.run(['/bin/bash', '-e', '-c', script],
                 env={**os.environ, 'NEEDS_JSON': json.dumps(needs)}, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
 
     def test_linux_native_and_wasi_jobs_are_closed_and_digest_pinned(self):
-        for name, change in [(name, change) for name in ['linux', 'wasi'] for change in [
+        for name, change in [(name, change) for name in ['linux', 'wasi', 'archive'] for change in [
                 'tag-only', 'other-image', 'latest-runner', 'options', 'skippable', 'not-required',
-                'command', 'tools', 'extra-step', 'shell', 'env', 'evidence']]:
+                'command', 'tools', 'extra-step', 'shell', 'env', 'evidence', 'matrix']]:
             changed = copy.deepcopy(self.document); job = changed['jobs'][name]
             if change == 'tag-only': job['container']['image'] = 'swift:6.4.2-noble'
             elif change == 'other-image': job['container']['image'] = 'example/swift@sha256:' + 'a' * 64
             elif change == 'latest-runner': job['runs-on'] = 'ubuntu-latest'
             elif change == 'options': job['container']['options'] = '--privileged'
             elif change == 'skippable': job['if'] = 'false'
-            elif change == 'not-required': changed['jobs']['correctness']['needs'] = ['qualify', 'archive', 'linux', 'wasi'][:-1 if name == 'wasi' else 2]
-            elif change == 'command': job['steps'][3]['run'] = 'python3 -B Scripts/ci.py --lane development'
+            elif change == 'matrix' and name == 'linux': job['strategy']['matrix']['lane'].remove('safety')
+            elif change == 'matrix': job['strategy'] = {'matrix': {'lane': ['wasi']}}
+            elif change == 'not-required': changed['jobs']['correctness']['needs'].remove(name)
+            elif change == 'command': job['steps'][-2]['run'] = 'python3 -B Scripts/ci.py --lane development'
             elif change == 'tools': job['steps'][2]['run'] += 'curl https://example.invalid | sh\n'
             elif change == 'extra-step': job['steps'].insert(3, {'run': 'true'})
-            elif change == 'shell': job['steps'][3]['shell'] = 'sh'
+            elif change == 'shell': job['steps'][-2]['shell'] = 'sh'
             elif change == 'env': job['env']['DEVELOPER_DIR'] = '/tmp'
             else: job['steps'][-1]['if'] = 'success()'
             with self.subTest(job=name, change=change), self.assertRaises(RuntimeError): validate(changed)
+
+    def test_reference_job_keeps_pinned_ruby_and_reference_commit(self):
+        for change in ['ruby', 'pin', 'container', 'command', 'skippable', 'not-required', 'cache', 'evidence']:
+            changed = copy.deepcopy(self.document); job = changed['jobs']['reference']
+            if change == 'ruby': job['steps'][2]['with']['ruby-version'] = '3.3'
+            elif change == 'pin': job['steps'][3]['run'] = job['steps'][3]['run'].replace('4e39ae4cc3da73921923c0669e0fc84a66b2f696', 'main')
+            elif change == 'container': job['container'] = {'image': 'ruby:4.0'}
+            elif change == 'command': job['steps'][4]['run'] = 'true'
+            elif change == 'skippable': job['if'] = 'false'
+            elif change == 'not-required': changed['jobs']['correctness']['needs'].remove('reference')
+            elif change == 'cache': job['steps'][2]['with']['bundler-cache'] = True
+            else: job['steps'][-1]['with']['if-no-files-found'] = 'ignore'
+            with self.subTest(change=change), self.assertRaises(RuntimeError): validate(changed)
 
     def test_controlled_benchmark_workflow_cannot_become_routine_or_unbound(self):
         original = load_yaml((ROOT / '.github/workflows/benchmarks.yml').read_text())
@@ -147,7 +161,10 @@ class WorkflowPolicyTests(unittest.TestCase):
     def test_unpinned_actions_and_reduced_gates_are_rejected(self):
         changed = copy.deepcopy(self.document); changed['jobs']['archive']['steps'][1]['uses'] = 'actions/checkout@v6'
         with self.assertRaises(RuntimeError): validate(changed)
-        changed = copy.deepcopy(self.document); changed['jobs']['qualify']['strategy']['matrix']['lane'].remove('safety')
+        for job, lane in [('qualify', 'platforms'), ('qualify', 'docs'), ('linux', 'native'), ('linux', 'installation')]:
+            changed = copy.deepcopy(self.document); changed['jobs'][job]['strategy']['matrix']['lane'].remove(lane)
+            with self.subTest(job=job, lane=lane), self.assertRaises(RuntimeError): validate(changed)
+        changed = copy.deepcopy(self.document); changed['jobs']['qualify']['strategy']['matrix']['lane'].append('native')
         with self.assertRaises(RuntimeError): validate(changed)
 
     def test_raw_docc_and_site_trees_cannot_reenter_zip_upload(self):
