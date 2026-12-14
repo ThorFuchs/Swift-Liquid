@@ -1,0 +1,3415 @@
+{
+  "schemaVersion": 1,
+  "release": "4.0.0",
+  "commit": "3a5d16469e3a71bd2747f5e33f6dd814f9b47a9a",
+  "sourceGraphSHA256": "9a881202c645475c6092b3242e2ef61724de2d33d3e1b73f4626e20526e0bc85",
+  "policy": "Authored public declarations only; compiler synthesis and extension containers excluded. Date identifiers use the Foundation (macOS) mangling on every platform. Compatible additions are allowed; published declarations must remain unchanged.",
+  "declarations": [
+    {
+      "identifier": "s:4JSONAAO6LiquidE_6limitsAbC0B5ValueO_AA10JSONLimitsVtKcfc",
+      "path": [
+        "JSON",
+        "init(_:limits:)"
+      ],
+      "declaration": "init(_ value: LiquidValue, limits: JSONLimits = .balanced) throws"
+    },
+    {
+      "identifier": "s:6Liquid0A10DiagnosticV",
+      "path": [
+        "LiquidDiagnostic"
+      ],
+      "declaration": "struct LiquidDiagnostic"
+    },
+    {
+      "identifier": "s:6Liquid0A10DiagnosticV12templateNameSSSgvp",
+      "path": [
+        "LiquidDiagnostic",
+        "templateName"
+      ],
+      "declaration": "let templateName: String?"
+    },
+    {
+      "identifier": "s:6Liquid0A10DiagnosticV4lineSiSgvp",
+      "path": [
+        "LiquidDiagnostic",
+        "line"
+      ],
+      "declaration": "let line: Int?"
+    },
+    {
+      "identifier": "s:6Liquid0A10DiagnosticV7messageSSvp",
+      "path": [
+        "LiquidDiagnostic",
+        "message"
+      ],
+      "declaration": "let message: String"
+    },
+    {
+      "identifier": "s:6Liquid0A10HostObjectV",
+      "path": [
+        "LiquidHostObject"
+      ],
+      "declaration": "struct LiquidHostObject"
+    },
+    {
+      "identifier": "s:6Liquid0A10HostObjectV4nameSSvp",
+      "path": [
+        "LiquidHostObject",
+        "name"
+      ],
+      "declaration": "let name: String"
+    },
+    {
+      "identifier": "s:6Liquid0A10HostObjectV_10properties17dynamicProperties7indexerACSS_SayAA0aB8PropertyVGSayAA0ab7DynamicH0VGAA0aB7IndexerVtcfc",
+      "path": [
+        "LiquidHostObject",
+        "init(_:properties:dynamicProperties:indexer:)"
+      ],
+      "declaration": "init(_ name: String, properties: [LiquidHostProperty] = [], dynamicProperties: [LiquidHostDynamicProperty] = [], indexer: LiquidHostIndexer)"
+    },
+    {
+      "identifier": "s:6Liquid0A10HostObjectV_10properties17dynamicPropertiesACSS_SayAA0aB8PropertyVGSayAA0ab7DynamicG0VGtcfc",
+      "path": [
+        "LiquidHostObject",
+        "init(_:properties:dynamicProperties:)"
+      ],
+      "declaration": "init(_ name: String, properties: [LiquidHostProperty] = [], dynamicProperties: [LiquidHostDynamicProperty])"
+    },
+    {
+      "identifier": "s:6Liquid0A10HostObjectV_10propertiesACSS_SayAA0aB8PropertyVGtcfc",
+      "path": [
+        "LiquidHostObject",
+        "init(_:properties:)"
+      ],
+      "declaration": "init(_ name: String, properties: [LiquidHostProperty])"
+    },
+    {
+      "identifier": "s:6Liquid0A10HostObjectV_11numberValueACSS_s5Int64Vtcfc",
+      "path": [
+        "LiquidHostObject",
+        "init(_:numberValue:)"
+      ],
+      "declaration": "init(_ name: String, numberValue: Int64)"
+    },
+    {
+      "identifier": "s:6Liquid0A10HostObjectV_11stringValueACSS_SSSgtcfc",
+      "path": [
+        "LiquidHostObject",
+        "init(_:stringValue:)"
+      ],
+      "declaration": "init(_ name: String, stringValue: String?)"
+    },
+    {
+      "identifier": "s:6Liquid0A10HostObjectV_12booleanValueACSS_Sbtcfc",
+      "path": [
+        "LiquidHostObject",
+        "init(_:booleanValue:)"
+      ],
+      "declaration": "init(_ name: String, booleanValue: Bool)"
+    },
+    {
+      "identifier": "s:6Liquid0A10HostObjectV_17opaqueDisplayNameACSS_SStcfc",
+      "path": [
+        "LiquidHostObject",
+        "init(_:opaqueDisplayName:)"
+      ],
+      "declaration": "init(_ name: String, opaqueDisplayName: String)"
+    },
+    {
+      "identifier": "s:6Liquid0A10HostObjectV_21partialBindingIndexerACSS_AA0abF0Vtcfc",
+      "path": [
+        "LiquidHostObject",
+        "init(_:partialBindingIndexer:)"
+      ],
+      "declaration": "init(_ name: String, partialBindingIndexer: LiquidHostIndexer)"
+    },
+    {
+      "identifier": "s:6Liquid0A10HostObjectV_4nodeACSS_AA0aB4NodeVtcfc",
+      "path": [
+        "LiquidHostObject",
+        "init(_:node:)"
+      ],
+      "declaration": "init(_ name: String, node: LiquidHostNode)"
+    },
+    {
+      "identifier": "s:6Liquid0A10HostObjectV_5arrayACSS_SayAA0aB12ArrayElementOGtcfc",
+      "path": [
+        "LiquidHostObject",
+        "init(_:array:)"
+      ],
+      "declaration": "init(_ name: String, array: [LiquidHostArrayElement])"
+    },
+    {
+      "identifier": "s:6Liquid0A10HostObjectV_8sequence11displayNameACSS_SayAA0A5ValueOGSStcfc",
+      "path": [
+        "LiquidHostObject",
+        "init(_:sequence:displayName:)"
+      ],
+      "declaration": "init(_ name: String, sequence: [LiquidValue], displayName: String = \"LiquidHostSequence\")"
+    },
+    {
+      "identifier": "s:6Liquid0A10SyntaxModeO",
+      "path": [
+        "LiquidSyntaxMode"
+      ],
+      "declaration": "enum LiquidSyntaxMode"
+    },
+    {
+      "identifier": "s:6Liquid0A10SyntaxModeO3laxyA2CmF",
+      "path": [
+        "LiquidSyntaxMode",
+        "lax"
+      ],
+      "declaration": "case lax"
+    },
+    {
+      "identifier": "s:6Liquid0A10SyntaxModeO6strictyA2CmF",
+      "path": [
+        "LiquidSyntaxMode",
+        "strict"
+      ],
+      "declaration": "case strict"
+    },
+    {
+      "identifier": "s:6Liquid0A10SyntaxModeO7strict2yA2CmF",
+      "path": [
+        "LiquidSyntaxMode",
+        "strict2"
+      ],
+      "declaration": "case strict2"
+    },
+    {
+      "identifier": "s:6Liquid0A11CompositionO",
+      "path": [
+        "LiquidComposition"
+      ],
+      "declaration": "enum LiquidComposition"
+    },
+    {
+      "identifier": "s:6Liquid0A11CompositionO11lazySourcesyACSDyS2SG_AA0A20TemplateNameResolverVSgtcACmF",
+      "path": [
+        "LiquidComposition",
+        "lazySources(_:resolver:)"
+      ],
+      "declaration": "case lazySources([String : String], resolver: LiquidTemplateNameResolver?)"
+    },
+    {
+      "identifier": "s:6Liquid0A11CompositionO13exactRegistryyAcA0a8TemplateD0V_AA0A10SyntaxModeOtcACmF",
+      "path": [
+        "LiquidComposition",
+        "exactRegistry(_:syntaxMode:)"
+      ],
+      "declaration": "case exactRegistry(LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax)"
+    },
+    {
+      "identifier": "s:6Liquid0A11CompositionO4noneyA2CmF",
+      "path": [
+        "LiquidComposition",
+        "none"
+      ],
+      "declaration": "case none"
+    },
+    {
+      "identifier": "s:6Liquid0A11CompositionO6parsedyACSDySSAA0A8TemplateVGcACmF",
+      "path": [
+        "LiquidComposition",
+        "parsed(_:)"
+      ],
+      "declaration": "case parsed([String : LiquidTemplate])"
+    },
+    {
+      "identifier": "s:6Liquid0A11HostFailureV",
+      "path": [
+        "LiquidHostFailure"
+      ],
+      "declaration": "struct LiquidHostFailure"
+    },
+    {
+      "identifier": "s:6Liquid0A11HostFailureV11descriptionSSvp",
+      "path": [
+        "LiquidHostFailure",
+        "description"
+      ],
+      "declaration": "var description: String { get }"
+    },
+    {
+      "identifier": "s:6Liquid0A11HostFailureV7messageSSvp",
+      "path": [
+        "LiquidHostFailure",
+        "message"
+      ],
+      "declaration": "let message: String"
+    },
+    {
+      "identifier": "s:6Liquid0A11HostFailureVyACSScfc",
+      "path": [
+        "LiquidHostFailure",
+        "init(_:)"
+      ],
+      "declaration": "init(_ message: String)"
+    },
+    {
+      "identifier": "s:6Liquid0A11HostIndexerV",
+      "path": [
+        "LiquidHostIndexer"
+      ],
+      "declaration": "struct LiquidHostIndexer"
+    },
+    {
+      "identifier": "s:6Liquid0A11HostIndexerVyAcA0A5ValueOSgAA0aB8IndexKeyOYaYbKccfc",
+      "path": [
+        "LiquidHostIndexer",
+        "init(_:)"
+      ],
+      "declaration": "init(_ body: @escaping @Sendable (LiquidHostIndexKey) async throws -> LiquidValue?)"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemErrorO",
+      "path": [
+        "LiquidSystemError"
+      ],
+      "declaration": "enum LiquidSystemError"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemErrorO11unavailableyAcA0aB8PropertyO_AC12AvailabilityOtcACmF",
+      "path": [
+        "LiquidSystemError",
+        "unavailable(property:state:)"
+      ],
+      "declaration": "case unavailable(property: LiquidSystemProperty, state: Availability)"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemErrorO12AvailabilityO",
+      "path": [
+        "LiquidSystemError",
+        "Availability"
+      ],
+      "declaration": "enum Availability"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemErrorO12AvailabilityO11notAdmittedyA2EmF",
+      "path": [
+        "LiquidSystemError",
+        "Availability",
+        "notAdmitted"
+      ],
+      "declaration": "case notAdmitted"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemErrorO12AvailabilityO11unavailableyAESScAEmF",
+      "path": [
+        "LiquidSystemError",
+        "Availability",
+        "unavailable(_:)"
+      ],
+      "declaration": "case unavailable(String)"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemErrorO12AvailabilityO12notRequestedyA2EmF",
+      "path": [
+        "LiquidSystemError",
+        "Availability",
+        "notRequested"
+      ],
+      "declaration": "case notRequested"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemErrorO12AvailabilityO15optionalFailureyAESScAEmF",
+      "path": [
+        "LiquidSystemError",
+        "Availability",
+        "optionalFailure(_:)"
+      ],
+      "declaration": "case optionalFailure(String)"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemErrorO19incompatibleProfileyA2CmF",
+      "path": [
+        "LiquidSystemError",
+        "incompatibleProfile"
+      ],
+      "declaration": "case incompatibleProfile"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO",
+      "path": [
+        "LiquidSystemValue"
+      ],
+      "declaration": "indirect enum LiquidSystemValue"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO10DecorationV",
+      "path": [
+        "LiquidSystemValue",
+        "Decoration"
+      ],
+      "declaration": "struct Decoration"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO10DecorationV10descriptorAA0aB10DescriptorVSgvp",
+      "path": [
+        "LiquidSystemValue",
+        "Decoration",
+        "descriptor"
+      ],
+      "declaration": "let descriptor: LiquidSystemDescriptor?"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO10DecorationV4htmlAC4HTMLOvp",
+      "path": [
+        "LiquidSystemValue",
+        "Decoration",
+        "html"
+      ],
+      "declaration": "let html: HTML"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO10DecorationV5plainAC5PlainOvp",
+      "path": [
+        "LiquidSystemValue",
+        "Decoration",
+        "plain"
+      ],
+      "declaration": "let plain: Plain"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO10DecorationV7primary10descriptor5plain8htmlText0H0AeC_AA0aB10DescriptorVSgAC5PlainOAC4HTMLOAQtcfc",
+      "path": [
+        "LiquidSystemValue",
+        "Decoration",
+        "init(primary:descriptor:plain:htmlText:html:)"
+      ],
+      "declaration": "init(primary: LiquidSystemValue, descriptor: LiquidSystemDescriptor? = nil, plain: Plain = .notRequested, htmlText: HTML = .notRequested, html: HTML = .notRequested)"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO10DecorationV7primaryACvp",
+      "path": [
+        "LiquidSystemValue",
+        "Decoration",
+        "primary"
+      ],
+      "declaration": "let primary: LiquidSystemValue"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO10DecorationV8htmlTextAC4HTMLOvp",
+      "path": [
+        "LiquidSystemValue",
+        "Decoration",
+        "htmlText"
+      ],
+      "declaration": "let htmlText: HTML"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO4HTMLO",
+      "path": [
+        "LiquidSystemValue",
+        "HTML"
+      ],
+      "declaration": "enum HTML"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO4HTMLO11unavailableyAESScAEmF",
+      "path": [
+        "LiquidSystemValue",
+        "HTML",
+        "unavailable(_:)"
+      ],
+      "declaration": "case unavailable(String)"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO4HTMLO12notRequestedyA2EmF",
+      "path": [
+        "LiquidSystemValue",
+        "HTML",
+        "notRequested"
+      ],
+      "declaration": "case notRequested"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO4HTMLO15optionalFailureyAESScAEmF",
+      "path": [
+        "LiquidSystemValue",
+        "HTML",
+        "optionalFailure(_:)"
+      ],
+      "declaration": "case optionalFailure(String)"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO4HTMLO9qualifiedyAESS_AA0aB14PolicyIdentityVtcAEmF",
+      "path": [
+        "LiquidSystemValue",
+        "HTML",
+        "qualified(_:_:)"
+      ],
+      "declaration": "case qualified(String, LiquidSystemPolicyIdentity)"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO5EntryV",
+      "path": [
+        "LiquidSystemValue",
+        "Entry"
+      ],
+      "declaration": "struct Entry"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO5EntryV4nameSSvp",
+      "path": [
+        "LiquidSystemValue",
+        "Entry",
+        "name"
+      ],
+      "declaration": "let name: String"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO5EntryV5valueACvp",
+      "path": [
+        "LiquidSystemValue",
+        "Entry",
+        "value"
+      ],
+      "declaration": "let value: LiquidSystemValue"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO5EntryVyAESS_ACtcfc",
+      "path": [
+        "LiquidSystemValue",
+        "Entry",
+        "init(_:_:)"
+      ],
+      "declaration": "init(_ name: String, _ value: LiquidSystemValue)"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO5PlainO",
+      "path": [
+        "LiquidSystemValue",
+        "Plain"
+      ],
+      "declaration": "enum Plain"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO5PlainO11unavailableyAESScAEmF",
+      "path": [
+        "LiquidSystemValue",
+        "Plain",
+        "unavailable(_:)"
+      ],
+      "declaration": "case unavailable(String)"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO5PlainO12notRequestedyA2EmF",
+      "path": [
+        "LiquidSystemValue",
+        "Plain",
+        "notRequested"
+      ],
+      "declaration": "case notRequested"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO5PlainO15optionalFailureyAESScAEmF",
+      "path": [
+        "LiquidSystemValue",
+        "Plain",
+        "optionalFailure(_:)"
+      ],
+      "declaration": "case optionalFailure(String)"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO5PlainO9qualifiedyAESScAEmF",
+      "path": [
+        "LiquidSystemValue",
+        "Plain",
+        "qualified(_:)"
+      ],
+      "declaration": "case qualified(String)"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO5arrayyACSayACGcACmF",
+      "path": [
+        "LiquidSystemValue",
+        "array(_:)"
+      ],
+      "declaration": "case array([LiquidSystemValue])"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO6objectyACSayAC5EntryVGcACmF",
+      "path": [
+        "LiquidSystemValue",
+        "object(_:)"
+      ],
+      "declaration": "case object([Entry])"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO8ordinaryyAcA0aC0OcACmF",
+      "path": [
+        "LiquidSystemValue",
+        "ordinary(_:)"
+      ],
+      "declaration": "case ordinary(LiquidValue)"
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemValueO9decoratedyA2C10DecorationVcACmF",
+      "path": [
+        "LiquidSystemValue",
+        "decorated(_:)"
+      ],
+      "declaration": "case decorated(Decoration)"
+    },
+    {
+      "identifier": "s:6Liquid0A12HostIndexKeyO",
+      "path": [
+        "LiquidHostIndexKey"
+      ],
+      "declaration": "enum LiquidHostIndexKey"
+    },
+    {
+      "identifier": "s:6Liquid0A12HostIndexKeyO5otheryA2CmF",
+      "path": [
+        "LiquidHostIndexKey",
+        "other"
+      ],
+      "declaration": "case other"
+    },
+    {
+      "identifier": "s:6Liquid0A12HostIndexKeyO6stringyACSScACmF",
+      "path": [
+        "LiquidHostIndexKey",
+        "string(_:)"
+      ],
+      "declaration": "case string(String)"
+    },
+    {
+      "identifier": "s:6Liquid0A12HostIndexKeyO7integeryACs5Int64VcACmF",
+      "path": [
+        "LiquidHostIndexKey",
+        "integer(_:)"
+      ],
+      "declaration": "case integer(Int64)"
+    },
+    {
+      "identifier": "s:6Liquid0A12HostPropertyV",
+      "path": [
+        "LiquidHostProperty"
+      ],
+      "declaration": "struct LiquidHostProperty"
+    },
+    {
+      "identifier": "s:6Liquid0A12HostPropertyV4nameSSvp",
+      "path": [
+        "LiquidHostProperty",
+        "name"
+      ],
+      "declaration": "let name: String"
+    },
+    {
+      "identifier": "s:6Liquid0A12HostPropertyV_4bodyACSS_AA0A5ValueOyYaYbKctcfc",
+      "path": [
+        "LiquidHostProperty",
+        "init(_:body:)"
+      ],
+      "declaration": "init(_ name: String, body: @escaping @Sendable () async throws -> LiquidValue)"
+    },
+    {
+      "identifier": "s:6Liquid0A12RenderReportV",
+      "path": [
+        "LiquidRenderReport"
+      ],
+      "declaration": "struct LiquidRenderReport"
+    },
+    {
+      "identifier": "s:6Liquid0A12RenderReportV11diagnosticsSayAA0A5IssueVGvp",
+      "path": [
+        "LiquidRenderReport",
+        "diagnostics"
+      ],
+      "declaration": "let diagnostics: [LiquidIssue]"
+    },
+    {
+      "identifier": "s:6Liquid0A12RenderReportV6outputSSvp",
+      "path": [
+        "LiquidRenderReport",
+        "output"
+      ],
+      "declaration": "let output: String"
+    },
+    {
+      "identifier": "s:6Liquid0A12RenderReportV7metricsAA0aB7MetricsVSgvp",
+      "path": [
+        "LiquidRenderReport",
+        "metrics"
+      ],
+      "declaration": "let metrics: LiquidRenderMetrics?"
+    },
+    {
+      "identifier": "s:6Liquid0A12RenderReportV9hasErrorsSbvp",
+      "path": [
+        "LiquidRenderReport",
+        "hasErrors"
+      ],
+      "declaration": "var hasErrors: Bool { get }"
+    },
+    {
+      "identifier": "s:6Liquid0A12RenderResultV",
+      "path": [
+        "LiquidRenderResult"
+      ],
+      "declaration": "struct LiquidRenderResult"
+    },
+    {
+      "identifier": "s:6Liquid0A12RenderResultV11diagnosticsSayAA0A10DiagnosticVGvp",
+      "path": [
+        "LiquidRenderResult",
+        "diagnostics"
+      ],
+      "declaration": "let diagnostics: [LiquidDiagnostic]"
+    },
+    {
+      "identifier": "s:6Liquid0A12RenderResultV6outputSSvp",
+      "path": [
+        "LiquidRenderResult",
+        "output"
+      ],
+      "declaration": "let output: String"
+    },
+    {
+      "identifier": "s:6Liquid0A12SourceExtentO",
+      "path": [
+        "LiquidSourceExtent"
+      ],
+      "declaration": "enum LiquidSourceExtent"
+    },
+    {
+      "identifier": "s:6Liquid0A12SourceExtentO10containingyACSi_SitcACmF",
+      "path": [
+        "LiquidSourceExtent",
+        "containing(startUTF8:endUTF8:)"
+      ],
+      "declaration": "case containing(startUTF8: Int, endUTF8: Int)"
+    },
+    {
+      "identifier": "s:6Liquid0A12SourceExtentO11unavailableyA2CmF",
+      "path": [
+        "LiquidSourceExtent",
+        "unavailable"
+      ],
+      "declaration": "case unavailable"
+    },
+    {
+      "identifier": "s:6Liquid0A12SourceExtentO5exactyACSi_SitcACmF",
+      "path": [
+        "LiquidSourceExtent",
+        "exact(startUTF8:endUTF8:)"
+      ],
+      "declaration": "case exact(startUTF8: Int, endUTF8: Int)"
+    },
+    {
+      "identifier": "s:6Liquid0A12SourceExtentO5pointyACSi_tcACmF",
+      "path": [
+        "LiquidSourceExtent",
+        "point(utf8Offset:)"
+      ],
+      "declaration": "case point(utf8Offset: Int)"
+    },
+    {
+      "identifier": "s:6Liquid0A13FilterFailureV",
+      "path": [
+        "LiquidFilterFailure"
+      ],
+      "declaration": "struct LiquidFilterFailure"
+    },
+    {
+      "identifier": "s:6Liquid0A13FilterFailureV11descriptionSSvp",
+      "path": [
+        "LiquidFilterFailure",
+        "description"
+      ],
+      "declaration": "var description: String { get }"
+    },
+    {
+      "identifier": "s:6Liquid0A13FilterFailureV7messageSSvp",
+      "path": [
+        "LiquidFilterFailure",
+        "message"
+      ],
+      "declaration": "let message: String"
+    },
+    {
+      "identifier": "s:6Liquid0A13FilterFailureVyACSScfc",
+      "path": [
+        "LiquidFilterFailure",
+        "init(_:)"
+      ],
+      "declaration": "init(_ message: String)"
+    },
+    {
+      "identifier": "s:6Liquid0A13RenderFailureV",
+      "path": [
+        "LiquidRenderFailure"
+      ],
+      "declaration": "struct LiquidRenderFailure"
+    },
+    {
+      "identifier": "s:6Liquid0A13RenderFailureV10diagnosticAA0A10DiagnosticVvp",
+      "path": [
+        "LiquidRenderFailure",
+        "diagnostic"
+      ],
+      "declaration": "let diagnostic: LiquidDiagnostic"
+    },
+    {
+      "identifier": "s:6Liquid0A13RenderMetricsV",
+      "path": [
+        "LiquidRenderMetrics"
+      ],
+      "declaration": "struct LiquidRenderMetrics"
+    },
+    {
+      "identifier": "s:6Liquid0A13RenderMetricsV11outputBytesSivp",
+      "path": [
+        "LiquidRenderMetrics",
+        "outputBytes"
+      ],
+      "declaration": "let outputBytes: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A13RenderMetricsV11renderStepsSivp",
+      "path": [
+        "LiquidRenderMetrics",
+        "renderSteps"
+      ],
+      "declaration": "let renderSteps: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A13RenderMetricsV11sourceBytesSivp",
+      "path": [
+        "LiquidRenderMetrics",
+        "sourceBytes"
+      ],
+      "declaration": "let sourceBytes: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A13RenderMetricsV13parseDurations0E0VSgvp",
+      "path": [
+        "LiquidRenderMetrics",
+        "parseDuration"
+      ],
+      "declaration": "let parseDuration: Duration?"
+    },
+    {
+      "identifier": "s:6Liquid0A13RenderMetricsV13totalDurations0E0Vvp",
+      "path": [
+        "LiquidRenderMetrics",
+        "totalDuration"
+      ],
+      "declaration": "let totalDuration: Duration"
+    },
+    {
+      "identifier": "s:6Liquid0A13RenderMetricsV14admittedValuesSivp",
+      "path": [
+        "LiquidRenderMetrics",
+        "admittedValues"
+      ],
+      "declaration": "let admittedValues: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A13RenderMetricsV14loopIterationsSivp",
+      "path": [
+        "LiquidRenderMetrics",
+        "loopIterations"
+      ],
+      "declaration": "let loopIterations: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A13RenderMetricsV4json4JSONAEOvp",
+      "path": [
+        "LiquidRenderMetrics",
+        "json"
+      ],
+      "declaration": "var json: JSON { get throws }"
+    },
+    {
+      "identifier": "s:6Liquid0A13ReportOptionsV",
+      "path": [
+        "LiquidReportOptions"
+      ],
+      "declaration": "struct LiquidReportOptions"
+    },
+    {
+      "identifier": "s:6Liquid0A13ReportOptionsV11composition11hostObjects6policy14collectMetricsAcA0A11CompositionO_SayAA0A10HostObjectVGAA0A15ExecutionPolicyOSbtcfc",
+      "path": [
+        "LiquidReportOptions",
+        "init(composition:hostObjects:policy:collectMetrics:)"
+      ],
+      "declaration": "init(composition: LiquidComposition = .none, hostObjects: [LiquidHostObject] = [], policy: LiquidExecutionPolicy = .fail, collectMetrics: Bool = false)"
+    },
+    {
+      "identifier": "s:6Liquid0A13ReportOptionsV11compositionAA0A11CompositionOvp",
+      "path": [
+        "LiquidReportOptions",
+        "composition"
+      ],
+      "declaration": "let composition: LiquidComposition"
+    },
+    {
+      "identifier": "s:6Liquid0A13ReportOptionsV11hostObjectsSayAA0A10HostObjectVGvp",
+      "path": [
+        "LiquidReportOptions",
+        "hostObjects"
+      ],
+      "declaration": "let hostObjects: [LiquidHostObject]"
+    },
+    {
+      "identifier": "s:6Liquid0A13ReportOptionsV14collectMetricsSbvp",
+      "path": [
+        "LiquidReportOptions",
+        "collectMetrics"
+      ],
+      "declaration": "let collectMetrics: Bool"
+    },
+    {
+      "identifier": "s:6Liquid0A13ReportOptionsV6policyAA0A15ExecutionPolicyOvp",
+      "path": [
+        "LiquidReportOptions",
+        "policy"
+      ],
+      "declaration": "let policy: LiquidExecutionPolicy"
+    },
+    {
+      "identifier": "s:6Liquid0A14DependencyEdgeV",
+      "path": [
+        "LiquidDependencyEdge"
+      ],
+      "declaration": "struct LiquidDependencyEdge"
+    },
+    {
+      "identifier": "s:6Liquid0A14DependencyEdgeV12resolvedNameSSSgvp",
+      "path": [
+        "LiquidDependencyEdge",
+        "resolvedName"
+      ],
+      "declaration": "let resolvedName: String?"
+    },
+    {
+      "identifier": "s:6Liquid0A14DependencyEdgeV13requestedNameSSvp",
+      "path": [
+        "LiquidDependencyEdge",
+        "requestedName"
+      ],
+      "declaration": "let requestedName: String"
+    },
+    {
+      "identifier": "s:6Liquid0A14DependencyEdgeV2eeoiySbAC_ACtFZ",
+      "path": [
+        "LiquidDependencyEdge",
+        "==(_:_:)"
+      ],
+      "declaration": "static func == (lhs: `Self`, rhs: `Self`) -> Bool"
+    },
+    {
+      "identifier": "s:6Liquid0A14DependencyEdgeV4json4JSONAEOvp",
+      "path": [
+        "LiquidDependencyEdge",
+        "json"
+      ],
+      "declaration": "var json: JSON { get throws }"
+    },
+    {
+      "identifier": "s:6Liquid0A14DependencyEdgeV6originAA0aB6NodeIDOvp",
+      "path": [
+        "LiquidDependencyEdge",
+        "origin"
+      ],
+      "declaration": "let origin: LiquidDependencyNodeID"
+    },
+    {
+      "identifier": "s:6Liquid0A14DependencyNodeV",
+      "path": [
+        "LiquidDependencyNode"
+      ],
+      "declaration": "struct LiquidDependencyNode"
+    },
+    {
+      "identifier": "s:6Liquid0A14DependencyNodeV10inspectionAA0A18TemplateInspectionVvp",
+      "path": [
+        "LiquidDependencyNode",
+        "inspection"
+      ],
+      "declaration": "let inspection: LiquidTemplateInspection"
+    },
+    {
+      "identifier": "s:6Liquid0A14DependencyNodeV2idAA0abC2IDOvp",
+      "path": [
+        "LiquidDependencyNode",
+        "id"
+      ],
+      "declaration": "let id: LiquidDependencyNodeID"
+    },
+    {
+      "identifier": "s:6Liquid0A14DiagnosticCodeO",
+      "path": [
+        "LiquidDiagnosticCode"
+      ],
+      "declaration": "enum LiquidDiagnosticCode"
+    },
+    {
+      "identifier": "s:6Liquid0A14DiagnosticCodeO12invalidValueyA2CmF",
+      "path": [
+        "LiquidDiagnosticCode",
+        "invalidValue"
+      ],
+      "declaration": "case invalidValue"
+    },
+    {
+      "identifier": "s:6Liquid0A14DiagnosticCodeO13limitExceededyA2CmF",
+      "path": [
+        "LiquidDiagnosticCode",
+        "limitExceeded"
+      ],
+      "declaration": "case limitExceeded"
+    },
+    {
+      "identifier": "s:6Liquid0A14DiagnosticCodeO15recoverableHostyA2CmF",
+      "path": [
+        "LiquidDiagnosticCode",
+        "recoverableHost"
+      ],
+      "declaration": "case recoverableHost"
+    },
+    {
+      "identifier": "s:6Liquid0A14DiagnosticCodeO20invalidConfigurationyA2CmF",
+      "path": [
+        "LiquidDiagnosticCode",
+        "invalidConfiguration"
+      ],
+      "declaration": "case invalidConfiguration"
+    },
+    {
+      "identifier": "s:6Liquid0A14DiagnosticCodeO6syntaxyA2CmF",
+      "path": [
+        "LiquidDiagnosticCode",
+        "syntax"
+      ],
+      "declaration": "case syntax"
+    },
+    {
+      "identifier": "s:6Liquid0A14DiagnosticCodeO7runtimeyA2CmF",
+      "path": [
+        "LiquidDiagnosticCode",
+        "runtime"
+      ],
+      "declaration": "case runtime"
+    },
+    {
+      "identifier": "s:6Liquid0A14HostNodeResultO",
+      "path": [
+        "LiquidHostNodeResult"
+      ],
+      "declaration": "enum LiquidHostNodeResult"
+    },
+    {
+      "identifier": "s:6Liquid0A14HostNodeResultO4nodeyAcA0abC0VcACmF",
+      "path": [
+        "LiquidHostNodeResult",
+        "node(_:)"
+      ],
+      "declaration": "case node(LiquidHostNode)"
+    },
+    {
+      "identifier": "s:6Liquid0A14HostNodeResultO5valueyAcA0A5ValueOcACmF",
+      "path": [
+        "LiquidHostNodeResult",
+        "value(_:)"
+      ],
+      "declaration": "case value(LiquidValue)"
+    },
+    {
+      "identifier": "s:6Liquid0A14HostNodeResultO7currentyA2CmF",
+      "path": [
+        "LiquidHostNodeResult",
+        "current"
+      ],
+      "declaration": "case current"
+    },
+    {
+      "identifier": "s:6Liquid0A14HostNodeResultO7missingyA2CmF",
+      "path": [
+        "LiquidHostNodeResult",
+        "missing"
+      ],
+      "declaration": "case missing"
+    },
+    {
+      "identifier": "s:6Liquid0A14OperationPhaseO",
+      "path": [
+        "LiquidOperationPhase"
+      ],
+      "declaration": "enum LiquidOperationPhase"
+    },
+    {
+      "identifier": "s:6Liquid0A14OperationPhaseO10inspectionyA2CmF",
+      "path": [
+        "LiquidOperationPhase",
+        "inspection"
+      ],
+      "declaration": "case inspection"
+    },
+    {
+      "identifier": "s:6Liquid0A14OperationPhaseO11compilationyA2CmF",
+      "path": [
+        "LiquidOperationPhase",
+        "compilation"
+      ],
+      "declaration": "case compilation"
+    },
+    {
+      "identifier": "s:6Liquid0A14OperationPhaseO9admissionyA2CmF",
+      "path": [
+        "LiquidOperationPhase",
+        "admission"
+      ],
+      "declaration": "case admission"
+    },
+    {
+      "identifier": "s:6Liquid0A14OperationPhaseO9renderingyA2CmF",
+      "path": [
+        "LiquidOperationPhase",
+        "rendering"
+      ],
+      "declaration": "case rendering"
+    },
+    {
+      "identifier": "s:6Liquid0A14SourceLocationV",
+      "path": [
+        "LiquidSourceLocation"
+      ],
+      "declaration": "struct LiquidSourceLocation"
+    },
+    {
+      "identifier": "s:6Liquid0A14SourceLocationV4lineSiSgvp",
+      "path": [
+        "LiquidSourceLocation",
+        "line"
+      ],
+      "declaration": "let line: Int?"
+    },
+    {
+      "identifier": "s:6Liquid0A14SourceLocationV6columnSiSgvp",
+      "path": [
+        "LiquidSourceLocation",
+        "column"
+      ],
+      "declaration": "let column: Int?"
+    },
+    {
+      "identifier": "s:6Liquid0A14SourceLocationV6extentAA0aB6ExtentOvp",
+      "path": [
+        "LiquidSourceLocation",
+        "extent"
+      ],
+      "declaration": "let extent: LiquidSourceExtent"
+    },
+    {
+      "identifier": "s:6Liquid0A14SourceLocationV8sourceIDAA0abE0Ovp",
+      "path": [
+        "LiquidSourceLocation",
+        "sourceID"
+      ],
+      "declaration": "let sourceID: LiquidSourceID"
+    },
+    {
+      "identifier": "s:6Liquid0A14SystemPropertyO",
+      "path": [
+        "LiquidSystemProperty"
+      ],
+      "declaration": "enum LiquidSystemProperty"
+    },
+    {
+      "identifier": "s:6Liquid0A14SystemPropertyO10descriptoryA2CmF",
+      "path": [
+        "LiquidSystemProperty",
+        "descriptor"
+      ],
+      "declaration": "case descriptor"
+    },
+    {
+      "identifier": "s:6Liquid0A14SystemPropertyO4htmlyA2CmF",
+      "path": [
+        "LiquidSystemProperty",
+        "html"
+      ],
+      "declaration": "case html"
+    },
+    {
+      "identifier": "s:6Liquid0A14SystemPropertyO5plainyA2CmF",
+      "path": [
+        "LiquidSystemProperty",
+        "plain"
+      ],
+      "declaration": "case plain"
+    },
+    {
+      "identifier": "s:6Liquid0A14SystemPropertyO5valueyA2CmF",
+      "path": [
+        "LiquidSystemProperty",
+        "value"
+      ],
+      "declaration": "case value"
+    },
+    {
+      "identifier": "s:6Liquid0A14SystemPropertyO8htmlTextyA2CmF",
+      "path": [
+        "LiquidSystemProperty",
+        "htmlText"
+      ],
+      "declaration": "case htmlText"
+    },
+    {
+      "identifier": "s:6Liquid0A15ExecutionPolicyO",
+      "path": [
+        "LiquidExecutionPolicy"
+      ],
+      "declaration": "enum LiquidExecutionPolicy"
+    },
+    {
+      "identifier": "s:6Liquid0A15ExecutionPolicyO4failyA2CmF",
+      "path": [
+        "LiquidExecutionPolicy",
+        "fail"
+      ],
+      "declaration": "case fail"
+    },
+    {
+      "identifier": "s:6Liquid0A15ExecutionPolicyO7recoveryA2CmF",
+      "path": [
+        "LiquidExecutionPolicy",
+        "recover"
+      ],
+      "declaration": "case recover"
+    },
+    {
+      "identifier": "s:6Liquid0A16DependencyLimitsV",
+      "path": [
+        "LiquidDependencyLimits"
+      ],
+      "declaration": "struct LiquidDependencyLimits"
+    },
+    {
+      "identifier": "s:6Liquid0A16DependencyLimitsV5edgesSivp",
+      "path": [
+        "LiquidDependencyLimits",
+        "edges"
+      ],
+      "declaration": "let edges: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A16DependencyLimitsV7defaultACvpZ",
+      "path": [
+        "LiquidDependencyLimits",
+        "default"
+      ],
+      "declaration": "static let `default`: LiquidDependencyLimits"
+    },
+    {
+      "identifier": "s:6Liquid0A16DependencyLimitsV9nameBytesSivp",
+      "path": [
+        "LiquidDependencyLimits",
+        "nameBytes"
+      ],
+      "declaration": "let nameBytes: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A16DependencyLimitsV9templates9nameBytes5edgesACSi_S2itcfc",
+      "path": [
+        "LiquidDependencyLimits",
+        "init(templates:nameBytes:edges:)"
+      ],
+      "declaration": "init(templates: Int = 4_096, nameBytes: Int = 262_144, edges: Int = 65_536)"
+    },
+    {
+      "identifier": "s:6Liquid0A16DependencyLimitsV9templatesSivp",
+      "path": [
+        "LiquidDependencyLimits",
+        "templates"
+      ],
+      "declaration": "let templates: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A16DependencyNodeIDO",
+      "path": [
+        "LiquidDependencyNodeID"
+      ],
+      "declaration": "enum LiquidDependencyNodeID"
+    },
+    {
+      "identifier": "s:6Liquid0A16DependencyNodeIDO2eeoiySbAC_ACtFZ",
+      "path": [
+        "LiquidDependencyNodeID",
+        "==(_:_:)"
+      ],
+      "declaration": "static func == (lhs: `Self`, rhs: `Self`) -> Bool"
+    },
+    {
+      "identifier": "s:6Liquid0A16DependencyNodeIDO4hash4intoys6HasherVz_tF",
+      "path": [
+        "LiquidDependencyNodeID",
+        "hash(into:)"
+      ],
+      "declaration": "func hash(into hasher: inout Hasher)"
+    },
+    {
+      "identifier": "s:6Liquid0A16DependencyNodeIDO4json4JSONAEOvp",
+      "path": [
+        "LiquidDependencyNodeID",
+        "json"
+      ],
+      "declaration": "var json: JSON { get throws }"
+    },
+    {
+      "identifier": "s:6Liquid0A16DependencyNodeIDO4rootyA2CmF",
+      "path": [
+        "LiquidDependencyNodeID",
+        "root"
+      ],
+      "declaration": "case root"
+    },
+    {
+      "identifier": "s:6Liquid0A16DependencyNodeIDO7partialyACSScACmF",
+      "path": [
+        "LiquidDependencyNodeID",
+        "partial(_:)"
+      ],
+      "declaration": "case partial(String)"
+    },
+    {
+      "identifier": "s:6Liquid0A16ExtensionProfileO",
+      "path": [
+        "LiquidExtensionProfile"
+      ],
+      "declaration": "enum LiquidExtensionProfile"
+    },
+    {
+      "identifier": "s:6Liquid0A16ExtensionProfileO14closedSystemV1yA2CmF",
+      "path": [
+        "LiquidExtensionProfile",
+        "closedSystemV1"
+      ],
+      "declaration": "case closedSystemV1"
+    },
+    {
+      "identifier": "s:6Liquid0A16ExtensionProfileO8standardyA2CmF",
+      "path": [
+        "LiquidExtensionProfile",
+        "standard"
+      ],
+      "declaration": "case standard"
+    },
+    {
+      "identifier": "s:6Liquid0A16HostArrayElementO",
+      "path": [
+        "LiquidHostArrayElement"
+      ],
+      "declaration": "enum LiquidHostArrayElement"
+    },
+    {
+      "identifier": "s:6Liquid0A16HostArrayElementO11boxedStringyACSSSgcACmF",
+      "path": [
+        "LiquidHostArrayElement",
+        "boxedString(_:)"
+      ],
+      "declaration": "case boxedString(String?)"
+    },
+    {
+      "identifier": "s:6Liquid0A16HostArrayElementO5valueyAcA0A5ValueOcACmF",
+      "path": [
+        "LiquidHostArrayElement",
+        "value(_:)"
+      ],
+      "declaration": "case value(LiquidValue)"
+    },
+    {
+      "identifier": "s:6Liquid0A16HostNodePropertyV",
+      "path": [
+        "LiquidHostNodeProperty"
+      ],
+      "declaration": "struct LiquidHostNodeProperty"
+    },
+    {
+      "identifier": "s:6Liquid0A16HostNodePropertyV4nameSSvp",
+      "path": [
+        "LiquidHostNodeProperty",
+        "name"
+      ],
+      "declaration": "let name: String"
+    },
+    {
+      "identifier": "s:6Liquid0A16HostNodePropertyVyACSS_AA0abC6ResultOyYaYbKctcfc",
+      "path": [
+        "LiquidHostNodeProperty",
+        "init(_:_:)"
+      ],
+      "declaration": "init(_ name: String, _ body: @escaping @Sendable () async throws -> LiquidHostNodeResult)"
+    },
+    {
+      "identifier": "s:6Liquid0A16JSONNumberPolicyV",
+      "path": [
+        "LiquidJSONNumberPolicy"
+      ],
+      "declaration": "struct LiquidJSONNumberPolicy"
+    },
+    {
+      "identifier": "s:6Liquid0A16JSONNumberPolicyV11descriptionSSvp",
+      "path": [
+        "LiquidJSONNumberPolicy",
+        "description"
+      ],
+      "declaration": "var description: String { get }"
+    },
+    {
+      "identifier": "s:6Liquid0A16JSONNumberPolicyV13nearestDoubleACvpZ",
+      "path": [
+        "LiquidJSONNumberPolicy",
+        "nearestDouble"
+      ],
+      "declaration": "static let nearestDouble: LiquidJSONNumberPolicy"
+    },
+    {
+      "identifier": "s:6Liquid0A16JSONNumberPolicyV17shortestRoundTripACvpZ",
+      "path": [
+        "LiquidJSONNumberPolicy",
+        "shortestRoundTrip"
+      ],
+      "declaration": "static let shortestRoundTrip: LiquidJSONNumberPolicy"
+    },
+    {
+      "identifier": "s:6Liquid0A16JSONNumberPolicyV8standardACvpZ",
+      "path": [
+        "LiquidJSONNumberPolicy",
+        "standard"
+      ],
+      "declaration": "static let standard: LiquidJSONNumberPolicy"
+    },
+    {
+      "identifier": "s:6Liquid0A16OperationFailureV",
+      "path": [
+        "LiquidOperationFailure"
+      ],
+      "declaration": "struct LiquidOperationFailure"
+    },
+    {
+      "identifier": "s:6Liquid0A16OperationFailureV5issueAA0A5IssueVvp",
+      "path": [
+        "LiquidOperationFailure",
+        "issue"
+      ],
+      "declaration": "let issue: LiquidIssue"
+    },
+    {
+      "identifier": "s:6Liquid0A16SystemDescriptorV",
+      "path": [
+        "LiquidSystemDescriptor"
+      ],
+      "declaration": "struct LiquidSystemDescriptor"
+    },
+    {
+      "identifier": "s:6Liquid0A16SystemDescriptorV14AdmissionErrorO",
+      "path": [
+        "LiquidSystemDescriptor",
+        "AdmissionError"
+      ],
+      "declaration": "enum AdmissionError"
+    },
+    {
+      "identifier": "s:6Liquid0A16SystemDescriptorV14AdmissionErrorO12unknownFieldyA2EmF",
+      "path": [
+        "LiquidSystemDescriptor",
+        "AdmissionError",
+        "unknownField"
+      ],
+      "declaration": "case unknownField"
+    },
+    {
+      "identifier": "s:6Liquid0A16SystemDescriptorV14AdmissionErrorO13invalidLimitsyA2EmF",
+      "path": [
+        "LiquidSystemDescriptor",
+        "AdmissionError",
+        "invalidLimits"
+      ],
+      "declaration": "case invalidLimits"
+    },
+    {
+      "identifier": "s:6Liquid0A16SystemDescriptorV14AdmissionErrorO13limitExceededyAESScAEmF",
+      "path": [
+        "LiquidSystemDescriptor",
+        "AdmissionError",
+        "limitExceeded(_:)"
+      ],
+      "declaration": "case limitExceeded(String)"
+    },
+    {
+      "identifier": "s:6Liquid0A16SystemDescriptorV14AdmissionErrorO14duplicateFieldyA2EmF",
+      "path": [
+        "LiquidSystemDescriptor",
+        "AdmissionError",
+        "duplicateField"
+      ],
+      "declaration": "case duplicateField"
+    },
+    {
+      "identifier": "s:6Liquid0A16SystemDescriptorV14AdmissionErrorO18incorrectValueKindyA2EmF",
+      "path": [
+        "LiquidSystemDescriptor",
+        "AdmissionError",
+        "incorrectValueKind"
+      ],
+      "declaration": "case incorrectValueKind"
+    },
+    {
+      "identifier": "s:6Liquid0A16SystemDescriptorV5EntryV",
+      "path": [
+        "LiquidSystemDescriptor",
+        "Entry"
+      ],
+      "declaration": "struct Entry"
+    },
+    {
+      "identifier": "s:6Liquid0A16SystemDescriptorV5EntryV4nameSSvp",
+      "path": [
+        "LiquidSystemDescriptor",
+        "Entry",
+        "name"
+      ],
+      "declaration": "let name: String"
+    },
+    {
+      "identifier": "s:6Liquid0A16SystemDescriptorV5EntryV5valueAC5ValueOvp",
+      "path": [
+        "LiquidSystemDescriptor",
+        "Entry",
+        "value"
+      ],
+      "declaration": "let value: Value"
+    },
+    {
+      "identifier": "s:6Liquid0A16SystemDescriptorV5EntryVyAESS_AC5ValueOtcfc",
+      "path": [
+        "LiquidSystemDescriptor",
+        "Entry",
+        "init(_:_:)"
+      ],
+      "declaration": "init(_ name: String, _ value: Value)"
+    },
+    {
+      "identifier": "s:6Liquid0A16SystemDescriptorV5ValueO",
+      "path": [
+        "LiquidSystemDescriptor",
+        "Value"
+      ],
+      "declaration": "enum Value"
+    },
+    {
+      "identifier": "s:6Liquid0A16SystemDescriptorV5ValueO4textyAESScAEmF",
+      "path": [
+        "LiquidSystemDescriptor",
+        "Value",
+        "text(_:)"
+      ],
+      "declaration": "case text(String)"
+    },
+    {
+      "identifier": "s:6Liquid0A16SystemDescriptorV5ValueO7booleanyAESbcAEmF",
+      "path": [
+        "LiquidSystemDescriptor",
+        "Value",
+        "boolean(_:)"
+      ],
+      "declaration": "case boolean(Bool)"
+    },
+    {
+      "identifier": "s:6Liquid0A16SystemDescriptorV5ValueO9typeNamesyAESaySSGcAEmF",
+      "path": [
+        "LiquidSystemDescriptor",
+        "Value",
+        "typeNames(_:)"
+      ],
+      "declaration": "case typeNames([String])"
+    },
+    {
+      "identifier": "s:6Liquid0A16SystemDescriptorV6LimitsV",
+      "path": [
+        "LiquidSystemDescriptor",
+        "Limits"
+      ],
+      "declaration": "struct Limits"
+    },
+    {
+      "identifier": "s:6Liquid0A16SystemDescriptorV6LimitsV6fields9textBytes9typeNamesAESi_S2itcfc",
+      "path": [
+        "LiquidSystemDescriptor",
+        "Limits",
+        "init(fields:textBytes:typeNames:)"
+      ],
+      "declaration": "init(fields: Int = 7, textBytes: Int = 1_048_576, typeNames: Int = 1_024)"
+    },
+    {
+      "identifier": "s:6Liquid0A16SystemDescriptorV6LimitsV6fieldsSivp",
+      "path": [
+        "LiquidSystemDescriptor",
+        "Limits",
+        "fields"
+      ],
+      "declaration": "let fields: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A16SystemDescriptorV6LimitsV7defaultAEvpZ",
+      "path": [
+        "LiquidSystemDescriptor",
+        "Limits",
+        "default"
+      ],
+      "declaration": "static let `default`: LiquidSystemDescriptor.Limits"
+    },
+    {
+      "identifier": "s:6Liquid0A16SystemDescriptorV6LimitsV9textBytesSivp",
+      "path": [
+        "LiquidSystemDescriptor",
+        "Limits",
+        "textBytes"
+      ],
+      "declaration": "let textBytes: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A16SystemDescriptorV6LimitsV9typeNamesSivp",
+      "path": [
+        "LiquidSystemDescriptor",
+        "Limits",
+        "typeNames"
+      ],
+      "declaration": "let typeNames: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A16SystemDescriptorV7entriesSayAC5EntryVGvp",
+      "path": [
+        "LiquidSystemDescriptor",
+        "entries"
+      ],
+      "declaration": "let entries: [Entry]"
+    },
+    {
+      "identifier": "s:6Liquid0A16SystemDescriptorV_6limitsACSayAC5EntryVG_AC6LimitsVtKcfc",
+      "path": [
+        "LiquidSystemDescriptor",
+        "init(_:limits:)"
+      ],
+      "declaration": "init(_ entries: [Entry], limits: Limits = .default) throws"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV",
+      "path": [
+        "LiquidTemplateRegistry"
+      ],
+      "declaration": "struct LiquidTemplateRegistry"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV14AdmissionErrorO",
+      "path": [
+        "LiquidTemplateRegistry",
+        "AdmissionError"
+      ],
+      "declaration": "enum AdmissionError"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV14AdmissionErrorO13duplicateNameyAESScAEmF",
+      "path": [
+        "LiquidTemplateRegistry",
+        "AdmissionError",
+        "duplicateName(_:)"
+      ],
+      "declaration": "case duplicateName(_: String)"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV14AdmissionErrorO13invalidLimitsyA2EmF",
+      "path": [
+        "LiquidTemplateRegistry",
+        "AdmissionError",
+        "invalidLimits"
+      ],
+      "declaration": "case invalidLimits"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV14AdmissionErrorO13limitExceededyAeC8CapacityOcAEmF",
+      "path": [
+        "LiquidTemplateRegistry",
+        "AdmissionError",
+        "limitExceeded(_:)"
+      ],
+      "declaration": "case limitExceeded(_: Capacity)"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV5EntryV",
+      "path": [
+        "LiquidTemplateRegistry",
+        "Entry"
+      ],
+      "declaration": "struct Entry"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV5EntryV4nameSSvp",
+      "path": [
+        "LiquidTemplateRegistry",
+        "Entry",
+        "name"
+      ],
+      "declaration": "let name: String"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV5EntryV7contentAC7ContentOvp",
+      "path": [
+        "LiquidTemplateRegistry",
+        "Entry",
+        "content"
+      ],
+      "declaration": "let content: Content"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV5EntryVyAESS_AC7ContentOtcfc",
+      "path": [
+        "LiquidTemplateRegistry",
+        "Entry",
+        "init(_:_:)"
+      ],
+      "declaration": "init(_ name: String, _ content: Content)"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV5countSivp",
+      "path": [
+        "LiquidTemplateRegistry",
+        "count"
+      ],
+      "declaration": "var count: Int { get }"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV6LimitsV",
+      "path": [
+        "LiquidTemplateRegistry",
+        "Limits"
+      ],
+      "declaration": "struct Limits"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV6LimitsV10entryCount18totalNameUTF8Bytes04nameiJ0AESi_S2itcfc",
+      "path": [
+        "LiquidTemplateRegistry",
+        "Limits",
+        "init(entryCount:totalNameUTF8Bytes:nameUTF8Bytes:)"
+      ],
+      "declaration": "init(entryCount: Int = 4_096, totalNameUTF8Bytes: Int = 262_144, nameUTF8Bytes: Int = 1_024)"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV6LimitsV10entryCountSivp",
+      "path": [
+        "LiquidTemplateRegistry",
+        "Limits",
+        "entryCount"
+      ],
+      "declaration": "let entryCount: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV6LimitsV13nameUTF8BytesSivp",
+      "path": [
+        "LiquidTemplateRegistry",
+        "Limits",
+        "nameUTF8Bytes"
+      ],
+      "declaration": "let nameUTF8Bytes: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV6LimitsV18totalNameUTF8BytesSivp",
+      "path": [
+        "LiquidTemplateRegistry",
+        "Limits",
+        "totalNameUTF8Bytes"
+      ],
+      "declaration": "let totalNameUTF8Bytes: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV6LimitsV7defaultAEvpZ",
+      "path": [
+        "LiquidTemplateRegistry",
+        "Limits",
+        "default"
+      ],
+      "declaration": "static let `default`: LiquidTemplateRegistry.Limits"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV7ContentO",
+      "path": [
+        "LiquidTemplateRegistry",
+        "Content"
+      ],
+      "declaration": "enum Content"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV7ContentO3rawyAESScAEmF",
+      "path": [
+        "LiquidTemplateRegistry",
+        "Content",
+        "raw(_:)"
+      ],
+      "declaration": "case raw(String)"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV7ContentO6parsedyAeA0aB0VcAEmF",
+      "path": [
+        "LiquidTemplateRegistry",
+        "Content",
+        "parsed(_:)"
+      ],
+      "declaration": "case parsed(LiquidTemplate)"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV7entriesSayAC5EntryVGvp",
+      "path": [
+        "LiquidTemplateRegistry",
+        "entries"
+      ],
+      "declaration": "let entries: [Entry]"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV7resolveyAC8ResolvedVSgSSKF",
+      "path": [
+        "LiquidTemplateRegistry",
+        "resolve(_:)"
+      ],
+      "declaration": "func resolve(_ requestedName: String) throws -> Resolved?"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV8CapacityO",
+      "path": [
+        "LiquidTemplateRegistry",
+        "Capacity"
+      ],
+      "declaration": "enum Capacity"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV8CapacityO10entryCountyA2EmF",
+      "path": [
+        "LiquidTemplateRegistry",
+        "Capacity",
+        "entryCount"
+      ],
+      "declaration": "case entryCount"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV8CapacityO13nameUTF8BytesyA2EmF",
+      "path": [
+        "LiquidTemplateRegistry",
+        "Capacity",
+        "nameUTF8Bytes"
+      ],
+      "declaration": "case nameUTF8Bytes"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV8CapacityO18totalNameUTF8BytesyA2EmF",
+      "path": [
+        "LiquidTemplateRegistry",
+        "Capacity",
+        "totalNameUTF8Bytes"
+      ],
+      "declaration": "case totalNameUTF8Bytes"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV8ResolvedV",
+      "path": [
+        "LiquidTemplateRegistry",
+        "Resolved"
+      ],
+      "declaration": "struct Resolved"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV8ResolvedV10entryIndexSivp",
+      "path": [
+        "LiquidTemplateRegistry",
+        "Resolved",
+        "entryIndex"
+      ],
+      "declaration": "let entryIndex: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV8ResolvedV4nameSSvp",
+      "path": [
+        "LiquidTemplateRegistry",
+        "Resolved",
+        "name"
+      ],
+      "declaration": "let name: String"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV8ResolvedV7contentAC7ContentOvp",
+      "path": [
+        "LiquidTemplateRegistry",
+        "Resolved",
+        "content"
+      ],
+      "declaration": "let content: Content"
+    },
+    {
+      "identifier": "s:6Liquid0A16TemplateRegistryV_6limitsACSayAC5EntryVG_AC6LimitsVtKcfc",
+      "path": [
+        "LiquidTemplateRegistry",
+        "init(_:limits:)"
+      ],
+      "declaration": "init(_ entries: [Entry], limits: Limits = .default) throws"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV",
+      "path": [
+        "LiquidSystemEnvironment"
+      ],
+      "declaration": "struct LiquidSystemEnvironment"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV14AdmissionErrorO",
+      "path": [
+        "LiquidSystemEnvironment",
+        "AdmissionError"
+      ],
+      "declaration": "enum AdmissionError"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV14AdmissionErrorO13duplicateNameyA2EmF",
+      "path": [
+        "LiquidSystemEnvironment",
+        "AdmissionError",
+        "duplicateName"
+      ],
+      "declaration": "case duplicateName"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV14AdmissionErrorO13invalidLimitsyA2EmF",
+      "path": [
+        "LiquidSystemEnvironment",
+        "AdmissionError",
+        "invalidLimits"
+      ],
+      "declaration": "case invalidLimits"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV14AdmissionErrorO13invalidNumberyA2EmF",
+      "path": [
+        "LiquidSystemEnvironment",
+        "AdmissionError",
+        "invalidNumber"
+      ],
+      "declaration": "case invalidNumber"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV14AdmissionErrorO13limitExceededyAESScAEmF",
+      "path": [
+        "LiquidSystemEnvironment",
+        "AdmissionError",
+        "limitExceeded(_:)"
+      ],
+      "declaration": "case limitExceeded(String)"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV14AdmissionErrorO16nestedDecorationyA2EmF",
+      "path": [
+        "LiquidSystemEnvironment",
+        "AdmissionError",
+        "nestedDecoration"
+      ],
+      "declaration": "case nestedDecoration"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV14AdmissionErrorO28invalidRepresentationContextyA2EmF",
+      "path": [
+        "LiquidSystemEnvironment",
+        "AdmissionError",
+        "invalidRepresentationContext"
+      ],
+      "declaration": "case invalidRepresentationContext"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV6LimitsV",
+      "path": [
+        "LiquidSystemEnvironment",
+        "Limits"
+      ],
+      "declaration": "struct Limits"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV6LimitsV11reasonBytesSivp",
+      "path": [
+        "LiquidSystemEnvironment",
+        "Limits",
+        "reasonBytes"
+      ],
+      "declaration": "let reasonBytes: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV6LimitsV13identityBytesSivp",
+      "path": [
+        "LiquidSystemEnvironment",
+        "Limits",
+        "identityBytes"
+      ],
+      "declaration": "let identityBytes: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV6LimitsV13retainedBytesSivp",
+      "path": [
+        "LiquidSystemEnvironment",
+        "Limits",
+        "retainedBytes"
+      ],
+      "declaration": "let retainedBytes: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV6LimitsV15descriptorBytesSivp",
+      "path": [
+        "LiquidSystemEnvironment",
+        "Limits",
+        "descriptorBytes"
+      ],
+      "declaration": "let descriptorBytes: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV6LimitsV16descriptorFieldsSivp",
+      "path": [
+        "LiquidSystemEnvironment",
+        "Limits",
+        "descriptorFields"
+      ],
+      "declaration": "let descriptorFields: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV6LimitsV19representationBytesSivp",
+      "path": [
+        "LiquidSystemEnvironment",
+        "Limits",
+        "representationBytes"
+      ],
+      "declaration": "let representationBytes: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV6LimitsV19representationSlotsSivp",
+      "path": [
+        "LiquidSystemEnvironment",
+        "Limits",
+        "representationSlots"
+      ],
+      "declaration": "let representationSlots: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV6LimitsV4siteAEvpZ",
+      "path": [
+        "LiquidSystemEnvironment",
+        "Limits",
+        "site"
+      ],
+      "declaration": "static let site: LiquidSystemEnvironment.Limits"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV6LimitsV4workSivp",
+      "path": [
+        "LiquidSystemEnvironment",
+        "Limits",
+        "work"
+      ],
+      "declaration": "let work: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV6LimitsV5depthSivp",
+      "path": [
+        "LiquidSystemEnvironment",
+        "Limits",
+        "depth"
+      ],
+      "declaration": "let depth: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV6LimitsV5nodes5depth9textBytes16descriptorFields0iH019representationSlots0kH008identityH006reasonH008retainedH04workAESi_S10itcfc",
+      "path": [
+        "LiquidSystemEnvironment",
+        "Limits",
+        "init(nodes:depth:textBytes:descriptorFields:descriptorBytes:representationSlots:representationBytes:identityBytes:reasonBytes:retainedBytes:work:)"
+      ],
+      "declaration": "init(nodes: Int = 100_000, depth: Int = 64, textBytes: Int = 8_388_608, descriptorFields: Int = 10_000, descriptorBytes: Int = 1_048_576, representationSlots: Int = 10_000, representationBytes: Int = 8_388_608, identityBytes: Int = 1_048_576, reasonBytes: Int = 1_024, retainedBytes: Int = 67_108_864, work: Int = 1_000_000)"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV6LimitsV5nodesSivp",
+      "path": [
+        "LiquidSystemEnvironment",
+        "Limits",
+        "nodes"
+      ],
+      "declaration": "let nodes: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV6LimitsV7defaultAEvpZ",
+      "path": [
+        "LiquidSystemEnvironment",
+        "Limits",
+        "default"
+      ],
+      "declaration": "static let `default`: LiquidSystemEnvironment.Limits"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV6LimitsV9textBytesSivp",
+      "path": [
+        "LiquidSystemEnvironment",
+        "Limits",
+        "textBytes"
+      ],
+      "declaration": "let textBytes: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV7entriesSayAA0aB5ValueO5EntryVGvp",
+      "path": [
+        "LiquidSystemEnvironment",
+        "entries"
+      ],
+      "declaration": "let entries: [LiquidSystemValue.Entry]"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV_6limitsACSayAA0aB5ValueO5EntryVG_AC6LimitsVtKcfc",
+      "path": [
+        "LiquidSystemEnvironment",
+        "init(_:limits:)"
+      ],
+      "declaration": "init(_ entries: [LiquidSystemValue.Entry], limits: Limits = .default) throws"
+    },
+    {
+      "identifier": "s:6Liquid0A17SystemEnvironmentV_7numbers6limitsAC4JSON10JSONObjectV_AA0A16JSONNumberPolicyVAC6LimitsVtKcfc",
+      "path": [
+        "LiquidSystemEnvironment",
+        "init(_:numbers:limits:)"
+      ],
+      "declaration": "init(_ json: JSONObject, numbers: LiquidJSONNumberPolicy = .standard, limits: Limits = .default) throws"
+    },
+    {
+      "identifier": "s:6Liquid0A18TemplateInspectionV",
+      "path": [
+        "LiquidTemplateInspection"
+      ],
+      "declaration": "struct LiquidTemplateInspection"
+    },
+    {
+      "identifier": "s:6Liquid0A18TemplateInspectionV11filterNamesSaySSGvp",
+      "path": [
+        "LiquidTemplateInspection",
+        "filterNames"
+      ],
+      "declaration": "let filterNames: [String]"
+    },
+    {
+      "identifier": "s:6Liquid0A18TemplateInspectionV13variableRootsSaySSGvp",
+      "path": [
+        "LiquidTemplateInspection",
+        "variableRoots"
+      ],
+      "declaration": "let variableRoots: [String]"
+    },
+    {
+      "identifier": "s:6Liquid0A18TemplateInspectionV18hasDynamicPartialsSbvp",
+      "path": [
+        "LiquidTemplateInspection",
+        "hasDynamicPartials"
+      ],
+      "declaration": "let hasDynamicPartials: Bool"
+    },
+    {
+      "identifier": "s:6Liquid0A18TemplateInspectionV19literalPartialNamesSaySSGvp",
+      "path": [
+        "LiquidTemplateInspection",
+        "literalPartialNames"
+      ],
+      "declaration": "let literalPartialNames: [String]"
+    },
+    {
+      "identifier": "s:6Liquid0A18TemplateInspectionV2eeoiySbAC_ACtFZ",
+      "path": [
+        "LiquidTemplateInspection",
+        "==(_:_:)"
+      ],
+      "declaration": "static func == (lhs: `Self`, rhs: `Self`) -> Bool"
+    },
+    {
+      "identifier": "s:6Liquid0A18TemplateInspectionV4json4JSONAEOvp",
+      "path": [
+        "LiquidTemplateInspection",
+        "json"
+      ],
+      "declaration": "var json: JSON { get throws }"
+    },
+    {
+      "identifier": "s:6Liquid0A19HostDynamicPropertyV",
+      "path": [
+        "LiquidHostDynamicProperty"
+      ],
+      "declaration": "struct LiquidHostDynamicProperty"
+    },
+    {
+      "identifier": "s:6Liquid0A19HostDynamicPropertyV6prefix4bodyACSS_AA0A5ValueOSgSSYaYbKctcfc",
+      "path": [
+        "LiquidHostDynamicProperty",
+        "init(prefix:body:)"
+      ],
+      "declaration": "init(prefix: String, body: @escaping @Sendable (String) async throws -> LiquidValue?)"
+    },
+    {
+      "identifier": "s:6Liquid0A19HostDynamicPropertyV6prefixSSvp",
+      "path": [
+        "LiquidHostDynamicProperty",
+        "prefix"
+      ],
+      "declaration": "let prefix: String"
+    },
+    {
+      "identifier": "s:6Liquid0A20DependencyInspectionV",
+      "path": [
+        "LiquidDependencyInspection"
+      ],
+      "declaration": "struct LiquidDependencyInspection"
+    },
+    {
+      "identifier": "s:6Liquid0A20DependencyInspectionV17dynamicReferencesSayAA0aB6NodeIDOGvp",
+      "path": [
+        "LiquidDependencyInspection",
+        "dynamicReferences"
+      ],
+      "declaration": "var dynamicReferences: [LiquidDependencyNodeID] { get }"
+    },
+    {
+      "identifier": "s:6Liquid0A20DependencyInspectionV17missingReferencesSayAA0aB4EdgeVGvp",
+      "path": [
+        "LiquidDependencyInspection",
+        "missingReferences"
+      ],
+      "declaration": "var missingReferences: [LiquidDependencyEdge] { get }"
+    },
+    {
+      "identifier": "s:6Liquid0A20DependencyInspectionV4json4JSONAEOvp",
+      "path": [
+        "LiquidDependencyInspection",
+        "json"
+      ],
+      "declaration": "var json: JSON { get throws }"
+    },
+    {
+      "identifier": "s:6Liquid0A20DependencyInspectionV5edgesSayAA0aB4EdgeVGvp",
+      "path": [
+        "LiquidDependencyInspection",
+        "edges"
+      ],
+      "declaration": "let edges: [LiquidDependencyEdge]"
+    },
+    {
+      "identifier": "s:6Liquid0A20DependencyInspectionV5nodesSayAA0aB4NodeVGvp",
+      "path": [
+        "LiquidDependencyInspection",
+        "nodes"
+      ],
+      "declaration": "let nodes: [LiquidDependencyNode]"
+    },
+    {
+      "identifier": "s:6Liquid0A20DependencyInspectionV6cyclesSaySayAA0aB6NodeIDOGGvp",
+      "path": [
+        "LiquidDependencyInspection",
+        "cycles"
+      ],
+      "declaration": "let cycles: [[LiquidDependencyNodeID]]"
+    },
+    {
+      "identifier": "s:6Liquid0A20MeasuredRenderResultV",
+      "path": [
+        "LiquidMeasuredRenderResult"
+      ],
+      "declaration": "struct LiquidMeasuredRenderResult"
+    },
+    {
+      "identifier": "s:6Liquid0A20MeasuredRenderResultV11diagnosticsSayAA0A10DiagnosticVGvp",
+      "path": [
+        "LiquidMeasuredRenderResult",
+        "diagnostics"
+      ],
+      "declaration": "let diagnostics: [LiquidDiagnostic]"
+    },
+    {
+      "identifier": "s:6Liquid0A20MeasuredRenderResultV6outputSSvp",
+      "path": [
+        "LiquidMeasuredRenderResult",
+        "output"
+      ],
+      "declaration": "let output: String"
+    },
+    {
+      "identifier": "s:6Liquid0A20MeasuredRenderResultV7metricsAA0aC7MetricsVvp",
+      "path": [
+        "LiquidMeasuredRenderResult",
+        "metrics"
+      ],
+      "declaration": "let metrics: LiquidRenderMetrics"
+    },
+    {
+      "identifier": "s:6Liquid0A20SystemPolicyIdentityV",
+      "path": [
+        "LiquidSystemPolicyIdentity"
+      ],
+      "declaration": "struct LiquidSystemPolicyIdentity"
+    },
+    {
+      "identifier": "s:6Liquid0A20SystemPolicyIdentityV07maximumD5BytesSivpZ",
+      "path": [
+        "LiquidSystemPolicyIdentity",
+        "maximumIdentityBytes"
+      ],
+      "declaration": "static let maximumIdentityBytes: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A20SystemPolicyIdentityV14AdmissionErrorO",
+      "path": [
+        "LiquidSystemPolicyIdentity",
+        "AdmissionError"
+      ],
+      "declaration": "enum AdmissionError"
+    },
+    {
+      "identifier": "s:6Liquid0A20SystemPolicyIdentityV14AdmissionErrorO11invalidRoleyA2EmF",
+      "path": [
+        "LiquidSystemPolicyIdentity",
+        "AdmissionError",
+        "invalidRole"
+      ],
+      "declaration": "case invalidRole"
+    },
+    {
+      "identifier": "s:6Liquid0A20SystemPolicyIdentityV14AdmissionErrorO15identityTooLongyA2EmF",
+      "path": [
+        "LiquidSystemPolicyIdentity",
+        "AdmissionError",
+        "identityTooLong"
+      ],
+      "declaration": "case identityTooLong"
+    },
+    {
+      "identifier": "s:6Liquid0A20SystemPolicyIdentityV16maximumRoleBytesSivpZ",
+      "path": [
+        "LiquidSystemPolicyIdentity",
+        "maximumRoleBytes"
+      ],
+      "declaration": "static let maximumRoleBytes: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A20SystemPolicyIdentityV4role5bytes7contextACSS_Says5UInt8VGAC7ContextOtKcfc",
+      "path": [
+        "LiquidSystemPolicyIdentity",
+        "init(role:bytes:context:)"
+      ],
+      "declaration": "init(role: String, bytes: [UInt8], context: Context) throws"
+    },
+    {
+      "identifier": "s:6Liquid0A20SystemPolicyIdentityV4roleSSvp",
+      "path": [
+        "LiquidSystemPolicyIdentity",
+        "role"
+      ],
+      "declaration": "let role: String"
+    },
+    {
+      "identifier": "s:6Liquid0A20SystemPolicyIdentityV5bytesSays5UInt8VGvp",
+      "path": [
+        "LiquidSystemPolicyIdentity",
+        "bytes"
+      ],
+      "declaration": "let bytes: [UInt8]"
+    },
+    {
+      "identifier": "s:6Liquid0A20SystemPolicyIdentityV7ContextO",
+      "path": [
+        "LiquidSystemPolicyIdentity",
+        "Context"
+      ],
+      "declaration": "enum Context"
+    },
+    {
+      "identifier": "s:6Liquid0A20SystemPolicyIdentityV7ContextO10htmlTextV1yA2EmF",
+      "path": [
+        "LiquidSystemPolicyIdentity",
+        "Context",
+        "htmlTextV1"
+      ],
+      "declaration": "case htmlTextV1"
+    },
+    {
+      "identifier": "s:6Liquid0A20SystemPolicyIdentityV7ContextO18htmlFlowFragmentV1yA2EmF",
+      "path": [
+        "LiquidSystemPolicyIdentity",
+        "Context",
+        "htmlFlowFragmentV1"
+      ],
+      "declaration": "case htmlFlowFragmentV1"
+    },
+    {
+      "identifier": "s:6Liquid0A20SystemPolicyIdentityV7contextAC7ContextOvp",
+      "path": [
+        "LiquidSystemPolicyIdentity",
+        "context"
+      ],
+      "declaration": "let context: Context"
+    },
+    {
+      "identifier": "s:6Liquid0A20TemplateNameResolverV",
+      "path": [
+        "LiquidTemplateNameResolver"
+      ],
+      "declaration": "struct LiquidTemplateNameResolver"
+    },
+    {
+      "identifier": "s:6Liquid0A20TemplateNameResolverV6select7missingACSSSgSSYbc_S2SYbctcfc",
+      "path": [
+        "LiquidTemplateNameResolver",
+        "init(select:missing:)"
+      ],
+      "declaration": "init(select: @escaping @Sendable (String) -> String?, missing: @escaping @Sendable (String) -> String)"
+    },
+    {
+      "identifier": "s:6Liquid0A5ErrorO",
+      "path": [
+        "LiquidError"
+      ],
+      "declaration": "enum LiquidError"
+    },
+    {
+      "identifier": "s:6Liquid0A5ErrorO11descriptionSSvp",
+      "path": [
+        "LiquidError",
+        "description"
+      ],
+      "declaration": "var description: String { get }"
+    },
+    {
+      "identifier": "s:6Liquid0A5ErrorO12invalidValueyACSScACmF",
+      "path": [
+        "LiquidError",
+        "invalidValue(_:)"
+      ],
+      "declaration": "case invalidValue(String)"
+    },
+    {
+      "identifier": "s:6Liquid0A5ErrorO13limitExceededyACSScACmF",
+      "path": [
+        "LiquidError",
+        "limitExceeded(_:)"
+      ],
+      "declaration": "case limitExceeded(String)"
+    },
+    {
+      "identifier": "s:6Liquid0A5ErrorO6syntaxyACSS_SiSgAEtcACmF",
+      "path": [
+        "LiquidError",
+        "syntax(message:line:column:)"
+      ],
+      "declaration": "case syntax(message: String, line: Int?, column: Int?)"
+    },
+    {
+      "identifier": "s:6Liquid0A5ErrorO9renderingyACSScACmF",
+      "path": [
+        "LiquidError",
+        "rendering(_:)"
+      ],
+      "declaration": "case rendering(String)"
+    },
+    {
+      "identifier": "s:6Liquid0A5IssueV",
+      "path": [
+        "LiquidIssue"
+      ],
+      "declaration": "struct LiquidIssue"
+    },
+    {
+      "identifier": "s:6Liquid0A5IssueV4codeAA0A14DiagnosticCodeOvp",
+      "path": [
+        "LiquidIssue",
+        "code"
+      ],
+      "declaration": "let code: LiquidDiagnosticCode"
+    },
+    {
+      "identifier": "s:6Liquid0A5IssueV5phaseAA0A14OperationPhaseOvp",
+      "path": [
+        "LiquidIssue",
+        "phase"
+      ],
+      "declaration": "let phase: LiquidOperationPhase"
+    },
+    {
+      "identifier": "s:6Liquid0A5IssueV6sourceAA0A14SourceLocationVSgvp",
+      "path": [
+        "LiquidIssue",
+        "source"
+      ],
+      "declaration": "let source: LiquidSourceLocation?"
+    },
+    {
+      "identifier": "s:6Liquid0A5IssueV7messageSSvp",
+      "path": [
+        "LiquidIssue",
+        "message"
+      ],
+      "declaration": "let message: String"
+    },
+    {
+      "identifier": "s:6Liquid0A5IssueV8resourceAA0A8ResourceOSgvp",
+      "path": [
+        "LiquidIssue",
+        "resource"
+      ],
+      "declaration": "let resource: LiquidResource?"
+    },
+    {
+      "identifier": "s:6Liquid0A5ValueO",
+      "path": [
+        "LiquidValue"
+      ],
+      "declaration": "indirect enum LiquidValue"
+    },
+    {
+      "identifier": "s:6Liquid0A5ValueO10nilLiteralACyt_tcfc",
+      "path": [
+        "LiquidValue",
+        "init(nilLiteral:)"
+      ],
+      "declaration": "init(nilLiteral: ())"
+    },
+    {
+      "identifier": "s:6Liquid0A5ValueO12arrayLiteralA2Cd_tcfc",
+      "path": [
+        "LiquidValue",
+        "init(arrayLiteral:)"
+      ],
+      "declaration": "init(arrayLiteral elements: LiquidValue...)"
+    },
+    {
+      "identifier": "s:6Liquid0A5ValueO12floatLiteralACSd_tcfc",
+      "path": [
+        "LiquidValue",
+        "init(floatLiteral:)"
+      ],
+      "declaration": "init(floatLiteral value: Double)"
+    },
+    {
+      "identifier": "s:6Liquid0A5ValueO13stringLiteralACSS_tcfc",
+      "path": [
+        "LiquidValue",
+        "init(stringLiteral:)"
+      ],
+      "declaration": "init(stringLiteral value: String)"
+    },
+    {
+      "identifier": "s:6Liquid0A5ValueO14booleanLiteralACSb_tcfc",
+      "path": [
+        "LiquidValue",
+        "init(booleanLiteral:)"
+      ],
+      "declaration": "init(booleanLiteral value: Bool)"
+    },
+    {
+      "identifier": "s:6Liquid0A5ValueO14integerLiteralACs5Int64V_tcfc",
+      "path": [
+        "LiquidValue",
+        "init(integerLiteral:)"
+      ],
+      "declaration": "init(integerLiteral value: Int64)"
+    },
+    {
+      "identifier": "s:6Liquid0A5ValueO17dictionaryLiteralACSS_ACtd_tcfc",
+      "path": [
+        "LiquidValue",
+        "init(dictionaryLiteral:)"
+      ],
+      "declaration": "init(dictionaryLiteral elements: (String, LiquidValue)...)"
+    },
+    {
+      "identifier": "s:6Liquid0A5ValueO4boolyACSbcACmF",
+      "path": [
+        "LiquidValue",
+        "bool(_:)"
+      ],
+      "declaration": "case bool(Bool)"
+    },
+    {
+      "identifier": "s:6Liquid0A5ValueO4jsonACSS_tKcfc",
+      "path": [
+        "LiquidValue",
+        "init(json:)"
+      ],
+      "declaration": "init(json: String) throws"
+    },
+    {
+      "identifier": "s:6Liquid0A5ValueO4nullyA2CmF",
+      "path": [
+        "LiquidValue",
+        "null"
+      ],
+      "declaration": "case null"
+    },
+    {
+      "identifier": "s:6Liquid0A5ValueO5arrayyACSayACGcACmF",
+      "path": [
+        "LiquidValue",
+        "array(_:)"
+      ],
+      "declaration": "case array([LiquidValue])"
+    },
+    {
+      "identifier": "s:6Liquid0A5ValueO6numberyACSdcACmF",
+      "path": [
+        "LiquidValue",
+        "number(_:)"
+      ],
+      "declaration": "case number(Double)"
+    },
+    {
+      "identifier": "s:6Liquid0A5ValueO6objectyAcA0A6ObjectVcACmF",
+      "path": [
+        "LiquidValue",
+        "object(_:)"
+      ],
+      "declaration": "case object(LiquidObject)"
+    },
+    {
+      "identifier": "s:6Liquid0A5ValueO6stringyACSScACmF",
+      "path": [
+        "LiquidValue",
+        "string(_:)"
+      ],
+      "declaration": "case string(String)"
+    },
+    {
+      "identifier": "s:6Liquid0A5ValueO7integeryACs5Int64VcACmF",
+      "path": [
+        "LiquidValue",
+        "integer(_:)"
+      ],
+      "declaration": "case integer(Int64)"
+    },
+    {
+      "identifier": "s:6Liquid0A5ValueO7parsing6limits7numbersACSS_4JSON10JSONLimitsVAA0A16JSONNumberPolicyVtKcfc",
+      "path": [
+        "LiquidValue",
+        "init(parsing:limits:numbers:)"
+      ],
+      "declaration": "init(parsing text: String, limits: JSONLimits = .balanced, numbers: LiquidJSONNumberPolicy = .standard) throws"
+    },
+    {
+      "identifier": "s:6Liquid0A5ValueO7parsing6limits7numbersACx_4JSON10JSONLimitsVAA0A16JSONNumberPolicyVtKcSlRzs5UInt8V7ElementRtzlufc",
+      "path": [
+        "LiquidValue",
+        "init(parsing:limits:numbers:)"
+      ],
+      "declaration": "init<Bytes>(parsing bytes: Bytes, limits: JSONLimits = .balanced, numbers: LiquidJSONNumberPolicy = .standard) throws where Bytes : Collection, Bytes.Element == UInt8"
+    },
+    {
+      "identifier": "s:6Liquid0A5ValueO8encoding7options7numbersACx_4JSON17JSONCodingOptionsVAA0A16JSONNumberPolicyVtKcSERzlufc",
+      "path": [
+        "LiquidValue",
+        "init(encoding:options:numbers:)"
+      ],
+      "declaration": "init(encoding value: some Encodable, options: JSONCodingOptions = .init(), numbers: LiquidJSONNumberPolicy = .standard) throws"
+    },
+    {
+      "identifier": "s:6Liquid0A5ValueO_7numbersAC4JSONAEO_AA0A16JSONNumberPolicyVtKcfc",
+      "path": [
+        "LiquidValue",
+        "init(_:numbers:)"
+      ],
+      "declaration": "init(_ json: JSON, numbers: LiquidJSONNumberPolicy = .standard) throws"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV",
+      "path": [
+        "LiquidEngine"
+      ],
+      "declaration": "struct LiquidEngine"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV12renderReport_7context7optionsAA0a6RenderD0VAA0A8TemplateV_AA0A6ObjectVAA0aD7OptionsVtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderReport(_:context:options:)"
+      ],
+      "declaration": "func renderReport(_ template: LiquidTemplate, context: LiquidObject = [:], options: LiquidReportOptions = .init()) async throws -> LiquidRenderReport"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV13referenceTime10Foundation4DateVSgvp",
+      "path": [
+        "LiquidEngine",
+        "referenceTime"
+      ],
+      "declaration": "let referenceTime: Date?"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV13strictFiltersSbvp",
+      "path": [
+        "LiquidEngine",
+        "strictFilters"
+      ],
+      "declaration": "let strictFilters: Bool"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV17renderWithMetrics8template7context8registry10syntaxModeAA0A20MeasuredRenderResultVSS_AA0A6ObjectVAA0A16TemplateRegistryVAA0a6SyntaxJ0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithMetrics(template:context:registry:syntaxMode:)"
+      ],
+      "declaration": "func renderWithMetrics(template: String, context: LiquidObject = [:], registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV17renderWithMetrics8template7context9templates10syntaxModeAA0A20MeasuredRenderResultVSS_AA0A6ObjectVSDyS2SGAA0a6SyntaxJ0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithMetrics(template:context:templates:syntaxMode:)"
+      ],
+      "declaration": "func renderWithMetrics(template: String, context: LiquidObject = [:], templates: [String : String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV17renderWithMetrics_7context8registry10syntaxModeAA0A20MeasuredRenderResultVAA0A8TemplateV_AA0A6ObjectVAA0aM8RegistryVAA0a6SyntaxI0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithMetrics(_:context:registry:syntaxMode:)"
+      ],
+      "declaration": "func renderWithMetrics(_ template: LiquidTemplate, context: LiquidObject = [:], registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV17renderWithMetrics_7context9templatesAA0A20MeasuredRenderResultVAA0A8TemplateV_AA0A6ObjectVSDySSAJGtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithMetrics(_:context:templates:)"
+      ],
+      "declaration": "func renderWithMetrics(_ template: LiquidTemplate, context: LiquidObject = [:], templates: [String : LiquidTemplate] = [:]) async throws -> LiquidMeasuredRenderResult"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV19inspectDependencies8template8registry10syntaxMode14analysisLimitsAA0A20DependencyInspectionVSS_AA0A16TemplateRegistryVAA0a6SyntaxH0OAA0akJ0VtKF",
+      "path": [
+        "LiquidEngine",
+        "inspectDependencies(template:registry:syntaxMode:analysisLimits:)"
+      ],
+      "declaration": "func inspectDependencies(template: String, registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax, analysisLimits: LiquidDependencyLimits = .default) throws -> LiquidDependencyInspection"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV19inspectDependencies8template9templates10syntaxMode14analysisLimitsAA0A20DependencyInspectionVSS_SDyS2SGAA0a6SyntaxH0OAA0akJ0VtKF",
+      "path": [
+        "LiquidEngine",
+        "inspectDependencies(template:templates:syntaxMode:analysisLimits:)"
+      ],
+      "declaration": "func inspectDependencies(template: String, templates: [String : String] = [:], syntaxMode: LiquidSyntaxMode = .lax, analysisLimits: LiquidDependencyLimits = .default) throws -> LiquidDependencyInspection"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV19inspectDependencies_8registry10syntaxMode14analysisLimitsAA0A20DependencyInspectionVAA0A8TemplateV_AA0aL8RegistryVAA0a6SyntaxG0OAA0ajI0VtKF",
+      "path": [
+        "LiquidEngine",
+        "inspectDependencies(_:registry:syntaxMode:analysisLimits:)"
+      ],
+      "declaration": "func inspectDependencies(_ template: LiquidTemplate, registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax, analysisLimits: LiquidDependencyLimits = .default) throws -> LiquidDependencyInspection"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV19inspectDependencies_8registry16extensionProfile14analysisLimitsAA0A20DependencyInspectionVAA0A8TemplateV_AA0aL8RegistryVAA0a9ExtensionG0OAA0ajI0VtKF",
+      "path": [
+        "LiquidEngine",
+        "inspectDependencies(_:registry:extensionProfile:analysisLimits:)"
+      ],
+      "declaration": "func inspectDependencies(_ template: LiquidTemplate, registry: LiquidTemplateRegistry, extensionProfile: LiquidExtensionProfile, analysisLimits: LiquidDependencyLimits = .default) throws -> LiquidDependencyInspection"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV19inspectDependencies_9templates14analysisLimitsAA0A20DependencyInspectionVAA0A8TemplateV_SDySSAJGAA0ahG0VtKF",
+      "path": [
+        "LiquidEngine",
+        "inspectDependencies(_:templates:analysisLimits:)"
+      ],
+      "declaration": "func inspectDependencies(_ template: LiquidTemplate, templates: [String : LiquidTemplate] = [:], analysisLimits: LiquidDependencyLimits = .default) throws -> LiquidDependencyInspection"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV21renderWithDiagnostics8template7context11hostObjects9templates10syntaxModeAA0A12RenderResultVSS_AA0A6ObjectVSayAA0a4HostO0VGSDyS2SGAA0a6SyntaxL0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithDiagnostics(template:context:hostObjects:templates:syntaxMode:)"
+      ],
+      "declaration": "func renderWithDiagnostics(template: String, context: LiquidObject = [:], hostObjects: [LiquidHostObject], templates: [String : String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidRenderResult"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV21renderWithDiagnostics8template7context8registry10syntaxModeAA0A12RenderResultVSS_AA0A6ObjectVAA0A16TemplateRegistryVAA0a6SyntaxJ0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithDiagnostics(template:context:registry:syntaxMode:)"
+      ],
+      "declaration": "func renderWithDiagnostics(template: String, context: LiquidObject = [:], registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidRenderResult"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV21renderWithDiagnostics8template7context9templates10syntaxModeAA0A12RenderResultVSS_AA0A6ObjectVSDyS2SGAA0a6SyntaxJ0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithDiagnostics(template:context:templates:syntaxMode:)"
+      ],
+      "declaration": "func renderWithDiagnostics(template: String, context: LiquidObject = [:], templates: [String : String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidRenderResult"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV21renderWithDiagnostics_7context11hostObjects14partialSources8resolverAA0A12RenderResultVAA0A8TemplateV_AA0A6ObjectVSayAA0a4HostO0VGSDyS2SGAA0aN12NameResolverVSgtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithDiagnostics(_:context:hostObjects:partialSources:resolver:)"
+      ],
+      "declaration": "func renderWithDiagnostics(_ template: LiquidTemplate, context: LiquidObject = [:], hostObjects: [LiquidHostObject], partialSources: [String : String], resolver: LiquidTemplateNameResolver? = nil) async throws -> LiquidRenderResult"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV21renderWithDiagnostics_7context11hostObjects9templatesAA0A12RenderResultVAA0A8TemplateV_AA0A6ObjectVSayAA0a4HostM0VGSDySSAKGtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithDiagnostics(_:context:hostObjects:templates:)"
+      ],
+      "declaration": "func renderWithDiagnostics(_ template: LiquidTemplate, context: LiquidObject = [:], hostObjects: [LiquidHostObject], templates: [String : LiquidTemplate] = [:]) async throws -> LiquidRenderResult"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV21renderWithDiagnostics_7context14partialSources8resolverAA0A12RenderResultVAA0A8TemplateV_AA0A6ObjectVSDyS2SGAA0aL12NameResolverVSgtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithDiagnostics(_:context:partialSources:resolver:)"
+      ],
+      "declaration": "func renderWithDiagnostics(_ template: LiquidTemplate, context: LiquidObject = [:], partialSources: [String : String], resolver: LiquidTemplateNameResolver? = nil) async throws -> LiquidRenderResult"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV21renderWithDiagnostics_7context8registry10syntaxModeAA0A12RenderResultVAA0A8TemplateV_AA0A6ObjectVAA0aL8RegistryVAA0a6SyntaxI0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithDiagnostics(_:context:registry:syntaxMode:)"
+      ],
+      "declaration": "func renderWithDiagnostics(_ template: LiquidTemplate, context: LiquidObject = [:], registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidRenderResult"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV21renderWithDiagnostics_7context9templatesAA0A12RenderResultVAA0A8TemplateV_AA0A6ObjectVSDySSAJGtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithDiagnostics(_:context:templates:)"
+      ],
+      "declaration": "func renderWithDiagnostics(_ template: LiquidTemplate, context: LiquidObject = [:], templates: [String : LiquidTemplate] = [:]) async throws -> LiquidRenderResult"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV22renderLocatingFailures_7context14partialSources8resolverSSAA0A8TemplateV_AA0A6ObjectVSDyS2SGAA0aJ12NameResolverVSgtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderLocatingFailures(_:context:partialSources:resolver:)"
+      ],
+      "declaration": "func renderLocatingFailures(_ template: LiquidTemplate, context: LiquidObject = [:], partialSources: [String : String], resolver: LiquidTemplateNameResolver? = nil) async throws -> String"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV22renderLocatingFailures_7context9templatesSSAA0A8TemplateV_AA0A6ObjectVSDySSAHGtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderLocatingFailures(_:context:templates:)"
+      ],
+      "declaration": "func renderLocatingFailures(_ template: LiquidTemplate, context: LiquidObject = [:], templates: [String : LiquidTemplate] = [:]) async throws -> String"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV31renderWithDiagnosticsAndMetrics8template7context8registry10syntaxModeAA0A20MeasuredRenderResultVSS_AA0A6ObjectVAA0A16TemplateRegistryVAA0a6SyntaxL0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithDiagnosticsAndMetrics(template:context:registry:syntaxMode:)"
+      ],
+      "declaration": "func renderWithDiagnosticsAndMetrics(template: String, context: LiquidObject = [:], registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV31renderWithDiagnosticsAndMetrics8template7context9templates10syntaxModeAA0A20MeasuredRenderResultVSS_AA0A6ObjectVSDyS2SGAA0a6SyntaxL0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithDiagnosticsAndMetrics(template:context:templates:syntaxMode:)"
+      ],
+      "declaration": "func renderWithDiagnosticsAndMetrics(template: String, context: LiquidObject = [:], templates: [String : String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV31renderWithDiagnosticsAndMetrics_7context8registry10syntaxModeAA0A20MeasuredRenderResultVAA0A8TemplateV_AA0A6ObjectVAA0aO8RegistryVAA0a6SyntaxK0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithDiagnosticsAndMetrics(_:context:registry:syntaxMode:)"
+      ],
+      "declaration": "func renderWithDiagnosticsAndMetrics(_ template: LiquidTemplate, context: LiquidObject = [:], registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV31renderWithDiagnosticsAndMetrics_7context9templatesAA0A20MeasuredRenderResultVAA0A8TemplateV_AA0A6ObjectVSDySSAJGtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithDiagnosticsAndMetrics(_:context:templates:)"
+      ],
+      "declaration": "func renderWithDiagnosticsAndMetrics(_ template: LiquidTemplate, context: LiquidObject = [:], templates: [String : LiquidTemplate] = [:]) async throws -> LiquidMeasuredRenderResult"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV6limits13strictFilters13referenceTimeAcA0A6LimitsV_Sb10Foundation4DateVSgtcfc",
+      "path": [
+        "LiquidEngine",
+        "init(limits:strictFilters:referenceTime:)"
+      ],
+      "declaration": "init(limits: LiquidLimits = .default, strictFilters: Bool = false, referenceTime: Date? = nil)"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV6limitsAA0A6LimitsVvp",
+      "path": [
+        "LiquidEngine",
+        "limits"
+      ],
+      "declaration": "let limits: LiquidLimits"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV6render8template7context11hostObjects9templates10syntaxModeS2S_AA0A6ObjectVSayAA0a4HostK0VGSDyS2SGAA0a6SyntaxJ0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "render(template:context:hostObjects:templates:syntaxMode:)"
+      ],
+      "declaration": "func render(template: String, context: LiquidObject = [:], hostObjects: [LiquidHostObject], templates: [String : String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> String"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV6render8template7context8registry10syntaxModeS2S_AA0A6ObjectVAA0A16TemplateRegistryVAA0a6SyntaxH0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "render(template:context:registry:syntaxMode:)"
+      ],
+      "declaration": "func render(template: String, context: LiquidObject = [:], registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax) async throws -> String"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV6render8template7context9templates10syntaxModeS2S_AA0A6ObjectVSDyS2SGAA0a6SyntaxH0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "render(template:context:templates:syntaxMode:)"
+      ],
+      "declaration": "func render(template: String, context: LiquidObject = [:], templates: [String : String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> String"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV6render_11environment8registrySSAA0A8TemplateV_AA0A17SystemEnvironmentVAA0aF8RegistryVtYaKF",
+      "path": [
+        "LiquidEngine",
+        "render(_:environment:registry:)"
+      ],
+      "declaration": "func render(_ template: LiquidTemplate, environment: LiquidSystemEnvironment, registry: LiquidTemplateRegistry) async throws -> String"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV6render_7context11hostObjects9templatesSSAA0A8TemplateV_AA0A6ObjectVSayAA0a4HostI0VGSDySSAIGtYaKF",
+      "path": [
+        "LiquidEngine",
+        "render(_:context:hostObjects:templates:)"
+      ],
+      "declaration": "func render(_ template: LiquidTemplate, context: LiquidObject = [:], hostObjects: [LiquidHostObject], templates: [String : LiquidTemplate] = [:]) async throws -> String"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV6render_7context14partialSources8resolverSSAA0A8TemplateV_AA0A6ObjectVSDyS2SGAA0aH12NameResolverVSgtYaKF",
+      "path": [
+        "LiquidEngine",
+        "render(_:context:partialSources:resolver:)"
+      ],
+      "declaration": "func render(_ template: LiquidTemplate, context: LiquidObject = [:], partialSources: [String : String], resolver: LiquidTemplateNameResolver? = nil) async throws -> String"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV6render_7context8registry10syntaxModeSSAA0A8TemplateV_AA0A6ObjectVAA0aH8RegistryVAA0a6SyntaxG0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "render(_:context:registry:syntaxMode:)"
+      ],
+      "declaration": "func render(_ template: LiquidTemplate, context: LiquidObject = [:], registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax) async throws -> String"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV6render_7context9templatesSSAA0A8TemplateV_AA0A6ObjectVSDySSAHGtYaKF",
+      "path": [
+        "LiquidEngine",
+        "render(_:context:templates:)"
+      ],
+      "declaration": "func render(_ template: LiquidTemplate, context: LiquidObject = [:], templates: [String : LiquidTemplate] = [:]) async throws -> String"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV7compile_10syntaxMode16extensionProfileAA0A8TemplateVSS_AA0a6SyntaxE0OAA0a9ExtensionG0OtKF",
+      "path": [
+        "LiquidEngine",
+        "compile(_:syntaxMode:extensionProfile:)"
+      ],
+      "declaration": "func compile(_ source: String, syntaxMode: LiquidSyntaxMode = .lax, extensionProfile: LiquidExtensionProfile = .standard) throws -> LiquidTemplate"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV7filters6limits13strictFilters13referenceTimeACSayAA0A6FilterVG_AA0A6LimitsVSb10Foundation4DateVSgtKcfc",
+      "path": [
+        "LiquidEngine",
+        "init(filters:limits:strictFilters:referenceTime:)"
+      ],
+      "declaration": "init(filters: [LiquidFilter], limits: LiquidLimits = .default, strictFilters: Bool = false, referenceTime: Date? = nil) throws"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV7inspect8template10syntaxModeAA0A18TemplateInspectionVSS_AA0a6SyntaxF0OtKF",
+      "path": [
+        "LiquidEngine",
+        "inspect(template:syntaxMode:)"
+      ],
+      "declaration": "func inspect(template: String, syntaxMode: LiquidSyntaxMode = .lax) throws -> LiquidTemplateInspection"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV7inspectyAA0A18TemplateInspectionVAA0aD0VKF",
+      "path": [
+        "LiquidEngine",
+        "inspect(_:)"
+      ],
+      "declaration": "func inspect(_ template: LiquidTemplate) throws -> LiquidTemplateInspection"
+    },
+    {
+      "identifier": "s:6Liquid0A6FilterV",
+      "path": [
+        "LiquidFilter"
+      ],
+      "declaration": "struct LiquidFilter"
+    },
+    {
+      "identifier": "s:6Liquid0A6FilterV4nameSSvp",
+      "path": [
+        "LiquidFilter",
+        "name"
+      ],
+      "declaration": "let name: String"
+    },
+    {
+      "identifier": "s:6Liquid0A6FilterV_4bodyACSS_AA0A5ValueOAF_SayAFGAA0A6ObjectVtYaYbKctcfc",
+      "path": [
+        "LiquidFilter",
+        "init(_:body:)"
+      ],
+      "declaration": "init(_ name: String, body: @escaping @Sendable (LiquidValue, [LiquidValue], LiquidObject) async throws -> LiquidValue)"
+    },
+    {
+      "identifier": "s:6Liquid0A6LimitsV",
+      "path": [
+        "LiquidLimits"
+      ],
+      "declaration": "struct LiquidLimits"
+    },
+    {
+      "identifier": "s:6Liquid0A6LimitsV11outputBytesSivp",
+      "path": [
+        "LiquidLimits",
+        "outputBytes"
+      ],
+      "declaration": "var outputBytes: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A6LimitsV11renderStepsSivp",
+      "path": [
+        "LiquidLimits",
+        "renderSteps"
+      ],
+      "declaration": "var renderSteps: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A6LimitsV11sourceBytes06outputD014loopIterations11renderSteps13contextValuesACSi_S4itcfc",
+      "path": [
+        "LiquidLimits",
+        "init(sourceBytes:outputBytes:loopIterations:renderSteps:contextValues:)"
+      ],
+      "declaration": "init(sourceBytes: Int = 1_048_576, outputBytes: Int = 8_388_608, loopIterations: Int = 100_000, renderSteps: Int = 1_000_000, contextValues: Int = 100_000)"
+    },
+    {
+      "identifier": "s:6Liquid0A6LimitsV11sourceBytes06outputD014loopIterations12nestingDepth11renderSteps13contextValuesACSi_S5itcfc",
+      "path": [
+        "LiquidLimits",
+        "init(sourceBytes:outputBytes:loopIterations:nestingDepth:renderSteps:contextValues:)"
+      ],
+      "declaration": "init(sourceBytes: Int = 1_048_576, outputBytes: Int = 8_388_608, loopIterations: Int = 100_000, nestingDepth: Int = 64, renderSteps: Int = 1_000_000, contextValues: Int = 100_000)"
+    },
+    {
+      "identifier": "s:6Liquid0A6LimitsV11sourceBytesSivp",
+      "path": [
+        "LiquidLimits",
+        "sourceBytes"
+      ],
+      "declaration": "var sourceBytes: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A6LimitsV12nestingDepthSivp",
+      "path": [
+        "LiquidLimits",
+        "nestingDepth"
+      ],
+      "declaration": "var nestingDepth: Int { get set }"
+    },
+    {
+      "identifier": "s:6Liquid0A6LimitsV13contextValuesSivp",
+      "path": [
+        "LiquidLimits",
+        "contextValues"
+      ],
+      "declaration": "var contextValues: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A6LimitsV14loopIterationsSivp",
+      "path": [
+        "LiquidLimits",
+        "loopIterations"
+      ],
+      "declaration": "var loopIterations: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A6LimitsV14renderingDepthSivp",
+      "path": [
+        "LiquidLimits",
+        "renderingDepth"
+      ],
+      "declaration": "var renderingDepth: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A6LimitsV4siteACvpZ",
+      "path": [
+        "LiquidLimits",
+        "site"
+      ],
+      "declaration": "static let site: LiquidLimits"
+    },
+    {
+      "identifier": "s:6Liquid0A6LimitsV7defaultACvpZ",
+      "path": [
+        "LiquidLimits",
+        "default"
+      ],
+      "declaration": "static let `default`: LiquidLimits"
+    },
+    {
+      "identifier": "s:6Liquid0A6ObjectV",
+      "path": [
+        "LiquidObject"
+      ],
+      "declaration": "struct LiquidObject"
+    },
+    {
+      "identifier": "s:6Liquid0A6ObjectV17dictionaryLiteralACSS_AA0A5ValueOtd_tcfc",
+      "path": [
+        "LiquidObject",
+        "init(dictionaryLiteral:)"
+      ],
+      "declaration": "init(dictionaryLiteral elements: (String, LiquidValue)...)"
+    },
+    {
+      "identifier": "s:6Liquid0A6ObjectV5EntryV",
+      "path": [
+        "LiquidObject",
+        "Entry"
+      ],
+      "declaration": "struct Entry"
+    },
+    {
+      "identifier": "s:6Liquid0A6ObjectV5EntryV3keySSvp",
+      "path": [
+        "LiquidObject",
+        "Entry",
+        "key"
+      ],
+      "declaration": "let key: String"
+    },
+    {
+      "identifier": "s:6Liquid0A6ObjectV5EntryV5valueAA0A5ValueOvp",
+      "path": [
+        "LiquidObject",
+        "Entry",
+        "value"
+      ],
+      "declaration": "let value: LiquidValue"
+    },
+    {
+      "identifier": "s:6Liquid0A6ObjectV5EntryVyAESS_AA0A5ValueOtcfc",
+      "path": [
+        "LiquidObject",
+        "Entry",
+        "init(_:_:)"
+      ],
+      "declaration": "init(_ key: String, _ value: LiquidValue)"
+    },
+    {
+      "identifier": "s:6Liquid0A6ObjectV7entriesSayAC5EntryVGvp",
+      "path": [
+        "LiquidObject",
+        "entries"
+      ],
+      "declaration": "var entries: [Entry] { get }"
+    },
+    {
+      "identifier": "s:6Liquid0A6ObjectV8encoding7options7numbersACx_4JSON17JSONCodingOptionsVAA0A16JSONNumberPolicyVtKcSERzlufc",
+      "path": [
+        "LiquidObject",
+        "init(encoding:options:numbers:)"
+      ],
+      "declaration": "init(encoding value: some Encodable, options: JSONCodingOptions = .init(), numbers: LiquidJSONNumberPolicy = .standard) throws"
+    },
+    {
+      "identifier": "s:6Liquid0A6ObjectV_7numbersAC4JSON10JSONObjectV_AA0A16JSONNumberPolicyVtKcfc",
+      "path": [
+        "LiquidObject",
+        "init(_:numbers:)"
+      ],
+      "declaration": "init(_ json: JSONObject, numbers: LiquidJSONNumberPolicy = .standard) throws"
+    },
+    {
+      "identifier": "s:6Liquid0A6ObjectVyAA0A5ValueOSgSScip",
+      "path": [
+        "LiquidObject",
+        "subscript(_:)"
+      ],
+      "declaration": "subscript(key: String) -> LiquidValue? { get }"
+    },
+    {
+      "identifier": "s:6Liquid0A6ObjectVyACSayAC5EntryVGcfc",
+      "path": [
+        "LiquidObject",
+        "init(_:)"
+      ],
+      "declaration": "init(_ entries: [Entry] = [])"
+    },
+    {
+      "identifier": "s:6Liquid0A8HostNodeV",
+      "path": [
+        "LiquidHostNode"
+      ],
+      "declaration": "struct LiquidHostNode"
+    },
+    {
+      "identifier": "s:6Liquid0A8HostNodeV12integerValue10propertiesACs5Int64V_SayAA0abC8PropertyVGtcfc",
+      "path": [
+        "LiquidHostNode",
+        "init(integerValue:properties:)"
+      ],
+      "declaration": "init(integerValue: Int64, properties: [LiquidHostNodeProperty] = [])"
+    },
+    {
+      "identifier": "s:6Liquid0A8ResourceO",
+      "path": [
+        "LiquidResource"
+      ],
+      "declaration": "enum LiquidResource"
+    },
+    {
+      "identifier": "s:6Liquid0A8ResourceO11outputBytesyA2CmF",
+      "path": [
+        "LiquidResource",
+        "outputBytes"
+      ],
+      "declaration": "case outputBytes"
+    },
+    {
+      "identifier": "s:6Liquid0A8ResourceO11renderStepsyA2CmF",
+      "path": [
+        "LiquidResource",
+        "renderSteps"
+      ],
+      "declaration": "case renderSteps"
+    },
+    {
+      "identifier": "s:6Liquid0A8ResourceO11sourceBytesyA2CmF",
+      "path": [
+        "LiquidResource",
+        "sourceBytes"
+      ],
+      "declaration": "case sourceBytes"
+    },
+    {
+      "identifier": "s:6Liquid0A8ResourceO12nestingDepthyA2CmF",
+      "path": [
+        "LiquidResource",
+        "nestingDepth"
+      ],
+      "declaration": "case nestingDepth"
+    },
+    {
+      "identifier": "s:6Liquid0A8ResourceO13contextValuesyA2CmF",
+      "path": [
+        "LiquidResource",
+        "contextValues"
+      ],
+      "declaration": "case contextValues"
+    },
+    {
+      "identifier": "s:6Liquid0A8ResourceO14loopIterationsyA2CmF",
+      "path": [
+        "LiquidResource",
+        "loopIterations"
+      ],
+      "declaration": "case loopIterations"
+    },
+    {
+      "identifier": "s:6Liquid0A8ResourceO14renderingDepthyA2CmF",
+      "path": [
+        "LiquidResource",
+        "renderingDepth"
+      ],
+      "declaration": "case renderingDepth"
+    },
+    {
+      "identifier": "s:6Liquid0A8ResourceO15registryEntriesyA2CmF",
+      "path": [
+        "LiquidResource",
+        "registryEntries"
+      ],
+      "declaration": "case registryEntries"
+    },
+    {
+      "identifier": "s:6Liquid0A8ResourceO17registryNameBytesyA2CmF",
+      "path": [
+        "LiquidResource",
+        "registryNameBytes"
+      ],
+      "declaration": "case registryNameBytes"
+    },
+    {
+      "identifier": "s:6Liquid0A8ResourceO18registryNameLengthyA2CmF",
+      "path": [
+        "LiquidResource",
+        "registryNameLength"
+      ],
+      "declaration": "case registryNameLength"
+    },
+    {
+      "identifier": "s:6Liquid0A8ResourceO19dependencyNameBytesyA2CmF",
+      "path": [
+        "LiquidResource",
+        "dependencyNameBytes"
+      ],
+      "declaration": "case dependencyNameBytes"
+    },
+    {
+      "identifier": "s:6Liquid0A8ResourceO19dependencyTemplatesyA2CmF",
+      "path": [
+        "LiquidResource",
+        "dependencyTemplates"
+      ],
+      "declaration": "case dependencyTemplates"
+    },
+    {
+      "identifier": "s:6Liquid0A8ResourceO5otheryACSScACmF",
+      "path": [
+        "LiquidResource",
+        "other(_:)"
+      ],
+      "declaration": "case other(String)"
+    },
+    {
+      "identifier": "s:6Liquid0A8SourceIDO",
+      "path": [
+        "LiquidSourceID"
+      ],
+      "declaration": "enum LiquidSourceID"
+    },
+    {
+      "identifier": "s:6Liquid0A8SourceIDO4rootyA2CmF",
+      "path": [
+        "LiquidSourceID",
+        "root"
+      ],
+      "declaration": "case root"
+    },
+    {
+      "identifier": "s:6Liquid0A8SourceIDO7partialyACSScACmF",
+      "path": [
+        "LiquidSourceID",
+        "partial(_:)"
+      ],
+      "declaration": "case partial(String)"
+    },
+    {
+      "identifier": "s:6Liquid0A8TemplateV",
+      "path": [
+        "LiquidTemplate"
+      ],
+      "declaration": "struct LiquidTemplate"
+    },
+    {
+      "identifier": "s:6Liquid0A8TemplateV10syntaxModeAA0a6SyntaxD0Ovp",
+      "path": [
+        "LiquidTemplate",
+        "syntaxMode"
+      ],
+      "declaration": "let syntaxMode: LiquidSyntaxMode"
+    },
+    {
+      "identifier": "s:6Liquid0A8TemplateV16extensionProfileAA0a9ExtensionD0Ovp",
+      "path": [
+        "LiquidTemplate",
+        "extensionProfile"
+      ],
+      "declaration": "let extensionProfile: LiquidExtensionProfile"
+    },
+    {
+      "identifier": "s:6Liquid0A8TemplateV6sourceSSvp",
+      "path": [
+        "LiquidTemplate",
+        "source"
+      ],
+      "declaration": "let source: String"
+    },
+    {
+      "identifier": "s:6Liquid0A8TemplateV_10syntaxMode16extensionProfile6limitsACSS_AA0a6SyntaxD0OAA0a9ExtensionF0OAA0A6LimitsVtKcfc",
+      "path": [
+        "LiquidTemplate",
+        "init(_:syntaxMode:extensionProfile:limits:)"
+      ],
+      "declaration": "init(_ source: String, syntaxMode: LiquidSyntaxMode = .lax, extensionProfile: LiquidExtensionProfile, limits: LiquidLimits = .default) throws"
+    },
+    {
+      "identifier": "s:6Liquid0A8TemplateV_10syntaxMode6limitsACSS_AA0a6SyntaxD0OAA0A6LimitsVtKcfc",
+      "path": [
+        "LiquidTemplate",
+        "init(_:syntaxMode:limits:)"
+      ],
+      "declaration": "init(_ source: String, syntaxMode: LiquidSyntaxMode = .lax, limits: LiquidLimits = .default) throws"
+    },
+    {
+      "identifier": "s:6Liquid0A9JSONErrorV",
+      "path": [
+        "LiquidJSONError"
+      ],
+      "declaration": "struct LiquidJSONError"
+    },
+    {
+      "identifier": "s:6Liquid0A9JSONErrorV10byteOffsetSivp",
+      "path": [
+        "LiquidJSONError",
+        "byteOffset"
+      ],
+      "declaration": "let byteOffset: Int"
+    },
+    {
+      "identifier": "s:6Liquid0A9JSONErrorV11descriptionSSvp",
+      "path": [
+        "LiquidJSONError",
+        "description"
+      ],
+      "declaration": "var description: String { get }"
+    },
+    {
+      "identifier": "s:6Liquid0A9JSONErrorV4lineSiSgvp",
+      "path": [
+        "LiquidJSONError",
+        "line"
+      ],
+      "declaration": "let line: Int?"
+    },
+    {
+      "identifier": "s:6Liquid0A9JSONErrorV6columnSiSgvp",
+      "path": [
+        "LiquidJSONError",
+        "column"
+      ],
+      "declaration": "let column: Int?"
+    },
+    {
+      "identifier": "s:6Liquid0A9JSONErrorV7messageSSvp",
+      "path": [
+        "LiquidJSONError",
+        "message"
+      ],
+      "declaration": "let message: String"
+    },
+    {
+      "identifier": "s:6Liquid0A9JSONErrorV7pointerSSSgvp",
+      "path": [
+        "LiquidJSONError",
+        "pointer"
+      ],
+      "declaration": "let pointer: String?"
+    }
+  ]
+}

@@ -108,6 +108,7 @@ or `escape_once` when inserting text into HTML.
 - ``LiquidJSONError``
 - ``LiquidJSONNumberPolicy``
 - <doc:ValuesAndJSON>
+- <doc:JSONContexts>
 
 ### Operation behavior
 

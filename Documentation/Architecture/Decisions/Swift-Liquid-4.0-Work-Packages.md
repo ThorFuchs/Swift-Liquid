@@ -233,6 +233,21 @@ Scope: the semantic core of ADR-0001.
   - the new error fields;
   - CLI changes.
 
+- Status (2026-12-14): implemented. Findings:
+  - The baseline holds 422 declarations, extracted with Swift 6.4.2 from the WP5 head
+    (3a5d164); WP8 confirms it against the release commit.
+  - The diff is taken against 3.0.0, not 1.3.0: `Documentation/PublicAPI-3.0.0.json` was
+    extracted from the 3.0.0 tag. 3.0.0 kept every 1.3.0 declaration. Against 3.0.0, the
+    WP14 register missed three `Int64` changes (`LiquidHostIndexKey.integer`,
+    `LiquidHostNode.init(integerValue:properties:)`, `LiquidHostObject.init(_:numberValue:)`),
+    which the 1.3.0 baseline could not see; `REVIEWED_BREAKS` now lists all five.
+  - `JSON.init(_:limits:)` lives in the `Liquid@JSON` symbol graph, which the gate and
+    DocC did not read; both include Liquid's extension graphs now.
+  - On Linux, `Date` in precise identifiers is mangled through FoundationEssentials. The
+    catalog maps it to the Foundation spelling, so the docs lane passes on Linux too.
+  - Count-bearing documents updated from the native lane run: 494 functions, 2,558
+    parameterized cases, 34 thread-profile functions.
+
 ## WP7: Evidence and change register
 
 - `Documentation/Releases/4.0-Change-Register.md`, in the 3.0 format: every public change

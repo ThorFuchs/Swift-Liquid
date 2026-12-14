@@ -10,7 +10,8 @@ import tarfile
 import subprocess
 import sys
 from ci import ROOT, environment, swift
-from documentation_catalog import APPROVED_BREAKS, public_symbols, verify_comments, published_baseline, verify_public_baseline
+from documentation_catalog import (API_DIFF, api_diff, api_diff_markdown, extension_graphs, historical_baseline,
+                                   public_symbols, published_baseline, verify_comments, verify_public_baseline)
 from build_documentation_site import build_site, prepare_navigation_index
 from documentation_transport import ARCHIVE, DESCRIPTOR, pack_site
 
@@ -42,14 +43,22 @@ if graphs.exists():
     shutil.rmtree(graphs)
 graphs.mkdir(exist_ok=True)
 shutil.copyfile(graph, graphs / graph.name)
+for extension in extension_graphs(graph):
+    shutil.copyfile(extension, graphs / extension.name)
 symbols = json.loads(graph.read_text())['symbols']
 authored = public_symbols(graph)
 coverage = verify_comments(authored)
-compatibility = verify_public_baseline(authored, published_baseline(), APPROVED_BREAKS)
+compatibility = verify_public_baseline(authored, published_baseline())
+diff = api_diff(authored, historical_baseline())
+compatibility['apiDiff'] = {key: diff[key] for key in ('from', 'breaks', 'deprecations', 'errors')}
+compatibility['apiDiff']['additions'] = len(diff['additions'])
+if (ROOT / API_DIFF).read_text() != api_diff_markdown(diff):
+    diff['errors'].append(str(API_DIFF) + ' is stale; run Scripts/documentation_catalog.py --write-api-baseline')
 (output / 'coverage.json').write_text(json.dumps(coverage, indent=2) + '\n')
 (output / 'api-compatibility.json').write_text(json.dumps(compatibility, indent=2) + '\n')
-if coverage['errors'] or compatibility['errors']:
-    raise RuntimeError('Public documentation or 1.3.0 compatibility failure: ' + repr(coverage['errors'] + compatibility['errors']))
+if coverage['errors'] or compatibility['errors'] or diff['errors']:
+    raise RuntimeError('Public documentation or 4.0 API baseline failure: '
+                       + repr(coverage['errors'] + compatibility['errors'] + diff['errors']))
 run([sys.executable, '-B', 'Scripts/check_readme_examples.py'], 'readme-examples')
 tool = ['xcrun', 'docc'] if sys.platform == 'darwin' else ['docc']
 archive = output / 'Liquid.doccarchive'

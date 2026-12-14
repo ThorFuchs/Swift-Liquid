@@ -1,6 +1,6 @@
 # Swift-Liquid
 
-**Shopify Liquid templates for modern Swift. One library, one CLI, no package dependencies.**
+**Shopify Liquid templates for modern Swift. One library, one CLI, built on Swift-JSON.**
 
 Render HTML, email, Markdown and configuration files with typed values, reusable
 parsed templates and Swift 6 concurrency. Supply partials and application filters
@@ -23,6 +23,12 @@ compilation, the new typed report API and migration from 2.0.0. See the
 The documentation site tracks admitted `main` builds. Release assets include
 source, compiled DocC, qualification evidence and SHA-256 checksums bound to
 the exact version; documentation on a later branch is not part of an older tag.
+
+**Coming in 4.0 (on `main`, not released):** JSON contexts through
+[Swift-JSON](https://github.com/ThorFuchs/Swift-JSON), `Int64` integers on every
+platform, WebAssembly (WASI) support and raised Apple minimums. The
+[4.0 migration guide](Documentation/Releases/4.0-Migration.md) lists every change;
+the installation snippet below stays on 3.0.0 until 4.0.0 is published.
 
 **Start here:** [Installation](#installation) · [First render](#render-a-template) ·
 [Render reports](#request-a-render-report) · [CLI](#use-the-cli) ·
@@ -50,18 +56,18 @@ the exact version; documentation on a later branch is not part of an older tag.
 | --- | --- |
 | Swift tools and compiler | 6.4 or later |
 | Swift language mode | 6 |
-| Declared Apple minimums | macOS 14, iOS 17, tvOS 17, watchOS 10, visionOS 1 |
+| Declared Apple minimums | 3.0.0: macOS 14, iOS 17, tvOS 17, watchOS 10, visionOS 1. `main` (4.0): macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2 |
 | 3.0 correctness qualification | macOS ARM64, Ubuntu 24.04.5 LTS on x86_64 and ARM64, using Swift 6.4.2; four Apple simulator SDK compilation gates |
 | Package products | `Liquid` library and `liquid` executable |
-| Root package dependencies | None; Foundation comes from the platform SDK |
+| Root package dependencies | 3.0.0: none. `main` (4.0): [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON)'s `JSON` product only. Foundation comes from the platform SDK |
+| WebAssembly | `main` (4.0): `wasm32-unknown-wasip1` with the Swift 6.4.2 WASM SDK; library tests and the `liquid` CLI run under wasmtime in the required `Swift 6.4 / WASI` CI job. 3.0.0 makes no WASI claim |
 | License | Apache-2.0 original code, with retained upstream notices |
 
 The platform evidence is bound to the exact published 3.0.0 source in
 [PR #46](https://github.com/ThorFuchs/Swift-Liquid/pull/46). Simulator compilation
 does not establish device execution or runtime coverage on older Apple OS versions.
-WASI and browser execution are not qualified. The standalone schema qualification
-tool uses [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON); applications linking
-`Liquid` acquire no package dependencies.
+Browser execution is not qualified. Applications linking `Liquid` 3.0.0 acquire no
+package dependencies; from 4.0 they acquire Swift-JSON and nothing else.
 
 ## Installation
 

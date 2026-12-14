@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from documentation_catalog import public_symbols, verify_comments, verify_public_baseline, readme_examples
+from documentation_catalog import api_diff, canonical_identifier, public_symbols, verify_comments, verify_public_baseline, readme_examples
 from build_documentation_site import verify_site, verify_docc_routes, prepare_navigation_index
 
 
@@ -51,26 +51,43 @@ class DocumentationContractTests(unittest.TestCase):
         duplicate = copy.deepcopy(baseline); duplicate['declarations'] *= 2
         with self.assertRaises(ValueError): verify_public_baseline([symbol()], duplicate)
 
-    def test_approved_break_admits_only_its_exact_replacement(self):
-        baseline = {'release': '1.3.0', 'commit': 'published', 'declarations': [
+    def test_reviewed_break_admits_only_its_exact_replacement(self):
+        historical = {'release': '3.0.0', 'commit': 'published', 'declarations': [
             {'identifier': 'old', 'path': ['Example', 'integer(_:)'], 'declaration': 'case integer(Int)'}]}
-        approved = {'old': {'declaration': 'case integer(Int)', 'replacement': 'new',
+        reviewed = {'old': {'declaration': 'case integer(Int)', 'replacement': 'new',
                             'replacementDeclaration': 'case integer(Int64)', 'decision': 'ADR'}}
         item = symbol(); item['identifier']['precise'] = 'new'
         item['declarationFragments'][0]['spelling'] = 'case integer(Int64)'
-        report = verify_public_baseline([item], baseline, approved)
-        self.assertEqual(report['errors'], []); self.assertEqual(len(report['approvedBreaks']), 1)
-        self.assertTrue(verify_public_baseline([item], baseline, {})['errors'])
-        self.assertTrue(verify_public_baseline([], baseline, approved)['errors'])
+        report = api_diff([item], historical, reviewed)
+        self.assertEqual(report['errors'], []); self.assertEqual(len(report['breaks']), 1)
+        self.assertEqual(report['additions'], [])
+        self.assertTrue(api_diff([item], historical, {})['errors'])
+        self.assertTrue(api_diff([], historical, reviewed)['errors'])
         wrong = copy.deepcopy(item); wrong['declarationFragments'][0]['spelling'] = 'case integer(Int32)'
-        self.assertTrue(verify_public_baseline([wrong], baseline, approved)['errors'])
+        self.assertTrue(api_diff([wrong], historical, reviewed)['errors'])
         retained = symbol(); retained['identifier']['precise'] = 'old'
         retained['declarationFragments'][0]['spelling'] = 'case integer(Int)'
-        self.assertTrue(verify_public_baseline([retained, item], baseline, approved)['errors'])
-        foreign = {'absent': dict(approved['old'])}
-        self.assertTrue(verify_public_baseline([item, retained], baseline, foreign)['errors'])
-        mismatched = copy.deepcopy(approved); mismatched['old']['declaration'] = 'case integer(UInt)'
-        self.assertTrue(verify_public_baseline([item], baseline, mismatched)['errors'])
+        self.assertTrue(api_diff([retained, item], historical, reviewed)['errors'])
+        foreign = {'absent': dict(reviewed['old'])}
+        self.assertTrue(api_diff([item, retained], historical, foreign)['errors'])
+        mismatched = copy.deepcopy(reviewed); mismatched['old']['declaration'] = 'case integer(UInt)'
+        self.assertTrue(api_diff([item], historical, mismatched)['errors'])
+
+    def test_api_diff_lists_additions_and_deprecations(self):
+        historical = {'release': '3.0.0', 'commit': 'published', 'declarations': [
+            {'identifier': 'example', 'path': ['Example', 'init(value:)'], 'declaration': 'init(value: Int)'}]}
+        added = symbol(); added['identifier']['precise'] = 'added'; added['pathComponents'] = ['Example', 'init(text:)']
+        added['declarationFragments'][0]['spelling'] = 'init(text: String)'
+        deprecated = symbol(); deprecated['availability'] = [{'domain': '*', 'isUnconditionallyDeprecated': True, 'renamed': 'init(text:)'}]
+        report = api_diff([deprecated, added], historical, {})
+        self.assertEqual(report['errors'], [])
+        self.assertEqual([a['path'] for a in report['additions']], ['Example.init(text:)'])
+        self.assertEqual([(d['path'], d['renamed']) for d in report['deprecations']], [('Example.init(value:)', 'init(text:)')])
+
+    def test_linux_date_mangling_matches_the_published_spelling(self):
+        linux = 's:6Liquid0A6EngineV13referenceTime20FoundationEssentials4DateVSgvp'
+        self.assertEqual(canonical_identifier(linux), 's:6Liquid0A6EngineV13referenceTime10Foundation4DateVSgvp')
+        self.assertEqual(canonical_identifier('s:6Liquid0A5ValueO'), 's:6Liquid0A5ValueO')
 
     def test_observed_stored_limit_requires_the_exact_public_accessors(self):
         ident = 's:6Liquid0A6LimitsV12nestingDepthSivp'

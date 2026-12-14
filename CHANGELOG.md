@@ -72,6 +72,15 @@
   values and order are unchanged. Compact output (JSON diagnostics, text-mode lists)
   stays byte-identical. New `render --data-pointer POINTER` selects the context object
   inside `--data` by JSON Pointer (RFC 6901), for example `--data-pointer /site`.
+- 4.0 public API baseline and documentation (WP6): the docs lane now pins
+  `Documentation/PublicAPI-4.0.0.json` and checks a generated
+  [API diff against 3.0.0](Documentation/Releases/4.0-API-Diff.md). Every removed or
+  changed 3.0.0 declaration needs a reviewed entry; there are five, all `Int` to `Int64`
+  (ADR 0003). The gate covers extensions of other modules' types such as
+  `JSON.init(_:limits:)` and gives the same answer on Linux and macOS. New
+  [4.0 migration guide](Documentation/Releases/4.0-Migration.md) and DocC article
+  *JSON contexts*; README, package discovery, getting started and contributor rules
+  describe the Swift-JSON dependency, the 4.0 platform minimums and WASI on `main`.
 - The `liquid` CLI builds for WebAssembly (`wasm32-unknown-wasip1`, Swift 6.4.2 WASM SDK)
   without patches (WP15): it imports `WASILibc` where neither Darwin nor Glibc exists, and
   writes `--output` and `--metrics` files in place under WASI, which has no temporary

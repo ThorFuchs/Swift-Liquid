@@ -11,13 +11,18 @@ from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = Path('Examples/READMEConsumer/Sources/LiquidREADMEConsumer/main.swift')
-BASELINE = Path('Documentation/PublicAPI-1.3.0.json')
-BASELINE_SHA256 = '09271e97eeae6236ae1059325ec4b9ebffe39d12b4e8d7a2317c44cc90fc09ed'
-# Deliberate 4.0 breaks of the 1.3.0 baseline. Each entry names the exact published
-# declaration, its exact replacement and the decision that approved it. An entry only
-# admits that one replacement; a stale entry or any other change still fails. WP6
-# replaces this register with the 4.0 baseline and its reviewed diff.
-APPROVED_BREAKS = {
+BASELINE = Path('Documentation/PublicAPI-4.0.0.json')
+BASELINE_SHA256 = '4f11a7f39f65c3b7b28531356614cb78c5202169ae057ba7b8e19ad0550c2fdc'
+# The 4.0 API diff is computed against the 3.0.0 release, extracted from the 3.0.0 tag
+# (8a5d7eb) with Swift 6.4.2. 3.0.0 kept every 1.3.0 declaration (Documentation/PublicAPI-1.3.0.json
+# remains as the earlier record), so a review against 3.0.0 also covers 1.3.0.
+HISTORICAL_BASELINE = Path('Documentation/PublicAPI-3.0.0.json')
+HISTORICAL_BASELINE_SHA256 = 'a8acf722f76203ed022e11e75b13705e24112dcb3f1c4399ef140d4f0275e580'
+API_DIFF = Path('Documentation/Releases/4.0-API-Diff.md')
+# Reviewed 4.0 breaks of the 3.0.0 API. Every 3.0.0 declaration that 4.0 removes or
+# changes needs an entry naming its exact 3.0.0 declaration, its exact 4.0 replacement
+# and the approving decision. A missing, stale or mismatched entry fails the docs lane.
+REVIEWED_BREAKS = {
     's:6Liquid0A5ValueO7integeryACSicACmF': {
         'declaration': 'case integer(Int)',
         'replacement': 's:6Liquid0A5ValueO7integeryACs5Int64VcACmF',
@@ -30,15 +35,67 @@ APPROVED_BREAKS = {
         'replacementDeclaration': 'init(integerLiteral value: Int64)',
         'decision': 'ADR-0003 (D7, WP14): platform-independent Int64 integer domain',
     },
+    's:6Liquid0A10HostObjectV_11numberValueACSS_Sitcfc': {
+        'declaration': 'init(_ name: String, numberValue: Int)',
+        'replacement': 's:6Liquid0A10HostObjectV_11numberValueACSS_s5Int64Vtcfc',
+        'replacementDeclaration': 'init(_ name: String, numberValue: Int64)',
+        'decision': 'ADR-0003 (D7, WP14): platform-independent Int64 integer domain',
+    },
+    's:6Liquid0A12HostIndexKeyO7integeryACSicACmF': {
+        'declaration': 'case integer(Int)',
+        'replacement': 's:6Liquid0A12HostIndexKeyO7integeryACs5Int64VcACmF',
+        'replacementDeclaration': 'case integer(Int64)',
+        'decision': 'ADR-0003 (D7, WP14): platform-independent Int64 integer domain',
+    },
+    's:6Liquid0A8HostNodeV12integerValue10propertiesACSi_SayAA0abC8PropertyVGtcfc': {
+        'declaration': 'init(integerValue: Int, properties: [LiquidHostNodeProperty] = [])',
+        'replacement': 's:6Liquid0A8HostNodeV12integerValue10propertiesACs5Int64V_SayAA0abC8PropertyVGtcfc',
+        'replacementDeclaration': 'init(integerValue: Int64, properties: [LiquidHostNodeProperty] = [])',
+        'decision': 'ADR-0003 (D7, WP14): platform-independent Int64 integer domain',
+    },
 }
+
+
+def canonical_identifier(identifier):
+    """Spell `Date` as macOS mangles it. Linux Foundation re-exports it from
+    FoundationEssentials, which changes the precise identifier but not the API."""
+    return identifier.replace('20FoundationEssentials4DateV', '10Foundation4DateV')
+
+
+def declaration_text(symbol):
+    return ''.join(f['spelling'] for f in symbol['declarationFragments'])
+
+
+def same_declaration(identifier, published, current):
+    """Exact equality, except that Swift 6.4's symbol graph prints the stored
+    `LiquidLimits.nestingDepth` (which has observers) with explicit accessors."""
+    if published == current:
+        return True
+    stored, accessors = 'var nestingDepth: Int', 'var nestingDepth: Int { get set }'
+    return identifier == 's:6Liquid0A6LimitsV12nestingDepthSivp' and {published, current} == {stored, accessors}
+
+
+def is_deprecated(symbol):
+    return any(a.get('isUnconditionallyDeprecated') or 'deprecated' in a for a in symbol.get('availability', []))
+
+
+def extension_graphs(graph):
+    """Liquid's extensions of other modules' types, such as `JSON.init(_:limits:)`."""
+    return sorted(graph.parent.glob('Liquid@*.symbols.json'))
 
 
 def public_symbols(graph, root=ROOT):
     data = json.loads(graph.read_text())
     if data.get('module', {}).get('name') != 'Liquid':
         raise ValueError('Expected the Liquid compiler symbol graph')
+    entries = list(data['symbols'])
+    for extension in extension_graphs(graph):
+        extra = json.loads(extension.read_text())
+        if extra.get('module', {}).get('name') != 'Liquid':
+            raise ValueError('Expected a Liquid extension symbol graph: ' + extension.name)
+        entries += extra['symbols']
     symbols = {}
-    for symbol in data['symbols']:
+    for symbol in entries:
         location = symbol.get('location')
         if not location or symbol['kind']['identifier'] == 'swift.extension':
             continue  # Compiler synthesis and extension containers are not authored declarations.
@@ -48,6 +105,7 @@ def public_symbols(graph, root=ROOT):
             raise ValueError('Public declaration outside Liquid sources: ' + str(relative))
         if symbol['accessLevel'] != 'public':
             raise ValueError('Non-public declaration in public graph')
+        symbol['identifier']['precise'] = canonical_identifier(symbol['identifier']['precise'])
         symbols[symbol['identifier']['precise']] = symbol
     if not symbols:
         raise ValueError('No authored public Liquid declarations')
@@ -69,50 +127,105 @@ def verify_comments(symbols):
             'policy': 'Summaries and named parameters on every authored public declaration; synthesis and extension containers excluded.'}
 
 
-def verify_public_baseline(symbols, baseline, approved={}):
+def verify_public_baseline(symbols, baseline):
+    """Published declarations must stay unchanged; compatible additions are allowed."""
     declarations = baseline.get('declarations', [])
     if not declarations or len({s['identifier'] for s in declarations}) != len(declarations):
         raise ValueError('Empty or duplicate published public API baseline')
-    current = {s['identifier']['precise']: ''.join(f['spelling'] for f in s['declarationFragments']) for s in symbols}
-    errors, admitted = [], []
-    published = {s['identifier']: s for s in declarations}
-    for identifier, entry in approved.items():
-        if identifier not in published or published[identifier]['declaration'] != entry['declaration']:
-            errors.append(identifier + ': approved break does not name a published declaration')
+    current = {s['identifier']['precise']: declaration_text(s) for s in symbols}
+    errors = []
     for symbol in declarations:
         label = '.'.join(symbol['path'])
-        entry = approved.get(symbol['identifier'])
-        if entry and symbol['identifier'] not in current and entry['declaration'] == symbol['declaration']:
-            if current.get(entry['replacement']) == entry['replacementDeclaration']:
-                admitted.append({'path': label, 'from': entry['declaration'],
-                                 'to': entry['replacementDeclaration'], 'decision': entry['decision']})
-            else:
-                errors.append(label + ': approved replacement absent or changed')
-        elif entry:
-            errors.append(label + ': approved break is stale')
-        elif symbol['identifier'] not in current:
+        if symbol['identifier'] not in current:
             errors.append(label + ': published declaration removed')
-        elif current[symbol['identifier']] != symbol['declaration']:
-            # Swift 6.4's symbol graph prints stored properties with observers
-            # as explicit get/set accessors. This specific property retains its
-            # stored declaration, type and both public accessors.
-            observed_stored_property = (
-                symbol['identifier'] == 's:6Liquid0A6LimitsV12nestingDepthSivp'
-                and symbol['declaration'] == 'var nestingDepth: Int'
-                and current[symbol['identifier']] == 'var nestingDepth: Int { get set }'
-            )
-            if not observed_stored_property:
-                errors.append(label + ': published declaration changed')
+        elif not same_declaration(symbol['identifier'], symbol['declaration'], current[symbol['identifier']]):
+            errors.append(label + ': published declaration changed')
     return {'baselineRelease': baseline['release'], 'baselineCommit': baseline['commit'],
             'baselineDeclarations': len(declarations), 'currentDeclarations': len(symbols),
-            'approvedBreaks': admitted, 'errors': errors}
+            'errors': errors}
+
+
+def api_diff(symbols, historical, reviewed=REVIEWED_BREAKS):
+    """The 4.0 API relative to 3.0.0: additions, deprecations and reviewed breaks."""
+    current = {s['identifier']['precise']: s for s in symbols}
+    published = {s['identifier']: s for s in historical['declarations']}
+    errors, breaks = [], []
+    for identifier, entry in reviewed.items():
+        if identifier not in published or published[identifier]['declaration'] != entry['declaration']:
+            errors.append(identifier + ': reviewed break does not name a published declaration')
+    replacements = set()
+    for identifier, symbol in published.items():
+        label = '.'.join(symbol['path'])
+        now = current.get(identifier)
+        if now and same_declaration(identifier, symbol['declaration'], declaration_text(now)):
+            if identifier in reviewed:
+                errors.append(label + ': reviewed break is stale')
+            continue
+        entry = reviewed.get(identifier)
+        if not entry:
+            errors.append(label + (': published declaration changed' if now else ': published declaration removed') + ' without a reviewed break')
+            continue
+        replacement = current.get(entry['replacement'])
+        if now or not replacement or declaration_text(replacement) != entry['replacementDeclaration']:
+            errors.append(label + ': reviewed replacement absent or changed')
+            continue
+        replacements.add(entry['replacement'])
+        breaks.append({'path': label, 'from': entry['declaration'], 'to': entry['replacementDeclaration'],
+                       'decision': entry['decision']})
+    additions = [{'path': '.'.join(s['pathComponents']), 'declaration': declaration_text(s)}
+                 for i, s in current.items() if i not in published and i not in replacements]
+    deprecations = [{'path': '.'.join(s['pathComponents']), 'declaration': declaration_text(s),
+                     'renamed': next((a.get('renamed') for a in s.get('availability', []) if a.get('renamed')), None)}
+                    for s in symbols if is_deprecated(s)]
+    key = lambda item: (item['path'], item['declaration' if 'declaration' in item else 'from'])
+    return {'from': historical['release'], 'breaks': sorted(breaks, key=key),
+            'additions': sorted(additions, key=key), 'deprecations': sorted(deprecations, key=key),
+            'errors': errors}
+
+
+def api_diff_markdown(diff):
+    """The reviewed diff document. Behavior changes live in the migration guide."""
+    def code(text):
+        return '`` ' + text + ' ``' if '`' in text else '`' + text + '`'
+    lines = ['# Swift-Liquid 4.0 public API diff', '',
+             'Generated by `python3 -B Scripts/documentation_catalog.py --write-api-baseline` from the',
+             'authored public declarations of the `Liquid` module, compared with the pinned ' + diff['from'],
+             'baseline. The documentation lane fails when this file is stale. Behavior changes that keep',
+             'their declarations are described in the [4.0 migration guide](4.0-Migration.md).', '',
+             f"Summary: {len(diff['breaks'])} reviewed breaks, {len(diff['deprecations'])} deprecation(s), "
+             f"{len(diff['additions'])} additions.", '', '## Reviewed breaks', '',
+             '| Declaration | ' + diff['from'] + ' | 4.0 | Decision |', '| --- | --- | --- | --- |']
+    lines += [f"| {code(b['path'])} | {code(b['from'])} | {code(b['to'])} | {b['decision']} |" for b in diff['breaks']]
+    lines += ['', '## Deprecations', '', '| Declaration | Replacement |', '| --- | --- |']
+    lines += [f"| {code(d['path'])}: {code(d['declaration'])} | {code(d['renamed']) if d['renamed'] else 'none'} |"
+              for d in diff['deprecations']]
+    lines += ['', '## Additions', '', '| Declaration | Signature |', '| --- | --- |']
+    lines += [f"| {code(a['path'])} | {code(a['declaration'])} |" for a in diff['additions']]
+    return '\n'.join(lines) + '\n'
+
+
+def baseline_document(symbols, release, commit, graph_sha256):
+    return {'schemaVersion': 1, 'release': release, 'commit': commit, 'sourceGraphSHA256': graph_sha256,
+            'policy': 'Authored public declarations only; compiler synthesis and extension containers excluded. '
+                      'Date identifiers use the Foundation (macOS) mangling on every platform. Compatible '
+                      'additions are allowed; published declarations must remain unchanged.',
+            'declarations': [{'identifier': s['identifier']['precise'], 'path': s['pathComponents'],
+                              'declaration': declaration_text(s)} for s in symbols]}
+
+
+def pinned(path, digest, label):
+    raw = (ROOT / path).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != digest:
+        raise ValueError('Published ' + label + ' API baseline changed')
+    return json.loads(raw)
 
 
 def published_baseline():
-    raw = (ROOT / BASELINE).read_bytes()
-    if hashlib.sha256(raw).hexdigest() != BASELINE_SHA256:
-        raise ValueError('Published 1.3.0 API baseline changed')
-    return json.loads(raw)
+    return pinned(BASELINE, BASELINE_SHA256, '4.0.0')
+
+
+def historical_baseline():
+    return pinned(HISTORICAL_BASELINE, HISTORICAL_BASELINE_SHA256, '3.0.0')
 
 
 def readme_examples(text):
@@ -146,8 +259,26 @@ def readme_examples(text):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--write-readme-examples', action='store_true', required=True)
-    parser.parse_args()
-    source, count, _ = readme_examples((ROOT / 'README.md').read_text())
-    (ROOT / EXAMPLE).write_text(source)
-    print(f'Wrote {count} README examples to {EXAMPLE}')
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--write-readme-examples', action='store_true')
+    mode.add_argument('--write-api-baseline', metavar='GRAPH', type=Path,
+                      help='write the 4.0.0 baseline and API diff from a Liquid.symbols.json graph')
+    parser.add_argument('--commit', help='source commit the graph was built from')
+    arguments = parser.parse_args()
+    if arguments.write_readme_examples:
+        source, count, _ = readme_examples((ROOT / 'README.md').read_text())
+        (ROOT / EXAMPLE).write_text(source)
+        print(f'Wrote {count} README examples to {EXAMPLE}')
+    else:
+        if not arguments.commit:
+            parser.error('--write-api-baseline requires --commit')
+        symbols = public_symbols(arguments.write_api_baseline)
+        diff = api_diff(symbols, historical_baseline())
+        if diff['errors']:
+            raise SystemExit('Unreviewed 3.0.0 changes: ' + repr(diff['errors']))
+        digest = hashlib.sha256(arguments.write_api_baseline.read_bytes()).hexdigest()
+        document = baseline_document(symbols, '4.0.0', arguments.commit, digest)
+        raw = (json.dumps(document, indent=2, ensure_ascii=False) + '\n').encode()
+        (ROOT / BASELINE).write_bytes(raw)
+        (ROOT / API_DIFF).write_text(api_diff_markdown(diff))
+        print(f'Wrote {len(symbols)} declarations to {BASELINE} (sha256 {hashlib.sha256(raw).hexdigest()}) and {API_DIFF}')

@@ -31,7 +31,7 @@ method name does not establish identical language behavior: the broader
 | Observe work | Opt-in `renderWithMetrics` reports durations and charged logical budgets. Quotas are not RSS or wall-clock guarantees. Peer profiling/limit units are not interchangeable. LQ1 performs no competitive timing. |
 | Deliver output | The public render result is a complete String; no synchronous or streaming render API. Streaming adapters need cancellation, backpressure and output-completion contracts before adoption. |
 | Insert untrusted text into HTML | Use `escape` or `escape_once` for the intended HTML context. Output is not autoescaped; filters are not a universal sanitizer for URL, JavaScript or CSS contexts. Ruby/Python/LiquidJS/Fluid encoding options do not establish a shared default security policy. |
-| Deploy Swift code | Tools/compiler 6.4+, language mode 6; macOS 14, iOS 17, tvOS 17, watchOS 10, visionOS 1 minima. Native qualification is macOS 27, with four simulator compilation gates. Device execution, Linux and WASI runtime support are not established by this wave. |
+| Deploy Swift code | Tools/compiler 6.4+, language mode 6; macOS 14, iOS 17, tvOS 17, watchOS 10, visionOS 1 minima (3.0.0; 4.0 raises them to macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2). Native qualification is macOS 27, with four simulator compilation gates. Device execution, Linux and WASI runtime support are not established by this wave; Linux and WASI CI qualification arrived later (see [package discovery](../PackageDiscovery.md#platform-claims)). |
 
 ## Read the evidence grade
 
