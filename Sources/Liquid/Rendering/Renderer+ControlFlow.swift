@@ -107,14 +107,15 @@ extension Renderer {
         index: Int, lastIndex: Int, itemCount: Int,
         name: String, parentForloop: Any?
     ) -> [String: Any] {
+        // Loop positions are native counts; the record exposes them as Liquid integers.
         var forloop: [String: Any] = [
-            "index": index + 1,
-            "index0": index,
+            "index": (index + 1).liquidInteger,
+            "index0": index.liquidInteger,
             "first": index == 0,
             "last": index == lastIndex,
-            "length": itemCount,
-            "rindex": itemCount - index,
-            "rindex0": lastIndex - index,
+            "length": itemCount.liquidInteger,
+            "rindex": (itemCount - index).liquidInteger,
+            "rindex0": (lastIndex - index).liquidInteger,
             "name": name,
         ]
         if let parentForloop {
@@ -136,18 +137,18 @@ extension Renderer {
         colIndex: Int, columnCount: Int, rowIndex: Int
     ) -> [String: Any] {
         [
-            "col": colIndex + 1,
-            "col0": colIndex,
+            "col": (colIndex + 1).liquidInteger,
+            "col0": colIndex.liquidInteger,
             "col_first": colIndex == 0,
             "col_last": colIndex == columnCount - 1,
             "first": index == 0,
             "last": index == lastIndex,
-            "index": index + 1,
-            "index0": index,
-            "length": itemCount,
-            "rindex": itemCount - index,
-            "rindex0": lastIndex - index,
-            "row": rowIndex + 1,
+            "index": (index + 1).liquidInteger,
+            "index0": index.liquidInteger,
+            "length": itemCount.liquidInteger,
+            "rindex": (itemCount - index).liquidInteger,
+            "rindex0": (lastIndex - index).liquidInteger,
+            "row": (rowIndex + 1).liquidInteger,
         ]
     }
 
@@ -183,15 +184,15 @@ extension Renderer {
         // Determine offset
         var offset = 0
         if params.offsetContinue {
-            offset = context.getCounter(collectionKey) ?? 0
+            offset = context.getCounter(collectionKey)?.clampedCount ?? 0
         } else if let paramOffset = params.offset {
             offset = paramOffset
         } else if let offsetExpr = params.offsetExpression {
             // Runtime evaluation of offset expression (e.g., limit: my_var)
             let offsetValue = systemPrimary(try await evaluateExpression(offsetExpr))
-            if let intVal = offsetValue as? Int { offset = intVal }
-            else if let dblVal = offsetValue as? Double { offset = try checkedInteger(dblVal) }
-            else if let strVal = offsetValue as? String, let intVal = Int(strVal) { offset = intVal }
+            if let intVal = offsetValue as? Int64 { offset = intVal.clampedCount }
+            else if let dblVal = offsetValue as? Double { offset = try checkedInteger(dblVal).clampedCount }
+            else if let strVal = offsetValue as? String, let intVal = Int64(strVal) { offset = intVal.clampedCount }
             else if !(offsetValue is NSNull) {
                 throw RenderError.custom("invalid integer")
             }
@@ -204,9 +205,9 @@ extension Renderer {
         var resolvedLimit = params.limit
         if resolvedLimit == nil, let limitExpr = params.limitExpression {
             let limitValue = systemPrimary(try await evaluateExpression(limitExpr))
-            if let intVal = limitValue as? Int { resolvedLimit = intVal }
-            else if let dblVal = limitValue as? Double { resolvedLimit = try checkedInteger(dblVal) }
-            else if let strVal = limitValue as? String, let intVal = Int(strVal) { resolvedLimit = intVal }
+            if let intVal = limitValue as? Int64 { resolvedLimit = intVal.clampedCount }
+            else if let dblVal = limitValue as? Double { resolvedLimit = try checkedInteger(dblVal).clampedCount }
+            else if let strVal = limitValue as? String, let intVal = Int64(strVal) { resolvedLimit = intVal.clampedCount }
             else if !(limitValue is NSNull) {
                 throw RenderError.custom("invalid integer")
             }
@@ -219,7 +220,7 @@ extension Renderer {
         }
 
         // Store the continue offset for future loops (offset + items actually iterated)
-        context.setCounter(collectionKey, value: offset + items.count)
+        context.setCounter(collectionKey, value: (offset + items.count).liquidInteger)
 
         // Apply reversed
         if params.reversed {
@@ -395,12 +396,12 @@ extension Renderer {
                     index += 1
                 }
                 guard index > firstDigit else { return 0 }
-                guard let number = Int(String(decoding: bytes[start..<index], as: UTF8.self)) else {
+                guard let number = Int64(String(decoding: bytes[start..<index], as: UTF8.self)) else {
                     throw LiquidError.invalidValue("Table row integer is outside the supported range")
                 }
-                return number
+                return number.clampedCount
             }
-            if let number = integerValue(value) { return number }
+            if let number = integerValue(value) { return number.clampedCount }
             throw RenderError.custom("invalid integer")
         }
         let offset: Int? = if let expression = params.offset { try await tableInteger(expression) } else { nil }
@@ -649,7 +650,7 @@ extension Renderer {
         let counterKey = "__cycle_\(cycleKey)"
         let currentIndex = usesSiteCounter
             ? context.getCycleCounter(site) ?? 0
-            : context.getCounter(counterKey) ?? 0
+            : context.getCounter(counterKey)?.clampedCount ?? 0
 
         // Ruby Liquid behavior: use counter as direct index into CURRENT items array
         // If out of bounds → output nothing. Reset to 0 when counter >= items.count.
@@ -669,7 +670,7 @@ extension Renderer {
         if usesSiteCounter {
             context.setCycleCounter(site, value: nextIndex)
         } else {
-            context.setCounter(counterKey, value: nextIndex)
+            context.setCounter(counterKey, value: nextIndex.liquidInteger)
         }
 
         return result

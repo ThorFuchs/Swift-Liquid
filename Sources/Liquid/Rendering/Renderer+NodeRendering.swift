@@ -475,7 +475,7 @@ extension Renderer {
             output.append(safeHTML.value)
         case let num as Double:
             output.append(formatDouble(num))
-        case let num as Int:
+        case let num as Int64:
             output.append(String(num))
         case let bool as Bool:
             output.append(bool ? "true" : "false")

@@ -14,7 +14,7 @@ private struct DateCase: Sendable, CustomTestStringConvertible {
 
 private enum DateCases {
     static func load(_ name: String) throws -> [DateCase] {
-        guard let url = Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Fixtures"),
+        guard let url = fixtureURL(name),
               case .object(let root) = try LiquidValue(json: String(contentsOf: url, encoding: .utf8)),
               case .array(let cases) = root["tests"] else { throw CocoaError(.fileReadCorruptFile) }
         return try cases.map { value in
@@ -52,7 +52,7 @@ private func rubyDateGrammar(_ fixtureIndex: Int) throws {
     let fields = try parser.parse()
     var actual: [String: LiquidValue] = [:]
     let numbers: [(String, Int?)] = [("year", fields.year), ("mon", fields.month), ("mday", fields.day), ("yday", fields.ordinal), ("hour", fields.hour), ("min", fields.minute), ("sec", fields.second)]
-    for (key, value) in numbers { if let value { actual[key] = .integer(value) } }
+    for (key, value) in numbers { if let value { actual[key] = .integer(Int64(value)) } }
     if let zone = fields.zone { actual["zone"] = .string(zone) }
     if var fraction = fields.fraction {
         while fraction.last == "0" { fraction.removeLast() }

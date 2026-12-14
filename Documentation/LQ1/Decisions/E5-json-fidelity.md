@@ -2,6 +2,9 @@
 
 Status: design study; deferred. Signed **Codex, 2026-10-15**; maintainer review pending.
 
+> Superseded on 2026-12-13 by [ADR 0001](../../Architecture/Decisions/ADR-0001-Swift-JSON-Core-Dependency.md):
+> Swift-JSON becomes a core dependency in 4.0. The fidelity requirements below remain in force.
+
 Problem: the public Liquid value domain is native Int plus finite binary Double.
 Swift-JSON has richer JSON and JSON Schema capabilities, but importing it cannot
 make Liquid arithmetic arbitrary precision. Preserve zero core dependencies.

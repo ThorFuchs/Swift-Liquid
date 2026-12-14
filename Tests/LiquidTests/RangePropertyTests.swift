@@ -37,7 +37,7 @@ private let rangePropertyControls: [RangePropertyControl] = [
 
 private let rangePropertySource = "{% assign r = (lower..upper) %}{{ r.first }}|{{ r.last }}|{{ r.size }}"
 
-@Suite("Range property commands", .timeLimit(.minutes(1)))
+@Suite("Range property commands", .liquidTimeLimit(.minutes(1)))
 struct RangePropertyTests {
     @Test(arguments: [LiquidSyntaxMode.lax, .strict, .strict2])
     func rangePropertiesMatchPinnedRubyAcrossPolicies(mode: LiquidSyntaxMode) async throws {
@@ -129,7 +129,7 @@ struct RangePropertyTests {
                     let lower = index - 12
                     let upper = index % 2 == 0 ? lower + 3 : lower - 1
                     let expected = "\(lower)|\(upper)|\(index % 2 == 0 ? 4 : 0)"
-                    let context: LiquidObject = ["lower": .integer(lower), "upper": .integer(upper)]
+                    let context: LiquidObject = ["lower": .integer(Int64(lower)), "upper": .integer(Int64(upper))]
                     #expect(try await engine.render(parsed, context: context) == expected)
                     #expect(try await engine.renderWithDiagnostics(parsed, context: context).output == expected)
                     #expect(try await engine.renderWithMetrics(parsed, context: context).output == expected)

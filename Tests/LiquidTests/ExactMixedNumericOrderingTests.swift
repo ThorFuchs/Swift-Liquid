@@ -5,26 +5,26 @@ import Testing
 
 @Suite("Exact mixed numeric ordering")
 struct ExactMixedNumericOrderingTests {
-    // Integral values remain Int and floating operands are constructed from their
+    // Integral values remain Int64 and floating operands are constructed from their
     // exact IEEE 754 bits, without transporting them through a JSON number.
     @Test func exactBoundariesAndFractions() throws {
-        let pairs: [(Int, UInt64, Int)] = [
+        let pairs: [(Int64, UInt64, Int)] = [
             (9_007_199_254_740_991, 0x4340_0000_0000_0000, -1),
             (9_007_199_254_740_992, 0x4340_0000_0000_0000, 0),
             (9_007_199_254_740_993, 0x4340_0000_0000_0000, 1),
             (-9_007_199_254_740_991, 0xc340_0000_0000_0000, 1),
             (-9_007_199_254_740_992, 0xc340_0000_0000_0000, 0),
             (-9_007_199_254_740_993, 0xc340_0000_0000_0000, -1),
-            (Int.max, 0x43e0_0000_0000_0000, -1),
-            (Int.min, 0xc3e0_0000_0000_0000, 0),
-            (Int.min + 1, 0xc3e0_0000_0000_0000, 1),
+            (Int64.max, 0x43e0_0000_0000_0000, -1),
+            (Int64.min, 0xc3e0_0000_0000_0000, 0),
+            (Int64.min + 1, 0xc3e0_0000_0000_0000, 1),
             (1, 0x3ff8_0000_0000_0000, -1),
             (-1, 0xbff8_0000_0000_0000, 1),
             (0, 0x8000_0000_0000_0000, 0),
             (0, 0x0000_0000_0000_0001, -1),
             (0, 0x8000_0000_0000_0001, 1),
-            (Int.max, 0x7fef_ffff_ffff_ffff, -1),
-            (Int.min, 0xffef_ffff_ffff_ffff, 1),
+            (Int64.max, 0x7fef_ffff_ffff_ffff, -1),
+            (Int64.min, 0xffef_ffff_ffff_ffff, 1),
         ]
         let renderer = Renderer()
         for (integer, bits, expected) in pairs {
@@ -56,16 +56,16 @@ struct ExactMixedNumericOrderingTests {
 
     @Test func equalityAndTypeBoundaries() throws {
         let renderer = Renderer()
-        #expect(try !renderer.isEqual(true, 1))
-        #expect(try !renderer.isEqual(false, 0))
-        #expect(try !renderer.isEqual("1", 1))
-        #expect(try !renderer.isLess(true, 1))
-        #expect(try !renderer.isGreaterEqual(false, 0))
-        #expect(throws: (any Error).self) { try renderer.compareValues(1, "1") }
-        #expect(try renderer.isEqual([1, "é"] as [Any], [1.0, "é"] as [Any]))
-        #expect(try !renderer.isEqual([1, "é"] as [Any], [1.0, "e\u{301}"] as [Any]))
-        #expect(RuntimeEqualityKey.make([1, "x"] as [Any]) == RuntimeEqualityKey.make([1.0, "x"] as [Any]))
-        #expect(Set([RuntimeEqualityKey.make([1, "x"] as [Any])!, RuntimeEqualityKey.make([1.0, "x"] as [Any])!]).count == 1)
+        #expect(try !renderer.isEqual(true, Int64(1)))
+        #expect(try !renderer.isEqual(false, Int64(0)))
+        #expect(try !renderer.isEqual("1", Int64(1)))
+        #expect(try !renderer.isLess(true, Int64(1)))
+        #expect(try !renderer.isGreaterEqual(false, Int64(0)))
+        #expect(throws: (any Error).self) { try renderer.compareValues(Int64(1), "1") }
+        #expect(try renderer.isEqual([Int64(1), "é"] as [Any], [1.0, "é"] as [Any]))
+        #expect(try !renderer.isEqual([Int64(1), "é"] as [Any], [1.0, "e\u{301}"] as [Any]))
+        #expect(RuntimeEqualityKey.make([Int64(1), "x"] as [Any]) == RuntimeEqualityKey.make([1.0, "x"] as [Any]))
+        #expect(Set([RuntimeEqualityKey.make([Int64(1), "x"] as [Any])!, RuntimeEqualityKey.make([1.0, "x"] as [Any])!]).count == 1)
     }
 
     @Test func existingNonFiniteBehavior() throws {
@@ -73,10 +73,10 @@ struct ExactMixedNumericOrderingTests {
         let positive = RuntimeNonFinite(value: .infinity)
         let negative = RuntimeNonFinite(value: -.infinity)
         let nan = RuntimeNonFinite(value: .nan)
-        #expect(try renderer.isGreater(positive, Int.max))
-        #expect(try renderer.isLess(negative, Int.min))
-        #expect(try !renderer.isLess(nan, 0))
-        #expect(try !renderer.isGreaterEqual(nan, 0))
+        #expect(try renderer.isGreater(positive, Int64.max))
+        #expect(try renderer.isLess(negative, Int64.min))
+        #expect(try !renderer.isLess(nan, Int64(0)))
+        #expect(try !renderer.isGreaterEqual(nan, Int64(0)))
         #expect(try !renderer.isEqual(nan, nan))
     }
 

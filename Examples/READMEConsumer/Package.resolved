@@ -1,0 +1,15 @@
+{
+  "originHash" : "b3c1d97fc6e2a45eed0c99e6d738b77c4803a258e11f1eff06c57e5869f39f9b",
+  "pins" : [
+    {
+      "identity" : "swift-json",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ThorFuchs/Swift-JSON.git",
+      "state" : {
+        "revision" : "1b3202a7f5c9adcaf21a8aa5c2303eacea5d01de",
+        "version" : "1.12.1"
+      }
+    }
+  ],
+  "version" : 3
+}

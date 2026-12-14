@@ -66,25 +66,25 @@ internal func renderStrftime(_ format: String, date: LiquidDate, budget: Runtime
             try append(String(symbols[start..<index])); continue
         }
         var value: String, defaultWidth = 0, defaultPadding = Padding.space
-        var numeric: Int?
+        var numeric: Int64?
         switch directive {
-        case "Y": numeric = parts.year; defaultWidth = 4
-        case "y": numeric = parts.year % 100; defaultWidth = 2
-        case "C": numeric = parts.year / 100; defaultWidth = 2
-        case "m": numeric = parts.month; defaultWidth = 2
-        case "d", "e": numeric = parts.day; defaultWidth = 2
-        case "H", "k": numeric = parts.hour; defaultWidth = 2
-        case "I", "l": numeric = hour12; defaultWidth = 2
-        case "M": numeric = parts.minute; defaultWidth = 2
-        case "S": numeric = parts.second; defaultWidth = 2
-        case "j": numeric = parts.ordinal; defaultWidth = 3
-        case "w": numeric = parts.weekday
-        case "u": numeric = parts.weekday == 0 ? 7 : parts.weekday
-        case "V": numeric = parts.isoWeek; defaultWidth = 2
-        case "G": numeric = parts.isoYear; defaultWidth = 4
-        case "g": numeric = parts.isoYear % 100; defaultWidth = 2
-        case "U": numeric = (parts.ordinal - 1 + 7 - parts.weekday) / 7; defaultWidth = 2
-        case "W": numeric = (parts.ordinal - 1 + 7 - (parts.weekday + 6) % 7) / 7; defaultWidth = 2
+        case "Y": numeric = Int64(parts.year); defaultWidth = 4
+        case "y": numeric = Int64(parts.year % 100); defaultWidth = 2
+        case "C": numeric = Int64(parts.year / 100); defaultWidth = 2
+        case "m": numeric = Int64(parts.month); defaultWidth = 2
+        case "d", "e": numeric = Int64(parts.day); defaultWidth = 2
+        case "H", "k": numeric = Int64(parts.hour); defaultWidth = 2
+        case "I", "l": numeric = Int64(hour12); defaultWidth = 2
+        case "M": numeric = Int64(parts.minute); defaultWidth = 2
+        case "S": numeric = Int64(parts.second); defaultWidth = 2
+        case "j": numeric = Int64(parts.ordinal); defaultWidth = 3
+        case "w": numeric = Int64(parts.weekday)
+        case "u": numeric = Int64(parts.weekday == 0 ? 7 : parts.weekday)
+        case "V": numeric = Int64(parts.isoWeek); defaultWidth = 2
+        case "G": numeric = Int64(parts.isoYear); defaultWidth = 4
+        case "g": numeric = Int64(parts.isoYear % 100); defaultWidth = 2
+        case "U": numeric = Int64((parts.ordinal - 1 + 7 - parts.weekday) / 7); defaultWidth = 2
+        case "W": numeric = Int64((parts.ordinal - 1 + 7 - (parts.weekday + 6) % 7) / 7); defaultWidth = 2
         case "s": numeric = date.seconds
         default: break
         }

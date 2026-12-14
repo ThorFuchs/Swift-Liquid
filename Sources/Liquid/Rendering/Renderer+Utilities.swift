@@ -76,7 +76,7 @@ extension Renderer {
             return inline.string
         case let num as Double:
             return formatDouble(num)
-        case let num as Int:
+        case let num as Int64:
             return String(num)
         case let bool as Bool:
             return bool ? "true" : "false"
@@ -231,23 +231,23 @@ extension Renderer {
     }
 
     @inline(__always)
-    internal func integerValue(_ value: Any) -> Int? {
+    internal func integerValue(_ value: Any) -> Int64? {
         let value = systemPrimary(value)
         switch value {
-        case let int as Int:
+        case let int as Int64:
             return int
         case let double as Double:
-            return Int(exactly: double.rounded(.towardZero))
+            return Int64(exactly: double.rounded(.towardZero))
         case is Bool:
             return nil
         case let string as String:
-            return Int(string)
+            return Int64(string)
         case let inline as InlineString:
-            return Int(inline.string)
+            return Int64(inline.string)
         case let safeHTML as SafeHTML:
-            return Int(safeHTML.value)
+            return Int64(safeHTML.value)
         case let number as NSNumber:
-            return number.intValue
+            return number.int64Value
         default:
             return nil
         }
@@ -261,7 +261,7 @@ extension Renderer {
             return number.value
         case let double as Double:
             return double
-        case let int as Int:
+        case let int as Int64:
             return Double(int)
         case is Bool:
             return nil
@@ -299,8 +299,8 @@ extension Renderer {
         }
         if left is RuntimeNonFinite || right is RuntimeNonFinite {
             if left is Bool || right is Bool { return false }
-            guard (left is RuntimeNonFinite || left is Double || left is Int),
-                  (right is RuntimeNonFinite || right is Double || right is Int),
+            guard (left is RuntimeNonFinite || left is Double || left is Int64),
+                  (right is RuntimeNonFinite || right is Double || right is Int64),
                   let l = numericValue(left), let r = numericValue(right) else { return false }
             return l == r
         }
@@ -325,7 +325,7 @@ extension Renderer {
         if let left = RuntimeEqualityKey.make(left), let right = RuntimeEqualityKey.make(right) { return left == right }
         // Implement Liquid equality semantics
         // IMPORTANT: Bool must be checked BEFORE Int/Double because Swift bridges
-        // Bool to NSNumber, making true matchable as Int(1) and false as Int(0)
+        // Bool to NSNumber, making true matchable as Int64(1) and false as Int64(0)
         switch (left, right) {
         case (let l as Bool, let r as Bool):
             return l == r
@@ -347,29 +347,29 @@ extension Renderer {
             return ordered.isEmpty
         case (let ordered as RuntimeObject, let s as String) where s.isEmpty:
             return ordered.isEmpty
-        case (let l as Int, let r as Int):
+        case (let l as Int64, let r as Int64):
             return l == r
         case (let l as Double, let r as Double):
             return l == r
-        case (let l as Int, let r as Double):
+        case (let l as Int64, let r as Double):
             return Double(l) == r
-        case (let l as Double, let r as Int):
+        case (let l as Double, let r as Int64):
             return l == Double(r)
         case (is NSNull, is NSNull):
             return true
         // Handle NSNumber types
         case (let l as NSNumber, let r as NSNumber):
             return l == r
-        case (let l as NSNumber, let r as Int):
+        case (let l as NSNumber, let r as Int64):
             return l.intValue == r
-        case (let l as Int, let r as NSNumber):
+        case (let l as Int64, let r as NSNumber):
             return l == r.intValue
         case (let l as NSNumber, let r as Double):
             return l.doubleValue == r
         case (let l as Double, let r as NSNumber):
             return l == r.doubleValue
         // String compared to number: not equal in Shopify Liquid (different types)
-        case (is String, is Int), (is Int, is String):
+        case (is String, is Int64), (is Int64, is String):
             return false
         case (is String, is Double), (is Double, is String):
             return false
@@ -403,19 +403,19 @@ extension Renderer {
         let value = systemPrimary(value)
         if value is Bool { return false }
         if let value = value as? RuntimeNonFinite { return !value.value.isNaN }
-        return value is Int || value is Double || value is String
+        return value is Int64 || value is Double || value is String
     }
 
     // Returns nil for non-finite values, whose existing ordering remains in
-    // compareValues. Int.min is an exact power of two in binary floating point;
-    // its negation is the exclusive upper boundary, unlike Double(Int.max).
-    internal func compareInteger(_ integer: Int, toFiniteDouble floating: Double) -> Int? {
+    // compareValues. Int64.min is an exact power of two in binary floating point;
+    // its negation is the exclusive upper boundary, unlike Double(Int64.max).
+    internal func compareInteger(_ integer: Int64, toFiniteDouble floating: Double) -> Int? {
         guard floating.isFinite else { return nil }
-        let upperBound = -Double(Int.min)
+        let upperBound = -Double(Int64.min)
         if floating >= upperBound { return -1 }
         if floating < -upperBound { return 1 }
         let truncated = floating.rounded(.towardZero)
-        guard let integral = Int(exactly: truncated) else { return nil }
+        guard let integral = Int64(exactly: truncated) else { return nil }
         if integer < integral { return -1 }
         if integer > integral { return 1 }
         if floating > truncated { return -1 }
@@ -425,24 +425,24 @@ extension Renderer {
 
     internal func compareValues(_ left: Any, _ right: Any) throws -> Int {
         let left = systemPrimary(left); let right = systemPrimary(right)
-        if let left = left as? Int, let right = right as? Int {
+        if let left = left as? Int64, let right = right as? Int64 {
             return left == right ? 0 : (left < right ? -1 : 1)
         }
         // Preserve exact Int identity: Foundation's NSNumber bridging can make
         // an object castable to both numeric types (and even Bool).
-        if type(of: left) == Int.self, type(of: right) == Double.self,
-           let integer = left as? Int, let floating = right as? Double,
+        if type(of: left) == Int64.self, type(of: right) == Double.self,
+           let integer = left as? Int64, let floating = right as? Double,
            let comparison = compareInteger(integer, toFiniteDouble: floating) {
             return comparison
         }
-        if type(of: left) == Double.self, type(of: right) == Int.self,
-           let floating = left as? Double, let integer = right as? Int,
+        if type(of: left) == Double.self, type(of: right) == Int64.self,
+           let floating = left as? Double, let integer = right as? Int64,
            let comparison = compareInteger(integer, toFiniteDouble: floating) {
             return -comparison
         }
         // Both numeric (Int or Double, but NOT String coerced to number)
-        let leftIsNumeric = left is Int || left is Double || left is RuntimeNonFinite
-        let rightIsNumeric = right is Int || right is Double || right is RuntimeNonFinite
+        let leftIsNumeric = left is Int64 || left is Double || left is RuntimeNonFinite
+        let rightIsNumeric = right is Int64 || right is Double || right is RuntimeNonFinite
 
         if leftIsNumeric && rightIsNumeric {
             let l = numericValue(left) ?? 0
@@ -464,7 +464,7 @@ extension Renderer {
         }
 
         if leftIsNumeric, right is String {
-            throw RenderError.custom("comparison of \(left is Int ? "Integer" : "Float") with String failed")
+            throw RenderError.custom("comparison of \(left is Int64 ? "Integer" : "Float") with String failed")
         }
         if left is String, rightIsNumeric {
             throw RenderError.custom("comparison of String with \(stringify(right)) failed")
@@ -536,7 +536,7 @@ extension Renderer {
         func operand(_ value: Any) -> Decimal? {
             let primary = systemPrimary(value)
             let text: String
-            if let integer = primary as? Int { text = String(integer) }
+            if let integer = primary as? Int64 { text = String(integer) }
             else {
                 let number = numericValue(primary) ?? 0
                 guard number.isFinite else { return nil }
@@ -575,7 +575,7 @@ extension Renderer {
     }
 
     internal func add(_ left: Any, _ right: Any) throws -> Any {
-        if let l = left as? Int, let r = right as? Int {
+        if let l = left as? Int64, let r = right as? Int64 {
             let (result, overflow) = l.addingReportingOverflow(r)
             guard !overflow else { throw LiquidError.invalidValue("Integer overflow") }
             return result
@@ -590,7 +590,7 @@ extension Renderer {
     }
 
     internal func subtract(_ left: Any, _ right: Any) throws -> Any {
-        if let l = left as? Int, let r = right as? Int {
+        if let l = left as? Int64, let r = right as? Int64 {
             let (result, overflow) = l.subtractingReportingOverflow(r)
             guard !overflow else { throw LiquidError.invalidValue("Integer overflow") }
             return result
@@ -605,7 +605,7 @@ extension Renderer {
     }
 
     internal func multiply(_ left: Any, _ right: Any) throws -> Any {
-        if let l = left as? Int, let r = right as? Int {
+        if let l = left as? Int64, let r = right as? Int64 {
             let (result, overflow) = l.multipliedReportingOverflow(by: r)
             guard !overflow else { throw LiquidError.invalidValue("Integer overflow") }
             return result
@@ -621,9 +621,9 @@ extension Renderer {
 
     internal func divide(_ left: Any, _ right: Any) throws -> Any {
         // Integer division when both operands are integers (Shopify behavior: 5/3=1)
-        if let l = left as? Int, let r = right as? Int {
+        if let l = left as? Int64, let r = right as? Int64 {
             guard r != 0 else { throw RenderError.divisionByZero() }
-            guard !(l == Int.min && r == -1) else { throw LiquidError.invalidValue("Integer overflow") }
+            guard !(l == Int64.min && r == -1) else { throw LiquidError.invalidValue("Integer overflow") }
             let quotient = l / r
             let remainder = l % r
             return remainder != 0 && ((l < 0) != (r < 0)) ? quotient - 1 : quotient
@@ -645,9 +645,9 @@ extension Renderer {
     }
 
     internal func modulo(_ left: Any, _ right: Any) throws -> Any {
-        if let l = left as? Int, let r = right as? Int {
+        if let l = left as? Int64, let r = right as? Int64 {
             guard r != 0 else { throw RenderError.divisionByZero() }
-            if l == Int.min && r == -1 { return 0 }
+            if l == Int64.min && r == -1 { return Int64(0) }
             let remainder = l % r
             return remainder != 0 && ((remainder < 0) != (r < 0)) ? remainder + r : remainder
         }
@@ -749,9 +749,9 @@ extension Renderer {
         return false
     }
 
-    internal func getSize(_ value: Any) -> Int {
+    internal func getSize(_ value: Any) -> Int64 {
         let value = systemPrimary(value)
-        return runtimeValueSize(value) ?? dictCount(value) ?? 0
+        return runtimeValueSize(value) ?? dictCount(value)?.liquidInteger ?? 0
     }
 
 
@@ -837,17 +837,17 @@ extension Renderer {
     internal func compareForSort(_ a: Any, _ b: Any) -> Bool {
         let a = systemPrimary(a); let b = systemPrimary(b)
         // Keep native integers exact instead of rounding through Double.
-        if type(of: a) == Int.self, type(of: b) == Int.self,
-           let left = a as? Int, let right = b as? Int { return left < right }
-        if type(of: a) == Int.self, type(of: b) == Double.self,
-           let left = a as? Int, let right = b as? Double,
+        if type(of: a) == Int64.self, type(of: b) == Int64.self,
+           let left = a as? Int64, let right = b as? Int64 { return left < right }
+        if type(of: a) == Int64.self, type(of: b) == Double.self,
+           let left = a as? Int64, let right = b as? Double,
            let order = compareInteger(left, toFiniteDouble: right) { return order < 0 }
-        if type(of: a) == Double.self, type(of: b) == Int.self,
-           let left = a as? Double, let right = b as? Int,
+        if type(of: a) == Double.self, type(of: b) == Int64.self,
+           let left = a as? Double, let right = b as? Int64,
            let order = compareInteger(right, toFiniteDouble: left) { return order > 0 }
         // Other admitted numeric representations keep their existing behavior.
         if let na = numericValue(a), let nb = numericValue(b),
-           (a is Int || a is Double), (b is Int || b is Double) {
+           (a is Int64 || a is Double), (b is Int64 || b is Double) {
             return na < nb
         }
         return stringify(a) < stringify(b)
@@ -893,18 +893,18 @@ extension Renderer {
     }
 
     internal func roundNumber(_ value: Any, precision: Int) -> Any {
-        if value is Bool { return 0 }
+        if value is Bool { return Int64(0) }
         let num: Double
         switch value {
         case let d as Double: num = d
-        case let i as Int: if precision >= 0 { return i } else { num = Double(i) }
+        case let i as Int64: if precision >= 0 { return i } else { num = Double(i) }
         case let n as NSNumber: num = n.doubleValue
         default:
-            guard let n = numericValue(value) else { return 0 }
+            guard let n = numericValue(value) else { return Int64(0) }
             num = n
         }
         let result = roundedDouble(num, precision: precision)
-        if precision <= 0, let integer = Int(exactly: result) { return integer }
+        if precision <= 0, let integer = Int64(exactly: result) { return integer }
         return result
     }
 
@@ -914,7 +914,7 @@ extension Renderer {
         switch value {
         case let num as Double:
             return stringifyRoundedDouble(roundedDouble(num, precision: precision))
-        case let num as Int:
+        case let num as Int64:
             return precision >= 0
                 ? String(num)
                 : stringifyRoundedDouble(roundedDouble(Double(num), precision: precision))
@@ -981,8 +981,8 @@ extension Renderer {
     }
 }
 
-internal func checkedInteger(_ value: Double) throws -> Int {
-    guard let integer = Int(exactly: value.rounded(.towardZero)) else { throw LiquidError.invalidValue("Number exceeds integer range") }
+internal func checkedInteger(_ value: Double) throws -> Int64 {
+    guard let integer = Int64(exactly: value.rounded(.towardZero)) else { throw LiquidError.invalidValue("Number exceeds integer range") }
     return integer
 }
 

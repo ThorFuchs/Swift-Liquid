@@ -83,7 +83,7 @@ internal struct FilterValueBridge {
             return .string(html.value)
         case is NSNull: return .null
         case let value as Bool: return .bool(value)
-        case let value as Int: return .integer(value)
+        case let value as Int64: return .integer(value)
         case let value as Double:
             guard value.isFinite else { throw LiquidError.invalidValue("Custom filter numbers must be finite") }
             return .number(value)

@@ -10,7 +10,7 @@ import tarfile
 import subprocess
 import sys
 from ci import ROOT, environment, swift
-from documentation_catalog import public_symbols, verify_comments, published_baseline, verify_public_baseline
+from documentation_catalog import APPROVED_BREAKS, public_symbols, verify_comments, published_baseline, verify_public_baseline
 from build_documentation_site import build_site, prepare_navigation_index
 from documentation_transport import ARCHIVE, DESCRIPTOR, pack_site
 
@@ -45,7 +45,7 @@ shutil.copyfile(graph, graphs / graph.name)
 symbols = json.loads(graph.read_text())['symbols']
 authored = public_symbols(graph)
 coverage = verify_comments(authored)
-compatibility = verify_public_baseline(authored, published_baseline())
+compatibility = verify_public_baseline(authored, published_baseline(), APPROVED_BREAKS)
 (output / 'coverage.json').write_text(json.dumps(coverage, indent=2) + '\n')
 (output / 'api-compatibility.json').write_text(json.dumps(compatibility, indent=2) + '\n')
 if coverage['errors'] or compatibility['errors']:

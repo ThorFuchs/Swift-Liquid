@@ -2,7 +2,7 @@
 import Liquid
 import Testing
 
-@Suite("Independent liquid-spec regressions", .timeLimit(.minutes(1)))
+@Suite("Independent liquid-spec regressions", .liquidTimeLimit(.minutes(1)))
 struct LiquidSpecRegressionTests {
     @Test func finiteDoubleRenderingPreservesSignificantDigits() async throws {
         let engine = LiquidEngine()
@@ -106,7 +106,7 @@ struct LiquidSpecRegressionTests {
             ("hello", 0, "✨", "✨"), ("hello", 0, "", "")
         ]
         for (text, length, ending, expected) in cases {
-            let context: LiquidObject = ["text": .string(text), "length": .integer(length), "ending": .string(ending)]
+            let context: LiquidObject = ["text": .string(text), "length": .integer(Int64(length)), "ending": .string(ending)]
             #expect(try await engine.render(template: source, context: context, syntaxMode: mode).utf8.elementsEqual(expected.utf8))
             #expect(try await engine.render(parsed, context: context).utf8.elementsEqual(expected.utf8))
             let recovered = try await engine.renderWithDiagnostics(parsed, context: context)

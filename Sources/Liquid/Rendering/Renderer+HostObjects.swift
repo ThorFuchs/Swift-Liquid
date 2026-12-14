@@ -8,7 +8,7 @@ internal struct RuntimeHostBoolean: Sendable {
 }
 
 internal struct RuntimeHostNumber: Sendable {
-    let value: Int
+    let value: Int64
 }
 
 internal struct RuntimeHostString: Sendable {
@@ -126,7 +126,7 @@ extension Renderer {
         try budget.step()
         guard let key = systemPrimary(key) as? String else { return NSNull() }
         switch key {
-        case "size", "count": return sequence.values.count
+        case "size", "count": return sequence.values.count.liquidInteger
         case "first": return sequence.values.first ?? NSNull()
         case "last": return sequence.values.last ?? NSNull()
         case "to_liquid": return sequence

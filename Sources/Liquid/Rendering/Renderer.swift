@@ -188,7 +188,9 @@ internal final class RuntimeSelfScope {
     var variables: RuntimeVariables = [:]
     var scopes: [RuntimeVariables] = []
     var currentScope: RuntimeVariables?
-    var counters: [String: Int] = [:]
+    // increment/decrement values are Liquid integers; loop and cycle positions are
+    // stored in the same namespace and narrowed where they are used.
+    var counters: [String: Int64] = [:]
 
     func lookup(_ name: String) -> Any? {
         if let value = currentScope?[name] { return value }
@@ -239,7 +241,7 @@ internal final class RenderingContext {
     private var currentScope: RuntimeVariables? { get { selfScope.currentScope } set { selfScope.currentScope = newValue } }
     private var variablePathCache: [ScalarKey: CachedVariablePath] = [:]
     private var loopDepth: Int = 0
-    private var counters: [String: Int] { get { selfScope.counters } set { selfScope.counters = newValue } }
+    private var counters: [String: Int64] { get { selfScope.counters } set { selfScope.counters = newValue } }
     private var cycleCounters: [ObjectIdentifier: Int] = [:]
 
 
@@ -362,6 +364,7 @@ internal final class RenderingContext {
     }
 
     func setVariable(_ name: String, value: Any) {
+        assertLiquidIntegerDomain(value, name)
         if currentScope != nil {
             currentScope?[name] = value
         } else {
@@ -374,11 +377,11 @@ internal final class RenderingContext {
         variables[name] = value
     }
 
-    func getCounter(_ name: String) -> Int? {
+    func getCounter(_ name: String) -> Int64? {
         return counters[name]
     }
 
-    func setCounter(_ name: String, value: Int) {
+    func setCounter(_ name: String, value: Int64) {
         counters[name] = value
     }
 
@@ -672,20 +675,6 @@ internal final class RenderingContext {
 
 
 
-    private func integerValue(_ value: Any?) -> Int? {
-        switch value {
-        case let int as Int:
-            return int
-        case let double as Double:
-            return Int(double)
-        case let number as NSNumber:
-            return number.intValue
-        case let string as String:
-            return Int(string)
-        default:
-            return nil
-        }
-    }
 }
 
 // MARK: - Async Extensions

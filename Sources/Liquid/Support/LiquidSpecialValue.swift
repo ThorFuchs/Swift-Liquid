@@ -4,14 +4,15 @@ internal enum LiquidSpecialValue: String, Sendable, Hashable {
 }
 
 internal struct RuntimeRange: Sendable {
-    let start: Int
-    let end: Int
-    // Checked at range admission; property access never materializes the range.
-    var count: Int { start > end ? 0 : end - start + 1 }
+    let start: Int64
+    let end: Int64
+    // Checked at range admission (the distance is below the loop limit), so the
+    // count never overflows; property access never materializes the range.
+    var count: Int64 { start > end ? 0 : end - start + 1 }
     var description: String { "\(start)..\(end)" }
     var values: [Any] { start > end ? [] : Array(start...end) }
 
-    func commandValue(for key: String) -> Int? {
+    func commandValue(for key: String) -> Int64? {
         switch key {
         case "first": return start
         case "last": return end

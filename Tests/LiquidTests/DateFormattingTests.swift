@@ -9,7 +9,7 @@ private struct ScalarFormatCase: Sendable {
     let steps: Int
 }
 
-@Suite("Date directive compatibility", .timeLimit(.minutes(1)))
+@Suite("Date directive compatibility", .liquidTimeLimit(.minutes(1)))
 struct DateFormattingTests {
     @Test(arguments: [
         ScalarFormatCase(format: "%F %T", output: "1970-01-01 00:00:00", steps: 3),

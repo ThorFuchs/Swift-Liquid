@@ -95,7 +95,7 @@ private var runtimeControlsC: [RuntimeRuleControl] { [
 ]
 }
 
-@Suite("Pinned runtime semantic regressions", .timeLimit(.minutes(1)))
+@Suite("Pinned runtime semantic regressions", .liquidTimeLimit(.minutes(1)))
 struct RuntimeSemanticsTests {
     // liquid-spec 84bf25e, liquid_ruby/specs.yml:6701/:6728;
     // Ruby 4e39ae4 tags/case.rb#render_to_output_buffer. Supplementary controls.
@@ -154,7 +154,7 @@ struct RuntimeSemanticsTests {
         try await withThrowingTaskGroup(of: Void.self) { group in
             for index in 0..<16 {
                 group.addTask { () async throws -> Void in
-                    let object = LiquidObject((0..<index).map { .init(String($0), .integer($0)) })
+                    let object = LiquidObject((0..<index).map { .init(String($0), .integer(Int64($0))) })
                     let choice: LiquidValue = index.isMultiple(of: 2) ? .null : false
                     let context: LiquidObject = ["choice": choice, "obj": .object(object)]
                     let expected = index.isMultiple(of: 2) ? "\(index)|" : "E"

@@ -466,7 +466,12 @@
     "LiquidTests.SuccessfulFixtureCacheTests/cancellationBeforeLoadingDoesNotPoisonCache()": null,
     "LiquidTests.SuccessfulFixtureCacheTests/cancellationBeforePublicationDoesNotPoisonCache()": null,
     "LiquidTests.SuccessfulFixtureCacheTests/cancellationOnWarmHitRetainsPublishedSuccess()": null,
-    "LiquidTests.SuccessfulFixtureCacheTests/optionalNilIsASuccessfulCachedValue()": null
+    "LiquidTests.SuccessfulFixtureCacheTests/optionalNilIsASuccessfulCachedValue()": null,
+    "LiquidTests.IntegerDomainTests/arithmeticCrossesThe32BitBoundary()": null,
+    "LiquidTests.IntegerDomainTests/the64BitBoundsAreExact()": null,
+    "LiquidTests.IntegerDomainTests/runtimeProducedIntegersShareTheDomain()": null,
+    "LiquidTests.IntegerDomainTests/dateSecondsBeyond2038()": null,
+    "LiquidTests.IntegerDomainTests/sizesAndIndicesNarrowWithoutTrapping()": null
   },
   "quotedReviewedFunctions": [
     "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()",

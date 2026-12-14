@@ -4,8 +4,8 @@ import Foundation
 // Structural identity for standard values, used by uniq without serialization
 // or canonically equivalent String hashing.
 internal indirect enum RuntimeEqualityKey: Hashable {
-    case null, boolean(Bool), integer(Int), number(Double), string(ScalarKey)
-    case array([RuntimeEqualityKey]), object([Member]), range(Int, Int), opaque(ObjectIdentifier)
+    case null, boolean(Bool), integer(Int64), number(Double), string(ScalarKey)
+    case array([RuntimeEqualityKey]), object([Member]), range(Int64, Int64), opaque(ObjectIdentifier)
     struct Member: Hashable { let key: ScalarKey; let value: RuntimeEqualityKey }
 
     static func make(_ value: Any) -> Self? {
@@ -13,9 +13,9 @@ internal indirect enum RuntimeEqualityKey: Hashable {
         switch value {
         case is NSNull: return .null
         case let value as Bool: return .boolean(value)
-        case let value as Int: return .integer(value)
+        case let value as Int64: return .integer(value)
         case let value as Double:
-            if let integer = Int(exactly: value) { return .integer(integer) }
+            if let integer = Int64(exactly: value) { return .integer(integer) }
             return .number(value)
         case let value as String: return .string(ScalarKey(value))
         case let value as SafeHTML: return .string(ScalarKey(value.value))

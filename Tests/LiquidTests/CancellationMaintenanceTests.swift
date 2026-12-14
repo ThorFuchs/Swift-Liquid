@@ -24,7 +24,7 @@ private actor ExplicitReleaseGate {
     func later() { laterCalls += 1 }
 }
 
-@Suite(.timeLimit(.minutes(1)))
+@Suite(.liquidTimeLimit(.minutes(1)))
 struct CancellationMaintenanceTests {
     @Test(arguments: ["", "x", "xx"])
     func cancellationAtOutputAdmissionPrecedesQuota(output: String) async throws {

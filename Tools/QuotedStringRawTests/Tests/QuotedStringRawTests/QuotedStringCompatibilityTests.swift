@@ -41,7 +41,7 @@ struct QuotedStringCompatibilityTests {
 
     @Test(arguments: [LiquidSyntaxMode.lax, .strict, .strict2])
     func referenceBytesAndParsePhase(mode: LiquidSyntaxMode) async throws {
-        let url = try #require(Bundle.module.url(forResource: "QuotedStringReferenceCases", withExtension: "json", subdirectory: "Fixtures"))
+        let url = try #require(fixtureURL("QuotedStringReferenceCases"))
         let reference = try JSONDecoder().decode(QuotedStringReference.self, from: Data(contentsOf: url))
         let cases = reference.cases.filter { $0.mode == mode.rawValue }
         #expect(cases.count == 32)

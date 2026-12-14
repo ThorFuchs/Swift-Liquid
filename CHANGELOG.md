@@ -18,6 +18,42 @@
   conformance reviews (LQ1-R2 to R6, U4-Q) to `Documentation/Records/` with an
   index, so the documentation root holds current guides and process documents.
 
+- Record [ADR 0001](Documentation/Architecture/Decisions/ADR-0001-Swift-JSON-Core-Dependency.md):
+  Swift-JSON becomes the core JSON foundation in 4.0.0, with macOS 15, iOS 18,
+  tvOS 18, watchOS 11 and visionOS 2 floors. It supersedes the E5 companion-bridge study. No 3.x code change.
+- Record [ADR 0002](Documentation/Architecture/Decisions/ADR-0002-Jekyll-Compatibility-Profile.md):
+  a Jekyll compatibility profile ships in 4.0.0 as a second library product,
+  `LiquidJekyll`, built on Swift-GFM and Swift-Highlight. No 3.x code change.
+- Plan the [4.0 work packages](Documentation/Architecture/Decisions/Swift-Liquid-4.0-Work-Packages.md),
+  including WebAssembly (WASI) qualification.
+- Record [ADR 0003](Documentation/Architecture/Decisions/ADR-0003-Platform-Independent-Integer-Domain.md):
+  from 4.0.0 the Liquid integer domain is `Int64` on every platform. A WASI trial build
+  showed that `Int` is 32 bits wide on `wasm32`, as it is on watchOS `arm64_32` devices.
+  No 3.x code change.
+- **4.0 (breaking):** Liquid integers are `Int64` on every platform (WP14, ADR 0003).
+  `LiquidValue.integer`, `LiquidHostIndexKey.integer` and integer `LiquidHostNode`
+  values take `Int64`. On 32-bit `wasm32` and watchOS `arm64_32`, arithmetic past
+  `Int32.max`, 64-bit literals and dates after 2038 now render as they do on 64-bit
+  hosts, and integer `size` is 8 everywhere. Results on 64-bit hosts are unchanged.
+- **4.0 (breaking):** the root package depends on Swift-JSON (`JSON` product only,
+  `from: "1.12.1"` as the interim baseline until the WP0 release) and the platform floors
+  rise to macOS 15, iOS 18, tvOS 18, watchOS 11 and visionOS 2 (WP1, ADR 0001).
+  `Package.resolved` is committed. The public and installation gates enforce an exact
+  dependency allow-list, the archive lane fails if a clean extraction resolves other pins,
+  and the platforms lane builds at the new floors. Examples and tools require macOS 15;
+  `Tools/SchemaQualification` moves to Swift-JSON 1.12.1. No behavior change yet.
+- The `liquid` CLI builds for WebAssembly (`wasm32-unknown-wasip1`, Swift 6.4.2 WASM SDK)
+  without patches (WP15): it imports `WASILibc` where neither Darwin nor Glibc exists, and
+  writes `--output` and `--metrics` files in place under WASI, which has no temporary
+  files for an atomic write. Other platforms keep atomic writes. WASI support is not
+  claimed until the WP16 qualification lane passes.
+- Add the `wasi` qualification lane and the required `Swift 6.4 / WASI` CI job (WP16): the
+  pinned Swift WASM SDK, a byte-for-byte comparison of the WASI and native CLI under
+  `wasmkit`, and the test suite under the pinned `wasmtime` 51.0.1. WASI-only test
+  adaptations: fixtures load despite a Foundation resource-path defect, a 64 MiB wasm stack,
+  and no `.timeLimit` (the WASI executor blocks while a `Task.sleep` is pending). One
+  hard-link case is a listed WASI exclusion.
+
 ## [3.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.0) — 2026-12-12
 
 - Replace the production lexer/parser frontend with the single source-owned

@@ -2,7 +2,7 @@
 @testable import Liquid
 import Testing
 
-@Suite("Bounded partial-dependency inspection", .timeLimit(.minutes(1)))
+@Suite("Bounded partial-dependency inspection", .liquidTimeLimit(.minutes(1)))
 struct DependencyInspectionTests {
     @Test func diamondsRepeatedRequestsAndDeterministicMapOrder() throws {
         let source = "{% render 'b' %}{% render 'a' %}{% include 'a' %}"

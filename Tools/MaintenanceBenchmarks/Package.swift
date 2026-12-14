@@ -3,7 +3,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "LiquidMaintenanceBenchmarks", platforms: [.macOS(.v14)],
+    name: "LiquidMaintenanceBenchmarks", platforms: [.macOS(.v15)],
     dependencies: [.package(path: "../..")],
     targets: [.executableTarget(name: "LiquidMaintenanceBenchmarks", dependencies: [
         .product(name: "Liquid", package: "Swift-Liquid")

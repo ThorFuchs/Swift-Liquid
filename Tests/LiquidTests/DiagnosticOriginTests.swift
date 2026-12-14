@@ -16,14 +16,14 @@ private struct OriginControls: Decodable {
     let rubyPin: String
 }
 private func originControls() throws -> [OriginControl] {
-    let url = try #require(Bundle.module.url(forResource: "DiagnosticOriginControls", withExtension: "json", subdirectory: "Fixtures"))
+    let url = try #require(fixtureURL("DiagnosticOriginControls"))
     let values = try JSONDecoder().decode(OriginControls.self, from: Data(contentsOf: url))
     #expect(values.rubyPin == "4e39ae4cc3da73921923c0669e0fc84a66b2f696")
     #expect(values.cases.count == 14)
     return values.cases
 }
 
-@Suite("Original-source unexpected-character diagnostics", .timeLimit(.minutes(1)))
+@Suite("Original-source unexpected-character diagnostics", .liquidTimeLimit(.minutes(1)))
 struct DiagnosticOriginTests {
     // Native pinned Ruby strict2 reason/context/line evidence. All Swift modes
     // retain their original acceptance; this is not lax/strict Ruby acceptance parity.
@@ -183,7 +183,7 @@ struct DiagnosticOriginTests {
                         #expect(message == "Unexpected character & in \"{{ x & }}\"")
                         #expect(line == index + 1 && column == 1)
                     }
-                    #expect(try await engine.render(healthy, context: ["value": .integer(index)]) == String(index))
+                    #expect(try await engine.render(healthy, context: ["value": .integer(Int64(index))]) == String(index))
                 }
             }
             try await group.waitForAll()

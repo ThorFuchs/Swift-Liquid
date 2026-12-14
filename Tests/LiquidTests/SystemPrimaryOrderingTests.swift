@@ -98,8 +98,8 @@ struct SystemPrimaryOrderingTests {
         func wrapped(_ d: Double) -> SystemRuntimeValue {
             SystemRuntimeValue(primary: RuntimeNonFinite(value: d), descriptor: nil, plain: .notRequested, htmlText: .notRequested, html: .notRequested)
         }
-        #expect(try renderer.isGreater(wrapped(.infinity), 1))
-        #expect(try renderer.isLess(wrapped(-.infinity), 1))
-        #expect(try !renderer.isLess(wrapped(.nan), 1))
+        #expect(try renderer.isGreater(wrapped(.infinity), Int64(1)))
+        #expect(try renderer.isLess(wrapped(-.infinity), Int64(1)))
+        #expect(try !renderer.isLess(wrapped(.nan), Int64(1)))
     }
 }

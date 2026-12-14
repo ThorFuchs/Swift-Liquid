@@ -73,7 +73,7 @@ struct StandardFilterCoercionTests {
         let tiny = try await engine.render(template: "{{ x | sum }}", context: ["x": [1e-300]])
         #expect(Double(tiny) == 1e-300)
         await #expect(throws: LiquidError.self) {
-            try await engine.render(template: "{{ x | sum }}", context: ["x": [.integer(Int.max), 1]])
+            try await engine.render(template: "{{ x | sum }}", context: ["x": [.integer(Int64.max), 1]])
         }
     }
 }

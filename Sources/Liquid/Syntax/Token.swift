@@ -23,7 +23,7 @@ internal struct Token: Sendable, Equatable {
     internal let trimLeft: Bool
 
     internal let trimRight: Bool
-    internal let exactInteger: Int?
+    internal let exactInteger: Int64?
 
     // MARK: - Initialization
 
@@ -34,7 +34,7 @@ internal struct Token: Sendable, Equatable {
         column: Int,
         trimLeft: Bool = false,
         trimRight: Bool = false,
-        exactInteger: Int? = nil
+        exactInteger: Int64? = nil
     ) {
         self.type = type
         self.position = position

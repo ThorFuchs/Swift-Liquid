@@ -72,6 +72,13 @@ with tempfile.TemporaryDirectory(prefix='swift-liquid-clean-') as temporary:
             or native['sourceRevision'] != expected_revision or native['endingSourceRevision'] != expected_revision):
         raise RuntimeError('Clean native receipt differs from its inspected archive provenance')
     native_receipt_sha = hashlib.sha256(native_path.read_bytes()).hexdigest()
+    # Decision D2: the clean extraction resolves Swift-JSON over the network and must land
+    # on exactly the committed pins.
+    committed_pins = json.loads((ROOT / 'Package.resolved').read_text())['pins']
+    clean_pins = json.loads((clean / 'Package.resolved').read_text())['pins']
+    if clean_pins != committed_pins:
+        raise RuntimeError('Clean extraction resolved dependencies that differ from the committed Package.resolved')
+    resolved_dependencies = {pin['identity']: pin['state'] for pin in clean_pins}
 
 assets = {name: hashlib.sha256(first).hexdigest()}
 docs = ROOT / 'Artifacts/docs/Liquid.doccarchive.tar.gz'
@@ -108,6 +115,7 @@ receipt = {'candidateCommit': commit, 'trackedFileCount': len(paths), 'inventory
            'documentationSiteFiles': len(site.files),
            'byteIdenticalRepeatedSourceArchives': True, 'cleanNativeQualification': 'passed',
            'cleanNativeSourceRevision': expected_revision, 'cleanNativeReceiptSHA256': native_receipt_sha,
-           'cleanSourceProvenanceSHA256': expected_revision['provenanceSHA256'], 'assets': assets}
+           'cleanSourceProvenanceSHA256': expected_revision['provenanceSHA256'],
+           'resolvedDependencies': resolved_dependencies, 'assets': assets}
 (output / 'archive.json').write_text(json.dumps(receipt, indent=2) + '\n')
 print(json.dumps({key: value for key, value in receipt.items() if key != 'inventory'}, indent=2))

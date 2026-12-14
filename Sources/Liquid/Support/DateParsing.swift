@@ -5,17 +5,18 @@ import Foundation
 /// Integral epoch seconds and decimal subseconds are kept separately. Foundation
 /// Date's binary floating-point storage cannot retain a parsed nanosecond spelling.
 internal struct LiquidDate {
-    let seconds: Int
+    // Epoch seconds are a Liquid integer: Int64 on every platform (ADR 0003).
+    let seconds: Int64
     let fraction: String
     let offset: Int
     var zoneName: String { offset == 0 ? "UTC" : "" }
 
-    init(seconds: Int, fraction: String = "", offset: Int = 0) throws {
+    init(seconds: Int64, fraction: String = "", offset: Int = 0) throws {
         // Validate before adding the offset or passing values to calendar code.
         guard (-62_135_683_199...253_402_387_198).contains(seconds), (-86_399...86_399).contains(offset) else {
             throw LiquidError.invalidValue("Date year must be in 1...9999")
         }
-        let local = seconds + offset
+        let local = seconds + Int64(offset)
         guard (-62_135_596_800...253_402_300_799).contains(local) else {
             throw LiquidError.invalidValue("Date year must be in 1...9999")
         }
@@ -55,10 +56,12 @@ internal struct LiquidDateParts {
     }
 
     init(_ date: LiquidDate) {
-        let local = date.seconds + date.offset
+        let local = date.seconds + Int64(date.offset)
         // Swift integer division truncates; calendar days require floor division.
-        let epochDay = local / 86_400 - (local % 86_400 < 0 ? 1 : 0)
-        let secondsOfDay = local - epochDay * 86_400
+        // Years 1...9999 keep the day number and the seconds of the day within Int32.
+        let epochDay64 = local / 86_400 - (local % 86_400 < 0 ? 1 : 0)
+        let epochDay = Int(epochDay64)
+        let secondsOfDay = Int(local - epochDay64 * 86_400)
         let absoluteDay = epochDay + 719_162
         var lower = 1, upper = 10_000
         while lower + 1 < upper {
@@ -134,7 +137,10 @@ internal func parseLiquidDate(_ source: String, referenceTime: Date) throws -> L
         epochDay = LiquidDateParts.epochDay(year: y, month: mon, day: d)
     }
     try Task.checkCancellation()
-    return try LiquidDate(seconds: epochDay * 86_400 + h * 3600 + m * 60 + s - offset, fraction: fraction ?? "", offset: offset)
+    // Epoch seconds exceed Int32 for most of the year range, so compute in Int64.
+    let daySeconds = Int64(epochDay) * 86_400
+    let clockSeconds = Int64(h * 3600 + m * 60 + s - offset)
+    return try LiquidDate(seconds: daySeconds + clockSeconds, fraction: fraction ?? "", offset: offset)
 }
 
 private func timeZoneOffset(_ original: String) -> Int {

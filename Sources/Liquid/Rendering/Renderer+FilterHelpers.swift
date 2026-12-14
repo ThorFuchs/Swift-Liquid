@@ -12,23 +12,24 @@ import Foundation
 extension Renderer {
     // MARK: - Filter Helper Functions
 
-    internal func truncateString(_ str: String, length: Int, ending: String) -> String {
-        if str.unicodeScalars.count <= length { return str }
+    internal func truncateString(_ str: String, length: Int64, ending: String) -> String {
+        if str.unicodeScalars.count.liquidInteger <= length { return str }
 
-        let endingLength = ending.unicodeScalars.count
-        let truncateLength = length > endingLength ? length - endingLength : 0
+        let endingLength = ending.unicodeScalars.count.liquidInteger
+        // Below the scalar count here, so the narrowing to Int cannot fail.
+        let truncateLength = Int(length > endingLength ? length - endingLength : 0)
         return String(String.UnicodeScalarView(str.unicodeScalars.prefix(truncateLength))) + ending
     }
 
-    internal func truncateWords(_ str: String, count: Int, ending: String) -> String {
+    internal func truncateWords(_ str: String, count: Int64, ending: String) -> String {
         // Ruby String#split(" ") recognizes ASCII whitespace, not every
         // Unicode whitespace scalar.
         let words = str.unicodeScalars.split(omittingEmptySubsequences: true) {
             [9, 10, 11, 12, 13, 32].contains($0.value)
         }
-        if words.count <= count { return str }
+        if words.count.liquidInteger <= count { return str }
 
-        return words.prefix(count).map { String(String.UnicodeScalarView($0)) }.joined(separator: " ") + ending
+        return words.prefix(Int(count)).map { String(String.UnicodeScalarView($0)) }.joined(separator: " ") + ending
     }
 
     internal func stripHTML(_ str: String) -> String {
@@ -117,13 +118,13 @@ extension Renderer {
     internal func formatDate(_ value: Any, format: String) throws -> Any {
         guard !format.isEmpty else { return value }
         let date: LiquidDate
-        if let integer = value as? Int {
+        if let integer = value as? Int64 {
             date = try LiquidDate(seconds: integer)
         } else if let text = value as? String {
             if text.lowercased() == "now" || text.lowercased() == "today" {
                 date = try LiquidDate.from(referenceTime)
             } else if !text.isEmpty && text.utf8.allSatisfy({ (48...57).contains($0) }) {
-                guard let seconds = Int(text) else { throw LiquidError.invalidValue("Date epoch is outside the supported range") }
+                guard let seconds = Int64(text) else { throw LiquidError.invalidValue("Date epoch is outside the supported range") }
                 date = try LiquidDate(seconds: seconds)
             } else if let parsed = try parseLiquidDate(text.lowercased(), referenceTime: referenceTime) {
                 date = parsed
@@ -207,7 +208,7 @@ extension Renderer {
                 result.append(NSNull())
             } else if let string = systemPrimary(item) as? String {
                 result.append(string.range(of: propertyName, options: .literal) == nil ? NSNull() : propertyName as Any)
-            } else if systemPrimary(item) is Int || systemPrimary(item) is Double || systemPrimary(item) is Bool {
+            } else if systemPrimary(item) is Int64 || systemPrimary(item) is Double || systemPrimary(item) is Bool {
                 throw RenderError.typeError(expected: "hash", actual: "\(type(of: item))", operation: "map")
             } else {
                 result.append(getObjectProperty(item, key: propertyName) ?? NSNull())
@@ -256,7 +257,7 @@ extension Renderer {
         switch (valueA, valueB) {
         case let (strA as String, strB as String):
             return strA.utf8.elementsEqual(strB.utf8)
-        case let (intA as Int, intB as Int):
+        case let (intA as Int64, intB as Int64):
             return intA == intB
         case let (doubleA as Double, doubleB as Double):
             return doubleA == doubleB
@@ -294,16 +295,16 @@ extension Renderer {
                 if aValue == nil { return false }
                 if bValue == nil { return true }
                 let left = aValue!, right = bValue!
-                if let a = left as? Int, let b = right as? Int { return a < b }
+                if let a = left as? Int64, let b = right as? Int64 { return a < b }
                 // Preserve exact native integers when the other key is a finite
                 // native Double. Other property types retain their existing path.
-                if type(of: left) == Int.self, type(of: right) == Double.self,
-                   let a = left as? Int, let b = right as? Double,
+                if type(of: left) == Int64.self, type(of: right) == Double.self,
+                   let a = left as? Int64, let b = right as? Double,
                    let order = compareInteger(a, toFiniteDouble: b) { return order < 0 }
-                if type(of: left) == Double.self, type(of: right) == Int.self,
-                   let a = left as? Double, let b = right as? Int,
+                if type(of: left) == Double.self, type(of: right) == Int64.self,
+                   let a = left as? Double, let b = right as? Int64,
                    let order = compareInteger(b, toFiniteDouble: a) { return order > 0 }
-                if (left is Int || left is Double), (right is Int || right is Double),
+                if (left is Int64 || left is Double), (right is Int64 || right is Double),
                    let a = numericValue(left), let b = numericValue(right) { return a < b }
                 return stringify(left) < stringify(right)
             }
@@ -313,14 +314,14 @@ extension Renderer {
             for item in array {
                 if let boolean = item as? Bool { primitiveKinds.insert(2); booleans.insert(boolean) }
                 else if item is String { primitiveKinds.insert(1) }
-                else if item is Int || item is Double { primitiveKinds.insert(0) }
+                else if item is Int64 || item is Double { primitiveKinds.insert(0) }
             }
             if primitiveKinds.count > 1 || booleans.count > 1 {
                 throw RenderError.custom("cannot sort values of incompatible types")
             }
             // Check for incompatible mixed complex/primitive types
             let hasComplex = array.contains { isDictLike($0) || systemPrimary($0) is [Any] }
-            let hasPrimitive = array.contains { let v = systemPrimary($0); return v is String || v is Int || v is Double || v is Bool }
+            let hasPrimitive = array.contains { let v = systemPrimary($0); return v is String || v is Int64 || v is Double || v is Bool }
             if hasComplex && hasPrimitive {
                 throw RenderError.typeError(expected: "homogeneous array", actual: "mixed complex/primitive types", operation: "sort")
             }
@@ -350,15 +351,15 @@ extension Renderer {
 
     internal func sumValues(_ value: Any, property: String? = nil) throws -> Any {
         guard let array = value as? [Any] else {
-            if let integer = value as? Int { return integer }
-            guard let number = numericValue(value) else { return 0 }
+            if let integer = value as? Int64 { return integer }
+            guard let number = numericValue(value) else { return Int64(0) }
             if let string = value as? String {
-                if let integer = Int(string) { return integer }
+                if let integer = Int64(string) { return integer }
                 if !string.contains(".") || Double(string) == nil { return try checkedInteger(number) }
             }
             return number
         }
-        var result: Any = 0
+        var result: Any = Int64(0)
         // Ruby Liquid converts Float inputs to decimal before summing and only
         // converts back to Float once at the end. Keep the existing arithmetic
         // path as a fallback when Foundation cannot represent an exact sum.
@@ -370,13 +371,13 @@ extension Renderer {
             let target: Any
             if let property {
                 guard isDictLike(item) else { throw RenderError.typeError(expected: "hash", actual: "value", operation: "sum") }
-                target = dictValue(item, forKey: property) ?? 0
+                target = dictValue(item, forKey: property) ?? Int64(0)
             } else { target = item }
             let primary = systemPrimary(target)
             let number: Any?
-            if primary is Int || primary is Double { number = primary }
+            if primary is Int64 || primary is Double { number = primary }
             else if let text = primary as? String {
-                if let integer = Int(text) { number = integer }
+                if let integer = Int64(text) { number = integer }
                 else { number = Double(text) }
             } else { number = nil }
             guard let number else { continue }
@@ -384,7 +385,7 @@ extension Renderer {
             if number is Double { hasFloat = true }
             if decimalExact {
                 let text: String
-                if let integer = number as? Int { text = String(integer) }
+                if let integer = number as? Int64 { text = String(integer) }
                 else if let floating = number as? Double, floating.isFinite { text = String(floating) }
                 else { decimalExact = false; continue }
                 if var operand = Decimal(string: text, locale: Locale(identifier: "en_US_POSIX")) {
@@ -422,7 +423,7 @@ extension Renderer {
             return SafeHTML("\"\(escaped)\"")
         case let bool as Bool:
             return SafeHTML(bool ? "true" : "false")
-        case let int as Int:
+        case let int as Int64:
             return SafeHTML(String(int))
         case let double as Double:
             return SafeHTML(String(double))
@@ -476,7 +477,7 @@ extension Renderer {
             return bool
         case let num as Double:
             return num
-        case let num as Int:
+        case let num as Int64:
             return num
         case let str as String:
             return str

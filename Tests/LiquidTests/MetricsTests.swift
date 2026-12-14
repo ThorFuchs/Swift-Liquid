@@ -3,7 +3,7 @@ import Foundation
 import Liquid
 import Testing
 
-@Suite("Opt-in render metrics", .timeLimit(.minutes(1)))
+@Suite("Opt-in render metrics", .liquidTimeLimit(.minutes(1)))
 struct MetricsTests {
     @Test(arguments: [LiquidSyntaxMode.lax, .strict, .strict2])
     func sourceAndParsedRenderingPreserveBehavior(mode: LiquidSyntaxMode) async throws {
@@ -185,7 +185,7 @@ struct MetricsTests {
             for index in 1...48 {
                 group.addTask {
                     let count = index % 3 + 1
-                    let context: LiquidObject = ["x": .integer(index), "count": .integer(count)]
+                    let context: LiquidObject = ["x": .integer(Int64(index)), "count": .integer(Int64(count))]
                     let a = try await first.renderWithMetrics(root, context: context, templates: partials)
                     let b = try await second.renderWithDiagnosticsAndMetrics(root, context: context, templates: partials)
                     let bNormal = try await second.renderWithMetrics(root, context: context, templates: partials)

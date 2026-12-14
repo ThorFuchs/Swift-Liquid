@@ -72,7 +72,7 @@ internal enum Value: Sendable, Equatable, Hashable {
     case string(InlineString)
 
     case number(Double, isFloat: Bool = false)
-    case integer(Int)
+    case integer(Int64)
 
     case boolean(Bool)
 
@@ -523,7 +523,7 @@ extension Value {
             return .string(InlineString(str))
         case let num as Double:
             return .number(num)
-        case let num as Int:
+        case let num as Int64:
             return .number(Double(num))
         case let num as Float:
             return .number(Double(num))
@@ -667,10 +667,10 @@ extension Filter: CustomStringConvertible {
 }
 
 extension Value {
-    var parameterInteger: Int? {
+    var parameterInteger: Int64? {
         switch self {
         case .integer(let value): return value
-        case .number(let value, _): return Int(exactly: value.rounded(.towardZero))
+        case .number(let value, _): return Int64(exactly: value.rounded(.towardZero))
         default: return nil
         }
     }
