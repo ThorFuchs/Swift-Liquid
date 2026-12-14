@@ -2,7 +2,8 @@
 
 Status: planned (2026-12-13); open decisions resolved by the maintainer the same day. Implements
 [ADR-0001](ADR-0001-Swift-JSON-Core-Dependency.md) (WP0 to WP8) and
-[ADR-0002](ADR-0002-Jekyll-Compatibility-Profile.md) (WP9 to WP13), and plans WebAssembly
+[ADR-0002](ADR-0002-Jekyll-Compatibility-Profile.md) (WP9 to WP13, released in 4.1 per
+decision D10), and plans WebAssembly
 qualification under [ADR-0003](ADR-0003-Platform-Independent-Integer-Domain.md)
 (WP14 to WP16). Each package lands as its own pull
 request against `main`, passes `Scripts/ci.py` for the lanes it touches, and records its
@@ -23,8 +24,10 @@ WP9 (hooks, after WP1) ─ WP10 ─ WP11 ─ WP12 ─ WP13 ─┘
 WP15 (WASI portability, after WP14) ─ WP16 ─────────┘
 ```
 
-WP6, WP7 and WP8 cover the Jekyll and WebAssembly packages too: one API baseline, one
-change register, one release qualification.
+WP6, WP7 and WP8 cover the WebAssembly packages too: one API baseline, one change
+register, one release qualification. Decision D10 (2026-12-14) takes WP9 to WP13 out of
+4.0.0: they ship as `LiquidJekyll` in 4.1 with their own baseline, register and
+qualification, and 4.0.0 does not wait for them.
 
 ## WP0: Swift-JSON platform declarations (Swift-JSON repository)
 
@@ -161,6 +164,22 @@ Scope: the semantic core of ADR-0001.
   (`Documentation/Schemas/dependencies-v1.json`, the CLI diagnostics and metrics formats)
   byte-for-byte under the same key ordering. Golden tests compare against the 3.0 output.
 
+- Status (2026-12-14): implemented. `json` projections exist on `LiquidTemplateInspection`,
+  `LiquidDependencyNodeID`, `LiquidDependencyEdge`, `LiquidDependencyInspection` and
+  `LiquidRenderMetrics`. CLI diagnostics are built from errors inside the CLI and move
+  with WP5. Findings:
+  - Written compactly with `JSONWriter(keyOrder: .insertion, numberStyle: .preserved)`,
+    each projection is byte-identical to the 3.0 CLI's compact `JSONSerialization` output.
+    Golden tests use frozen copies of the 3.0 builders as the oracle.
+  - Swift-JSON writes `JSONNumber(integer:)` in normalized form (`40` becomes `4e1`).
+    Projections and `JSON(_ value: LiquidValue)` therefore keep each integer's decimal
+    spelling, and writers use the `.preserved` number style.
+  - Pretty output cannot match 3.0 byte for byte. Foundation writes `"key" : value` and
+    a blank line inside empty containers, and on Linux it sorts keys case-insensitively.
+    Swift-JSON writes `"key": value` and `{}`/`[]`. Member order matches for the CLI's
+    ASCII schemas. Decision D11: WP5 moves the pretty CLI output to the Swift-JSON
+    format.
+
 ## WP5: CLI migration
 
 - `--data`: read through `JSONParser` with an explicit `JSONLimits` profile and keep the
@@ -178,6 +197,18 @@ Scope: the semantic core of ADR-0001.
   pretty versus compact, and a trailing newline.
 - Exit: the CLI golden tests are unchanged, apart from documented error-message
   improvements. `CLIDiagnosticProjectionTests` pass.
+
+- Status (2026-12-14): implemented, including `--data-pointer` (D3). Findings:
+  - `--data` uses `LiquidValue(parsing:limits:)` with the balanced limits named in
+    `CLIJSON.dataLimits`; errors carry the input name plus byte, line and column, or a pointer.
+  - Compact output goes through `JSONCanonicalWriter` (RFC 8785). For the CLI's ASCII-key
+    schemas its bytes equal 3.0's `JSONSerialization` output, including the short escapes
+    `\b \t \n \f \r`; `JSONWriter` would write `\u0008` instead. `CLIJSONTests` checks
+    this against `JSONSerialization` as the oracle.
+  - Pretty output uses `JSONWriter` with indentation 2, scalar key order and preserved
+    numbers (D11). It also writes control characters as `\u00XX`.
+  - Metric duration overflow stays a CLI output failure (exit 7): the CLI checks
+    durations before calling `LiquidRenderMetrics.json`.
 
 ## WP6: Public API baseline, inventories and documentation
 
@@ -413,3 +444,5 @@ The maintainer adopted the recommendation for each open point.
 | D7 | The Liquid integer value domain is `Int64` on every platform. Sizes, counts and indices stay `Int`, with checked narrowing ([ADR-0003](ADR-0003-Platform-Independent-Integer-Domain.md)) | WP2, WP14 to WP16 |
 | D8 | The WASI test suite runs under a pinned, checksum-verified `wasmtime`; `wasmkit` runs the CLI comparison | WP16 |
 | D9 | JSON numbers: an integer spelling must fit `Int64` exactly; a fraction or exponent becomes the nearest finite `Double` (maintainer, 2026-12-14) | WP2 |
+| D10 | `LiquidJekyll` ships in 4.1, not 4.0.0; this amends D5. 4.0.0 is WP0 to WP8 and WP14 to WP16 (maintainer, 2026-12-14) | WP6 to WP13 |
+| D11 | Pretty CLI JSON (`inspect`, `dependencies`, metrics files) switches to Swift-JSON's format (`"key": value`, `{}`/`[]`); content, keys and order stay; compact outputs stay byte-identical (maintainer, 2026-12-14) | WP4, WP5 |

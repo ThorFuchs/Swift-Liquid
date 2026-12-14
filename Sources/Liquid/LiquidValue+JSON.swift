@@ -179,6 +179,12 @@ enum LiquidJSONConversion {
         }
     }
 
+    /// An integer with its decimal spelling retained, so preserved-style writers print
+    /// `40` rather than the normalized `4e1`.
+    static func integerNumber(_ value: some BinaryInteger, limits: JSONLimits = .balanced) throws -> JSONNumber {
+        try JSONNumber(parsing: String(value), limits: limits)
+    }
+
     static func pointer(_ tokens: some Sequence<String>) -> String {
         tokens.map { "/" + $0.replacingOccurrences(of: "~", with: "~0").replacingOccurrences(of: "/", with: "~1") }.joined()
     }
@@ -265,7 +271,7 @@ enum LiquidJSONConversion {
                     case .null: done = .null
                     case .bool(let value): done = .boolean(value)
                     case .string(let value): done = .string(value)
-                    case .integer(let value): done = .number(JSONNumber(integer: value))
+                    case .integer(let value): done = .number(try integerNumber(value, limits: limits))
                     case .number(let value):
                         guard value.isFinite else {
                             throw LiquidJSONError(byteOffset: 0, message: "Number is not finite", pointer: pointer(frames.map(\.token)))

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
+import JSON
 import Liquid
 
 /// The command table is shared by argument validation and help presentation.
@@ -24,6 +25,7 @@ struct CLICommandModel {
         "--syntax-mode": "lax|strict|strict2; default lax",
         "--diagnostics": "text|json on stderr; default text",
         "--data": "PATH to JSON object; '-' uses stdin",
+        "--data-pointer": "JSON Pointer selecting the context object in --data",
         "--partials": "DIR containing explicit .liquid partials",
         "--output": "PATH for atomic complete output",
         "--metrics": "PATH for separate metrics JSON",
@@ -32,7 +34,7 @@ struct CLICommandModel {
     ]
     static func definition(_ op: Operation) -> Definition {
         switch op {
-        case .render: return .init(title: "Render a template", syntax: "render TEMPLATE", options: common + ["--data", "--partials", "--output", "--metrics", "--strict-filters"], example: "liquid render page.liquid --data context.json")
+        case .render: return .init(title: "Render a template", syntax: "render TEMPLATE", options: common + ["--data", "--data-pointer", "--partials", "--output", "--metrics", "--strict-filters"], example: "liquid render page.liquid --data context.json")
         case .validate: return .init(title: "Validate template syntax", syntax: "validate TEMPLATE", options: common, example: "liquid validate page.liquid --syntax-mode strict")
         case .inspectTemplate: return .init(title: "Inspect a template", syntax: "inspect template TEMPLATE", options: common + ["--format"], example: "liquid inspect template page.liquid --format json")
         case .inspectDependencies: return .init(title: "Inspect partial dependencies", syntax: "inspect dependencies TEMPLATE", options: common + ["--format", "--partials"], example: "liquid inspect dependencies page.liquid --partials snippets")
@@ -90,7 +92,7 @@ struct CLICommandModel {
         default: throw CLIError("Invalid help invocation")
         }
     }
-    static let valueOptions: Set<String> = ["--data", "--partials", "--output", "--syntax-mode", "--format", "--metrics", "--diagnostics"]
+    static let valueOptions: Set<String> = ["--data", "--data-pointer", "--partials", "--output", "--syntax-mode", "--format", "--metrics", "--diagnostics"]
 
     static func parse(_ args: [String]) throws -> CLICommandModel {
         guard let command = args.first else { throw CLIError("Missing command") }
@@ -134,6 +136,7 @@ struct CLICommandModel {
                 if arg == "--format", !["text", "json"].contains(value) { throw CLIError("Format must be text or json") }
                 if arg == "--diagnostics", !["text", "json"].contains(value) { throw CLIError("Diagnostics must be text or json") }
                 if arg == "--metrics", value == "-" { throw CLIError("--metrics requires a file path") }
+                if arg == "--data-pointer", (try? JSONPointer(parsing: value)) == nil { throw CLIError("--data-pointer must be a JSON Pointer such as /site") }
                 if arg == "--data", value == "-", path == "-" { throw CLIError("Only one input may read stdin", code: "cli.usage.stdin_conflict") }
                 options[arg] = value; positions[arg] = position
             } else if !end && arg.hasPrefix("-") && arg != "-" { throw CLIError("Unknown option \(arg)") }
@@ -152,6 +155,7 @@ struct CLICommandModel {
         let allowed = Set(definition(operation).options.filter { $0 != "--strict-filters" })
         guard options.keys.allSatisfy({ allowed.contains($0) }), (!strict || operation == .render) else { throw CLIError("Option not supported for this command") }
         if options["--metrics"] == "-" { throw CLIError("--metrics requires a file path") }
+        if options["--data-pointer"] != nil, options["--data"] == nil { throw CLIError("--data-pointer requires --data") }
         if path == "-" && options["--data"] == "-" { throw CLIError("Only one input may read stdin", code: "cli.usage.stdin_conflict") }
         return .init(operation: operation, path: path, options: options, optionPositions: positions, strictFilters: strict)
     }
