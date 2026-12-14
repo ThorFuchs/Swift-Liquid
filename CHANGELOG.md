@@ -52,6 +52,13 @@
   JSON Pointer for rejected values. `LiquidValue(json:)` is deprecated and forwards to
   the new parser; the `liquid --data` option uses it too. The private 3.0 reader is
   removed and kept only as a frozen test oracle for a differential test.
+- JSON contexts and Encodable models (WP3, decision D4): `LiquidObject(_:numbers:)` converts a
+  Swift-JSON `JSONObject` and `LiquidObject(encoding:options:numbers:)` an `Encodable`
+  model into a reusable render context for every existing `LiquidEngine` entry point;
+  `LiquidValue(encoding:options:numbers:)` uses Swift-JSON's `JSONValueEncoder`.
+  `LiquidSystemEnvironment(_:numbers:limits:)` admits JSON roots without wrappers, and
+  `LiquidSystemEnvironment.Limits.site` admits a 1,000-entry content site.
+  `LiquidJSONNumberPolicy.shortestRoundTrip` rejects decimals that a `Double` cannot spell.
 - The `liquid` CLI builds for WebAssembly (`wasm32-unknown-wasip1`, Swift 6.4.2 WASM SDK)
   without patches (WP15): it imports `WASILibc` where neither Darwin nor Glibc exists, and
   writes `--output` and `--metrics` files in place under WASI, which has no temporary

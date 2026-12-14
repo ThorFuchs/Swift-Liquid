@@ -482,7 +482,12 @@
     "LiquidTests.JSONBridgeTests/nonFiniteDoublesCannotBecomeJSON()": null,
     "LiquidTests.JSONBridgeTests/numbersWithoutALexemeUseTheirValue()": null,
     "LiquidTests.JSONBridgeTests/rejectedNumbersNameAnEscapedJSONPointer()": null,
-    "LiquidTests.JSONBridgeTests/syntaxErrorsCarryOffsetLineAndColumn()": null
+    "LiquidTests.JSONBridgeTests/syntaxErrorsCarryOffsetLineAndColumn()": null,
+    "LiquidTests.JSONContextTests/encodableModelsRenderAsPublicConsumersWould()": null,
+    "LiquidTests.JSONContextTests/jsonObjectContextsRenderAndCanBeReused()": null,
+    "LiquidTests.JSONContextTests/shortestRoundTripRejectsDecimalsThatADoubleCannotSpell()": null,
+    "LiquidTests.JSONContextTests/systemEnvironmentAdmitsJSONRootsWithoutWrappers()": null,
+    "LiquidTests.JSONContextTests/siteProfileAdmitsAThousandEntrySiteThatTheDefaultRejects()": null
   },
   "quotedReviewedFunctions": [
     "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()",

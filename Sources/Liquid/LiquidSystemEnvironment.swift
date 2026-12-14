@@ -133,6 +133,15 @@ public struct LiquidSystemEnvironment: Sendable {
         }
         /// The documented default construction capacities.
         public static let `default` = Self()
+        /// Capacities sized for a generated site: about 1,000 content entries with
+        /// rendered bodies, each reachable from several views, decorated with plain and
+        /// HTML representations. All values fit a 32-bit `Int`, so the profile is the
+        /// same on `wasm32` and watchOS `arm64_32`.
+        public static let site = Self(nodes: 4_000_000, depth: 128, textBytes: 536_870_912,
+                                      descriptorFields: 1_000_000, descriptorBytes: 67_108_864,
+                                      representationSlots: 1_000_000, representationBytes: 536_870_912,
+                                      identityBytes: 67_108_864, reasonBytes: 1_024,
+                                      retainedBytes: 2_000_000_000, work: 40_000_000)
     }
 
     /// Finite admission and structural errors; cancellation remains separate.

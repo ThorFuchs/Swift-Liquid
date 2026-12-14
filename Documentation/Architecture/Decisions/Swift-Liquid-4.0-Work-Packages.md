@@ -132,6 +132,25 @@ Scope: the semantic core of ADR-0001.
 - Tests: public consumer tests that render with a `JSON` context and with an `Encodable`
   model, so the CLI does not provide the only coverage.
 
+- Status (2026-12-14): implemented, with these settled details:
+  - D4 resolution: the single context path is `LiquidObject(_ json: JSONObject, numbers:)`
+    and `LiquidObject(encoding:options:numbers:)`. No `LiquidEngine` overload is added:
+    all of the existing render, report, metrics, diagnostics and inspection entry points
+    take a `LiquidObject`, so one conversion covers them. A converted context is
+    reused across renders, where a JSON overload would convert on every call. The
+    survey found 32 context-taking entry points, so per-entry-point overloads would
+    have doubled them.
+  - `LiquidValue(encoding:options:numbers:)` takes Swift-JSON's `JSONCodingOptions`
+    for limits and the date strategy.
+  - Content Collections additions (agreed 2026-12-13):
+    `LiquidSystemEnvironment(_ json: JSONObject, numbers:, limits:)` admits each member
+    as one `.ordinary` root, converted once and counted once, with JSON Pointer errors.
+    `LiquidSystemEnvironment.Limits.site` admits a 1,000-entry site that the default
+    rejects (test with 2,000-entry headroom). `LiquidJSONNumberPolicy.shortestRoundTrip`
+    matches the adapter's lossless rule, so the adapter can drop its own conversion.
+  - Tests: `JSONContextTests` render Encodable models and `JSONObject` contexts through
+    the public API, admit JSON system roots, and qualify the `.site` profile.
+
 ## WP4: JSON projections of reports and diagnostics
 
 - `JSON` projections (for example `var json: JSON`) for the public report, diagnostic,

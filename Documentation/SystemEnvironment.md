@@ -34,3 +34,15 @@ a shared Content accounting ledger. Extraction through `.$value` uses the
 existing bounded value bridge, including its output-byte limit. Cancellation is
 checked at admitted work boundaries. No complete conformance or performance
 claim follows from using this extension.
+
+`LiquidSystemEnvironment.Limits.default` keeps the 3.x capacities (100,000 nodes,
+8 MiB of representation bytes, 1,000,000 work steps). `Limits.site` (4.0) is sized
+for a generated site: about 1,000 content entries with rendered bodies, each listed
+in its collection and in several views. A test admits a synthetic 1,000-entry site
+under `.site`, which `.default` rejects at its representation-byte capacity, and
+admits 2,000 entries as headroom. Every `.site` value fits a 32-bit `Int`.
+
+From JSON, `LiquidSystemEnvironment(_:numbers:limits:)` admits each member of a
+`JSONObject` as one ordinary root. Each value is converted once under the JSON
+number rule and counted once, without decoration wrappers. A rejected number
+throws `LiquidJSONError` with its JSON Pointer.

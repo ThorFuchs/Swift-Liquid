@@ -3732,6 +3732,24 @@
         "Tests/LiquidTests/QuotedLiteralReviewedTests.swift",
         "Tests/LiquidTests/RangePropertyTests.swift"
       ]
+    },
+    {
+      "area": "JSON contexts, Encodable bridge and site environments (4.0 WP3, D4)",
+      "scopeDecision": "One context path: JSON and Encodable inputs convert to LiquidObject, which every existing LiquidEngine entry point accepts; no render overloads are added. Closed system environments accept JSON roots and gain a site-sized limit profile requested by Content Collections.",
+      "changes": [
+        "LiquidValue(encoding:options:numbers:), LiquidObject(_:numbers:), LiquidObject(encoding:options:numbers:).",
+        "LiquidSystemEnvironment(_:numbers:limits:) from a JSONObject; LiquidSystemEnvironment.Limits.site.",
+        "LiquidJSONNumberPolicy.shortestRoundTrip.",
+        "JSONContextTests (5 functions) are public consumer tests; the reviewed test inventory admits them."
+      ],
+      "files": [
+        "Sources/Liquid/LiquidValue+JSON.swift",
+        "Sources/Liquid/LiquidSystemEnvironment.swift",
+        "Sources/Liquid/Documentation.docc/ValuesAndJSON.md",
+        "Documentation/SystemEnvironment.md",
+        "Tests/LiquidTests/JSONContextTests.swift",
+        "Tests/TestInventory.json"
+      ]
     }
   ]
 }
