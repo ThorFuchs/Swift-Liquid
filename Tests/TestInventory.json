@@ -491,7 +491,10 @@
     "LiquidTests.ReportJSONProjectionTests/templateInspectionMatchesThe30Document()": null,
     "LiquidTests.ReportJSONProjectionTests/dependencyInspectionMatchesThe30Document()": null,
     "LiquidTests.ReportJSONProjectionTests/renderMetricsMatchThe30Document()": null,
-    "LiquidTests.ReportJSONProjectionTests/integersKeepTheirDecimalSpelling()": null
+    "LiquidTests.ReportJSONProjectionTests/integersKeepTheirDecimalSpelling()": null,
+    "LiquidTests.CLIJSONTests/compactDiagnosticsKeepThe30Bytes()": null,
+    "LiquidTests.CLIJSONTests/dataPointerSelectsTheContextObject()": null,
+    "LiquidTests.CLIJSONTests/dataErrorsNameTheInputAndPosition()": null
   },
   "quotedReviewedFunctions": [
     "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()",

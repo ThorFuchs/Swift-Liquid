@@ -198,6 +198,18 @@ Scope: the semantic core of ADR-0001.
 - Exit: the CLI golden tests are unchanged, apart from documented error-message
   improvements. `CLIDiagnosticProjectionTests` pass.
 
+- Status (2026-12-14): implemented, including `--data-pointer` (D3). Findings:
+  - `--data` uses `LiquidValue(parsing:limits:)` with the balanced limits named in
+    `CLIJSON.dataLimits`; errors carry the input name plus byte, line and column, or a pointer.
+  - Compact output goes through `JSONCanonicalWriter` (RFC 8785). For the CLI's ASCII-key
+    schemas its bytes equal 3.0's `JSONSerialization` output, including the short escapes
+    `\b \t \n \f \r`; `JSONWriter` would write `\u0008` instead. `CLIJSONTests` checks
+    this against `JSONSerialization` as the oracle.
+  - Pretty output uses `JSONWriter` with indentation 2, scalar key order and preserved
+    numbers (D11). It also writes control characters as `\u00XX`.
+  - Metric duration overflow stays a CLI output failure (exit 7): the CLI checks
+    durations before calling `LiquidRenderMetrics.json`.
+
 ## WP6: Public API baseline, inventories and documentation
 
 - Public API: create a 4.0 baseline next to `Documentation/PublicAPI-1.3.0.json`, and

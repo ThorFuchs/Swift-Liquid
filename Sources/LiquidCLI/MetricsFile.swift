@@ -65,17 +65,10 @@ struct MetricsFile {
     }
 
     func write(_ metrics: LiquidRenderMetrics) throws {
-        let parseNanoseconds: Any
-        if let duration = metrics.parseDuration { parseNanoseconds = try Self.nanoseconds(duration) }
-        else { parseNanoseconds = NSNull() }
-        let object: [String: Any] = [
-            "schemaVersion": 1, "totalNanoseconds": try Self.nanoseconds(metrics.totalDuration),
-            "parseNanoseconds": parseNanoseconds,
-            "sourceBytes": metrics.sourceBytes, "outputBytes": metrics.outputBytes,
-            "renderSteps": metrics.renderSteps, "loopIterations": metrics.loopIterations,
-            "admittedValues": metrics.admittedValues
-        ]
-        var data = try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys])
+        // Check durations first so overflow stays this file's own output failure.
+        if let duration = metrics.parseDuration { _ = try Self.nanoseconds(duration) }
+        _ = try Self.nanoseconds(metrics.totalDuration)
+        var data = try CLIJSON.pretty(metrics.json)
         data.append(0x0A)
         try CLIFileSafety.write(data, to: url)
     }
