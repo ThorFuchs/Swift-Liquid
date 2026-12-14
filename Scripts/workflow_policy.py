@@ -44,13 +44,13 @@ HOST_GUARD = {
 MAIN_DISPATCH = "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'"
 LANES = ['native', 'safety', 'docs', 'reference', 'platforms', 'installation']
 PINS = {
-    'actions/checkout': 'd23441a48e516b6c34aea4fa41551a30e30af803',
-    'actions/upload-artifact': 'b7c566a772e6b6bfb58ed0dc250532a479d7789f',
-    'actions/download-artifact': '37930b1c2abaa49bbe596cd826c3c89aef350131',
+    'actions/checkout': '3d3c42e5aac5ba805825da76410c181273ba90b1',
+    'actions/upload-artifact': 'cf430e030ddbb5b0abf93d22962f4752f3646cd9',
+    'actions/download-artifact': '9000827ccba6bdab643e8b6fd33ac0654aef8333',
     'actions/upload-pages-artifact': 'fc324d3547104276b827a68afc52ff2a11cc49c9',
     'actions/configure-pages': '45bfe0192ca1faeb007ade9deae92b16b8254a0d',
     'actions/deploy-pages': '368f82528645a54fb793d4d04e342629a3f51346',
-    'ruby/setup-ruby': '651ff0d62c5c79bed6d53ec518387aae20e72c1a',
+    'ruby/setup-ruby': 'd04e0ade5751d863a3a446549819cebffb0a6973',
 }
 LINUX_IMAGE = 'swift:6.4.2-noble@sha256:97b9d09f1e922ee794067ea8eec4874083c97d2d5027a6a409e398d82ebca016'
 LINUX_TOOLS = '''apt-get update
