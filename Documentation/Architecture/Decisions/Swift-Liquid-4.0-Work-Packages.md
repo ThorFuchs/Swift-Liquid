@@ -266,6 +266,8 @@ Scope: the semantic core of ADR-0001.
     passed native and wasi run on the same clean source. macOS lanes and simulator gates
     stay CI evidence and are bound to the release source in WP8.
   - Manifest entries now exist for WP1 to WP7 and WP14 to WP16.
+  - `cancellationStopsParsing` matches the native lane's adversarial selector, so it joins
+    `adversarialFunctions` (48). Counts: 502 functions, 2,558 cases, 34 thread functions.
 
 ## WP8: Release qualification 4.0.0
 
