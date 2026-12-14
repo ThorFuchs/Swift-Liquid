@@ -54,7 +54,7 @@ def source_revision(archive_provenance=None):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--lane', choices=['native', 'safety', 'docs', 'performance', 'reference', 'development', 'platforms', 'archive', 'matched-performance', 'installation', 'liquid-spec', 'liquid-spec-reviewed', 'conformance-console', 'fixture-inventory', 'quoted-literal-reviewed', 'quoted-literal-raw', 'method-drop', 'index-drop', 'boolean-drop', 'number-drop', 'string-drop', 'sequence-drop', 'nested-drop', 'nil-drop', 'opaque-drop', 'error-drop', 'error-drop-inline'], default='native')
+    parser.add_argument('--lane', choices=['native', 'safety', 'docs', 'performance', 'reference', 'development', 'platforms', 'archive', 'matched-performance', 'installation', 'wasi', 'liquid-spec', 'liquid-spec-reviewed', 'conformance-console', 'fixture-inventory', 'quoted-literal-reviewed', 'quoted-literal-raw', 'method-drop', 'index-drop', 'boolean-drop', 'number-drop', 'string-drop', 'sequence-drop', 'nested-drop', 'nil-drop', 'opaque-drop', 'error-drop', 'error-drop-inline'], default='native')
     parser.add_argument('--output-root', type=Path,
                         help='External artifacts root for isolated liquid-spec or conformance-console runs')
     parser.add_argument('--reference-path', type=Path, help='Clean checkout of the pinned Shopify reference (reference or liquid-spec lane)')
@@ -255,6 +255,8 @@ def main():
             run([sys.executable, '-B', 'Scripts/check_platforms.py'], 'platforms')
         elif args.lane == 'matched-performance':
             run([sys.executable, '-B', 'Scripts/compare_benchmarks.py'], 'matched-benchmarks')
+        elif args.lane == 'wasi':
+            run([sys.executable, '-B', 'Scripts/check_wasi.py'], 'wasi')
         elif args.lane == 'archive':
             run([sys.executable, '-B', 'Scripts/check_archive.py'], 'archive')
         else:

@@ -3,8 +3,10 @@ import Foundation
 import Liquid
 #if canImport(Darwin)
 import Darwin
-#else
+#elseif canImport(Glibc)
 import Glibc
+#elseif canImport(WASILibc)
+import WASILibc
 #endif
 
 struct CLIInputError: Error, CustomStringConvertible {
@@ -17,6 +19,17 @@ struct PartialFile {
 }
 
 enum CLIFileSafety {
+    /// Writes a CLI output document. Atomic (temporary file plus rename) where the
+    /// platform supports it; WASI has no temporary files, so there the bytes are
+    /// written in place after `validate(destinations:inputs:)` has admitted the path.
+    static func write(_ data: Data, to url: URL) throws {
+        #if os(WASI)
+        try data.write(to: url)
+        #else
+        try data.write(to: url, options: .atomic)
+        #endif
+    }
+
     /// Enumerate first so all protected file identities are known before reading or evaluating.
     static func discover(_ path: String?, dependencies: Bool) throws -> [PartialFile] {
         guard let path else { return [] }

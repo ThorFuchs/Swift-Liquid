@@ -303,6 +303,24 @@ temporary patches:
   are. Swift-GFM documents a WASI build in its own CI.
 - Scope: the `Liquid` and `LiquidJekyll` libraries, and the `liquid` CLI under a WASI
   runtime. Browser hosting (JavaScriptKit) and Embedded Swift are out of scope for 4.0.
+- Status (2026-12-13): implemented for `Liquid` and `liquid` (`LiquidJekyll` does not
+  exist yet; WP9 to WP13).
+  - `LiquidCLI` imports `WASILibc` after `Darwin` and `Glibc`. `CLIFileSafety.write` writes
+    in place under `os(WASI)` and atomically everywhere else; `--output` and `--metrics`
+    use it, after the existing destination validation.
+  - Library, CLI and test target build for `wasm32-unknown-wasip1` in debug and release
+    with `-warnings-as-errors`.
+  - Under `wasmkit run --dir .`: `--version`, `render` with `--data`, `--output` and
+    `--metrics`, and `validate` produce the native output, including `Int32.max + 1`
+    and a date in 2040. A destination that aliases an input is still rejected.
+  - Findings for WP16, from a first test run under `wasmkit`:
+    - Fixture loading: `Bundle.module.url(forResource:withExtension:subdirectory:)` returns
+      a path that drops the last character of the extension (`golden_liquid.jso`), so all
+      fixture-backed cases (2,035) fail to load their input.
+    - The default interpreter stack is exhausted in a deep render test; with
+      `--stack-size 268435456` the run gets further and then traps with an out-of-bounds
+      memory access in `bareBracketRequiresReceiverOnlyInStrict2`.
+    - Two cancellation tests exceed their 60-second limit under the interpreter.
 
 ## WP16: WASI qualification lane
 
@@ -315,6 +333,32 @@ temporary patches:
 - Exit: the suite passes under WASI with the same counts as on Linux. Any exclusion is
   listed and reasoned. The README and PackageDiscovery then state WASI support with
   exactly that evidence.
+- Status (2026-12-13): implemented; the `Swift 6.4 / WASI` CI job is required by
+  `Repository correctness`.
+  - `Scripts/ci.py --lane wasi` (`Scripts/check_wasi.py`) installs the SDK by checksum and
+    builds `liquid` for `wasm32-unknown-wasip1` with warnings as errors. Under `wasmkit`, the
+    WASI CLI must reproduce the native CLI byte for byte (version, a boundary render with
+    `--data`, validate).
+  - The release test suite runs under the pinned `wasmtime` 51.0.1 (SHA-256 checked,
+    decision D8) and is admitted by the same inventory check as the native lanes. Locally on
+    Linux x86_64: 471 tests in 101 suites passed in about 65 seconds.
+  - Fixes and adaptations, each WASI-only unless stated:
+    - Fixtures load through `fixtureURL(_:)`; Foundation drops the last extension
+      character in `Bundle.url(forResource:…)` there.
+    - Test builds link a 64 MiB wasm stack (`-z stack-size`), and `wasmtime` runs with
+      `max-wasm-stack` raised: the default shadow stack overflowed silently in
+      deep-nesting tests and corrupted the heap.
+    - Swift 6.4.2's WASI executor blocks its only thread while a `Task.sleep` is pending, so
+      a `.timeLimit` timer ran before every test body and expired. Tests use
+      `.liquidTimeLimit`, which is Swift Testing's `.timeLimit` everywhere else and a no-op
+      under WASI; the CI job's 60-minute timeout bounds the run.
+    - `Bundle.main` needs an absolute `argv[0]` (`--argv0`), and an isolated directory is
+      preopened as the guest `/tmp`.
+  - Listed exclusion: `missingVolumeMetadataPreservesProvenDistinctEntries` skips its
+    hard-link alias case under WASI, whose runtimes refuse hard links (EPERM). Its dangling
+    symlink case uses a relative target there, because WASI forbids absolute ones. Every
+    test function and case still runs, so the counts match Linux.
+  - The README and PackageDiscovery state WASI support once the CI job has passed on `main`.
 
 ## Decisions (resolved 2026-12-13)
 
@@ -329,3 +373,4 @@ The maintainer adopted the recommendation for each open point.
 | D5 | Jekyll compatibility ships in 4.0 as the second library product `LiquidJekyll`, with Swift-GFM and Swift-Highlight (ADR-0002) | WP9 to WP13 |
 | D6 | WebAssembly (WASI) support is qualified for 4.0 | WP15, WP16 |
 | D7 | The Liquid integer value domain is `Int64` on every platform. Sizes, counts and indices stay `Int`, with checked narrowing ([ADR-0003](ADR-0003-Platform-Independent-Integer-Domain.md)) | WP2, WP14 to WP16 |
+| D8 | The WASI test suite runs under a pinned, checksum-verified `wasmtime`; `wasmkit` runs the CLI comparison | WP16 |

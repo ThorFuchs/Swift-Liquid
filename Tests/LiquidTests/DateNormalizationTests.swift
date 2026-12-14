@@ -3,7 +3,7 @@ import Foundation
 import Liquid
 import Testing
 
-@Suite("Public date normalization", .timeLimit(.minutes(1)))
+@Suite("Public date normalization", .liquidTimeLimit(.minutes(1)))
 struct DateNormalizationTests {
     @Test(arguments: [false, true], 0..<4)
     func normalizationRetainsBytesAndInputBoundary(parsedInput: Bool, policy: Int) async throws {

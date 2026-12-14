@@ -49,7 +49,7 @@ private actor AuditVisits {
 }
 private enum AuditHostError: Error { case original }
 
-@Suite("U4 exact and legacy conformance audit", .timeLimit(.minutes(2)))
+@Suite("U4 exact and legacy conformance audit", .liquidTimeLimit(.minutes(2)))
 struct RegistryConformanceAuditTests {
     @Test(arguments: [LiquidSyntaxMode.lax, .strict, .strict2])
     func ordinaryNamesAllTenAPIsPreserveScopeClockAndLogicalCounters(mode: LiquidSyntaxMode) async throws {

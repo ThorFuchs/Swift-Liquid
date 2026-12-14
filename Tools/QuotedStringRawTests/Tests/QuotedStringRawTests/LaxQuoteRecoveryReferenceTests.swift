@@ -21,7 +21,7 @@ private struct RecoveryCase: Decodable, Sendable {
 struct LaxQuoteRecoveryReferenceTests {
     @Test(arguments: [LiquidSyntaxMode.lax, .strict, .strict2])
     func recoveryPhaseAndBytes(mode: LiquidSyntaxMode) async throws {
-        let url = try #require(Bundle.module.url(forResource: "LaxQuoteRecoveryCases", withExtension: "json", subdirectory: "Fixtures"))
+        let url = try #require(fixtureURL("LaxQuoteRecoveryCases"))
         let reference = try JSONDecoder().decode(RecoveryReference.self, from: Data(contentsOf: url))
         let cases = reference.cases.filter { $0.mode == mode.rawValue }
         #expect(cases.count == 25)

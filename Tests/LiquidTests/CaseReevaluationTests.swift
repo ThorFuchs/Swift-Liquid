@@ -36,7 +36,7 @@ private var caseEvaluationControls: [CaseEvaluationControl] { [
 
 private let reevaluatedCaseSource = "{% case x %}{% when null %}A{% assign x = 1 %}{% when null %}B{% when 1 %}C{% else %}E{% endcase %}"
 
-@Suite("Case operand reevaluation", .timeLimit(.minutes(1)))
+@Suite("Case operand reevaluation", .liquidTimeLimit(.minutes(1)))
 struct CaseReevaluationTests {
     @Test(arguments: [LiquidSyntaxMode.lax, .strict, .strict2])
     func caseOperandsReevaluateBeforeEveryComparison(mode: LiquidSyntaxMode) async throws {
