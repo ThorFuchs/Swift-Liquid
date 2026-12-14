@@ -3,11 +3,11 @@
 Use Swift tools/compiler 6.4+, Swift language mode 6. Read README.md and the
 relevant contract in Documentation before changing behavior.
 
-- Keep one public library product, Liquid, and one executable, liquid, until 4.0; from
-  4.0 the library products are exactly Liquid and LiquidJekyll (ADR-0002).
+- Keep one public library product, Liquid, and one executable, liquid, through 4.0; from
+  4.1 the library products are exactly Liquid and LiquidJekyll (ADR-0002, decision D10).
 - Keep the root dependency graph empty until 4.0; from 4.0 it holds only Swift-JSON's
-  `JSON` product, plus Swift-GFM's `SwiftGFM` and Swift-Highlight's `SwiftHighlight`
-  for LiquidJekyll only (Documentation/Architecture/Decisions/ADR-0001, ADR-0002).
+  `JSON` product, and from 4.1 also Swift-GFM's `SwiftGFM` and Swift-Highlight's
+  `SwiftHighlight` for LiquidJekyll only (Documentation/Architecture/Decisions/ADR-0001, ADR-0002).
   Keep mutable render state invocation-owned.
 - Public inputs, engines, and parsed templates must have checked Sendable conformance.
 - Target open-source Shopify Liquid core. Extensions require an explicit scope decision.

@@ -2,7 +2,8 @@
 
 Status: planned (2026-12-13); open decisions resolved by the maintainer the same day. Implements
 [ADR-0001](ADR-0001-Swift-JSON-Core-Dependency.md) (WP0 to WP8) and
-[ADR-0002](ADR-0002-Jekyll-Compatibility-Profile.md) (WP9 to WP13), and plans WebAssembly
+[ADR-0002](ADR-0002-Jekyll-Compatibility-Profile.md) (WP9 to WP13, released in 4.1 per
+decision D10), and plans WebAssembly
 qualification under [ADR-0003](ADR-0003-Platform-Independent-Integer-Domain.md)
 (WP14 to WP16). Each package lands as its own pull
 request against `main`, passes `Scripts/ci.py` for the lanes it touches, and records its
@@ -23,8 +24,10 @@ WP9 (hooks, after WP1) ─ WP10 ─ WP11 ─ WP12 ─ WP13 ─┘
 WP15 (WASI portability, after WP14) ─ WP16 ─────────┘
 ```
 
-WP6, WP7 and WP8 cover the Jekyll and WebAssembly packages too: one API baseline, one
-change register, one release qualification.
+WP6, WP7 and WP8 cover the WebAssembly packages too: one API baseline, one change
+register, one release qualification. Decision D10 (2026-12-14) takes WP9 to WP13 out of
+4.0.0: they ship as `LiquidJekyll` in 4.1 with their own baseline, register and
+qualification, and 4.0.0 does not wait for them.
 
 ## WP0: Swift-JSON platform declarations (Swift-JSON repository)
 
@@ -413,3 +416,4 @@ The maintainer adopted the recommendation for each open point.
 | D7 | The Liquid integer value domain is `Int64` on every platform. Sizes, counts and indices stay `Int`, with checked narrowing ([ADR-0003](ADR-0003-Platform-Independent-Integer-Domain.md)) | WP2, WP14 to WP16 |
 | D8 | The WASI test suite runs under a pinned, checksum-verified `wasmtime`; `wasmkit` runs the CLI comparison | WP16 |
 | D9 | JSON numbers: an integer spelling must fit `Int64` exactly; a fraction or exponent becomes the nearest finite `Double` (maintainer, 2026-12-14) | WP2 |
+| D10 | `LiquidJekyll` ships in 4.1, not 4.0.0; this amends D5. 4.0.0 is WP0 to WP8 and WP14 to WP16 (maintainer, 2026-12-14) | WP6 to WP13 |

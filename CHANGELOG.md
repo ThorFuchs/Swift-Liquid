@@ -22,7 +22,7 @@
   Swift-JSON becomes the core JSON foundation in 4.0.0, with macOS 15, iOS 18,
   tvOS 18, watchOS 11 and visionOS 2 floors. It supersedes the E5 companion-bridge study. No 3.x code change.
 - Record [ADR 0002](Documentation/Architecture/Decisions/ADR-0002-Jekyll-Compatibility-Profile.md):
-  a Jekyll compatibility profile ships in 4.0.0 as a second library product,
+  a Jekyll compatibility profile ships as a second library product (in 4.1 per decision D10),
   `LiquidJekyll`, built on Swift-GFM and Swift-Highlight. No 3.x code change.
 - Plan the [4.0 work packages](Documentation/Architecture/Decisions/Swift-Liquid-4.0-Work-Packages.md),
   including WebAssembly (WASI) qualification.
