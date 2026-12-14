@@ -81,6 +81,11 @@
   [4.0 migration guide](Documentation/Releases/4.0-Migration.md) and DocC article
   *JSON contexts*; README, package discovery, getting started and contributor rules
   describe the Swift-JSON dependency, the 4.0 platform minimums and WASI on `main`.
+- 4.0 change register and evidence (WP7): [4.0-Change-Register.md](Documentation/Releases/4.0-Change-Register.md)
+  lists every public change with its class, decision and tests. Eight new
+  `JSONNumberBoundaryTests` cover the boundaries ADR 0001 requires, and
+  [4.0-evidence](Documentation/Releases/4.0-evidence/README.md) retains the native and
+  WASI lane results with SHA-256 checksums. No library change.
 - The `liquid` CLI builds for WebAssembly (`wasm32-unknown-wasip1`, Swift 6.4.2 WASM SDK)
   without patches (WP15): it imports `WASILibc` where neither Darwin nor Glibc exists, and
   writes `--output` and `--metrics` files in place under WASI, which has no temporary

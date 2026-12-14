@@ -256,6 +256,17 @@ Scope: the semantic core of ADR-0001.
   "Required evidence" section, stored with checksums like the 3.0 evidence.
 - `ExtractionManifest.json` entries for WP1 to WP5.
 
+- Status (2026-12-14): implemented. Findings:
+  - Of ADR 0001's required tests, the WP2 tests lacked the neighbours of `Int64.min` and
+    `Int64.max`, exact integers beyond 2^53, the smallest subnormal and largest finite
+    `Double`, signed underflow, scalar-distinct keys, byte limits, cancellation and a
+    round trip under every policy. `JSONNumberBoundaryTests` adds them; all passed first
+    time apart from one off-by-one in the test's own byte count.
+  - The evidence is recorded by `Scripts/record_4_0_evidence.py`, which only accepts a
+    passed native and wasi run on the same clean source. macOS lanes and simulator gates
+    stay CI evidence and are bound to the release source in WP8.
+  - Manifest entries now exist for WP1 to WP7 and WP14 to WP16.
+
 ## WP8: Release qualification 4.0.0
 
 - All lanes, including performance and matched-performance. Compare render and parse
