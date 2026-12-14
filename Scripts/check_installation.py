@@ -76,7 +76,9 @@ let package = Package(name: "InstalledConsumer", platforms: [.macOS(.v14)],
         .product(name: "Liquid", package: "swift-liquid")
     ])], swiftLanguageModes: [.v6])
 ''')
-        source = (ROOT / 'Examples/Consumer/Sources/LiquidConsumer/main.swift').read_bytes()
+        # The anchor's own public consumer: the current one may use APIs that the
+        # published anchor does not have yet (4.0 adds LiquidValue(parsing:)).
+        source = (checkout / 'Examples/Consumer/Sources/LiquidConsumer/main.swift').read_bytes()
         (consumer / 'Sources/InstalledConsumer/main.swift').write_bytes(source)
         receipt['publicConsumerSHA256'] = hashlib.sha256(source).hexdigest()
         resolved = run(swift() + ['run', '--package-path', str(consumer),
