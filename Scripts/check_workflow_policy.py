@@ -166,7 +166,7 @@ class WorkflowPolicyTests(unittest.TestCase):
             document = load_yaml((ROOT / '.github/workflows' / filename).read_text())
             for job_name in document['jobs']:
                 d = copy.deepcopy(document)
-                d['jobs'][job_name]['steps'].insert(2, {'uses': 'ruby/setup-ruby@651ff0d62c5c79bed6d53ec518387aae20e72c1a',
+                d['jobs'][job_name]['steps'].insert(2, {'uses': 'ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973',
                     'with': {'ruby-version': '4.0.1', 'bundler-cache': True}})
                 with self.subTest(kind=kind, job=job_name, mutation='insert-cache'), self.assertRaises(RuntimeError):
                     validate(d, kind)
