@@ -15,7 +15,7 @@ private struct FilterCase: Sendable, CustomTestStringConvertible {
 private enum FilterFixtures {
     static var loaded: Result<[FilterCase], Error> {
         Result {
-            guard let url = Bundle.module.url(forResource: "custom_filters", withExtension: "json", subdirectory: "Fixtures"),
+            guard let url = fixtureURL("custom_filters"),
                   case .object(let root) = try LiquidValue(json: String(contentsOf: url, encoding: .utf8)),
                   case .array(let cases) = root["tests"] else { throw CocoaError(.fileReadCorruptFile) }
             return try cases.map {
@@ -62,7 +62,7 @@ private func hostFilters() -> [LiquidFilter] {
     ]
 }
 
-@Suite("Custom filter host extensions", .timeLimit(.minutes(1)))
+@Suite("Custom filter host extensions", .liquidTimeLimit(.minutes(1)))
 struct CustomFilterTests {
     @Test func fixtureIntegrity() throws { #expect(try FilterFixtures.loaded.get().count == 15) }
 

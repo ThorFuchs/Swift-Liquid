@@ -95,7 +95,7 @@ private var runtimeControlsC: [RuntimeRuleControl] { [
 ]
 }
 
-@Suite("Pinned runtime semantic regressions", .timeLimit(.minutes(1)))
+@Suite("Pinned runtime semantic regressions", .liquidTimeLimit(.minutes(1)))
 struct RuntimeSemanticsTests {
     // liquid-spec 84bf25e, liquid_ruby/specs.yml:6701/:6728;
     // Ruby 4e39ae4 tags/case.rb#render_to_output_buffer. Supplementary controls.

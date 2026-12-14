@@ -61,7 +61,7 @@ private final class ReviewedCounters: @unchecked Sendable {
 @Suite("Reviewed narrow quoted-literal profile")
 struct QuotedLiteralReviewedTests {
     private func load<T: Decodable>(_ name: String, as type: T.Type) throws -> T {
-        let url = try #require(Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Fixtures"))
+        let url = try #require(fixtureURL(name))
         return try JSONDecoder().decode(type, from: Data(contentsOf: url))
     }
 

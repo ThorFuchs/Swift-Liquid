@@ -22,7 +22,7 @@ private final class FixtureCacheControlCounter: @unchecked Sendable {
     }
 }
 
-@Suite(.timeLimit(.minutes(1)))
+@Suite(.liquidTimeLimit(.minutes(1)))
 struct SuccessfulFixtureCacheTests {
     @Test func concurrentCallersPublishOnlyOneSuccessfulLoad() async throws {
         let cache = SuccessfulFixtureCache<Int>()

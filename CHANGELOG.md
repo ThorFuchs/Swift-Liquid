@@ -47,6 +47,12 @@
   writes `--output` and `--metrics` files in place under WASI, which has no temporary
   files for an atomic write. Other platforms keep atomic writes. WASI support is not
   claimed until the WP16 qualification lane passes.
+- Add the `wasi` qualification lane and the required `Swift 6.4 / WASI` CI job (WP16): the
+  pinned Swift WASM SDK, a byte-for-byte comparison of the WASI and native CLI under
+  `wasmkit`, and the test suite under the pinned `wasmtime` 51.0.1. WASI-only test
+  adaptations: fixtures load despite a Foundation resource-path defect, a 64 MiB wasm stack,
+  and no `.timeLimit` (the WASI executor blocks while a `Task.sleep` is pending). One
+  hard-link case is a listed WASI exclusion.
 
 ## [3.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.0) — 2026-12-12
 
