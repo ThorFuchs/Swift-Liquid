@@ -43,7 +43,7 @@ struct RangePropertyTests {
     func rangePropertiesMatchPinnedRubyAcrossPolicies(mode: LiquidSyntaxMode) async throws {
         let engine = LiquidEngine()
         for control in rangePropertyControls {
-            guard case .object(let context) = try LiquidValue(json: control.contextJSON) else {
+            guard case .object(let context) = try LiquidValue(parsing: control.contextJSON) else {
                 Issue.record("Expected an object context for \(control.name)")
                 return
             }

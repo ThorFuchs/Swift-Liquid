@@ -259,7 +259,7 @@ private struct Server {
         let request: LiquidObject
         do {
             guard let text = String(data: data, encoding: .utf8) else { return rpcError(-32700, "Invalid UTF-8 JSON") }
-            guard case .object(let value) = try LiquidValue(json: text) else { return rpcError(-32600, "Expected JSON-RPC object") }
+            guard case .object(let value) = try LiquidValue(parsing: text) else { return rpcError(-32600, "Expected JSON-RPC object") }
             request = value
             // JSON syntax is admitted first, so malformed numbers remain parse errors.
         } catch { return rpcError(-32700, "Invalid JSON") }

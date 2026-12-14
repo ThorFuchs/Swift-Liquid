@@ -106,6 +106,7 @@ or `escape_once` when inserting text into HTML.
 - ``LiquidValue``
 - ``LiquidObject``
 - ``LiquidJSONError``
+- ``LiquidJSONNumberPolicy``
 - <doc:ValuesAndJSON>
 
 ### Operation behavior

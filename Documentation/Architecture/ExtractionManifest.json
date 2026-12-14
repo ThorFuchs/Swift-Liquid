@@ -3700,6 +3700,38 @@
         "Documentation/DocumentationTooling.md"
       ],
       "qualification": "Linux x86_64, Swift 6.4.2: full suite passes with the debug integer-domain check in log mode and reports no site. The Liquid library builds for WASI (swift-6.4.2-RELEASE_wasm) without patches; a scratch consumer run under WasmKit on wasm32 renders the 32-bit and 64-bit boundary, 2038 date, counter and narrowing cases correctly. The liquid CLI and the test target do not build for WASI yet (WP15)."
+    },
+    {
+      "area": "Swift-JSON core bridge and number rule (4.0 WP2, ADR-0001, D9)",
+      "scopeDecision": "JSON input is parsed by Swift-JSON instead of the private 3.0 reader. A number spelled without a fraction or exponent must fit Int64; a fraction or exponent becomes the nearest finite Double; anything else throws with a JSON Pointer unless the opt-in nearestDouble policy is chosen. Conversion is iterative in both directions.",
+      "changes": [
+        "New LiquidValue(parsing:limits:numbers:) for String and byte collections, LiquidValue(_:numbers:) from JSON, JSON(_:limits:) from LiquidValue, and LiquidJSONNumberPolicy (.standard, .nearestDouble).",
+        "LiquidJSONError adds line, column (Unicode scalars, derived from the byte offset) and pointer; Swift-JSON parse, duplicate-key and limit failures map onto it.",
+        "LiquidValue(json:) is deprecated and forwards to the Swift-JSON parser; integers outside Int64 now throw. The liquid CLI --data option, the consumer example, the README, the DocC article and the LiquidSpec adapter use LiquidValue(parsing:).",
+        "-0.0 keeps its sign from the spelling because Swift-JSON keeps one zero identity.",
+        "Tests: existing call sites move to LiquidValue(parsing:) with unchanged expectations; the 3.0 reader is kept verbatim (renamed, ScalarKey replaced by scalar arrays) as Tests/LiquidTests/HistoricalJSONReader.swift, the oracle of a differential test over the fixture corpus. The test target depends on the JSON product."
+      ],
+      "files": [
+        "Package.swift",
+        "Sources/Liquid/LiquidJSON.swift",
+        "Sources/Liquid/LiquidValue+JSON.swift",
+        "Sources/Liquid/Documentation.docc/Liquid.md",
+        "Sources/Liquid/Documentation.docc/ValuesAndJSON.md",
+        "Sources/LiquidCLI/LiquidCommand.swift",
+        "Examples/Consumer/Sources/LiquidConsumer/main.swift",
+        "Examples/READMEConsumer/Sources/LiquidREADMEConsumer/main.swift",
+        "README.md",
+        "Tools/LiquidSpecAdapter/Sources/LiquidSpecJSONRPC/Server.swift",
+        "Tests/LiquidTests/JSONBridgeTests.swift",
+        "Tests/LiquidTests/HistoricalJSONReader.swift",
+        "Tests/LiquidTests/AdversarialTests.swift",
+        "Tests/LiquidTests/CustomFilterTests.swift",
+        "Tests/LiquidTests/DateParsingTests.swift",
+        "Tests/LiquidTests/GoldenTests.swift",
+        "Tests/LiquidTests/PublicContractTests.swift",
+        "Tests/LiquidTests/QuotedLiteralReviewedTests.swift",
+        "Tests/LiquidTests/RangePropertyTests.swift"
+      ]
     }
   ]
 }

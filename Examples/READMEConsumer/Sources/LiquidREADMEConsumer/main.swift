@@ -52,7 +52,7 @@ struct LiquidREADMEConsumer {
         }
 
         do {
-            let value = try LiquidValue(json: #"{"name":"Ada"}"#)
+            let value = try LiquidValue(parsing: #"{"name":"Ada"}"#)
             if case .object(let context) = value {
                 let engine = try LiquidEngine(filters: [
                     LiquidFilter("greet") { value, _, _ in

@@ -14,7 +14,7 @@ struct Consumer {
         let page = try await engine.render(template: "{% render 'card', title: title %}", context: ["title": "Liquid in Swift"],
                                            templates: ["card": "<h2>{{ title | escape }}</h2>"])
         precondition(page == "<h2>Liquid in Swift</h2>")
-        let value = try LiquidValue(json: #"{"name":"Ada","roles":["author","editor"]}"#)
+        let value = try LiquidValue(parsing: #"{"name":"Ada","roles":["author","editor"]}"#)
         guard case .object(let context) = value else { preconditionFailure("Expected context object") }
         let author = try await engine.render(template: "{{ name }}", context: context)
         precondition(author == "Ada")

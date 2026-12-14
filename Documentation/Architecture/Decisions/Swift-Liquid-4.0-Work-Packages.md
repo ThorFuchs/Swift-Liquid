@@ -104,6 +104,23 @@ Scope: the semantic core of ADR-0001.
 - Exit: the HistoricalOracle and fixture conformance counts are unchanged. Old-reader
   versus new-reader results match for all in-range corpus inputs (a differential test).
 
+- Status (2026-12-14): implemented against Swift-JSON 1.12.1, with these settled details:
+  - The default policy is `LiquidJSONNumberPolicy.standard` (decision D9): a number
+    spelled without a fraction or exponent must fit `Int64`; a fraction or exponent
+    becomes the nearest finite `Double`, as in 3.0. Swift-JSON's own `.exact` Double
+    projection rejects `0.1`, so it is not the default. `.nearestDouble` is the lossy
+    opt-in for out-of-range integers.
+  - The policy is a struct with static members, so later policies are additive.
+  - `JSON(_:limits:)` throws instead of being total: `LiquidValue.number` can hold a
+    non-finite `Double`, and Swift-JSON limits apply to the constructed value. Errors
+    name the JSON Pointer.
+  - `LiquidJSONError` keeps `byteOffset` and `message` and adds `line`, `column` (Unicode
+    scalars, computed from the byte offset because Swift-JSON's core parser reports
+    only the offset) and `pointer`.
+  - `-0.0` keeps its sign from the spelling, because Swift-JSON keeps one zero identity.
+  - The 3.0 reader survives only as a frozen test oracle
+    (`Tests/LiquidTests/HistoricalJSONReader.swift`) for the differential test.
+
 ## WP3: Encodable bridge and JSON context overloads
 
 - `LiquidValue(encoding: some Encodable, numbers:)` through `JSONValueEncoder`.
@@ -374,3 +391,4 @@ The maintainer adopted the recommendation for each open point.
 | D6 | WebAssembly (WASI) support is qualified for 4.0 | WP15, WP16 |
 | D7 | The Liquid integer value domain is `Int64` on every platform. Sizes, counts and indices stay `Int`, with checked narrowing ([ADR-0003](ADR-0003-Platform-Independent-Integer-Domain.md)) | WP2, WP14 to WP16 |
 | D8 | The WASI test suite runs under a pinned, checksum-verified `wasmtime`; `wasmkit` runs the CLI comparison | WP16 |
+| D9 | JSON numbers: an integer spelling must fit `Int64` exactly; a fraction or exponent becomes the nearest finite `Double` (maintainer, 2026-12-14) | WP2 |

@@ -74,7 +74,7 @@ struct LiquidCommand {
         }
         var context: LiquidObject = [:]
         if let dataPath = options["--data"] {
-            let value = try LiquidValue(json: readText(dataPath, maximumBytes: 8_388_608, isSource: false))
+            let value = try LiquidValue(parsing: readText(dataPath, maximumBytes: 8_388_608, isSource: false))
             guard case .object(let object) = value else { throw CLIInputError("JSON context root must be an object") }
             context = object
         }

@@ -42,6 +42,16 @@
   dependency allow-list, the archive lane fails if a clean extraction resolves other pins,
   and the platforms lane builds at the new floors. Examples and tools require macOS 15;
   `Tools/SchemaQualification` moves to Swift-JSON 1.12.1. No behavior change yet.
+- **4.0 (breaking):** JSON input runs on Swift-JSON (WP2, ADR 0001, decision D9).
+  `LiquidValue(parsing:limits:numbers:)` reads `String`, `Data` or `[UInt8]`;
+  `LiquidValue(_:numbers:)` and `JSON(_:limits:)` convert between `JSON` and `LiquidValue`.
+  Under the standard `LiquidJSONNumberPolicy`, a number spelled without a fraction or
+  exponent must fit `Int64`, and a fraction or exponent becomes the nearest finite
+  `Double`. **Integers outside `Int64` now throw instead of becoming `Double`**; choose
+  `.nearestDouble` for the 3.0 behavior. `LiquidJSONError` adds `line`, `column` and a
+  JSON Pointer for rejected values. `LiquidValue(json:)` is deprecated and forwards to
+  the new parser; the `liquid --data` option uses it too. The private 3.0 reader is
+  removed and kept only as a frozen test oracle for a differential test.
 - The `liquid` CLI builds for WebAssembly (`wasm32-unknown-wasip1`, Swift 6.4.2 WASM SDK)
   without patches (WP15): it imports `WASILibc` where neither Darwin nor Glibc exists, and
   writes `--output` and `--metrics` files in place under WASI, which has no temporary
