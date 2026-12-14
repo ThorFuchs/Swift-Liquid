@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "sdk": "swift-6.4.2-RELEASE_wasm",
+  "sdkSHA256": "83baca83553f8c443cda7b84800912e6e709c3acd2e7ebf277794ca5836c0da5",
+  "triple": "wasm32-unknown-wasip1",
+  "commands": [
+    {
+      "name": "sdk-list",
+      "command": [
+        "swift",
+        "sdk",
+        "list"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "release-build",
+      "command": [
+        "swift",
+        "build",
+        "--swift-sdk",
+        "swift-6.4.2-RELEASE_wasm",
+        "--scratch-path",
+        "/home/user/Swift-Liquid/.build/wasi",
+        "-c",
+        "release",
+        "--product",
+        "liquid",
+        "-Xswiftc",
+        "-warnings-as-errors"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "release-test-build",
+      "command": [
+        "swift",
+        "build",
+        "--swift-sdk",
+        "swift-6.4.2-RELEASE_wasm",
+        "--scratch-path",
+        "/home/user/Swift-Liquid/.build/wasi",
+        "-c",
+        "release",
+        "--build-tests",
+        "-Xswiftc",
+        "-enable-testing",
+        "-Xlinker",
+        "-z",
+        "-Xlinker",
+        "stack-size=67108864"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "bin-path",
+      "command": [
+        "swift",
+        "build",
+        "--swift-sdk",
+        "swift-6.4.2-RELEASE_wasm",
+        "--scratch-path",
+        "/home/user/Swift-Liquid/.build/wasi",
+        "-c",
+        "release",
+        "--show-bin-path"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "native-bin-path",
+      "command": [
+        "swift",
+        "build",
+        "--show-bin-path"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "native-cli-build",
+      "command": [
+        "swift",
+        "build",
+        "--product",
+        "liquid"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "cli-smoke-0",
+      "command": [
+        "/opt/swift-dl/swift-6.4.2-RELEASE-ubuntu24.04/usr/bin/wasmkit",
+        "run",
+        "--stack-size",
+        "268435456",
+        "--dir",
+        ".",
+        "/home/user/Swift-Liquid/.build/wasi/out/Products/Release-webassembly-wasm32/liquid.wasm",
+        "--version"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "cli-smoke-1",
+      "command": [
+        "/opt/swift-dl/swift-6.4.2-RELEASE-ubuntu24.04/usr/bin/wasmkit",
+        "run",
+        "--stack-size",
+        "268435456",
+        "--dir",
+        ".",
+        "/home/user/Swift-Liquid/.build/wasi/out/Products/Release-webassembly-wasm32/liquid.wasm",
+        "render",
+        "boundary.liquid",
+        "--data",
+        "data.json"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "cli-smoke-2",
+      "command": [
+        "/opt/swift-dl/swift-6.4.2-RELEASE-ubuntu24.04/usr/bin/wasmkit",
+        "run",
+        "--stack-size",
+        "268435456",
+        "--dir",
+        ".",
+        "/home/user/Swift-Liquid/.build/wasi/out/Products/Release-webassembly-wasm32/liquid.wasm",
+        "validate",
+        "boundary.liquid"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "wasmtime-version",
+      "command": [
+        "/home/user/Swift-Liquid/.build/wasi-runtime/wasmtime-v51.0.1-x86_64-linux/wasmtime",
+        "--version"
+      ],
+      "exitCode": 0
+    },
+    {
+      "name": "release-tests",
+      "command": [
+        "/home/user/Swift-Liquid/.build/wasi-runtime/wasmtime-v51.0.1-x86_64-linux/wasmtime",
+        "run",
+        "-W",
+        "max-wasm-stack=134217728",
+        "--dir",
+        "/home/user/Swift-Liquid",
+        "--dir",
+        "/home/user/Swift-Liquid/.build/liquid-wasi-tmp-d5n1huhi::/tmp",
+        "--argv0",
+        "/home/user/Swift-Liquid/.build/wasi/out/Products/Release-webassembly-wasm32/LiquidTests-test-runner.wasm",
+        "/home/user/Swift-Liquid/.build/wasi/out/Products/Release-webassembly-wasm32/LiquidTests-test-runner.wasm",
+        "--testing-library",
+        "swift-testing",
+        "--event-stream-version",
+        "0",
+        "--event-stream-output-path",
+        "/home/user/Swift-Liquid/Artifacts/wasi/release-tests.events.jsonl"
+      ],
+      "exitCode": 0
+    }
+  ],
+  "cliRuntime": [
+    "/opt/swift-dl/swift-6.4.2-RELEASE-ubuntu24.04/usr/bin/wasmkit",
+    "run",
+    "--stack-size",
+    "268435456"
+  ],
+  "cliSmoke": [
+    {
+      "arguments": [
+        "--version"
+      ],
+      "nativeExit": 0,
+      "wasiExit": 0,
+      "identical": true
+    },
+    {
+      "arguments": [
+        "render",
+        "boundary.liquid",
+        "--data",
+        "data.json"
+      ],
+      "nativeExit": 0,
+      "wasiExit": 0,
+      "identical": true
+    },
+    {
+      "arguments": [
+        "validate",
+        "boundary.liquid"
+      ],
+      "nativeExit": 0,
+      "wasiExit": 0,
+      "identical": true
+    }
+  ],
+  "testRuntime": {
+    "version": "wasmtime 51.0.1 (af889753a 2026-12-04)",
+    "sha256": "8c811009ab8a6eb455848db88de26b4f907fda6369327eb8f836e2c1c05f48f8"
+  },
+  "testLane": {
+    "schemaVersion": 1,
+    "eventStreamVersion": 0,
+    "status": "passed",
+    "exitCode": 0,
+    "errors": [],
+    "skipped": 0,
+    "issues": 0,
+    "knownIssues": 0,
+    "cancellations": 0,
+    "skippedTests": [],
+    "recordedIssues": [],
+    "cancelledTests": [],
+    "eventsSHA256": "a39e963261f84b9148c509fb79d88a7d4e806138b543a2d599bdb131f5b857c4",
+    "testFunctions": 502,
+    "suites": 106,
+    "completedFunctions": 502,
+    "parameterizedCases": 2558,
+    "startedCases": 2558,
+    "completedCases": 2558,
+    "inventorySHA256": "b92f0cbb287ce98c296558afa42ab57be4c2ce676fce405a44b24ef9d35ca1c0",
+    "profile": "full"
+  }
+}

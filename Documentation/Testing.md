@@ -5,7 +5,7 @@ keeping the root dependency graph empty. Run affected qualification through
 `Scripts/ci.py`; the native lane includes debug/release tests, repeated boundary
 tests, public consumers and CLI checks. The safety lane runs the full suite
 with AddressSanitizer and the selected concurrency and fixture-cache profile
-with ThreadSanitizer. The current development inventory contains 494 functions
+with ThreadSanitizer. The current development inventory contains 502 functions
 and 2,558 parameterized cases in the full profile, and 34 functions in the
 thread profile (measured by the native lane on 2026-12-14). The published 3.0.0 candidate completed 460 functions and
 2,558 parameterized cases in the full profile, and 28 functions in the thread
@@ -86,9 +86,9 @@ including when the process exits unsuccessfully. Counts describe runner executio
 not successful Liquid renders: recovered reference errors and the 35 date-year
 policy boundaries retain their separate [conformance accounting](Conformance.md).
 
-The current development inventory contains 494 functions and 2,558 parameter
+The current development inventory contains 502 functions and 2,558 parameter
 cases, including six nonparameterized fixture-cache controls. The native lane
-repeats the 47 selected adversarial/cancellation/barrier functions twice under
+repeats the 48 selected adversarial/cancellation/barrier functions twice under
 normal parallel execution, each with its own exact inventory. The thread profile
 contains 34 functions: all 28 prior shared-engine concurrency functions and all
 six fixture-cache controls. The thread selector is

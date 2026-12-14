@@ -494,7 +494,15 @@
     "LiquidTests.ReportJSONProjectionTests/integersKeepTheirDecimalSpelling()": null,
     "LiquidTests.CLIJSONTests/compactDiagnosticsKeepThe30Bytes()": null,
     "LiquidTests.CLIJSONTests/dataPointerSelectsTheContextObject()": null,
-    "LiquidTests.CLIJSONTests/dataErrorsNameTheInputAndPosition()": null
+    "LiquidTests.CLIJSONTests/dataErrorsNameTheInputAndPosition()": null,
+    "LiquidTests.JSONNumberBoundaryTests/int64EndpointsAndTheirNeighbours()": null,
+    "LiquidTests.JSONNumberBoundaryTests/integersBeyondTwoToThe53StayExact()": null,
+    "LiquidTests.JSONNumberBoundaryTests/decimalAndExponentExtremes()": null,
+    "LiquidTests.JSONNumberBoundaryTests/signedZeroAndUnderflowKeepTheirSign()": null,
+    "LiquidTests.JSONNumberBoundaryTests/scalarDistinctKeysAreKeptAndExactDuplicatesRejected()": null,
+    "LiquidTests.JSONNumberBoundaryTests/nestingAndByteLimitsAreEnforced()": null,
+    "LiquidTests.JSONNumberBoundaryTests/cancellationStopsParsing()": null,
+    "LiquidTests.JSONNumberBoundaryTests/everyLiquidValueCaseRoundTripsUnderEveryPolicy()": null
   },
   "quotedReviewedFunctions": [
     "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()",
@@ -591,6 +599,7 @@
     "LiquidTests.TestRendezvousGateTests/cancellationFromThrowingBarrierParticipantDrainsPeers()",
     "LiquidTests.SuccessfulFixtureCacheTests/cancellationBeforeLoadingDoesNotPoisonCache()",
     "LiquidTests.SuccessfulFixtureCacheTests/cancellationBeforePublicationDoesNotPoisonCache()",
-    "LiquidTests.SuccessfulFixtureCacheTests/cancellationOnWarmHitRetainsPublishedSuccess()"
+    "LiquidTests.SuccessfulFixtureCacheTests/cancellationOnWarmHitRetainsPublishedSuccess()",
+    "LiquidTests.JSONNumberBoundaryTests/cancellationStopsParsing()"
   ]
 }
