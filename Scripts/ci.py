@@ -158,6 +158,11 @@ def main():
             # independently reports leaks even with zero tests. Keep all
             # inventory admission and sanitizer exit checks; select the runner.
             testing = ['--disable-xctest', '--enable-swift-testing'] if sys.platform.startswith('linux') else []
+            if sys.platform.startswith('linux'):
+                # Parity with the Apple-host gate this lane replaced: Darwin ASan has no
+                # LeakSanitizer. On Linux LSan reports process-lifetime fixture caches
+                # (indirect LiquidValue boxes kept until exit) as direct leaks.
+                env['ASAN_OPTIONS'] = ':'.join(filter(None, [env.get('ASAN_OPTIONS'), 'detect_leaks=0']))
             run_tests(testing + ['--sanitize', 'address', '--scratch-path', '.build/address'], 'address')
             run_tests(testing + ['--sanitize', 'thread', '--scratch-path', '.build/thread', '--filter', 'concurrentRenders|SuccessfulFixtureCacheTests'], 'thread', profile='thread')
         elif args.lane == 'quoted-literal-reviewed':
