@@ -471,7 +471,18 @@
     "LiquidTests.IntegerDomainTests/the64BitBoundsAreExact()": null,
     "LiquidTests.IntegerDomainTests/runtimeProducedIntegersShareTheDomain()": null,
     "LiquidTests.IntegerDomainTests/dateSecondsBeyond2038()": null,
-    "LiquidTests.IntegerDomainTests/sizesAndIndicesNarrowWithoutTrapping()": null
+    "LiquidTests.IntegerDomainTests/sizesAndIndicesNarrowWithoutTrapping()": null,
+    "LiquidTests.JSONBridgeTests/bytesDataAndStringInputsAgree()": null,
+    "LiquidTests.JSONBridgeTests/conversionToJSONAppliesTheDepthLimit()": null,
+    "LiquidTests.JSONBridgeTests/deprecatedJSONInitializerForwardsToTheParser()": null,
+    "LiquidTests.JSONBridgeTests/everyLiquidValueCaseRoundTripsThroughJSON()": null,
+    "LiquidTests.JSONBridgeTests/fractionsAndExponentsBecomeTheNearestFiniteDouble()": null,
+    "LiquidTests.JSONBridgeTests/integersMustFitInt64Exactly()": null,
+    "LiquidTests.JSONBridgeTests/newReaderMatchesThe30ReaderOnTheCorpus()": null,
+    "LiquidTests.JSONBridgeTests/nonFiniteDoublesCannotBecomeJSON()": null,
+    "LiquidTests.JSONBridgeTests/numbersWithoutALexemeUseTheirValue()": null,
+    "LiquidTests.JSONBridgeTests/rejectedNumbersNameAnEscapedJSONPointer()": null,
+    "LiquidTests.JSONBridgeTests/syntaxErrorsCarryOffsetLineAndColumn()": null
   },
   "quotedReviewedFunctions": [
     "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()",
