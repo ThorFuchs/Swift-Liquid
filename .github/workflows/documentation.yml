@@ -35,7 +35,7 @@ jobs:
         run: |
           test "$RUNNER_ENVIRONMENT" = "github-hosted"
           echo "LIQUID_RUNNER_ENVIRONMENT=$RUNNER_ENVIRONMENT" >> "$GITHUB_ENV"
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
       - name: Verify run, source and artifact
@@ -47,7 +47,7 @@ jobs:
         run: python3 -B Scripts/documentation_admission.py --run-id "$CORRECTNESS_RUN_ID" --commit "$MAIN_COMMIT" --approval-record "$APPROVAL_RECORD" --output "$RUNNER_TEMP/liquid-docs-admission"
       - name: Retain admission evidence
         if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: liquid-documentation-admission
           path: ${{ runner.temp }}/liquid-docs-admission/admission.json
