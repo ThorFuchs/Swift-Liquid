@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "sourceRevision": {
+    "commit": "1dfe593ec459587c417ff1da7b141c017ef30775",
+    "tree": "587b61f578ebcb79464cd3fb919e3e5620378aff",
+    "clean": true
+  },
+  "toolchain": "Swift version 6.4.2 (swift-6.4.2-RELEASE)\nTarget: x86_64-unknown-linux-gnu",
+  "requirements": [
+    {
+      "requirement": "Int64 endpoints, neighbours and integers beyond 2^53",
+      "tests": [
+        "JSONNumberBoundaryTests/int64EndpointsAndTheirNeighbours()",
+        "JSONNumberBoundaryTests/integersBeyondTwoToThe53StayExact()",
+        "JSONBridgeTests/integersMustFitInt64Exactly()"
+      ],
+      "completedIn": [
+        "native debug",
+        "native release",
+        "wasi release (wasmtime)"
+      ]
+    },
+    {
+      "requirement": "Decimal and exponent extremes, underflow, signed zero, every number policy",
+      "tests": [
+        "JSONNumberBoundaryTests/decimalAndExponentExtremes()",
+        "JSONNumberBoundaryTests/signedZeroAndUnderflowKeepTheirSign()",
+        "JSONBridgeTests/fractionsAndExponentsBecomeTheNearestFiniteDouble()",
+        "JSONContextTests/shortestRoundTripRejectsDecimalsThatADoubleCannotSpell()"
+      ],
+      "completedIn": [
+        "native debug",
+        "native release",
+        "wasi release (wasmtime)"
+      ]
+    },
+    {
+      "requirement": "Scalar-distinct and duplicate keys, nesting and byte limits, cancellation",
+      "tests": [
+        "JSONNumberBoundaryTests/scalarDistinctKeysAreKeptAndExactDuplicatesRejected()",
+        "JSONNumberBoundaryTests/nestingAndByteLimitsAreEnforced()",
+        "JSONNumberBoundaryTests/cancellationStopsParsing()",
+        "JSONBridgeTests/syntaxErrorsCarryOffsetLineAndColumn()"
+      ],
+      "completedIn": [
+        "native debug",
+        "native release",
+        "wasi release (wasmtime)"
+      ]
+    },
+    {
+      "requirement": "Round trip of every LiquidValue case",
+      "tests": [
+        "JSONNumberBoundaryTests/everyLiquidValueCaseRoundTripsUnderEveryPolicy()",
+        "JSONBridgeTests/everyLiquidValueCaseRoundTripsThroughJSON()"
+      ],
+      "completedIn": [
+        "native debug",
+        "native release",
+        "wasi release (wasmtime)"
+      ]
+    },
+    {
+      "requirement": "Differential against the 3.0 reader",
+      "tests": [
+        "JSONBridgeTests/newReaderMatchesThe30ReaderOnTheCorpus()"
+      ],
+      "completedIn": [
+        "native debug",
+        "native release",
+        "wasi release (wasmtime)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2538 @@
+{
+  "schemaVersion": 1,
+  "eventStreamVersion": 0,
+  "status": "passed",
+  "exitCode": 0,
+  "errors": [],
+  "skipped": 0,
+  "issues": 0,
+  "knownIssues": 0,
+  "cancellations": 0,
+  "skippedTests": [],
+  "recordedIssues": [],
+  "cancelledTests": [],
+  "eventsSHA256": "e6c4458858a55afc7487b8a5ae027cbf187c78c4bab8e704c74be8139090a467",
+  "testFunctions": 502,
+  "suites": 106,
+  "completedFunctions": 502,
+  "parameterizedCases": 2558,
+  "startedCases": 2558,
+  "completedCases": 2558,
+  "functions": {
+    "LiquidTests.APII01ReportTests/callbackThrownSyntaxAndCancellationRemainUnchanged()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.APII01ReportTests/cancellationRemainsCancellation()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.APII01ReportTests/compileAndSimpleReport()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.APII01ReportTests/compileUsesEngineSourceLimits()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.APII01ReportTests/exactRegistryParsesUnusedPartialAndRespectsMode()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.APII01ReportTests/exactRegistryRejectsHostBeforeCallbacks()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.APII01ReportTests/foreignLiquidErrorIsNotProjected()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.APII01ReportTests/hostRecoverableAndForeignErrorsRemainDistinct()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.APII01ReportTests/lazyPartialAndHostMetricsShareOneExecution()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.APII01ReportTests/lazyPartialSyntaxErrorIsNotReportedAsRuntime()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.APII01ReportTests/parsedClosedProfileIsRejectedBeforeHostEffects()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.APII01ReportTests/parsedSourceIsRevalidatedForExecutingEngine()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.APII01ReportTests/recoverableFilterCarriesOrigin()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.APII01ReportTests/recoverableTypesRemainBoundToTheirOwnCallbackKind()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.APII01ReportTests/recoveredIssueDoesNotInventSourceBytes()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.APII01ReportTests/registryClosedProfileIsRejected()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.APII01ReportTests/reportRoutesAndMetrics()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.APII01ReportTests/sourceLimitAndInvalidConfigurationAreDistinguished()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.APII01ReportTests/strictFilterRuntimeFailureIsStructured()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.APII02ProvenanceTests/multilineRecoveryRetainsKnownSourceWithoutSyntheticCoordinates()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.APII02ProvenanceTests/originalLinesAndNestedPartialIdentities()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.APII02ProvenanceTests/parsedSourceIdentityUsesStoredKey()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.APII02ProvenanceTests/partialSyntaxProjectionPreservesStoredIdentityAndLegacyErrors()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.APII02ProvenanceTests/recoveredSourceIdentityUsesStoredKey()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.AdversarialTests/jsonEscapesAndTruncatedContainersRetainByteEvidence(seed:)": {
+      "parameterizedCases": 4,
+      "completed": true,
+      "completedCases": 4
+    },
+    "LiquidTests.AdversarialTests/jsonNestingHasAnExactPublicBoundary()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.AdversarialTests/quotedDelimitersAndOpaqueBlocksDoNotBecomeExecutable(seed:)": {
+      "parameterizedCases": 4,
+      "completed": true,
+      "completedCases": 4
+    },
+    "LiquidTests.AdversarialTests/unicodeOperationsUseScalarsWithoutNormalizing(seed:)": {
+      "parameterizedCases": 4,
+      "completed": true,
+      "completedCases": 4
+    },
+    "LiquidTests.AdversarialTests/utf8CapacitiesRejectOneByteBelowWithoutRecovery(seed:)": {
+      "parameterizedCases": 4,
+      "completed": true,
+      "completedCases": 4
+    },
+    "LiquidTests.AssignmentAndEmptyOutputTests/assignmentPrecheckPresentsOriginalToken()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.AssignmentAndEmptyOutputTests/emptyOutputKeepsWhitespaceControls()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.AssignmentPrecheckCompatibilityTests/invalidOriginalPrecheckKeepsSourceLocation()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.AssignmentTargetTests/assignmentBoundariesPreserveOpaqueTextAndSource(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.AssignmentTargetTests/longTargetsRetainSourceLimitsAndCancellation()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.AssignmentTargetTests/originalTwentyRejectBeforeRendering(index:)": {
+      "parameterizedCases": 60,
+      "completed": true,
+      "completedCases": 60
+    },
+    "LiquidTests.AssignmentTargetTests/supplementaryTargetsMatchPinnedRuby(index:)": {
+      "parameterizedCases": 81,
+      "completed": true,
+      "completedCases": 81
+    },
+    "LiquidTests.BlockAndPipeDiagnosticTests/pinnedRejectionsRetainSourceAndReason()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.BlockAndPipeDiagnosticTests/unclosedControlBlocksRetainOriginalOpening()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.BlockAndPipeDiagnosticTests/validBlocksAndOtherModesStayBounded()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.BlockMarkupDiagnosticTests/pinnedMarkupAndNestingRejections()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.BlockMarkupDiagnosticTests/validBlocksOtherModesAndAdmissionRemainStable()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.BlockRecoveryCompatibilityTests/comparisonsPreserveReasonsAndBlankRecovery()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.BlockRecoveryCompatibilityTests/loopErrorsRespectModeLocationsAndBudgets()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CLIDiagnosticProjectionTests/invalidSourceCoordinatesAreRejected()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CLIDiagnosticProjectionTests/missingVolumeMetadataPreservesProvenDistinctEntries()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CLIDiagnosticProjectionTests/oversizedPartialNameUsesBoundedOverflowDocument()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CLIDiagnosticProjectionTests/validPartialIdentityAndUnavailableExtentArePresented()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CLIJSONTests/compactDiagnosticsKeepThe30Bytes()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CLIJSONTests/dataErrorsNameTheInputAndPosition()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CLIJSONTests/dataPointerSelectsTheContextObject()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CancellationMaintenanceTests/cancellationAtOutputAdmissionPrecedesQuota(output:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.CancellationMaintenanceTests/cancellationWaitsForUncooperativeHostAndPreservesReuse(parsedInput:scenario:)": {
+      "parameterizedCases": 16,
+      "completed": true,
+      "completedCases": 16
+    },
+    "LiquidTests.CaptureScopeCompatibilityTests/captureWritesRootButRenderRemainsIsolated()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CaseReevaluationTests/cancellationBetweenCaseBranchesKeepsSiblingHealthy(recovering:)": {
+      "parameterizedCases": 2,
+      "completed": true,
+      "completedCases": 2
+    },
+    "LiquidTests.CaseReevaluationTests/caseMutationPreservesErrorsAndRecovery(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.CaseReevaluationTests/caseOperandsReevaluateBeforeEveryComparison(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.CaseReevaluationTests/concurrentRendersKeepCaseReevaluationInvocationOwned(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.CaseReevaluationTests/reevaluationChargesWorkAndSkipsUnusedOperand(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.CloseRoundDiagnosticTests/modesAndNeighboringSyntaxRetainBehavior()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CloseRoundDiagnosticTests/pinnedExpressionFailuresUseTypedReason()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CommaDiagnosticTests/neighboringContextsKeepTheirExistingRejectionAndValidCommaSyntax()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CommaDiagnosticTests/originalPrimaryExpressionFailuresRetainTypedReason()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CommentDelimiterCompatibilityTests/closingMarkupAndWhitespaceControl()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CommentDelimiterCompatibilityTests/nestedCommentsInsideLiquidKeepTheOuterCommentOpen()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CommentDelimiterCompatibilityTests/openingMarkupAndUnclosedBodyMatchRuby()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CommentDelimiterCompatibilityTests/openingMarkupConsumesTheOuterDelimiterBeforeTheBody()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ComparisonTokenDiagnosticTests/comparisonsKeepModesAndByteOrigins()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ComparisonTokenDiagnosticTests/pinnedComparisonRejectionsUseOriginalSpelling()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CustomFilterTests/boundariesShareCumulativeValuesAndEvaluatorSteps()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CustomFilterTests/cancellationAfterSuspendingCallbackTakesPrecedenceOverRecovery(throwsFailure:)": {
+      "parameterizedCases": 2,
+      "completed": true,
+      "completedCases": 2
+    },
+    "LiquidTests.CustomFilterTests/cancellationAtEntryDoesNotInvokeCallback()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CustomFilterTests/concurrentRendersKeepFilterConfigurationsIsolated()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CustomFilterTests/configurationRejectsInvalidDuplicateAndProtectedNames()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CustomFilterTests/explicitFailureUsesExistingDiagnosticBoundaries()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CustomFilterTests/fixtureIntegrity()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CustomFilterTests/namesAndObjectKeysKeepExactScalarSpelling()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CustomFilterTests/referenceCases(_:)": {
+      "parameterizedCases": 15,
+      "completed": true,
+      "completedCases": 15
+    },
+    "LiquidTests.CustomFilterTests/returnedValuesMustPassAdmissionBeforeFurtherFilters()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CustomFilterTests/unexpectedAndOperationalCallbackErrorsAreNotRecovered()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CustomFilterTests/unregisteredFiltersKeepOnePointZeroBehavior()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CustomFilterTests/unsupportedComparisonLiteralsAndOversizedInputsFailBeforeCallback()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CycleCompatibilityTests/laxAndStrictUseFirstExpressionPerFragment()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.CycleCompatibilityTests/quotaAndCancellationRemainTerminal()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DateFormattingTests/cancellationAndScalarDateDirectivesRetainBytesAndBudgets(_:)": {
+      "parameterizedCases": 12,
+      "completed": true,
+      "completedCases": 12
+    },
+    "LiquidTests.DateFormattingTests/concurrentRendersKeepDateFormatsInvocationOwned()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DateNormalizationTests/normalizationRetainsBytesAndInputBoundary(parsedInput:policy:)": {
+      "parameterizedCases": 8,
+      "completed": true,
+      "completedCases": 8
+    },
+    "LiquidTests.DeepParserStackTests/admittedDefaultDepth()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DeepParserStackTests/admittedExplicitDepth()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DeepParserStackTests/admittedMixedBlocks()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DeepParserStackTests/admittedNestedCapture()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DeepParserStackTests/admittedNestedCase()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DeepParserStackTests/admittedNestedExpression()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DeepParserStackTests/admittedNestedFor()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DeepParserStackTests/admittedNestedIfChanged()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DeepParserStackTests/admittedNestedLiquidTag()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DeepParserStackTests/admittedNestedTableRow()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DeepParserStackTests/admittedNestedUnless()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DeepParserStackTests/nearMaximumAndBranches()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DeepParserStackTests/nestedAccessPreservesLookupAndLimits()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DeepParserStackTests/overLimitReportsCapacity()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DeepParserStackTests/unsupportedNestedCallsRejectSafely()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DependencyInspectionTests/cancellationAtCoordinatedInspectionEntryLeavesReuseHealthy(parsedInput:)": {
+      "parameterizedCases": 2,
+      "completed": true,
+      "completedCases": 2
+    },
+    "LiquidTests.DependencyInspectionTests/cancellationInPublicAndCycleTraversals()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DependencyInspectionTests/concurrentRendersMetricsAndDependencyInspection()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DependencyInspectionTests/deepChainsWideGraphsAndIndependentRenderBudgets()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DependencyInspectionTests/diamondsRepeatedRequestsAndDeterministicMapOrder()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DependencyInspectionTests/exactCapacityBoundariesAndInvalidProfiles()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DependencyInspectionTests/exactSpellingAndCanonicalDictionaryLookup()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DependencyInspectionTests/rendererLookupPrecedenceAliasesAndRootIdentity()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DependencyInspectionTests/retainedSyntaxFindingsWithoutEvaluation()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DependencyInspectionTests/selfLoopsAndStronglyConnectedGroups()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DependencyInspectionTests/wholeBundleAdmissionAndParsedModes()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DiagnosticOriginTests/cancellationAtDiagnosticProviderEntryPreservesReuse()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DiagnosticOriginTests/concurrentRendersKeepDiagnosticOriginsInvocationOwned()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DiagnosticOriginTests/finiteSourceAdmissionAndPartialCoordinatesStayLocal(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.DiagnosticOriginTests/originalBytePositionsKeepScalarAndLFPolicies()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DiagnosticOriginTests/originsKeepExactIdentityAndValidatedRanges()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DiagnosticOriginTests/otherFamiliesAndUnmappedLiquidKeepTheirBoundaries(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.DiagnosticOriginTests/unexpectedCharactersUsePinnedRubyContext(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.DiagnosticOriginTests/unmappedFramesRetainTheActualTypedReason()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DocDelimiterCompatibilityTests/closingMarkupIsIgnoredButNamesStayDistinct()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DocDelimiterCompatibilityTests/sourceLimitsAndCancellationRemainTerminal()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DynamicIncludeAccessTests/accessNamesResolveAgainstBothTemplateLoaders()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.DynamicIncludeAccessTests/computedNamesKeepExactIdentityAndDoNotRetryVariables()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactMixedNumericOrderingTests/comparisonOperators(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.ExactMixedNumericOrderingTests/equalityAndTypeBoundaries()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactMixedNumericOrderingTests/exactBoundariesAndFractions()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactMixedNumericOrderingTests/existingNonFiniteBehavior()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactMixedNumericOrderingTests/hostSequenceExtremaAndSort()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactPropertySortTests/mixedIntegerFloatKeysRetainOrder(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.ExactPropertySortTests/signedLimitsAndFractions(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.ExactRangeTests/integerEndpointsRetainPrecision(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.ExactRangeTests/nullEndpointsCoerceToZero(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.ExactRegistryDependencyInspectionTests/admissionAndParsePrecedenceIsExplicit()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryDependencyInspectionTests/cancellationAtEntryPrecedesInvalidLimitsAndKeepsSiblingHealthy()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryDependencyInspectionTests/cancellationInsideGraphPhasesPublishesNothing(phase:)": {
+      "parameterizedCases": 6,
+      "completed": true,
+      "completedCases": 6
+    },
+    "LiquidTests.ExactRegistryDependencyInspectionTests/canonicalMissStaysMissingWhileLegacyAndContextRetryRemain(pair:)": {
+      "parameterizedCases": 4,
+      "completed": true,
+      "completedCases": 4
+    },
+    "LiquidTests.ExactRegistryDependencyInspectionTests/concurrentRendersAndExactGraphInspectionStayInvocationOwned()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryDependencyInspectionTests/countInvalidProfilesAndMaxIntRemainSubtractive()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryDependencyInspectionTests/cumulativeNameAndSourceBoundariesIncludeUnused(parsed:)": {
+      "parameterizedCases": 2,
+      "completed": true,
+      "completedCases": 2
+    },
+    "LiquidTests.ExactRegistryDependencyInspectionTests/deepAndWideGraphsUseIterativeSCCAndIndependentRuntimeBudgets()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryDependencyInspectionTests/firstLiteralParityAcrossEightRuntimeFamilies(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.ExactRegistryDependencyInspectionTests/lookupCapacityIsTerminalAndEdgeCapacityPrecedesLookup()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryDependencyInspectionTests/parsedModesRetainedAndRawEntryModeExplicit()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryDependencyInspectionTests/permutationsKeepCyclesAndOutgoingOrderExact()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryDependencyInspectionTests/reachableUniqueMissingEdgesChargeExactly()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryDependencyInspectionTests/sharedPreparationPreservesU2TimingSourcesAndErrors()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryDependencyInspectionTests/suffixOpaqueNamesAndSeparateRootIdentity()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryDependencyInspectionTests/suppliedByteOraclesUseStoredRanks(parsed:)": {
+      "parameterizedCases": 2,
+      "completed": true,
+      "completedCases": 2
+    },
+    "LiquidTests.ExactRegistryDependencyInspectionTests/syntacticFindingsNeverEvaluateConditionsOrHostFilters()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryDependencyInspectionTests/unusedSourcesAreFatalBeforeFindings()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryRenderingTests/allEightFamiliesResolveNestedCanonicalSiblings(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.ExactRegistryRenderingTests/allSourceBytesIncludeUnusedMixedContentAndNamedRoot()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryRenderingTests/cancellationBeforeAdmissionAndAtLookupIsTerminal()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryRenderingTests/cancellationDuringRawEntryPreparationPublishesNoTable()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryRenderingTests/cancellationDuringSuspendedFilterAndSiblingReuse(recovering:)": {
+      "parameterizedCases": 2,
+      "completed": true,
+      "completedCases": 2
+    },
+    "LiquidTests.ExactRegistryRenderingTests/concurrentRendersKeepExactASTsBudgetsAndContextsInvocationOwned()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryRenderingTests/exactMissingSiblingDoesNotAlias(pair:)": {
+      "parameterizedCases": 4,
+      "completed": true,
+      "completedCases": 4
+    },
+    "LiquidTests.ExactRegistryRenderingTests/exactNameCapacityNeverTriggersVariableRetry()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryRenderingTests/hostErrorsRemainOriginalAcrossAllFamilies()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryRenderingTests/hugeUnusedSourceIsRejectedBeforeParsingOrCallback()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryRenderingTests/immediateTemplatesStillAdmitAllUnusedSource()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryRenderingTests/legacyCanonicalLookupAndGraphRemainUnchanged()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryRenderingTests/literalSuffixAndVariableFallbackPreserveOrder()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryRenderingTests/opaqueNamesStayNonIOAndUnsupportedGrammarStaysRejected()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryRenderingTests/operationalFailuresReturnNoPartialMetrics()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryRenderingTests/parsedModesAreRetainedAndCurrentDepthIsRevalidated()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryRenderingTests/preparedSlotsRetainOriginalIndexSpellingAndAST()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryRenderingTests/recoveryRetainsActualStoredNameForIdenticalSources()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryRenderingTests/sourceAndSyntaxPreflightPrecedeCallbacksAndContext()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExactRegistryRenderingTests/sourceParsedMetricsAndScopeMatchLegacy(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.ExactScalarSortTests/mixedIntegersAndFloatsRetainOrder(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.ExpressionTokenDiagnosticTests/otherModesAndValidOperatorsRemainUnchanged()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExpressionTokenDiagnosticTests/pinnedOperatorsUseShopifyReasons()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.FilterArgumentBoundaryTests/emptyAndTrailingArgumentsFollowSyntaxMode()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.FilterEdgeCompatibilityTests/numericIdentityAndSorting()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.FilterEdgeCompatibilityTests/truncateWordsUsesRubyAsciiSeparators()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.FilterStringCoercionTests/compositeInputsUseRubyInspectionAtPublicEntryPoints()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.FilterStringCoercionTests/compositeSortAndJoinSeparatorUseRubyStringCoercion()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.FilterStringCoercionTests/escapedNestedStringsAndCapacityRemainCorrect()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.FilterStringCoercionTests/outputObjectsInspectNestedValuesAcrossRenderPaths()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/boxedBooleanKeepsReferenceTruthinessEqualityAndFilters()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/boxedNumberPreservesNumericAndObjectBehavior()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/boxedStringPreservesObjectSensitiveBehavior()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/boxedStringsInExplicitArraysPreserveFirstIdentity()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/callbackValuesUseExistingBudgets()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/cancellationAfterDynamicFamilyReturnsKeepsReuse()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/cancellationAfterUncooperativeHostReturns()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/cancellationAndDynamicFamilyResultsUseInvocationBudgets()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/cancellationAndIndexerResultsUseInvocationBudgets()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/cancellationDuringHostSequenceIterationPreservesReuse()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/cancellationDuringNestedHostAccessPreservesReuse()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/cancellationDuringOptedInPartialHostAccessPreservesReuse()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/cancellationDuringSuspendingPropertyPreservesReuse()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/cancellationTakesPrecedenceOverExplicitHostFailure()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/concurrentRendersKeepBoxedBooleansInvocationScoped()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/concurrentRendersKeepBoxedNumbersInvocationScoped()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/concurrentRendersKeepBoxedStringsInvocationScoped()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/concurrentRendersKeepDynamicFamiliesInvocationScoped()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/concurrentRendersKeepHostBindingsIndependent()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/concurrentRendersKeepHostNodesInvocationScoped()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/concurrentRendersKeepHostSequencesInvocationScoped()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/concurrentRendersKeepIndexersInvocationScoped()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/concurrentRendersKeepOpaqueObjectsInvocationScoped()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/concurrentRendersKeepOptedInPartialHostBindingsIndependent()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/dynamicFamiliesAreExplicitExactAndDeterministic()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/explicitHostFailuresUseRaisingAndDiagnosticPolicies()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/finiteHostSequenceHonorsIterationAndAdmissionLimits()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/finiteHostSequencePreservesReferenceOperations()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/hostObjectsCannotEscapeAsValues()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/namesRemainExactAndBindingsAreValidated()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/nestedHostNodeAdmissionAndDepthRemainBounded()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/nestedHostNodesPreserveAccessValuesAndAliases()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/opaqueHostObjectAdmissionHonorsLimits()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/opaqueHostObjectPreservesIdentityAndObjectBehavior()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/optedInHostWithBindingPreservesPartialRecoveryAndIsolation()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/ordinaryContextKeepsItsExistingBehavior()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/ordinaryHostArraysRetainTheirExistingStepBudget()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/propertiesSupportSourceParsedDynamicKeysAndPartials()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/typedIndexerPreservesKeysAndPropertyPrecedence()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/typedNullPreservesLiquidNilBehaviorAcrossModes()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/unexpectedCallbackErrorsRemainErrors()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.HostObjectTests/unregisteredHostMembersStayMissingAcrossLiquidOperations()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.IdentifierNumberDiagnosticTests/otherModesAndValidNumericAccessArePreserved()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.IdentifierNumberDiagnosticTests/pinnedRejectionsHaveTypedReason()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.IdentifierStringDiagnosticTests/otherModesAndValidLookupsRemainUnchanged()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.IdentifierStringDiagnosticTests/pinnedStringAfterDotRejectionsUseTypedReason()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ImmediateTemplateTests/cancellationDuringImmediateStringificationPrecedesQuota(source:output:)": {
+      "parameterizedCases": 9,
+      "completed": true,
+      "completedCases": 9
+    },
+    "LiquidTests.ImmediateTemplateTests/generalRendererBudgetParity(recovering:source:)": {
+      "parameterizedCases": 26,
+      "completed": true,
+      "completedCases": 26
+    },
+    "LiquidTests.InlineCommentCompatibilityTests/blankLinesAndFirstMarkupLineAreAccepted()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.InlineCommentCompatibilityTests/invalidContinuationsRetainMarkupLine()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.InlineHashDiagnosticTests/commentTagsQuotedHashesAndLegacyModesRemainValid()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.InlineHashDiagnosticTests/strict2MarkupRejectsOriginalHash()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.InspectionTests/astReferences(_:)": {
+      "parameterizedCases": 8,
+      "completed": true,
+      "completedCases": 8
+    },
+    "LiquidTests.InspectionTests/cancellationAtEntry()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.InspectionTests/concurrentRendersAndInspectionShareOnlyImmutableTemplates()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.InspectionTests/exactScalarSpellingAndOrdering()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.InspectionTests/inspectionDoesNotEvaluateCallbacksOrLoadPartials()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.InspectionTests/parsingModesAndFailuresMatchTemplateParsing()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.InspectionTests/sourceAndReusedTemplatesRespectCapacities()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.IntegerDomainTests/arithmeticCrossesThe32BitBoundary()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.IntegerDomainTests/dateSecondsBeyond2038()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.IntegerDomainTests/runtimeProducedIntegersShareTheDomain()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.IntegerDomainTests/sizesAndIndicesNarrowWithoutTrapping()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.IntegerDomainTests/the64BitBoundsAreExact()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.InterpolationTests/concurrentRendersKeepImmediateTemplatesInvocationOwned()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.InterpolationTests/interpolationPreservesBytesTypesMetricsAndQuotas(parsedInput:policy:)": {
+      "parameterizedCases": 8,
+      "completed": true,
+      "completedCases": 8
+    },
+    "LiquidTests.JSONBridgeTests/bytesDataAndStringInputsAgree()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.JSONBridgeTests/conversionToJSONAppliesTheDepthLimit()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.JSONBridgeTests/deprecatedJSONInitializerForwardsToTheParser()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.JSONBridgeTests/everyLiquidValueCaseRoundTripsThroughJSON()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.JSONBridgeTests/fractionsAndExponentsBecomeTheNearestFiniteDouble()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.JSONBridgeTests/integersMustFitInt64Exactly()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.JSONBridgeTests/newReaderMatchesThe30ReaderOnTheCorpus()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.JSONBridgeTests/nonFiniteDoublesCannotBecomeJSON()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.JSONBridgeTests/numbersWithoutALexemeUseTheirValue()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.JSONBridgeTests/rejectedNumbersNameAnEscapedJSONPointer()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.JSONBridgeTests/syntaxErrorsCarryOffsetLineAndColumn()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.JSONContextTests/encodableModelsRenderAsPublicConsumersWould()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.JSONContextTests/jsonObjectContextsRenderAndCanBeReused()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.JSONContextTests/shortestRoundTripRejectsDecimalsThatADoubleCannotSpell()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.JSONContextTests/siteProfileAdmitsAThousandEntrySiteThatTheDefaultRejects()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.JSONContextTests/systemEnvironmentAdmitsJSONRootsWithoutWrappers()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.JSONNumberBoundaryTests/cancellationStopsParsing()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.JSONNumberBoundaryTests/decimalAndExponentExtremes()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.JSONNumberBoundaryTests/everyLiquidValueCaseRoundTripsUnderEveryPolicy()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.JSONNumberBoundaryTests/int64EndpointsAndTheirNeighbours()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.JSONNumberBoundaryTests/integersBeyondTwoToThe53StayExact()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.JSONNumberBoundaryTests/nestingAndByteLimitsAreEnforced()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.JSONNumberBoundaryTests/scalarDistinctKeysAreKeptAndExactDuplicatesRejected()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.JSONNumberBoundaryTests/signedZeroAndUnderflowKeepTheirSign()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.JSONNumbersKeepIntegersAndBooleansDistinct()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.LaxCaseMarkupTests/limitsAndCancellationStayTerminal()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.LaxCaseMarkupTests/retainedLookupAndTrailingTextMatchReference()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.LaxFilterScanningTests/emptyFilterSegmentsAreLaxOnly()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.LaxFilterScanningTests/ignoredJunkAndTrailingQuoteMatchRuby()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.LaxIdentifierFilterTests/numericWordsAndFilterTailFollowRuby()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.LaxIncompleteLookupTests/terminalBracketRecoveryMatchesRuby()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.LaxNumericFragmentTests/dotsFollowReferenceWithoutChangingRanges()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.LaxOutputTailTests/boundsAndCancellationRemainTerminal()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.LaxOutputTailTests/completeLeadingExpressionSurvivesTerminalSuffix()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.LaxUnknownConditionTests/recoveryAndShortCircuitMatchRuby()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.LiquidSpecRegressionTests/bareBracketRequiresReceiverOnlyInStrict2(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.LiquidSpecRegressionTests/concurrentRendersKeepCycleSitesImmutable()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.LiquidSpecRegressionTests/finiteDoubleRenderingPreservesSignificantDigits()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.LiquidSpecRegressionTests/floatingZeroDivisionPreservesShopifySpecialValues()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.LiquidSpecRegressionTests/forModifiersPrecedeNamedAttributes(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.LiquidSpecRegressionTests/laxConditionalAmpersandsKeepRubyBooleanBoundaries()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.LiquidSpecRegressionTests/laxConditionalParenthesesUseRubyFragmentSemantics()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.LiquidSpecRegressionTests/truncateRetainsEndingAtNonpositiveLength(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.LiquidSpecRegressionTests/unnamedVariableCyclesUseParsedSiteIdentity(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.LoopAttributeDiagnosticTests/pinnedUnknownAttributesUseShopifyReasons()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.LoopAttributeDiagnosticTests/validParametersAndOtherModesKeepBehavior()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.LoopHeaderDiagnosticTests/missingInAndTrailingPipesUseReferenceDiagnostics()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.LosslessStaticLookupTests/emptyKeysPreserveHostAdmissionAndErrors(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.LosslessStaticLookupTests/literalAndComputedEmptyKeysUseTheSameLookup(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.LosslessStaticLookupTests/numericKeysPreserveExplicitHostDispatch(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.LosslessStaticLookupTests/numericStringsKeepTheirExactKeySpelling(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.MapStringCompatibilityTests/stringPropertiesUseSubstringLookupNotReflection()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.MetricsTests/cancellationSurvivesSuspendingHostCode(recovering:)": {
+      "parameterizedCases": 2,
+      "completed": true,
+      "completedCases": 2
+    },
+    "LiquidTests.MetricsTests/concurrentRendersKeepMetricsInvocationOwned()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.MetricsTests/logicalCountsMatchEnforcedCapacities()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.MetricsTests/operationalErrorsReturnNoMeasuredResult()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.MetricsTests/partialsShareCountersAndValueAdmission()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.MetricsTests/recoveryRemainsExplicit(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.MetricsTests/sourceAndParsedRenderingPreserveBehavior(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.MetricsTests/suspensionIsInsideTotalDuration()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.NilComparisonTests/nilOrderingRetainsQuotaAndCancellation()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.NilComparisonTests/nilRelationalComparisonsAreFalseAcrossPolicies()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.NilComparisonTests/specialComparisonLiteralsRemainPredicates()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.NilTruncationTests/nilInputSkipsArgumentCoercion()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.NilTruncationTests/nonIntegerLengthsMatchRubyInsidePartials()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.NumericTagDiagnosticTests/pinnedNumbersPreserveTheExpectedToken()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.NumericTagDiagnosticTests/strictAliasWithoutBindingAndOtherModesStayBounded()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ParserCancellationClosureTests/invalidLimitsRetainAdmissionPrecedence()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ParserCancellationClosureTests/noncancelledLongQuotesAndWideValidation(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.ParserCancellationClosureTests/preCancelledSourceOperationsStayTerminal(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.PartialArgumentCompatibilityTests/aliasesAndCommaSeparatedBindings()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.PartialArgumentCompatibilityTests/dynamicIncludeWithUsesResolvedNameAsDefaultAlias()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.PartialArgumentCompatibilityTests/includeForRendersScalarOnceAndScopesArguments()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.PartialArgumentCompatibilityTests/laxPartialAttributesIgnoreUnrecognizedPunctuation()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.PartialArgumentCompatibilityTests/renderForNonEnumerableValuesRendersOnce()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.PartialInterruptCompatibilityTests/emptyCounterNamesFollowParserModeAndRenderIsolation()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.PartialInterruptCompatibilityTests/includeForCarriesPriorOutputAndRestoresBindings()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.PartialInterruptCompatibilityTests/renderContainsSignalsAndIncludePropagatesThem()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.PartialInterruptCompatibilityTests/renderDisallowsIncludeInItsIsolatedSubtree()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.PartialInterruptCompatibilityTests/renderForAndExactRegistryStayIsolated()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.QualityPropertyTests/dependencyCyclesAgreeWithReachabilityOracle(seed:)": {
+      "parameterizedCases": 4,
+      "completed": true,
+      "completedCases": 4
+    },
+    "LiquidTests.QualityPropertyTests/renderingEntryPointsAgree(seed:)": {
+      "parameterizedCases": 4,
+      "completed": true,
+      "completedCases": 4
+    },
+    "LiquidTests.QualityPropertyTests/suspensionBarriersDoNotStrandCancelledObserversOrHosts()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.QuotedLiteralReviewedTests/allRawAndReviewedObservations(profile:mode:)": {
+      "parameterizedCases": 6,
+      "completed": true,
+      "completedCases": 6
+    },
+    "LiquidTests.QuotedLiteralReviewedTests/hostJSONRawAndExplicitEscapingRemainIndependent(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.QuotedMarkupSecurityTests/previouslyQuotedMarkupDoesNotInvokeHostCapabilities(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.QuotedStringCompatibilityTests/contextualStringsAndInspection(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.R6ExpectedTokenTests/cancellationAtExpectedTokenProviderEntryKeepsReuseHealthy()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.R6ExpectedTokenTests/concurrentRendersKeepExpectedTokenOriginsInvocationOwned()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.R6ExpectedTokenTests/fallbacksKeepTypedRejectionWithoutGuessedOrigins()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.R6ExpectedTokenTests/originalNineteenMatchPinnedTypedPresentation(index:)": {
+      "parameterizedCases": 19,
+      "completed": true,
+      "completedCases": 19
+    },
+    "LiquidTests.R6ExpectedTokenTests/positionsAndMarkupRetainExactAdmittedBytes()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.R6ExpectedTokenTests/presentationAcrossModesAndEntryPoints(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.R6ExpectedTokenTests/sourceDepthAndPartialAdmissionStayOperational(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.R6ExpectedTokenTests/typedVocabularyPreservesFirstRejection()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.R6ExpectedTokenTests/validInputsAndWhenDistinctionStayStable(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.RangeExpectedTokenTests/dynamicFloatRangeBoundsUseRubyIntegerError()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.RangeExpectedTokenTests/laxQuotedParenthesesUseRubyVariableScanner()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.RangeExpectedTokenTests/pinnedRangeErrorsUseValidatedExpectedTokens()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.RangeExpectedTokenTests/sourceOriginsModesAndValidRangesRemainBounded()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.RangeExpectedTokenTests/stringRangeStartReportsPipeAtTheFirstRejectedToken()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.RangeIntegerDomainTests/preservesFallbackAndErrorPrecedence(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.RangeIntegerDomainTests/rejectsOverflowingIntegerPrefixes(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.RangePropertyTests/cancellationBeforeRangeCommandsPreservesSiblingReuse(recovering:)": {
+      "parameterizedCases": 2,
+      "completed": true,
+      "completedCases": 2
+    },
+    "LiquidTests.RangePropertyTests/concurrentRendersKeepRangeCommandsImmutable(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.RangePropertyTests/rangeCommandsPreserveRaisingAndRecoveredErrors(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.RangePropertyTests/rangePropertiesMatchPinnedRubyAcrossPolicies(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.RangePropertyTests/rangePropertiesRetainFiniteAdmissionAndWork(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.ReconciledSystemCompatibilityTests/multilineAndNestedSystemSelectionKeepScope()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ReconciledSystemCompatibilityTests/systemSelectionAndLaxFilterScanningStayDistinct()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.RecoveredDiagnosticTests/missingExpressionAtMarkupEndKeepsItsRejection()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.RecoveredDiagnosticTests/missingIdentifierRetainsExistingRejection()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.RecoveredDiagnosticTests/partialAttributeCommaKeepsItsRejection()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.RecoveredDiagnosticTests/trailingIdentifiersKeepTheirRejection()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.RecoveredDiagnosticTests/validatedUnclosedQuotesPreserveOriginsAndAdmission()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.RecursionOperationalEvidenceTests/explicitlySmallCallerLimitRemainsOperationalForBothPolicies()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.RecursionOperationalEvidenceTests/finiteRecursiveIncludeAndCancellationRetainBehavior()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.RecursionOperationalEvidenceTests/separateRenderAndInputLimitsPreserveExplicitLimits()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.RecursionOperationalEvidenceTests/shopifyScopeBoundaryAndRecoveredOutput()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.RegistryConformanceAuditTests/atomicCapacityAndHostErrorsNeverBecomeFallbackSuccess()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.RegistryConformanceAuditTests/cancellationBeforeAdmissionAndDuringSuspendedCallbacksIsTerminal()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.RegistryConformanceAuditTests/canonicalDifferenceAndSuffixIdentityAreIntentional(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.RegistryConformanceAuditTests/concurrentRendersAndRegistryAuditPreserveRequestIsolation()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.RegistryConformanceAuditTests/dynamicMissingAndCyclicStaticFindingsDoNotPredictExecution()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.RegistryConformanceAuditTests/htmlRemainsRawUnlessTheTemplateExplicitlyEscapes()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.RegistryConformanceAuditTests/ordinaryNamesAllTenAPIsPreserveScopeClockAndLogicalCounters(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.RegistryConformanceAuditTests/parsedModeAndDeclarationOrderRemainIndependentOfGraphRank()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.RegistryConformanceAuditTests/recoveredAndRaisingPoliciesMatchForOrdinaryNames()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ReportJSONProjectionTests/dependencyInspectionMatchesThe30Document()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ReportJSONProjectionTests/integersKeepTheirDecimalSpelling()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ReportJSONProjectionTests/renderMetricsMatchThe30Document()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ReportJSONProjectionTests/templateInspectionMatchesThe30Document()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.RuntimeSemanticsTests/cancellationInsideIsolatedRenderKeepsSiblingHealthy(recovering:)": {
+      "parameterizedCases": 2,
+      "completed": true,
+      "completedCases": 2
+    },
+    "LiquidTests.RuntimeSemanticsTests/caseBranchesKeepNullSeparateFromElse(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.RuntimeSemanticsTests/caseInspectionAndOperationalBoundsRemainExplicit()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.RuntimeSemanticsTests/concurrentRendersKeepCaseAndSizeImmutable(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.RuntimeSemanticsTests/concurrentRendersKeepRuntimeRulesInvocationOwned(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.RuntimeSemanticsTests/isolatedRenderKeepsOriginalInputsAndHidesCallerLocals(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.RuntimeSemanticsTests/sizeLookupPreservesCommandsKeysAndScalars(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.SelfScopeConformanceTests/capturedSelfKeepsOriginAcrossNestedRender()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SelfScopeConformanceTests/liveSelfLookupAndShadowing()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SelfScopeConformanceTests/mapReadsSelfPropertiesWithoutExposingInternals()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SelfScopeConformanceTests/selfScopeIsInvocationOwnedDuringConcurrentRenders()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SourceCompilationProjectionTests/callbackThrownParseWorkRemainsForeignInBothPolicies()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SourceCompilationProjectionTests/cliRootPartialAndDependencyProjection()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SourceCompilationProjectionTests/parseWorkUsesExistingResourceAndExplicitCompilationBoundary()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SourceCompilationProjectionTests/syntaxAndOtherResourcesRetainExistingProjection()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SourceOwnershipSecurityTests/ambiguousQuoteWitnessesFailBeforeAnyHostCapability(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.SourceOwnershipSecurityTests/protectedRegionsStayInertAndIndependentFramesExecute(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SourceOwnershipSecurityTests/sourceLimitsAndCancellationRemainTerminal()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SourceOwnershipSecurityTests/unclosedQuoteScansMakeBoundedProgress()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SourceOwnershipSecurityTests/wellFormedLiteralBytesMatchReference(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.SplitConformanceTests/splitKeepsOutputLimitsAndCancellation()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SplitConformanceTests/trailingEmptyFieldsMatchRubyWithoutRemovingInteriorFields(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.StandardFilterBoundaryTests/splitAritySortAndHTMLMatchReference()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.StandardFilterCoercionTests/arraySumUsesDecimalInputsBeforeConvertingBackToFloat()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.StandardFilterCoercionTests/defaultAndSquishHandleCompositeInputs()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.StandardFilterCoercionTests/invalidSliceArgumentsReportRubyIntegerError()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.StandardFilterCoercionTests/scalarSumKeepsIntegerAndFloatIdentity()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.Strict2PunctuationTests/directAndTrailingPunctuationUseTypedReason()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.Strict2PunctuationTests/lexicalErrorsAndOtherModesRetainBoundaries()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.Strict2PunctuationTests/originalEarlierCommaRejectionsRetainPriority()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SuccessfulFixtureCacheTests/cancellationBeforeLoadingDoesNotPoisonCache()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SuccessfulFixtureCacheTests/cancellationBeforePublicationDoesNotPoisonCache()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SuccessfulFixtureCacheTests/cancellationOnWarmHitRetainsPublishedSuccess()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SuccessfulFixtureCacheTests/concurrentCallersPublishOnlyOneSuccessfulLoad()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SuccessfulFixtureCacheTests/failuresAreRetriedAndWarmHitsDoNotLoad()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SuccessfulFixtureCacheTests/optionalNilIsASuccessfulCachedValue()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SystemDescriptorAdmissionTests/fieldsKindsLimitsAndCancellation()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SystemEnvironmentAdmissionTests/representationsAreResidentBoundedAndContextSpecific()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SystemEnvironmentAdmissionTests/residentTreesAndFiniteOccurrenceLimits()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SystemPolicyIdentityTests/exactBytesContextsCapacitiesAndCancellation()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SystemPrimaryOrderingTests/admittedHostWrappersUseTheirPrimary(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.SystemPrimaryOrderingTests/decoratedValuesOrderAsTheirPrimaries(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.SystemPrimaryOrderingTests/nonfiniteAdmissionAndInternalClassificationRemainBounded()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SystemPrimaryOrderingTests/onlyAuthorizedBranchInvokesCapability(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.SystemRenderingTests/childOperationsUsePrimaryAndRetainSelectedValues()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SystemRenderingTests/childSelectionRetainsDecorationAndValueExtractionStripsIt(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.SystemRenderingTests/decoratedArgumentsAndNullChildrenMatchOrdinarySemantics()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SystemRenderingTests/decoratedDynamicIndicesUsePrimaryAndPreserveSelectedChild()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SystemRenderingTests/decoratedIntegerArgumentsPreservePrecisionAndOverflow()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SystemRenderingTests/decoratedLoopParametersAndIncludeCollectionsUsePrimaryValues()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SystemRenderingTests/decoratedPartialNamesAndRenderCollectionsUsePrimaryValues()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SystemRenderingTests/descriptorProjectionChargesElementsAndCancellationDoesNotPoisonReuse()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SystemRenderingTests/exactPartialBindingsAndFilterTrustLoss()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SystemRenderingTests/mapDefaultAndChangedValuesDoNotInventQualification()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SystemRenderingTests/ordinaryContainerRenderingNeverExposesDecorations()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SystemRenderingTests/primaryTruthinessAndUnavailableRepresentations()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SystemRenderingTests/propertiesAndOrdinaryKeysRemainDistinct(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.SystemRenderingTests/selectingFiltersRetainChildrenAndNewContainersLoseDecoration()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SystemRenderingTests/systemLookupsChargeTheInvocationValueBudget()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.SystemRenderingTests/typedUnavailableAndRegistryProfileAdmission()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.TableRowCompatibilityTests/attributeScanningMatchesShopifyModes()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.TableRowCompatibilityTests/emptyAndCoercedAttributesMatchRuby()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.TableRowCompatibilityTests/invalidAttributesQuotaAndCancellationRemainErrors()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.TagBoundaryDiagnosticTests/strict2ReportsShopifyFirstRejection()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.TemplateRegistryTests/boundedScanStopsAtFirstExcessByte()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.TemplateRegistryTests/cancellationDuringAdmissionAndByteScanIsTerminal()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.TemplateRegistryTests/cancellationPrecedesAllAdmissionFailures()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.TemplateRegistryTests/canonicalSiblingsStayDistinct(kelvin:)": {
+      "parameterizedCases": 2,
+      "completed": true,
+      "completedCases": 2
+    },
+    "LiquidTests.TemplateRegistryTests/concurrentRendersAndRegistryResolutionShareOnlyImmutableInputs()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.TemplateRegistryTests/duplicateBytesAndPrecedence(name:)": {
+      "parameterizedCases": 4,
+      "completed": true,
+      "completedCases": 4
+    },
+    "LiquidTests.TemplateRegistryTests/emptyAndZeroProfiles()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.TemplateRegistryTests/exactBaseSuffixAndStoredSpelling()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.TemplateRegistryTests/exactNameCountAndAggregateBoundaries()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.TemplateRegistryTests/legacyDictionaryAndEngineLookupAreUnchanged()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.TemplateRegistryTests/lookupBoundsAndIntMaxDoNotOverflow()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.TemplateRegistryTests/namesAreOpaqueIdentityNotPathsOrAuthorization()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.TemplateRegistryTests/negativeLimitsPrecedeEntryChecks(component:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.TemplateRegistryTests/orderedSnapshotsAndMixedContentDoNotParseRaw()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.TestRendezvousGateTests/cancellationBeforeBarrierEntryReleasesSuspendedPeer()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.TestRendezvousGateTests/cancellationDuringBarrierWaitReleasesAllPeers()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.TestRendezvousGateTests/cancellationFromThrowingBarrierParticipantDrainsPeers()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.TrailingTokenDiagnosticTests/pinnedTrailingTokensRetainTypedReason()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.TrailingTokenDiagnosticTests/validRangeAccessAndOtherModesKeepTheirBehavior()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.UnclosedQuoteDiagnosticTests/pinnedQuotesRetainSourceAndRejection()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.UnclosedQuoteDiagnosticTests/quoteBoundariesRetainModesAndOriginalSourceOwnership()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.UnterminatedMarkupTests/originalDelimiterOwnsTheLocation()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.UnterminatedMarkupTests/sourceBudgetAndCancellationStayTerminal()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.WhenDiagnosticTests/bareWhenReasonsRetainValidatedOriginalFrames()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.WhenDiagnosticTests/whenFailuresPreserveAdmissionAndPartialPositions(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.WhenDiagnosticTests/whenReasonsAndNeighborContextsMatchPinnedRuby(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.WhereAndLoopLookupTests/dottedAndIndexedBoundsAreEvaluatedPerInvocation()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.WhereAndLoopLookupTests/rangeBracketKeysDoNotBecomeStringsOrSlices()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.WhereAndLoopLookupTests/whereSupportsStringsAndObjectInputs()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ZeroDivisionDiagnosticTests/divisionAndModuloRetainErrorAndRecoveryBoundaries()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ZeroDivisionDiagnosticTests/floatZeroMatchesRubyAndCancellationRemainsTerminal()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.arithmeticOverflowAndNonfiniteContextThrow()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.cancellationStopsAnEnteredLoopAndPreservesSiblingRender(parsedInput:)": {
+      "parameterizedCases": 2,
+      "completed": true,
+      "completedCases": 2
+    },
+    "LiquidTests.compatibilityProbeIntegrity()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.concurrentRendersOwnTheirScopesAndCounters()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.countersShadowHostInputsButRemainRenderLocal()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.dateFixtureIntegrity()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.dateRangeAndFormattingRespectOperationalLimits()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.dateTimeZoneSuffixRemainsAnchored()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.emptyLoopBodiesStillChargeIterations()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.failuresExposePublicSyntaxAndRenderErrors()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.goldenFixtureIntegrity()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.goldenLiquid(_:)": {
+      "parameterizedCases": 1098,
+      "completed": true,
+      "completedCases": 1098
+    },
+    "LiquidTests.integerLiteralsAndFiltersDoNotRoundThroughDouble()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.loopsShareOneCumulativeBudgetAcrossPartials()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.malformedJSONIsRejected(source:)": {
+      "parameterizedCases": 6,
+      "completed": true,
+      "completedCases": 6
+    },
+    "LiquidTests.nativeCompatibilityProbes(_:)": {
+      "parameterizedCases": 221,
+      "completed": true,
+      "completedCases": 221
+    },
+    "LiquidTests.nestedSyntaxIsRejectedBeforeDeepRecursion()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.orderedObjectIterationAndJSONOrderAgree()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.partialScopesAndStateAreInvocationOwned()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.platformExtensionsAreRejected(source:)": {
+      "parameterizedCases": 5,
+      "completed": true,
+      "completedCases": 5
+    },
+    "LiquidTests.publicDateParsing(_:)": {
+      "parameterizedCases": 376,
+      "completed": true,
+      "completedCases": 376
+    },
+    "LiquidTests.recoveredErrorsAreExplicitAndInvocationOwned()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.rendersGreeting()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.rubyDateGrammar(_:)": {
+      "parameterizedCases": 337,
+      "completed": true,
+      "completedCases": 337
+    },
+    "LiquidTests.sourceAndOutputLimitsUseUTF8Bytes()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.standardEscapingAndUnknownFilters()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.truthinessAndComparisonLiteralsRemainDistinct()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    }
+  },
+  "inventorySHA256": "b92f0cbb287ce98c296558afa42ab57be4c2ce676fce405a44b24ef9d35ca1c0",
+  "profile": "full",
+  "name": "debug-tests",
+  "events": "debug-tests.events.jsonl",
+  "summary": "debug-tests.tests.json"
+}
