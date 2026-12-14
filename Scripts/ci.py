@@ -109,11 +109,15 @@ def main():
             receipt['runner'] = {key: env.get(key) for key in ['LIQUID_RUNNER_ENVIRONMENT', 'RUNNER_OS', 'RUNNER_ARCH', 'ImageOS', 'ImageVersion', 'GITHUB_SHA']}
             if env.get('LIQUID_RUNNER_ENVIRONMENT') != 'github-hosted':
                 raise RuntimeError('CI qualification requires a GitHub-hosted runner')
-        version = run(swift() + ['--version'], 'toolchain')
-        receipt['toolchain'] = version.strip()
-        match = re.search(r'Swift version (\d+)\.(\d+)', version)
-        if not match or tuple(map(int, match.groups())) < (6, 4):
-            raise RuntimeError('Swift 6.4 or later is required')
+        if args.lane == 'reference':
+            # The pinned Shopify reference is Ruby only; CI runs it without a Swift toolchain.
+            receipt['toolchain'] = None
+        else:
+            version = run(swift() + ['--version'], 'toolchain')
+            receipt['toolchain'] = version.strip()
+            match = re.search(r'Swift version (\d+)\.(\d+)', version)
+            if not match or tuple(map(int, match.groups())) < (6, 4):
+                raise RuntimeError('Swift 6.4 or later is required')
         run([sys.executable, '-B', 'Scripts/public_check.py'], 'public-check')
         if args.lane in ['native', 'development', 'safety']:
             run([sys.executable, '-B', 'Scripts/check_quoted_literal_review.py'], 'quoted-review-policy')
@@ -252,6 +256,13 @@ def main():
         elif args.lane == 'docs':
             run([sys.executable, '-B', 'Scripts/build_documentation.py'], 'documentation')
         elif args.lane == 'platforms':
+            # The complete Apple-host build. Platform-independent tests run in the Linux lanes;
+            # the CLI check covers the Darwin file and stream paths.
+            run(swift() + ['build', '-Xswiftc', '-warnings-as-errors'], 'host-debug-build')
+            run(swift() + ['build', '--build-tests'], 'host-test-build')
+            run(swift() + ['build', '-c', 'release', '-Xswiftc', '-warnings-as-errors'], 'host-release-build')
+            binary_path = run(swift() + ['build', '--show-bin-path'], 'binary-path').strip().splitlines()[-1]
+            run([sys.executable, '-B', 'Scripts/check_cli.py', str(Path(binary_path) / 'liquid')], 'host-cli')
             run([sys.executable, '-B', 'Scripts/check_platforms.py'], 'platforms')
         elif args.lane == 'matched-performance':
             run([sys.executable, '-B', 'Scripts/compare_benchmarks.py'], 'matched-benchmarks')
