@@ -23,8 +23,10 @@ from documentation_transport import (ARCHIVE, DESCRIPTOR, admit_site, write_site
 
 REPOSITORY = 'ThorFuchs/Swift-Liquid'
 REPOSITORY_ID = 1419107517
-LANES = ['native', 'safety', 'docs', 'reference', 'platforms', 'installation']
-CHECKS = {'Swift 6.4 / ' + lane for lane in LANES} | {'Swift 6.4 / Linux native', 'Qualify clean source archive', 'Repository correctness'}
+# Mirrors the correctness jobs in .github/workflows/ci.yml (see workflow_policy.py).
+CHECKS = ({'Swift 6.4 / ' + lane for lane in ['docs', 'platforms', 'reference', 'WASI']}
+          | {'Swift 6.4 / Linux ' + lane for lane in ['native', 'safety', 'installation']}
+          | {'Qualify clean source archive', 'Repository correctness'})
 MAX_ZIP = 64 * 1024 * 1024
 MAX_EXPANDED = 256 * 1024 * 1024
 

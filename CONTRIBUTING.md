@@ -72,7 +72,8 @@ barriers, raw receipts and the Swift 6.4 case-metadata adapter.
 
 ## Review contribution execution
 
-CI uses GitHub-hosted `xcode-27` machines, including approved fork contributions.
+CI uses GitHub-hosted `ubuntu-24.04` machines for all platform-independent lanes and
+`xcode-27` machines for the Apple-host lanes, including approved fork contributions.
 Approval is admission control; inspect workflow, scripts, manifests and code before
 approving. See [contribution isolation](Documentation/ContributionIsolation.md) for
 provider checks, read-only tokens, publishing separation and live-setting audits.

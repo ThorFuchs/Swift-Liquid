@@ -46,11 +46,15 @@ matching pin in `Scripts/workflow_policy.py`.
 
 ## Correctness, measurements and documentation
 
-Routine PR, main and manual correctness runs execute native, safety, docs,
-reference, platforms and installation, then the full clean archive lane. In
-parallel, `Swift 6.4 / Linux native` runs the native lane on a GitHub-hosted
-`ubuntu-24.04` x86_64 runner inside the official Swift 6.4.2 Ubuntu 24.04 image,
-pinned by digest. The job installs only Ubuntu's `python3` and `ruby` packages.
+Routine PR, main and manual correctness runs split by host. Platform-independent
+lanes run on GitHub-hosted `ubuntu-24.04` x86_64 runners: `Swift 6.4 / Linux native`,
+`Linux safety` and `Linux installation` inside the official Swift 6.4.2 Ubuntu 24.04
+image pinned by digest (the job installs only Ubuntu's `python3` and `ruby`), the clean
+source archive in the same image, `Swift 6.4 / WASI`, and `Swift 6.4 / reference` on
+the plain hosted image with pinned Ruby 4.0.1 and no Swift toolchain. The few `xcode-27`
+runners only run Apple-host lanes: `platforms` (complete macOS debug, test and release
+builds, the CLI check on Darwin and the iOS, tvOS, watchOS and visionOS builds) and
+`docs`, which stays on macOS until the 4.0 API baseline admits Linux symbol graphs.
 The always-run `Repository correctness` job accepts only successful qualification,
 Linux and archive dependencies. Failed, missing, skipped, cancelled and neutral work cannot
 be accepted by its program. The exact emitted check context must be observed on
@@ -65,7 +69,7 @@ acceptance. All retained performance holds remain until separately decided.
 
 Documentation generation stays in correctness. Deployment is a separate manual,
 main-only workflow. Its read-only admission job verifies the repository, current
-main, exact push run/attempt/workflow, all eight successful jobs, artifact origin,
+main, exact push run/attempt/workflow, all nine successful jobs, artifact origin,
 API digest, complete site bytes and source/build provenance. Artifact creation
 and finalization must fall within the latest-attempt documentation job timestamps;
 an older attempt with the same run/source cannot supply its artifact. It does not execute

@@ -10,6 +10,9 @@ concurrency:
   group: liquid-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  # Platform-independent lanes run on Linux. The few xcode-27 runners only run
+  # what depends on Apple hosts: the macOS/iOS platform builds and, until the 4.0
+  # API baseline (WP6) admits Linux symbol graphs, the documentation lane.
   qualify:
     name: Swift 6.4 / ${{ matrix.lane }}
     runs-on: xcode-27
@@ -17,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lane: [native, safety, docs, reference, platforms, installation]
+        lane: [docs, platforms]
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       PYTHONDONTWRITEBYTECODE: '1'
@@ -31,34 +34,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Set up pinned Ruby reference runtime
-        if: matrix.lane == 'reference'
-        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
-        with:
-          ruby-version: '4.0.1'
-      - name: Prepare pinned reference
-        if: matrix.lane == 'reference'
-        env:
-          LIQUID_REFERENCE_PATH: ${{ runner.temp }}/shopify-liquid
-        run: |
-          gem install date --version 3.5.1 --no-document
-          gem install time --version 0.4.2 --no-document
-          git init "$LIQUID_REFERENCE_PATH"
-          git -C "$LIQUID_REFERENCE_PATH" remote add origin https://github.com/Shopify/liquid.git
-          git -C "$LIQUID_REFERENCE_PATH" fetch --depth 1 origin 4e39ae4cc3da73921923c0669e0fc84a66b2f696
-          git -C "$LIQUID_REFERENCE_PATH" checkout --detach FETCH_HEAD
       - name: Qualify
-        if: matrix.lane != 'reference' && matrix.lane != 'docs'
+        if: matrix.lane != 'docs'
         run: env LIQUID_SWIFTPM_FLAGS='--jobs 2' python3 -B Scripts/ci.py --lane '${{ matrix.lane }}'
       - name: Qualify documentation
         if: matrix.lane == 'docs'
         run: env -u LIQUID_SWIFTPM_FLAGS python3 -B Scripts/ci.py --lane docs
-      - name: Qualify reference behavior
-        if: matrix.lane == 'reference'
-        env:
-          LIQUID_REFERENCE_PATH: ${{ runner.temp }}/shopify-liquid
-          LIQUID_SWIFTPM_FLAGS: --jobs 2
-        run: python3 -B Scripts/ci.py --lane reference --reference-path "$LIQUID_REFERENCE_PATH"
       - name: Retain qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -74,37 +55,6 @@ jobs:
   archive:
     name: Qualify clean source archive
     needs: qualify
-    runs-on: xcode-27
-    timeout-minutes: 45
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
-      PYTHONDONTWRITEBYTECODE: '1'
-      LIQUID_SWIFTPM_FLAGS: --jobs 2
-    steps:
-      - name: Require GitHub-hosted isolation
-        env:
-          RUNNER_ENVIRONMENT: ${{ runner.environment }}
-        run: |
-          test "$RUNNER_ENVIRONMENT" = "github-hosted"
-          echo "LIQUID_RUNNER_ENVIRONMENT=$RUNNER_ENVIRONMENT" >> "$GITHUB_ENV"
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: liquid-docs
-          path: Artifacts/docs
-      - run: python3 -B Scripts/ci.py --lane archive
-      - name: Retain correctness archive assets
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: liquid-archive
-          path: Artifacts/archive/
-          if-no-files-found: error
-          retention-days: 30
-  linux:
-    name: Swift 6.4 / Linux native
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     container:
@@ -127,14 +77,98 @@ jobs:
           apt-get update
           apt-get install --yes --no-install-recommends python3 ruby
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-      - name: Qualify Linux native
-        run: python3 -B Scripts/ci.py --lane native
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: liquid-docs
+          path: Artifacts/docs
+      - run: python3 -B Scripts/ci.py --lane archive
+      - name: Retain correctness archive assets
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: liquid-archive
+          path: Artifacts/archive/
+          if-no-files-found: error
+          retention-days: 30
+  linux:
+    name: Swift 6.4 / Linux ${{ matrix.lane }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        lane: [native, safety, installation]
+    container:
+      image: swift:6.4.2-noble@sha256:97b9d09f1e922ee794067ea8eec4874083c97d2d5027a6a409e398d82ebca016
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      LIQUID_SWIFTPM_FLAGS: --jobs 2
+    steps:
+      - name: Require GitHub-hosted isolation
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          test "$RUNNER_ENVIRONMENT" = "github-hosted"
+          echo "LIQUID_RUNNER_ENVIRONMENT=$RUNNER_ENVIRONMENT" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Linux qualification tools
+        run: |
+          apt-get update
+          apt-get install --yes --no-install-recommends python3 ruby
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Qualify Linux lane
+        run: python3 -B Scripts/ci.py --lane '${{ matrix.lane }}'
       - name: Retain Linux qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: liquid-linux-native
-          path: Artifacts/native/
+          name: liquid-linux-${{ matrix.lane }}
+          path: Artifacts/${{ matrix.lane }}/
+          if-no-files-found: error
+          retention-days: 30
+  reference:
+    # The Shopify reference is Ruby only: no Swift toolchain, no container.
+    name: Swift 6.4 / reference
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Require GitHub-hosted isolation
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          test "$RUNNER_ENVIRONMENT" = "github-hosted"
+          echo "LIQUID_RUNNER_ENVIRONMENT=$RUNNER_ENVIRONMENT" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up pinned Ruby reference runtime
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: '4.0.1'
+      - name: Prepare pinned reference
+        env:
+          LIQUID_REFERENCE_PATH: ${{ runner.temp }}/shopify-liquid
+        run: |
+          gem install date --version 3.5.1 --no-document
+          gem install time --version 0.4.2 --no-document
+          git init "$LIQUID_REFERENCE_PATH"
+          git -C "$LIQUID_REFERENCE_PATH" remote add origin https://github.com/Shopify/liquid.git
+          git -C "$LIQUID_REFERENCE_PATH" fetch --depth 1 origin 4e39ae4cc3da73921923c0669e0fc84a66b2f696
+          git -C "$LIQUID_REFERENCE_PATH" checkout --detach FETCH_HEAD
+      - name: Qualify reference behavior
+        env:
+          LIQUID_REFERENCE_PATH: ${{ runner.temp }}/shopify-liquid
+        run: python3 -B Scripts/ci.py --lane reference --reference-path "$LIQUID_REFERENCE_PATH"
+      - name: Retain reference evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: liquid-reference
+          path: Artifacts/reference/
           if-no-files-found: error
           retention-days: 30
   wasi:
@@ -173,7 +207,7 @@ jobs:
           retention-days: 30
   correctness:
     name: Repository correctness
-    needs: [qualify, archive, linux, wasi]
+    needs: [qualify, archive, linux, reference, wasi]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -191,7 +225,7 @@ jobs:
           python3 - <<'PY'
           import json, os
           needs = json.loads(os.environ['NEEDS_JSON'])
-          if set(needs) != {'qualify', 'archive', 'linux', 'wasi'} or any(
+          if set(needs) != {'qualify', 'archive', 'linux', 'reference', 'wasi'} or any(
               needs[name].get('result') != 'success' for name in needs
           ):
               raise SystemExit('Every required lane and clean archive must succeed')
