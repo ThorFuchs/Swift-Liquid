@@ -487,7 +487,11 @@
     "LiquidTests.JSONContextTests/jsonObjectContextsRenderAndCanBeReused()": null,
     "LiquidTests.JSONContextTests/shortestRoundTripRejectsDecimalsThatADoubleCannotSpell()": null,
     "LiquidTests.JSONContextTests/systemEnvironmentAdmitsJSONRootsWithoutWrappers()": null,
-    "LiquidTests.JSONContextTests/siteProfileAdmitsAThousandEntrySiteThatTheDefaultRejects()": null
+    "LiquidTests.JSONContextTests/siteProfileAdmitsAThousandEntrySiteThatTheDefaultRejects()": null,
+    "LiquidTests.ReportJSONProjectionTests/templateInspectionMatchesThe30Document()": null,
+    "LiquidTests.ReportJSONProjectionTests/dependencyInspectionMatchesThe30Document()": null,
+    "LiquidTests.ReportJSONProjectionTests/renderMetricsMatchThe30Document()": null,
+    "LiquidTests.ReportJSONProjectionTests/integersKeepTheirDecimalSpelling()": null
   },
   "quotedReviewedFunctions": [
     "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()",

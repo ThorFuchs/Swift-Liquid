@@ -164,6 +164,22 @@ Scope: the semantic core of ADR-0001.
   (`Documentation/Schemas/dependencies-v1.json`, the CLI diagnostics and metrics formats)
   byte-for-byte under the same key ordering. Golden tests compare against the 3.0 output.
 
+- Status (2026-12-14): implemented. `json` projections exist on `LiquidTemplateInspection`,
+  `LiquidDependencyNodeID`, `LiquidDependencyEdge`, `LiquidDependencyInspection` and
+  `LiquidRenderMetrics`. CLI diagnostics are built from errors inside the CLI and move
+  with WP5. Findings:
+  - Written compactly with `JSONWriter(keyOrder: .insertion, numberStyle: .preserved)`,
+    each projection is byte-identical to the 3.0 CLI's compact `JSONSerialization` output.
+    Golden tests use frozen copies of the 3.0 builders as the oracle.
+  - Swift-JSON writes `JSONNumber(integer:)` in normalized form (`40` becomes `4e1`).
+    Projections and `JSON(_ value: LiquidValue)` therefore keep each integer's decimal
+    spelling, and writers use the `.preserved` number style.
+  - Pretty output cannot match 3.0 byte for byte. Foundation writes `"key" : value` and
+    a blank line inside empty containers, and on Linux it sorts keys case-insensitively.
+    Swift-JSON writes `"key": value` and `{}`/`[]`. Member order matches for the CLI's
+    ASCII schemas. Whether WP5 changes the pretty CLI format is the maintainer's
+    decision (asked 2026-12-14).
+
 ## WP5: CLI migration
 
 - `--data`: read through `JSONParser` with an explicit `JSONLimits` profile and keep the

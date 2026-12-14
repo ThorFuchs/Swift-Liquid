@@ -60,6 +60,10 @@
   `LiquidSystemEnvironment.Limits.site` admits a 1,000-entry content site, and
   `LiquidLimits.site` gives the matching render budget.
   `LiquidJSONNumberPolicy.shortestRoundTrip` rejects decimals that a `Double` cannot spell.
+- JSON projections of CLI reports (WP4): `json` on `LiquidTemplateInspection`,
+  `LiquidDependencyInspection` (with its node IDs and edges) and `LiquidRenderMetrics`
+  reproduces the CLI's 3.0 documents; compact output is byte-identical. `JSON(_:)` keeps
+  each integer's decimal spelling.
 - The `liquid` CLI builds for WebAssembly (`wasm32-unknown-wasip1`, Swift 6.4.2 WASM SDK)
   without patches (WP15): it imports `WASILibc` where neither Darwin nor Glibc exists, and
   writes `--output` and `--metrics` files in place under WASI, which has no temporary

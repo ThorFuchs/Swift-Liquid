@@ -3751,6 +3751,21 @@
         "Tests/TestInventory.json",
         "Sources/Liquid/LiquidLimits.swift"
       ]
+    },
+    {
+      "area": "JSON projections of CLI reports (4.0 WP4)",
+      "scopeDecision": "Library types gain json projections that reproduce the 3.0 CLI documents, so WP5 can drop JSONSerialization. Integers keep their decimal spelling because Swift-JSON's normalized writer style prints 40 as 4e1.",
+      "changes": [
+        "json on LiquidTemplateInspection, LiquidDependencyNodeID, LiquidDependencyEdge, LiquidDependencyInspection and LiquidRenderMetrics.",
+        "JSON(_ value: LiquidValue) builds integers from their decimal spelling.",
+        "ReportJSONProjectionTests compare against frozen copies of the 3.0 CLI builders: compact bytes are identical, and the pretty 3.0 output parses to the same value and member order."
+      ],
+      "files": [
+        "Sources/Liquid/LiquidReports+JSON.swift",
+        "Sources/Liquid/LiquidValue+JSON.swift",
+        "Tests/LiquidTests/ReportJSONProjectionTests.swift",
+        "Tests/TestInventory.json"
+      ]
     }
   ]
 }
