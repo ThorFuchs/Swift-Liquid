@@ -19,7 +19,7 @@ let package = Package(
         .executableTarget(name: "LiquidCLI", dependencies: [
             "Liquid", .product(name: "JSON", package: "swift-json")
         ]),
-        .testTarget(name: "LiquidTests", dependencies: ["Liquid", "LiquidCLI"], resources: [.copy("Fixtures")])
+        .testTarget(name: "LiquidTests", dependencies: ["Liquid", "LiquidCLI", .product(name: "JSON", package: "swift-json")], resources: [.copy("Fixtures")])
     ],
     swiftLanguageModes: [.v6]
 )

@@ -3700,6 +3700,183 @@
         "Documentation/DocumentationTooling.md"
       ],
       "qualification": "Linux x86_64, Swift 6.4.2: full suite passes with the debug integer-domain check in log mode and reports no site. The Liquid library builds for WASI (swift-6.4.2-RELEASE_wasm) without patches; a scratch consumer run under WasmKit on wasm32 renders the 32-bit and 64-bit boundary, 2038 date, counter and narrowing cases correctly. The liquid CLI and the test target do not build for WASI yet (WP15)."
+    },
+    {
+      "area": "Swift-JSON dependency, 4.0 platform floors and package boundary (4.0 WP1, ADR-0001)",
+      "scopeDecision": "The root package depends on Swift-JSON's JSON product only and the Apple floors rise to macOS 15, iOS 18, tvOS 18, watchOS 11 and visionOS 2. Every consumer package commits its Package.resolved so the resolved Swift-JSON revision is reviewable.",
+      "changes": [
+        "Package.swift adds Swift-JSON (from 1.12.1 until the WP0 release) and the 4.0 floors; example and tool packages follow.",
+        "Scripts/package_boundary.py allow-lists the root dependency graph; installation, archive and platform checks use it.",
+        "Example and tool Package.resolved files are committed; public_check.py requires their Swift-JSON pins to match the root."
+      ],
+      "files": [
+        "Package.swift",
+        "Package.resolved",
+        "Scripts/package_boundary.py",
+        "Scripts/public_check.py",
+        "Scripts/check_installation.py",
+        "Scripts/check_archive.py",
+        "Scripts/check_platforms.py",
+        "Examples/*/Package.swift",
+        "Examples/*/Package.resolved",
+        "Tools/*/Package.swift",
+        "Tools/*/Package.resolved"
+      ]
+    },
+    {
+      "area": "liquid CLI under WASI (4.0 WP15)",
+      "scopeDecision": "The CLI builds for wasm32-unknown-wasip1 without patches. WASI has no temporary files for an atomic replace, so --output and --metrics are written in place there; other platforms keep atomic writes.",
+      "changes": [
+        "Imports WASILibc where neither Darwin nor Glibc exists.",
+        "CLIFileSafety writes in place under WASI."
+      ],
+      "files": [
+        "Sources/LiquidCLI/CLIFileSafety.swift",
+        "Sources/LiquidCLI/LiquidCommand.swift",
+        "Sources/LiquidCLI/MetricsFile.swift"
+      ]
+    },
+    {
+      "area": "WASI qualification lane and required CI job (4.0 WP16, D8)",
+      "scopeDecision": "The full test suite runs under pinned wasmtime 51.0.1, and the CLI is compared under WasmKit, in the wasi lane and the required Swift 6.4 / WASI job.",
+      "changes": [
+        "Scripts/check_wasi.py builds with the Swift 6.4.2 WASM SDK and records both runtimes in its receipt.",
+        "Fixtures load through FixtureResources under WASI; time-limited tests use liquidTimeLimit, which is a no-op on WASI because the executor blocks while Task.sleep is pending.",
+        "workflow_policy.py pins the WASI job's downloads."
+      ],
+      "files": [
+        "Scripts/check_wasi.py",
+        "Scripts/ci.py",
+        ".github/workflows/ci.yml",
+        "Scripts/workflow_policy.py",
+        "Scripts/check_workflow_policy.py",
+        "Tests/LiquidTests/FixtureResources.swift",
+        "Tests/LiquidTests/WASITimeLimit.swift"
+      ]
+    },
+    {
+      "area": "Swift-JSON core bridge and number rule (4.0 WP2, ADR-0001, D9)",
+      "scopeDecision": "JSON input is parsed by Swift-JSON instead of the private 3.0 reader. A number spelled without a fraction or exponent must fit Int64; a fraction or exponent becomes the nearest finite Double; anything else throws with a JSON Pointer unless the opt-in nearestDouble policy is chosen. Conversion is iterative in both directions.",
+      "changes": [
+        "New LiquidValue(parsing:limits:numbers:) for String and byte collections, LiquidValue(_:numbers:) from JSON, JSON(_:limits:) from LiquidValue, and LiquidJSONNumberPolicy (.standard, .nearestDouble).",
+        "LiquidJSONError adds line, column (Unicode scalars, derived from the byte offset) and pointer; Swift-JSON parse, duplicate-key and limit failures map onto it.",
+        "LiquidValue(json:) is deprecated and forwards to the Swift-JSON parser; integers outside Int64 now throw. The liquid CLI --data option, the consumer example, the README, the DocC article and the LiquidSpec adapter use LiquidValue(parsing:).",
+        "-0.0 keeps its sign from the spelling because Swift-JSON keeps one zero identity.",
+        "Tests: existing call sites move to LiquidValue(parsing:) with unchanged expectations; the 3.0 reader is kept verbatim (renamed, ScalarKey replaced by scalar arrays) as Tests/LiquidTests/HistoricalJSONReader.swift, the oracle of a differential test over the fixture corpus. The test target depends on the JSON product."
+      ],
+      "files": [
+        "Package.swift",
+        "Sources/Liquid/LiquidJSON.swift",
+        "Sources/Liquid/LiquidValue+JSON.swift",
+        "Sources/Liquid/Documentation.docc/Liquid.md",
+        "Sources/Liquid/Documentation.docc/ValuesAndJSON.md",
+        "Sources/LiquidCLI/LiquidCommand.swift",
+        "Examples/Consumer/Sources/LiquidConsumer/main.swift",
+        "Examples/READMEConsumer/Sources/LiquidREADMEConsumer/main.swift",
+        "README.md",
+        "Tools/LiquidSpecAdapter/Sources/LiquidSpecJSONRPC/Server.swift",
+        "Tests/LiquidTests/JSONBridgeTests.swift",
+        "Tests/LiquidTests/HistoricalJSONReader.swift",
+        "Tests/LiquidTests/AdversarialTests.swift",
+        "Tests/LiquidTests/CustomFilterTests.swift",
+        "Tests/LiquidTests/DateParsingTests.swift",
+        "Tests/LiquidTests/GoldenTests.swift",
+        "Tests/LiquidTests/PublicContractTests.swift",
+        "Tests/LiquidTests/QuotedLiteralReviewedTests.swift",
+        "Tests/LiquidTests/RangePropertyTests.swift"
+      ]
+    },
+    {
+      "area": "JSON contexts, Encodable bridge and site environments (4.0 WP3, D4)",
+      "scopeDecision": "One context path: JSON and Encodable inputs convert to LiquidObject, which every existing LiquidEngine entry point accepts; no render overloads are added. Closed system environments accept JSON roots and gain a site-sized limit profile requested by Content Collections.",
+      "changes": [
+        "LiquidValue(encoding:options:numbers:), LiquidObject(_:numbers:), LiquidObject(encoding:options:numbers:).",
+        "LiquidSystemEnvironment(_:numbers:limits:) from a JSONObject; LiquidSystemEnvironment.Limits.site and the matching render budget LiquidLimits.site.",
+        "LiquidJSONNumberPolicy.shortestRoundTrip.",
+        "JSONContextTests (5 functions) are public consumer tests; the reviewed test inventory admits them."
+      ],
+      "files": [
+        "Sources/Liquid/LiquidValue+JSON.swift",
+        "Sources/Liquid/LiquidSystemEnvironment.swift",
+        "Sources/Liquid/Documentation.docc/ValuesAndJSON.md",
+        "Documentation/SystemEnvironment.md",
+        "Tests/LiquidTests/JSONContextTests.swift",
+        "Tests/TestInventory.json",
+        "Sources/Liquid/LiquidLimits.swift"
+      ]
+    },
+    {
+      "area": "JSON projections of CLI reports (4.0 WP4)",
+      "scopeDecision": "Library types gain json projections that reproduce the 3.0 CLI documents, so WP5 can drop JSONSerialization. Integers keep their decimal spelling because Swift-JSON's normalized writer style prints 40 as 4e1.",
+      "changes": [
+        "json on LiquidTemplateInspection, LiquidDependencyNodeID, LiquidDependencyEdge, LiquidDependencyInspection and LiquidRenderMetrics.",
+        "JSON(_ value: LiquidValue) builds integers from their decimal spelling.",
+        "ReportJSONProjectionTests compare against frozen copies of the 3.0 CLI builders: compact bytes are identical, and the pretty 3.0 output parses to the same value and member order."
+      ],
+      "files": [
+        "Sources/Liquid/LiquidReports+JSON.swift",
+        "Sources/Liquid/LiquidValue+JSON.swift",
+        "Tests/LiquidTests/ReportJSONProjectionTests.swift",
+        "Tests/TestInventory.json"
+      ]
+    },
+    {
+      "area": "CLI JSON through Swift-JSON (4.0 WP5)",
+      "scopeDecision": "The CLI drops Foundation JSONSerialization. Compact output uses Swift-JSON's RFC 8785 canonical writer, whose bytes match 3.0 for the CLI's ASCII-key schemas; pretty documents use Swift-JSON's format per decision D11. --data-pointer ships in 4.0 per decision D3.",
+      "changes": [
+        "--data parses with Swift-JSON balanced limits; errors name the input and give byte, line and column or a JSON Pointer.",
+        "render --data-pointer selects the context object by RFC 6901 pointer.",
+        "Diagnostics, dependency and inspection documents, text-mode lists and metrics files are written with JSONCanonicalWriter or JSONWriter."
+      ],
+      "files": [
+        "Sources/LiquidCLI/CLIJSON.swift",
+        "Sources/LiquidCLI/CLICommandModel.swift",
+        "Sources/LiquidCLI/CLIDiagnostics.swift",
+        "Sources/LiquidCLI/DependencyCommand.swift",
+        "Sources/LiquidCLI/LiquidCommand.swift",
+        "Sources/LiquidCLI/MetricsFile.swift",
+        "Tests/LiquidTests/CLIJSONTests.swift",
+        "Tests/TestInventory.json",
+        "Documentation/CLI.md"
+      ]
+    },
+    {
+      "area": "4.0 public API baseline and documentation (4.0 WP6)",
+      "scopeDecision": "The docs lane pins a 4.0.0 baseline and reviews every change against the 3.0.0 API instead of admitting individual 1.3.0 breaks. The API diff is generated so it cannot drift from the source.",
+      "changes": [
+        "PublicAPI-4.0.0.json (422 declarations) and PublicAPI-3.0.0.json (399, from the 3.0.0 tag); BASELINE_SHA256 and HISTORICAL_BASELINE_SHA256 pin both.",
+        "REVIEWED_BREAKS replaces APPROVED_BREAKS and lists all five Int to Int64 changes.",
+        "Releases/4.0-API-Diff.md is generated by documentation_catalog.py --write-api-baseline and checked by the docs lane.",
+        "Extension symbol graphs (Liquid@JSON) join coverage, baseline and DocC; Linux FoundationEssentials Date mangling is mapped to the Foundation spelling.",
+        "Releases/4.0-Migration.md, DocC JSONContexts.md and updated README, PackageDiscovery, GettingStarted, CONTRIBUTING, Architecture README, Comparisons, DocumentationTooling and Testing counts."
+      ],
+      "files": [
+        "Scripts/documentation_catalog.py",
+        "Scripts/build_documentation.py",
+        "Scripts/check_documentation_contract.py",
+        "Documentation/PublicAPI-4.0.0.json",
+        "Documentation/PublicAPI-3.0.0.json",
+        "Documentation/Releases/4.0-API-Diff.md",
+        "Documentation/Releases/4.0-Migration.md",
+        "Sources/Liquid/Documentation.docc/JSONContexts.md"
+      ]
+    },
+    {
+      "area": "4.0 change register and evidence (4.0 WP7)",
+      "scopeDecision": "Every public 4.0 change is registered with its class, decision and tests, and ADR-0001's required evidence is retained with checksums.",
+      "changes": [
+        "Releases/4.0-Change-Register.md.",
+        "JSONNumberBoundaryTests: Int64 endpoints and neighbours, integers beyond 2^53, decimal and exponent extremes, signed zero, scalar-distinct and duplicate keys, nesting and byte limits, cancellation, and a round trip under every number policy.",
+        "Releases/4.0-evidence with lane receipts, the JSON evidence summary and EVIDENCE-MANIFEST.sha256, written by Scripts/record_4_0_evidence.py.",
+        "ExtractionManifest entries for WP1, WP15 and WP16."
+      ],
+      "files": [
+        "Documentation/Releases/4.0-Change-Register.md",
+        "Documentation/Releases/4.0-evidence",
+        "Scripts/record_4_0_evidence.py",
+        "Tests/LiquidTests/JSONNumberBoundaryTests.swift",
+        "Tests/TestInventory.json"
+      ]
     }
   ]
 }

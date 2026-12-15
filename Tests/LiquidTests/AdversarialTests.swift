@@ -45,7 +45,7 @@ struct AdversarialTests {
             // Encode every UTF-16 unit explicitly, including surrogate pairs and controls.
             let escaped = text.utf16.map { String(format: "\\u%04X", $0) }.joined()
             let document = "[\"" + escaped + "\",{\"é\":1,\"e\\u0301\":2}]"
-            guard case .array(let values) = try LiquidValue(json: document),
+            guard case .array(let values) = try LiquidValue(parsing: document),
                   case .string(let decoded) = values[0], case .object(let object) = values[1] else {
                 Issue.record("Unexpected JSON shape, seed=\(seed), case=\(index)"); continue
             }
@@ -54,12 +54,12 @@ struct AdversarialTests {
             // Every proper scalar prefix is an incomplete outer container, never a success.
             for end in document.indices {
                 let prefix = String(document[..<end])
-                let error = #expect(throws: LiquidJSONError.self) { try LiquidValue(json: prefix) }
+                let error = #expect(throws: LiquidJSONError.self) { try LiquidValue(parsing: prefix) }
                 if let error { #expect((0...prefix.utf8.count).contains(error.byteOffset)) }
             }
         }
         for malformed in [#""\uDC00""#, #""\uD800x""#, #""\uD800\u0041""#, #"{"é":0,"\u00e9":1}"#, "[1e+]", "[00]", "[NaN]", "[\"\u{1}\"]"] {
-            #expect(throws: LiquidJSONError.self) { try LiquidValue(json: malformed) }
+            #expect(throws: LiquidJSONError.self) { try LiquidValue(parsing: malformed) }
         }
     }
 
@@ -68,7 +68,7 @@ struct AdversarialTests {
             let objectLevels = (0..<128).map { shape == 1 || (shape == 2 && $0.isMultiple(of: 2)) }
             let admitted = objectLevels.map { $0 ? "{\"x\":" : "[" }.joined() + "0"
                 + objectLevels.reversed().map { $0 ? "}" : "]" }.joined()
-            var value = try LiquidValue(json: admitted)
+            var value = try LiquidValue(parsing: admitted)
             for isObject in objectLevels {
                 if isObject, case .object(let object) = value {
                     #expect(object.entries.count == 1)
@@ -79,7 +79,7 @@ struct AdversarialTests {
                 } else { Issue.record("Unexpected nested JSON shape"); break }
             }
             #expect(value == 0)
-            #expect(throws: LiquidJSONError.self) { try LiquidValue(json: "[" + admitted + "]") }
+            #expect(throws: LiquidJSONError.self) { try LiquidValue(parsing: "[" + admitted + "]") }
         }
     }
 

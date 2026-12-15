@@ -37,7 +37,7 @@ import Liquid
 }
 
 @Test func orderedObjectIterationAndJSONOrderAgree() async throws {
-    let value = try LiquidValue(json: #"{"item":{"b":2,"a":1}}"#)
+    let value = try LiquidValue(parsing: #"{"item":{"b":2,"a":1}}"#)
     let context = try #require({ if case .object(let object) = value { return object }; return nil }())
     let output = try await LiquidEngine().render(template: "{% for pair in item %}{{ pair[0] }}={{ pair[1] }};{% endfor %}", context: context)
     #expect(output == "b=2;a=1;")
@@ -140,11 +140,11 @@ func platformExtensionsAreRejected(source: String) {
 
 @Test(arguments: ["{\"a\":1,\"a\":2}", "[1,]", "01", "true false", "1e9999", "\"\\uD800\""])
 func malformedJSONIsRejected(source: String) {
-    #expect(throws: LiquidJSONError.self) { try LiquidValue(json: source) }
+    #expect(throws: LiquidJSONError.self) { try LiquidValue(parsing: source) }
 }
 
 @Test func JSONNumbersKeepIntegersAndBooleansDistinct() throws {
-    let value = try LiquidValue(json: "[true,0,9007199254740993,0.5,null]")
+    let value = try LiquidValue(parsing: "[true,0,9007199254740993,0.5,null]")
     #expect(value == .array([true, 0, 9_007_199_254_740_993, 0.5, nil]))
 }
 

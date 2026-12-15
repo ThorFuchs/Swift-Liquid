@@ -16,7 +16,7 @@ private enum FilterFixtures {
     static var loaded: Result<[FilterCase], Error> {
         Result {
             guard let url = fixtureURL("custom_filters"),
-                  case .object(let root) = try LiquidValue(json: String(contentsOf: url, encoding: .utf8)),
+                  case .object(let root) = try LiquidValue(parsing: String(contentsOf: url, encoding: .utf8)),
                   case .array(let cases) = root["tests"] else { throw CocoaError(.fileReadCorruptFile) }
             return try cases.map {
                 guard case .object(let object) = $0 else { throw CocoaError(.fileReadCorruptFile) }

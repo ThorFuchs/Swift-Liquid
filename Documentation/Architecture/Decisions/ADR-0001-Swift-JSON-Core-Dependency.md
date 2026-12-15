@@ -50,6 +50,10 @@ in the ecosystem and leave the `liquid` CLI on the weaker reader.
    only when it is exactly representable as `Int64` (amended by ADR 0003) or as a finite `Double`; any
    other number is a typed input error that names its JSON Pointer. Lossy policies
    are opt-in and clearly named. The maintainer confirmed this default on 2026-12-13.
+   Decision D9 (2026-12-14) makes "exactly representable" precise: a number spelled
+   without a fraction or exponent is an integer and must fit `Int64` exactly; a number
+   spelled with a fraction or exponent becomes the nearest finite `Double`, as in 3.0,
+   so `0.1` converts and `1e309` throws.
 5. Liquid does not re-export the `JSON` module. Callers import `JSON` where its
    types appear in their code.
 

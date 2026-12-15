@@ -2,9 +2,9 @@
 
 The public package contains one `Liquid` library and one `liquid` executable.
 There are no package dependencies in 3.x. [ADR 0001](Decisions/ADR-0001-Swift-JSON-Core-Dependency.md)
-adopts Swift-JSON as the core JSON foundation for 4.0.
-[ADR 0002](Decisions/ADR-0002-Jekyll-Compatibility-Profile.md) adds the `LiquidJekyll`
-library product with Swift-GFM and Swift-Highlight for 4.0. The
+adopts Swift-JSON as the core JSON foundation: from 4.0 its `JSON` product is the only
+dependency. [ADR 0002](Decisions/ADR-0002-Jekyll-Compatibility-Profile.md) adds the
+`LiquidJekyll` library product with Swift-GFM and Swift-Highlight in 4.1 (decision D10). The
 [4.0 work packages](Decisions/Swift-Liquid-4.0-Work-Packages.md) plan both, together with
 WebAssembly qualification under [ADR 0003](Decisions/ADR-0003-Platform-Independent-Integer-Domain.md)
 (a 64-bit integer domain on every platform). The adaptation starts from

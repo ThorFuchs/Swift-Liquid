@@ -53,6 +53,14 @@ public struct LiquidLimits: Sendable, Equatable {
     }
     /// Default finite capacities.
     public static let `default` = LiquidLimits()
+    /// Render capacities that match ``LiquidSystemEnvironment/Limits/site``.
+    ///
+    /// Each render bridges the whole admitted environment and counts every value
+    /// against ``contextValues``, so a site-sized environment needs a site-sized
+    /// render budget too. Values fit a 32-bit `Int`; rendering depth stays 384.
+    public static let site = LiquidLimits(sourceBytes: 16_777_216, outputBytes: 67_108_864,
+                                          loopIterations: 4_000_000, renderSteps: 40_000_000,
+                                          contextValues: 8_000_000)
     internal func validate() throws {
         guard sourceBytes > 0, outputBytes > 0, loopIterations > 0, nestingDepth > 0,
               nestingDepth <= 128, renderingDepth > 0, renderingDepth <= 384,

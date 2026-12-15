@@ -67,7 +67,7 @@ struct QuotedLiteralReviewedTests {
 
     @Test(arguments: [LiquidSyntaxMode.lax, .strict, .strict2])
     func hostJSONRawAndExplicitEscapingRemainIndependent(mode: LiquidSyntaxMode) async throws {
-        let host = try LiquidValue(json: #""a\\nb\nc""#)
+        let host = try LiquidValue(parsing: #""a\\nb\nc""#)
         let source = #"{{ value }}|{% raw %}{{ host }}\n{% endraw %}|{{ '<&>' | escape }}|{{ 'a b' | url_encode }}"#
         let expected = "a\\nb\nc|" + #"{{ host }}\n|&lt;&amp;&gt;|a+b"#
         #expect(try await LiquidEngine().render(template: source, context: ["value": host], syntaxMode: mode) == expected)

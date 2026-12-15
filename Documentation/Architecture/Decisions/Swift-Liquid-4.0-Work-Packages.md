@@ -2,7 +2,8 @@
 
 Status: planned (2026-12-13); open decisions resolved by the maintainer the same day. Implements
 [ADR-0001](ADR-0001-Swift-JSON-Core-Dependency.md) (WP0 to WP8) and
-[ADR-0002](ADR-0002-Jekyll-Compatibility-Profile.md) (WP9 to WP13), and plans WebAssembly
+[ADR-0002](ADR-0002-Jekyll-Compatibility-Profile.md) (WP9 to WP13, released in 4.1 per
+decision D10), and plans WebAssembly
 qualification under [ADR-0003](ADR-0003-Platform-Independent-Integer-Domain.md)
 (WP14 to WP16). Each package lands as its own pull
 request against `main`, passes `Scripts/ci.py` for the lanes it touches, and records its
@@ -23,8 +24,10 @@ WP9 (hooks, after WP1) ─ WP10 ─ WP11 ─ WP12 ─ WP13 ─┘
 WP15 (WASI portability, after WP14) ─ WP16 ─────────┘
 ```
 
-WP6, WP7 and WP8 cover the Jekyll and WebAssembly packages too: one API baseline, one
-change register, one release qualification.
+WP6, WP7 and WP8 cover the WebAssembly packages too: one API baseline, one change
+register, one release qualification. Decision D10 (2026-12-14) takes WP9 to WP13 out of
+4.0.0: they ship as `LiquidJekyll` in 4.1 with their own baseline, register and
+qualification, and 4.0.0 does not wait for them.
 
 ## WP0: Swift-JSON platform declarations (Swift-JSON repository)
 
@@ -104,6 +107,23 @@ Scope: the semantic core of ADR-0001.
 - Exit: the HistoricalOracle and fixture conformance counts are unchanged. Old-reader
   versus new-reader results match for all in-range corpus inputs (a differential test).
 
+- Status (2026-12-14): implemented against Swift-JSON 1.12.1, with these settled details:
+  - The default policy is `LiquidJSONNumberPolicy.standard` (decision D9): a number
+    spelled without a fraction or exponent must fit `Int64`; a fraction or exponent
+    becomes the nearest finite `Double`, as in 3.0. Swift-JSON's own `.exact` Double
+    projection rejects `0.1`, so it is not the default. `.nearestDouble` is the lossy
+    opt-in for out-of-range integers.
+  - The policy is a struct with static members, so later policies are additive.
+  - `JSON(_:limits:)` throws instead of being total: `LiquidValue.number` can hold a
+    non-finite `Double`, and Swift-JSON limits apply to the constructed value. Errors
+    name the JSON Pointer.
+  - `LiquidJSONError` keeps `byteOffset` and `message` and adds `line`, `column` (Unicode
+    scalars, computed from the byte offset because Swift-JSON's core parser reports
+    only the offset) and `pointer`.
+  - `-0.0` keeps its sign from the spelling, because Swift-JSON keeps one zero identity.
+  - The 3.0 reader survives only as a frozen test oracle
+    (`Tests/LiquidTests/HistoricalJSONReader.swift`) for the differential test.
+
 ## WP3: Encodable bridge and JSON context overloads
 
 - `LiquidValue(encoding: some Encodable, numbers:)` through `JSONValueEncoder`.
@@ -115,6 +135,27 @@ Scope: the semantic core of ADR-0001.
 - Tests: public consumer tests that render with a `JSON` context and with an `Encodable`
   model, so the CLI does not provide the only coverage.
 
+- Status (2026-12-14): implemented, with these settled details:
+  - D4 resolution: the single context path is `LiquidObject(_ json: JSONObject, numbers:)`
+    and `LiquidObject(encoding:options:numbers:)`. No `LiquidEngine` overload is added:
+    all of the existing render, report, metrics, diagnostics and inspection entry points
+    take a `LiquidObject`, so one conversion covers them. A converted context is
+    reused across renders, where a JSON overload would convert on every call. The
+    survey found 32 context-taking entry points, so per-entry-point overloads would
+    have doubled them.
+  - `LiquidValue(encoding:options:numbers:)` takes Swift-JSON's `JSONCodingOptions`
+    for limits and the date strategy.
+  - Content Collections additions (agreed 2026-12-13):
+    `LiquidSystemEnvironment(_ json: JSONObject, numbers:, limits:)` admits each member
+    as one `.ordinary` root, converted once and counted once, with JSON Pointer errors.
+    `LiquidSystemEnvironment.Limits.site` admits a 1,000-entry site that the default
+    rejects (test with 2,000-entry headroom). `LiquidLimits.site` is the matching render
+    budget, because each render counts the whole bridged environment against
+    `contextValues` (Content Collections measurement, 2026-12-14). `LiquidJSONNumberPolicy.shortestRoundTrip`
+    matches the adapter's lossless rule, so the adapter can drop its own conversion.
+  - Tests: `JSONContextTests` render Encodable models and `JSONObject` contexts through
+    the public API, admit JSON system roots, and qualify the `.site` profile.
+
 ## WP4: JSON projections of reports and diagnostics
 
 - `JSON` projections (for example `var json: JSON`) for the public report, diagnostic,
@@ -122,6 +163,22 @@ Scope: the semantic core of ADR-0001.
 - The projections must reproduce the existing schemas
   (`Documentation/Schemas/dependencies-v1.json`, the CLI diagnostics and metrics formats)
   byte-for-byte under the same key ordering. Golden tests compare against the 3.0 output.
+
+- Status (2026-12-14): implemented. `json` projections exist on `LiquidTemplateInspection`,
+  `LiquidDependencyNodeID`, `LiquidDependencyEdge`, `LiquidDependencyInspection` and
+  `LiquidRenderMetrics`. CLI diagnostics are built from errors inside the CLI and move
+  with WP5. Findings:
+  - Written compactly with `JSONWriter(keyOrder: .insertion, numberStyle: .preserved)`,
+    each projection is byte-identical to the 3.0 CLI's compact `JSONSerialization` output.
+    Golden tests use frozen copies of the 3.0 builders as the oracle.
+  - Swift-JSON writes `JSONNumber(integer:)` in normalized form (`40` becomes `4e1`).
+    Projections and `JSON(_ value: LiquidValue)` therefore keep each integer's decimal
+    spelling, and writers use the `.preserved` number style.
+  - Pretty output cannot match 3.0 byte for byte. Foundation writes `"key" : value` and
+    a blank line inside empty containers, and on Linux it sorts keys case-insensitively.
+    Swift-JSON writes `"key": value` and `{}`/`[]`. Member order matches for the CLI's
+    ASCII schemas. Decision D11: WP5 moves the pretty CLI output to the Swift-JSON
+    format.
 
 ## WP5: CLI migration
 
@@ -140,6 +197,18 @@ Scope: the semantic core of ADR-0001.
   pretty versus compact, and a trailing newline.
 - Exit: the CLI golden tests are unchanged, apart from documented error-message
   improvements. `CLIDiagnosticProjectionTests` pass.
+
+- Status (2026-12-14): implemented, including `--data-pointer` (D3). Findings:
+  - `--data` uses `LiquidValue(parsing:limits:)` with the balanced limits named in
+    `CLIJSON.dataLimits`; errors carry the input name plus byte, line and column, or a pointer.
+  - Compact output goes through `JSONCanonicalWriter` (RFC 8785). For the CLI's ASCII-key
+    schemas its bytes equal 3.0's `JSONSerialization` output, including the short escapes
+    `\b \t \n \f \r`; `JSONWriter` would write `\u0008` instead. `CLIJSONTests` checks
+    this against `JSONSerialization` as the oracle.
+  - Pretty output uses `JSONWriter` with indentation 2, scalar key order and preserved
+    numbers (D11). It also writes control characters as `\u00XX`.
+  - Metric duration overflow stays a CLI output failure (exit 7): the CLI checks
+    durations before calling `LiquidRenderMetrics.json`.
 
 ## WP6: Public API baseline, inventories and documentation
 
@@ -164,6 +233,21 @@ Scope: the semantic core of ADR-0001.
   - the new error fields;
   - CLI changes.
 
+- Status (2026-12-14): implemented. Findings:
+  - The baseline holds 422 declarations, extracted with Swift 6.4.2 from the WP5 head
+    (3a5d164); WP8 confirms it against the release commit.
+  - The diff is taken against 3.0.0, not 1.3.0: `Documentation/PublicAPI-3.0.0.json` was
+    extracted from the 3.0.0 tag. 3.0.0 kept every 1.3.0 declaration. Against 3.0.0, the
+    WP14 register missed three `Int64` changes (`LiquidHostIndexKey.integer`,
+    `LiquidHostNode.init(integerValue:properties:)`, `LiquidHostObject.init(_:numberValue:)`),
+    which the 1.3.0 baseline could not see; `REVIEWED_BREAKS` now lists all five.
+  - `JSON.init(_:limits:)` lives in the `Liquid@JSON` symbol graph, which the gate and
+    DocC did not read; both include Liquid's extension graphs now.
+  - On Linux, `Date` in precise identifiers is mangled through FoundationEssentials. The
+    catalog maps it to the Foundation spelling, so the docs lane passes on Linux too.
+  - Count-bearing documents updated from the native lane run: 494 functions, 2,558
+    parameterized cases, 34 thread-profile functions.
+
 ## WP7: Evidence and change register
 
 - `Documentation/Releases/4.0-Change-Register.md`, in the 3.0 format: every public change
@@ -171,6 +255,19 @@ Scope: the semantic core of ADR-0001.
 - The number-boundary, differential and installation evidence required by ADR-0001's
   "Required evidence" section, stored with checksums like the 3.0 evidence.
 - `ExtractionManifest.json` entries for WP1 to WP5.
+
+- Status (2026-12-14): implemented. Findings:
+  - Of ADR 0001's required tests, the WP2 tests lacked the neighbours of `Int64.min` and
+    `Int64.max`, exact integers beyond 2^53, the smallest subnormal and largest finite
+    `Double`, signed underflow, scalar-distinct keys, byte limits, cancellation and a
+    round trip under every policy. `JSONNumberBoundaryTests` adds them; all passed first
+    time apart from one off-by-one in the test's own byte count.
+  - The evidence is recorded by `Scripts/record_4_0_evidence.py`, which only accepts a
+    passed native and wasi run on the same clean source. macOS lanes and simulator gates
+    stay CI evidence and are bound to the release source in WP8.
+  - Manifest entries now exist for WP1 to WP7 and WP14 to WP16.
+  - `cancellationStopsParsing` matches the native lane's adversarial selector, so it joins
+    `adversarialFunctions` (48). Counts: 502 functions, 2,558 cases, 34 thread functions.
 
 ## WP8: Release qualification 4.0.0
 
@@ -374,3 +471,6 @@ The maintainer adopted the recommendation for each open point.
 | D6 | WebAssembly (WASI) support is qualified for 4.0 | WP15, WP16 |
 | D7 | The Liquid integer value domain is `Int64` on every platform. Sizes, counts and indices stay `Int`, with checked narrowing ([ADR-0003](ADR-0003-Platform-Independent-Integer-Domain.md)) | WP2, WP14 to WP16 |
 | D8 | The WASI test suite runs under a pinned, checksum-verified `wasmtime`; `wasmkit` runs the CLI comparison | WP16 |
+| D9 | JSON numbers: an integer spelling must fit `Int64` exactly; a fraction or exponent becomes the nearest finite `Double` (maintainer, 2026-12-14) | WP2 |
+| D10 | `LiquidJekyll` ships in 4.1, not 4.0.0; this amends D5. 4.0.0 is WP0 to WP8 and WP14 to WP16 (maintainer, 2026-12-14) | WP6 to WP13 |
+| D11 | Pretty CLI JSON (`inspect`, `dependencies`, metrics files) switches to Swift-JSON's format (`"key": value`, `{}`/`[]`); content, keys and order stay; compact outputs stay byte-identical (maintainer, 2026-12-14) | WP4, WP5 |

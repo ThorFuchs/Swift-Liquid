@@ -2,8 +2,8 @@
 
 A small browser control center for the existing Shopify `liquid-spec` adapter.
 The interface uses HTML, CSS and vanilla JavaScript; its local bridge uses Python's
-standard library. The root Swift package still has no dependencies and exposes
-only `Liquid` and `liquid`. No Shopify-hosted endpoint is required.
+standard library. The root Swift package exposes only `Liquid` and `liquid`; from 4.0
+its only dependency is Swift-JSON. No Shopify-hosted endpoint is required.
 
 ## Run
 

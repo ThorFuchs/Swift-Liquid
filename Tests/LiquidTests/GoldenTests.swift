@@ -21,7 +21,7 @@ private enum GoldenFixtures {
                 guard let url = fixtureURL("golden_liquid") else {
                     throw CocoaError(.fileNoSuchFile)
                 }
-                let document = try LiquidValue(json: String(contentsOf: url, encoding: .utf8))
+                let document = try LiquidValue(parsing: String(contentsOf: url, encoding: .utf8))
                 guard case .object(let root) = document, case .array(let cases) = root["tests"] else {
                     throw CocoaError(.fileReadCorruptFile)
                 }
@@ -46,7 +46,7 @@ private enum CompatibilityProbes {
         Result {
             try cache.value {
                 guard let url = fixtureURL("compatibility_probes") else { throw CocoaError(.fileNoSuchFile) }
-                let document = try LiquidValue(json: String(contentsOf: url, encoding: .utf8))
+                let document = try LiquidValue(parsing: String(contentsOf: url, encoding: .utf8))
                 guard case .object(let root) = document, case .array(let cases) = root["tests"] else { throw CocoaError(.fileReadCorruptFile) }
                 return try cases.map { value in
                     guard case .object(let object) = value else { throw CocoaError(.fileReadCorruptFile) }
@@ -69,7 +69,7 @@ private enum RecoveredErrors {
         Result {
             try cache.value {
                 guard let url = fixtureURL("recovered_errors"),
-                      case .object(let root) = try LiquidValue(json: String(contentsOf: url, encoding: .utf8)),
+                      case .object(let root) = try LiquidValue(parsing: String(contentsOf: url, encoding: .utf8)),
                       case .object(let tests) = root["tests"] else { throw CocoaError(.fileReadCorruptFile) }
                 return tests
             }

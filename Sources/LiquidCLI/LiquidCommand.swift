@@ -74,9 +74,8 @@ struct LiquidCommand {
         }
         var context: LiquidObject = [:]
         if let dataPath = options["--data"] {
-            let value = try LiquidValue(json: readText(dataPath, maximumBytes: 8_388_608, isSource: false))
-            guard case .object(let object) = value else { throw CLIInputError("JSON context root must be an object") }
-            context = object
+            context = try CLIJSON.context(readText(dataPath, maximumBytes: 8_388_608, isSource: false),
+                                          path: dataPath, pointer: options["--data-pointer"])
         }
         let partialSources = try readPartialSources(files, rootSourceBytes: source.utf8.count)
         stage = .compilation
@@ -117,15 +116,10 @@ struct LiquidCommand {
     private static func writeInspection(_ result: LiquidTemplateInspection, format: String) throws {
         let output: String
         if format == "json" {
-            let object: [String: Any] = ["schemaVersion": 1, "variableRoots": result.variableRoots,
-                "filterNames": result.filterNames, "literalPartialNames": result.literalPartialNames,
-                "hasDynamicPartials": result.hasDynamicPartials]
-            output = String(decoding: try JSONSerialization.data(withJSONObject: object,
-                options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]), as: UTF8.self)
+            output = String(decoding: try CLIJSON.pretty(result.json), as: UTF8.self)
         } else {
             func list(_ names: [String]) throws -> String {
-                String(decoding: try JSONSerialization.data(withJSONObject: names,
-                    options: [.withoutEscapingSlashes]), as: UTF8.self)
+                String(decoding: try CLIJSON.compact(CLIJSON.strings(names)), as: UTF8.self)
             }
             output = """
             Variable roots: \(try list(result.variableRoots))

@@ -16,7 +16,7 @@ python3 -B Scripts/ci.py --lane docs
 | --- | --- |
 | `symbols/Liquid.symbols.json` | Fresh public graph identified by the current Swift invocation |
 | `coverage.json` | Summaries and named-parameter coverage for authored declarations |
-| `api-compatibility.json` | Published 1.3.0 declaration compatibility; additions remain allowed |
+| `api-compatibility.json` | 4.0.0 baseline compatibility (additions remain allowed) and the reviewed diff against 3.0.0 |
 | `readme-examples.log` | Exact README Swift fences compiled with their documented stdout |
 | `Liquid.doccarchive` and `Liquid.doccarchive.tar.gz` | Native API reference and guides for offline use |
 | `site` | Landing page, existing DocC routes and generated public build information |
@@ -27,13 +27,28 @@ python3 -B Scripts/ci.py --lane docs
 The graph must belong to the current checkout and contain authored Liquid
 symbols. Coverage excludes compiler-synthesized declarations and extension
 containers; it requires useful summaries and named parameters on every authored
-public declaration. The published baseline contains 126 authored declarations
-extracted from qualified 1.3.0 source. A removed or changed declaration fails;
-compatible additions are allowed. The only exceptions are the deliberate 4.0 breaks
-listed in `APPROVED_BREAKS` in `Scripts/documentation_catalog.py`: each names the exact
-1.3.0 declaration, its exact replacement and the approving decision (ADR-0003 for
-`LiquidValue.integer(_:)` and `init(integerLiteral:)`), and `api-compatibility.json`
-reports them under `approvedBreaks`. WP6 replaces the register with a 4.0 baseline. This source-level check supplements public
+public declaration, including Liquid's extensions of other modules' types (such as
+`JSON.init(_:limits:)`). The pinned baseline `Documentation/PublicAPI-4.0.0.json`
+contains 422 authored declarations. A removed or changed declaration fails; compatible
+additions are allowed. Linux spells `Date` in precise identifiers through
+FoundationEssentials; the catalog maps it to the Foundation spelling so the gate gives
+the same answer on every platform.
+
+The lane also compares the API with `Documentation/PublicAPI-3.0.0.json`, extracted
+from the 3.0.0 tag. Every 3.0.0 declaration that 4.0 removes or changes must be listed
+in `REVIEWED_BREAKS` in `Scripts/documentation_catalog.py`, with its exact replacement
+and the approving decision; today these are the five `Int` to `Int64` changes of
+ADR-0003. The generated [4.0 API diff](Releases/4.0-API-Diff.md) lists those breaks,
+the deprecations and all additions, and the lane fails when it is stale. After a
+deliberate public API change, rebuild the symbol graph and regenerate both files, then
+update `BASELINE_SHA256`:
+
+```sh
+swift package dump-symbol-graph --minimum-access-level public
+python3 -B Scripts/documentation_catalog.py --write-api-baseline .build/out/symbolgraph/Liquid.symbols.json --commit "$(git rev-parse HEAD)"
+```
+
+The 1.3.0 baseline stays in the repository as the earlier record. This source-level check supplements public
 consumers and does not claim binary ABI compatibility across compiler versions.
 
 To preview the site while preserving its production base path:
