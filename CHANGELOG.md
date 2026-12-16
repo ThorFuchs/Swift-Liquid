@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Security: `escape`, `h` and `escape_once` escape on UTF-8 bytes like Shopify
+  Liquid, so combining marks can no longer shield `&`, `<`, `>`, `"` or `'`
+  ([GHSA-fg9p-7wh7-5h5r](https://github.com/ThorFuchs/Swift-Liquid/security/advisories/GHSA-fg9p-7wh7-5h5r),
+  fixed in 3.0.1). `escape_once` keeps Shopify's entity set.
 - Refresh developer guides, DocC navigation, CLI migration, security reporting and
   source-bound platform/conformance documentation. No runtime or API change.
   The published 3.0.0 source and its qualification remain bound to the original tag.
