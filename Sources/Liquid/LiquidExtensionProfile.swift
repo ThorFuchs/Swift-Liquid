@@ -1,11 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// Explicit Liquid grammar extensions, independent of Shopify parser mode.
-public enum LiquidExtensionProfile: Sendable, Equatable {
+///
+/// Profiles are values, not enum cases, so later releases can add profiles
+/// without breaking code that compares or switches over them. Compare with
+/// `==` or match a profile in a `switch` with a `default` branch.
+public struct LiquidExtensionProfile: Sendable, Hashable, CustomStringConvertible {
+    /// The profile's stable name, such as `standard`.
+    public let name: String
+
+    private init(_ name: String) { self.name = name }
+
     /// Open-source Shopify Liquid syntax.
-    case standard
+    public static let standard = LiquidExtensionProfile("standard")
     /// The closed, versioned resident-system property syntax.
-    case closedSystemV1
+    public static let closedSystemV1 = LiquidExtensionProfile("closedSystemV1")
+
+    /// The profile's stable name.
+    public var description: String { name }
 }
 
 /// The closed system-property vocabulary for the first extension profile.
