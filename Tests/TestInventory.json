@@ -327,6 +327,8 @@
     "LiquidTests.LiquidSpecRegressionTests/unnamedVariableCyclesUseParsedSiteIdentity(mode:)": 3,
     "LiquidTests.ExactRangeTests/integerEndpointsRetainPrecision(mode:)": 3,
     "LiquidTests.ExactRangeTests/nullEndpointsCoerceToZero(mode:)": 3,
+    "LiquidTests.ExtensionProfileTests/profilesAreDistinctNamedValues()": null,
+    "LiquidTests.ExtensionProfileTests/profilesMatchInSwitchStatements()": null,
     "LiquidTests.LosslessStaticLookupTests/emptyKeysPreserveHostAdmissionAndErrors(mode:)": 3,
     "LiquidTests.LosslessStaticLookupTests/literalAndComputedEmptyKeysUseTheSameLookup(mode:)": 3,
     "LiquidTests.LosslessStaticLookupTests/numericKeysPreserveExplicitHostDispatch(mode:)": 3,

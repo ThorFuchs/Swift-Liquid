@@ -12,7 +12,7 @@ from urllib.parse import unquote, urlparse
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = Path('Examples/READMEConsumer/Sources/LiquidREADMEConsumer/main.swift')
 BASELINE = Path('Documentation/PublicAPI-4.0.0.json')
-BASELINE_SHA256 = '4f11a7f39f65c3b7b28531356614cb78c5202169ae057ba7b8e19ad0550c2fdc'
+BASELINE_SHA256 = '5612a5de5887e4edae1ca216c8427522294e22b70e69b3c7dd25e9e8a15a0c37'
 # The 4.0 API diff is computed against the 3.0.0 release, extracted from the 3.0.0 tag
 # (8a5d7eb) with Swift 6.4.2. 3.0.0 kept every 1.3.0 declaration (Documentation/PublicAPI-1.3.0.json
 # remains as the earlier record), so a review against 3.0.0 also covers 1.3.0.
@@ -52,6 +52,47 @@ REVIEWED_BREAKS = {
         'replacement': 's:6Liquid0A8HostNodeV12integerValue10propertiesACs5Int64V_SayAA0abC8PropertyVGtcfc',
         'replacementDeclaration': 'init(integerValue: Int64, properties: [LiquidHostNodeProperty] = [])',
         'decision': 'ADR-0003 (D7, WP14): platform-independent Int64 integer domain',
+    },    's:6Liquid0A16ExtensionProfileO': {
+        'declaration': 'enum LiquidExtensionProfile',
+        'replacement': 's:6Liquid0A16ExtensionProfileV',
+        'replacementDeclaration': 'struct LiquidExtensionProfile',
+        'decision': 'ADR-0002 (maintainer, 2026-12-16): extensible LiquidExtensionProfile struct before 4.0.0',
+    },
+    's:6Liquid0A16ExtensionProfileO14closedSystemV1yA2CmF': {
+        'declaration': 'case closedSystemV1',
+        'replacement': 's:6Liquid0A16ExtensionProfileV14closedSystemV1ACvpZ',
+        'replacementDeclaration': 'static let closedSystemV1: LiquidExtensionProfile',
+        'decision': 'ADR-0002 (maintainer, 2026-12-16): extensible LiquidExtensionProfile struct before 4.0.0',
+    },
+    's:6Liquid0A16ExtensionProfileO8standardyA2CmF': {
+        'declaration': 'case standard',
+        'replacement': 's:6Liquid0A16ExtensionProfileV8standardACvpZ',
+        'replacementDeclaration': 'static let standard: LiquidExtensionProfile',
+        'decision': 'ADR-0002 (maintainer, 2026-12-16): extensible LiquidExtensionProfile struct before 4.0.0',
+    },
+    's:6Liquid0A6EngineV19inspectDependencies_8registry16extensionProfile14analysisLimitsAA0A20DependencyInspectionVAA0A8TemplateV_AA0aL8RegistryVAA0a9ExtensionG0OAA0ajI0VtKF': {
+        'declaration': 'func inspectDependencies(_ template: LiquidTemplate, registry: LiquidTemplateRegistry, extensionProfile: LiquidExtensionProfile, analysisLimits: LiquidDependencyLimits = .default) throws -> LiquidDependencyInspection',
+        'replacement': 's:6Liquid0A6EngineV19inspectDependencies_8registry16extensionProfile14analysisLimitsAA0A20DependencyInspectionVAA0A8TemplateV_AA0aL8RegistryVAA0a9ExtensionG0VAA0ajI0VtKF',
+        'replacementDeclaration': 'func inspectDependencies(_ template: LiquidTemplate, registry: LiquidTemplateRegistry, extensionProfile: LiquidExtensionProfile, analysisLimits: LiquidDependencyLimits = .default) throws -> LiquidDependencyInspection',
+        'decision': 'ADR-0002 (maintainer, 2026-12-16): extensible LiquidExtensionProfile struct before 4.0.0',
+    },
+    's:6Liquid0A6EngineV7compile_10syntaxMode16extensionProfileAA0A8TemplateVSS_AA0a6SyntaxE0OAA0a9ExtensionG0OtKF': {
+        'declaration': 'func compile(_ source: String, syntaxMode: LiquidSyntaxMode = .lax, extensionProfile: LiquidExtensionProfile = .standard) throws -> LiquidTemplate',
+        'replacement': 's:6Liquid0A6EngineV7compile_10syntaxMode16extensionProfileAA0A8TemplateVSS_AA0a6SyntaxE0OAA0a9ExtensionG0VtKF',
+        'replacementDeclaration': 'func compile(_ source: String, syntaxMode: LiquidSyntaxMode = .lax, extensionProfile: LiquidExtensionProfile = .standard) throws -> LiquidTemplate',
+        'decision': 'ADR-0002 (maintainer, 2026-12-16): extensible LiquidExtensionProfile struct before 4.0.0',
+    },
+    's:6Liquid0A8TemplateV16extensionProfileAA0a9ExtensionD0Ovp': {
+        'declaration': 'let extensionProfile: LiquidExtensionProfile',
+        'replacement': 's:6Liquid0A8TemplateV16extensionProfileAA0a9ExtensionD0Vvp',
+        'replacementDeclaration': 'let extensionProfile: LiquidExtensionProfile',
+        'decision': 'ADR-0002 (maintainer, 2026-12-16): extensible LiquidExtensionProfile struct before 4.0.0',
+    },
+    's:6Liquid0A8TemplateV_10syntaxMode16extensionProfile6limitsACSS_AA0a6SyntaxD0OAA0a9ExtensionF0OAA0A6LimitsVtKcfc': {
+        'declaration': 'init(_ source: String, syntaxMode: LiquidSyntaxMode = .lax, extensionProfile: LiquidExtensionProfile, limits: LiquidLimits = .default) throws',
+        'replacement': 's:6Liquid0A8TemplateV_10syntaxMode16extensionProfile6limitsACSS_AA0a6SyntaxD0OAA0a9ExtensionF0VAA0A6LimitsVtKcfc',
+        'replacementDeclaration': 'init(_ source: String, syntaxMode: LiquidSyntaxMode = .lax, extensionProfile: LiquidExtensionProfile, limits: LiquidLimits = .default) throws',
+        'decision': 'ADR-0002 (maintainer, 2026-12-16): extensible LiquidExtensionProfile struct before 4.0.0',
     },
 }
 
