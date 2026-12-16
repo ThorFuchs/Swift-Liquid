@@ -99,8 +99,8 @@ in the ecosystem and leave the `liquid` CLI on the weaker reader.
 - Up to the next major version, so applications that already use Swift-JSON resolve one
   shared copy.
 - The 4.0 minimum is the Swift-JSON release that declares tvOS 18, watchOS 11 and
-  visionOS 2. `1.12.1` is only the interim baseline during development (work-package
-  decision D1).
+  visionOS 2: 1.13.0 (work-package decision D1; `1.12.1` was the interim baseline
+  during development).
 - `Package.resolved` is committed and checked by the archive and installation lanes
   (decision D2).
 - Raising the minimum is a reviewed change with its own qualification.

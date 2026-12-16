@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ThorFuchs/Swift-JSON.git",
       "state" : {
-        "revision" : "1b3202a7f5c9adcaf21a8aa5c2303eacea5d01de",
-        "version" : "1.12.1"
+        "revision" : "7ee839c95df0f92c93d22e9e26e04f82fd29e83f",
+        "version" : "1.13.0"
       }
     }
   ],

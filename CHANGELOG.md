@@ -36,12 +36,12 @@
   `Int32.max`, 64-bit literals and dates after 2038 now render as they do on 64-bit
   hosts, and integer `size` is 8 everywhere. Results on 64-bit hosts are unchanged.
 - **4.0 (breaking):** the root package depends on Swift-JSON (`JSON` product only,
-  `from: "1.12.1"` as the interim baseline until the WP0 release) and the platform floors
+  `from: "1.13.0"`, the WP0 release) and the platform floors
   rise to macOS 15, iOS 18, tvOS 18, watchOS 11 and visionOS 2 (WP1, ADR 0001).
   `Package.resolved` is committed. The public and installation gates enforce an exact
   dependency allow-list, the archive lane fails if a clean extraction resolves other pins,
   and the platforms lane builds at the new floors. Examples and tools require macOS 15;
-  `Tools/SchemaQualification` moves to Swift-JSON 1.12.1. No behavior change yet.
+  `Tools/SchemaQualification` moves to Swift-JSON 1.13.0. No behavior change yet.
 - **4.0 (breaking):** JSON input runs on Swift-JSON (WP2, ADR 0001, decision D9).
   `LiquidValue(parsing:limits:numbers:)` reads `String`, `Data` or `[UInt8]`;
   `LiquidValue(_:numbers:)` and `JSON(_:limits:)` convert between `JSON` and `LiquidValue`.
@@ -86,6 +86,10 @@
   `JSONNumberBoundaryTests` cover the boundaries ADR 0001 requires, and
   [4.0-evidence](Documentation/Releases/4.0-evidence/README.md) retains the native and
   WASI lane results with SHA-256 checksums. No library change.
+- 4.0.0 release qualification (WP8): Swift-JSON minimum `from: "1.13.0"` (resolved
+  `7ee839c`) in the root, every example consumer and tool;
+  [4.0.0 release notes](Documentation/Releases/4.0.0.md) with render, parse and `--data`
+  measurements against 3.0.0. No library change.
 - The `liquid` CLI builds for WebAssembly (`wasm32-unknown-wasip1`, Swift 6.4.2 WASM SDK)
   without patches (WP15): it imports `WASILibc` where neither Darwin nor Glibc exists, and
   writes `--output` and `--metrics` files in place under WASI, which has no temporary

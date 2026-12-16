@@ -6,7 +6,7 @@ import PackageDescription
 let package = Package(
     name: "LiquidSchemaQualification",
     platforms: [.macOS("27.0")],
-    dependencies: [.package(url: "https://github.com/ThorFuchs/Swift-JSON.git", exact: "1.12.1")],
+    dependencies: [.package(url: "https://github.com/ThorFuchs/Swift-JSON.git", exact: "1.13.0")],
     targets: [.executableTarget(name: "LiquidSchemaQualification", dependencies: [
         .product(name: "JSON", package: "Swift-JSON"),
         .product(name: "JSONSchema", package: "Swift-JSON")
