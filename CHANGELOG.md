@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 3.0.1
+
+- Security: `escape`, `h` and `escape_once` escape on UTF-8 bytes like Shopify
+  Liquid, so combining marks can no longer shield `&`, `<`, `>`, `"` or `'`
+  (GHSA-fg9p-7wh7-5h5r). `escape_once` keeps Shopify's entity set.
+
 ## 3.0.0 — release candidate
 
 - Replace the production lexer/parser frontend with the single source-owned

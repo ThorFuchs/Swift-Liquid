@@ -61,7 +61,7 @@ Until then, use an available published version rather than an unpublished
 candidate version.
 
 ```swift
-.package(url: "https://github.com/ThorFuchs/Swift-Liquid.git", from: "3.0.0")
+.package(url: "https://github.com/ThorFuchs/Swift-Liquid.git", from: "3.0.1")
 ```
 
 Then add the library product to your target:
