@@ -12,7 +12,7 @@ from urllib.parse import unquote, urlparse
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = Path('Examples/READMEConsumer/Sources/LiquidREADMEConsumer/main.swift')
 BASELINE = Path('Documentation/PublicAPI-4.0.0.json')
-BASELINE_SHA256 = '4f11a7f39f65c3b7b28531356614cb78c5202169ae057ba7b8e19ad0550c2fdc'
+BASELINE_SHA256 = '5612a5de5887e4edae1ca216c8427522294e22b70e69b3c7dd25e9e8a15a0c37'
 # The 4.0 API diff is computed against the 3.0.0 release, extracted from the 3.0.0 tag
 # (8a5d7eb) with Swift 6.4.2. 3.0.0 kept every 1.3.0 declaration (Documentation/PublicAPI-1.3.0.json
 # remains as the earlier record), so a review against 3.0.0 also covers 1.3.0.
