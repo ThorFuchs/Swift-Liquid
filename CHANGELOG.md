@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Security: `escape`, `h` and `escape_once` escape on UTF-8 bytes like Shopify
+  Liquid, so combining marks can no longer shield `&`, `<`, `>`, `"` or `'`
+  ([GHSA-fg9p-7wh7-5h5r](https://github.com/ThorFuchs/Swift-Liquid/security/advisories/GHSA-fg9p-7wh7-5h5r),
+  fixed in 3.0.1). `escape_once` keeps Shopify's entity set.
 - Refresh developer guides, DocC navigation, CLI migration, security reporting and
   source-bound platform/conformance documentation. No runtime or API change.
   The published 3.0.0 source and its qualification remain bound to the original tag.
@@ -101,6 +105,10 @@
   adaptations: fixtures load despite a Foundation resource-path defect, a 64 MiB wasm stack,
   and no `.timeLimit` (the WASI executor blocks while a `Task.sleep` is pending). One
   hard-link case is a listed WASI exclusion.
+- **4.0 (breaking):** `LiquidExtensionProfile` is a struct with the static values `standard`
+  and `closedSystemV1` instead of an enum (ADR 0002, maintainer decision 2026-12-16), so
+  4.1 can add the Jekyll profile without breaking `switch` statements. Comparisons and
+  `case .standard:` patterns keep working; an exhaustive `switch` needs a `default`.
 
 ## [3.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.0) — 2026-12-12
 

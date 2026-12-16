@@ -295,7 +295,8 @@ Scope: the semantic core of ADR-0001.
     `post_url`, `highlight`);
   - filter resolution that a profile can override;
   - include resolution through the existing template registry and resolver.
-- `LiquidExtensionProfile`: add the Jekyll case, or make the type extensible, in 4.0.
+- `LiquidExtensionProfile`: add the Jekyll profile as a new static value (the type became
+  an extensible struct in 4.0.0, maintainer decision 2026-12-16).
 - Remove the unreachable non-standard `slugify` helper from the core renderer.
 - `AGENTS.md` and `CONTRIBUTING.md`: "one library product" becomes exactly `Liquid` and
   `LiquidJekyll`.

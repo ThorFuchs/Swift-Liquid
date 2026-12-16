@@ -12,146 +12,84 @@ import Foundation
 
 internal enum HTMLEscape {
 
-    private static let escapeMap: [Character: String] = [
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        "\"": "&quot;",
-        "'": "&#39;"
-    ]
+    // Escaping works on UTF-8 bytes, like Ruby's `CGI.escapeHTML` and Liquid's
+    // `escape_once` regular expression. Every escaped character is ASCII, and UTF-8
+    // never uses an ASCII byte inside a multi-byte sequence, so a combining mark after
+    // `"`, `'`, `<`, `>` or `&` cannot hide that character from the escaper.
+    private static func replacement(for byte: UInt8) -> StaticString? {
+        switch byte {
+        case UInt8(ascii: "&"): "&amp;"
+        case UInt8(ascii: "<"): "&lt;"
+        case UInt8(ascii: ">"): "&gt;"
+        case UInt8(ascii: "\""): "&quot;"
+        case UInt8(ascii: "'"): "&#39;"
+        default: nil
+        }
+    }
+
+    private static func append(_ text: StaticString, to output: inout [UInt8]) {
+        text.withUTF8Buffer { output.append(contentsOf: $0) }
+    }
 
     internal static func escape(_ string: String) -> String {
-        var escaped = ""
-        escaped.reserveCapacity(string.count * 2) // Pre-allocate for performance
-
-        for char in string {
-            if let replacement = escapeMap[char] {
-                escaped.append(replacement)
-            } else {
-                escaped.append(char)
+        var string = string
+        return string.withUTF8 { bytes in
+            guard let first = bytes.firstIndex(where: { replacement(for: $0) != nil }) else {
+                return String(decoding: bytes, as: UTF8.self)
             }
+            var output: [UInt8] = []
+            output.reserveCapacity(bytes.count + 16)
+            output.append(contentsOf: bytes[..<first])
+            for byte in bytes[first...] {
+                if let text = replacement(for: byte) { append(text, to: &output) } else { output.append(byte) }
+            }
+            return String(decoding: output, as: UTF8.self)
         }
-
-        return escaped
     }
 
+    /// Escapes like `escape`, but keeps `&` when it starts an entity that Shopify
+    /// Liquid leaves alone: `&` + ASCII letters + `;` or `&#` + ASCII digits + `;`.
     internal static func escapeOnce(_ string: String) -> String {
-        // Strategy: Parse the string and identify existing entities, then escape only raw characters
-        var result = ""
-        result.reserveCapacity(string.count * 2)
-
-        var index = string.startIndex
-
-        while index < string.endIndex {
-            let char = string[index]
-
-            // Check if this is the start of an HTML entity
-            if char == "&" {
-                // Look ahead to see if this is a valid entity
-                if let entityEnd = findEntityEnd(in: string, from: index) {
-                    // This is an existing entity - keep it as-is
-                    result.append(String(string[index..<entityEnd]))
-                    index = entityEnd
-                    continue
+        var string = string
+        return string.withUTF8 { bytes in
+            guard bytes.contains(where: { replacement(for: $0) != nil }) else {
+                return String(decoding: bytes, as: UTF8.self)
+            }
+            var output: [UInt8] = []
+            output.reserveCapacity(bytes.count + 16)
+            var index = bytes.startIndex
+            while index < bytes.endIndex {
+                let byte = bytes[index]
+                if byte == UInt8(ascii: "&"), entityEnd(in: bytes, after: index) != nil {
+                    output.append(byte)
+                } else if let text = replacement(for: byte) {
+                    append(text, to: &output)
                 } else {
-                    // This is a bare & that needs escaping
-                    result.append("&amp;")
-                    index = string.index(after: index)
-                    continue
+                    output.append(byte)
                 }
+                index += 1
             }
-
-            // Check for characters that need escaping (excluding &)
-            if let replacement = escapeMapExceptAmpersand[char] {
-                result.append(replacement)
-            } else {
-                result.append(char)
-            }
-
-            index = string.index(after: index)
+            return String(decoding: output, as: UTF8.self)
         }
-
-        return result
     }
 
-    private static let escapeMapExceptAmpersand: [Character: String] = [
-        "<": "&lt;",
-        ">": "&gt;",
-        "\"": "&quot;",
-        "'": "&#39;"
-    ]
-
-    private static func findEntityEnd(in string: String, from startIndex: String.Index) -> String.Index? {
-        guard string[startIndex] == "&" else { return nil }
-
-        var index = string.index(after: startIndex)
-        var entityContent = ""
-
-        // Look for the semicolon, with reasonable length limit
-        while index < string.endIndex && entityContent.count < 20 {
-            let char = string[index]
-
-            if char == ";" {
-                // Found potential entity end - validate the content
-                if isValidHTMLEntity(entityContent) {
-                    return string.index(after: index) // Return position after semicolon
-                } else {
-                    return nil // Not a valid entity
-                }
-            }
-
-            // Only allow alphanumeric characters and # for entities
-            if char.isLetter || char.isNumber || char == "#" {
-                entityContent.append(char)
-                index = string.index(after: index)
-            } else {
-                // Invalid character in entity - this isn't an entity
-                return nil
-            }
+    /// The index of the `;` that closes an entity starting at the `&` at `start`.
+    private static func entityEnd(in bytes: UnsafeBufferPointer<UInt8>, after start: Int) -> Int? {
+        var index = start + 1
+        guard index < bytes.endIndex else { return nil }
+        let numeric = bytes[index] == UInt8(ascii: "#")
+        if numeric { index += 1 }
+        let bodyStart = index
+        while index < bytes.endIndex {
+            let byte = bytes[index]
+            let admitted = numeric ? (byte >= UInt8(ascii: "0") && byte <= UInt8(ascii: "9"))
+                : ((byte | 0x20) >= UInt8(ascii: "a") && (byte | 0x20) <= UInt8(ascii: "z"))
+            guard admitted else { break }
+            index += 1
         }
-
-        // Reached end of string or length limit without finding semicolon
-        return nil
+        guard index > bodyStart, index < bytes.endIndex, bytes[index] == UInt8(ascii: ";") else { return nil }
+        return index
     }
-
-    private static func isValidHTMLEntity(_ entity: String) -> Bool {
-        // Check numeric entities
-        if entity.hasPrefix("#") {
-            let numberPart = String(entity.dropFirst())
-
-            if numberPart.hasPrefix("x") || numberPart.hasPrefix("X") {
-                // Hexadecimal entity like &#xFF;
-                let hexPart = String(numberPart.dropFirst())
-                return !hexPart.isEmpty && hexPart.allSatisfy { $0.isHexDigit }
-            } else {
-                // Decimal entity like &#123;
-                return !numberPart.isEmpty && numberPart.allSatisfy { $0.isNumber }
-            }
-        }
-
-        // Check named entities
-        return knownHTMLEntities.contains(entity.lowercased())
-    }
-
-    private static let knownHTMLEntities: Set<String> = [
-        // Basic entities
-        "amp", "lt", "gt", "quot", "apos",
-
-        // Common named entities
-        "nbsp", "copy", "reg", "trade", "hellip", "mdash", "ndash",
-        "lsquo", "rsquo", "ldquo", "rdquo", "bull", "middot",
-        "laquo", "raquo", "iexcl", "iquest", "sect", "para",
-        "micro", "plusmn", "sup2", "sup3", "frac14", "frac12", "frac34",
-        "times", "divide", "cent", "pound", "yen", "euro",
-        "alpha", "beta", "gamma", "delta", "epsilon", "pi", "sigma",
-        "hearts", "diams", "clubs", "spades",
-        "larr", "uarr", "rarr", "darr", "harr",
-
-        // Additional common entities
-        "acute", "cedil", "circ", "macr", "ring", "tilde", "uml",
-        "ensp", "emsp", "thinsp", "zwnj", "zwj", "lrm", "rlm",
-        "shy", "deg", "ordm", "ordf"
-    ]
 
     internal static func escapeAttribute(_ string: String) -> String {
         var escaped = ""

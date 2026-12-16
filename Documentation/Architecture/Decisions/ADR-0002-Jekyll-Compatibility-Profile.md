@@ -149,7 +149,9 @@ Three first-party packages were evaluated:
   (cross-repository work). Swift-GFM declares no minimum, which is compatible.
 - `LiquidExtensionProfile` is a public enum. Any Jekyll profile case, or a change that
   makes the type extensible, must land in 4.0 so that later additions do not break
-  exhaustive switches.
+  exhaustive switches. Resolved on 2026-12-16 (maintainer decision): 4.0.0 makes
+  `LiquidExtensionProfile` a struct with static profile values, so the Jekyll profile is
+  an addition.
 - Licensing:
   - Jekyll is MIT. Behavior ported from it, such as the header-ID algorithm and the
     filter semantics, is recorded in `ExtractionManifest.json` with its notice.

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "release": "4.0.0",
-  "commit": "3a5d16469e3a71bd2747f5e33f6dd814f9b47a9a",
-  "sourceGraphSHA256": "9a881202c645475c6092b3242e2ef61724de2d33d3e1b73f4626e20526e0bc85",
+  "commit": "403cbe714c2c1b6c427bbfb55c1c050c4b0ec4e5",
+  "sourceGraphSHA256": "a9feb19d7926112e5adfa87097a84896bc420f61daea86f8a15c9da14ad7a62e",
   "policy": "Authored public declarations only; compiler synthesis and extension containers excluded. Date identifiers use the Foundation (macOS) mangling on every platform. Compatible additions are allowed; published declarations must remain unchanged.",
   "declarations": [
     {
@@ -1280,27 +1280,43 @@
       "declaration": "case partial(String)"
     },
     {
-      "identifier": "s:6Liquid0A16ExtensionProfileO",
+      "identifier": "s:6Liquid0A16ExtensionProfileV",
       "path": [
         "LiquidExtensionProfile"
       ],
-      "declaration": "enum LiquidExtensionProfile"
+      "declaration": "struct LiquidExtensionProfile"
     },
     {
-      "identifier": "s:6Liquid0A16ExtensionProfileO14closedSystemV1yA2CmF",
+      "identifier": "s:6Liquid0A16ExtensionProfileV11descriptionSSvp",
+      "path": [
+        "LiquidExtensionProfile",
+        "description"
+      ],
+      "declaration": "var description: String { get }"
+    },
+    {
+      "identifier": "s:6Liquid0A16ExtensionProfileV14closedSystemV1ACvpZ",
       "path": [
         "LiquidExtensionProfile",
         "closedSystemV1"
       ],
-      "declaration": "case closedSystemV1"
+      "declaration": "static let closedSystemV1: LiquidExtensionProfile"
     },
     {
-      "identifier": "s:6Liquid0A16ExtensionProfileO8standardyA2CmF",
+      "identifier": "s:6Liquid0A16ExtensionProfileV4nameSSvp",
+      "path": [
+        "LiquidExtensionProfile",
+        "name"
+      ],
+      "declaration": "let name: String"
+    },
+    {
+      "identifier": "s:6Liquid0A16ExtensionProfileV8standardACvpZ",
       "path": [
         "LiquidExtensionProfile",
         "standard"
       ],
-      "declaration": "case standard"
+      "declaration": "static let standard: LiquidExtensionProfile"
     },
     {
       "identifier": "s:6Liquid0A16HostArrayElementO",
@@ -2713,7 +2729,7 @@
       "declaration": "func inspectDependencies(_ template: LiquidTemplate, registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax, analysisLimits: LiquidDependencyLimits = .default) throws -> LiquidDependencyInspection"
     },
     {
-      "identifier": "s:6Liquid0A6EngineV19inspectDependencies_8registry16extensionProfile14analysisLimitsAA0A20DependencyInspectionVAA0A8TemplateV_AA0aL8RegistryVAA0a9ExtensionG0OAA0ajI0VtKF",
+      "identifier": "s:6Liquid0A6EngineV19inspectDependencies_8registry16extensionProfile14analysisLimitsAA0A20DependencyInspectionVAA0A8TemplateV_AA0aL8RegistryVAA0a9ExtensionG0VAA0ajI0VtKF",
       "path": [
         "LiquidEngine",
         "inspectDependencies(_:registry:extensionProfile:analysisLimits:)"
@@ -2921,7 +2937,7 @@
       "declaration": "func render(_ template: LiquidTemplate, context: LiquidObject = [:], templates: [String : LiquidTemplate] = [:]) async throws -> String"
     },
     {
-      "identifier": "s:6Liquid0A6EngineV7compile_10syntaxMode16extensionProfileAA0A8TemplateVSS_AA0a6SyntaxE0OAA0a9ExtensionG0OtKF",
+      "identifier": "s:6Liquid0A6EngineV7compile_10syntaxMode16extensionProfileAA0A8TemplateVSS_AA0a6SyntaxE0OAA0a9ExtensionG0VtKF",
       "path": [
         "LiquidEngine",
         "compile(_:syntaxMode:extensionProfile:)"
@@ -3325,7 +3341,7 @@
       "declaration": "let syntaxMode: LiquidSyntaxMode"
     },
     {
-      "identifier": "s:6Liquid0A8TemplateV16extensionProfileAA0a9ExtensionD0Ovp",
+      "identifier": "s:6Liquid0A8TemplateV16extensionProfileAA0a9ExtensionD0Vvp",
       "path": [
         "LiquidTemplate",
         "extensionProfile"
@@ -3341,7 +3357,7 @@
       "declaration": "let source: String"
     },
     {
-      "identifier": "s:6Liquid0A8TemplateV_10syntaxMode16extensionProfile6limitsACSS_AA0a6SyntaxD0OAA0a9ExtensionF0OAA0A6LimitsVtKcfc",
+      "identifier": "s:6Liquid0A8TemplateV_10syntaxMode16extensionProfile6limitsACSS_AA0a6SyntaxD0OAA0a9ExtensionF0VAA0A6LimitsVtKcfc",
       "path": [
         "LiquidTemplate",
         "init(_:syntaxMode:extensionProfile:limits:)"
