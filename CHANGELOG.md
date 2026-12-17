@@ -10,6 +10,14 @@
   Render time on the Ruby comparison workloads: blog 1.22x, table 1.33x,
   loop 3.4x faster. Output is unchanged. No API change.
 
+- Add a reproducible same-machine comparison with Shopify's Ruby Liquid 5.14.0
+  (`Tools/RubyComparison`, `Scripts/compare_with_ruby.py`, manual
+  `ruby-comparison.yml` workflow on Ubuntu 24.04) and show its compatibility and
+  performance charts in the README. Results keep every raw sample, tool versions
+  and conformance digests. No runtime or API change.
+- Build the liquid-spec adapter on Linux and on the 4.0 Int64 value domain again;
+  `liquid-spec-reviewed` reports 4,738 matches, five reviewed reference conflicts,
+  369 non-executions and zero unexpected failures on the current source.
 - Security: `escape`, `h` and `escape_once` escape on UTF-8 bytes like Shopify
   Liquid, so combining marks can no longer shield `&`, `<`, `>`, `"` or `'`
   ([GHSA-fg9p-7wh7-5h5r](https://github.com/ThorFuchs/Swift-Liquid/security/advisories/GHSA-fg9p-7wh7-5h5r),

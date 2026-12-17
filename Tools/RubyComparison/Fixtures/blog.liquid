@@ -1,0 +1,16 @@
+<!doctype html><html><head><title>{{ site.title | escape }}</title></head><body>
+<nav>{% for item in site.nav %}<a href="{{ item.url }}" class="{% cycle 'odd', 'even' %}">{{ item.title | capitalize }}</a>{% unless forloop.last %} | {% endunless %}{% endfor %}</nav>
+{% assign published = site.posts | where: "published", true %}
+{% assign popular = published | sort: "views" | reverse %}
+<h1>{{ site.title | upcase }} ({{ published | size }} posts)</h1>
+<aside><h2>Popular</h2><ol>{% for post in popular limit: 10 %}<li>{{ post.title | escape }} – {{ post.views }} views</li>{% endfor %}</ol></aside>
+<aside><h2>Tags</h2>{% assign alltags = site.posts | map: "tags" | uniq | sort %}{{ alltags | join: ", " }}</aside>
+{% for post in published %}
+  {% assign author = site.authors | where: "id", post.author | first %}
+  {% capture meta %}{{ post.date | date: "%B %d, %Y" }} by {{ author.name | default: "anon" }}{% endcapture %}
+  {% render 'card', post: post, meta: meta, index: forloop.index %}
+  {% if forloop.index == 3 %}<div class="ad">Ad</div>{% endif %}
+  {% case post.tags.first %}{% when "swift" %}<span>🐦</span>{% when "linux", "wasm" %}<span>🐧</span>{% else %}<span>·</span>{% endcase %}
+{% endfor %}
+<footer>{% assign total = 0 %}{% for post in site.posts %}{% assign total = total | plus: post.views %}{% endfor %}Total views: {{ total }}; avg rating {{ site.posts | map: "rating" | sum | divided_by: site.posts.size | round: 2 }}</footer>
+</body></html>

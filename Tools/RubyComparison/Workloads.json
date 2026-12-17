@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "description": "Workloads shared by the Ruby and Swift runners. Inline templates or files under Fixtures/; data inline or from a JSON fixture (optionally nested under dataKey).",
+  "partials": {
+    "card": {"file": "card.liquid"},
+    "card2": {"source": "<h2>{{ title | escape }}</h2>"}
+  },
+  "workloads": [
+    {"name": "interpolation", "source": "Hello, {{ name }}!", "data": {"name": "Swift"}, "iterations": 2000},
+    {"name": "filter-chain", "source": "{{ title | strip | upcase | escape }}", "data": {"title": " <Swift> "}, "iterations": 2000},
+    {"name": "loop", "source": "{% for item in items %}{{ forloop.index }}:{{ item.title }};{% endfor %}", "data": {"items": [{"title": "A"}, {"title": "B"}, {"title": "C"}]}, "iterations": 2000},
+    {"name": "partial", "source": "{% render 'card2', title: title %}", "data": {"title": "Swift"}, "iterations": 2000},
+    {"name": "date", "source": "{{ stamp | date: '%F %T %:z %N' }}", "data": {"stamp": "2024-02-03T04:05:06.123456789+05:30"}, "iterations": 2000},
+    {"name": "custom-filter", "source": "{{ title | strip | host_label: '<', suffix: '>' | escape }}", "data": {"title": " Swift "}, "iterations": 2000},
+    {"name": "blog", "file": "blog.liquid", "dataFile": "blog.json", "dataKey": "site", "iterations": 20},
+    {"name": "table", "file": "table.liquid", "dataFile": "table.json", "iterations": 20}
+  ]
+}

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="358" viewBox="0 0 640 358" role="img" aria-label="Swift-Liquid compatibility with Ruby Liquid">
+<style>
+text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f2328}
+.muted{fill:#59636e}.grid{stroke:#d1d9e0}.axis{stroke:#59636e}
+.swift{fill:#f05138}.parse{fill:#fbc4b8}.both{fill:#a8321f}.ruby{fill:#8c959f}
+.match{fill:#1a7f37}.conflict{fill:#bf8700}.skip{fill:#d1d9e0}.bg{fill:#ffffff}
+@media (prefers-color-scheme: dark){text{fill:#f0f6fc}.muted{fill:#9198a1}.grid{stroke:#3d444d}.axis{stroke:#9198a1}
+.ruby{fill:#656c76}.both{fill:#ff8a73}.parse{fill:#7a2a1c}.skip{fill:#3d444d}.match{fill:#3fb950}.conflict{fill:#d29922}.bg{fill:#0d1117}}
+</style>
+<rect class="bg" width="640" height="358" rx="6"/>
+<text x="20" y="28" font-size="16" font-weight="600">Compatibility with Shopify Liquid 5.14.0</text>
+<text x="20" y="48" font-size="12" class="muted">Swift-Liquid 60f0c4c against Shopify/liquid 5.14.0 (4e39ae4) on Ruby 4.0.1</text>
+<text x="20" y="82" font-size="13" font-weight="600">Shopify liquid-spec 2.0.0 (5,112 variants)</text>
+<text x="620" y="82" font-size="12" text-anchor="end">4,738 of 5,112 match</text>
+<rect class="match" x="20.0" y="90" width="553.7" height="16"/>
+<rect class="conflict" x="573.7" y="90" width="3.0" height="16"/>
+<rect class="skip" x="576.7" y="90" width="43.3" height="16"/>
+<text x="20" y="122" font-size="11" class="muted">0 unexpected failures; 5 expectations also fail on Ruby; 369 need Ruby objects or unsupported modes</text>
+<text x="20" y="144" font-size="13" font-weight="600">Golden Liquid (1,098 cases)</text>
+<text x="620" y="144" font-size="12" text-anchor="end">1,098 of 1,098 match</text>
+<rect class="match" x="20.0" y="152" width="600.0" height="16"/>
+<text x="20" y="184" font-size="11" class="muted">Independent suite by James Prior; every case, no exclusions; Ruby passes 1,098 of 1,098</text>
+<text x="20" y="206" font-size="13" font-weight="600">Ruby compatibility probes (221 cases)</text>
+<text x="620" y="206" font-size="12" text-anchor="end">221 of 221 match</text>
+<rect class="match" x="20.0" y="214" width="600.0" height="16"/>
+<text x="20" y="246" font-size="11" class="muted">Scalars, equality, arithmetic, modes, dates, recovery; Ruby passes 221 of 221</text>
+<text x="20" y="268" font-size="13" font-weight="600">Benchmark workloads (8 templates)</text>
+<text x="620" y="268" font-size="12" text-anchor="end">8 of 8 match</text>
+<rect class="match" x="20.0" y="276" width="600.0" height="16"/>
+<text x="20" y="308" font-size="11" class="muted">Rendered output of the performance comparison, compared byte for byte with Ruby</text>
+<rect class="match" x="20" y="324" width="12" height="12" rx="2"/><text x="38" y="334" font-size="12">identical result</text>
+<rect class="conflict" x="160" y="324" width="12" height="12" rx="2"/><text x="178" y="334" font-size="12">Ruby reference fails the expectation too</text>
+<rect class="skip" x="440" y="324" width="12" height="12" rx="2"/><text x="458" y="334" font-size="12">not executed (out of scope)</text>
+</svg>

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="590" viewBox="0 0 640 590" role="img" aria-label="Swift-Liquid speed relative to Ruby Liquid 5.14.0 (Ruby 4.0.1 + YJIT)">
+<style>
+text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f2328}
+.muted{fill:#59636e}.grid{stroke:#d1d9e0}.axis{stroke:#59636e}
+.swift{fill:#f05138}.parse{fill:#fbc4b8}.both{fill:#a8321f}.ruby{fill:#8c959f}
+.match{fill:#1a7f37}.conflict{fill:#bf8700}.skip{fill:#d1d9e0}.bg{fill:#ffffff}
+@media (prefers-color-scheme: dark){text{fill:#f0f6fc}.muted{fill:#9198a1}.grid{stroke:#3d444d}.axis{stroke:#9198a1}
+.ruby{fill:#656c76}.both{fill:#ff8a73}.parse{fill:#7a2a1c}.skip{fill:#3d444d}.match{fill:#3fb950}.conflict{fill:#d29922}.bg{fill:#0d1117}}
+</style>
+<rect class="bg" width="640" height="590" rx="6"/>
+<text x="20" y="28" font-size="16" font-weight="600">Speed relative to Ruby Liquid 5.14.0 (Ruby 4.0.1 + YJIT)</text>
+<text x="20" y="48" font-size="12" class="muted">Higher is faster. Same machine, same templates and data, byte-identical output. Log scale.</text>
+<line class="grid" x1="206.6" x2="206.6" y1="66" y2="506"/>
+<text x="206.6" y="522" font-size="11" text-anchor="middle" class="muted">0.25×</text>
+<line class="grid" x1="285.3" x2="285.3" y1="66" y2="506"/>
+<text x="285.3" y="522" font-size="11" text-anchor="middle" class="muted">0.5×</text>
+<line class="axis" x1="364.0" x2="364.0" y1="66" y2="506"/>
+<text x="364.0" y="522" font-size="11" text-anchor="middle" class="muted">1×</text>
+<line class="grid" x1="442.7" x2="442.7" y1="66" y2="506"/>
+<text x="442.7" y="522" font-size="11" text-anchor="middle" class="muted">2×</text>
+<line class="grid" x1="521.3" x2="521.3" y1="66" y2="506"/>
+<text x="521.3" y="522" font-size="11" text-anchor="middle" class="muted">4×</text>
+<line class="grid" x1="600.0" x2="600.0" y1="66" y2="506"/>
+<text x="600.0" y="522" font-size="11" text-anchor="middle" class="muted">8×</text>
+<text x="120" y="101" font-size="13" text-anchor="end">blog</text>
+<rect class="parse" x="364.0" y="78" width="84.9" height="13" rx="2"/>
+<text x="453.9" y="89" font-size="11" text-anchor="start">2.1×</text>
+<rect class="swift" x="243.1" y="93" width="120.9" height="13" rx="2"/>
+<text x="238.1" y="104" font-size="11" text-anchor="end">0.3×</text>
+<rect class="both" x="242.3" y="108" width="121.6" height="13" rx="2"/>
+<text x="237.3" y="119" font-size="11" text-anchor="end">0.3×</text>
+<text x="120" y="155" font-size="13" text-anchor="end">custom-filter</text>
+<rect class="parse" x="364.0" y="132" width="81.7" height="13" rx="2"/>
+<text x="450.7" y="143" font-size="11" text-anchor="start">2.1×</text>
+<rect class="swift" x="300.4" y="147" width="63.5" height="13" rx="2"/>
+<text x="295.4" y="158" font-size="11" text-anchor="end">0.6×</text>
+<rect class="both" x="364.0" y="162" width="27.5" height="13" rx="2"/>
+<text x="396.5" y="173" font-size="11" text-anchor="start">1.3×</text>
+<text x="120" y="209" font-size="13" text-anchor="end">date</text>
+<rect class="parse" x="364.0" y="186" width="76.4" height="13" rx="2"/>
+<text x="445.4" y="197" font-size="11" text-anchor="start">2.0×</text>
+<rect class="swift" x="326.5" y="201" width="37.5" height="13" rx="2"/>
+<text x="321.5" y="212" font-size="11" text-anchor="end">0.7×</text>
+<rect class="both" x="332.2" y="216" width="31.8" height="13" rx="2"/>
+<text x="327.2" y="227" font-size="11" text-anchor="end">0.8×</text>
+<text x="120" y="263" font-size="13" text-anchor="end">filter-chain</text>
+<rect class="parse" x="364.0" y="240" width="70.9" height="13" rx="2"/>
+<text x="439.8" y="251" font-size="11" text-anchor="start">1.9×</text>
+<rect class="swift" x="293.4" y="255" width="70.6" height="13" rx="2"/>
+<text x="288.4" y="266" font-size="11" text-anchor="end">0.5×</text>
+<rect class="both" x="364.0" y="270" width="7.3" height="13" rx="2"/>
+<text x="376.3" y="281" font-size="11" text-anchor="start">1.1×</text>
+<text x="120" y="317" font-size="13" text-anchor="end">interpolation</text>
+<rect class="parse" x="364.0" y="294" width="66.0" height="13" rx="2"/>
+<text x="435.0" y="305" font-size="11" text-anchor="start">1.8×</text>
+<rect class="swift" x="340.2" y="309" width="23.8" height="13" rx="2"/>
+<text x="335.2" y="320" font-size="11" text-anchor="end">0.8×</text>
+<rect class="both" x="364.0" y="324" width="29.7" height="13" rx="2"/>
+<text x="398.7" y="335" font-size="11" text-anchor="start">1.3×</text>
+<text x="120" y="371" font-size="13" text-anchor="end">loop</text>
+<rect class="parse" x="364.0" y="348" width="85.0" height="13" rx="2"/>
+<text x="454.0" y="359" font-size="11" text-anchor="start">2.1×</text>
+<rect class="swift" x="159.8" y="363" width="204.2" height="13" rx="2"/>
+<text x="154.8" y="374" font-size="11" text-anchor="end">0.2×</text>
+<rect class="both" x="272.0" y="378" width="92.0" height="13" rx="2"/>
+<text x="267.0" y="389" font-size="11" text-anchor="end">0.4×</text>
+<text x="120" y="425" font-size="13" text-anchor="end">partial</text>
+<rect class="parse" x="364.0" y="402" width="61.7" height="13" rx="2"/>
+<text x="430.7" y="413" font-size="11" text-anchor="start">1.7×</text>
+<rect class="swift" x="354.4" y="417" width="9.6" height="13" rx="2"/>
+<text x="349.4" y="428" font-size="11" text-anchor="end">0.9×</text>
+<rect class="both" x="364.0" y="432" width="67.1" height="13" rx="2"/>
+<text x="436.0" y="443" font-size="11" text-anchor="start">1.8×</text>
+<text x="120" y="479" font-size="13" text-anchor="end">table</text>
+<rect class="parse" x="364.0" y="456" width="88.0" height="13" rx="2"/>
+<text x="457.0" y="467" font-size="11" text-anchor="start">2.2×</text>
+<rect class="swift" x="270.4" y="471" width="93.6" height="13" rx="2"/>
+<text x="265.4" y="482" font-size="11" text-anchor="end">0.4×</text>
+<rect class="both" x="270.8" y="486" width="93.2" height="13" rx="2"/>
+<text x="265.8" y="497" font-size="11" text-anchor="end">0.4×</text>
+<rect class="parse" x="130" y="534" width="12" height="12" rx="2"/><text x="148" y="544" font-size="12">parse</text>
+<rect class="swift" x="210" y="534" width="12" height="12" rx="2"/><text x="228" y="544" font-size="12">render a parsed template</text>
+<rect class="both" x="410" y="534" width="12" height="12" rx="2"/><text x="428" y="544" font-size="12">parse + render</text>
+<text x="20" y="570" font-size="11" class="muted">Intel(R) Xeon(R) Processor @ 2.30GHz · Ubuntu 24.04.5 LTS · 2026-12-17</text>
+</svg>

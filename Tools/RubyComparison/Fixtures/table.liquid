@@ -1,0 +1,1 @@
+<table>{% for row in rows %}{% if row.active %}<tr class="{% cycle 'a', 'b' %}"><td>{{ row.id }}</td><td>{{ row.sku }}</td><td>{{ row.name | upcase }}</td><td>{{ row.qty }}</td><td>{{ row.price | times: row.qty | round: 2 }}</td><td>{{ row.cat | append: "-x" }}</td></tr>{% endif %}{% endfor %}</table>
