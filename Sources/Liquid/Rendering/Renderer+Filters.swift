@@ -351,6 +351,9 @@ extension Renderer {
         case .variable(let name):
             return try ordinaryHostValue(context.getVariable(name.string) ?? NSNull())
         case .access:
+            if !systemContextEnabled, !hostContextEnabled, let value = context.getStaticPathVariable(expression) {
+                return value ?? NSNull()
+            }
             if !systemContextEnabled, let path = expression.staticVariablePath,
                (!hostContextEnabled || canUseStaticPath(path)) {
                 return context.getVariable(path) ?? NSNull()

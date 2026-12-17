@@ -315,7 +315,7 @@ extension LiquidExpression {
                 let spelling = keyName.string
                 // The dotted decoder drops empty components, splits dots, and
                 // interprets any Int-representable component as an index.
-                guard !keyName.isEmpty, !spelling.contains("."), Int(spelling) == nil else { return nil }
+                guard !keyName.isEmpty, !spelling.utf8.contains(UInt8(ascii: ".")), Int(spelling) == nil else { return nil }
                 components.append(spelling)
                 return components
             case .literal(.number(let number, _)):

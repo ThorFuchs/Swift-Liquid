@@ -5,8 +5,31 @@
 internal struct ScalarKey: Hashable, Sendable {
     let string: String
     init(_ string: String) { self.string = string }
-    static func == (lhs: Self, rhs: Self) -> Bool { lhs.string.utf8.elementsEqual(rhs.string.utf8) }
-    func hash(into hasher: inout Hasher) { for byte in string.utf8 { hasher.combine(byte) } }
+    static func == (lhs: Self, rhs: Self) -> Bool { utf8BytesEqual(lhs.string, rhs.string) }
+    func hash(into hasher: inout Hasher) { hashUTF8Bytes(string, into: &hasher) }
+}
+
+/// Byte-wise UTF-8 equality (not canonical equivalence), with a length check
+/// and a contiguous-buffer comparison before the generic element walk.
+@inline(__always)
+internal func utf8BytesEqual(_ lhs: String, _ rhs: String) -> Bool {
+    let left = lhs.utf8, right = rhs.utf8
+    guard left.count == right.count else { return false }
+    if let equal = left.withContiguousStorageIfAvailable({ leftBytes in
+        right.withContiguousStorageIfAvailable { leftBytes.elementsEqual($0) }
+    }), let equal {
+        return equal
+    }
+    return left.elementsEqual(right)
+}
+
+/// Hashes exactly the UTF-8 bytes that `utf8BytesEqual` compares, in one
+/// bulk combine instead of one combine per byte.
+@inline(__always)
+internal func hashUTF8Bytes(_ string: String, into hasher: inout Hasher) {
+    if string.utf8.withContiguousStorageIfAvailable({ hasher.combine(bytes: UnsafeRawBufferPointer($0)) }) == nil {
+        Array(string.utf8).withUnsafeBytes { hasher.combine(bytes: $0) }
+    }
 }
 
 internal struct RuntimeVariables: ExpressibleByDictionaryLiteral, Sequence {

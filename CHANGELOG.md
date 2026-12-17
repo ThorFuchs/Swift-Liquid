@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Performance: dotted variable paths such as `row.price` or `forloop.index`
+  resolve straight from the parsed expression instead of joining, re-splitting
+  and hashing a path string on every evaluation, and object lookups no longer
+  try a failing Foundation-bridged dictionary cast first. Profiling with `perf`
+  showed variable lookup at 21-29 % of render time; it is now about 6 %.
+  Render time on the Ruby comparison workloads: blog 1.22x, table 1.33x,
+  loop 3.4x faster. Output is unchanged. No API change.
+
 - Security: `escape`, `h` and `escape_once` escape on UTF-8 bytes like Shopify
   Liquid, so combining marks can no longer shield `&`, `<`, `>`, `"` or `'`
   ([GHSA-fg9p-7wh7-5h5r](https://github.com/ThorFuchs/Swift-Liquid/security/advisories/GHSA-fg9p-7wh7-5h5r),

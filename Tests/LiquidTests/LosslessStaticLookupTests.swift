@@ -147,4 +147,33 @@ struct LosslessStaticLookupTests {
         }
         #expect(await calls.keys == ["explicit.visible", "indexed.empty", "indexed.empty", "failure.empty", "failure.empty"])
     }
+
+    // Dotted paths are resolved straight from the expression tree. A registered
+    // host object switches the renderer to the string-keyed path, so both
+    // routes must agree on every path shape, including Ruby's one-step
+    // first/last rules for objects, strings and loop records.
+    @Test(arguments: [LiquidSyntaxMode.lax, .strict, .strict2])
+    func dottedPathsMatchTheStringKeyedRoute(mode: LiquidSyntaxMode) async throws {
+        let context: LiquidObject = [
+            "post": ["title": "T", "tags": ["swift", "linux"], "first": "own-first", "meta": ["a": ["b": "deep"]]],
+            "pair": ["k1": "v1", "k2": "v2"],
+            "word": "héllo",
+            "rows": [["id": 1, "cells": [10, 20]], ["id": 2, "cells": [30]]],
+            "items": ["x", "y", "z"],
+        ]
+        let source = """
+            {{ post.title }}|{{ post.first }}|{{ post.tags.first }}|{{ post.tags.last }}|{{ post.tags.size }}|\
+            {{ post.meta.a.b }}|{{ post.missing.a }}|{{ pair.first }}|{{ pair.last }}|{{ pair.size }}|\
+            {{ word.first }}|{{ word.last }}|{{ word.size }}|{{ items[1] }}|{{ items[2] }}|{{ rows.first.cells.last }}|\
+            {% for row in rows %}{{ forloop.index }}{{ forloop.first }}{{ forloop.last }}{{ row.id }}{{ row.cells.size }};{% endfor %}|\
+            {% assign local = post %}{{ local.tags.first | upcase }}|{{ self.post.title }}|{{ nothing.at.all }}
+            """
+        let template = try LiquidTemplate(source, syntaxMode: mode)
+        let engine = LiquidEngine()
+        let direct = try await engine.render(template, context: context)
+        let unrelated = LiquidHostObject("unrelated", properties: [])
+        let stringKeyed = try await engine.render(template, context: context, hostObjects: [unrelated])
+        #expect(direct == stringKeyed)
+        #expect(direct == "T|own-first|swift|linux|2|deep||k1v1||2|h|o|5|y|z|20|1truefalse12;2falsetrue21;|SWIFT|T|")
+    }
 }
