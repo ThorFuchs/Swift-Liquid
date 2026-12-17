@@ -44,7 +44,11 @@ METRICS = ['parse_us', 'render_us', 'parse_render_us']
 
 
 def run(command, **options):
-    return subprocess.run(command, check=True, capture_output=True, text=True, **options).stdout
+    result = subprocess.run(command, capture_output=True, text=True, **options)
+    if result.returncode:
+        sys.stderr.write(result.stdout[-4000:] + result.stderr[-4000:])
+        raise SystemExit(f'Command failed ({result.returncode}): ' + ' '.join(command))
+    return result.stdout
 
 
 def first_line(command):
@@ -104,6 +108,8 @@ def measure(args):
     if liquid != LIQUID_VERSION:
         raise SystemExit(f'Liquid {LIQUID_VERSION} required, found {liquid}')
 
+    if ROOT.name != 'Swift-Liquid':
+        raise SystemExit('Check out the repository in a directory named Swift-Liquid (SwiftPM package identity)')
     swift_flags = ['-c', 'release', '--package-path', str(TOOL)]
     print('Building the Swift runner (release)…', file=sys.stderr)
     run(['swift', 'build'] + swift_flags, env=env)
