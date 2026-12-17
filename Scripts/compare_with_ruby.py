@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Compare Swift-Liquid with Shopify's Ruby Liquid on one machine.
 
+    python3 -B Scripts/compare_with_ruby.py all --spec-path <liquid-spec> --reference-path <liquid> \
+        --machine-label "<machine>"
     python3 -B Scripts/compare_with_ruby.py measure --output Artifacts/ruby-comparison
     python3 -B Scripts/compare_with_ruby.py compatibility --spec-review Artifacts/liquid-spec-reviewed \
         --tests-log <swift test output> --reference Artifacts/reference/reference.json --results <results.json> --output <compatibility.json>
@@ -14,6 +16,8 @@ and writes its rendered output; the run fails unless every engine produced
 byte-identical output. The result keeps every raw sample, the machine and the
 exact tool versions.
 
+`all` runs measure, then the liquid-spec-reviewed and reference lanes and the
+Golden Liquid tests for the same commit, then compatibility and chart.
 `compatibility` condenses the liquid-spec-reviewed lane, the Golden Liquid and
 probe test output and the benchmark output comparison into one record.
 `chart` turns a result file and a compatibility record into the SVG charts that
@@ -339,17 +343,38 @@ def chart(args):
     print(f'Wrote charts to {args.output_dir}', file=sys.stderr)
 
 
+def everything(args):
+    output = args.output.resolve()
+    measure(args)
+    for lane, extra in [('liquid-spec-reviewed', ['--spec-path', str(args.spec_path)]), ('reference', [])]:
+        print(f'Running the {lane} lane…', file=sys.stderr)
+        run([sys.executable, '-B', str(ROOT / 'Scripts/ci.py'), '--lane', lane,
+             '--reference-path', str(args.reference_path)] + extra, cwd=ROOT)
+    print('Running Golden Liquid and the compatibility probes…', file=sys.stderr)
+    (output / 'golden-tests.log').write_text(run(['swift', 'test', '--package-path', str(ROOT), '--filter', 'GoldenTests'],
+                                                 env=dict(os.environ, TZ='UTC')))
+    compatibility(argparse.Namespace(spec_review=ROOT / 'Artifacts/liquid-spec-reviewed', tests_log=output / 'golden-tests.log',
+                                     reference=ROOT / 'Artifacts/reference/reference.json', results=output / 'results.json',
+                                     output=output / 'compatibility.json'))
+    chart(argparse.Namespace(results=output / 'results.json', compatibility=output / 'compatibility.json',
+                             baseline='ruby-yjit', output_dir=output / 'charts'))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest='command', required=True)
     m = commands.add_parser('measure', help='Measure both engines on this machine')
-    m.add_argument('--output', type=Path, default=ROOT / 'Artifacts/ruby-comparison')
-    m.add_argument('--rounds', type=int, default=6)
-    m.add_argument('--samples', type=int, default=15)
-    m.add_argument('--warmup', type=int, default=3)
-    m.add_argument('--engines', default='ruby,ruby-yjit,swift')
-    m.add_argument('--machine-label', default=f'{platform.system()} {platform.machine()}')
-    m.add_argument('--gem-path', help='External directory for the pinned gems (default: a new temporary directory)')
+    a = commands.add_parser('all', help='Measure, qualify compatibility and draw charts for this commit')
+    a.add_argument('--spec-path', type=Path, required=True, help='Clean checkout of the pinned liquid-spec')
+    a.add_argument('--reference-path', type=Path, required=True, help='Clean checkout of the pinned Shopify/liquid')
+    for parser_ in (m, a):
+        parser_.add_argument('--output', type=Path, default=ROOT / 'Artifacts/ruby-comparison')
+        parser_.add_argument('--rounds', type=int, default=6)
+        parser_.add_argument('--samples', type=int, default=15)
+        parser_.add_argument('--warmup', type=int, default=3)
+        parser_.add_argument('--engines', default='ruby,ruby-yjit,swift')
+        parser_.add_argument('--machine-label', default=f'{platform.system()} {platform.machine()}')
+        parser_.add_argument('--gem-path', help='External directory for the pinned gems (default: a new temporary directory)')
     c = commands.add_parser('chart', help='Render README charts from recorded results')
     c.add_argument('--results', type=Path, required=True)
     c.add_argument('--compatibility', type=Path, default=TOOL / 'Results/compatibility.json')
@@ -362,7 +387,7 @@ def main():
     k.add_argument('--results', type=Path, required=True)
     k.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
-    {'measure': measure, 'compatibility': compatibility, 'chart': chart}[args.command](args)
+    {'measure': measure, 'all': everything, 'compatibility': compatibility, 'chart': chart}[args.command](args)
 
 
 if __name__ == '__main__':

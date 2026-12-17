@@ -50,9 +50,17 @@ Ruby 4.0.1 with your version manager of choice; on Linux the
 GitHub-hosted Ubuntu runner.
 
 ```sh
+# Timing only:
 python3 -B Scripts/compare_with_ruby.py measure --machine-label "MacBook Pro M4 Pro" \
   --output Artifacts/ruby-comparison
+# Timing, then liquid-spec-reviewed, reference lane, Golden Liquid tests and charts
+# for the same commit (needs the pinned checkouts and the LiquidSpecAdapter gems):
+python3 -B Scripts/compare_with_ruby.py all --spec-path /path/to/liquid-spec \
+  --reference-path /path/to/liquid --machine-label "MacBook Pro M4 Pro"
 ```
+
+The checkout directory must be named `Swift-Liquid` (SwiftPM derives the package
+identity from it).
 
 The pinned gems go to a temporary directory outside the repository (or `--gem-path`).
 To redraw the README charts from a result and a compatibility record:
@@ -63,8 +71,9 @@ python3 -B Scripts/compare_with_ruby.py chart --results Tools/RubyComparison/Res
 ```
 
 The compatibility record condenses the `liquid-spec-reviewed` and `reference`
-lanes and the Golden Liquid test run for the same commit; see the workflow for
-the exact commands.
+lanes and the Golden Liquid test run for the same commit. `Results/` keeps each
+published run: `results.json` (every raw sample, machine, tool versions, output
+digests), `compatibility.json` and the reviewed liquid-spec result.
 
 ## Reading the numbers
 
