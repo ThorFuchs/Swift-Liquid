@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: Apache-2.0
+# Comparison tooling only: Ruby is never a dependency of the Liquid package.
+source "https://rubygems.org"
+ruby "4.0.1"
+gem "liquid", "5.14.0"
+# liquid 5.14.0 requires base64, which left Ruby's default gems in 3.4.
+gem "base64", "0.3.0"
