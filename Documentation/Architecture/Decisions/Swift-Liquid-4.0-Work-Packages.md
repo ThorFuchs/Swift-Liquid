@@ -277,6 +277,11 @@ Scope: the semantic core of ADR-0001.
 - `Documentation/Releases/4.0.0.md` and the CHANGELOG section.
 - Swift-JSON revision recorded in the release evidence.
 - Publication only on the maintainer's explicit request.
+- Status (2026-12-16): Swift-JSON `from: "1.13.0"` (resolved `7ee839c`) in the root, every
+  example consumer and tool; release notes `Documentation/Releases/4.0.0.md`. Render and
+  parse are on par with 3.0.0 (Linux, unchanged harness). The `--data` path is 5x slower on
+  Swift-JSON 1.13.0 and on par with Swift-JSON `main`, so the minimum moves to the first
+  Swift-JSON release with its parser performance work before publication.
 
 ## WP9: Core hooks and the `LiquidJekyll` product
 
