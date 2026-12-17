@@ -31,7 +31,7 @@ class WorkflowPolicyTests(unittest.TestCase):
     def test_reviewed_workflow_passes(self):
         self.assertEqual(validate(self.document)['runnerLabels'], ['xcode-27', 'ubuntu-latest', 'ubuntu-24.04'])
         self.assertEqual(set(audit(ROOT / '.github/workflows/ci.yml')),
-                         {'ci.yml', 'benchmarks.yml', 'documentation.yml'})
+                         {'ci.yml', 'benchmarks.yml', 'documentation.yml', 'ruby-comparison.yml'})
 
     def test_shared_or_dynamic_runner_selection_is_rejected(self):
         for runner in [['self-hosted', 'macOS'], 'macos-latest', '${{ inputs.runner }}']:
@@ -158,6 +158,21 @@ class WorkflowPolicyTests(unittest.TestCase):
             else: job['steps'][3]['run'] = 'git fetch origin main'
             with self.subTest(change=change), self.assertRaises(RuntimeError): validate(d, 'benchmarks')
 
+    def test_ruby_comparison_stays_manual_pinned_and_read_only(self):
+        original = load_yaml((ROOT / '.github/workflows/ruby-comparison.yml').read_text())
+        self.assertEqual(validate(original, 'ruby-comparison')['runnerLabels'], ['ubuntu-24.04'])
+        for change in ['push', 'pull-request', 'runner', 'swift-digest', 'spec-pin', 'shell-input', 'parallel', 'write']:
+            d = copy.deepcopy(original); job = d['jobs']['compare']
+            if change == 'push': d['on']['push'] = {'branches': ['main']}
+            elif change == 'pull-request': d['on']['pull_request'] = None
+            elif change == 'runner': job['runs-on'] = 'ubuntu-latest'
+            elif change == 'swift-digest': job['steps'][3]['run'] = job['steps'][3]['run'].replace('2e9ebec0', '00000000')
+            elif change == 'spec-pin': job['steps'][4]['run'] = job['steps'][4]['run'].replace('84bf25e0', 'main #')
+            elif change == 'shell-input': job['steps'][5]['run'] = job['steps'][5]['run'].replace('"$MACHINE_LABEL"', '"${{ inputs.machine_label }}"')
+            elif change == 'parallel': d['concurrency']['cancel-in-progress'] = True
+            else: d['permissions'] = {'contents': 'write'}
+            with self.subTest(change=change), self.assertRaises(RuntimeError): validate(d, 'ruby-comparison')
+
     def test_unpinned_actions_and_reduced_gates_are_rejected(self):
         changed = copy.deepcopy(self.document); changed['jobs']['archive']['steps'][1]['uses'] = 'actions/checkout@v6'
         with self.assertRaises(RuntimeError): validate(changed)
@@ -179,7 +194,8 @@ class WorkflowPolicyTests(unittest.TestCase):
             with self.subTest(source=source), self.assertRaises(RuntimeError): load_yaml(source)
 
     def test_inserted_allowed_action_cache_and_execution_substitutions_fail(self):
-        for filename, kind in [('ci.yml', 'ci'), ('benchmarks.yml', 'benchmarks'), ('documentation.yml', 'documentation')]:
+        for filename, kind in [('ci.yml', 'ci'), ('benchmarks.yml', 'benchmarks'), ('documentation.yml', 'documentation'),
+                               ('ruby-comparison.yml', 'ruby-comparison')]:
             document = load_yaml((ROOT / '.github/workflows' / filename).read_text())
             for job_name in document['jobs']:
                 d = copy.deepcopy(document)

@@ -32,7 +32,7 @@ the installation snippet below stays on 3.0.0 until 4.0.0 is published.
 
 **Start here:** [Installation](#installation) · [First render](#render-a-template) ·
 [Render reports](#request-a-render-report) · [CLI](#use-the-cli) ·
-[Developer guides](Documentation/README.md) · [Upgrade to 3.0](Documentation/Releases/3.0.0.md)
+[Compared with Ruby](#compared-with-ruby-liquid) · [Developer guides](Documentation/README.md) · [Upgrade to 3.0](Documentation/Releases/3.0.0.md)
 
 ## Why Swift-Liquid?
 
@@ -289,6 +289,61 @@ The [peer API crosswalk](Documentation/Comparisons/README.md) maps common tasks
 from Ruby Liquid, LiquidJS, Python Liquid, Rust Liquid and Fluid. It explains
 partial maps, typed inputs, async rendering, recovery and extension boundaries,
 with pinned sources and explicit evidence grades.
+
+## Compared with Ruby Liquid
+
+Shopify's Ruby engine and Swift-Liquid were run on the same machine, against the
+same pinned reference and the same templates. Every chart below is generated
+from retained results by [Scripts/compare_with_ruby.py](Scripts/compare_with_ruby.py);
+the [method, workloads and reproduction steps](Tools/RubyComparison/README.md) are in the repository.
+
+![Compatibility with Shopify Liquid 5.14.0: 4,738 of 5,112 liquid-spec variants match, 5 expectations also fail on Ruby, 369 not executed; all 1,098 Golden Liquid cases, 221 probes and 8 benchmark outputs match](Documentation/Images/ruby-comparison-compatibility.svg)
+
+On commit `60f0c4c`, 4,738 of 5,112 liquid-spec variants match Ruby Liquid with
+zero unexpected failures. The five remaining expectations fail on Ruby Liquid as
+well ([liquid-spec issue 170](https://github.com/Shopify/liquid-spec/issues/170));
+the 369 variants that need Ruby objects or unsupported parser modes were not
+executed and are not counted as passes. All 1,098 Golden Liquid cases and the 221
+compatibility probes pass, and the pinned Ruby reference confirms every one of
+their expectations. Every benchmark template below renders byte-identical output.
+
+![Speed relative to Ruby Liquid 5.14.0 with YJIT, per workload: parse 1.7 to 2.2 times faster; render 0.17 to 0.92 times; parse plus render 0.34 to 1.81 times](Documentation/Images/ruby-comparison-performance.svg)
+
+Median microseconds per iteration (lower is faster):
+
+| Workload | Parse: Ruby | Ruby + YJIT | Swift | Render: Ruby | Ruby + YJIT | Swift |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `blog` | 426.2 | 249.4 | 118.1 | 12,062.9 | 5,501.8 | 15,956.5 |
+| `custom-filter` | 24.0 | 11.5 | 5.6 | 7.4 | 3.6 | 6.3 |
+| `date` | 15.4 | 7.2 | 3.7 | 23.9 | 15.5 | 21.6 |
+| `filter-chain` | 14.3 | 7.4 | 4.0 | 6.7 | 3.3 | 6.1 |
+| `interpolation` | 10.5 | 5.3 | 2.9 | 4.1 | 1.9 | 2.4 |
+| `loop` | 38.0 | 17.1 | 8.1 | 19.0 | 5.3 | 31.8 |
+| `partial` | 10.7 | 7.3 | 4.2 | 12.5 | 4.8 | 5.2 |
+| `table` | 115.0 | 57.7 | 26.6 | 14,543.5 | 6,475.6 | 14,766.0 |
+
+Swift-Liquid parses 1.7–2.2× faster than Ruby with YJIT and 2.5–4.7× faster than
+the Ruby interpreter. Rendering an already parsed template is slower than Ruby with
+YJIT on every workload (0.17–0.92×) and between 0.6× and 2.4× of the interpreter,
+so render speed is the main open performance work. One-shot parse + render is
+faster than YJIT for four of the six small templates (not `date` and `loop`);
+large pages such as `blog` and `table` are dominated by rendering.
+
+Measured on 17 December 2026 on a shared cloud VM (Intel Xeon @ 2.30 GHz, 4 vCPUs,
+15.7 GiB, Ubuntu 24.04.5 x86_64) with Swift 6.4.2 (release build), Ruby 4.0.1 and
+`liquid` 5.14.0, six alternating rounds of 15 samples per engine. These are
+same-machine ratios, not the controlled release timing described in
+[Performance.md](Documentation/Performance.md). Raw samples, tool versions and
+conformance digests:
+[results.json](Tools/RubyComparison/Results/2026-12-17-linux-x86_64/results.json),
+[compatibility.json](Tools/RubyComparison/Results/2026-12-17-linux-x86_64/compatibility.json).
+To reproduce on your own machine, or on a fresh GitHub-hosted runner with the
+manual [Ruby comparison workflow](.github/workflows/ruby-comparison.yml):
+
+```sh
+python3 -B Scripts/compare_with_ruby.py all --spec-path /path/to/liquid-spec \
+  --reference-path /path/to/liquid --machine-label "your machine"
+```
 
 ## Compatibility and independent evidence
 

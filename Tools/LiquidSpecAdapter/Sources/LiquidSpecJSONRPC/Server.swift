@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
+#if canImport(Darwin)
 import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#endif
 import Liquid
 
 private let requestBytes = 1_048_576
@@ -109,8 +113,9 @@ private func indexDrop(_ name: String) -> LiquidHostObject {
         switch key {
         case .string(let value): return .string(value)
         case .integer(let value):
-            guard value >= -words.count, value < words.count else { return "unknown" }
-            return .string(words[value < 0 ? words.count + value : value])
+            let count = Int64(words.count)
+            guard value >= -count, value < count else { return "unknown" }
+            return .string(words[Int(value < 0 ? count + value : value)])
         case .other: return "unknown"
         }
     })
@@ -131,7 +136,7 @@ private func stringDropValue(_ parameters: LiquidObject) throws -> String? {
 }
 
 // A closed, integer-valued model of Shopify's StandardNestedDrop.
-private func nestedDropNode(_ value: Int) -> LiquidHostNode {
+private func nestedDropNode(_ value: Int64) -> LiquidHostNode {
     LiquidHostNode(integerValue: value, properties: [
         LiquidHostNodeProperty("nested") { .current },
         LiquidHostNodeProperty("to_liquid") { .current },
@@ -224,12 +229,12 @@ private func problem(_ error: Error) -> LiquidValue {
         let diagnostic = failure.diagnostic
         let prefix = diagnostic.line.map { "Liquid error (\(diagnostic.templateName.map { $0 + " " } ?? "")line \($0)): " } ?? "Liquid error: "
         fields = [.init("type", "render_error"), .init("message", .string(prefix + diagnostic.message))]
-        if let line = diagnostic.line { fields.append(.init("line", .integer(line))) }
+        if let line = diagnostic.line { fields.append(.init("line", .integer(Int64(line)))) }
         if let name = diagnostic.templateName { fields.append(.init("template_name", .string(name))) }
     case LiquidError.syntax(let message, let line, let column):
         fields = [.init("type", "syntax_error"), .init("message", .string(message))]
-        if let line { fields.append(.init("line", .integer(line))) }
-        if let column { fields.append(.init("column", .integer(column))) }
+        if let line { fields.append(.init("line", .integer(Int64(line)))) }
+        if let column { fields.append(.init("column", .integer(Int64(column)))) }
     case LiquidError.rendering(let message): fields = [.init("type", "render_error"), .init("message", .string(message))]
     case LiquidError.invalidValue(let message): fields = [.init("type", "domain_error"), .init("message", .string(message))]
     case LiquidError.limitExceeded(let name): fields = [.init("type", "operational_error"), .init("message", .string("Limit exceeded: " + name))]
@@ -238,7 +243,7 @@ private func problem(_ error: Error) -> LiquidValue {
     return .object(.init(fields))
 }
 private func rpcError(_ id: LiquidValue, _ code: Int, _ message: String) -> LiquidValue {
-    ["jsonrpc": "2.0", "id": id, "error": ["code": .integer(code), "message": .string(message)]]
+    ["jsonrpc": "2.0", "id": id, "error": ["code": .integer(Int64(code)), "message": .string(message)]]
 }
 
 private func rpcError(_ code: Int, _ message: String) -> LiquidValue { rpcError(.null, code, message) }
@@ -262,6 +267,10 @@ private struct Server {
             guard case .object(let value) = try LiquidValue(parsing: text) else { return rpcError(-32600, "Expected JSON-RPC object") }
             request = value
             // JSON syntax is admitted first, so malformed numbers remain parse errors.
+        } catch let failure as LiquidJSONError where failure.pointer != nil {
+            // Well-formed JSON whose value lies outside the Liquid domain (ADR-0003 Int64,
+            // finite Double) is an unsupported parameter, as before the 4.0 JSON bridge.
+            return rpcError(-32602, "Unsupported value outside the Liquid value domain")
         } catch { return rpcError(-32700, "Invalid JSON") }
         let id = request["id"] ?? .null
         let notification = request["id"] == nil
@@ -276,7 +285,7 @@ private struct Server {
                 guard string(params["version"]) == "1.0" else { throw WireFailure.invalid("Protocol version must be 1.0") }
                 initialized = true
                 result = ["version": "1.0", "implementation": "Swift-Liquid LQ1", "liquid_version": "1.3.0+LQ1-development", "features": [],
-                          "limits": ["request_bytes": .integer(requestBytes), "source_bytes": .integer(sourceBytes), "active_templates": 1, "output_bytes": .integer(profile.outputBytes)]]
+                          "limits": ["request_bytes": .integer(Int64(requestBytes)), "source_bytes": .integer(Int64(sourceBytes)), "active_templates": 1, "output_bytes": .integer(Int64(profile.outputBytes))]]
             case "compile":
                 slot = nil // Failed compilation cannot accidentally retain prior state.
                 guard initialized, let source = string(params["template"]) else { throw WireFailure.invalid("Initialize and supply template before compile") }
@@ -371,7 +380,7 @@ private struct Server {
                         }
                         result = ["output": .string(rendered.output), "errors": .array(rendered.diagnostics.map { diagnostic in
                             var fields: [LiquidObject.Entry] = [.init("type", "render_error"), .init("message", .string(diagnostic.message))]
-                            if let line = diagnostic.line { fields.append(.init("line", .integer(line))) }
+                            if let line = diagnostic.line { fields.append(.init("line", .integer(Int64(line)))) }
                             if let name = diagnostic.templateName { fields.append(.init("template_name", .string(name))) }
                             return .object(.init(fields))
                         })]
@@ -405,7 +414,7 @@ private struct Server {
         do {
             var buffer = [UInt8](repeating: 0, count: 4096)
             while true {
-                let count = buffer.withUnsafeMutableBytes { Darwin.read(STDIN_FILENO, $0.baseAddress, $0.count) }
+                let count = buffer.withUnsafeMutableBytes { read(STDIN_FILENO, $0.baseAddress, $0.count) }
                 if count == 0 { break }
                 if count < 0 {
                     if errno == EINTR { continue }

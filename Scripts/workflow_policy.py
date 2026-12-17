@@ -68,6 +68,20 @@ git -C "$LIQUID_REFERENCE_PATH" remote add origin https://github.com/Shopify/liq
 git -C "$LIQUID_REFERENCE_PATH" fetch --depth 1 origin 4e39ae4cc3da73921923c0669e0fc84a66b2f696
 git -C "$LIQUID_REFERENCE_PATH" checkout --detach FETCH_HEAD
 '''
+SWIFT_TOOLCHAIN = '''curl -fsSL -o "$RUNNER_TEMP/swift.tar.gz" https://download.swift.org/swift-6.4.2-release/ubuntu2404/swift-6.4.2-RELEASE/swift-6.4.2-RELEASE-ubuntu24.04.tar.gz
+echo "2e9ebec040ad459dd89a6d093a02d8314939135104850fae4d5c0f174fb3ba8c  $RUNNER_TEMP/swift.tar.gz" | sha256sum --check
+mkdir "$RUNNER_TEMP/swift"
+tar xzf "$RUNNER_TEMP/swift.tar.gz" -C "$RUNNER_TEMP/swift" --strip-components=1
+echo "$RUNNER_TEMP/swift/usr/bin" >> "$GITHUB_PATH"
+'''
+COMPARISON_PREPARATION = REFERENCE_PREPARATION.replace(
+    'git init', 'BUNDLE_GEMFILE="$PWD/Tools/LiquidSpecAdapter/Gemfile" BUNDLE_FROZEN=true bundle install\ngit init', 1) + '''git init "$LIQUID_SPEC_PATH"
+git -C "$LIQUID_SPEC_PATH" remote add origin https://github.com/Shopify/liquid-spec.git
+git -C "$LIQUID_SPEC_PATH" fetch --depth 1 origin 84bf25e0edbca5f7e530574788b0f875ab331f50
+git -C "$LIQUID_SPEC_PATH" checkout --detach FETCH_HEAD
+'''
+COMPARISON_RUN = ('python3 -B Scripts/compare_with_ruby.py all --spec-path "$LIQUID_SPEC_PATH" --reference-path "$LIQUID_REFERENCE_PATH" '
+                  '--machine-label "$MACHINE_LABEL" --gem-path "$RUNNER_TEMP/comparison-gems"')
 AGGREGATE_RUN = '''python3 - <<'PY'
 import json, os
 needs = json.loads(os.environ['NEEDS_JSON'])
@@ -141,7 +155,7 @@ def validate(document, kind='ci'):
         raise RuntimeError('Workflow defaults must be contents: read')
     jobs = document.get('jobs', {})
     membership = {'ci': set(CI_JOBS) | {'correctness'}, 'benchmarks': {'benchmarks'},
-                  'documentation': {'admit', 'deploy'}}
+                  'documentation': {'admit', 'deploy'}, 'ruby-comparison': {'compare'}}
     demand(kind in membership and set(jobs) == membership[kind], 'Review changed workflow/job membership')
     for name, job in jobs.items():
         allowed = {'name', 'runs-on', 'timeout-minutes', 'steps'}
@@ -149,7 +163,7 @@ def validate(document, kind='ci'):
             allowed |= {'qualify': {'strategy', 'env'}, 'archive': {'needs', 'container', 'env'},
                         'linux': {'strategy', 'container', 'env'}, 'reference': {'env'},
                         'wasi': {'container', 'env'}, 'correctness': {'needs', 'if'}}[name]
-        elif kind == 'benchmarks':
+        elif kind in ['benchmarks', 'ruby-comparison']:
             allowed |= {'env'}
         else:
             allowed |= {'if', 'permissions'}
@@ -157,11 +171,11 @@ def validate(document, kind='ci'):
         demand(set(job) == allowed, 'Review job defaults, environment, container or execution substitution')
         expected_env = {'DEVELOPER_DIR': '/Applications/Xcode_27.2.app/Contents/Developer', 'PYTHONDONTWRITEBYTECODE': '1'}
         if kind == 'ci' and name in ['archive', 'linux', 'wasi']: expected_env = {'PYTHONDONTWRITEBYTECODE': '1', 'LIQUID_SWIFTPM_FLAGS': '--jobs 2'}
-        if kind == 'ci' and name == 'reference': expected_env = {'PYTHONDONTWRITEBYTECODE': '1'}
+        if (kind == 'ci' and name == 'reference') or kind == 'ruby-comparison': expected_env = {'PYTHONDONTWRITEBYTECODE': '1'}
         if 'env' in allowed: demand(job['env'] == expected_env, 'Review compiler/tool/environment substitution')
         privileged = kind == 'documentation' and name == 'deploy'
         expected_runner = 'xcode-27' if kind == 'benchmarks' or (kind == 'ci' and name not in ['correctness', 'linux', 'wasi']) else 'ubuntu-latest'
-        if kind == 'ci' and name in ['archive', 'linux', 'reference', 'wasi']: expected_runner = 'ubuntu-24.04'
+        if (kind == 'ci' and name in ['archive', 'linux', 'reference', 'wasi']) or kind == 'ruby-comparison': expected_runner = 'ubuntu-24.04'
         if job.get('runs-on') != expected_runner:
             raise RuntimeError('Only the reviewed GitHub-hosted image labels are permitted')
         steps(job, 'privileged' if privileged else 'read-only')
@@ -294,6 +308,25 @@ def validate(document, kind='ci'):
             'uses': 'actions/upload-artifact@' + PINS['actions/upload-artifact'], 'with': {
                 'name': 'liquid-controlled-benchmarks', 'path': 'Artifacts/benchmark-request.json\nArtifacts/performance/\nArtifacts/matched-performance/\n',
                 'if-no-files-found': 'error', 'retention-days': 30}}, 'Complete measurement preservation required')
+    elif kind == 'ruby-comparison':
+        # Manual, read-only comparison on one hosted Linux VM; it never gates correctness.
+        manual_inputs(triggers, ['machine_label'])
+        j = jobs['compare']
+        demand(j.get('name') == 'Same-machine comparison with Ruby Liquid' and 'if' not in j and 'needs' not in j
+               and 'container' not in j, 'Comparison job identity or ordering changed')
+        references = {'LIQUID_REFERENCE_PATH': '${{ runner.temp }}/shopify-liquid', 'LIQUID_SPEC_PATH': '${{ runner.temp }}/liquid-spec'}
+        demand(j['steps'] == [HOST_GUARD,
+            {'uses': 'actions/checkout@' + PINS['actions/checkout'], 'with': {'persist-credentials': False}},
+            {'name': 'Set up pinned Ruby runtime', 'uses': 'ruby/setup-ruby@' + PINS['ruby/setup-ruby'], 'with': {'ruby-version': '4.0.1'}},
+            {'name': 'Install pinned Swift toolchain', 'run': SWIFT_TOOLCHAIN},
+            {'name': 'Prepare pinned references', 'env': references, 'run': COMPARISON_PREPARATION},
+            {'name': 'Compare with Ruby Liquid', 'env': dict(references, MACHINE_LABEL='${{ inputs.machine_label }}'), 'run': COMPARISON_RUN},
+            {'name': 'Retain comparison evidence', 'if': 'always()', 'uses': 'actions/upload-artifact@' + PINS['actions/upload-artifact'],
+             'with': {'name': 'liquid-ruby-comparison', 'path': 'Artifacts/ruby-comparison/\nArtifacts/liquid-spec-reviewed/\nArtifacts/reference/\n',
+                      'if-no-files-found': 'error', 'retention-days': 90}}],
+            'Comparison pins, toolchain digest, commands or evidence changed')
+        demand(document.get('concurrency') == {'group': 'liquid-ruby-comparison', 'cancel-in-progress': False},
+               'Do not overlap or cancel comparison runs')
     else:
         manual_inputs(triggers, ['correctness_run_id', 'main_commit', 'approval_record'])
         admit, deploy = jobs['admit'], jobs['deploy']
@@ -327,7 +360,8 @@ def validate(document, kind='ci'):
 
 def audit(path):
     root = Path(path).parent
-    expected = {'ci.yml': 'ci', 'benchmarks.yml': 'benchmarks', 'documentation.yml': 'documentation'}
+    expected = {'ci.yml': 'ci', 'benchmarks.yml': 'benchmarks', 'documentation.yml': 'documentation',
+                'ruby-comparison.yml': 'ruby-comparison'}
     demand({p.name for p in root.iterdir() if p.is_file()} == set(expected), 'Review the complete workflow closure')
     demand(not any(p.is_symlink() or not p.is_file() for p in root.iterdir()), 'Only declared regular workflow files permitted')
     return {name: validate(load_yaml((root / name).read_text()), kind) for name, kind in expected.items()}

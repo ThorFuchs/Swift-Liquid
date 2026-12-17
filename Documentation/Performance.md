@@ -4,6 +4,11 @@ Run `python3 Scripts/ci.py --lane performance` on an idle host. The standalone
 Tools/Benchmarks package depends only on the local public Liquid library and
 runs in release mode.
 
+The separate [same-machine comparison with Ruby Liquid](../Tools/RubyComparison/README.md)
+runs the same templates through Shopify's Ruby engine (interpreter and YJIT) and a
+release build of Swift-Liquid, checks byte-identical output and keeps every raw
+sample. It reports ratios on one machine; it is not this controlled release timing.
+
 Workloads distinguish parsing plus rendering from rendering a reused parsed
 template. They cover interpolation, a filter chain, a loop with properties, and
 partial composition, and timestamp parsing/formatting. Each workload performs warmups, collects repeated samples,

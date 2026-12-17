@@ -1,0 +1,55 @@
+{
+ "schemaVersion": 1,
+ "generatedUTC": "2026-12-17T12:27:44+00:00",
+ "source": {
+  "commit": "60f0c4c2acfaacda6107739bb096f26ff967210b",
+  "tree": "987575678c54d68bb79a752a1b0daf2a0851341e",
+  "clean": true
+ },
+ "pins": {
+  "spec": "84bf25e0edbca5f7e530574788b0f875ab331f50",
+  "ruby": "4e39ae4cc3da73921923c0669e0fc84a66b2f696"
+ },
+ "caption": "Swift-Liquid 60f0c4c against Shopify/liquid 5.14.0 (4e39ae4) on Ruby 4.0.1",
+ "suites": [
+  {
+   "name": "Shopify liquid-spec 2.0.0 (5,112 variants)",
+   "total": 5112,
+   "matched": 4738,
+   "referenceConflicts": 5,
+   "notExecuted": 369,
+   "note": "0 unexpected failures; 5 expectations also fail on Ruby; 369 need Ruby objects or unsupported modes"
+  },
+  {
+   "name": "Golden Liquid (1,098 cases)",
+   "total": 1098,
+   "matched": 1098,
+   "note": "Independent suite by James Prior; every case, no exclusions; Ruby passes 1,098 of 1,098"
+  },
+  {
+   "name": "Ruby compatibility probes (221 cases)",
+   "total": 221,
+   "matched": 221,
+   "note": "Scalars, equality, arithmetic, modes, dates, recovery; Ruby passes 221 of 221"
+  },
+  {
+   "name": "Benchmark workloads (8 templates)",
+   "total": 8,
+   "matched": 8,
+   "note": "Rendered output of the performance comparison, compared byte for byte with Ruby"
+  }
+ ],
+ "evidence": {
+  "referenceSHA256": "22c92b69fe9b8dcab505b3347017b95fda9399487974f5807913449414002b21",
+  "referenceObserved": 2032,
+  "referencePassed": 2032,
+  "reviewedResultSHA256": "b7c0e8c9f05d4b3414efa6c42fe23c748c6d4e1455ca41f92462094df392f85d",
+  "rawReceiptSHA256": "655ca8ecbc75a8d6ed2fd4e6419e8a3f6caad13952782cc6715e04bdc7154359",
+  "excludedByCategory": {
+   "unsupported": 17,
+   "transport-inapplicable": 345,
+   "unsupported-by-domain": 7
+  },
+  "issue": "https://github.com/Shopify/liquid-spec/issues/170"
+ }
+}
