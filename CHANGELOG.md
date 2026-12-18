@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Removed unreachable renderer code for `json`, `slugify`, `raw`, `limit` and
+  `offset` (#71). None of them is a Shopify Liquid 5.14.0 standard filter, so the
+  renderer never reached these branches: like any unknown filter they leave the
+  input unchanged, fail with `strictFilters: true`, and can be registered as
+  application filters (for example a `json` filter built on Swift-JSON's
+  `JSONWriter`). Behavior is unchanged; new tests pin this contract. Internal
+  unknown-filter suggestions now come from the standard filter list.
+
 - Security: `times` and `modulo` no longer terminate the process on Linux when
   the decimal product of two very small floats (for example `1e-65 | times: 1e-65`)
   falls below Foundation `Decimal`'s exponent range; such products use binary

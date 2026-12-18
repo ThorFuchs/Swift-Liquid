@@ -40,6 +40,21 @@ The existing nonthrowing `LiquidEngine(limits:strictFilters:referenceTime:)`
 initializer remains unchanged and installs no custom filters. Unknown filter
 behavior remains controlled by `strictFilters`.
 
+Shopify's open-source Liquid core has no `json` filter (it is a Shopify theme
+filter), so the standard profile treats `json` like any unknown filter. An
+application that wants one registers it under that name:
+
+```swift
+import JSON
+import Liquid
+
+let json = LiquidFilter("json") { input, _, _ in
+    .string(try JSONWriter().writeString(JSON(input)))
+}
+let engine = try LiquidEngine(filters: [json], strictFilters: true)
+// {{ tags | json }} renders ["swift","liquid"]
+```
+
 ## Arguments and values
 
 The callback receives the pipeline input, `[LiquidValue]` positional arguments,
