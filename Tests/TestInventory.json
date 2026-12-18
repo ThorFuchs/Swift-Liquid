@@ -515,8 +515,8 @@
     "LiquidTests.JSONNumberBoundaryTests/nestingAndByteLimitsAreEnforced()": null,
     "LiquidTests.JSONNumberBoundaryTests/cancellationStopsParsing()": null,
     "LiquidTests.JSONNumberBoundaryTests/everyLiquidValueCaseRoundTripsUnderEveryPolicy()": null,
-    "LiquidTests.SynchronousRenderPathTests/applicationFiltersReachedThroughPartialsRun()": null,
-    "LiquidTests.SynchronousRenderPathTests/unusedApplicationFilterLeavesOutputUnchanged()": null
+    "LiquidTests.applicationFiltersReachedThroughPartialsRun()": null,
+    "LiquidTests.unusedApplicationFilterLeavesOutputUnchanged()": null
   },
   "quotedReviewedFunctions": [
     "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()",
