@@ -55,6 +55,8 @@ extension TemplateLoader {
 extension LiquidTemplate {
     /// Whether this template calls any of `filters` by name.
     func callsAny(of filters: [ScalarKey: LiquidFilter]) -> Bool {
-        calledFilters.contains { filters[$0] != nil }
+        // Probe with the smaller side: engines usually register few filters.
+        if filters.count < calledFilters.count { return filters.keys.contains { calledFilters.contains($0) } }
+        return calledFilters.contains { filters[$0] != nil }
     }
 }

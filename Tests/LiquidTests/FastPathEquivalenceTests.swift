@@ -85,7 +85,7 @@ struct FastPathEquivalenceTests {
                       "e\u{301}tude cafe\u{301} \u{301}mark", "🇩🇪 flag 👩‍👩‍👧 family", "non\u{00A0}breaking\u{2003}em space",
                       String(repeating: "lorem ipsum ", count: 40), "x\u{301}\u{302}\u{303}y"]
         for input in inputs {
-            for limit in [Int64(0), 1, 2, 3, 5, 8, 13, 50, 1_000] {
+            for limit in [Int64(-5), -1, 0, 1, 2, 3, 5, 8, 13, 50, 1_000] {
                 for ending in ["...", "", "…", "e\u{301}"] {
                     #expect(renderer.truncateString(input, length: limit, ending: ending).utf8.elementsEqual(
                         referenceTruncate(input, length: limit, ending: ending).utf8), "\(input) \(limit)")

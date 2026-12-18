@@ -8,8 +8,10 @@
   async code. Application filters that a template never calls no longer slow it
   down. Cancellation is checked every 64 evaluation steps on that path, partial
   maps are no longer copied per render, assignments no longer copy their scope,
-  and `for` loops update one `forloop` record per iteration instead of building a
-  new one. Output is byte-identical; table renders about 1.5x, blog and loops
+  `for` loops update one `forloop` record per iteration instead of building a
+  new one, filters are classified when the template is parsed instead of on
+  every call, and `truncate` stops counting a long input once it passes the
+  limit. Output is byte-identical; table and blog render about 1.5x and loops
   about 1.3x faster than the typed-value stage alone.
 - Performance (4.1): the renderer evaluates templates on a typed internal value
   (`RuntimeValue`, an enum of Liquid's value kinds plus the host and system forms)

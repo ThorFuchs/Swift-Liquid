@@ -13,16 +13,28 @@ extension Renderer {
     // MARK: - Filter Helper Functions
 
     internal func truncateString(_ str: String, length: Int64, ending: String) -> String {
-        let scalars = str.unicodeScalars
-        if scalars.count.liquidInteger <= length { return str }
-
         let endingLength = ending.unicodeScalars.count.liquidInteger
-        // Below the scalar count here, so the narrowing to Int cannot fail.
-        let truncateLength = Int(length > endingLength ? length - endingLength : 0)
-        // Slice by scalar index and copy the bytes once, rather than appending
-        // scalar by scalar; a String subscript would round to a Character.
-        let end = scalars.index(scalars.startIndex, offsetBy: truncateLength)
-        return String(scalars[..<end]) + ending
+        let truncateLength = length > endingLength ? length - endingLength : 0
+        // Count scalars on UTF-8 lead bytes and stop one past the limit, so a
+        // long input is not counted to its end. `end` is the start of scalar
+        // number `truncateLength`, which is reached before the count passes
+        // `length` because truncateLength <= max(length, 0).
+        let utf8 = str.utf8
+        var seen: Int64 = 0
+        var end = utf8.startIndex
+        var index = utf8.startIndex
+        while index < utf8.endIndex {
+            if utf8[index] & 0xC0 != 0x80 {
+                if seen == truncateLength { end = index }
+                seen += 1
+                if seen > length { break }
+            }
+            index = utf8.index(after: index)
+        }
+        if seen <= length { return str }
+        // Slice by scalar index and copy the bytes once; a String subscript
+        // would round to a Character.
+        return String(str.unicodeScalars[..<end]) + ending
     }
 
     internal func truncateWords(_ str: String, count: Int64, ending: String) -> String {

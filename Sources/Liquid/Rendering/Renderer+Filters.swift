@@ -11,13 +11,7 @@ import Foundation
 
 extension Renderer {
     // These pinned Shopify filters coerce their input with Liquid::Utils.to_s.
-    private static let inspectingStringFilters: Set<String> = [
-        "upcase", "downcase", "capitalize", "strip", "lstrip", "rstrip",
-        "escape", "escape_once", "url_encode", "url_decode", "base64_encode",
-        "base64_url_safe_encode", "truncate", "truncatewords", "split", "strip_html",
-        "strip_newlines", "newline_to_br", "replace", "replace_first", "replace_last",
-        "remove", "remove_first", "remove_last", "append", "prepend", "squish"
-    ]
+    private static var inspectingStringFilters: Set<String> { stringInspectingFilterNames }
 
     private static let hostNodeNumericFilters: Set<String> = [
         "abs", "plus", "minus", "times", "divided_by", "modulo", "round", "ceil", "floor", "at_least", "at_most"
@@ -48,7 +42,7 @@ extension Renderer {
 
     internal func applyFilterCore(_ filter: Filter, to input: RuntimeValue) async throws -> RuntimeValue {
         try budget.step()
-        guard standardFilterNames.contains(filter.name.string) else {
+        guard filter.isStandard else {
             if let custom = customFilters[ScalarKey(filter.name.string)] {
                 return try await applyCustomFilter(custom, syntax: filter, input: input)
             }
@@ -152,7 +146,7 @@ extension Renderer {
                     }
                 }
             }
-            if boxed.value == nil && (Self.inspectingStringFilters.contains(filter.name.string) ||
+            if boxed.value == nil && (filter.inspectsStringInput ||
                 ["split", "slice", "join", "date", "base64_decode", "base64_url_safe_decode"].contains(filter.name.string)) {
                 throw LiquidError.invalidValue("A boxed string without a value cannot be converted to text")
             }
@@ -188,7 +182,7 @@ extension Renderer {
                let result = range.commandValue(for: filter.name.string) { return .integer(result) }
             let arrayFilters: Set<String> = ["join", "first", "last", "size", "sort", "sort_natural", "reverse", "map", "where", "reject", "find", "find_index", "has", "sum", "uniq", "compact", "concat"]
             value = arrayFilters.contains(filter.name.string) ? .array(range.values) : .string(range.description)
-        } else if Self.inspectingStringFilters.contains(filter.name.string),
+        } else if filter.inspectsStringInput,
                   primary.isArray || isDictLike(primary) {
             value = try .string(rubyInspect(primary))
         } else { value = primary }
@@ -1216,7 +1210,7 @@ extension Renderer {
 
     internal func applyFilterCore(_ filter: Filter, to input: RuntimeValue) throws -> RuntimeValue {
         try budget.step()
-        guard standardFilterNames.contains(filter.name.string) else {
+        guard filter.isStandard else {
             if let custom = customFilters[ScalarKey(filter.name.string)] {
                 return try applyCustomFilter(custom, syntax: filter, input: input)
             }
@@ -1320,7 +1314,7 @@ extension Renderer {
                     }
                 }
             }
-            if boxed.value == nil && (Self.inspectingStringFilters.contains(filter.name.string) ||
+            if boxed.value == nil && (filter.inspectsStringInput ||
                 ["split", "slice", "join", "date", "base64_decode", "base64_url_safe_decode"].contains(filter.name.string)) {
                 throw LiquidError.invalidValue("A boxed string without a value cannot be converted to text")
             }
@@ -1356,7 +1350,7 @@ extension Renderer {
                let result = range.commandValue(for: filter.name.string) { return .integer(result) }
             let arrayFilters: Set<String> = ["join", "first", "last", "size", "sort", "sort_natural", "reverse", "map", "where", "reject", "find", "find_index", "has", "sum", "uniq", "compact", "concat"]
             value = arrayFilters.contains(filter.name.string) ? .array(range.values) : .string(range.description)
-        } else if Self.inspectingStringFilters.contains(filter.name.string),
+        } else if filter.inspectsStringInput,
                   primary.isArray || isDictLike(primary) {
             value = try .string(rubyInspect(primary))
         } else { value = primary }

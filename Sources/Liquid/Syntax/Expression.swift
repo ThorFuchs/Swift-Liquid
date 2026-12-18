@@ -151,6 +151,9 @@ internal struct Filter: Sendable, Equatable {
 
     internal let builtinKind: BuiltinKind?
     internal let singleLiteralIntegerArgument: Int?
+    /// Resolved once at parse time so rendering does not hash the name per call.
+    internal let isStandard: Bool
+    internal let inspectsStringInput: Bool
 
     internal init(
         name: InlineString,
@@ -161,6 +164,8 @@ internal struct Filter: Sendable, Equatable {
         self.arguments = arguments
         self.namedArguments = namedArguments
         self.builtinKind = Filter.builtinKind(for: name)
+        self.isStandard = standardFilterNames.contains(name.string)
+        self.inspectsStringInput = stringInspectingFilterNames.contains(name.string)
         if arguments.count == 1,
            namedArguments.isEmpty,
            case .literal(.number(let value, let isFloat)) = arguments[0],

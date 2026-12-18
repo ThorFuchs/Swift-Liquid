@@ -12,3 +12,12 @@ internal let standardFilterNames: Set<String> = [
     "sum", "times", "truncate", "truncatewords", "uniq", "upcase", "url_decode",
     "url_encode", "where"
 ]
+
+// These pinned Shopify filters coerce their input with Liquid::Utils.to_s.
+internal let stringInspectingFilterNames: Set<String> = [
+    "upcase", "downcase", "capitalize", "strip", "lstrip", "rstrip",
+    "escape", "escape_once", "url_encode", "url_decode", "base64_encode",
+    "base64_url_safe_encode", "truncate", "truncatewords", "split", "strip_html",
+    "strip_newlines", "newline_to_br", "replace", "replace_first", "replace_last",
+    "remove", "remove_first", "remove_last", "append", "prepend", "squish"
+]

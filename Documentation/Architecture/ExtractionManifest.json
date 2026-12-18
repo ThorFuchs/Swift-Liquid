@@ -749,6 +749,10 @@
       "files": [
         "Sources/Liquid/Rendering/Renderer.swift",
         "Sources/Liquid/Rendering/Renderer+ImmediateTemplates.swift",
+        "Sources/Liquid/Rendering/Renderer+FilterHelpers.swift",
+        "Sources/Liquid/Support/StandardFilters.swift",
+        "Sources/Liquid/Syntax/Expression.swift",
+        "Tests/LiquidTests/FastPathEquivalenceTests.swift",
         "Tests/LiquidTests/ImmediateTemplateTests.swift",
         "Tests/LiquidTests/InterpolationTests.swift"
       ],
@@ -1471,6 +1475,10 @@
         "Sources/Liquid/Rendering/Renderer+Filters.swift",
         "Sources/Liquid/Rendering/Renderer+Expressions.swift",
         "Sources/Liquid/Rendering/Renderer+ImmediateTemplates.swift",
+        "Sources/Liquid/Rendering/Renderer+FilterHelpers.swift",
+        "Sources/Liquid/Support/StandardFilters.swift",
+        "Sources/Liquid/Syntax/Expression.swift",
+        "Tests/LiquidTests/FastPathEquivalenceTests.swift",
         "Sources/Liquid/Rendering/Renderer+NodeRendering.swift",
         "Tests/LiquidTests/FilterStringCoercionTests.swift",
         "Tests/LiquidTests/InterpolationTests.swift",
@@ -2146,6 +2154,10 @@
         "Sources/Liquid/Rendering/Renderer+Filters.swift",
         "Sources/Liquid/Rendering/Renderer+HostObjects.swift",
         "Sources/Liquid/Rendering/Renderer+ImmediateTemplates.swift",
+        "Sources/Liquid/Rendering/Renderer+FilterHelpers.swift",
+        "Sources/Liquid/Support/StandardFilters.swift",
+        "Sources/Liquid/Syntax/Expression.swift",
+        "Tests/LiquidTests/FastPathEquivalenceTests.swift",
         "Sources/Liquid/Rendering/Renderer+NodeRendering.swift",
         "Sources/Liquid/Rendering/Renderer+SystemValues.swift",
         "Sources/Liquid/Rendering/Renderer+Utilities.swift",
@@ -3979,6 +3991,10 @@
         "Sources/Liquid/Rendering/Renderer+Filters.swift",
         "Sources/Liquid/Rendering/Renderer+HostObjects.swift",
         "Sources/Liquid/Rendering/Renderer+ImmediateTemplates.swift",
+        "Sources/Liquid/Rendering/Renderer+FilterHelpers.swift",
+        "Sources/Liquid/Support/StandardFilters.swift",
+        "Sources/Liquid/Syntax/Expression.swift",
+        "Tests/LiquidTests/FastPathEquivalenceTests.swift",
         "Sources/Liquid/Rendering/Renderer+NodeRendering.swift",
         "Sources/Liquid/Rendering/Renderer+SystemValues.swift",
         "Sources/Liquid/Rendering/Renderer+Utilities.swift",
@@ -4001,7 +4017,9 @@
         "RuntimeBudget.checkpoint replaces the per-step task cancellation lookup; the synchronous path checks every 64 steps and the engine checks once more before returning output. Context admission checks every 64 values.",
         "The legacy partial loader keeps the caller's LiquidTemplate map instead of copying it into a new map of syntax trees on every render, and source admission no longer builds a temporary array.",
         "RenderingContext's scope properties yield in place (_modify), so an assignment no longer copies the scope dictionary.",
-        "The parser records on ForParams and TableRowParams whether the body reads forloop or tablerowloop (Syntax/LoopObjectReference.swift); for loops update one forloop record in place per iteration instead of building a new one."
+        "The parser records on ForParams and TableRowParams whether the body reads forloop or tablerowloop (Syntax/LoopObjectReference.swift); for loops update one forloop record in place per iteration instead of building a new one.",
+        "Filter records at parse time whether its name is a standard filter and whether it inspects composite input as a string, so applyFilterCore no longer hashes the name on every call.",
+        "truncate counts scalars on UTF-8 lead bytes and stops one past the limit instead of counting the whole input."
       ],
       "files": [
         "Scripts/generate_sync_renderer.py",
@@ -4022,6 +4040,10 @@
         "Sources/Liquid/Syntax/ASTNode.swift",
         "Sources/Liquid/Syntax/LoopObjectReference.swift",
         "Sources/Liquid/Rendering/Renderer+ImmediateTemplates.swift",
+        "Sources/Liquid/Rendering/Renderer+FilterHelpers.swift",
+        "Sources/Liquid/Support/StandardFilters.swift",
+        "Sources/Liquid/Syntax/Expression.swift",
+        "Tests/LiquidTests/FastPathEquivalenceTests.swift",
         "Tests/LiquidTests/GoldenTests.swift",
         "Tests/LiquidTests/SynchronousRenderPathTests.swift"
       ]
