@@ -32,7 +32,7 @@ internal final class RuntimeHostSequenceIdentity {}
 
 // Contents are admitted and owned by a single renderer invocation.
 internal struct RuntimeHostSequence {
-    let values: [Any]
+    let values: [RuntimeValue]
     let displayName: String
     let identity = RuntimeHostSequenceIdentity()
 }
@@ -44,16 +44,16 @@ extension Renderer {
         guard hostContextEnabled else { return true }
         let root = String(path.prefix { $0 != "." })
         let value = context.getLiteralVariable(root)
-        return root != "self" && !(value is LiquidHostObject) && !(value is RuntimeHostBoolean) && !(value is RuntimeHostNumber) && !(boxedStringContextEnabled && (value is RuntimeHostString || value is [Any])) && !(hostSequenceContextEnabled && value is RuntimeHostSequence) && !(hostNodeContextEnabled && value is RuntimeHostNode) && !(hostOpaqueContextEnabled && value is RuntimeHostOpaque) && !(value is RuntimeSelf)
+        return root != "self" && !(value.isHostObject) && !(value.isHostBoolean) && !(value.isHostNumber) && !(boxedStringContextEnabled && (value.isHostString || value.isArray)) && !(hostSequenceContextEnabled && value.isHostSequence) && !(hostNodeContextEnabled && value.isHostNode) && !(hostOpaqueContextEnabled && value.isHostOpaque) && !(value.isSelf)
     }
 
     @inline(__always)
-    internal func ordinaryHostValue(_ value: Any) throws -> Any {
+    internal func ordinaryHostValue(_ value: RuntimeValue) throws -> RuntimeValue {
         guard hostContextEnabled else { return value }
-        if let host = value as? LiquidHostObject {
-            if let boolean = host.booleanValue { return RuntimeHostBoolean(value: boolean) }
-            if let number = host.numberValue { return RuntimeHostNumber(value: number) }
-            if let string = host.stringValue { return RuntimeHostString(value: string.value, identity: string.identity) }
+        if let host = value.hostObjectValue {
+            if let boolean = host.booleanValue { return .hostBoolean(RuntimeHostBoolean(value: boolean)) }
+            if let number = host.numberValue { return .hostNumber(RuntimeHostNumber(value: number)) }
+            if let string = host.stringValue { return .hostString(RuntimeHostString(value: string.value, identity: string.identity)) }
             throw LiquidError.invalidValue("A host object must be accessed through an exposed property")
         }
         return value
@@ -76,9 +76,9 @@ extension Renderer {
         return RuntimeHostNode(node: node, depth: depth)
     }
 
-    internal func hostNodeAccess(_ runtime: RuntimeHostNode, key: Any) async throws -> Any {
+    internal func hostNodeAccess(_ runtime: RuntimeHostNode, key: RuntimeValue) async throws -> RuntimeValue {
         try budget.step()
-        guard let key = systemPrimary(key) as? String else { return NSNull() }
+        guard let key = systemPrimary(key).stringValue else { return .null }
         guard key.utf8.count <= budget.limits.outputBytes else { throw LiquidError.limitExceeded("outputBytes") }
         let wanted = ScalarKey(key)
         var found: LiquidHostNodeProperty?
@@ -86,7 +86,7 @@ extension Renderer {
             try budget.step()
             if ScalarKey(property.name) == wanted { found = property; break }
         }
-        guard let found else { return NSNull() }
+        guard let found else { return .null }
         let result: LiquidHostNodeResult
         do { result = try await found.body() }
         catch {
@@ -103,47 +103,47 @@ extension Renderer {
         try budget.step()
         let nextDepth = runtime.depth + 1
         switch result {
-        case .missing: return NSNull()
+        case .missing: return .null
         case .current:
             try budget.filterValue(depth: nextDepth)
-            return RuntimeHostNode(node: runtime.node, depth: nextDepth)
-        case .node(let node): return try admitHostNode(node, depth: nextDepth)
+            return .hostNode(RuntimeHostNode(node: runtime.node, depth: nextDepth))
+        case .node(let node): return try .hostNode(admitHostNode(node, depth: nextDepth))
         case .value(let value):
             var bridge = FilterValueBridge(budget: budget)
             return try bridge.write(value, depth: nextDepth)
         }
     }
 
-    internal func hostOpaqueAccess(_ opaque: RuntimeHostOpaque, key: Any) throws -> Any {
+    internal func hostOpaqueAccess(_ opaque: RuntimeHostOpaque, key: RuntimeValue) throws -> RuntimeValue {
         try budget.step()
-        guard let key = systemPrimary(key) as? String else { return NSNull() }
+        guard let key = systemPrimary(key).stringValue else { return .null }
         guard key.utf8.count <= budget.limits.outputBytes else { throw LiquidError.limitExceeded("outputBytes") }
-        if ScalarKey(key) == ScalarKey("to_liquid") { return opaque }
-        return NSNull()
+        if ScalarKey(key) == ScalarKey("to_liquid") { return .hostOpaque(opaque) }
+        return .null
     }
 
-    internal func hostSequenceAccess(_ sequence: RuntimeHostSequence, key: Any) throws -> Any {
+    internal func hostSequenceAccess(_ sequence: RuntimeHostSequence, key: RuntimeValue) throws -> RuntimeValue {
         try budget.step()
-        guard let key = systemPrimary(key) as? String else { return NSNull() }
+        guard let key = systemPrimary(key).stringValue else { return .null }
         switch key {
-        case "size", "count": return sequence.values.count.liquidInteger
-        case "first": return sequence.values.first ?? NSNull()
-        case "last": return sequence.values.last ?? NSNull()
-        case "to_liquid": return sequence
+        case "size", "count": return .integer(sequence.values.count.liquidInteger)
+        case "first": return sequence.values.first ?? .null
+        case "last": return sequence.values.last ?? .null
+        case "to_liquid": return .hostSequence(sequence)
         case "sort":
-            return try sequence.values.sorted { left, right in
+            return try .array(sequence.values.sorted { left, right in
                 try budget.step()
                 return try compareValues(left, right) < 0
-            }
+            })
         case "min", "max":
-            guard var selected = sequence.values.first else { return NSNull() }
+            guard var selected = sequence.values.first else { return .null }
             for value in sequence.values.dropFirst() {
                 try budget.step()
                 let comparison = try compareValues(value, selected)
                 if key == "min" ? comparison < 0 : comparison > 0 { selected = value }
             }
             return selected
-        default: return NSNull()
+        default: return .null
         }
     }
 
@@ -158,7 +158,7 @@ extension Renderer {
         return true
     }
 
-    internal func hostProperty(_ object: LiquidHostObject, key: String) async throws -> Any {
+    internal func hostProperty(_ object: LiquidHostObject, key: String) async throws -> RuntimeValue {
         try budget.step()
         guard key.utf8.count <= budget.limits.outputBytes else { throw LiquidError.limitExceeded("outputBytes") }
         let wanted = ScalarKey(key)
@@ -178,14 +178,14 @@ extension Renderer {
             }
         }
         guard selected != nil || dynamic != nil else {
-            guard object.indexer != nil else { return NSNull() }
+            guard object.indexer != nil else { return .null }
             return try await hostIndex(object, key: .string(key), missingIndexerIsError: false)
         }
         let result: LiquidValue?
         do {
             if let selected { result = try await selected.body() }
             else if let dynamic { result = try await dynamic.body(key) }
-            else { return NSNull() }
+            else { return .null }
         } catch {
             try Task.checkCancellation()
             if let failure = error as? LiquidHostFailure {
@@ -198,17 +198,17 @@ extension Renderer {
             throw error
         }
         try budget.step()
-        guard let result else { return NSNull() }
+        guard let result else { return .null }
         var bridge = FilterValueBridge(budget: budget)
         return try bridge.write(result)
     }
 
     internal func hostIndex(_ object: LiquidHostObject, key: LiquidHostIndexKey,
-                            missingIndexerIsError: Bool = true) async throws -> Any {
+                            missingIndexerIsError: Bool = true) async throws -> RuntimeValue {
         try budget.step()
         guard let indexer = object.indexer else {
             if missingIndexerIsError { throw LiquidError.invalidValue("Host properties require a string key") }
-            return NSNull()
+            return .null
         }
         if case .string(let value) = key, value.utf8.count > budget.limits.outputBytes {
             throw LiquidError.limitExceeded("outputBytes")
@@ -227,7 +227,7 @@ extension Renderer {
             throw error
         }
         try budget.step()
-        guard let result else { return NSNull() }
+        guard let result else { return .null }
         var bridge = FilterValueBridge(budget: budget)
         return try bridge.write(result)
     }

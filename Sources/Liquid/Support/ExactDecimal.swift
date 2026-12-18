@@ -28,8 +28,8 @@ internal struct ExactDecimal: Equatable {
 
     /// The operand the Foundation route builds: integers exactly, everything
     /// else from the shortest round-trip spelling of its Double value.
-    init?(liquidOperand value: Any, numericValue: (Any) -> Double?) {
-        if let integer = value as? Int64 {
+    init?(liquidOperand value: RuntimeValue, numericValue: (RuntimeValue) -> Double?) {
+        if case .integer(let integer) = value {
             self.init(significand: integer, exponent: 0)
             return
         }

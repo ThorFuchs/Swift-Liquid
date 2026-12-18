@@ -95,11 +95,11 @@ struct SystemPrimaryOrderingTests {
             }
         }
         let renderer = Renderer(systemContextEnabled: true)
-        func wrapped(_ d: Double) -> SystemRuntimeValue {
-            SystemRuntimeValue(primary: RuntimeNonFinite(value: d), descriptor: nil, plain: .notRequested, htmlText: .notRequested, html: .notRequested)
+        func wrapped(_ d: Double) -> RuntimeValue {
+            .system(SystemRuntimeValue(primary: .nonFinite(RuntimeNonFinite(value: d)), descriptor: nil, plain: .notRequested, htmlText: .notRequested, html: .notRequested))
         }
-        #expect(try renderer.isGreater(wrapped(.infinity), Int64(1)))
-        #expect(try renderer.isLess(wrapped(-.infinity), Int64(1)))
-        #expect(try !renderer.isLess(wrapped(.nan), Int64(1)))
+        #expect(try renderer.isGreater(wrapped(.infinity), .integer(1)))
+        #expect(try renderer.isLess(wrapped(-.infinity), .integer(1)))
+        #expect(try !renderer.isLess(wrapped(.nan), .integer(1)))
     }
 }

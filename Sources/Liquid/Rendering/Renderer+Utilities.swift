@@ -32,7 +32,7 @@ extension Renderer {
         return full
     }
 
-    internal func stringify(_ value: Any, escape: Bool? = nil) -> String {
+    internal func stringify(_ value: RuntimeValue, escape: Bool? = nil) -> String {
         let value = systemPrimary(value)
         if let escape {
             let stringValue = stringifyUnescapedPreservingSafeHTML(value)
@@ -40,7 +40,7 @@ extension Renderer {
         }
 
         if autoEscapeEnabled {
-            if let safeHTML = value as? SafeHTML {
+            if let safeHTML = value.safeHTMLValue {
                 return safeHTML.value
             }
             return HTMLEscape.escape(stringifyUnescaped(value))
@@ -50,101 +50,94 @@ extension Renderer {
     }
 
     @inline(__always)
-    internal func stringifyUnescapedPreservingSafeHTML(_ value: Any) -> String {
+    internal func stringifyUnescapedPreservingSafeHTML(_ value: RuntimeValue) -> String {
         let value = systemPrimary(value)
-        if let safeHTML = value as? SafeHTML {
+        if let safeHTML = value.safeHTMLValue {
             return safeHTML.value
         }
         return stringifyUnescaped(value)
     }
 
     @inline(__always)
-    internal func stringifyUnescaped(_ value: Any) -> String {
+    internal func stringifyUnescaped(_ value: RuntimeValue) -> String {
         let value = systemPrimary(value)
-        if hostSequenceContextEnabled, let sequence = value as? RuntimeHostSequence { return sequence.displayName }
-        if hostOpaqueContextEnabled, let opaque = value as? RuntimeHostOpaque { return opaque.displayName }
+        if hostSequenceContextEnabled, let sequence = value.hostSequenceValue { return sequence.displayName }
+        if hostOpaqueContextEnabled, let opaque = value.hostOpaqueValue { return opaque.displayName }
         switch value {
-        case let number as RuntimeNonFinite:
+        case .nonFinite(let number):
             if number.value.isNaN { return "NaN" }
             return number.value.sign == .minus ? "-Infinity" : "Infinity"
-        case is RuntimeSelf: return "Liquid::SelfDrop"
-        case is LiquidSpecialValue: return ""
-        case let range as RuntimeRange: return range.description
-        case let str as String:
+        case .runtimeSelf: return "Liquid::SelfDrop"
+        case .special: return ""
+        case .range(let range): return range.description
+        case .string(let str):
             return str
-        case let inline as InlineString:
-            return inline.string
-        case let num as Double:
+        case .number(let num):
             return formatDouble(num)
-        case let num as Int64:
+        case .integer(let num):
             return String(num)
-        case let bool as Bool:
+        case .bool(let bool):
             return bool ? "true" : "false"
-        case let number as NSNumber:
-            return number.doubleValue == floor(number.doubleValue)
-                ? String(number.intValue)
-                : String(number.doubleValue)
-        case is NSNull:
+        case .null:
             return ""
-        case let array as [Any]:
+        case .array(let array):
             return joinedStringifiedValues(array, separator: "", escapeElements: false)
-        case let dict as [String: Any]:
+        case .record(let dict):
             // Shopify Liquid outputs dictionaries as {"key"=>"value"} format
             if dict.isEmpty { return "{}" }
             let pairs = dict.sorted(by: { $0.key < $1.key })
                 .map { "\"\($0.key)\"=>\(stringifyUnescaped($0.value))" }
             return "{\(pairs.joined(separator: ", "))}"
-        case let ordered as RuntimeObject:
+        case .object(let ordered):
             if ordered.isEmpty { return "{}" }
             let pairs = ordered.map { "\"\($0.key)\"=>\(stringifyUnescaped($0.value))" }
             return "{\(pairs.joined(separator: ", "))}"
         default:
-            return String(describing: value)
+            return String(describing: value.legacyBoxed)
         }
     }
 
     // Output arrays concatenate their elements, while a hash and its nested
     // values use Ruby's inspected representation. Keep this separate from
     // expression coercion and retain cancellation at composite boundaries.
-    internal func renderStringify(_ value: Any) throws -> String {
-        if boxedStringContextEnabled, let box = value as? RuntimeHostString, box.value == nil {
+    internal func renderStringify(_ value: RuntimeValue) throws -> String {
+        if boxedStringContextEnabled, let box = value.hostStringValue, box.value == nil {
             throw LiquidError.invalidValue("A boxed string without a value cannot be converted to text")
         }
-        if value is RuntimeObject || value is [String: Any] || value is [Any] {
+        if value.isObject || value.isRecord || value.isArray {
             let result = try renderCompositeUnescaped(value)
             return autoEscapeEnabled ? HTMLEscape.escape(result) : result
         }
         return stringify(value)
     }
 
-    private func renderCompositeUnescaped(_ value: Any) throws -> String {
+    private func renderCompositeUnescaped(_ value: RuntimeValue) throws -> String {
         try Task.checkCancellation()
-        if boxedStringContextEnabled, let box = value as? RuntimeHostString, box.value == nil {
+        if boxedStringContextEnabled, let box = value.hostStringValue, box.value == nil {
             throw LiquidError.invalidValue("A boxed string without a value cannot be converted to text")
         }
-        if let array = value as? [Any] {
+        if let array = value.arrayValue {
             var output = ""
             for item in array { output += try renderCompositeUnescaped(item) }
             return output
         }
-        if value is RuntimeObject || value is [String: Any] { return try rubyInspect(value) }
+        if value.isObject || value.isRecord { return try rubyInspect(value) }
         return stringifyUnescaped(value)
     }
 
     // Ruby Liquid inspects composite values when a string-oriented filter
     // coerces its input. Normal template output keeps its separate array rules.
-    internal func rubyInspect(_ value: Any) throws -> String {
+    internal func rubyInspect(_ value: RuntimeValue) throws -> String {
         try Task.checkCancellation()
-        if let string = value as? String { return try rubyInspectedString(string) }
-        if let string = value as? InlineString { return try rubyInspectedString(string.string) }
-        if value is NSNull { return "nil" }
-        if let array = value as? [Any] {
+        if let string = value.stringValue { return try rubyInspectedString(string) }
+        if value.isNull { return "nil" }
+        if let array = value.arrayValue {
             var parts: [String] = []
             parts.reserveCapacity(array.count)
             for item in array { parts.append(try rubyInspect(item)) }
             return "[" + parts.joined(separator: ", ") + "]"
         }
-        if let object = value as? RuntimeObject {
+        if let object = value.objectValue {
             var parts: [String] = []
             parts.reserveCapacity(object.count)
             for (key, item) in object {
@@ -152,7 +145,7 @@ extension Renderer {
             }
             return "{" + parts.joined(separator: ", ") + "}"
         }
-        if let object = value as? [String: Any] {
+        if let object = value.recordValue {
             var parts: [String] = []
             parts.reserveCapacity(object.count)
             for key in object.keys.sorted() {
@@ -204,7 +197,7 @@ extension Renderer {
         return result
     }
 
-    internal func joinedStringifiedValues(_ array: [Any], separator: String, escapeElements: Bool) -> String {
+    internal func joinedStringifiedValues(_ array: [RuntimeValue], separator: String, escapeElements: Bool) -> String {
         guard !array.isEmpty else { return "" }
 
         var parts: [String] = []
@@ -231,147 +224,131 @@ extension Renderer {
     }
 
     @inline(__always)
-    internal func integerValue(_ value: Any) -> Int64? {
+    internal func integerValue(_ value: RuntimeValue) -> Int64? {
         let value = systemPrimary(value)
         switch value {
-        case let int as Int64:
+        case .integer(let int):
             return int
-        case let double as Double:
+        case .number(let double):
             return Int64(exactly: double.rounded(.towardZero))
-        case is Bool:
+        case .bool:
             return nil
-        case let string as String:
+        case .string(let string):
             return Int64(string)
-        case let inline as InlineString:
-            return Int64(inline.string)
-        case let safeHTML as SafeHTML:
+        case .safeHTML(let safeHTML):
             return Int64(safeHTML.value)
-        case let number as NSNumber:
-            return number.int64Value
         default:
             return nil
         }
     }
 
     @inline(__always)
-    internal func numericValue(_ value: Any) -> Double? {
+    internal func integerValue(double: Double) -> Int64? { Int64(exactly: double.rounded(.towardZero)) }
+
+    @inline(__always)
+    internal func numericValue(_ value: RuntimeValue) -> Double? {
         let value = systemPrimary(value)
         switch value {
-        case let number as RuntimeNonFinite:
+        case .nonFinite(let number):
             return number.value
-        case let double as Double:
+        case .number(let double):
             return double
-        case let int as Int64:
+        case .integer(let int):
             return Double(int)
-        case is Bool:
+        case .bool:
             return nil
-        case let string as String:
+        case .string(let string):
             return coercedNumericString(string)
-        case let inline as InlineString:
-            return coercedNumericString(inline.string)
-        case let safeHTML as SafeHTML:
+        case .safeHTML(let safeHTML):
             return Double(safeHTML.value)
-        case let number as NSNumber:
-            return number.doubleValue
         default:
             return nil
         }
     }
 
-    internal func isTruthy(_ value: Any) -> Bool {
+    internal func isTruthy(_ value: RuntimeValue) -> Bool {
         let value = systemPrimary(value)
         switch value {
-        case let bool as Bool:
+        case .bool(let bool):
             return bool
-        case is NSNull:
+        case .null:
             return false
         default:
             return true
         }
     }
 
-    internal func isEqual(_ left: Any, _ right: Any) throws -> Bool {
+    internal func isEqual(_ left: RuntimeValue, _ right: RuntimeValue) throws -> Bool {
         let left = systemPrimary(left)
         let right = systemPrimary(right)
-        if boxedStringContextEnabled, let leftArray = left as? [Any], let rightArray = right as? [Any],
+        if boxedStringContextEnabled, let leftArray = left.arrayValue, let rightArray = right.arrayValue,
            (try containsBoxedString(leftArray) || containsBoxedString(rightArray)) {
             return try boxedArrayEqual(leftArray, rightArray)
         }
-        if left is RuntimeNonFinite || right is RuntimeNonFinite {
-            if left is Bool || right is Bool { return false }
-            guard (left is RuntimeNonFinite || left is Double || left is Int64),
-                  (right is RuntimeNonFinite || right is Double || right is Int64),
+        if left.isNonFinite || right.isNonFinite {
+            if left.isBool || right.isBool { return false }
+            guard (left.isNonFinite || left.isDouble || left.isInteger),
+                  (right.isNonFinite || right.isDouble || right.isInteger),
                   let l = numericValue(left), let r = numericValue(right) else { return false }
             return l == r
         }
-        if let left = left as? RuntimeSelf, let right = right as? RuntimeSelf {
+        if let left = left.selfValue, let right = right.selfValue {
             return left.scope === right.scope
         }
-        if left is RuntimeSelf || right is RuntimeSelf { return false }
+        if left.isSelf || right.isSelf { return false }
         if hostOpaqueContextEnabled {
-            if let lhs = left as? RuntimeHostOpaque, let rhs = right as? RuntimeHostOpaque { return lhs.identity === rhs.identity }
-            if left is RuntimeHostOpaque || right is RuntimeHostOpaque { return false }
+            if let lhs = left.hostOpaqueValue, let rhs = right.hostOpaqueValue { return lhs.identity === rhs.identity }
+            if left.isHostOpaque || right.isHostOpaque { return false }
         }
         if hostSequenceContextEnabled {
-            if let lhs = left as? RuntimeHostSequence, let rhs = right as? RuntimeHostSequence { return lhs.identity === rhs.identity }
-            if left is RuntimeHostSequence || right is RuntimeHostSequence { return false }
+            if let lhs = left.hostSequenceValue, let rhs = right.hostSequenceValue { return lhs.identity === rhs.identity }
+            if left.isHostSequence || right.isHostSequence { return false }
         }
         // Ruby's blank and empty comparison literals are predicates, not
         // values that compare equal to themselves or to each other.
-        if left is LiquidSpecialValue && right is LiquidSpecialValue { return false }
-        if let special = left as? LiquidSpecialValue { return special == .blank ? isBlank(right) : isEmpty(right) }
-        if let special = right as? LiquidSpecialValue { return special == .blank ? isBlank(left) : isEmpty(left) }
-        if left is NSNull || right is NSNull { return left is NSNull && right is NSNull }
+        if left.isSpecial && right.isSpecial { return false }
+        if let special = left.specialValue { return special == .blank ? isBlank(right) : isEmpty(right) }
+        if let special = right.specialValue { return special == .blank ? isBlank(left) : isEmpty(left) }
+        if left.isNull || right.isNull { return left.isNull && right.isNull }
         if let left = RuntimeEqualityKey.make(left), let right = RuntimeEqualityKey.make(right) { return left == right }
         // Implement Liquid equality semantics
         // IMPORTANT: Bool must be checked BEFORE Int/Double because Swift bridges
         // Bool to NSNumber, making true matchable as Int64(1) and false as Int64(0)
         switch (left, right) {
-        case (let l as Bool, let r as Bool):
+        case (.bool(let l), .bool(let r)):
             return l == r
-        case (is Bool, _), (_, is Bool):
+        case (.bool, _), (_, .bool):
             // Bool compared to non-Bool is always false in Shopify Liquid
             return false
-        case (let l as String, let r as String):
+        case (.string(let l), .string(let r)):
             return l.utf8.elementsEqual(r.utf8)
         // Shopify 'empty' keyword (empty string) equals empty arrays and empty dicts
-        case (let s as String, let arr as [Any]) where s.isEmpty:
+        case (.string(let s), .array(let arr)) where s.isEmpty:
             return arr.isEmpty
-        case (let arr as [Any], let s as String) where s.isEmpty:
+        case (.array(let arr), .string(let s)) where s.isEmpty:
             return arr.isEmpty
-        case (let s as String, let dict as [String: Any]) where s.isEmpty:
+        case (.string(let s), .record(let dict)) where s.isEmpty:
             return dict.isEmpty
-        case (let dict as [String: Any], let s as String) where s.isEmpty:
+        case (.record(let dict), .string(let s)) where s.isEmpty:
             return dict.isEmpty
-        case (let s as String, let ordered as RuntimeObject) where s.isEmpty:
+        case (.string(let s), .object(let ordered)) where s.isEmpty:
             return ordered.isEmpty
-        case (let ordered as RuntimeObject, let s as String) where s.isEmpty:
+        case (.object(let ordered), .string(let s)) where s.isEmpty:
             return ordered.isEmpty
-        case (let l as Int64, let r as Int64):
+        case (.integer(let l), .integer(let r)):
             return l == r
-        case (let l as Double, let r as Double):
+        case (.number(let l), .number(let r)):
             return l == r
-        case (let l as Int64, let r as Double):
+        case (.integer(let l), .number(let r)):
             return Double(l) == r
-        case (let l as Double, let r as Int64):
+        case (.number(let l), .integer(let r)):
             return l == Double(r)
-        case (is NSNull, is NSNull):
+        case (.null, .null):
             return true
-        // Handle NSNumber types
-        case (let l as NSNumber, let r as NSNumber):
-            return l == r
-        case (let l as NSNumber, let r as Int64):
-            return l.intValue == r
-        case (let l as Int64, let r as NSNumber):
-            return l == r.intValue
-        case (let l as NSNumber, let r as Double):
-            return l.doubleValue == r
-        case (let l as Double, let r as NSNumber):
-            return l == r.doubleValue
         // String compared to number: not equal in Shopify Liquid (different types)
-        case (is String, is Int64), (is Int64, is String):
+        case (.string, .integer), (.integer, .string):
             return false
-        case (is String, is Double), (is Double, is String):
+        case (.string, .number), (.number, .string):
             return false
         default:
             // Fallback: compare stringified values for same-type comparisons
@@ -379,31 +356,31 @@ extension Renderer {
         }
     }
 
-    internal func isLess(_ left: Any, _ right: Any) throws -> Bool {
+    internal func isLess(_ left: RuntimeValue, _ right: RuntimeValue) throws -> Bool {
         if !hasOrdering(left) || !hasOrdering(right) { return false }
         return try compareValues(left, right) < 0
     }
 
-    internal func isLessEqual(_ left: Any, _ right: Any) throws -> Bool {
+    internal func isLessEqual(_ left: RuntimeValue, _ right: RuntimeValue) throws -> Bool {
         if !hasOrdering(left) || !hasOrdering(right) { return false }
         return try compareValues(left, right) <= 0
     }
 
-    internal func isGreater(_ left: Any, _ right: Any) throws -> Bool {
+    internal func isGreater(_ left: RuntimeValue, _ right: RuntimeValue) throws -> Bool {
         if !hasOrdering(left) || !hasOrdering(right) { return false }
         return try compareValues(left, right) > 0
     }
 
-    internal func isGreaterEqual(_ left: Any, _ right: Any) throws -> Bool {
+    internal func isGreaterEqual(_ left: RuntimeValue, _ right: RuntimeValue) throws -> Bool {
         if !hasOrdering(left) || !hasOrdering(right) { return false }
         return try compareValues(left, right) >= 0
     }
 
-    private func hasOrdering(_ value: Any) -> Bool {
+    private func hasOrdering(_ value: RuntimeValue) -> Bool {
         let value = systemPrimary(value)
-        if value is Bool { return false }
-        if let value = value as? RuntimeNonFinite { return !value.value.isNaN }
-        return value is Int64 || value is Double || value is String
+        if value.isBool { return false }
+        if let value = value.nonFiniteValue { return !value.value.isNaN }
+        return value.isInteger || value.isDouble || value.isString
     }
 
     // Returns nil for non-finite values, whose existing ordering remains in
@@ -423,26 +400,26 @@ extension Renderer {
         return 0
     }
 
-    internal func compareValues(_ left: Any, _ right: Any) throws -> Int {
+    internal func compareValues(_ left: RuntimeValue, _ right: RuntimeValue) throws -> Int {
         let left = systemPrimary(left); let right = systemPrimary(right)
-        if let left = left as? Int64, let right = right as? Int64 {
+        if let left = left.int64Value, let right = right.int64Value {
             return left == right ? 0 : (left < right ? -1 : 1)
         }
         // Preserve exact Int identity: Foundation's NSNumber bridging can make
         // an object castable to both numeric types (and even Bool).
-        if type(of: left) == Int64.self, type(of: right) == Double.self,
-           let integer = left as? Int64, let floating = right as? Double,
+        if left.isInteger, right.isDouble,
+           let integer = left.int64Value, let floating = right.doubleValue,
            let comparison = compareInteger(integer, toFiniteDouble: floating) {
             return comparison
         }
-        if type(of: left) == Double.self, type(of: right) == Int64.self,
-           let floating = left as? Double, let integer = right as? Int64,
+        if left.isDouble, right.isInteger,
+           let floating = left.doubleValue, let integer = right.int64Value,
            let comparison = compareInteger(integer, toFiniteDouble: floating) {
             return -comparison
         }
         // Both numeric (Int or Double, but NOT String coerced to number)
-        let leftIsNumeric = left is Int64 || left is Double || left is RuntimeNonFinite
-        let rightIsNumeric = right is Int64 || right is Double || right is RuntimeNonFinite
+        let leftIsNumeric = left.isInteger || left.isDouble || left.isNonFinite
+        let rightIsNumeric = right.isInteger || right.isDouble || right.isNonFinite
 
         if leftIsNumeric && rightIsNumeric {
             let l = numericValue(left) ?? 0
@@ -453,75 +430,74 @@ extension Renderer {
         }
 
         // Both strings
-        if let l = left as? String, let r = right as? String {
+        if let l = left.stringValue, let r = right.stringValue {
             return l.utf8.elementsEqual(r.utf8) ? 0 : (l.utf8.lexicographicallyPrecedes(r.utf8) ? -1 : 1)
         }
 
         // NSNull comparisons
-        if left is NSNull && right is NSNull { return 0 }
-        if left is NSNull || right is NSNull {
-            throw RenderError.typeError(expected: "comparable types", actual: "nil vs \(type(of: left is NSNull ? right : left))", operation: "comparison")
+        if left.isNull && right.isNull { return 0 }
+        if left.isNull || right.isNull {
+            throw RenderError.typeError(expected: "comparable types", actual: "nil vs \((left.isNull ? right : left).legacyTypeName)", operation: "comparison")
         }
 
-        if leftIsNumeric, right is String {
-            throw RenderError.custom("comparison of \(left is Int64 ? "Integer" : "Float") with String failed")
+        if leftIsNumeric, right.isString {
+            throw RenderError.custom("comparison of \(left.isInteger ? "Integer" : "Float") with String failed")
         }
-        if left is String, rightIsNumeric {
+        if left.isString, rightIsNumeric {
             throw RenderError.custom("comparison of String with \(stringify(right)) failed")
         }
         // Incompatible types — error (Shopify behavior)
-        throw RenderError.typeError(expected: "comparable types", actual: "\(type(of: left)) vs \(type(of: right))", operation: "comparison")
+        throw RenderError.typeError(expected: "comparable types", actual: "\(left.legacyTypeName) vs \(right.legacyTypeName)", operation: "comparison")
     }
 
     @inline(__always)
-    internal func isFloatLike(_ value: Any) -> Bool {
+    internal func isFloatLike(_ value: RuntimeValue) -> Bool {
         let value = systemPrimary(value)
-        if value is RuntimeNonFinite { return true }
-        if value is Double { return true }
-        if let str = value as? String { return str.contains(".") && Double(str)?.isFinite == true }
-        if let inline = value as? InlineString { return inline.string.contains(".") && Double(inline.string)?.isFinite == true }
+        if value.isNonFinite { return true }
+        if value.isDouble { return true }
+        if let str = value.stringValue { return str.contains(".") && Double(str)?.isFinite == true }
         return false
     }
 
     // MARK: - Dictionary Helpers (OrderedDictionary support)
 
     @inline(__always)
-    internal func orderedDictPairs(_ value: Any) -> [(key: String, value: Any)]? {
+    internal func orderedDictPairs(_ value: RuntimeValue) -> [(key: String, value: RuntimeValue)]? {
         let value = systemPrimary(value)
-        if let ordered = value as? RuntimeObject {
+        if let ordered = value.objectValue {
             return ordered.map { (key: $0.key, value: $0.value) }
         }
-        if let dict = value as? [String: Any] {
+        if let dict = value.recordValue {
             return dict.sorted(by: { $0.key < $1.key })
         }
         return nil
     }
 
     @inline(__always)
-    internal func dictValue(_ value: Any, forKey key: String) -> Any? {
+    internal func dictValue(_ value: RuntimeValue, forKey key: String) -> RuntimeValue? {
         let value = systemPrimary(value)
-        if let ordered = value as? RuntimeObject {
+        if let ordered = value.objectValue {
             return ordered[key]
         }
-        if let dict = value as? [String: Any] {
+        if let dict = value.recordValue {
             return dict[key]
         }
         return nil
     }
 
     @inline(__always)
-    internal func isDictLike(_ value: Any) -> Bool {
+    internal func isDictLike(_ value: RuntimeValue) -> Bool {
         let value = systemPrimary(value)
-        return value is [String: Any] || value is RuntimeObject
+        return value.isRecord || value.isObject
     }
 
     @inline(__always)
-    internal func dictCount(_ value: Any) -> Int? {
+    internal func dictCount(_ value: RuntimeValue) -> Int? {
         let value = systemPrimary(value)
-        if let ordered = value as? RuntimeObject {
+        if let ordered = value.objectValue {
             return ordered.count
         }
-        if let dict = value as? [String: Any] {
+        if let dict = value.recordValue {
             return dict.count
         }
         return nil
@@ -533,7 +509,7 @@ extension Renderer {
     internal enum DecimalOperation { case add, subtract, multiply, modulo }
     private static let decimalMinimumExponent = -128
 
-    internal func decimalArithmetic(_ left: Any, _ right: Any, operation: DecimalOperation, binaryResult: Double) -> Double? {
+    internal func decimalArithmetic(_ left: RuntimeValue, _ right: RuntimeValue, operation: DecimalOperation, binaryResult: Double) -> Double? {
         if operation != .modulo,
            let l = ExactDecimal(liquidOperand: systemPrimary(left), numericValue: numericValue),
            let r = ExactDecimal(liquidOperand: systemPrimary(right), numericValue: numericValue),
@@ -547,18 +523,18 @@ extension Renderer {
         return foundationDecimalArithmetic(left, right, operation: operation, binaryResult: binaryResult)
     }
 
-    internal func foundationDecimalArithmetic(_ left: Any, _ right: Any, operation: DecimalOperation, binaryResult: Double) -> Double? {
-        func operand(_ value: Any) -> Decimal? {
+    internal func foundationDecimalArithmetic(_ left: RuntimeValue, _ right: RuntimeValue, operation: DecimalOperation, binaryResult: Double) -> Double? {
+        func operand(_ value: RuntimeValue) -> Decimal? {
             let primary = systemPrimary(value)
             let text: String
-            if let integer = primary as? Int64 { text = String(integer) }
+            if let integer = primary.int64Value { text = String(integer) }
             else {
                 let number = numericValue(primary) ?? 0
                 guard number.isFinite else { return nil }
                 text = String(number)
             }
             guard let decimal = Decimal(string: text, locale: Locale(identifier: "en_US_POSIX")) else { return nil }
-            if let floating = primary as? Double,
+            if let floating = primary.doubleValue,
                Double(NSDecimalNumber(decimal: decimal).stringValue) != floating { return nil }
             return decimal
         }
@@ -594,82 +570,82 @@ extension Renderer {
         return number.isFinite ? number : nil
     }
 
-    internal func add(_ left: Any, _ right: Any) throws -> Any {
-        if let l = left as? Int64, let r = right as? Int64 {
+    internal func add(_ left: RuntimeValue, _ right: RuntimeValue) throws -> RuntimeValue {
+        if let l = left.int64Value, let r = right.int64Value {
             let (result, overflow) = l.addingReportingOverflow(r)
             guard !overflow else { throw LiquidError.invalidValue("Integer overflow") }
-            return result
+            return .integer(result)
         }
         let hasFloat = isFloatLike(left) || isFloatLike(right)
         let l = numericValue(left) ?? 0
         let r = numericValue(right) ?? 0
         let binaryResult = l + r
         let result = (hasFloat ? decimalArithmetic(left, right, operation: .add, binaryResult: binaryResult) : nil) ?? binaryResult
-        if !hasFloat, result == result.rounded(.towardZero) { return try checkedInteger(result) }
-        return result
+        if !hasFloat, result == result.rounded(.towardZero) { return try .integer(checkedInteger(result)) }
+        return .number(result)
     }
 
-    internal func subtract(_ left: Any, _ right: Any) throws -> Any {
-        if let l = left as? Int64, let r = right as? Int64 {
+    internal func subtract(_ left: RuntimeValue, _ right: RuntimeValue) throws -> RuntimeValue {
+        if let l = left.int64Value, let r = right.int64Value {
             let (result, overflow) = l.subtractingReportingOverflow(r)
             guard !overflow else { throw LiquidError.invalidValue("Integer overflow") }
-            return result
+            return .integer(result)
         }
         let hasFloat = isFloatLike(left) || isFloatLike(right)
         let l = numericValue(left) ?? 0
         let r = numericValue(right) ?? 0
         let binaryResult = l - r
         let result = (hasFloat ? decimalArithmetic(left, right, operation: .subtract, binaryResult: binaryResult) : nil) ?? binaryResult
-        if !hasFloat, result == result.rounded(.towardZero) { return try checkedInteger(result) }
-        return result
+        if !hasFloat, result == result.rounded(.towardZero) { return try .integer(checkedInteger(result)) }
+        return .number(result)
     }
 
-    internal func multiply(_ left: Any, _ right: Any) throws -> Any {
-        if let l = left as? Int64, let r = right as? Int64 {
+    internal func multiply(_ left: RuntimeValue, _ right: RuntimeValue) throws -> RuntimeValue {
+        if let l = left.int64Value, let r = right.int64Value {
             let (result, overflow) = l.multipliedReportingOverflow(by: r)
             guard !overflow else { throw LiquidError.invalidValue("Integer overflow") }
-            return result
+            return .integer(result)
         }
         let hasFloat = isFloatLike(left) || isFloatLike(right)
         let l = numericValue(left) ?? 0
         let r = numericValue(right) ?? 0
         let binaryResult = l * r
         let result = (hasFloat ? decimalArithmetic(left, right, operation: .multiply, binaryResult: binaryResult) : nil) ?? binaryResult
-        if !hasFloat, result == result.rounded(.towardZero) { return try checkedInteger(result) }
-        return result
+        if !hasFloat, result == result.rounded(.towardZero) { return try .integer(checkedInteger(result)) }
+        return .number(result)
     }
 
-    internal func divide(_ left: Any, _ right: Any) throws -> Any {
+    internal func divide(_ left: RuntimeValue, _ right: RuntimeValue) throws -> RuntimeValue {
         // Integer division when both operands are integers (Shopify behavior: 5/3=1)
-        if let l = left as? Int64, let r = right as? Int64 {
+        if let l = left.int64Value, let r = right.int64Value {
             guard r != 0 else { throw RenderError.divisionByZero() }
             guard !(l == Int64.min && r == -1) else { throw LiquidError.invalidValue("Integer overflow") }
             let quotient = l / r
             let remainder = l % r
-            return remainder != 0 && ((l < 0) != (r < 0)) ? quotient - 1 : quotient
+            return remainder != 0 && ((l < 0) != (r < 0)) ? .integer(quotient - 1) : .integer(quotient)
         }
         // Float division if either operand is actually a Double or float-like string
         let hasFloat = isFloatLike(left) || isFloatLike(right)
         let l = numericValue(left) ?? 0
         let r = numericValue(right) ?? 0
         guard r != 0 else {
-            if hasFloat { return RuntimeNonFinite(value: l / r) }
+            if hasFloat { return .nonFinite(RuntimeNonFinite(value: l / r)) }
             throw RenderError.divisionByZero()
         }
         let result = l / r
         // If neither input was a float, return Int (string coercion case)
         if !hasFloat, result == result.rounded(.towardZero) {
-            return try checkedInteger(result)
+            return try .integer(checkedInteger(result))
         }
-        return result
+        return .number(result)
     }
 
-    internal func modulo(_ left: Any, _ right: Any) throws -> Any {
-        if let l = left as? Int64, let r = right as? Int64 {
+    internal func modulo(_ left: RuntimeValue, _ right: RuntimeValue) throws -> RuntimeValue {
+        if let l = left.int64Value, let r = right.int64Value {
             guard r != 0 else { throw RenderError.divisionByZero() }
-            if l == Int64.min && r == -1 { return Int64(0) }
+            if l == Int64.min && r == -1 { return .integer(Int64(0)) }
             let remainder = l % r
-            return remainder != 0 && ((remainder < 0) != (r < 0)) ? remainder + r : remainder
+            return remainder != 0 && ((remainder < 0) != (r < 0)) ? .integer(remainder + r) : .integer(remainder)
         }
         let hasFloat = isFloatLike(left) || isFloatLike(right)
         let l = numericValue(left) ?? 0
@@ -681,51 +657,51 @@ extension Renderer {
         let binaryResult = remainder != 0 && ((remainder < 0) != (r < 0)) ? remainder + r : remainder
         let result = (hasFloat ? decimalArithmetic(left, right, operation: .modulo, binaryResult: binaryResult) : nil) ?? binaryResult
         if !hasFloat, result == result.rounded(.towardZero) {
-            return try checkedInteger(result)
+            return try .integer(checkedInteger(result))
         }
-        return result
+        return .number(result)
     }
 
     // MARK: - Split Filter (shared implementation)
 
-    internal func applySplitFilter(_ value: Any, separator: Any) -> Any {
+    internal func applySplitFilter(_ value: RuntimeValue, separator: RuntimeValue) -> RuntimeValue {
         let str = stringify(value)
-        if separator is NSNull {
-            return str.isEmpty ? [Any]() : str.unicodeScalars.map { String($0) } as [Any]
+        if separator.isNull {
+            return str.isEmpty ? RuntimeValue.array([]) : .array(str.unicodeScalars.map { .string(String($0)) })
         }
         let sep = stringify(separator)
         if sep.isEmpty {
-            return str.isEmpty ? [Any]() : str.unicodeScalars.map { String($0) } as [Any]
+            return str.isEmpty ? RuntimeValue.array([]) : .array(str.unicodeScalars.map { .string(String($0)) })
         }
         // Ruby's split(" ") splits on ANY whitespace run
         if sep == " " {
             let parts = str.split(omittingEmptySubsequences: true, whereSeparator: { $0.isWhitespace })
-            return parts.map { String($0) } as [Any]
+            return .array(parts.map { .string(String($0)) })
         }
         // Ruby removes trailing empty fields while retaining leading and interior fields.
         var parts = str.components(separatedBy: sep)
         while parts.last?.isEmpty == true { parts.removeLast() }
-        return parts
+        return .array(parts.map(RuntimeValue.string))
     }
 
     // Ruby arrays dispatch equality to each left-hand element. A boxed
     // string can compare equal to a plain string even though the reverse
     // comparison does not, so a symmetric hash key is insufficient here.
-    private func containsBoxedString(_ array: [Any]) throws -> Bool {
+    private func containsBoxedString(_ array: [RuntimeValue]) throws -> Bool {
         for value in array {
             try budget.step()
-            if value is RuntimeHostString { return true }
-            if let child = value as? [Any], try containsBoxedString(child) { return true }
+            if value.isHostString { return true }
+            if let child = value.arrayValue, try containsBoxedString(child) { return true }
         }
         return false
     }
 
-    private func boxedArrayEqual(_ left: [Any], _ right: [Any]) throws -> Bool {
+    private func boxedArrayEqual(_ left: [RuntimeValue], _ right: [RuntimeValue]) throws -> Bool {
         guard left.count == right.count else { return false }
         for (lhs, rhs) in zip(left, right) {
             try budget.step()
-            if let boxed = lhs as? RuntimeHostString {
-                if let other = rhs as? RuntimeHostString {
+            if let boxed = lhs.hostStringValue {
+                if let other = rhs.hostStringValue {
                     if boxed.identity === other.identity { continue }
                     guard let leftText = boxed.value, let rightText = other.value,
                           leftText.utf8.elementsEqual(rightText.utf8) else { return false }
@@ -733,84 +709,84 @@ extension Renderer {
                 }
                 guard let leftText = boxed.value else { return false }
                 let rightText: String
-                if rhs is [Any] || rhs is RuntimeObject || rhs is [String: Any] {
+                if rhs.isArray || rhs.isObject || rhs.isRecord {
                     rightText = try rubyInspect(rhs)
                 } else {
                     rightText = stringifyUnescapedPreservingSafeHTML(rhs)
                 }
                 if !leftText.utf8.elementsEqual(rightText.utf8) { return false }
-            } else if rhs is RuntimeHostString {
+            } else if rhs.isHostString {
                 return false
-            } else if let leftChild = lhs as? [Any] {
-                guard let rightChild = rhs as? [Any], try boxedArrayEqual(leftChild, rightChild) else { return false }
+            } else if let leftChild = lhs.arrayValue {
+                guard let rightChild = rhs.arrayValue, try boxedArrayEqual(leftChild, rightChild) else { return false }
             } else {
-                if rhs is [Any] { return false }
+                if rhs.isArray { return false }
                 if try !isEqual(lhs, rhs) { return false }
             }
         }
         return true
     }
 
-    internal func contains(_ haystack: Any, _ needle: Any) throws -> Bool {
+    internal func contains(_ haystack: RuntimeValue, _ needle: RuntimeValue) throws -> Bool {
         let haystack = systemPrimary(haystack); let needle = systemPrimary(needle)
         // Shopify: contains with false/nil/undefined needle always returns false
-        if needle is Bool || needle is NSNull { return false }
-        if let s = needle as? String, s.isEmpty { return false }  // undefined var
+        if needle.isBool || needle.isNull { return false }
+        if let s = needle.stringValue, s.isEmpty { return false }  // undefined var
 
-        if let str = haystack as? String {
-            return str.range(of: stringify(needle), options: .literal) != nil
+        if let str = haystack.stringValue {
+            return literalContains(str, stringify(needle))
         }
-        if hostSequenceContextEnabled, let sequence = haystack as? RuntimeHostSequence {
+        if hostSequenceContextEnabled, let sequence = haystack.hostSequenceValue {
             return try sequence.values.contains { try isEqual($0, needle) }
         }
-        if let array = haystack as? [Any] {
+        if let array = haystack.arrayValue {
             return try array.contains { try isEqual($0, needle) }
         }
         return false
     }
 
-    internal func getSize(_ value: Any) -> Int64 {
+    internal func getSize(_ value: RuntimeValue) -> Int64 {
         let value = systemPrimary(value)
         return runtimeValueSize(value) ?? dictCount(value)?.liquidInteger ?? 0
     }
 
 
-    internal func getFirst(_ value: Any) -> Any {
+    internal func getFirst(_ value: RuntimeValue) -> RuntimeValue {
         let value = systemPrimary(value)
-        if let string = value as? String { return string.unicodeScalars.first.map(String.init) ?? "" }
-        if let array = value as? [Any], !array.isEmpty {
+        if let string = value.stringValue { return .string(string.unicodeScalars.first.map(String.init) ?? "") }
+        if let array = value.arrayValue, !array.isEmpty {
             return array[0]
         }
         if let pairs = orderedDictPairs(value), let first = pairs.first {
-            return [first.key, first.value] as [Any]
+            return .array([.string(first.key), first.value])
         }
-        return NSNull()
+        return .null
     }
 
-    internal func getLast(_ value: Any) -> Any {
+    internal func getLast(_ value: RuntimeValue) -> RuntimeValue {
         let value = systemPrimary(value)
-        if let string = value as? String { return string.unicodeScalars.last.map(String.init) ?? "" }
-        if let array = value as? [Any], !array.isEmpty {
+        if let string = value.stringValue { return .string(string.unicodeScalars.last.map(String.init) ?? "") }
+        if let array = value.arrayValue, !array.isEmpty {
             return array[array.count - 1]
         }
         return ""
     }
 
-    internal func isNilOrEmpty(_ value: Any) -> Bool {
+    internal func isNilOrEmpty(_ value: RuntimeValue) -> Bool {
         let value = systemPrimary(value)
-        if hostOpaqueContextEnabled, value is RuntimeHostOpaque { return false }
+        if hostOpaqueContextEnabled, value.isHostOpaque { return false }
         switch value {
-        case is NSNull:
+        case .null:
             return true
-        case let str as String:
+        case .string(let str):
             return str.isEmpty
-        case let array as [Any]:
+        case .array(let array):
             return array.isEmpty
-        case let dict as [String: Any]:
+        case .record(let dict):
             return dict.isEmpty
-        case let object as RuntimeObject:
+        case .object(let object):
             return object.isEmpty
-        case let bool as Bool:
+        case .bool(let bool):
             return !bool
         default:
             // Check for empty string representation
@@ -819,33 +795,33 @@ extension Renderer {
         }
     }
 
-    internal func isEmpty(_ value: Any) -> Bool {
+    internal func isEmpty(_ value: RuntimeValue) -> Bool {
         let value = systemPrimary(value)
         switch value {
-        case let string as String: return string.isEmpty
-        case let array as [Any]: return array.isEmpty
-        case let object as RuntimeObject: return object.isEmpty
-        case let object as [String: Any]: return object.isEmpty
+        case .string(let string): return string.isEmpty
+        case .array(let array): return array.isEmpty
+        case .object(let object): return object.isEmpty
+        case .record(let object): return object.isEmpty
         default: return false
         }
     }
 
-    internal func isBlank(_ value: Any) -> Bool {
+    internal func isBlank(_ value: RuntimeValue) -> Bool {
         let value = systemPrimary(value)
-        if let boolean = value as? Bool { return !boolean }
-        if value is NSNull { return true }
-        if let string = value as? String { return string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        if let boolean = value.boolValue { return !boolean }
+        if value.isNull { return true }
+        if let string = value.stringValue { return string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         return isEmpty(value)
     }
 
-    internal func joinSeparator(_ value: Any) throws -> String {
+    internal func joinSeparator(_ value: RuntimeValue) throws -> String {
         let value = systemPrimary(value)
-        if value is RuntimeObject || value is [String: Any] || value is [Any] { return try rubyInspect(value) }
+        if value.isObject || value.isRecord || value.isArray { return try rubyInspect(value) }
         return stringify(value)
     }
 
-    internal func joinArray(_ value: Any, separator: String) throws -> String {
-        guard let array = value as? [Any] else { return try renderStringify(value) }
+    internal func joinArray(_ value: RuntimeValue, separator: String) throws -> String {
+        guard let array = value.arrayValue else { return try renderStringify(value) }
         // Flatten nested arrays before joining (Shopify behavior).
         let flat = flattenArray(array)
         var parts: [String] = []
@@ -854,40 +830,40 @@ extension Renderer {
         return parts.joined(separator: separator)
     }
 
-    internal func compareForSort(_ a: Any, _ b: Any) -> Bool {
+    internal func compareForSort(_ a: RuntimeValue, _ b: RuntimeValue) -> Bool {
         let a = systemPrimary(a); let b = systemPrimary(b)
         // Keep native integers exact instead of rounding through Double.
-        if type(of: a) == Int64.self, type(of: b) == Int64.self,
-           let left = a as? Int64, let right = b as? Int64 { return left < right }
-        if type(of: a) == Int64.self, type(of: b) == Double.self,
-           let left = a as? Int64, let right = b as? Double,
+        if a.isInteger, b.isInteger,
+           let left = a.int64Value, let right = b.int64Value { return left < right }
+        if a.isInteger, b.isDouble,
+           let left = a.int64Value, let right = b.doubleValue,
            let order = compareInteger(left, toFiniteDouble: right) { return order < 0 }
-        if type(of: a) == Double.self, type(of: b) == Int64.self,
-           let left = a as? Double, let right = b as? Int64,
+        if a.isDouble, b.isInteger,
+           let left = a.doubleValue, let right = b.int64Value,
            let order = compareInteger(right, toFiniteDouble: left) { return order > 0 }
         // Other admitted numeric representations keep their existing behavior.
         if let na = numericValue(a), let nb = numericValue(b),
-           (a is Int64 || a is Double), (b is Int64 || b is Double) {
+           (a.isInteger || a.isDouble), (b.isInteger || b.isDouble) {
             return na < nb
         }
         return stringify(a) < stringify(b)
     }
 
-    internal func compareForSortNatural(_ a: Any, _ b: Any) throws -> Bool {
+    internal func compareForSortNatural(_ a: RuntimeValue, _ b: RuntimeValue) throws -> Bool {
         let a = systemPrimary(a); let b = systemPrimary(b)
-        if a is NSNull { return false }
-        if b is NSNull { return true }
-        func sortString(_ value: Any) throws -> String {
-            if value is RuntimeObject || value is [String: Any] || value is [Any] { return try rubyInspect(value) }
+        if a.isNull { return false }
+        if b.isNull { return true }
+        func sortString(_ value: RuntimeValue) throws -> String {
+            if value.isObject || value.isRecord || value.isArray { return try rubyInspect(value) }
             return stringifyUnescaped(value)
         }
         return try sortString(a).lowercased() < sortString(b).lowercased()
     }
 
-    internal func flattenArray(_ array: [Any]) -> [Any] {
-        var result: [Any] = []
+    internal func flattenArray(_ array: [RuntimeValue]) -> [RuntimeValue] {
+        var result: [RuntimeValue] = []
         for item in array {
-            if let nested = systemPrimary(item) as? [Any] {
+            if let nested = systemPrimary(item).arrayValue {
                 result.append(contentsOf: flattenArray(nested))
             } else {
                 result.append(item)
@@ -896,67 +872,55 @@ extension Renderer {
         return result
     }
 
-    internal func reverseValue(_ value: Any) -> Any {
+    internal func reverseValue(_ value: RuntimeValue) -> RuntimeValue {
         let value = systemPrimary(value)
-        if let array = value as? [Any] {
-            return Array(array.reversed())
+        if let array = value.arrayValue {
+            return .array(Array(array.reversed()))
         }
         return value
     }
 
-    internal func sortValue(_ value: Any) -> Any {
+    internal func sortValue(_ value: RuntimeValue) -> RuntimeValue {
         let value = systemPrimary(value)
-        if let array = value as? [Any] {
-            return array.sorted { compareForSort($0, $1) }
+        if let array = value.arrayValue {
+            return .array(array.sorted { compareForSort($0, $1) })
         }
         return value
     }
 
-    internal func roundNumber(_ value: Any, precision: Int) -> Any {
-        if value is Bool { return Int64(0) }
+    internal func roundNumber(_ value: RuntimeValue, precision: Int) -> RuntimeValue {
+        if value.isBool { return .integer(Int64(0)) }
         let num: Double
         switch value {
-        case let d as Double: num = d
-        case let i as Int64: if precision >= 0 { return i } else { num = Double(i) }
-        case let n as NSNumber: num = n.doubleValue
+        case .number(let d): num = d
+        case .integer(let i): if precision >= 0 { return .integer(i) } else { num = Double(i) }
         default:
-            guard let n = numericValue(value) else { return Int64(0) }
+            guard let n = numericValue(value) else { return .integer(Int64(0)) }
             num = n
         }
         let result = roundedDouble(num, precision: precision)
-        if precision <= 0, let integer = Int64(exactly: result) { return integer }
-        return result
+        if precision <= 0, let integer = Int64(exactly: result) { return .integer(integer) }
+        return .number(result)
     }
 
     @inline(__always)
-    internal func renderRoundedValueFast(_ value: Any, precision: Int) -> String {
-        if value is Bool { return "0" }
+    internal func renderRoundedValueFast(_ value: RuntimeValue, precision: Int) -> String {
+        if value.isBool { return "0" }
         switch value {
-        case let num as Double:
+        case .number(let num):
             return stringifyRoundedDouble(roundedDouble(num, precision: precision))
-        case let num as Int64:
+        case .integer(let num):
             return precision >= 0
                 ? String(num)
                 : stringifyRoundedDouble(roundedDouble(Double(num), precision: precision))
-        case let number as NSNumber:
-            let doubleValue = number.doubleValue
-            if precision >= 0, doubleValue.rounded(.towardZero) == doubleValue {
-                return String(number.intValue)
-            }
-            return stringifyRoundedDouble(roundedDouble(doubleValue, precision: precision))
-        case let string as String:
+        case .string(let string):
             guard let num = Double(string) else {
-                return stringify(string)
+                return stringify(.string(string))
             }
             return stringifyRoundedDouble(roundedDouble(num, precision: precision))
-        case let inline as InlineString:
-            guard let num = Double(inline.string) else {
-                return stringify(inline)
-            }
-            return stringifyRoundedDouble(roundedDouble(num, precision: precision))
-        case let safeHTML as SafeHTML:
+        case .safeHTML(let safeHTML):
             guard let num = Double(safeHTML.value) else {
-                return stringify(safeHTML)
+                return stringify(.safeHTML(safeHTML))
             }
             return stringifyRoundedDouble(roundedDouble(num, precision: precision))
         default:
@@ -991,7 +955,7 @@ extension Renderer {
         return (num * multiplier).rounded() / multiplier
     }
 
-    internal func getProperty(from object: Any, key: String) -> Any? {
+    internal func getProperty(from object: RuntimeValue, key: String) -> RuntimeValue? {
         let object = systemPrimary(object)
         // This is a simplified implementation
         // In a full implementation, you'd use Mirror or KVC

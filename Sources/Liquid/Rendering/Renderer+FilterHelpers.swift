@@ -81,66 +81,66 @@ extension Renderer {
         return slug.trimmingCharacters(in: CharacterSet(charactersIn: "-"))
     }
 
-    internal func compactArray(_ value: Any, key: String? = nil) -> Any {
+    internal func compactArray(_ value: RuntimeValue, key: String? = nil) -> RuntimeValue {
         // Non-array: wrap as single-element array (Shopify behavior)
-        let array: [Any]
-        if let arr = value as? [Any] { array = arr }
-        else if value is NSNull { return [Any]() }
-        else if let s = value as? String, s.isEmpty { return [Any]() }
+        let array: [RuntimeValue]
+        if let arr = value.arrayValue { array = arr }
+        else if value.isNull { return RuntimeValue.array([]) }
+        else if let s = value.stringValue, s.isEmpty { return RuntimeValue.array([]) }
         else { array = [value] }
 
         if let key {
             // compact('key'): remove items where item[key] is nil
-            return array.filter { item in
-                if boxedStringContextEnabled && item is RuntimeHostString { return false }
-                if hostOpaqueContextEnabled && item is RuntimeHostOpaque { return getObjectProperty(item, key: key) != nil }
+            return .array(array.filter { item in
+                if boxedStringContextEnabled && item.isHostString { return false }
+                if hostOpaqueContextEnabled && item.isHostOpaque { return getObjectProperty(item, key: key) != nil }
                 guard isDictLike(item) else { return true }
                 guard let val = dictValue(item, forKey: key) else { return false }
-                return !(systemPrimary(val) is NSNull)
-            }
+                return !(systemPrimary(val).isNull)
+            })
         }
 
-        return array.compactMap { item -> Any? in
-            if boxedStringContextEnabled && item is RuntimeHostString { return item }
-            if systemPrimary(item) is NSNull { return nil }
+        return .array(array.compactMap { item -> RuntimeValue? in
+            if boxedStringContextEnabled && item.isHostString { return item }
+            if systemPrimary(item).isNull { return nil }
             return item
-        }
+        })
     }
 
-    internal func uniqueArray(_ value: Any, key: String? = nil) throws -> Any {
-        guard let array = value as? [Any] else { return value }
+    internal func uniqueArray(_ value: RuntimeValue, key: String? = nil) throws -> RuntimeValue {
+        guard let array = value.arrayValue else { return value }
         var seen = Set<RuntimeEqualityKey>()
-        var unique: [Any] = []
+        var unique: [RuntimeValue] = []
         let items = flattenArray(array)
-        let hasBoxedStrings = boxedStringContextEnabled && items.contains { $0 is RuntimeHostString }
+        let hasBoxedStrings = boxedStringContextEnabled && items.contains { $0.isHostString }
         for item in items {
             try budget.step()
-            let selected: Any
+            let selected: RuntimeValue
             if let key, hasBoxedStrings {
                 let primary = systemPrimary(item)
-                if primary is NSNull { return NSNull() }
-                if let string = primary as? String {
-                    selected = string.range(of: key, options: .literal) == nil ? NSNull() : key as Any
+                if primary.isNull { return .null }
+                if let string = primary.stringValue {
+                    selected = string.range(of: key, options: .literal) == nil ? .null : .string(key)
                 } else {
-                    selected = dictValue(item, forKey: key) ?? NSNull()
+                    selected = dictValue(item, forKey: key) ?? .null
                 }
-            } else if hostOpaqueContextEnabled, item is RuntimeHostOpaque, let key {
-                selected = getObjectProperty(item, key: key) ?? NSNull()
+            } else if hostOpaqueContextEnabled, item.isHostOpaque, let key {
+                selected = getObjectProperty(item, key: key) ?? .null
             } else {
-                selected = key.map { dictValue(item, forKey: $0) ?? NSNull() } ?? item
+                selected = key.map { dictValue(item, forKey: $0) ?? .null } ?? item
             }
             guard let identity = RuntimeEqualityKey.make(selected) else { throw LiquidError.invalidValue("Unsupported value for uniq") }
             if seen.insert(identity).inserted { unique.append(item) }
         }
-        return unique
+        return .array(unique)
     }
 
-    internal func formatDate(_ value: Any, format: String) throws -> Any {
+    internal func formatDate(_ value: RuntimeValue, format: String) throws -> RuntimeValue {
         guard !format.isEmpty else { return value }
         let date: LiquidDate
-        if let integer = value as? Int64 {
+        if let integer = value.int64Value {
             date = try LiquidDate(seconds: integer)
-        } else if let text = value as? String {
+        } else if let text = value.stringValue {
             if text.lowercased() == "now" || text.lowercased() == "today" {
                 date = try LiquidDate.from(referenceTime)
             } else if !text.isEmpty && text.utf8.allSatisfy({ (48...57).contains($0) }) {
@@ -150,118 +150,112 @@ extension Renderer {
                 date = parsed
             } else { return value }
         } else { return value }
-        return try renderStrftime(format, date: date, budget: budget)
+        return try .string(renderStrftime(format, date: date, budget: budget))
     }
 
-    internal func whereFilter(_ value: Any, args: [Any]) throws -> Any {
+    internal func whereFilter(_ value: RuntimeValue, args: [RuntimeValue]) throws -> RuntimeValue {
         // where filter: filters an array to elements where a property equals a value
         // Usage: {{ products | where: 'available', true }}
         // Usage: {{ products | where: 'title' }}  (truthy check)
-        let array: [Any]
-        if let items = value as? [Any] { array = items }
-        else if isDictLike(value) || value is String { array = [value] }
-        else if value is NSNull { return value }
-        else { throw RenderError.typeError(expected: "array", actual: "\(type(of: value))", operation: "where") }
+        let array: [RuntimeValue]
+        if let items = value.arrayValue { array = items }
+        else if isDictLike(value) || value.isString { array = [value] }
+        else if value.isNull { return value }
+        else { throw RenderError.typeError(expected: "array", actual: "\(value.legacyTypeName)", operation: "where") }
         guard args.count >= 1 else { return value }
 
         let property = stringify(args[0])
         // Ruby treats nil as an omitted target, but an empty string is a target.
-        let targetArg: Any? = args.count >= 2 ? args[1] : nil
-        let hasTarget = targetArg != nil && !(targetArg is NSNull)
-        var selected: [Any] = []
+        let targetArg: RuntimeValue? = args.count >= 2 ? args[1] : nil
+        let hasTarget = targetArg != nil && !(targetArg.isNull)
+        var selected: [RuntimeValue] = []
         for item in array {
             try Task.checkCancellation()
-            let itemValue: Any?
-            if boxedStringContextEnabled && item is RuntimeHostString {
+            let itemValue: RuntimeValue?
+            if boxedStringContextEnabled && item.isHostString {
                 itemValue = nil
-            } else if let string = systemPrimary(item) as? String {
-                itemValue = property.isEmpty || string.range(of: property, options: .literal) != nil ? property : nil
+            } else if let string = systemPrimary(item).stringValue {
+                itemValue = property.isEmpty || string.range(of: property, options: .literal) != nil ? .string(property) : nil
             } else {
                 itemValue = getObjectProperty(item, key: property)
             }
             if hasTarget {
                 if areValuesEqual(itemValue, targetArg) { selected.append(item) }
-            } else if let itemValue, !(itemValue is NSNull), isTruthy(itemValue) {
+            } else if let itemValue, !(itemValue.isNull), isTruthy(itemValue) {
                 selected.append(item)
             }
         }
-        return selected
+        return .array(selected)
     }
 
-    internal func mapFilter(_ value: Any, args: [Any]) throws -> Any {
+    internal func mapFilter(_ value: RuntimeValue, args: [RuntimeValue]) throws -> RuntimeValue {
         // map filter: extracts a property from each element in an array
         // Usage: {{ products | map: 'title' }}
         // Hash input: wrap as single-element array
-        let array: [Any]
-        if let arr = value as? [Any] {
+        let array: [RuntimeValue]
+        if let arr = value.arrayValue {
             // Flatten nested arrays (Shopify behavior)
-            array = arr.flatMap { item -> [Any] in
-                if let nested = systemPrimary(item) as? [Any] { return nested }
+            array = arr.flatMap { item -> [RuntimeValue] in
+                if let nested = systemPrimary(item).arrayValue { return nested }
                 return [item]
             }
-        } else if isDictLike(value) || value is RuntimeSelf || value is String {
+        } else if isDictLike(value) || value.isSelf || value.isString {
             array = [value]
-        } else if value is NSNull {
-            return [Any]()
+        } else if value.isNull {
+            return RuntimeValue.array([])
         } else {
-            throw RenderError.typeError(expected: "array", actual: "\(type(of: value))", operation: "map")
+            throw RenderError.typeError(expected: "array", actual: "\(value.legacyTypeName)", operation: "map")
         }
         guard let property = args.first else { return value }
 
         let propertyName = stringify(property)
         // Each element must be a hash/object — Shopify throws for non-objects
-        var result: [Any] = []
+        var result: [RuntimeValue] = []
         result.reserveCapacity(array.count)
         for item in array {
-            if hostOpaqueContextEnabled && item is RuntimeHostOpaque {
-                result.append(ScalarKey(propertyName) == ScalarKey("to_liquid") ? item : NSNull())
-            } else if boxedStringContextEnabled && item is RuntimeHostString {
-                result.append(propertyName == "to_liquid" ? item : NSNull())
-            } else if let selfValue = item as? RuntimeSelf {
-                result.append(selfValue.lookup(propertyName) ?? NSNull())
+            if hostOpaqueContextEnabled && item.isHostOpaque {
+                result.append(ScalarKey(propertyName) == ScalarKey("to_liquid") ? item : .null)
+            } else if boxedStringContextEnabled && item.isHostString {
+                result.append(propertyName == "to_liquid" ? item : .null)
+            } else if let selfValue = item.selfValue {
+                result.append(selfValue.lookup(propertyName) ?? .null)
             } else if isDictLike(item) {
-                result.append(dictValue(item, forKey: propertyName) as Any? ?? NSNull())
-            } else if systemPrimary(item) is [Any] {
+                result.append(dictValue(item, forKey: propertyName) as RuntimeValue? ?? .null)
+            } else if systemPrimary(item).isArray {
                 // Empty arrays or nested arrays are not objects
                 throw RenderError.typeError(expected: "hash", actual: "array", operation: "map")
-            } else if systemPrimary(item) is NSNull {
-                result.append(NSNull())
-            } else if let string = systemPrimary(item) as? String {
-                result.append(string.range(of: propertyName, options: .literal) == nil ? NSNull() : propertyName as Any)
-            } else if systemPrimary(item) is Int64 || systemPrimary(item) is Double || systemPrimary(item) is Bool {
-                throw RenderError.typeError(expected: "hash", actual: "\(type(of: item))", operation: "map")
+            } else if systemPrimary(item).isNull {
+                result.append(.null)
+            } else if let string = systemPrimary(item).stringValue {
+                result.append(string.range(of: propertyName, options: .literal) == nil ? .null : .string(propertyName))
+            } else if systemPrimary(item).isInteger || systemPrimary(item).isDouble || systemPrimary(item).isBool {
+                throw RenderError.typeError(expected: "hash", actual: "\(item.legacyTypeName)", operation: "map")
             } else {
-                result.append(getObjectProperty(item, key: propertyName) ?? NSNull())
+                result.append(getObjectProperty(item, key: propertyName) ?? .null)
             }
         }
-        return result
+        return .array(result)
     }
 
-    internal func getObjectProperty(_ object: Any, key: String) -> Any? {
-        if hostOpaqueContextEnabled && object is RuntimeHostOpaque { return ScalarKey(key) == ScalarKey("to_liquid") ? object : nil }
-        if boxedStringContextEnabled && object is RuntimeHostString { return nil }
+    internal func getObjectProperty(_ object: RuntimeValue, key: String) -> RuntimeValue? {
+        if hostOpaqueContextEnabled && object.isHostOpaque { return ScalarKey(key) == ScalarKey("to_liquid") ? object : nil }
+        if boxedStringContextEnabled && object.isHostString { return nil }
         let object = systemPrimary(object)
         // Handle different object types
         if let val = dictValue(object, forKey: key) { return val }
         else if isDictLike(object) { return nil }
- else if let safeHTML = object as? SafeHTML {
-            return getObjectProperty(safeHTML.value, key: key)
+ else if let safeHTML = object.safeHTMLValue {
+            return getObjectProperty(.string(safeHTML.value), key: key)
         }
         // For other types, use Mirror reflection
-        let mirror = Mirror(reflecting: object)
-        for child in mirror.children {
-            if child.label == key {
-                return child.value
-            }
-        }
-        return nil
+        return object.reflectedChild(key)
     }
 
-    internal func areValuesEqual(_ a: Any?, _ b: Any?) -> Bool {
+    internal func areValuesEqual(_ a: RuntimeValue?, _ b: RuntimeValue?) -> Bool {
         let a = a.map { systemPrimary($0) }; let b = b.map { systemPrimary($0) }
         // Handle nil/NSNull — treat Swift nil and NSNull as equivalent
-        let aIsNil = a == nil || a is NSNull
-        let bIsNil = b == nil || b is NSNull
+        let aIsNil = a == nil || a.isNull
+        let bIsNil = b == nil || b.isNull
         if aIsNil && bIsNil { return true }
         if aIsNil || bIsNil { return false }
 
@@ -269,8 +263,8 @@ extension Renderer {
         let valueA = a!
         let valueB = b!
         if hostOpaqueContextEnabled {
-            if let lhs = valueA as? RuntimeHostOpaque, let rhs = valueB as? RuntimeHostOpaque { return lhs.identity === rhs.identity }
-            if valueA is RuntimeHostOpaque || valueB is RuntimeHostOpaque { return false }
+            if let lhs = valueA.hostOpaqueValue, let rhs = valueB.hostOpaqueValue { return lhs.identity === rhs.identity }
+            if valueA.isHostOpaque || valueB.isHostOpaque { return false }
         }
 
         // Compare based on types
@@ -283,10 +277,8 @@ extension Renderer {
             return doubleA == doubleB
         case let (boolA as Bool, boolB as Bool):
             return boolA == boolB
-        case (is NSNull, is NSNull):
+        case (.null, .null):
             return true
-        case let (numA as NSNumber, numB as NSNumber):
-            return numA == numB
         case let (dateA as Date, dateB as Date):
             return dateA == dateB
         default:
@@ -295,10 +287,10 @@ extension Renderer {
         }
     }
 
-    internal func sortFilter(_ value: Any, args: [Any]) throws -> Any {
+    internal func sortFilter(_ value: RuntimeValue, args: [RuntimeValue]) throws -> RuntimeValue {
         // sort filter: sorts an array by a property or by the elements themselves
         // Usage: {{ products | sort }} or {{ products | sort: 'price' }}
-        guard let array = value as? [Any] else { return value }
+        guard let array = value.arrayValue else { return value }
 
         // Resolve property name — treat nil/empty (undefined var) as no property
         let propertyName: String? = {
@@ -308,50 +300,53 @@ extension Renderer {
         }()
 
         if let propertyName {
-            return array.sorted { a, b in
-                let aValue = getObjectProperty(a, key: propertyName)
-                let bValue = getObjectProperty(b, key: propertyName)
+            // Each element's sort key is looked up once instead of once per
+            // comparison; the stable sort sees the same keys in the same order.
+            let keyed = array.map { (element: $0, key: getObjectProperty($0, key: propertyName)) }
+            return .array(keyed.sorted { a, b in
+                let aValue = a.key
+                let bValue = b.key
                 if aValue == nil && bValue == nil { return false }
                 if aValue == nil { return false }
                 if bValue == nil { return true }
                 let left = aValue!, right = bValue!
-                if let a = left as? Int64, let b = right as? Int64 { return a < b }
+                if let a = left.int64Value, let b = right.int64Value { return a < b }
                 // Preserve exact native integers when the other key is a finite
                 // native Double. Other property types retain their existing path.
-                if type(of: left) == Int64.self, type(of: right) == Double.self,
-                   let a = left as? Int64, let b = right as? Double,
+                if left.isInteger, right.isDouble,
+                   let a = left.int64Value, let b = right.doubleValue,
                    let order = compareInteger(a, toFiniteDouble: b) { return order < 0 }
-                if type(of: left) == Double.self, type(of: right) == Int64.self,
-                   let a = left as? Double, let b = right as? Int64,
+                if left.isDouble, right.isInteger,
+                   let a = left.doubleValue, let b = right.int64Value,
                    let order = compareInteger(b, toFiniteDouble: a) { return order > 0 }
-                if (left is Int64 || left is Double), (right is Int64 || right is Double),
+                if (left.isInteger || left.isDouble), (right.isInteger || right.isDouble),
                    let a = numericValue(left), let b = numericValue(right) { return a < b }
                 return stringify(left) < stringify(right)
-            }
+            }.map(\.element))
         } else {
             var primitiveKinds = Set<Int>()
             var booleans = Set<Bool>()
             for item in array {
-                if let boolean = item as? Bool { primitiveKinds.insert(2); booleans.insert(boolean) }
-                else if item is String { primitiveKinds.insert(1) }
-                else if item is Int64 || item is Double { primitiveKinds.insert(0) }
+                if let boolean = item.boolValue { primitiveKinds.insert(2); booleans.insert(boolean) }
+                else if item.isString { primitiveKinds.insert(1) }
+                else if item.isInteger || item.isDouble { primitiveKinds.insert(0) }
             }
             if primitiveKinds.count > 1 || booleans.count > 1 {
                 throw RenderError.custom("cannot sort values of incompatible types")
             }
             // Check for incompatible mixed complex/primitive types
-            let hasComplex = array.contains { isDictLike($0) || systemPrimary($0) is [Any] }
-            let hasPrimitive = array.contains { let v = systemPrimary($0); return v is String || v is Int64 || v is Double || v is Bool }
+            let hasComplex = array.contains { isDictLike($0) || systemPrimary($0).isArray }
+            let hasPrimitive = array.contains { let v = systemPrimary($0); return v.isString || v.isInteger || v.isDouble || v.isBool }
             if hasComplex && hasPrimitive {
                 throw RenderError.typeError(expected: "homogeneous array", actual: "mixed complex/primitive types", operation: "sort")
             }
-            return array.sorted { compareForSort($0, $1) }
+            return .array(array.sorted { compareForSort($0, $1) })
         }
     }
 
-    internal func sortNaturalFilter(_ value: Any, args: [Any]) throws -> Any {
+    internal func sortNaturalFilter(_ value: RuntimeValue, args: [RuntimeValue]) throws -> RuntimeValue {
         // sort_natural: case-insensitive sort, items without key go to end
-        guard let array = value as? [Any] else { return value }
+        guard let array = value.arrayValue else { return value }
 
         let propertyName: String? = {
             guard let arg = args.first else { return nil }
@@ -360,26 +355,26 @@ extension Renderer {
         }()
 
         if let propertyName {
-            return try array.sorted { a, b in
-                try compareForSortNatural(getObjectProperty(a, key: propertyName) ?? NSNull(),
-                                          getObjectProperty(b, key: propertyName) ?? NSNull())
-            }
+            return try .array(array.sorted { a, b in
+                try compareForSortNatural(getObjectProperty(a, key: propertyName) ?? .null,
+                                          getObjectProperty(b, key: propertyName) ?? .null)
+            })
         } else {
-            return try array.sorted { try compareForSortNatural($0, $1) }
+            return try .array(array.sorted { try compareForSortNatural($0, $1) })
         }
     }
 
-    internal func sumValues(_ value: Any, property: String? = nil) throws -> Any {
-        guard let array = value as? [Any] else {
-            if let integer = value as? Int64 { return integer }
-            guard let number = numericValue(value) else { return Int64(0) }
-            if let string = value as? String {
-                if let integer = Int64(string) { return integer }
-                if !string.contains(".") || Double(string) == nil { return try checkedInteger(number) }
+    internal func sumValues(_ value: RuntimeValue, property: String? = nil) throws -> RuntimeValue {
+        guard let array = value.arrayValue else {
+            if let integer = value.int64Value { return .integer(integer) }
+            guard let number = numericValue(value) else { return .integer(Int64(0)) }
+            if let string = value.stringValue {
+                if let integer = Int64(string) { return .integer(integer) }
+                if !string.contains(".") || Double(string) == nil { return try .integer(checkedInteger(number)) }
             }
-            return number
+            return .number(number)
         }
-        var result: Any = Int64(0)
+        var result: RuntimeValue = .integer(0)
         // Ruby Liquid converts Float inputs to decimal before summing and only
         // converts back to Float once at the end. Keep the existing arithmetic
         // path as a fallback when Foundation cannot represent an exact sum.
@@ -388,28 +383,28 @@ extension Renderer {
         var hasFloat = false
         for item in flattenArray(array) {
             try budget.step()
-            let target: Any
+            let target: RuntimeValue
             if let property {
                 guard isDictLike(item) else { throw RenderError.typeError(expected: "hash", actual: "value", operation: "sum") }
-                target = dictValue(item, forKey: property) ?? Int64(0)
+                target = dictValue(item, forKey: property) ?? .integer(Int64(0))
             } else { target = item }
             let primary = systemPrimary(target)
-            let number: Any?
-            if primary is Int64 || primary is Double { number = primary }
-            else if let text = primary as? String {
-                if let integer = Int64(text) { number = integer }
-                else { number = Double(text) }
+            let number: RuntimeValue?
+            if primary.isInteger || primary.isDouble { number = primary }
+            else if let text = primary.stringValue {
+                if let integer = Int64(text) { number = .integer(integer) }
+                else { number = Double(text).map(RuntimeValue.number) }
             } else { number = nil }
             guard let number else { continue }
             result = try add(result, number)
-            if number is Double { hasFloat = true }
+            if number.isDouble { hasFloat = true }
             if decimalExact {
                 let text: String
-                if let integer = number as? Int64 { text = String(integer) }
-                else if let floating = number as? Double, floating.isFinite { text = String(floating) }
+                if let integer = number.int64Value { text = String(integer) }
+                else if let floating = number.doubleValue, floating.isFinite { text = String(floating) }
                 else { decimalExact = false; continue }
                 if var operand = Decimal(string: text, locale: Locale(identifier: "en_US_POSIX")) {
-                    if let floating = number as? Double,
+                    if let floating = number.doubleValue,
                        Double(NSDecimalNumber(decimal: operand).stringValue) != floating {
                         decimalExact = false
                         continue
@@ -423,15 +418,15 @@ extension Renderer {
             }
         }
         if hasFloat && decimalExact, let value = Double(NSDecimalNumber(decimal: decimalResult).stringValue), value.isFinite {
-            return value
+            return .number(value)
         }
         return result
     }
 
-    internal func jsonEncode(_ value: Any) throws -> Any {
+    internal func jsonEncode(_ value: RuntimeValue) throws -> RuntimeValue {
         // Handle scalar types that need special JSON encoding
         switch value {
-        case let str as String:
+        case .string(let str):
             // Strings need to be quoted to be valid JSON
             let escaped = str
                 .replacingOccurrences(of: "\\", with: "\\\\")
@@ -440,16 +435,16 @@ extension Renderer {
                 .replacingOccurrences(of: "\r", with: "\\r")
                 .replacingOccurrences(of: "\t", with: "\\t")
                 .replacingOccurrences(of: "/", with: "\\/")
-            return SafeHTML("\"\(escaped)\"")
-        case let bool as Bool:
-            return SafeHTML(bool ? "true" : "false")
-        case let int as Int64:
-            return SafeHTML(String(int))
-        case let double as Double:
-            return SafeHTML(String(double))
-        case is NSNull:
-            return SafeHTML("null")
-        case let safeHTML as SafeHTML:
+            return .safeHTML(SafeHTML("\"\(escaped)\""))
+        case .bool(let bool):
+            return .safeHTML(SafeHTML(bool ? "true" : "false"))
+        case .integer(let int):
+            return .safeHTML(SafeHTML(String(int)))
+        case .number(let double):
+            return .safeHTML(SafeHTML(String(double)))
+        case .null:
+            return .safeHTML(SafeHTML("null"))
+        case .safeHTML(let safeHTML):
             // SafeHTML wraps a string value - extract it and treat as string
             let stringValue = String(describing: safeHTML.value)
             let escaped = stringValue
@@ -459,11 +454,11 @@ extension Renderer {
                 .replacingOccurrences(of: "\r", with: "\\r")
                 .replacingOccurrences(of: "\t", with: "\\t")
                 .replacingOccurrences(of: "/", with: "\\/")
-            return SafeHTML("\"\(escaped)\"")
+            return .safeHTML(SafeHTML("\"\(escaped)\""))
         case let date as Date:
             // Encode date as ISO8601 string
             let dateStr = ISO8601DateFormatter().string(from: date)
-            return SafeHTML("\"\(dateStr)\"")
+            return .safeHTML(SafeHTML("\"\(dateStr)\""))
         default:
             // For arrays and objects, use JSONSerialization
             let jsonValue = convertToJSONCompatible(value)
@@ -471,38 +466,38 @@ extension Renderer {
             guard let jsonString = String(data: data, encoding: .utf8) else {
                 throw RenderError.filterError("json", underlying: "Failed to encode value as JSON")
             }
-            return SafeHTML(jsonString)
+            return .safeHTML(SafeHTML(jsonString))
         }
     }
 
-    internal func convertToJSONCompatible(_ value: Any) -> Any {
+    internal func convertToJSONCompatible(_ value: RuntimeValue) -> RuntimeValue {
         switch value {
-        case let array as [Any]:
-            return array.map { convertToJSONCompatible($0) }
-        case let dict as [String: Any]:
-            return dict.mapValues { convertToJSONCompatible($0) }
-        case let ordered as RuntimeObject:
-            var result: [String: Any] = [:]
+        case .array(let array):
+            return .array(array.map { convertToJSONCompatible($0) })
+        case .record(let dict):
+            return .record(dict.mapValues { convertToJSONCompatible($0) })
+        case .object(let ordered):
+            var result: [String: RuntimeValue] = [:]
             for (key, val) in ordered {
                 result[key] = convertToJSONCompatible(val)
             }
-            return result
-        case let safeHTML as SafeHTML:
-            return safeHTML.value
-        case is NSNull:
-            return NSNull()
+            return .record(result)
+        case .safeHTML(let safeHTML):
+            return .string(safeHTML.value)
+        case .null:
+            return .null
         case let date as Date:
-            return ISO8601DateFormatter().string(from: date)
-        case let bool as Bool:
-            return bool
-        case let num as Double:
-            return num
-        case let num as Int64:
-            return num
-        case let str as String:
-            return str
+            return .string(ISO8601DateFormatter().string(from: date))
+        case .bool(let bool):
+            return .bool(bool)
+        case .number(let num):
+            return .number(num)
+        case .integer(let num):
+            return .integer(num)
+        case .string(let str):
+            return .string(str)
         default:
-            return String(describing: value)
+            return .string(String(describing: value.legacyBoxed))
         }
     }
 

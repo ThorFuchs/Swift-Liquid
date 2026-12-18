@@ -105,18 +105,18 @@ extension Renderer {
     @inline(__always)
     internal func buildForloopObject(
         index: Int, lastIndex: Int, itemCount: Int,
-        name: String, parentForloop: Any?
-    ) -> [String: Any] {
+        name: String, parentForloop: RuntimeValue?
+    ) -> [String: RuntimeValue] {
         // Loop positions are native counts; the record exposes them as Liquid integers.
-        var forloop: [String: Any] = [
-            "index": (index + 1).liquidInteger,
-            "index0": index.liquidInteger,
-            "first": index == 0,
-            "last": index == lastIndex,
-            "length": itemCount.liquidInteger,
-            "rindex": (itemCount - index).liquidInteger,
-            "rindex0": (lastIndex - index).liquidInteger,
-            "name": name,
+        var forloop: [String: RuntimeValue] = [
+            "index": .integer((index + 1).liquidInteger),
+            "index0": .integer(index.liquidInteger),
+            "first": .bool(index == 0),
+            "last": .bool(index == lastIndex),
+            "length": .integer(itemCount.liquidInteger),
+            "rindex": .integer((itemCount - index).liquidInteger),
+            "rindex0": .integer((lastIndex - index).liquidInteger),
+            "name": .string(name),
         ]
         if let parentForloop {
             forloop["parentloop"] = parentForloop
@@ -125,7 +125,7 @@ extension Renderer {
     }
 
     @inline(__always)
-    internal func captureParentForloop(needsForloopObject: Bool) -> Any? {
+    internal func captureParentForloop(needsForloopObject: Bool) -> RuntimeValue? {
         guard needsForloopObject else { return nil }
         if context.getVariable("__render_forloop__") != nil { return nil }
         return context.getVariable("forloop")
@@ -135,20 +135,20 @@ extension Renderer {
     internal func buildTablerowloopObject(
         index: Int, lastIndex: Int, itemCount: Int,
         colIndex: Int, columnCount: Int, rowIndex: Int
-    ) -> [String: Any] {
+    ) -> [String: RuntimeValue] {
         [
-            "col": (colIndex + 1).liquidInteger,
-            "col0": colIndex.liquidInteger,
-            "col_first": colIndex == 0,
-            "col_last": colIndex == columnCount - 1,
-            "first": index == 0,
-            "last": index == lastIndex,
-            "index": (index + 1).liquidInteger,
-            "index0": index.liquidInteger,
-            "length": itemCount.liquidInteger,
-            "rindex": (itemCount - index).liquidInteger,
-            "rindex0": (lastIndex - index).liquidInteger,
-            "row": (rowIndex + 1).liquidInteger,
+            "col": .integer((colIndex + 1).liquidInteger),
+            "col0": .integer(colIndex.liquidInteger),
+            "col_first": .bool(colIndex == 0),
+            "col_last": .bool(colIndex == columnCount - 1),
+            "first": .bool(index == 0),
+            "last": .bool(index == lastIndex),
+            "index": .integer((index + 1).liquidInteger),
+            "index0": .integer(index.liquidInteger),
+            "length": .integer(itemCount.liquidInteger),
+            "rindex": .integer((itemCount - index).liquidInteger),
+            "rindex0": .integer((lastIndex - index).liquidInteger),
+            "row": .integer((rowIndex + 1).liquidInteger),
         ]
     }
 
@@ -156,7 +156,7 @@ extension Renderer {
 
     internal func renderFor(variable: InlineString, collection: LiquidExpression, body: [ASTNode], empty: [ASTNode]?, params: ForParams) async throws -> String {
         let rawCollection = try await evaluateExpression(collection)
-        let collectionValue = boxedStringContextEnabled && rawCollection is RuntimeHostString ? NSNull() : systemPrimary(rawCollection)
+        let collectionValue = boxedStringContextEnabled && rawCollection.isHostString ? .null : systemPrimary(rawCollection)
         let forloopName = "\(variable.string)-\(expressionToPath(collection))"
 
         // Build collection key for offset:continue tracking
@@ -164,18 +164,18 @@ extension Renderer {
         let collectionKey = "__for_continue_\(variable.string)_\(String(describing: collection))"
 
         // Convert collection to array (full, unsliced)
-        var fullItems: [Any] = []
-        if hostSequenceContextEnabled, let sequence = collectionValue as? RuntimeHostSequence {
+        var fullItems: [RuntimeValue] = []
+        if hostSequenceContextEnabled, let sequence = collectionValue.hostSequenceValue {
             fullItems = sequence.values
-        } else if let range = collectionValue as? RuntimeRange {
+        } else if let range = collectionValue.rangeValue {
             fullItems = range.values
-        } else if let array = collectionValue as? [Any] {
+        } else if let array = collectionValue.arrayValue {
             fullItems = array
         } else if let pairs = orderedDictPairs(collectionValue) {
-            fullItems = pairs.map { [$0.key, $0.value] as [Any] }
-        } else if let str = collectionValue as? String {
+            fullItems = pairs.map { .array([.string($0.key), $0.value]) }
+        } else if let str = collectionValue.stringValue {
             // Shopify Liquid: non-empty strings iterate as a single item
-            fullItems = str.isEmpty ? [] : [str]
+            fullItems = str.isEmpty ? [] : [.string(str)]
         } else {
             // Not iterable - treat as empty collection
             fullItems = []
@@ -190,10 +190,10 @@ extension Renderer {
         } else if let offsetExpr = params.offsetExpression {
             // Runtime evaluation of offset expression (e.g., limit: my_var)
             let offsetValue = systemPrimary(try await evaluateExpression(offsetExpr))
-            if let intVal = offsetValue as? Int64 { offset = intVal.clampedCount }
-            else if let dblVal = offsetValue as? Double { offset = try checkedInteger(dblVal).clampedCount }
-            else if let strVal = offsetValue as? String, let intVal = Int64(strVal) { offset = intVal.clampedCount }
-            else if !(offsetValue is NSNull) {
+            if let intVal = offsetValue.int64Value { offset = intVal.clampedCount }
+            else if let dblVal = offsetValue.doubleValue { offset = try checkedInteger(dblVal).clampedCount }
+            else if let strVal = offsetValue.stringValue, let intVal = Int64(strVal) { offset = intVal.clampedCount }
+            else if !(offsetValue.isNull) {
                 throw RenderError.custom("invalid integer")
             }
         }
@@ -205,10 +205,10 @@ extension Renderer {
         var resolvedLimit = params.limit
         if resolvedLimit == nil, let limitExpr = params.limitExpression {
             let limitValue = systemPrimary(try await evaluateExpression(limitExpr))
-            if let intVal = limitValue as? Int64 { resolvedLimit = intVal.clampedCount }
-            else if let dblVal = limitValue as? Double { resolvedLimit = try checkedInteger(dblVal).clampedCount }
-            else if let strVal = limitValue as? String, let intVal = Int64(strVal) { resolvedLimit = intVal.clampedCount }
-            else if !(limitValue is NSNull) {
+            if let intVal = limitValue.int64Value { resolvedLimit = intVal.clampedCount }
+            else if let dblVal = limitValue.doubleValue { resolvedLimit = try checkedInteger(dblVal).clampedCount }
+            else if let strVal = limitValue.stringValue, let intVal = Int64(strVal) { resolvedLimit = intVal.clampedCount }
+            else if !(limitValue.isNull) {
                 throw RenderError.custom("invalid integer")
             }
         }
@@ -299,7 +299,7 @@ extension Renderer {
                         index: index, lastIndex: lastIndex, itemCount: itemCountInt,
                         name: forloopName, parentForloop: parentForloop
                     )
-                    context.setVariable("forloop", value: forloop)
+                    context.setVariable("forloop", value: .record(forloop))
                 }
 
                 do {
@@ -349,7 +349,7 @@ extension Renderer {
                     index: index, lastIndex: lastIndex, itemCount: itemCountInt,
                     name: forloopName, parentForloop: parentForloop
                 )
-                context.setVariable("forloop", value: forloop)
+                context.setVariable("forloop", value: .record(forloop))
             }
 
             // Render body
@@ -376,14 +376,14 @@ extension Renderer {
 
     internal func renderTableRow(variable: InlineString, collection: LiquidExpression, body: [ASTNode], params: TableRowParams) async throws -> String {
         let rawCollection = try await evaluateExpression(collection)
-        let collectionValue = boxedStringContextEnabled && rawCollection is RuntimeHostString ? NSNull() : systemPrimary(rawCollection)
-        if collectionValue is NSNull || (collectionValue as? Bool) == false { return "" }
+        let collectionValue = boxedStringContextEnabled && rawCollection.isHostString ? .null : systemPrimary(rawCollection)
+        if collectionValue.isNull || (collectionValue.boolValue) == false { return "" }
 
         func tableInteger(_ expression: LiquidExpression) async throws -> Int {
             let value = systemPrimary(try await evaluateExpression(expression))
-            if value is NSNull { return 0 }
-            if value is Bool { throw RenderError.custom("invalid integer") }
-            if let string = value as? String {
+            if value.isNull { return 0 }
+            if value.isBool { throw RenderError.custom("invalid integer") }
+            if let string = value.stringValue {
                 // Ruby String#to_i consumes an optional sign and decimal prefix.
                 let bytes = Array(string.utf8)
                 var index = 0
@@ -408,27 +408,27 @@ extension Renderer {
         let limit: Int? = if let expression = params.limit { try await tableInteger(expression) } else { nil }
 
         // Convert collection to array
-        var items: [Any] = []
-        if hostSequenceContextEnabled, let sequence = collectionValue as? RuntimeHostSequence {
+        var items: [RuntimeValue] = []
+        if hostSequenceContextEnabled, let sequence = collectionValue.hostSequenceValue {
             items = sequence.values
-        } else if let range = collectionValue as? RuntimeRange {
+        } else if let range = collectionValue.rangeValue {
             items = range.values
-        } else if let array = collectionValue as? [Any] {
+        } else if let array = collectionValue.arrayValue {
             items = array
         } else if let pairs = orderedDictPairs(collectionValue) {
-            items = pairs.map { [$0.key, $0.value] as [Any] }
-        } else if let str = collectionValue as? String {
+            items = pairs.map { .array([.string($0.key), $0.value]) }
+        } else if let str = collectionValue.stringValue {
             // Shopify Liquid: non-empty strings iterate as a single item
-            items = str.isEmpty ? [] : [str]
+            items = str.isEmpty ? [] : [.string(str)]
         } else { items = [] }
 
         // Apply offset
-        if !(collectionValue is String), let offset, offset > 0 {
+        if !(collectionValue.isString), let offset, offset > 0 {
             items = Array(items.dropFirst(offset))
         }
 
         // Apply limit
-        if !(collectionValue is String), let limit {
+        if !(collectionValue.isString), let limit {
             items = Array(items.prefix(max(0, limit)))
         }
         let declaredColumns: Int? = if let expression = params.cols { try await tableInteger(expression) } else { nil }
@@ -500,7 +500,7 @@ extension Renderer {
                         index: index, lastIndex: lastIndex, itemCount: itemCountInt,
                         colIndex: colIndex, columnCount: columnCount, rowIndex: rowIndex
                     )
-                    context.setVariable("tablerowloop", value: tablerowloop)
+                    context.setVariable("tablerowloop", value: .record(tablerowloop))
                 }
 
                 output.append("<td class=\"col\(colIndex + 1)\">")
@@ -568,7 +568,7 @@ extension Renderer {
                     index: index, lastIndex: lastIndex, itemCount: itemCountInt,
                     colIndex: colIndex, columnCount: columnCount, rowIndex: rowIndex
                 )
-                context.setVariable("tablerowloop", value: tablerowloop)
+                context.setVariable("tablerowloop", value: .record(tablerowloop))
             }
 
             // Render cell content
@@ -604,7 +604,7 @@ extension Renderer {
 
     internal func renderCapture(variable: InlineString, body: [ASTNode]) async throws -> String {
         let capturedOutput = try await renderNodeListFast(body)
-        context.setRootVariable(variable.string, value: capturedOutput)
+        context.setRootVariable(variable.string, value: .string(capturedOutput))
         return "" // Capture produces no output
     }
 
@@ -702,7 +702,7 @@ extension Renderer {
             let selected: PreparedExactTemplates.Selected
             if let literal = try prepared.select(templateName) {
                 selected = literal
-            } else if allowContextFallback, let variableName = context.getVariable(templateName).map({ systemPrimary($0) }) as? String {
+            } else if allowContextFallback, let variableName = context.getVariable(templateName).map({ systemPrimary($0) })?.stringValue {
                 templateName = variableName
                 guard let fallback = try prepared.select(templateName) else {
                     throw mapTemplateLoaderError(.templateNotFound(templateName), template: templateName)
@@ -757,7 +757,7 @@ extension Renderer {
                 )
             } catch {
                 // If literal name fails, try resolving as a variable reference
-                if allowContextFallback, let variableValue = context.getVariable(templateName).map({ systemPrimary($0) }) as? String {
+                if allowContextFallback, let variableValue = context.getVariable(templateName).map({ systemPrimary($0) })?.stringValue {
                     templateName = variableValue
                     do {
                         resolvedPath = try templateLoader.resolvedTemplatePath(
@@ -781,7 +781,7 @@ extension Renderer {
             }
         }
 
-        let bindings: (variables: RuntimeVariables, withValue: Any?, forValue: Any?)
+        let bindings: (variables: RuntimeVariables, withValue: RuntimeValue?, forValue: RuntimeValue?)
         if let earlyBindings { bindings = earlyBindings }
         else { bindings = try await evaluateIncludeBindings(with: withVars, shopify: true, shareBindings: !isRender, allowHostWithBinding: isRender) }
 
@@ -798,21 +798,21 @@ extension Renderer {
 
         // Handle {% render "template" for collection %} — iterate and render for each item
         if isRender, hasForIteration, let forExpr = forExpression {
-            let suppliedCollection: Any
+            let suppliedCollection: RuntimeValue
             if let value = bindings.forValue { suppliedCollection = value }
             else { suppliedCollection = try await evaluateExpression(forExpr) }
             let collection = systemPrimary(suppliedCollection)
             let alias = asVar?.string ?? defaultTemplateAlias(for: template.string)
-            let items: [Any]?
-            if let array = collection as? [Any] { items = array }
-            else if let range = collection as? RuntimeRange { items = range.values }
-            else if let pairs = orderedDictPairs(collection) { items = pairs.map { [$0.key, $0.value] as [Any] } }
+            let items: [RuntimeValue]?
+            if let array = collection.arrayValue { items = array }
+            else if let range = collection.rangeValue { items = range.values }
+            else if let pairs = orderedDictPairs(collection) { items = pairs.map { .array([.string($0.key), $0.value]) } }
             else { items = nil }
             guard let items else {
                 // Ruby renders once for non-enumerable values. A nil value
                 // does not overwrite an explicit argument with the same name.
                 var itemVars = evaluatedVariables
-                if !(collection is NSNull) { itemVars[alias] = suppliedCollection }
+                if !(collection.isNull) { itemVars[alias] = suppliedCollection }
                 let savedLiquidScope = try enterLiquidIsolatedScope()
                 isolatedRenderDepth += 1
                 defer { isolatedRenderDepth -= 1; (liquidBaseScopeDepth, liquidLocalScopeDepth) = savedLiquidScope }
@@ -851,7 +851,7 @@ extension Renderer {
                 // Use saveState/isolateScope/restoreState for render isolation
                 // Set forloop in isolated scope. Mark it as render-forloop so nested loops
                 // don't use it as parentloop.
-                itemVars["forloop"] = forloop
+                itemVars["forloop"] = .record(forloop)
                 itemVars["__render_forloop__"] = true  // Flag for parentloop suppression
                 let savedLiquidScope = try enterLiquidIsolatedScope()
                 isolatedRenderDepth += 1
@@ -881,11 +881,11 @@ extension Renderer {
         if !isRender, hasForIteration, let forExpr = forExpression {
             try enterLiquidScope()
             defer { liquidLocalScopeDepth -= 1 }
-            let suppliedCollection: Any
+            let suppliedCollection: RuntimeValue
             if let value = bindings.forValue { suppliedCollection = value }
             else { suppliedCollection = try await evaluateExpression(forExpr) }
             let collection = systemPrimary(suppliedCollection)
-            let array = collection as? [Any]
+            let array = collection.arrayValue
             let items = array ?? [suppliedCollection]
             if !evaluatedVariables.isEmpty {
                 context.pushScope(evaluatedVariables)
@@ -981,7 +981,7 @@ extension Renderer {
 
     internal func evaluateIncludeBindings(
         with withVars: PartialBindings?, shopify: Bool, shareBindings: Bool, allowHostWithBinding: Bool
-    ) async throws -> (variables: RuntimeVariables, withValue: Any?, forValue: Any?) {
+    ) async throws -> (variables: RuntimeVariables, withValue: RuntimeValue?, forValue: RuntimeValue?) {
         guard let withVars else {
             return ([:], nil, nil)
         }
@@ -990,8 +990,8 @@ extension Renderer {
         evaluatedVariables.reserveCapacity(withVars.count)
 
         if shopify {
-            let withValue: Any? = if let expression = withVars.withExpression { try await evaluatePartialWithBinding(expression, allowHost: allowHostWithBinding) } else { nil }
-            let forValue: Any? = if let expression = withVars.forExpression { try await evaluateExpression(expression) } else { nil }
+            let withValue: RuntimeValue? = if let expression = withVars.withExpression { try await evaluatePartialWithBinding(expression, allowHost: allowHostWithBinding) } else { nil }
+            let forValue: RuntimeValue? = if let expression = withVars.forExpression { try await evaluateExpression(expression) } else { nil }
             if shareBindings { context.pushScope() }
             defer { if shareBindings { context.popScope() } }
             for key in withVars.order {
@@ -1007,17 +1007,17 @@ extension Renderer {
             if key != "_with" && key != "_for" { evaluatedVariables[key] = try await evaluateExpression(expression) }
         }
 
-        let withValue: Any?
+        let withValue: RuntimeValue?
         if let withExpression = withVars.withExpression ?? withVars["_with"] { withValue = try await evaluatePartialWithBinding(withExpression, allowHost: allowHostWithBinding) }
         else { withValue = nil }
         return (evaluatedVariables, withValue, nil)
     }
 
-    private func evaluatePartialWithBinding(_ expression: LiquidExpression, allowHost: Bool) async throws -> Any {
+    private func evaluatePartialWithBinding(_ expression: LiquidExpression, allowHost: Bool) async throws -> RuntimeValue {
         if allowHost, case .variable(let name) = expression,
-           let host = context.getVariable(name.string) as? LiquidHostObject, host.permitsPartialWithBinding {
+           let host = context.getVariable(name.string)?.hostObjectValue, host.permitsPartialWithBinding {
             try budget.step()
-            return host
+            return .hostObject(host)
         }
         return try await evaluateExpression(expression)
     }

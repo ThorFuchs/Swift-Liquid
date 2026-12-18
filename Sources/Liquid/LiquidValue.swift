@@ -20,15 +20,15 @@ public indirect enum LiquidValue: Sendable, Equatable {
     /// An object whose entries retain insertion order.
     case object(LiquidObject)
 
-    internal var runtimeValue: Any {
+    internal var runtimeValue: RuntimeValue {
         switch self {
-        case .null: NSNull()
-        case .bool(let value): value
-        case .integer(let value): value
-        case .number(let value): value
-        case .string(let value): value
-        case .array(let values): values.map(\.runtimeValue)
-        case .object(let object): RuntimeObject(uniqueKeysWithValues: object.entries.map { ($0.key, $0.value.runtimeValue) })
+        case .null: .null
+        case .bool(let value): .bool(value)
+        case .integer(let value): .integer(value)
+        case .number(let value): .number(value)
+        case .string(let value): .string(value)
+        case .array(let values): .array(values.map(\.runtimeValue))
+        case .object(let object): .object(RuntimeObject(object))
         }
     }
 }

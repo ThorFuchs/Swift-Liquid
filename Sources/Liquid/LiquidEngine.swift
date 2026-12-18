@@ -546,23 +546,23 @@ public struct LiquidEngine: Sendable {
                     renderer.hostOpaqueContextEnabled = true
                     try renderer.budget.filterValue(depth: 2)
                     guard displayName.utf8.count <= limits.outputBytes else { throw LiquidError.limitExceeded("outputBytes") }
-                    roots.append((object.name, RuntimeHostOpaque(displayName: displayName)))
+                    roots.append((object.name, .hostOpaque(RuntimeHostOpaque(displayName: displayName))))
                 } else if let node = object.nodeValue {
                     renderer.hostNodeContextEnabled = true
-                    roots.append((object.name, try renderer.admitHostNode(node, depth: 1, chargeRoot: false)))
+                    roots.append((object.name, .hostNode(try renderer.admitHostNode(node, depth: 1, chargeRoot: false))))
                 } else if let sequence = object.sequenceValue {
                     renderer.hostSequenceContextEnabled = true
                     guard sequence.displayName.utf8.count <= limits.outputBytes else { throw LiquidError.limitExceeded("outputBytes") }
                     guard sequence.values.count <= renderer.budget.remainingValues else { throw LiquidError.limitExceeded("contextValues") }
                     var bridge = FilterValueBridge(budget: renderer.budget)
-                    var values: [Any] = []
+                    var values: [RuntimeValue] = []
                     values.reserveCapacity(sequence.values.count)
                     for value in sequence.values { values.append(try bridge.write(value, depth: 2)) }
-                    roots.append((object.name, RuntimeHostSequence(values: values, displayName: sequence.displayName)))
+                    roots.append((object.name, .hostSequence(RuntimeHostSequence(values: values, displayName: sequence.displayName))))
                 } else if let elements = object.arrayValues {
                     guard elements.count <= renderer.budget.remainingValues else { throw LiquidError.limitExceeded("contextValues") }
                     var bridge = FilterValueBridge(budget: renderer.budget)
-                    var values: [Any] = []
+                    var values: [RuntimeValue] = []
                     values.reserveCapacity(elements.count)
                     for element in elements {
                         switch element {
@@ -571,12 +571,12 @@ public struct LiquidEngine: Sendable {
                             renderer.boxedStringContextEnabled = true
                             try renderer.budget.filterValue(depth: 2)
                             if let value { try bridge.key(value) }
-                            values.append(RuntimeHostString(value: value, identity: RuntimeHostStringIdentity()))
+                            values.append(.hostString(RuntimeHostString(value: value, identity: RuntimeHostStringIdentity())))
                         }
                     }
-                    roots.append((object.name, values))
+                    roots.append((object.name, .array(values)))
                 } else {
-                    roots.append((object.name, object))
+                    roots.append((object.name, .hostObject(object)))
                 }
             }
         }
@@ -644,7 +644,7 @@ public struct LiquidEngine: Sendable {
         guard environment.entries.count <= renderer.budget.remainingValues else {
             throw LiquidError.limitExceeded("contextValues")
         }
-        var roots: [(String, Any)] = []
+        var roots: [(String, RuntimeValue)] = []
         roots.reserveCapacity(environment.entries.count)
         for entry in environment.entries {
             try renderer.budget.step()
@@ -757,8 +757,8 @@ public struct LiquidEngine: Sendable {
             switch value {
             case .number(let number):
                 guard number.isFinite else { throw LiquidError.invalidValue("Numbers must be finite") }
-            case .array(let values): stack.append(contentsOf: values.map { ($0, depth + 1) })
-            case .object(let object): stack.append(contentsOf: object.entries.map { ($0.value, depth + 1) })
+            case .array(let values): for child in values { stack.append((child, depth + 1)) }
+            case .object(let object): for entry in object.entries { stack.append((entry.value, depth + 1)) }
             default: break
             }
         }

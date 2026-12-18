@@ -140,12 +140,12 @@ extension Renderer {
                     return try await renderInclude(template: template, with: withVars, as: asVar, isRender: false, allowContextFallback: false)
                 }
                 let value = systemPrimary(try await evaluateExpression(reference))
-                guard let name = value as? String else { throw RenderError.illegalIncludeName() }
+                guard let name = value.stringValue else { throw RenderError.illegalIncludeName() }
                 return try await renderInclude(template: InlineString(name), with: withVars, as: asVar, isRender: false, allowContextFallback: false)
             }
             if case .access = reference {
                 let value = try await evaluateExpression(reference)
-                guard let name = systemPrimary(value) as? String else { throw RenderError.illegalIncludeName() }
+                guard let name = systemPrimary(value).stringValue else { throw RenderError.illegalIncludeName() }
                 return try await renderInclude(template: InlineString(name), with: withVars, as: asVar, isRender: isRender, allowContextFallback: false)
             }
             if case .literal(.string) = reference {} else if case .variable = reference {} else {
@@ -445,14 +445,14 @@ extension Renderer {
             try appendStringifiedUnescapedValueFast(try evaluateValue(value), to: &output)
 
         case .variable(let name):
-            try appendStringifiedUnescapedValueFast(ordinaryHostValue(context.getVariable(name.string) ?? NSNull()), to: &output)
+            try appendStringifiedUnescapedValueFast(ordinaryHostValue(context.getVariable(name.string) ?? .null), to: &output)
 
         case .access:
             if !systemContextEnabled, !hostContextEnabled, let value = context.getStaticPathVariable(expression) {
-                try appendStringifiedUnescapedValueFast(value ?? NSNull(), to: &output)
+                try appendStringifiedUnescapedValueFast(value ?? .null, to: &output)
             } else if !systemContextEnabled, let path = expression.staticVariablePath,
                (!hostContextEnabled || canUseStaticPath(path)) {
-                try appendStringifiedUnescapedValueFast(context.getVariable(path) ?? NSNull(), to: &output)
+                try appendStringifiedUnescapedValueFast(context.getVariable(path) ?? .null, to: &output)
             } else {
                 output.append(try await renderExpressionFast(expression))
             }
@@ -466,33 +466,25 @@ extension Renderer {
     }
 
     @inline(__always)
-    internal func appendStringifiedUnescapedValueFast(_ value: Any, to output: inout String) throws {
+    internal func appendStringifiedUnescapedValueFast(_ value: RuntimeValue, to output: inout String) throws {
         let value = systemPrimary(value)
         switch value {
-        case let str as String:
+        case .string(let str):
             output.append(str)
-        case let inline as InlineString:
-            output.append(inline.string)
-        case let safeHTML as SafeHTML:
+        case .safeHTML(let safeHTML):
             output.append(safeHTML.value)
-        case let num as Double:
+        case .number(let num):
             output.append(formatDouble(num))
-        case let num as Int64:
+        case .integer(let num):
             output.append(String(num))
-        case let bool as Bool:
+        case .bool(let bool):
             output.append(bool ? "true" : "false")
-        case let number as NSNumber:
-            output.append(
-                number.doubleValue == floor(number.doubleValue)
-                    ? String(number.intValue)
-                    : String(number.doubleValue)
-            )
-        case is NSNull:
+        case .null:
             return
-        case is [Any], is RuntimeObject, is [String: Any]:
+        case .array, .object, .record:
             output.append(try renderStringify(value))
         default:
-            output.append(String(describing: value))
+            output.append(String(describing: value.legacyBoxed))
         }
     }
 
@@ -606,7 +598,7 @@ extension Renderer {
             case .literal(.string(let keyName)):
                 return basePath.isEmpty ? keyName.string : "\(basePath).\(keyName.string)"
             case .literal(.number(let num, _)):
-                return "\(basePath)[\(integerValue(num).map(String.init) ?? String(num))]"
+                return "\(basePath)[\(integerValue(double: num).map(String.init) ?? String(num))]"
             default:
                 return basePath
             }
@@ -616,7 +608,7 @@ extension Renderer {
             return "(\(startStr)..\(endStr))"
         case .literal(.integer(let number)): return String(number)
         case .literal(.number(let num, _)):
-            return integerValue(num).map(String.init) ?? String(num)
+            return integerValue(double: num).map(String.init) ?? String(num)
         case .literal(.string(let s)):
             return s.string
         default:
@@ -626,7 +618,7 @@ extension Renderer {
 
     internal func expressionToPathForRange(_ expression: LiquidExpression) -> String {
         if case .literal(.number(let num, _)) = expression {
-            return integerValue(num).map(String.init) ?? String(num)
+            return integerValue(double: num).map(String.init) ?? String(num)
         }
         return expressionToPath(expression)
     }

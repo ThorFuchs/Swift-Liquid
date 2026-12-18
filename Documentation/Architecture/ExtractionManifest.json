@@ -2139,7 +2139,17 @@
         "Sources/Liquid/LiquidDependencyInspection.swift",
         "Sources/Liquid/LiquidTemplate.swift",
         "Sources/Liquid/LiquidTemplateInspection.swift",
-        "Sources/Liquid/Rendering",
+        "Sources/Liquid/Rendering/Renderer+ControlFlow.swift",
+        "Sources/Liquid/Rendering/Renderer+CustomFilters.swift",
+        "Sources/Liquid/Rendering/Renderer+Expressions.swift",
+        "Sources/Liquid/Rendering/Renderer+FilterHelpers.swift",
+        "Sources/Liquid/Rendering/Renderer+Filters.swift",
+        "Sources/Liquid/Rendering/Renderer+HostObjects.swift",
+        "Sources/Liquid/Rendering/Renderer+ImmediateTemplates.swift",
+        "Sources/Liquid/Rendering/Renderer+NodeRendering.swift",
+        "Sources/Liquid/Rendering/Renderer+SystemValues.swift",
+        "Sources/Liquid/Rendering/Renderer+Utilities.swift",
+        "Sources/Liquid/Rendering/Renderer.swift",
         "Sources/Liquid/Support",
         "Sources/Liquid/Syntax",
         "Tests/LiquidTests/SystemRenderingTests.swift",
@@ -3944,6 +3954,39 @@
         "Sources/Liquid/LiquidEngine.swift",
         "Tests/LiquidTests/FastPathEquivalenceTests.swift",
         "Tests/TestInventory.json"
+      ]
+    },
+    {
+      "area": "Render hot path: typed runtime value (4.1, stage 2)",
+      "scopeDecision": "Internal representation change with identical output (Thorsten, 2026-12-18: stage 2 of the render performance plan for 4.1).",
+      "changes": [
+        "Support/RuntimeValue.swift adds the RuntimeValue enum; every renderer value, scope, object entry and filter result uses it instead of Any.",
+        "Former dynamic casts became case accessors; values whose Swift type name, reflection or description is observable keep them through legacyBoxed, legacyTypeName and reflectedChild.",
+        "RuntimeObject searches objects of up to eight entries linearly and builds its hash index only for larger ones.",
+        "sort with a property reads each element's key once before the stable sort.",
+        "replace, remove and contains use a byte-wise UTF-8 literal search (Support/LiteralSearch.swift) with Foundation's .literal semantics.",
+        "Value.toAny and Value.from, unused since the 4.0 integer domain, are removed.",
+        "FastPathEquivalenceTests covers the literal search against Foundation, the untyped fallbacks and small versus indexed object lookups."
+      ],
+      "files": [
+        "Sources/Liquid/Support/RuntimeValue.swift",
+        "Sources/Liquid/Support/RuntimeObject.swift",
+        "Sources/Liquid/Support/LiteralSearch.swift",
+        "Sources/Liquid/Rendering/Renderer+ControlFlow.swift",
+        "Sources/Liquid/Rendering/Renderer+CustomFilters.swift",
+        "Sources/Liquid/Rendering/Renderer+Expressions.swift",
+        "Sources/Liquid/Rendering/Renderer+FilterHelpers.swift",
+        "Sources/Liquid/Rendering/Renderer+Filters.swift",
+        "Sources/Liquid/Rendering/Renderer+HostObjects.swift",
+        "Sources/Liquid/Rendering/Renderer+ImmediateTemplates.swift",
+        "Sources/Liquid/Rendering/Renderer+NodeRendering.swift",
+        "Sources/Liquid/Rendering/Renderer+SystemValues.swift",
+        "Sources/Liquid/Rendering/Renderer+Utilities.swift",
+        "Sources/Liquid/Rendering/Renderer.swift",
+        "Sources/Liquid/LiquidValue.swift",
+        "Sources/Liquid/LiquidEngine.swift",
+        "Sources/Liquid/Syntax/Expression.swift",
+        "Tests/LiquidTests/FastPathEquivalenceTests.swift"
       ]
     }
   ]

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Performance (4.1): the renderer evaluates templates on a typed internal value
+  (`RuntimeValue`, an enum of Liquid's value kinds plus the host and system forms)
+  instead of `Any`, so lookups, comparisons, filters and loops switch on a tag
+  instead of probing dynamic casts. Small context objects are searched without a
+  per-render hash index, `sort` with a property reads each element's key once,
+  and `replace`, `remove` and `contains` search UTF-8 bytes instead of going
+  through Foundation. Output is byte-identical; the blog workload renders about
+  2.4x and the table workload about 2.3x faster than 4.0 main.
 - Performance (4.1): `truncate` slices by scalar index instead of rebuilding the
   string scalar by scalar, and `truncatewords` cuts words on UTF-8 bytes and stops
   after the first word beyond the limit. Renders without system values skip the
