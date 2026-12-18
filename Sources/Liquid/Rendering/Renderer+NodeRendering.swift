@@ -448,7 +448,9 @@ extension Renderer {
             try appendStringifiedUnescapedValueFast(ordinaryHostValue(context.getVariable(name.string) ?? NSNull()), to: &output)
 
         case .access:
-            if !systemContextEnabled, let path = expression.staticVariablePath,
+            if !systemContextEnabled, !hostContextEnabled, let value = context.getStaticPathVariable(expression) {
+                try appendStringifiedUnescapedValueFast(value ?? NSNull(), to: &output)
+            } else if !systemContextEnabled, let path = expression.staticVariablePath,
                (!hostContextEnabled || canUseStaticPath(path)) {
                 try appendStringifiedUnescapedValueFast(context.getVariable(path) ?? NSNull(), to: &output)
             } else {

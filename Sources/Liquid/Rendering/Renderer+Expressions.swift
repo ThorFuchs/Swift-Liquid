@@ -24,6 +24,9 @@ extension Renderer {
         case .variable(let name):
             return try renderStringify(ordinaryHostValue(context.getVariable(name.string) ?? NSNull()))
         case .access:
+            if !systemContextEnabled, !hostContextEnabled, let value = context.getStaticPathVariable(expression) {
+                return try renderStringify(value ?? NSNull())
+            }
             if !systemContextEnabled, let path = expression.staticVariablePath,
                (!hostContextEnabled || canUseStaticPath(path)) {
                 return try renderStringify(context.getVariable(path) ?? NSNull())
@@ -65,6 +68,9 @@ extension Renderer {
             return try systemAccess(property, from: try await evaluateExpressionFast(base))
 
         case .access(let expr, let key, let command):
+            if !systemContextEnabled, !hostContextEnabled, let value = context.getStaticPathVariable(expression) {
+                return value ?? NSNull()
+            }
             if !systemContextEnabled, let path = expression.staticVariablePath,
                (!hostContextEnabled || canUseStaticPath(path)) {
                 return context.getVariable(path) ?? NSNull()
@@ -302,6 +308,9 @@ extension Renderer {
         case .variable(let name):
             return try ordinaryHostValue(context.getVariable(name.string) ?? NSNull())
         case .access:
+            if !systemContextEnabled, !hostContextEnabled, let value = context.getStaticPathVariable(expression) {
+                return value ?? NSNull()
+            }
             if !systemContextEnabled, let path = expression.staticVariablePath,
                (!hostContextEnabled || canUseStaticPath(path)) {
                 return context.getVariable(path) ?? NSNull()

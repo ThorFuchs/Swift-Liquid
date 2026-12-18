@@ -3877,6 +3877,27 @@
         "Tests/LiquidTests/JSONNumberBoundaryTests.swift",
         "Tests/TestInventory.json"
       ]
+    },
+    {
+      "area": "Render hot path: static variable lookup",
+      "scopeDecision": "Internal performance change with identical output. perf on Linux attributed 21-29 % of render time to dotted variable lookup (string join, Foundation range(of:), re-split and hashing per evaluation, plus failing bridged casts to [String: Any] and to the RuntimeSelf class).",
+      "changes": [
+        "RenderingContext.getStaticPathVariable resolves .access chains from the expression tree with the same component rules as staticVariablePath + getVariable; the string route stays for host-object renders.",
+        "Path steps test RuntimeObject before [String: Any] and skip the RuntimeSelf class cast for non-class values.",
+        "ScalarKey and InlineString hash and compare UTF-8 bytes in bulk with a length check first.",
+        "LosslessStaticLookupTests.dottedPathsMatchTheStringKeyedRoute renders every path shape through both routes."
+      ],
+      "files": [
+        "Sources/Liquid/Rendering/Renderer.swift",
+        "Sources/Liquid/Rendering/Renderer+Expressions.swift",
+        "Sources/Liquid/Rendering/Renderer+Filters.swift",
+        "Sources/Liquid/Rendering/Renderer+NodeRendering.swift",
+        "Sources/Liquid/Syntax/Expression.swift",
+        "Sources/Liquid/Support/InlineString.swift",
+        "Sources/Liquid/Support/ScalarKey.swift",
+        "Tests/LiquidTests/LosslessStaticLookupTests.swift",
+        "Tests/TestInventory.json"
+      ]
     }
   ]
 }

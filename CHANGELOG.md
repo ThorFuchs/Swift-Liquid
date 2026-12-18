@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Performance: dotted variable paths such as `row.price` or `forloop.index`
+  resolve straight from the parsed expression instead of joining, re-splitting
+  and hashing a path string on every evaluation, and object lookups no longer
+  try a failing Foundation-bridged dictionary cast first. Profiling with `perf`
+  showed variable lookup at 21-29 % of render time; it is now about 6 %.
+  Render time on the Ruby comparison workloads: blog 1.22x, table 1.33x,
+  loop 3.4x faster. Output is unchanged. No API change.
+
 - Add a reproducible same-machine comparison with Shopify's Ruby Liquid 5.14.0
   (`Tools/RubyComparison`, `Scripts/compare_with_ruby.py`, manual
   `ruby-comparison.yml` workflow on Ubuntu 24.04) and show its compatibility and

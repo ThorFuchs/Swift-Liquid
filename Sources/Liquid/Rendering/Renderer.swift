@@ -273,75 +273,7 @@ internal final class RenderingContext {
                 value = lookupValue(named: path.baseName)
             case 1:
                 if let baseValue = lookupValue(named: path.baseName) {
-                    if baseValue is RuntimeSelf {
-                        value = resolve(path.components[0], from: baseValue)
-                    } else {
-                    switch path.components[0] {
-                    case .size:
-                        value = runtimeSizeProperty(baseValue)
-                    case .first:
-                        if let range = baseValue as? RuntimeRange {
-                            value = range.commandValue(for: "first")
-                        } else if let dict = baseValue as? [String: Any], let v = dict["first"] {
-                            value = v
-                        } else if let ordered = baseValue as? RuntimeObject {
-                            if let v = ordered["first"] {
-                                value = v
-                            } else if !ordered.isEmpty {
-                                let first = ordered.elements[0]
-                                value = [first.key, first.value] as [Any]
-                            } else {
-                                value = nil
-                            }
-                        } else if let string = baseValue as? String {
-                            value = string.unicodeScalars.first.map(String.init)
-                        } else if let array = baseValue as? [Any], !array.isEmpty {
-                            value = array[0]
-                        } else {
-                            value = nil
-                        }
-                    case .last:
-                        if let range = baseValue as? RuntimeRange {
-                            value = range.commandValue(for: "last")
-                        } else if let dict = baseValue as? [String: Any], let v = dict["last"] {
-                            value = v
-                        } else if let ordered = baseValue as? RuntimeObject, let v = ordered["last"] {
-                            value = v
-                        } else if let string = baseValue as? String {
-                            value = string.unicodeScalars.last.map(String.init)
-                        } else if let array = baseValue as? [Any], !array.isEmpty {
-                            value = array[array.count - 1]
-                        } else {
-                            value = nil
-                        }
-                    case .index(let index):
-                        if let array = baseValue as? [Any], index >= 0 && index < array.count {
-                            value = array[index]
-                        } else {
-                            value = nil
-                        }
-                    case .key(let key):
-                        if let dictionary = baseValue as? [String: Any] {
-                            value = dictionary[key]
-                        } else if let ordered = baseValue as? RuntimeObject {
-                            // Check for special properties first, then dict key
-                            if let v = ordered[key] {
-                                value = v
-                            } else if key == "first", !ordered.isEmpty {
-                                let first = ordered.elements[0]
-                                value = [first.key, first.value] as [Any]
-                            } else if key == "last", !ordered.isEmpty {
-                                let lastPair = ordered.elements[ordered.count - 1]
-                                value = [lastPair.key, lastPair.value] as [Any]
-                            } else {
-                                value = nil
-                            }
-
-                        } else {
-                            value = resolve(path.components[0], from: baseValue)
-                        }
-                    }
-                    }
+                    value = resolveSingleComponent(path.components[0], from: baseValue)
                 } else {
                     value = nil
                 }
@@ -547,12 +479,78 @@ internal final class RenderingContext {
 
 
 
+    private enum StaticPathLookup {
+        case notStatic
+        case resolved(Any?)
+    }
+
+    /// Resolves a dotted access chain such as `row.price` or `site.posts.first`
+    /// straight from the expression tree.
+    ///
+    /// The result is the same as `getVariable(expression.staticVariablePath)`,
+    /// but it neither builds the dotted string nor splits and hashes it again on
+    /// every evaluation. It returns `nil` when the expression is not a static
+    /// path (bracket lookups with dynamic keys, `[...]` indirection, base names
+    /// that contain a dot); the caller then keeps using the general path.
+    func getStaticPathVariable(_ expression: LiquidExpression) -> Any?? {
+        switch staticPathValue(expression, outermost: true) {
+        case .notStatic: return nil
+        case .resolved(let value): return .some(value)
+        }
+    }
+
+    private func staticPathValue(_ expression: LiquidExpression, outermost: Bool) -> StaticPathLookup {
+        guard case .access(let inner, let key, let command) = expression,
+              let component = Self.staticPathComponent(key: key, command: command) else {
+            return .notStatic
+        }
+        if case .variable(let name) = inner {
+            let base = name.string
+            guard !base.isEmpty, !base.utf8.contains(UInt8(ascii: ".")) else { return .notStatic }
+            guard let baseValue = lookupValue(named: base) else { return .resolved(nil) }
+            return .resolved(outermost ? resolveSingleComponent(component, from: baseValue) : resolve(component, from: baseValue))
+        }
+        switch staticPathValue(inner, outermost: false) {
+        case .notStatic: return .notStatic
+        case .resolved(let value):
+            guard let value else { return .resolved(nil) }
+            return .resolved(resolve(component, from: value))
+        }
+    }
+
+    /// Mirrors `LiquidExpression.staticVariablePathComponents` followed by
+    /// `makeCachedVariablePath`, without the string round trip.
+    private static func staticPathComponent(key: LiquidExpression, command: Bool) -> PathComponent? {
+        switch key {
+        case .literal(.string(let keyName)):
+            let isSize = keyName.equals("size"), isFirst = keyName.equals("first"), isLast = keyName.equals("last")
+            // Bracket lookup does not invoke range commands.
+            if !command, isSize || isFirst || isLast { return nil }
+            if isSize { return .size }
+            if isFirst { return .first }
+            if isLast { return .last }
+            let utf8 = keyName.string.utf8
+            guard let lead = utf8.first, !utf8.contains(UInt8(ascii: ".")) else { return nil }
+            // The dotted decoder interprets any Int-representable component as an index.
+            if lead == UInt8(ascii: "+") || lead == UInt8(ascii: "-") || (lead >= UInt8(ascii: "0") && lead <= UInt8(ascii: "9")),
+               Int(keyName.string) != nil {
+                return nil
+            }
+            return .key(keyName.string)
+        case .literal(.number(let number, _)):
+            guard number.rounded(.towardZero) == number, number >= 0, let integer = Int(exactly: number) else { return nil }
+            return .index(integer)
+        default:
+            return nil
+        }
+    }
+
     private func cachedVariablePath(for name: String) -> CachedVariablePath? {
         if let cached = variablePathCache[ScalarKey(name)] {
             return cached
         }
 
-        guard name.contains(".") else {
+        guard name.utf8.contains(UInt8(ascii: ".")) else {
             return nil
         }
 
@@ -606,10 +604,72 @@ internal final class RenderingContext {
         )
     }
 
+    /// Resolves the only component of a one-step path such as `post.title`.
+    /// One-step paths keep Ruby's extra rules for `first`/`last` on objects
+    /// and strings; longer chains use `resolve(_:from:)` for every step.
+    ///
+    /// `RuntimeObject` is tested before `[String: Any]`: a failed cast of a
+    /// struct to a bridgeable dictionary walks Foundation's bridging path and
+    /// cost more than the lookup itself.
+    private func resolveSingleComponent(_ component: PathComponent, from baseValue: Any) -> Any? {
+        if Self.isRuntimeSelf(baseValue) { return resolve(component, from: baseValue) }
+        switch component {
+        case .size:
+            return runtimeSizeProperty(baseValue)
+        case .first:
+            if let range = baseValue as? RuntimeRange { return range.commandValue(for: "first") }
+            if let ordered = baseValue as? RuntimeObject {
+                if let v = ordered["first"] { return v }
+                guard !ordered.isEmpty else { return nil }
+                let first = ordered.elements[0]
+                return [first.key, first.value] as [Any]
+            }
+            if let dict = baseValue as? [String: Any], let v = dict["first"] { return v }
+            if let string = baseValue as? String { return string.unicodeScalars.first.map(String.init) }
+            if let array = baseValue as? [Any], !array.isEmpty { return array[0] }
+            return nil
+        case .last:
+            if let range = baseValue as? RuntimeRange { return range.commandValue(for: "last") }
+            if let ordered = baseValue as? RuntimeObject { return ordered["last"] }
+            if let dict = baseValue as? [String: Any], let v = dict["last"] { return v }
+            if let string = baseValue as? String { return string.unicodeScalars.last.map(String.init) }
+            if let array = baseValue as? [Any], !array.isEmpty { return array[array.count - 1] }
+            return nil
+        case .index(let index):
+            if let array = baseValue as? [Any], index >= 0 && index < array.count { return array[index] }
+            return nil
+        case .key(let key):
+            if let ordered = baseValue as? RuntimeObject {
+                // Check for special properties first, then dict key
+                if let v = ordered[key] { return v }
+                if key == "first", !ordered.isEmpty {
+                    let first = ordered.elements[0]
+                    return [first.key, first.value] as [Any]
+                }
+                if key == "last", !ordered.isEmpty {
+                    let lastPair = ordered.elements[ordered.count - 1]
+                    return [lastPair.key, lastPair.value] as [Any]
+                }
+                return nil
+            }
+            if let dictionary = baseValue as? [String: Any] { return dictionary[key] }
+            return resolve(component, from: baseValue)
+        }
+    }
+
+    /// `RuntimeSelf` is the only class a path step tests for. Casting a
+    /// bridgeable value (String, Dictionary, Array) to a class makes the
+    /// runtime bridge it to Foundation first, so non-class values skip the cast.
+    @inline(__always)
+    private static func isRuntimeSelf(_ value: Any) -> Bool {
+        guard type(of: value) is AnyObject.Type else { return false }
+        return value is RuntimeSelf
+    }
+
     private func resolve(_ component: PathComponent, from value: Any) -> Any? {
         // A cached path must never reflect on an explicitly registered host object.
         if value is LiquidHostObject { return nil }
-        if let selfValue = value as? RuntimeSelf {
+        if Self.isRuntimeSelf(value), let selfValue = value as? RuntimeSelf {
             switch component {
             case .size: return selfValue.lookup("size")
             case .first: return selfValue.lookup("first")
@@ -624,11 +684,10 @@ internal final class RenderingContext {
 
         case .first:
             if let range = value as? RuntimeRange { return range.commandValue(for: "first") }
-            // Dictionary key "first" takes priority (e.g., forloop.first)
-            if let dict = value as? [String: Any], let val = dict["first"] {
-                return val
-            }
-            if let ordered = value as? RuntimeObject, let val = ordered["first"] {
+            if let ordered = value as? RuntimeObject {
+                if let val = ordered["first"] { return val }
+            } else if let dict = value as? [String: Any], let val = dict["first"] {
+                // Dictionary key "first" takes priority (e.g., forloop.first)
                 return val
             }
             if let array = value as? [Any], !array.isEmpty {
@@ -638,11 +697,10 @@ internal final class RenderingContext {
 
         case .last:
             if let range = value as? RuntimeRange { return range.commandValue(for: "last") }
-            // Dictionary key "last" takes priority (e.g., forloop.last)
-            if let dict = value as? [String: Any], let val = dict["last"] {
-                return val
-            }
-            if let ordered = value as? RuntimeObject, let val = ordered["last"] {
+            if let ordered = value as? RuntimeObject {
+                if let val = ordered["last"] { return val }
+            } else if let dict = value as? [String: Any], let val = dict["last"] {
+                // Dictionary key "last" takes priority (e.g., forloop.last)
                 return val
             }
             if let array = value as? [Any], !array.isEmpty {
@@ -657,11 +715,11 @@ internal final class RenderingContext {
             return nil
 
         case .key(let key):
-            if let dictionary = value as? [String: Any] {
-                return dictionary[key]
-            }
             if let ordered = value as? RuntimeObject {
                 return ordered[key]
+            }
+            if let dictionary = value as? [String: Any] {
+                return dictionary[key]
             }
 
 
