@@ -3898,6 +3898,23 @@
         "Tests/LiquidTests/LosslessStaticLookupTests.swift",
         "Tests/TestInventory.json"
       ]
+    },
+    {
+      "area": "Render hot path: float arithmetic and ISO dates",
+      "scopeDecision": "Internal performance change with identical results. perf put Foundation Decimal string round trips at 17 % of a times-heavy render and the regex date grammar at 10 % of a date-heavy page.",
+      "changes": [
+        "ExactDecimal computes plus/minus/times on Int64 significands from the operands' shortest spellings and rounds once to the nearest Double; anything outside its range keeps the Foundation Decimal route.",
+        "RubyDateParser.isoFragments reads YYYY-MM-DD with an optional clock, fraction and Z or numeric zone without regular expressions and returns the fields parse() yields; other spellings keep the regex grammar.",
+        "FastPathEquivalenceTests compares both routes for generated operands and date spellings."
+      ],
+      "files": [
+        "Sources/Liquid/Support/ExactDecimal.swift",
+        "Sources/Liquid/Rendering/Renderer+Utilities.swift",
+        "Sources/Liquid/Support/RubyDateParser.swift",
+        "Sources/Liquid/Support/DateParsing.swift",
+        "Tests/LiquidTests/FastPathEquivalenceTests.swift",
+        "Tests/TestInventory.json"
+      ]
     }
   ]
 }

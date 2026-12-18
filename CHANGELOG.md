@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Performance: `plus`, `minus` and `times` on floats compute the exact decimal
+  result in integers and round it once to the nearest Double, instead of
+  building Foundation `Decimal` values from strings and printing the result back
+  (the Foundation route remains for operands it alone can represent). Dates in
+  the ISO 8601 / RFC 3339 shapes `YYYY-MM-DD[THH:MM[:SS[.f]]][zone]` are read
+  without the regex grammar. Both give the same results as before; tests compare
+  the two routes. Render time: `date` workload 3.1x, table 1.23x, blog 1.18x.
+  No API change.
+
 - Performance: dotted variable paths such as `row.price` or `forloop.index`
   resolve straight from the parsed expression instead of joining, re-splitting
   and hashing a path string on every evaluation, and object lookups no longer

@@ -530,9 +530,23 @@ extension Renderer {
     // Liquid converts floats to decimal before arithmetic, then converts the
     // result back to Float. Fall back to the existing binary path when the
     // finite Foundation decimal domain cannot represent an operand or result.
-    private enum DecimalOperation { case add, subtract, multiply, modulo }
+    internal enum DecimalOperation { case add, subtract, multiply, modulo }
 
-    private func decimalArithmetic(_ left: Any, _ right: Any, operation: DecimalOperation, binaryResult: Double) -> Double? {
+    internal func decimalArithmetic(_ left: Any, _ right: Any, operation: DecimalOperation, binaryResult: Double) -> Double? {
+        if operation != .modulo,
+           let l = ExactDecimal(liquidOperand: systemPrimary(left), numericValue: numericValue),
+           let r = ExactDecimal(liquidOperand: systemPrimary(right), numericValue: numericValue),
+           let exact = operation == .multiply ? l.multiplied(by: r) : l.added(to: r, negatingOther: operation == .subtract),
+           let number = exact.nearestDouble {
+            // Same result as the Foundation Decimal route below: both compute
+            // the exact decimal result and round it once to the nearest Double.
+            if number == 0 && binaryResult == 0 { return binaryResult }
+            return number
+        }
+        return foundationDecimalArithmetic(left, right, operation: operation, binaryResult: binaryResult)
+    }
+
+    internal func foundationDecimalArithmetic(_ left: Any, _ right: Any, operation: DecimalOperation, binaryResult: Double) -> Double? {
         func operand(_ value: Any) -> Decimal? {
             let primary = systemPrimary(value)
             let text: String
