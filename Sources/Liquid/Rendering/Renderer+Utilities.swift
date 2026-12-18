@@ -531,6 +531,7 @@ extension Renderer {
     // result back to Float. Fall back to the existing binary path when the
     // finite Foundation decimal domain cannot represent an operand or result.
     internal enum DecimalOperation { case add, subtract, multiply, modulo }
+    private static let decimalMinimumExponent = -128
 
     internal func decimalArithmetic(_ left: Any, _ right: Any, operation: DecimalOperation, binaryResult: Double) -> Double? {
         if operation != .modulo,
@@ -562,6 +563,10 @@ extension Renderer {
             return decimal
         }
         guard var l = operand(left), var r = operand(right) else { return nil }
+        // swift-corelibs Foundation traps (SIGILL) when a product's exponent
+        // falls below Decimal's range instead of reporting underflow, so
+        // stay on the binary path for such products.
+        guard operation != .multiply || l.exponent + r.exponent >= Self.decimalMinimumExponent else { return nil }
         var result = Decimal.zero
         let status: Decimal.CalculationError
         switch operation {
@@ -576,7 +581,8 @@ extension Renderer {
             var whole = Decimal.zero
             NSDecimalRound(&whole, &quotient, 0, .down)
             var product = Decimal.zero
-            guard NSDecimalMultiply(&product, &whole, &r, .plain) == .noError else { return nil }
+            guard whole.exponent + r.exponent >= Self.decimalMinimumExponent,
+                  NSDecimalMultiply(&product, &whole, &r, .plain) == .noError else { return nil }
             status = NSDecimalSubtract(&result, &l, &product, .plain)
         }
         guard status == .noError else { return nil }

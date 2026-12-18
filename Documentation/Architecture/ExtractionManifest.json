@@ -3915,6 +3915,19 @@
         "Tests/LiquidTests/FastPathEquivalenceTests.swift",
         "Tests/TestInventory.json"
       ]
+    },
+    {
+      "area": "Decimal product exponent underflow",
+      "scopeDecision": "swift-corelibs Foundation traps instead of reporting underflow when NSDecimalMultiply's result exponent falls below -128; such float products take the binary path like other values Decimal cannot represent.",
+      "changes": [
+        "foundationDecimalArithmetic and the modulo product check the operand exponent sum before NSDecimalMultiply.",
+        "DecimalUnderflowTests renders tiny products from template data."
+      ],
+      "files": [
+        "Sources/Liquid/Rendering/Renderer+Utilities.swift",
+        "Tests/LiquidTests/DecimalUnderflowTests.swift",
+        "Tests/TestInventory.json"
+      ]
     }
   ]
 }

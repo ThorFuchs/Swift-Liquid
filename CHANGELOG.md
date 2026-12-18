@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Security: `times` and `modulo` no longer terminate the process on Linux when
+  the decimal product of two very small floats (for example `1e-65 | times: 1e-65`)
+  falls below Foundation `Decimal`'s exponent range; such products use binary
+  arithmetic. Foundation trapped instead of reporting underflow.
 - Performance: `plus`, `minus` and `times` on floats compute the exact decimal
   result in integers and round it once to the nearest Double, instead of
   building Foundation `Decimal` values from strings and printing the result back
