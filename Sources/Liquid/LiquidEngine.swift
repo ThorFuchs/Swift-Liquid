@@ -728,17 +728,11 @@ public struct LiquidEngine: Sendable {
         case .raw(let value): source = value
         case .parsed(let value): source = value.source
         }
-        var untilPoll = 0
-        for _ in source.utf8 {
-            if untilPoll == 0 { try Task.checkCancellation(); untilPoll = 64 }
-            guard remaining > 0 else {
-                try Task.checkCancellation()
-                throw LiquidError.limitExceeded("sourceBytes")
-            }
-            remaining -= 1
-            untilPoll -= 1
-        }
+        // UTF-8 byte counts are O(1) for native strings; no per-byte walk.
         try Task.checkCancellation()
+        let count = source.utf8.count
+        guard count <= remaining else { throw LiquidError.limitExceeded("sourceBytes") }
+        remaining -= count
     }
 
     @discardableResult

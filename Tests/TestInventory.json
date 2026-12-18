@@ -176,6 +176,7 @@
     "LiquidTests.CommentDelimiterCompatibilityTests/closingMarkupAndWhitespaceControl()": null,
     "LiquidTests.FastPathEquivalenceTests/exactDecimalArithmeticMatchesFoundationDecimal()": null,
     "LiquidTests.FastPathEquivalenceTests/isoDateFastPathMatchesTheRegexGrammar()": null,
+    "LiquidTests.FastPathEquivalenceTests/truncateFiltersMatchTheScalarReference()": null,
     "LiquidTests.FilterArgumentBoundaryTests/emptyAndTrailingArgumentsFollowSyntaxMode()": null,
     "LiquidTests.TableRowCompatibilityTests/attributeScanningMatchesShopifyModes()": null,
     "LiquidTests.DocDelimiterCompatibilityTests/closingMarkupIsIgnoredButNamesStayDistinct()": null,

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Performance (4.1): `truncate` slices by scalar index instead of rebuilding the
+  string scalar by scalar, and `truncatewords` cuts words on UTF-8 bytes and stops
+  after the first word beyond the limit. Renders without system values skip the
+  system-value cast on every value, and partial sources are admitted by byte
+  count instead of a per-byte walk. Same output; blog workload about 1.2x.
+
 - Security: `times` and `modulo` no longer terminate the process on Linux when
   the decimal product of two very small floats (for example `1e-65 | times: 1e-65`)
   falls below Foundation `Decimal`'s exponent range; such products use binary

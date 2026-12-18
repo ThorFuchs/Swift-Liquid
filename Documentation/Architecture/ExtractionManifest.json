@@ -3928,6 +3928,23 @@
         "Tests/LiquidTests/DecimalUnderflowTests.swift",
         "Tests/TestInventory.json"
       ]
+    },
+    {
+      "area": "Render hot path: stage 1 remainder (4.1)",
+      "scopeDecision": "Internal performance changes with identical output, from perf profiles of the Ruby comparison workloads.",
+      "changes": [
+        "truncateString slices the unicode scalar view once; truncateWords splits on ASCII whitespace bytes and stops after count + 1 words.",
+        "systemPrimary returns early when the render has no system context.",
+        "admitExactSource charges the source byte count instead of walking every byte.",
+        "FastPathEquivalenceTests.truncateFiltersMatchTheScalarReference compares both filters with the previous scalar implementations."
+      ],
+      "files": [
+        "Sources/Liquid/Rendering/Renderer+FilterHelpers.swift",
+        "Sources/Liquid/Rendering/Renderer+SystemValues.swift",
+        "Sources/Liquid/LiquidEngine.swift",
+        "Tests/LiquidTests/FastPathEquivalenceTests.swift",
+        "Tests/TestInventory.json"
+      ]
     }
   ]
 }

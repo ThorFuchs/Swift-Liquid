@@ -66,4 +66,35 @@ struct FastPathEquivalenceTests {
             #expect(RubyDateParser.isoFragments(input) == nil, "\(input)")
         }
     }
+
+    @Test func truncateFiltersMatchTheScalarReference() {
+        // The scalar-by-scalar implementations these filters had before.
+        func referenceTruncate(_ str: String, length: Int64, ending: String) -> String {
+            if Int64(str.unicodeScalars.count) <= length { return str }
+            let endingLength = Int64(ending.unicodeScalars.count)
+            let truncateLength = Int(length > endingLength ? length - endingLength : 0)
+            return String(String.UnicodeScalarView(str.unicodeScalars.prefix(truncateLength))) + ending
+        }
+        func referenceWords(_ str: String, count: Int64, ending: String) -> String {
+            let words = str.unicodeScalars.split(omittingEmptySubsequences: true) { [9, 10, 11, 12, 13, 32].contains($0.value) }
+            if Int64(words.count) <= count { return str }
+            return words.prefix(Int(count)).map { String(String.UnicodeScalarView($0)) }.joined(separator: " ") + ending
+        }
+        let renderer = Renderer()
+        let inputs = ["", "a", "hello world", "  lead and trail  ", "tab\tsep\nlines\r\nand\u{0B}vt\u{0C}ff",
+                      "e\u{301}tude cafe\u{301} \u{301}mark", "🇩🇪 flag 👩‍👩‍👧 family", "non\u{00A0}breaking\u{2003}em space",
+                      String(repeating: "lorem ipsum ", count: 40), "x\u{301}\u{302}\u{303}y"]
+        for input in inputs {
+            for limit in [Int64(0), 1, 2, 3, 5, 8, 13, 50, 1_000] {
+                for ending in ["...", "", "…", "e\u{301}"] {
+                    #expect(renderer.truncateString(input, length: limit, ending: ending).utf8.elementsEqual(
+                        referenceTruncate(input, length: limit, ending: ending).utf8), "\(input) \(limit)")
+                    if limit >= 1 {
+                        #expect(renderer.truncateWords(input, count: limit, ending: ending).utf8.elementsEqual(
+                            referenceWords(input, count: limit, ending: ending).utf8), "\(input) \(limit)")
+                    }
+                }
+            }
+        }
+    }
 }

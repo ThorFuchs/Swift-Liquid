@@ -13,23 +13,43 @@ extension Renderer {
     // MARK: - Filter Helper Functions
 
     internal func truncateString(_ str: String, length: Int64, ending: String) -> String {
-        if str.unicodeScalars.count.liquidInteger <= length { return str }
+        let scalars = str.unicodeScalars
+        if scalars.count.liquidInteger <= length { return str }
 
         let endingLength = ending.unicodeScalars.count.liquidInteger
         // Below the scalar count here, so the narrowing to Int cannot fail.
         let truncateLength = Int(length > endingLength ? length - endingLength : 0)
-        return String(String.UnicodeScalarView(str.unicodeScalars.prefix(truncateLength))) + ending
+        // Slice by scalar index and copy the bytes once, rather than appending
+        // scalar by scalar; a String subscript would round to a Character.
+        let end = scalars.index(scalars.startIndex, offsetBy: truncateLength)
+        return String(scalars[..<end]) + ending
     }
 
     internal func truncateWords(_ str: String, count: Int64, ending: String) -> String {
         // Ruby String#split(" ") recognizes ASCII whitespace, not every
-        // Unicode whitespace scalar.
-        let words = str.unicodeScalars.split(omittingEmptySubsequences: true) {
-            [9, 10, 11, 12, 13, 32].contains($0.value)
+        // Unicode whitespace scalar. ASCII bytes never occur inside a UTF-8
+        // multi-byte sequence, so words can be cut on bytes.
+        func isSeparator(_ byte: UInt8) -> Bool { byte == 32 || (9...13).contains(byte) }
+        let utf8 = str.utf8
+        var words: [Range<String.Index>] = []
+        var index = utf8.startIndex
+        while index < utf8.endIndex {
+            while index < utf8.endIndex && isSeparator(utf8[index]) { index = utf8.index(after: index) }
+            guard index < utf8.endIndex else { break }
+            let start = index
+            while index < utf8.endIndex && !isSeparator(utf8[index]) { index = utf8.index(after: index) }
+            words.append(start..<index)
+            // One word beyond the limit decides; the rest need no scan.
+            if words.count.liquidInteger > count { break }
         }
         if words.count.liquidInteger <= count { return str }
 
-        return words.prefix(Int(count)).map { String(String.UnicodeScalarView($0)) }.joined(separator: " ") + ending
+        var result = ""
+        for (offset, range) in words.prefix(Int(count)).enumerated() {
+            if offset > 0 { result.append(" ") }
+            result.append(contentsOf: String(utf8[range])!)
+        }
+        return result + ending
     }
 
     internal func stripHTML(_ str: String) -> String {

@@ -16,6 +16,8 @@ extension Renderer {
         if hostContextEnabled, let number = value as? RuntimeHostNumber { return number.value }
         if hostNodeContextEnabled, let node = value as? RuntimeHostNode { return node.node.integerValue }
         if boxedStringContextEnabled, let string = value as? RuntimeHostString { return string.value.map { $0 as Any } ?? NSNull() }
+        // Only system renders create SystemRuntimeValue; skip the cast otherwise.
+        guard systemContextEnabled else { return value }
         return (value as? SystemRuntimeValue)?.primary ?? value
     }
 
