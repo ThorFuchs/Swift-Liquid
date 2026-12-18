@@ -44,23 +44,6 @@ extension Renderer {
         return regex.stringByReplacingMatches(in: result, range: NSRange(location: 0, length: result.utf16.count), withTemplate: "")
     }
 
-    internal func slugify(_ str: String) -> String {
-        var slug = str.lowercased()
-        slug = slug.replacingOccurrences(of: " ", with: "-")
-
-        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-"))
-        slug = slug.unicodeScalars
-            .filter { allowed.contains($0) }
-            .map { String($0) }
-            .joined()
-
-        while slug.contains("--") {
-            slug = slug.replacingOccurrences(of: "--", with: "-")
-        }
-
-        return slug.trimmingCharacters(in: CharacterSet(charactersIn: "-"))
-    }
-
     internal func compactArray(_ value: Any, key: String? = nil) -> Any {
         // Non-array: wrap as single-element array (Shopify behavior)
         let array: [Any]
@@ -407,84 +390,4 @@ extension Renderer {
         }
         return result
     }
-
-    internal func jsonEncode(_ value: Any) throws -> Any {
-        // Handle scalar types that need special JSON encoding
-        switch value {
-        case let str as String:
-            // Strings need to be quoted to be valid JSON
-            let escaped = str
-                .replacingOccurrences(of: "\\", with: "\\\\")
-                .replacingOccurrences(of: "\"", with: "\\\"")
-                .replacingOccurrences(of: "\n", with: "\\n")
-                .replacingOccurrences(of: "\r", with: "\\r")
-                .replacingOccurrences(of: "\t", with: "\\t")
-                .replacingOccurrences(of: "/", with: "\\/")
-            return SafeHTML("\"\(escaped)\"")
-        case let bool as Bool:
-            return SafeHTML(bool ? "true" : "false")
-        case let int as Int64:
-            return SafeHTML(String(int))
-        case let double as Double:
-            return SafeHTML(String(double))
-        case is NSNull:
-            return SafeHTML("null")
-        case let safeHTML as SafeHTML:
-            // SafeHTML wraps a string value - extract it and treat as string
-            let stringValue = String(describing: safeHTML.value)
-            let escaped = stringValue
-                .replacingOccurrences(of: "\\", with: "\\\\")
-                .replacingOccurrences(of: "\"", with: "\\\"")
-                .replacingOccurrences(of: "\n", with: "\\n")
-                .replacingOccurrences(of: "\r", with: "\\r")
-                .replacingOccurrences(of: "\t", with: "\\t")
-                .replacingOccurrences(of: "/", with: "\\/")
-            return SafeHTML("\"\(escaped)\"")
-        case let date as Date:
-            // Encode date as ISO8601 string
-            let dateStr = ISO8601DateFormatter().string(from: date)
-            return SafeHTML("\"\(dateStr)\"")
-        default:
-            // For arrays and objects, use JSONSerialization
-            let jsonValue = convertToJSONCompatible(value)
-            let data = try JSONSerialization.data(withJSONObject: jsonValue, options: [.sortedKeys])
-            guard let jsonString = String(data: data, encoding: .utf8) else {
-                throw RenderError.filterError("json", underlying: "Failed to encode value as JSON")
-            }
-            return SafeHTML(jsonString)
-        }
-    }
-
-    internal func convertToJSONCompatible(_ value: Any) -> Any {
-        switch value {
-        case let array as [Any]:
-            return array.map { convertToJSONCompatible($0) }
-        case let dict as [String: Any]:
-            return dict.mapValues { convertToJSONCompatible($0) }
-        case let ordered as RuntimeObject:
-            var result: [String: Any] = [:]
-            for (key, val) in ordered {
-                result[key] = convertToJSONCompatible(val)
-            }
-            return result
-        case let safeHTML as SafeHTML:
-            return safeHTML.value
-        case is NSNull:
-            return NSNull()
-        case let date as Date:
-            return ISO8601DateFormatter().string(from: date)
-        case let bool as Bool:
-            return bool
-        case let num as Double:
-            return num
-        case let num as Int64:
-            return num
-        case let str as String:
-            return str
-        default:
-            return String(describing: value)
-        }
-    }
-
-
 }
