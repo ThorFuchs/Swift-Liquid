@@ -3988,6 +3988,34 @@
         "Sources/Liquid/Syntax/Expression.swift",
         "Tests/LiquidTests/FastPathEquivalenceTests.swift"
       ]
+    },
+    {
+      "area": "Render hot path: synchronous render path (4.1, stage 3)",
+      "scopeDecision": "Internal execution change with identical output (Thorsten, 2026-12-18: build stage 3 of the render performance plan).",
+      "changes": [
+        "Scripts/generate_sync_renderer.py copies every async renderer function into a generated section of the same file with async and await removed; Swift overloads on async, so synchronous callers resolve to the copies and the async originals are unchanged.",
+        "The five lines that really suspend (application filter bodies, host property, dynamic property and indexer bodies) carry a // sync: annotation whose replacement throws if it is ever reached.",
+        "LiquidEngine renders synchronously when no host object is bound and no application filter can be reached from the root template or any selectable partial; LiquidTemplate records the filter names it calls at parse time, unparsed partial sources are checked by a literal byte search and exact registries always use the async renderer when application filters exist.",
+        "Scripts/ci.py runs the generator with --check in the native, development and safety lanes.",
+        "GoldenTests renders every valid fixture on both paths and compares output and diagnostics; SynchronousRenderPathTests covers filters reached only through partials or dynamic includes."
+      ],
+      "files": [
+        "Scripts/generate_sync_renderer.py",
+        "Scripts/ci.py",
+        "Sources/Liquid/Support/FilterReach.swift",
+        "Sources/Liquid/LiquidTemplate.swift",
+        "Sources/Liquid/Syntax/SourceOwned/DirectAssembly.swift",
+        "Sources/Liquid/LiquidEngine.swift",
+        "Sources/Liquid/Rendering/Renderer.swift",
+        "Sources/Liquid/Rendering/Renderer+ControlFlow.swift",
+        "Sources/Liquid/Rendering/Renderer+CustomFilters.swift",
+        "Sources/Liquid/Rendering/Renderer+Expressions.swift",
+        "Sources/Liquid/Rendering/Renderer+Filters.swift",
+        "Sources/Liquid/Rendering/Renderer+HostObjects.swift",
+        "Sources/Liquid/Rendering/Renderer+NodeRendering.swift",
+        "Tests/LiquidTests/GoldenTests.swift",
+        "Tests/LiquidTests/SynchronousRenderPathTests.swift"
+      ]
     }
   ]
 }

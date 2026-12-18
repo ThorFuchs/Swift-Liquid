@@ -484,7 +484,8 @@ public struct LiquidEngine: Sendable {
         return try await perform(template.ast, context: context,
             loader: TemplateLoader(templates: templates.mapValues(\.ast)), sourceBytes: sourceBytes,
             recovering: recovering, measurement: measurement, locateFailures: locateFailures,
-            hostObjects: hostObjects, reportMode: reportMode)
+            hostObjects: hostObjects, reportMode: reportMode, rootCalledFilters: template.calledFilters,
+            partialsMayCallFilter: !filters.isEmpty && templates.values.contains { !$0.calledFilters.isDisjoint(with: filters.keys) })
     }
 
     private func performSources(_ template: LiquidTemplate, context: LiquidObject, sources: [String: String], resolver: LiquidTemplateNameResolver?,
@@ -504,7 +505,14 @@ public struct LiquidEngine: Sendable {
     // evaluator, recovery collection, output admission and metrics snapshot.
     private func perform(_ ast: ASTNode, context: LiquidObject, loader: TemplateLoader,
                          sourceBytes: Int, recovering: Bool, measurement: Measurement?, locateFailures: Bool = false,
-                         hostObjects: [LiquidHostObject] = [], reportMode: Bool = false) async throws -> (result: LiquidRenderResult, metrics: LiquidRenderMetrics?) {
+                         hostObjects: [LiquidHostObject] = [], reportMode: Bool = false,
+                         rootCalledFilters: Set<ScalarKey>? = nil, partialsMayCallFilter: Bool? = nil) async throws -> (result: LiquidRenderResult, metrics: LiquidRenderMetrics?) {
+        // Only application filters and host objects can suspend. A render that
+        // reaches neither takes the generated synchronous path, which produces
+        // the same output without the per-call task frames of the async renderer.
+        let synchronous = hostObjects.isEmpty && (filters.isEmpty
+            || ((rootCalledFilters ?? calledFilterNames(ast)).isDisjoint(with: filters.keys)
+                && !(partialsMayCallFilter ?? loader.mayCallFilter(in: filters))))
         let renderer = Renderer(configuration: .init(strictMode: strictFilters), limits: limits,
             recoveryEnabled: recovering, locateFailures: locateFailures, referenceTime: referenceTime ?? Date(), filters: filters,
             hostContextEnabled: !hostObjects.isEmpty, reportMode: reportMode)
@@ -582,7 +590,12 @@ public struct LiquidEngine: Sendable {
         }
         let values = RuntimeVariables(roots)
         do {
-            let output = try await renderer.render(ast, with: values)
+            // Only custom filters and host objects can suspend. Without them the
+            // generated synchronous path renders the same output without the
+            // per-call task frames of the async renderer.
+            let output = synchronous
+                ? try renderer.renderSynchronously(ast, with: values)
+                : try await renderer.render(ast, with: values)
             try renderer.budget.output(output)
             let metrics = measurement.map {
                 LiquidRenderMetrics(totalDuration: $0.start.duration(to: ContinuousClock().now),
@@ -652,7 +665,9 @@ public struct LiquidEngine: Sendable {
         }
         renderer.setTemplateLoader(.exact(prepared.templates))
         do {
-            let result = try await renderer.render(prepared.root, with: RuntimeVariables(roots))
+            let result = filters.isEmpty
+                ? try renderer.renderSynchronously(prepared.root, with: RuntimeVariables(roots))
+                : try await renderer.render(prepared.root, with: RuntimeVariables(roots))
             try renderer.budget.output(result)
             try Task.checkCancellation()
             return result

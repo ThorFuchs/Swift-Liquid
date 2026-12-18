@@ -4,6 +4,8 @@ import Foundation
 /// A parsed, immutable template that can be reused by concurrent render operations.
 public struct LiquidTemplate: Sendable {
     internal let ast: ASTNode
+    /// Filter names the template calls; decides whether a render can take the synchronous path.
+    internal let calledFilters: Set<ScalarKey>
     /// The original Liquid source.
     public let source: String
     /// The Shopify parser mode used to construct this template.
@@ -61,6 +63,7 @@ public struct LiquidTemplate: Sendable {
         do {
             self.ast = try SONativeCompiler.compile(source, diagnosticIdentity: diagnosticIdentity,
                 mode: syntaxMode, extensionProfile: extensionProfile, limits: limits)
+            self.calledFilters = calledFilterNames(ast)
         } catch { throw publicError(error) }
     }
 }

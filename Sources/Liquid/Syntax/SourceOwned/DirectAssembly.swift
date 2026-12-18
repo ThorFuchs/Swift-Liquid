@@ -12,6 +12,7 @@ extension LiquidTemplate {
     fileprivate init(spDirectAST: ASTNode, original: String, mode: LiquidSyntaxMode,
                      extensionProfile: LiquidExtensionProfile) {
         self.ast = spDirectAST
+        self.calledFilters = calledFilterNames(spDirectAST)
         self.source = original
         self.syntaxMode = mode
         self.extensionProfile = extensionProfile

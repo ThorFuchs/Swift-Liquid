@@ -120,6 +120,7 @@ def main():
                 raise RuntimeError('Swift 6.4 or later is required')
         run([sys.executable, '-B', 'Scripts/public_check.py'], 'public-check')
         if args.lane in ['native', 'development', 'safety']:
+            run([sys.executable, '-B', 'Scripts/generate_sync_renderer.py', '--check'], 'synchronous-render-path')
             run([sys.executable, '-B', 'Scripts/check_quoted_literal_review.py'], 'quoted-review-policy')
             run([sys.executable, '-B', 'Scripts/check_quoted_literal_review_contract.py'], 'quoted-review-negative-controls')
         if args.lane in ['native', 'development']:

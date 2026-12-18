@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Performance (4.1): renders that reach no application filter and no host object
+  run on a synchronous copy of the renderer, generated from the async source by
+  `Scripts/generate_sync_renderer.py`, so they skip the per-call task frames of
+  async code. Application filters that a template never calls no longer slow it
+  down. Output is byte-identical; blog and table render about 1.2x faster than
+  the typed-value stage alone.
 - Performance (4.1): the renderer evaluates templates on a typed internal value
   (`RuntimeValue`, an enum of Liquid's value kinds plus the host and system forms)
   instead of `Any`, so lookups, comparisons, filters and loops switch on a tag
