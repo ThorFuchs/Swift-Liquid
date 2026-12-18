@@ -269,17 +269,17 @@ extension Renderer {
 
         // Compare based on types
         switch (valueA, valueB) {
-        case let (strA as String, strB as String):
+        case (.string(let strA), .string(let strB)):
             return strA.utf8.elementsEqual(strB.utf8)
-        case let (intA as Int64, intB as Int64):
+        case (.integer(let intA), .integer(let intB)):
             return intA == intB
-        case let (doubleA as Double, doubleB as Double):
+        case (.number(let doubleA), .number(let doubleB)):
             return doubleA == doubleB
-        case let (boolA as Bool, boolB as Bool):
+        case (.bool(let boolA), .bool(let boolB)):
             return boolA == boolB
         case (.null, .null):
             return true
-        case let (dateA as Date, dateB as Date):
+        case (.foreign(let dateA as Date), .foreign(let dateB as Date)):
             return dateA == dateB
         default:
             // Try string comparison as fallback
@@ -455,7 +455,7 @@ extension Renderer {
                 .replacingOccurrences(of: "\t", with: "\\t")
                 .replacingOccurrences(of: "/", with: "\\/")
             return .safeHTML(SafeHTML("\"\(escaped)\""))
-        case let date as Date:
+        case .foreign(let date as Date):
             // Encode date as ISO8601 string
             let dateStr = ISO8601DateFormatter().string(from: date)
             return .safeHTML(SafeHTML("\"\(dateStr)\""))
@@ -486,7 +486,7 @@ extension Renderer {
             return .string(safeHTML.value)
         case .null:
             return .null
-        case let date as Date:
+        case .foreign(let date as Date):
             return .string(ISO8601DateFormatter().string(from: date))
         case .bool(let bool):
             return .bool(bool)
