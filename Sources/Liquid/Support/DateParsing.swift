@@ -93,8 +93,13 @@ internal func parseLiquidDate(_ source: String, referenceTime: Date) throws -> L
     try Task.checkCancellation()
     // Date._parse's default length limit is bytes, after Liquid lowercases input.
     guard source.utf8.count <= 128 else { return nil }
-    var parser = try RubyDateParser(source)
-    let fields = try parser.parse()
+    let fields: DateFragments
+    if let iso = RubyDateParser.isoFragments(source) {
+        fields = iso
+    } else {
+        var parser = try RubyDateParser(source)
+        fields = try parser.parse()
+    }
     guard fields.year != nil || fields.month != nil || fields.day != nil || fields.ordinal != nil || fields.hour != nil || fields.minute != nil || fields.second != nil || fields.fraction != nil else { return nil }
     let offset = timeZoneOffset(fields.zone ?? "")
     guard (-86_399...86_399).contains(offset) else { return nil }

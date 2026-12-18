@@ -4,7 +4,7 @@
 // Swift adaptation: checked values, immutable regexes, invocation-owned fragments.
 import Foundation
 
-internal struct DateFragments {
+internal struct DateFragments: Equatable {
     var year: Int?, month: Int?, day: Int?, ordinal: Int?
     var hour: Int?, minute: Int?, second: Int?
     var fraction: String?, zone: String?
@@ -101,6 +101,90 @@ internal struct RubyDateParser {
             }
         }
         return changed ? String(decoding: bytes, as: UTF8.self) : source
+    }
+
+    /// The fields `parse()` yields for the common ISO 8601 / RFC 3339 shapes,
+    /// read without regular expressions:
+    ///
+    ///     YYYY-MM-DD
+    ///     YYYY-MM-DD(T|t|spaces)HH:MM[:SS[.digits]][spaces][Z|z|±HH|±HHMM|±HH:MM]
+    ///
+    /// For these inputs the regex grammar takes the clock (with its zone
+    /// suffix) first, then the `iso` production; nothing else matches. Any
+    /// other spelling returns `nil` and goes through `parse()`.
+    static func isoFragments(_ source: String) -> DateFragments? {
+        var result: DateFragments?
+        source.utf8.withContiguousStorageIfAvailable { bytes in
+            result = isoFragments(bytes)
+        }
+        return result
+    }
+
+    private static func isoFragments(_ bytes: UnsafeBufferPointer<UInt8>) -> DateFragments? {
+        let count = bytes.count
+        func isDigit(_ index: Int) -> Bool { index < count && bytes[index] >= 48 && bytes[index] <= 57 }
+        func number(_ start: Int, _ width: Int) -> Int? {
+            guard start + width <= count else { return nil }
+            var value = 0
+            for index in start..<(start + width) {
+                guard isDigit(index) else { return nil }
+                value = value * 10 + Int(bytes[index] - 48)
+            }
+            return value
+        }
+        func spelling(_ start: Int, _ end: Int) -> String { String(decoding: UnsafeBufferPointer(rebasing: bytes[start..<end]), as: UTF8.self) }
+
+        guard count >= 10, let year = number(0, 4), bytes[4] == 45, let month = number(5, 2), bytes[7] == 45,
+              let day = number(8, 2) else { return nil }
+        var fields = DateFragments()
+        // A four-digit year is not completed with a century (s3e).
+        fields.year = year; fields.month = month; fields.day = day; fields.completeYear = false
+        if count == 10 { return fields }
+
+        var index = 10
+        if bytes[index] == 84 || bytes[index] == 116 {  // T, t
+            index += 1
+        } else {
+            guard bytes[index] == 32 else { return nil }
+            while index < count && bytes[index] == 32 { index += 1 }
+        }
+        guard let hour = number(index, 2), index + 2 < count, bytes[index + 2] == 58, let minute = number(index + 3, 2) else { return nil }
+        fields.hour = hour; fields.minute = minute
+        index += 5
+        if index < count && bytes[index] == 58 {
+            guard let second = number(index + 1, 2) else { return nil }
+            fields.second = second
+            index += 3
+            if index < count && bytes[index] == 46 {
+                let start = index + 1
+                index = start
+                while isDigit(index) { index += 1 }
+                guard index > start else { return nil }
+                fields.fraction = spelling(start, index)
+            }
+        }
+        // The clock must not run on into more digits.
+        guard !isDigit(index) else { return nil }
+        while index < count && bytes[index] == 32 { index += 1 }
+        if index == count {
+            // Trailing spaces after the clock are not part of any production.
+            return bytes[count - 1] == 32 ? nil : fields
+        }
+        let zoneStart = index
+        if (bytes[index] == 90 || bytes[index] == 122) && index + 1 == count {  // Z, z
+            fields.zone = spelling(zoneStart, count)
+            return fields
+        }
+        guard bytes[index] == 43 || bytes[index] == 45, number(index + 1, 2) != nil else { return nil }
+        index += 3
+        if index < count {
+            if bytes[index] == 58 { index += 1 }
+            guard number(index, 2) != nil else { return nil }
+            index += 2
+        }
+        guard index == count else { return nil }
+        fields.zone = spelling(zoneStart, count)
+        return fields
     }
 
     private func find(_ name: String, in input: String) -> (NSTextCheckingResult, [String?])? {
