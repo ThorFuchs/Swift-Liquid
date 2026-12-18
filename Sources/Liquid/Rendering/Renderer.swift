@@ -167,7 +167,8 @@ internal final class Renderer {
     /// Only valid when no host object is present and no custom filter can be
     /// reached; LiquidEngine decides that before it calls this.
     internal func renderSynchronously(_ node: borrowing ASTNode, with variables: RuntimeVariables = [:]) throws -> String {
-        try render(node, with: variables)
+        budget.cancellationMask = 63
+        return try render(node, with: variables)
     }
 
     /// Stands in for a real suspension point in the synchronous copies. It is
@@ -248,14 +249,16 @@ internal final class RenderingContext {
 
     // Admitted once at render entry, then shared read-only by every partial.
     // Liquid assignments remain in separate invocation-owned scope overlays.
+    // The forwarding properties yield in place (_modify), so assigning into a
+    // scope mutates its dictionary instead of copying it on every write.
     private var selfScope = RuntimeSelfScope()
-    private var hostInputs: RuntimeVariables { get { selfScope.hostInputs } set { selfScope.hostInputs = newValue } }
-    private var variables: RuntimeVariables { get { selfScope.variables } set { selfScope.variables = newValue } }
-    private var scopes: [RuntimeVariables] { get { selfScope.scopes } set { selfScope.scopes = newValue } }
-    private var currentScope: RuntimeVariables? { get { selfScope.currentScope } set { selfScope.currentScope = newValue } }
+    private var hostInputs: RuntimeVariables { get { selfScope.hostInputs } set { selfScope.hostInputs = newValue } _modify { yield &selfScope.hostInputs } }
+    private var variables: RuntimeVariables { get { selfScope.variables } set { selfScope.variables = newValue } _modify { yield &selfScope.variables } }
+    private var scopes: [RuntimeVariables] { get { selfScope.scopes } set { selfScope.scopes = newValue } _modify { yield &selfScope.scopes } }
+    private var currentScope: RuntimeVariables? { get { selfScope.currentScope } set { selfScope.currentScope = newValue } _modify { yield &selfScope.currentScope } }
     private var variablePathCache: [ScalarKey: CachedVariablePath] = [:]
     private var loopDepth: Int = 0
-    private var counters: [String: Int64] { get { selfScope.counters } set { selfScope.counters = newValue } }
+    private var counters: [String: Int64] { get { selfScope.counters } set { selfScope.counters = newValue } _modify { yield &selfScope.counters } }
     private var cycleCounters: [ObjectIdentifier: Int] = [:]
 
 

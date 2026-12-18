@@ -124,6 +124,30 @@ extension Renderer {
         return forloop
     }
 
+    /// Publishes the `forloop` record for one iteration. The first iteration
+    /// builds it; later ones take the scope's reference back first, so the
+    /// record is uniquely owned and its positions are updated in place instead
+    /// of allocating a new dictionary. A record the template kept (for example
+    /// through `assign`) still shares the old storage and is copied on write.
+    internal func updateForloopObject(
+        _ record: inout [String: RuntimeValue], index: Int, lastIndex: Int, itemCount: Int,
+        name: String, parentForloop: RuntimeValue?
+    ) {
+        if record.isEmpty {
+            record = buildForloopObject(index: index, lastIndex: lastIndex, itemCount: itemCount,
+                                        name: name, parentForloop: parentForloop)
+        } else {
+            context.setVariable("forloop", value: .null)
+            record["index"] = .integer((index + 1).liquidInteger)
+            record["index0"] = .integer(index.liquidInteger)
+            record["first"] = .bool(index == 0)
+            record["last"] = .bool(index == lastIndex)
+            record["rindex"] = .integer((itemCount - index).liquidInteger)
+            record["rindex0"] = .integer((lastIndex - index).liquidInteger)
+        }
+        context.setVariable("forloop", value: .record(record))
+    }
+
     @inline(__always)
     internal func captureParentForloop(needsForloopObject: Bool) -> RuntimeValue? {
         guard needsForloopObject else { return nil }
@@ -273,7 +297,7 @@ extension Renderer {
                 output.reserveCapacity(try budget.capacity(staticPlanCapacity, count: items.count))
             }
 
-            let needsForloopObject = bodyNeedsImplicitLoopObject(named: "forloop", nodes: body)
+            let needsForloopObject = params.bodyUsesLoopObject ?? bodyNeedsImplicitLoopObject(named: "forloop", nodes: body)
             let variableName = variable.string
             let locations = locateFailures ? outputLocations(in: body) : nil
 
@@ -288,18 +312,16 @@ extension Renderer {
                 context.leaveLoop()
             }
 
+            var forloopRecord: [String: RuntimeValue] = [:]
             forLoop: for (index, item) in items.enumerated() {
                 try budget.iterate()
                 try budget.output(output)
-                try Task.checkCancellation()
+                try budget.checkpoint()
                 context.setVariable(variableName, value: item)
 
                 if needsForloopObject {
-                    let forloop = buildForloopObject(
-                        index: index, lastIndex: lastIndex, itemCount: itemCountInt,
-                        name: forloopName, parentForloop: parentForloop
-                    )
-                    context.setVariable("forloop", value: .record(forloop))
+                    updateForloopObject(&forloopRecord, index: index, lastIndex: lastIndex, itemCount: itemCountInt,
+                                        name: forloopName, parentForloop: parentForloop)
                 }
 
                 do {
@@ -324,7 +346,7 @@ extension Renderer {
         if bodyStaticCapacity > 0 {
             output.reserveCapacity(try budget.capacity(bodyStaticCapacity, count: itemCount))
         }
-        let needsForloopObject = bodyNeedsImplicitLoopObject(named: "forloop", nodes: body)
+        let needsForloopObject = params.bodyUsesLoopObject ?? bodyNeedsImplicitLoopObject(named: "forloop", nodes: body)
         let variableName = variable.string
 
         // Capture parent forloop before pushing scope (for nested loop parentloop access)
@@ -338,18 +360,16 @@ extension Renderer {
             context.leaveLoop()
         }
 
+        var forloopRecord: [String: RuntimeValue] = [:]
         forLoop: for (index, item) in items.enumerated() {
                 try budget.iterate()
                 try budget.output(output)
-            try Task.checkCancellation()
+            try budget.checkpoint()
             context.setVariable(variableName, value: item)
 
             if needsForloopObject {
-                let forloop = buildForloopObject(
-                    index: index, lastIndex: lastIndex, itemCount: itemCountInt,
-                    name: forloopName, parentForloop: parentForloop
-                )
-                context.setVariable("forloop", value: .record(forloop))
+                updateForloopObject(&forloopRecord, index: index, lastIndex: lastIndex, itemCount: itemCountInt,
+                                    name: forloopName, parentForloop: parentForloop)
             }
 
             // Render body
@@ -471,7 +491,7 @@ extension Renderer {
             var output = String()
             output.reserveCapacity(try budget.capacity((renderPlan.staticUTF8Count + 32), count: itemCount))
 
-            let needsTableRowLoopObject = bodyNeedsImplicitLoopObject(named: "tablerowloop", nodes: body)
+            let needsTableRowLoopObject = params.bodyUsesLoopObject ?? bodyNeedsImplicitLoopObject(named: "tablerowloop", nodes: body)
             let itemCountInt = itemCount
             let variableName = variable.string
             let locations = locateFailures ? outputLocations(in: body) : nil
@@ -538,7 +558,7 @@ extension Renderer {
         if bodyStaticCapacity > 0 {
             output.reserveCapacity(try budget.capacity((bodyStaticCapacity + 32), count: itemCount))
         }
-        let needsTableRowLoopObject = bodyNeedsImplicitLoopObject(named: "tablerowloop", nodes: body)
+        let needsTableRowLoopObject = params.bodyUsesLoopObject ?? bodyNeedsImplicitLoopObject(named: "tablerowloop", nodes: body)
         let variableName = variable.string
         context.pushScope()
         context.enterLoop()
@@ -1294,7 +1314,7 @@ extension Renderer {
                 output.reserveCapacity(try budget.capacity(staticPlanCapacity, count: items.count))
             }
 
-            let needsForloopObject = bodyNeedsImplicitLoopObject(named: "forloop", nodes: body)
+            let needsForloopObject = params.bodyUsesLoopObject ?? bodyNeedsImplicitLoopObject(named: "forloop", nodes: body)
             let variableName = variable.string
             let locations = locateFailures ? outputLocations(in: body) : nil
 
@@ -1309,18 +1329,16 @@ extension Renderer {
                 context.leaveLoop()
             }
 
+            var forloopRecord: [String: RuntimeValue] = [:]
             forLoop: for (index, item) in items.enumerated() {
                 try budget.iterate()
                 try budget.output(output)
-                try Task.checkCancellation()
+                try budget.checkpoint()
                 context.setVariable(variableName, value: item)
 
                 if needsForloopObject {
-                    let forloop = buildForloopObject(
-                        index: index, lastIndex: lastIndex, itemCount: itemCountInt,
-                        name: forloopName, parentForloop: parentForloop
-                    )
-                    context.setVariable("forloop", value: .record(forloop))
+                    updateForloopObject(&forloopRecord, index: index, lastIndex: lastIndex, itemCount: itemCountInt,
+                                        name: forloopName, parentForloop: parentForloop)
                 }
 
                 do {
@@ -1345,7 +1363,7 @@ extension Renderer {
         if bodyStaticCapacity > 0 {
             output.reserveCapacity(try budget.capacity(bodyStaticCapacity, count: itemCount))
         }
-        let needsForloopObject = bodyNeedsImplicitLoopObject(named: "forloop", nodes: body)
+        let needsForloopObject = params.bodyUsesLoopObject ?? bodyNeedsImplicitLoopObject(named: "forloop", nodes: body)
         let variableName = variable.string
 
         // Capture parent forloop before pushing scope (for nested loop parentloop access)
@@ -1359,18 +1377,16 @@ extension Renderer {
             context.leaveLoop()
         }
 
+        var forloopRecord: [String: RuntimeValue] = [:]
         forLoop: for (index, item) in items.enumerated() {
                 try budget.iterate()
                 try budget.output(output)
-            try Task.checkCancellation()
+            try budget.checkpoint()
             context.setVariable(variableName, value: item)
 
             if needsForloopObject {
-                let forloop = buildForloopObject(
-                    index: index, lastIndex: lastIndex, itemCount: itemCountInt,
-                    name: forloopName, parentForloop: parentForloop
-                )
-                context.setVariable("forloop", value: .record(forloop))
+                updateForloopObject(&forloopRecord, index: index, lastIndex: lastIndex, itemCount: itemCountInt,
+                                    name: forloopName, parentForloop: parentForloop)
             }
 
             // Render body
@@ -1492,7 +1508,7 @@ extension Renderer {
             var output = String()
             output.reserveCapacity(try budget.capacity((renderPlan.staticUTF8Count + 32), count: itemCount))
 
-            let needsTableRowLoopObject = bodyNeedsImplicitLoopObject(named: "tablerowloop", nodes: body)
+            let needsTableRowLoopObject = params.bodyUsesLoopObject ?? bodyNeedsImplicitLoopObject(named: "tablerowloop", nodes: body)
             let itemCountInt = itemCount
             let variableName = variable.string
             let locations = locateFailures ? outputLocations(in: body) : nil
@@ -1559,7 +1575,7 @@ extension Renderer {
         if bodyStaticCapacity > 0 {
             output.reserveCapacity(try budget.capacity((bodyStaticCapacity + 32), count: itemCount))
         }
-        let needsTableRowLoopObject = bodyNeedsImplicitLoopObject(named: "tablerowloop", nodes: body)
+        let needsTableRowLoopObject = params.bodyUsesLoopObject ?? bodyNeedsImplicitLoopObject(named: "tablerowloop", nodes: body)
         let variableName = variable.string
         context.pushScope()
         context.enterLoop()

@@ -173,7 +173,7 @@ extension Renderer {
         }
 
         for node in nodes {
-            try Task.checkCancellation()
+            try budget.checkpoint()
             do { output.append(try await renderNode(node)) }
             catch let signal as LoopControlSignal {
                 output.append(signal.partialOutput)
@@ -254,7 +254,7 @@ extension Renderer {
         }
 
         for node in nodes {
-            try Task.checkCancellation()
+            try budget.checkpoint()
             try await appendRenderedSimpleNodeFast(node, to: &output)
         }
     }
@@ -509,83 +509,11 @@ extension Renderer {
     }
 
     internal func bodyNeedsImplicitLoopObject(named variableName: String, nodes: [ASTNode]) -> Bool {
-        var stack = nodes
-
-        while let node = stack.popLast() {
-            switch node {
-            case .include:
-                return true
-
-            default:
-                break
-            }
-
-            for expression in node.expressions {
-                if expressionReferencesVariable(expression, named: variableName) {
-                    return true
-                }
-            }
-
-            stack.append(contentsOf: node.children)
-        }
-
-        return false
+        nodesReferenceVariable(named: variableName, nodes)
     }
 
     internal func expressionReferencesVariable(_ expression: LiquidExpression, named variableName: String) -> Bool {
-        switch expression {
-        case .literal:
-            return false
-
-        case .variable(let name):
-            let nameString = name.string
-            return nameString == variableName || nameString.hasPrefix(variableName + ".")
-
-        case .binary(let left, _, let right):
-            return expressionReferencesVariable(left, named: variableName)
-                || expressionReferencesVariable(right, named: variableName)
-
-        case .unknownCondition(let left, _, let right):
-            return expressionReferencesVariable(left, named: variableName)
-                || expressionReferencesVariable(right, named: variableName)
-
-        case .unary(_, let expr):
-            return expressionReferencesVariable(expr, named: variableName)
-
-        case .range(let start, let end):
-            return expressionReferencesVariable(start, named: variableName)
-                || expressionReferencesVariable(end, named: variableName)
-
-        case .filtered(let expr, let filters):
-            if expressionReferencesVariable(expr, named: variableName) {
-                return true
-            }
-            for filter in filters {
-                for argument in filter.arguments where expressionReferencesVariable(argument, named: variableName) {
-                    return true
-                }
-                for argument in filter.namedArguments where expressionReferencesVariable(argument.value, named: variableName) {
-                    return true
-                }
-            }
-            return false
-
-        case .test(let expr, _):
-            return expressionReferencesVariable(expr, named: variableName)
-
-        case .access(let expr, let key, _):
-            return expressionReferencesVariable(expr, named: variableName)
-                || expressionReferencesVariable(key, named: variableName)
-
-        case .systemAccess(let expr, _):
-            return expressionReferencesVariable(expr, named: variableName)
-
-        case .call(_, let arguments):
-            for argument in arguments where expressionReferencesVariable(argument.value, named: variableName) {
-                return true
-            }
-            return false
-        }
+        Liquid.expressionReferencesVariable(expression, named: variableName)
     }
 
     internal func expressionToPath(_ expression: LiquidExpression) -> String {
@@ -852,7 +780,7 @@ extension Renderer {
         }
 
         for node in nodes {
-            try Task.checkCancellation()
+            try budget.checkpoint()
             do { output.append(try renderNode(node)) }
             catch let signal as LoopControlSignal {
                 output.append(signal.partialOutput)
@@ -933,7 +861,7 @@ extension Renderer {
         }
 
         for node in nodes {
-            try Task.checkCancellation()
+            try budget.checkpoint()
             try appendRenderedSimpleNodeFast(node, to: &output)
         }
     }

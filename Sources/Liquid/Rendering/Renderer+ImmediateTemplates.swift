@@ -90,7 +90,7 @@ extension Renderer {
 
     private func appendImmediateLeaf(_ leaf: ImmediateLeaf, to output: inout String) throws {
         // The general multi-node template loop checks here before entering each child.
-        try Task.checkCancellation()
+        try budget.checkpoint()
         output.append(try renderImmediateLeaf(leaf))
     }
 }

@@ -3997,7 +3997,11 @@
         "The five lines that really suspend (application filter bodies, host property, dynamic property and indexer bodies) carry a // sync: annotation whose replacement throws if it is ever reached.",
         "LiquidEngine renders synchronously when no host object is bound and no application filter can be reached from the root template or any selectable partial; LiquidTemplate records the filter names it calls at parse time, unparsed partial sources are checked by a literal byte search and exact registries always use the async renderer when application filters exist.",
         "Scripts/ci.py runs the generator with --check in the native, development and safety lanes.",
-        "GoldenTests renders every valid fixture on both paths and compares output and diagnostics; SynchronousRenderPathTests covers filters reached only through partials or dynamic includes."
+        "GoldenTests renders every valid fixture on both paths and compares output and diagnostics; SynchronousRenderPathTests covers filters reached only through partials or dynamic includes.",
+        "RuntimeBudget.checkpoint replaces the per-step task cancellation lookup; the synchronous path checks every 64 steps and the engine checks once more before returning output. Context admission checks every 64 values.",
+        "The legacy partial loader keeps the caller's LiquidTemplate map instead of copying it into a new map of syntax trees on every render, and source admission no longer builds a temporary array.",
+        "RenderingContext's scope properties yield in place (_modify), so an assignment no longer copies the scope dictionary.",
+        "The parser records on ForParams and TableRowParams whether the body reads forloop or tablerowloop (Syntax/LoopObjectReference.swift); for loops update one forloop record in place per iteration instead of building a new one."
       ],
       "files": [
         "Scripts/generate_sync_renderer.py",
@@ -4013,6 +4017,11 @@
         "Sources/Liquid/Rendering/Renderer+Filters.swift",
         "Sources/Liquid/Rendering/Renderer+HostObjects.swift",
         "Sources/Liquid/Rendering/Renderer+NodeRendering.swift",
+        "Sources/Liquid/LiquidLimits.swift",
+        "Sources/Liquid/Support/TemplateLoader.swift",
+        "Sources/Liquid/Syntax/ASTNode.swift",
+        "Sources/Liquid/Syntax/LoopObjectReference.swift",
+        "Sources/Liquid/Rendering/Renderer+ImmediateTemplates.swift",
         "Tests/LiquidTests/GoldenTests.swift",
         "Tests/LiquidTests/SynchronousRenderPathTests.swift"
       ]

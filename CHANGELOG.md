@@ -6,8 +6,11 @@
   run on a synchronous copy of the renderer, generated from the async source by
   `Scripts/generate_sync_renderer.py`, so they skip the per-call task frames of
   async code. Application filters that a template never calls no longer slow it
-  down. Output is byte-identical; blog and table render about 1.2x faster than
-  the typed-value stage alone.
+  down. Cancellation is checked every 64 evaluation steps on that path, partial
+  maps are no longer copied per render, assignments no longer copy their scope,
+  and `for` loops update one `forloop` record per iteration instead of building a
+  new one. Output is byte-identical; table renders about 1.5x, blog and loops
+  about 1.3x faster than the typed-value stage alone.
 - Performance (4.1): the renderer evaluates templates on a typed internal value
   (`RuntimeValue`, an enum of Liquid's value kinds plus the host and system forms)
   instead of `Any`, so lookups, comparisons, filters and loops switch on a tag

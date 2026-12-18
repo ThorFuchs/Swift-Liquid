@@ -41,7 +41,7 @@ extension TemplateLoader {
         guard !filters.isEmpty else { return false }
         switch self {
         case .legacy(let templates):
-            return templates.templates.values.contains { !calledFilterNames($0).isDisjoint(with: filters.keys) }
+            return templates.templates.values.contains { $0.callsAny(of: filters) }
         case .sources(let sources):
             return sources.sources.values.contains { source in
                 filters.keys.contains { literalContains(source, $0.string) }
@@ -49,5 +49,12 @@ extension TemplateLoader {
         case .exact:
             return true
         }
+    }
+}
+
+extension LiquidTemplate {
+    /// Whether this template calls any of `filters` by name.
+    func callsAny(of filters: [ScalarKey: LiquidFilter]) -> Bool {
+        calledFilters.contains { filters[$0] != nil }
     }
 }
