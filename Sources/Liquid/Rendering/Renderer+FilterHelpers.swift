@@ -76,23 +76,6 @@ extension Renderer {
         return regex.stringByReplacingMatches(in: result, range: NSRange(location: 0, length: result.utf16.count), withTemplate: "")
     }
 
-    internal func slugify(_ str: String) -> String {
-        var slug = str.lowercased()
-        slug = slug.replacingOccurrences(of: " ", with: "-")
-
-        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "-"))
-        slug = slug.unicodeScalars
-            .filter { allowed.contains($0) }
-            .map { String($0) }
-            .joined()
-
-        while slug.contains("--") {
-            slug = slug.replacingOccurrences(of: "--", with: "-")
-        }
-
-        return slug.trimmingCharacters(in: CharacterSet(charactersIn: "-"))
-    }
-
     internal func compactArray(_ value: RuntimeValue, key: String? = nil) -> RuntimeValue {
         // Non-array: wrap as single-element array (Shopify behavior)
         let array: [RuntimeValue]
@@ -434,84 +417,4 @@ extension Renderer {
         }
         return result
     }
-
-    internal func jsonEncode(_ value: RuntimeValue) throws -> RuntimeValue {
-        // Handle scalar types that need special JSON encoding
-        switch value {
-        case .string(let str):
-            // Strings need to be quoted to be valid JSON
-            let escaped = str
-                .replacingOccurrences(of: "\\", with: "\\\\")
-                .replacingOccurrences(of: "\"", with: "\\\"")
-                .replacingOccurrences(of: "\n", with: "\\n")
-                .replacingOccurrences(of: "\r", with: "\\r")
-                .replacingOccurrences(of: "\t", with: "\\t")
-                .replacingOccurrences(of: "/", with: "\\/")
-            return .safeHTML(SafeHTML("\"\(escaped)\""))
-        case .bool(let bool):
-            return .safeHTML(SafeHTML(bool ? "true" : "false"))
-        case .integer(let int):
-            return .safeHTML(SafeHTML(String(int)))
-        case .number(let double):
-            return .safeHTML(SafeHTML(String(double)))
-        case .null:
-            return .safeHTML(SafeHTML("null"))
-        case .safeHTML(let safeHTML):
-            // SafeHTML wraps a string value - extract it and treat as string
-            let stringValue = String(describing: safeHTML.value)
-            let escaped = stringValue
-                .replacingOccurrences(of: "\\", with: "\\\\")
-                .replacingOccurrences(of: "\"", with: "\\\"")
-                .replacingOccurrences(of: "\n", with: "\\n")
-                .replacingOccurrences(of: "\r", with: "\\r")
-                .replacingOccurrences(of: "\t", with: "\\t")
-                .replacingOccurrences(of: "/", with: "\\/")
-            return .safeHTML(SafeHTML("\"\(escaped)\""))
-        case .foreign(let date as Date):
-            // Encode date as ISO8601 string
-            let dateStr = ISO8601DateFormatter().string(from: date)
-            return .safeHTML(SafeHTML("\"\(dateStr)\""))
-        default:
-            // For arrays and objects, use JSONSerialization
-            let jsonValue = convertToJSONCompatible(value)
-            let data = try JSONSerialization.data(withJSONObject: jsonValue, options: [.sortedKeys])
-            guard let jsonString = String(data: data, encoding: .utf8) else {
-                throw RenderError.filterError("json", underlying: "Failed to encode value as JSON")
-            }
-            return .safeHTML(SafeHTML(jsonString))
-        }
-    }
-
-    internal func convertToJSONCompatible(_ value: RuntimeValue) -> RuntimeValue {
-        switch value {
-        case .array(let array):
-            return .array(array.map { convertToJSONCompatible($0) })
-        case .record(let dict):
-            return .record(dict.mapValues { convertToJSONCompatible($0) })
-        case .object(let ordered):
-            var result: [String: RuntimeValue] = [:]
-            for (key, val) in ordered {
-                result[key] = convertToJSONCompatible(val)
-            }
-            return .record(result)
-        case .safeHTML(let safeHTML):
-            return .string(safeHTML.value)
-        case .null:
-            return .null
-        case .foreign(let date as Date):
-            return .string(ISO8601DateFormatter().string(from: date))
-        case .bool(let bool):
-            return .bool(bool)
-        case .number(let num):
-            return .number(num)
-        case .integer(let num):
-            return .integer(num)
-        case .string(let str):
-            return .string(str)
-        default:
-            return .string(String(describing: value.legacyBoxed))
-        }
-    }
-
-
 }

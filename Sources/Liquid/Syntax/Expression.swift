@@ -101,18 +101,15 @@ internal struct Filter: Sendable, Equatable {
         case last
         case strip
         case reverse
-        case raw
         case escape
         case escapeOnce
         case lstrip
         case rstrip
         case abs
         case date
-        case json
         case sum
         case uniq
         case compact
-        case slugify
         case join
         case split
         case append
@@ -126,8 +123,6 @@ internal struct Filter: Sendable, Equatable {
         case atMost
         case map
         case sort
-        case limit
-        case offset
         case `default`
         case ceil
         case floor
@@ -186,18 +181,15 @@ internal struct Filter: Sendable, Equatable {
         if name.equals("last") { return .last }
         if name.equals("strip") { return .strip }
         if name.equals("reverse") { return .reverse }
-        if name.equals("raw") { return .raw }
         if name.equals("escape") { return .escape }
         if name.equals("escape_once") { return .escapeOnce }
         if name.equals("lstrip") { return .lstrip }
         if name.equals("rstrip") { return .rstrip }
         if name.equals("abs") { return .abs }
         if name.equals("date") { return .date }
-        if name.equals("json") { return .json }
         if name.equals("sum") { return .sum }
         if name.equals("uniq") { return .uniq }
         if name.equals("compact") { return .compact }
-        if name.equals("slugify") { return .slugify }
         if name.equals("join") { return .join }
         if name.equals("split") { return .split }
         if name.equals("append") { return .append }
@@ -211,8 +203,6 @@ internal struct Filter: Sendable, Equatable {
         if name.equals("at_most") { return .atMost }
         if name.equals("map") { return .map }
         if name.equals("sort") { return .sort }
-        if name.equals("limit") { return .limit }
-        if name.equals("offset") { return .offset }
         if name.equals("default") { return .default }
         if name.equals("ceil") { return .ceil }
         if name.equals("floor") { return .floor }

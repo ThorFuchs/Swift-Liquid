@@ -248,8 +248,6 @@ extension Renderer {
             return .string(stringify(value).trimmingCharacters(in: .whitespacesAndNewlines))
         case .reverse:
             return reverseValue(value)
-        case .raw:
-            return .safeHTML(SafeHTML(stringify(value, escape: false)))
         case .escape:
             return .string(HTMLEscape.escape(stringify(value, escape: false)))
         case .escapeOnce:
@@ -270,16 +268,12 @@ extension Renderer {
             return a == a.rounded(.towardZero) ? .integer(try checkedInteger(a)) : .number(a)
         case .date:
             throw RenderError.undefinedFilter("date: missing required format argument")
-        case .json:
-            return try jsonEncode(value)
         case .sum:
             return try sumValues(value)
         case .uniq:
             return try uniqueArray(value)
         case .compact:
             return compactArray(value)
-        case .slugify:
-            return .string(slugify(stringify(value)))
         default:
             return nil
         }
@@ -324,12 +318,6 @@ extension Renderer {
             return try mapFilter(value, args: [argument])
         case .sort:
             return try sortFilter(value, args: [argument])
-        case .limit:
-            guard let array = value.arrayValue else { return value }
-            return .array(Array(array.prefix(integerValue(argument)?.clampedCount ?? 0)))
-        case .offset:
-            guard let array = value.arrayValue else { return value }
-            return .array(Array(array.dropFirst(integerValue(argument)?.clampedCount ?? 0)))
         case .default:
             return isNilOrEmpty(value) ? argument : value
         default:
@@ -511,10 +499,6 @@ extension Renderer {
             if value.isInteger { return value }
             return try .integer(checkedInteger(floor(numericValue(value) ?? 0)))
         }
-        if filterName.equals("raw") {
-            // Mark string as safe HTML that should not be escaped
-            return .safeHTML(SafeHTML(stringify(value, escape: false)))
-        }
         if filterName.equals("escape") {
             // Explicitly escape HTML
             return .string(HTMLEscape.escape(stringify(value, escape: false)))
@@ -635,9 +619,6 @@ extension Renderer {
         if filterName.equals("date") {
             guard let format = args.first else { throw RenderError.undefinedFilter("date: missing required format argument") }
             return try formatDate(value, format: stringify(format))
-        }
-        if filterName.equals("json") {
-            return try jsonEncode(value)
         }
         if filterName.equals("where") {
             return try whereFilter(value, args: args)
@@ -770,18 +751,6 @@ extension Renderer {
             let endIdx = str.index(str.startIndex, offsetBy: Int(endOffset))
             return .string(String(String.UnicodeScalarView(str[startIdx ..< endIdx])))
         }
-        if filterName.equals("limit") {
-            guard let array = value.arrayValue,
-                  let limit = args.first else { return value }
-            let count = integerValue(limit)?.clampedCount ?? 0
-            return .array(Array(array.prefix(count)))
-        }
-        if filterName.equals("offset") {
-            guard let array = value.arrayValue,
-                  let offset = args.first else { return value }
-            let skip = integerValue(offset)?.clampedCount ?? 0
-            return .array(Array(array.dropFirst(skip)))
-        }
         if filterName.equals("default") {
             // Return default value if input is nil, empty, or false
             let defaultValue = args.first ?? ""
@@ -792,14 +761,6 @@ extension Renderer {
         }
         if filterName.equals("compact") {
             return compactArray(value, key: args.first.stringValue)
-        }
-        if filterName.equals("slugify") {
-            let str = stringify(value)
-            // Simple slugification: lowercase, replace spaces with hyphens
-            return .string(str.lowercased()
-                .replacingOccurrences(of: " ", with: "-")
-                .replacingOccurrences(of: "_", with: "-")
-                .filter { $0.isLetter || $0.isNumber || $0 == "-" })
         }
 
         // MARK: Base64 filters
@@ -1527,10 +1488,6 @@ extension Renderer {
             if value.isInteger { return value }
             return try .integer(checkedInteger(floor(numericValue(value) ?? 0)))
         }
-        if filterName.equals("raw") {
-            // Mark string as safe HTML that should not be escaped
-            return .safeHTML(SafeHTML(stringify(value, escape: false)))
-        }
         if filterName.equals("escape") {
             // Explicitly escape HTML
             return .string(HTMLEscape.escape(stringify(value, escape: false)))
@@ -1651,9 +1608,6 @@ extension Renderer {
         if filterName.equals("date") {
             guard let format = args.first else { throw RenderError.undefinedFilter("date: missing required format argument") }
             return try formatDate(value, format: stringify(format))
-        }
-        if filterName.equals("json") {
-            return try jsonEncode(value)
         }
         if filterName.equals("where") {
             return try whereFilter(value, args: args)
@@ -1786,18 +1740,6 @@ extension Renderer {
             let endIdx = str.index(str.startIndex, offsetBy: Int(endOffset))
             return .string(String(String.UnicodeScalarView(str[startIdx ..< endIdx])))
         }
-        if filterName.equals("limit") {
-            guard let array = value.arrayValue,
-                  let limit = args.first else { return value }
-            let count = integerValue(limit)?.clampedCount ?? 0
-            return .array(Array(array.prefix(count)))
-        }
-        if filterName.equals("offset") {
-            guard let array = value.arrayValue,
-                  let offset = args.first else { return value }
-            let skip = integerValue(offset)?.clampedCount ?? 0
-            return .array(Array(array.dropFirst(skip)))
-        }
         if filterName.equals("default") {
             // Return default value if input is nil, empty, or false
             let defaultValue = args.first ?? ""
@@ -1808,14 +1750,6 @@ extension Renderer {
         }
         if filterName.equals("compact") {
             return compactArray(value, key: args.first.stringValue)
-        }
-        if filterName.equals("slugify") {
-            let str = stringify(value)
-            // Simple slugification: lowercase, replace spaces with hyphens
-            return .string(str.lowercased()
-                .replacingOccurrences(of: " ", with: "-")
-                .replacingOccurrences(of: "_", with: "-")
-                .filter { $0.isLetter || $0.isNumber || $0 == "-" })
         }
 
         // MARK: Base64 filters

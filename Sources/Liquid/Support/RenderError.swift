@@ -281,16 +281,8 @@ extension RenderError {
     }
 
     private func checkFilterNameSuggestion(for filter: String) -> String? {
-        let commonFilters = [
-            "upcase", "downcase", "capitalize", "strip", "lstrip", "rstrip",
-            "size", "first", "last", "join", "split", "append", "prepend",
-            "plus", "minus", "times", "divided_by", "modulo", "round", "ceil", "floor",
-            "abs", "default", "escape", "where", "map", "sort", "sort_by", "reverse",
-            "uniq", "compact", "group_by", "find", "json", "date", "url_encode"
-        ]
-
         // Find similar filter names
-        let suggestions = commonFilters.filter { levenshteinDistance(filter, $0) <= 2 }
+        let suggestions = standardFilterNames.sorted().filter { levenshteinDistance(filter, $0) <= 2 }
 
         if !suggestions.isEmpty {
             return "Did you mean: \(suggestions.joined(separator: ", "))?"
