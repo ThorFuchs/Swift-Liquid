@@ -3,7 +3,8 @@
 // filters and host objects can suspend, so a render that reaches neither runs
 // on the generated synchronous path (Scripts/generate_sync_renderer.py).
 
-/// The filter names a parsed template calls, collected once at parse time.
+/// The application (non-standard) filter names an AST calls. Parsed templates get
+/// the same set from the compiler's validation walk (`LiquidTemplate.calledFilters`).
 internal func calledFilterNames(_ ast: ASTNode) -> Set<ScalarKey> {
     var names: Set<ScalarKey> = []
     var nodes = [ast]
@@ -22,7 +23,7 @@ internal func calledFilterNames(_ ast: ASTNode) -> Set<ScalarKey> {
         case .filtered(let value, let pipeline):
             expressions.append(value)
             for filter in pipeline {
-                names.insert(ScalarKey(filter.name.string))
+                if !filter.isStandard { names.insert(ScalarKey(filter.name.string)) }
                 expressions.append(contentsOf: filter.arguments)
                 expressions.append(contentsOf: filter.namedArguments.map(\.value))
             }

@@ -2,7 +2,16 @@
 
 ## Unreleased
 
-- Performance (4.1): renders that reach no application filter and no host object
+## [4.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.0.0) — 2026-12-20
+
+- Swift-JSON minimum `from: "1.14.0"` (resolved `6fd0cd1`) in the root, every
+  example consumer and tool. 1.14.0 parses JSON about 20x faster than 1.13.0, so
+  `liquid render --data` and `LiquidValue(parsing:)` are back at 3.0 speed or better.
+- Performance: parsing no longer walks the finished template twice to collect
+  the filter names it calls; the compiler's validation walk records the
+  application (non-standard) filter names instead. This removes a parse slowdown
+  of about 20–40% that the synchronous render path had introduced.
+- Performance: renders that reach no application filter and no host object
   run on a synchronous copy of the renderer, generated from the async source by
   `Scripts/generate_sync_renderer.py`, so they skip the per-call task frames of
   async code. Application filters that a template never calls no longer slow it
@@ -13,15 +22,15 @@
   every call, and `truncate` stops counting a long input once it passes the
   limit. Output is byte-identical; table and blog render about 1.5x and loops
   about 1.3x faster than the typed-value stage alone.
-- Performance (4.1): the renderer evaluates templates on a typed internal value
+- Performance: the renderer evaluates templates on a typed internal value
   (`RuntimeValue`, an enum of Liquid's value kinds plus the host and system forms)
   instead of `Any`, so lookups, comparisons, filters and loops switch on a tag
   instead of probing dynamic casts. Small context objects are searched without a
   per-render hash index, `sort` with a property reads each element's key once,
   and `replace`, `remove` and `contains` search UTF-8 bytes instead of going
   through Foundation. Output is byte-identical; the blog workload renders about
-  2.4x and the table workload about 2.3x faster than 4.0 main.
-- Performance (4.1): `truncate` slices by scalar index instead of rebuilding the
+  2.4x and the table workload about 2.3x faster than before this change.
+- Performance: `truncate` slices by scalar index instead of rebuilding the
   string scalar by scalar, and `truncatewords` cuts words on UTF-8 bytes and stops
   after the first word beyond the limit. Renders without system values skip the
   system-value cast on every value, and partial sources are admitted by byte
@@ -170,6 +179,13 @@
   and `closedSystemV1` instead of an enum (ADR 0002, maintainer decision 2026-12-16), so
   4.1 can add the Jekyll profile without breaking `switch` statements. Comparisons and
   `case .standard:` patterns keep working; an exhaustive `switch` needs a `default`.
+
+## [3.0.1](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.1) — 2026-12-16
+
+- Security: `escape`, `h` and `escape_once` escape on UTF-8 bytes like Shopify
+  Liquid, so combining marks can no longer shield `&`, `<`, `>`, `"` or `'`
+  ([GHSA-fg9p-7wh7-5h5r](https://github.com/ThorFuchs/Swift-Liquid/security/advisories/GHSA-fg9p-7wh7-5h5r)).
+  `escape_once` keeps Shopify's entity set. Released from `release/3.0.x`.
 
 ## [3.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.0) — 2026-12-12
 

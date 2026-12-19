@@ -14,25 +14,20 @@ state. Explicit host capabilities expose only what the application registers.
 
 [Read the documentation →](https://thorfuchs.github.io/Swift-Liquid/)
 
-**Current stable release: [3.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.0)** (12 December 2026).
-Published and verified through a fresh public-URL SwiftPM consumer and CLI build.
+**Current stable release: [4.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.0.0)** (20 December 2026).
 Maintained by [Thorsten Fuchs](https://github.com/ThorFuchs).
-The [3.0 upgrade guide](Documentation/Releases/3.0.0.md) describes source-owned
-compilation, the new typed report API and migration from 2.0.0. See the
-[2.0.0 notes](Documentation/Releases/2.0.0.md) for the previous release.
+4.0 reads JSON through [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON), makes
+Liquid integers `Int64` on every platform, runs on WebAssembly (WASI) and renders
+about two to five times faster than 3.0. The [4.0.0 release notes](Documentation/Releases/4.0.0.md)
+summarize the release, and the [4.0 migration guide](Documentation/Releases/4.0-Migration.md)
+lists what to change when you upgrade from 3.0.
 The documentation site tracks admitted `main` builds. Release assets include
 source, compiled DocC, qualification evidence and SHA-256 checksums bound to
 the exact version; documentation on a later branch is not part of an older tag.
 
-**Coming in 4.0 (on `main`, not released):** JSON contexts through
-[Swift-JSON](https://github.com/ThorFuchs/Swift-JSON), `Int64` integers on every
-platform, WebAssembly (WASI) support and raised Apple minimums. The
-[4.0 migration guide](Documentation/Releases/4.0-Migration.md) lists every change;
-the installation snippet below stays on 3.0.0 until 4.0.0 is published.
-
 **Start here:** [Installation](#installation) · [First render](#render-a-template) ·
 [Render reports](#request-a-render-report) · [CLI](#use-the-cli) ·
-[Compared with Ruby](#compared-with-ruby-liquid) · [Developer guides](Documentation/README.md) · [Upgrade to 3.0](Documentation/Releases/3.0.0.md)
+[Compared with Ruby](#compared-with-ruby-liquid) · [Developer guides](Documentation/README.md) · [Upgrade to 4.0](Documentation/Releases/4.0-Migration.md)
 
 ## Why Swift-Liquid?
 
@@ -56,25 +51,25 @@ the installation snippet below stays on 3.0.0 until 4.0.0 is published.
 | --- | --- |
 | Swift tools and compiler | 6.4 or later |
 | Swift language mode | 6 |
-| Declared Apple minimums | 3.0.0: macOS 14, iOS 17, tvOS 17, watchOS 10, visionOS 1. `main` (4.0): macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2 |
-| 3.0 correctness qualification | macOS ARM64, Ubuntu 24.04.5 LTS on x86_64 and ARM64, using Swift 6.4.2; four Apple simulator SDK compilation gates |
+| Declared Apple minimums | macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2 (3.0.x: macOS 14, iOS 17, tvOS 17, watchOS 10, visionOS 1) |
+| Correctness qualification | macOS ARM64, Ubuntu 24.04.5 LTS on x86_64 and ARM64, using Swift 6.4.2; four Apple simulator SDK compilation gates |
 | Package products | `Liquid` library and `liquid` executable |
-| Root package dependencies | 3.0.0: none. `main` (4.0): [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON)'s `JSON` product only. Foundation comes from the platform SDK |
-| WebAssembly | `main` (4.0): `wasm32-unknown-wasip1` with the Swift 6.4.2 WASM SDK; library tests and the `liquid` CLI run under wasmtime in the required `Swift 6.4 / WASI` CI job. 3.0.0 makes no WASI claim |
+| Root package dependencies | [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON)'s `JSON` product only, from 1.14.0 (3.0.x: none). Foundation comes from the platform SDK |
+| WebAssembly | `wasm32-unknown-wasip1` with the Swift 6.4.2 WASM SDK; library tests and the `liquid` CLI run under wasmtime in the required `Swift 6.4 / WASI` CI job (new in 4.0) |
 | License | Apache-2.0 original code, with retained upstream notices |
 
-The platform evidence is bound to the exact published 3.0.0 source in
-[PR #46](https://github.com/ThorFuchs/Swift-Liquid/pull/46). Simulator compilation
+The 4.0.0 platform and lane evidence is bound to the exact release source and ships
+in the release's qualification archive. Simulator compilation
 does not establish device execution or runtime coverage on older Apple OS versions.
-Browser execution is not qualified. Applications linking `Liquid` 3.0.0 acquire no
-package dependencies; from 4.0 they acquire Swift-JSON and nothing else.
+Browser execution is not qualified. Applications linking `Liquid` acquire Swift-JSON
+and nothing else (3.0.x acquired no package dependencies).
 
 ## Installation
 
 Add the published package to your SwiftPM manifest's dependencies:
 
 ```swift
-.package(url: "https://github.com/ThorFuchs/Swift-Liquid.git", from: "3.0.0")
+.package(url: "https://github.com/ThorFuchs/Swift-Liquid.git", from: "4.0.0")
 ```
 
 Then add the library product to your target:
@@ -84,7 +79,7 @@ Then add the library product to your target:
 ```
 
 In Xcode, use **File > Add Package Dependencies**, enter the repository URL
-above, select the 3.0 release line and add the `Liquid` library product to your
+above, select the 4.0 release line and add the `Liquid` library product to your
 target. Use an exact version requirement when you need reproducible resolution.
 For a source-built CLI, public-URL installation verification and index status,
 see [package discovery](Documentation/PackageDiscovery.md).
@@ -307,35 +302,35 @@ executed and are not counted as passes. All 1,098 Golden Liquid cases and the 22
 compatibility probes pass, and the pinned Ruby reference confirms every one of
 their expectations. Every benchmark template below renders byte-identical output.
 
-![Speed relative to Ruby Liquid 5.14.0 with YJIT, per workload: parse 1.7 to 2.2 times faster; render 0.17 to 0.92 times; parse plus render 0.34 to 1.81 times](Documentation/Images/ruby-comparison-performance.svg)
+![Speed relative to Ruby Liquid 5.14.0 with YJIT, per workload: parse 1.2 to 1.9 times faster; render 0.91 to 2.9 times; parse plus render 1.1 to 2.5 times faster](Documentation/Images/ruby-comparison-performance.svg)
 
 Median microseconds per iteration (lower is faster):
 
 | Workload | Parse: Ruby | Ruby + YJIT | Swift | Render: Ruby | Ruby + YJIT | Swift |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `blog` | 426.2 | 249.4 | 118.1 | 12,062.9 | 5,501.8 | 15,956.5 |
-| `custom-filter` | 24.0 | 11.5 | 5.6 | 7.4 | 3.6 | 6.3 |
-| `date` | 15.4 | 7.2 | 3.7 | 23.9 | 15.5 | 21.6 |
-| `filter-chain` | 14.3 | 7.4 | 4.0 | 6.7 | 3.3 | 6.1 |
-| `interpolation` | 10.5 | 5.3 | 2.9 | 4.1 | 1.9 | 2.4 |
-| `loop` | 38.0 | 17.1 | 8.1 | 19.0 | 5.3 | 31.8 |
-| `partial` | 10.7 | 7.3 | 4.2 | 12.5 | 4.8 | 5.2 |
-| `table` | 115.0 | 57.7 | 26.6 | 14,543.5 | 6,475.6 | 14,766.0 |
+| `blog` | 482.8 | 276.6 | 145.9 | 13,221.2 | 6,009.2 | 3,229.6 |
+| `custom-filter` | 25.3 | 12.3 | 7.1 | 7.4 | 3.9 | 3.7 |
+| `date` | 16.4 | 7.6 | 4.7 | 24.0 | 16.1 | 5.5 |
+| `filter-chain` | 15.1 | 7.3 | 6.3 | 7.3 | 3.1 | 3.4 |
+| `interpolation` | 11.2 | 4.9 | 3.5 | 4.3 | 1.9 | 1.8 |
+| `loop` | 46.4 | 17.0 | 9.8 | 20.0 | 5.2 | 5.6 |
+| `partial` | 11.5 | 7.2 | 4.9 | 15.0 | 5.1 | 2.4 |
+| `table` | 116.1 | 60.2 | 38.1 | 16,592.5 | 7,046.9 | 2,860.1 |
 
-Swift-Liquid parses 1.7–2.2× faster than Ruby with YJIT and 2.5–4.7× faster than
-the Ruby interpreter. Rendering an already parsed template is slower than Ruby with
-YJIT on every workload (0.17–0.92×) and between 0.6× and 2.4× of the interpreter,
-so render speed is the main open performance work. One-shot parse + render is
-faster than YJIT for four of the six small templates (not `date` and `loop`);
-large pages such as `blog` and `table` are dominated by rendering.
+Swift-Liquid parses 1.2–1.9× faster than Ruby with YJIT and 2.3–4.7× faster than
+the Ruby interpreter. Rendering an already parsed template is 2.0–6.3× faster than
+the interpreter and, against YJIT, 1.9–2.9× faster on the large `blog` and `table`
+pages and on `date` and `partial`; `custom-filter` and `interpolation` are level
+(1.1×), `filter-chain` and `loop` slightly slower (0.9×). One-shot parse + render is
+faster than YJIT on every workload (1.1–2.5×).
 
-Measured on 17 December 2026 on a shared cloud VM (Intel Xeon @ 2.30 GHz, 4 vCPUs,
+Measured on 19 December 2026 on commit `8c9b805` (the 4.0.0 renderer) on a shared cloud VM (Intel Xeon @ 2.30 GHz, 4 vCPUs,
 15.7 GiB, Ubuntu 24.04.5 x86_64) with Swift 6.4.2 (release build), Ruby 4.0.1 and
 `liquid` 5.14.0, six alternating rounds of 15 samples per engine. These are
 same-machine ratios, not the controlled release timing described in
 [Performance.md](Documentation/Performance.md). Raw samples, tool versions and
 conformance digests:
-[results.json](Tools/RubyComparison/Results/2026-12-17-linux-x86_64/results.json),
+[results.json](Tools/RubyComparison/Results/2026-12-19-linux-x86_64/results.json),
 [compatibility.json](Tools/RubyComparison/Results/2026-12-17-linux-x86_64/compatibility.json).
 To reproduce on your own machine, or on a fresh GitHub-hosted runner with the
 manual [Ruby comparison workflow](.github/workflows/ruby-comparison.yml):
@@ -395,7 +390,7 @@ and source identity. Review [methodology](Documentation/Performance.md),
 [released qualification archives](https://github.com/ThorFuchs/Swift-Liquid/releases).
 No inherited speedup, zero-overhead or process-memory claim is made.
 
-Historical results remain source-bound and separate from the published 3.0.0
+Historical results remain source-bound and separate from the published 4.0.0
 qualification. See the [development operating policy](Documentation/Maintenance.md).
 A passing correctness workflow does not establish complete conformance or replace
 controlled timing, review and release admission.

@@ -1,6 +1,6 @@
 # Dependency-report schema qualification
 
-An isolated public consumer of published Swift-JSON 1.13.0 (`JSON`, `JSONSchema`).
+An isolated public consumer of published Swift-JSON 1.14.0 (`JSON`, `JSONSchema`).
 Its exact version and resolved revision are pinned here. No package dependency
 is added to Swift-Liquid's root manifest, library, CLI or downstream consumers.
 This tool requires Swift 6.4 and macOS 27, matching Swift-JSON's declared minimum.
