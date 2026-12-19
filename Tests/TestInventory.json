@@ -518,7 +518,8 @@
     "LiquidTests.JSONNumberBoundaryTests/cancellationStopsParsing()": null,
     "LiquidTests.JSONNumberBoundaryTests/everyLiquidValueCaseRoundTripsUnderEveryPolicy()": null,
     "LiquidTests.applicationFiltersReachedThroughPartialsRun()": null,
-    "LiquidTests.unusedApplicationFilterLeavesOutputUnchanged()": null
+    "LiquidTests.unusedApplicationFilterLeavesOutputUnchanged()": null,
+    "LiquidTests.parsedTemplatesRecordApplicationFilterNames()": null
   },
   "quotedReviewedFunctions": [
     "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()",

@@ -11,22 +11,22 @@ package index to that same documentation site.
 ## Verify a public installation
 
 Use Swift tools/compiler 6.4 or later, in Swift language mode 6. To build the
-published 3.0.0 CLI from a clean directory:
+published 4.0.0 CLI from a clean directory:
 
 ```sh
-git clone --branch 3.0.0 --depth 1 https://github.com/ThorFuchs/Swift-Liquid.git
+git clone --branch 4.0.0 --depth 1 https://github.com/ThorFuchs/Swift-Liquid.git
 cd Swift-Liquid
 swift build -c release --product liquid
 swift run -c release liquid --version
 ```
 
-Expected version output: `Swift-Liquid 3.0.0`.
+Expected version output: `Swift-Liquid 4.0.0`.
 
 Select the supported Xcode using `DEVELOPER_DIR` if your default compiler is older.
 For a library target, use the repository URL and `Liquid` product shown in the
-[README](../README.md#installation). Through 3.0.0 the root package has no package
-dependencies; from 4.0 it depends only on [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON)'s
-`JSON` product. Foundation and Swift Testing are supplied by the SDK/toolchain.
+[README](../README.md#installation). From 4.0 the root package depends only on
+[Swift-JSON](https://github.com/ThorFuchs/Swift-JSON)'s `JSON` product (from 1.14.0);
+through 3.0.x it had no package dependencies. Foundation and Swift Testing are supplied by the SDK/toolchain.
 
 ```sh
 python3 -B Scripts/ci.py --lane installation
@@ -77,15 +77,16 @@ every required compiler. Recheck the live page before adding its badges.
 
 ## Platform claims
 
-The published 3.0.0 source completed native and safety qualification on
-macOS ARM64 and Ubuntu 24.04.5 LTS on x86_64 and ARM64 with Swift 6.4.2.
-See the exact-source [G4 admission](https://github.com/ThorFuchs/Swift-Liquid/pull/46)
-for environment identities and retained retries. The four Apple simulator-SDK
+The 4.0.0 release source passed every required CI job and the nine release lanes with
+Swift 6.4.2; the release's qualification archive retains the receipts and runner
+identities. The published 3.0.0 source
+was qualified on macOS ARM64 and Ubuntu 24.04.5 LTS on x86_64 and ARM64 (see the
+exact-source [G4 admission](https://github.com/ThorFuchs/Swift-Liquid/pull/46)). The four Apple simulator-SDK
 gates establish compilation, not execution on devices or older OS versions.
-3.0.0 declares deployment minimums of macOS 14, iOS 17, tvOS 17, watchOS 10 and
-visionOS 1. From 4.0 they are macOS 15, iOS 18, tvOS 18, watchOS 11 and visionOS 2
-(ADR 0001). On `main` (4.0), the required `Swift 6.4 / WASI` CI job builds for
+4.0 declares deployment minimums of macOS 15, iOS 18, tvOS 18, watchOS 11 and
+visionOS 2 (ADR 0001); 3.0.x declared macOS 14, iOS 17, tvOS 17, watchOS 10 and
+visionOS 1. The required `Swift 6.4 / WASI` CI job builds for
 `wasm32-unknown-wasip1` with the Swift 6.4.2 WASM SDK and runs the library tests and
-the `liquid` CLI under wasmtime (`python3 -B Scripts/ci.py --lane wasi`). 3.0.0 makes
+the `liquid` CLI under wasmtime (`python3 -B Scripts/ci.py --lane wasi`). 3.0.x makes
 no WASI claim, and browser execution is not qualified. Index badges, if added
 later, report the index's own observed matrix and must not replace these distinctions.

@@ -9,10 +9,10 @@ struct SODirectResult {
 }
 
 extension LiquidTemplate {
-    fileprivate init(spDirectAST: ASTNode, original: String, mode: LiquidSyntaxMode,
-                     extensionProfile: LiquidExtensionProfile) {
+    fileprivate init(spDirectAST: ASTNode, calledFilters: Set<ScalarKey>, original: String,
+                     mode: LiquidSyntaxMode, extensionProfile: LiquidExtensionProfile) {
         self.ast = spDirectAST
-        self.calledFilters = calledFilterNames(spDirectAST)
+        self.calledFilters = calledFilters
         self.source = original
         self.syntaxMode = mode
         self.extensionProfile = extensionProfile
@@ -304,17 +304,21 @@ struct SONativeInvocation: ~Copyable {
 enum SONativeCompiler {
     static func compile(_ source: String, diagnosticIdentity: DiagnosticSourceIdentity,
                         mode: LiquidSyntaxMode, extensionProfile: LiquidExtensionProfile,
-                        limits: LiquidLimits) throws -> ASTNode {
+                        limits: LiquidLimits) throws -> (ast: ASTNode, calledFilters: Set<ScalarKey>) {
         let invocation = try SONativeInvocation(text: source, name: "source-owned",
             diagnosticIdentity: diagnosticIdentity, limits: limits)
-        return try invocation.finish(mode: mode, extensionProfile: extensionProfile).template.ast
+        let template = try invocation.finish(mode: mode, extensionProfile: extensionProfile).template
+        return (template.ast, template.calledFilters)
     }
 }
 
 // Native final validation: one iterative traversal integrates the existing
-// node/expressions depth contract with the invocation's work budget.
+// node/expressions depth contract with the invocation's work budget. The same
+// walk returns the application (non-standard) filter names the template calls,
+// which decide whether a render may take the synchronous path.
 enum SONativeASTValidation {
-    static func validate(_ ast: ASTNode, limits: LiquidLimits, budget: inout SPBudget) throws {
+    static func validate(_ ast: ASTNode, limits: LiquidLimits, budget: inout SPBudget) throws -> Set<ScalarKey> {
+        var calledFilters: Set<ScalarKey> = []
         var nodes: [(ASTNode, Int)] = [(ast, 0)]
         var expressions: [(LiquidExpression, Int)] = []
         while let (node, depth) = nodes.popLast() {
@@ -416,6 +420,8 @@ enum SONativeASTValidation {
                 for filter in filters {
                     // Even a zero-argument filter is a bounded work item.
                     try budget.step(.validation)
+                    // Standard names never reach an application filter.
+                    if !filter.isStandard { calledFilters.insert(ScalarKey(filter.name.string)) }
                     for argument in filter.arguments { try push(argument) }
                     for argument in filter.namedArguments { try push(argument.value) }
                 }
@@ -426,6 +432,7 @@ enum SONativeASTValidation {
             }
         }
         try Task.checkCancellation()
+        return calledFilters
     }
 }
 
@@ -753,11 +760,11 @@ private struct SODirectAssembly: SPAssemblyContext {
             throw SPFailure.syntax(block.kind.unclosedMessage, block.opening)
         }
         let ast = ASTNode.template(nodes)
-        try SONativeASTValidation.validate(ast, limits: limits, budget: &budget)
+        let calledFilters = try SONativeASTValidation.validate(ast, limits: limits, budget: &budget)
         try budget.step(.completion)
         afterCompletion?()
         try Task.checkCancellation()
-        return SODirectResult(template: LiquidTemplate(spDirectAST: ast, original: source.text, mode: mode,
+        return SODirectResult(template: LiquidTemplate(spDirectAST: ast, calledFilters: calledFilters, original: source.text, mode: mode,
                                                        extensionProfile: extensionProfile),
                               tape: tape, work: budget.work, recoveries: recoveries)
     }
