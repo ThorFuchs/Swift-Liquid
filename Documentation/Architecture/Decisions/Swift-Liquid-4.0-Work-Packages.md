@@ -282,6 +282,9 @@ Scope: the semantic core of ADR-0001.
   parse are on par with 3.0.0 (Linux, unchanged harness). The `--data` path is 5x slower on
   Swift-JSON 1.13.0 and on par with Swift-JSON `main`, so the minimum moves to the first
   Swift-JSON release with its parser performance work before publication.
+- Status (2026-12-19): Swift-JSON `from: "1.14.0"` everywhere; the render performance work
+  merged after WP7 ships in 4.0.0 (D12); release notes, CHANGELOG section, CLI identity
+  `4.0.0` and the 4.0 evidence are updated on the release candidate.
 
 ## WP9: Core hooks and the `LiquidJekyll` product
 
@@ -480,3 +483,4 @@ The maintainer adopted the recommendation for each open point.
 | D9 | JSON numbers: an integer spelling must fit `Int64` exactly; a fraction or exponent becomes the nearest finite `Double` (maintainer, 2026-12-14) | WP2 |
 | D10 | `LiquidJekyll` ships in 4.1, not 4.0.0; this amends D5. 4.0.0 is WP0 to WP8 and WP14 to WP16 (maintainer, 2026-12-14) | WP6 to WP13 |
 | D11 | Pretty CLI JSON (`inspect`, `dependencies`, metrics files) switches to Swift-JSON's format (`"key": value`, `{}`/`[]`); content, keys and order stay; compact outputs stay byte-identical (maintainer, 2026-12-14) | WP4, WP5 |
+| D12 | 4.0.0 ships from `main` including the render performance work of #68 to #70 (typed runtime values, synchronous render path), first planned for 4.1: no public declaration changes and output stays byte-identical (maintainer, 2026-12-19) | WP8 |
