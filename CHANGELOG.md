@@ -4,6 +4,9 @@
 
 ## [4.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.0.0) — 2026-12-20
 
+- Swift-JSON minimum `from: "1.14.0"` (resolved `6fd0cd1`) in the root, every
+  example consumer and tool. 1.14.0 parses JSON about 20x faster than 1.13.0, so
+  `liquid render --data` and `LiquidValue(parsing:)` are back at 3.0 speed or better.
 - Performance: parsing no longer walks the finished template twice to collect
   the filter names it calls; the compiler's validation walk records the
   application (non-standard) filter names instead. This removes a parse slowdown
