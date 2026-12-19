@@ -15,6 +15,18 @@
       "exitCode": 0
     },
     {
+      "name": "sdk-install",
+      "command": [
+        "swift",
+        "sdk",
+        "install",
+        "https://download.swift.org/swift-6.4.2-release/wasm-sdk/swift-6.4.2-RELEASE/swift-6.4.2-RELEASE_wasm.artifactbundle.tar.gz",
+        "--checksum",
+        "83baca83553f8c443cda7b84800912e6e709c3acd2e7ebf277794ca5836c0da5"
+      ],
+      "exitCode": 0
+    },
+    {
       "name": "release-build",
       "command": [
         "swift",
@@ -90,7 +102,7 @@
     {
       "name": "cli-smoke-0",
       "command": [
-        "/opt/swift-dl/swift-6.4.2-RELEASE-ubuntu24.04/usr/bin/wasmkit",
+        "/tmp/swift/usr/bin/wasmkit",
         "run",
         "--stack-size",
         "268435456",
@@ -104,7 +116,7 @@
     {
       "name": "cli-smoke-1",
       "command": [
-        "/opt/swift-dl/swift-6.4.2-RELEASE-ubuntu24.04/usr/bin/wasmkit",
+        "/tmp/swift/usr/bin/wasmkit",
         "run",
         "--stack-size",
         "268435456",
@@ -121,7 +133,7 @@
     {
       "name": "cli-smoke-2",
       "command": [
-        "/opt/swift-dl/swift-6.4.2-RELEASE-ubuntu24.04/usr/bin/wasmkit",
+        "/tmp/swift/usr/bin/wasmkit",
         "run",
         "--stack-size",
         "268435456",
@@ -151,7 +163,7 @@
         "--dir",
         "/home/user/Swift-Liquid",
         "--dir",
-        "/home/user/Swift-Liquid/.build/liquid-wasi-tmp-d5n1huhi::/tmp",
+        "/home/user/Swift-Liquid/.build/liquid-wasi-tmp-h399qmh4::/tmp",
         "--argv0",
         "/home/user/Swift-Liquid/.build/wasi/out/Products/Release-webassembly-wasm32/LiquidTests-test-runner.wasm",
         "/home/user/Swift-Liquid/.build/wasi/out/Products/Release-webassembly-wasm32/LiquidTests-test-runner.wasm",
@@ -166,7 +178,7 @@
     }
   ],
   "cliRuntime": [
-    "/opt/swift-dl/swift-6.4.2-RELEASE-ubuntu24.04/usr/bin/wasmkit",
+    "/tmp/swift/usr/bin/wasmkit",
     "run",
     "--stack-size",
     "268435456"
@@ -218,14 +230,14 @@
     "skippedTests": [],
     "recordedIssues": [],
     "cancelledTests": [],
-    "eventsSHA256": "a39e963261f84b9148c509fb79d88a7d4e806138b543a2d599bdb131f5b857c4",
-    "testFunctions": 502,
-    "suites": 106,
-    "completedFunctions": 502,
-    "parameterizedCases": 2558,
-    "startedCases": 2558,
-    "completedCases": 2558,
-    "inventorySHA256": "b92f0cbb287ce98c296558afa42ab57be4c2ce676fce405a44b24ef9d35ca1c0",
+    "eventsSHA256": "8e0b7f1d6e8b6decb79d86905d4f0112a88fe97c4f708647d2988cd80b1e7f22",
+    "testFunctions": 519,
+    "suites": 110,
+    "completedFunctions": 519,
+    "parameterizedCases": 2569,
+    "startedCases": 2569,
+    "completedCases": 2569,
+    "inventorySHA256": "bbbedded0a75ee084e80bcc027952a2c5130cfd1eeb27b24754adaffcf403b02",
     "profile": "full"
   }
 }

@@ -1,10 +1,10 @@
 {
   "lane": "native",
-  "startedUTC": "2026-12-14T09:33:49.971595+00:00",
-  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+  "startedUTC": "2026-12-19T17:56:21.855375+00:00",
+  "platform": "Linux-6.18.44-fc-v3140-x86_64-with-glibc2.39",
   "sourceRevision": {
-    "commit": "1dfe593ec459587c417ff1da7b141c017ef30775",
-    "tree": "587b61f578ebcb79464cd3fb919e3e5620378aff",
+    "commit": "e2e461b0b36c26e7180f19f03d54e17c5d22b179",
+    "tree": "c9ffa4d4f1fb8a070f01df9d02a0b4d9c3a00040",
     "clean": true
   },
   "sources": [
@@ -38,15 +38,19 @@
     },
     {
       "path": ".github/workflows/benchmarks.yml",
-      "sha256": "d2b7c9c69a865d53841b735ab57cfe19beb315ab3ed10006089d4f30b693007b"
+      "sha256": "d1ba9bebad4c18f2dc1bede0cc260982534cd83657aed90d1bf963cdcc70e0b2"
     },
     {
       "path": ".github/workflows/ci.yml",
-      "sha256": "35f35d67c276e6ed382147eb61b60590bb3574a82ce181ff0d546e47c57edf61"
+      "sha256": "6dbb00bf8df8373bb0496649ec2cdce14a10bae595dcbf982cd4e5f754520a74"
     },
     {
       "path": ".github/workflows/documentation.yml",
-      "sha256": "4127cf9ebd5817829a8a420ac555a7cf64d4ac13bbf6e38aa1efeb87d03013a3"
+      "sha256": "b93c5d2e495a3285d41d3002b8d99536d9b439916aac8b35af94decbccd69f61"
+    },
+    {
+      "path": ".github/workflows/ruby-comparison.yml",
+      "sha256": "7c5e4e2b259cf559ad14116393f2f8299202b71df958aef58e64605673109b73"
     },
     {
       "path": ".gitignore",
@@ -62,7 +66,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "9f4724bd754c154932b9f16a86d3e87047c50dbaf1fe5fee32fad9d5ded12528"
+      "sha256": "0be3043c9a6a5b3122ae90c4aa892700740f8de035c22453e549a68b6f6ebe31"
     },
     {
       "path": "CODE_OF_CONDUCT.md",
@@ -70,15 +74,15 @@
     },
     {
       "path": "CONTRIBUTING.md",
-      "sha256": "a9528d766d58f3c4c11bc00fe481e50761b2da8b010d06b162215e5f1e1058f8"
+      "sha256": "3066612fcdc01a09430128102eaa34ecd58c3fb8ca714b92baf11151f02a6058"
     },
     {
       "path": "Documentation/Architecture/Decisions/ADR-0001-Swift-JSON-Core-Dependency.md",
-      "sha256": "95a8ba0c075346bd25f8b9b6c7c4468239b3b2cdca2a2d2ec5f2c2bb2f8665dd"
+      "sha256": "692fd8c2f552d86571b58f78fd001fe40c869e9791ce87a9cd07768ea32a8bb1"
     },
     {
       "path": "Documentation/Architecture/Decisions/ADR-0002-Jekyll-Compatibility-Profile.md",
-      "sha256": "e39d47cbee22c8c7ea6d10d5a69ac9c88e0a61d40a09629fb649afc024d19b32"
+      "sha256": "28bb8e9d485b3e7ba0679bba77399604036ccb9e47f345772dd02e94b91cc7ff"
     },
     {
       "path": "Documentation/Architecture/Decisions/ADR-0003-Platform-Independent-Integer-Domain.md",
@@ -86,11 +90,11 @@
     },
     {
       "path": "Documentation/Architecture/Decisions/Swift-Liquid-4.0-Work-Packages.md",
-      "sha256": "7dcb8157b939422a12eb04a62a8269b81a4070dc89450651d1da24963083542d"
+      "sha256": "c8de234cd57149a983caea2f4d355166a48bf7f14cac4e659b7ae3b32726bbf9"
     },
     {
       "path": "Documentation/Architecture/ExtractionManifest.json",
-      "sha256": "0629332b5adac0d29288f86a6b3b7c4ba832f6cfa4d3ac83890b54a9685a3a6d"
+      "sha256": "df5ec06b3d67fe68545c8beb87f6f7a7254d17a120a651770935f13257ba7dee"
     },
     {
       "path": "Documentation/Architecture/PublicSurface/API-01-CONTINUATION/DECLARATION-REVIEW.json",
@@ -1954,7 +1958,7 @@
     },
     {
       "path": "Documentation/ContributionIsolation.md",
-      "sha256": "0ba1411844a4b2c5411238c8409f235ed24cfe734d2f3f04403bb6997079f768"
+      "sha256": "408da216783a21b9f4dda462e299beacdfd76887704c3e2c6121ea70a69e8a1c"
     },
     {
       "path": "Documentation/ControlTower/CONFORMANCE-DISPOSITION.json",
@@ -2022,7 +2026,7 @@
     },
     {
       "path": "Documentation/CustomFilters.md",
-      "sha256": "e5a6e5c6b28a44013568a19ff30d331066b208f9ce448c4342840492e9a8af27"
+      "sha256": "5f5d37e5743f1146781af4c6e8f41876610229903b7ef680d6240e600dd81e16"
     },
     {
       "path": "Documentation/Dates.md",
@@ -2055,6 +2059,14 @@
     {
       "path": "Documentation/HostObjects.md",
       "sha256": "639497d5df46857e79c0bc23d92aaaacfe3cff830defb20bffe7fa8c08c80f05"
+    },
+    {
+      "path": "Documentation/Images/ruby-comparison-compatibility.svg",
+      "sha256": "b2bee0f95899c338bfa0a130ef76dcbb3c6c73634f79546c496fc361583b1cb0"
+    },
+    {
+      "path": "Documentation/Images/ruby-comparison-performance.svg",
+      "sha256": "1ab120bed9ff4c28589615c73d1c80f503ed38c239287da4a54ab77dc921d70e"
     },
     {
       "path": "Documentation/Inspection.md",
@@ -2142,11 +2154,11 @@
     },
     {
       "path": "Documentation/PackageDiscovery.md",
-      "sha256": "8142d67bf458e6654a0e8094f5808d7803f7adfbb276b3c2aff564c65f4ef5a0"
+      "sha256": "b459592a9b46b8149188f2fec400de60cdbb67d0bbccba4e5b44c708bc43161f"
     },
     {
       "path": "Documentation/Performance.md",
-      "sha256": "2862cc34265dd899758371b5c2041823f5dbcc510f73b44ef3ab2dd261a5d5e2"
+      "sha256": "02e1e5a1aba9b04e1bcdc37d8af2d73cbe3c5f9fd83f1ea341c57fe11210f7ab"
     },
     {
       "path": "Documentation/PublicAPI-1.3.0.json",
@@ -2158,7 +2170,7 @@
     },
     {
       "path": "Documentation/PublicAPI-4.0.0.json",
-      "sha256": "4f11a7f39f65c3b7b28531356614cb78c5202169ae057ba7b8e19ad0550c2fdc"
+      "sha256": "5612a5de5887e4edae1ca216c8427522294e22b70e69b3c7dd25e9e8a15a0c37"
     },
     {
       "path": "Documentation/QualityRoadmap.md",
@@ -2326,19 +2338,59 @@
     },
     {
       "path": "Documentation/Releases/4.0-API-Diff.md",
-      "sha256": "996058899b14e513d9b3110ce0a232836c10e00db65634fc46205d69b466fa4f"
+      "sha256": "d743257db16d24edeace511b99973a345c554e59cd96c73c89d3cea07b4f8544"
     },
     {
       "path": "Documentation/Releases/4.0-Change-Register.md",
-      "sha256": "76d983226c0147e20b5593e881a0a53bfd4f68610b678ba5c8da83373f3993c7"
+      "sha256": "3b00f1b3cdb93a225299bfd9fb2d225d616819be651863767ec3cdca827f3a82"
     },
     {
       "path": "Documentation/Releases/4.0-Migration.md",
-      "sha256": "d82fdf2fedaebf09e829c462e581aceef5e0fb2314ceea580d730550d3b8fe96"
+      "sha256": "1a1f9b35c49a9b09dbc09080a7b69c809378671a6ada65e580b1db61006642df"
+    },
+    {
+      "path": "Documentation/Releases/4.0-evidence/EVIDENCE-MANIFEST.sha256",
+      "sha256": "115d72b98ef2832f0aba0969e3769a35c178014d103485c013019023dd37cb5f"
+    },
+    {
+      "path": "Documentation/Releases/4.0-evidence/EVIDENCE-MANIFEST.sha256.sha256",
+      "sha256": "dd33319921a737f2a737d810ff6e9045c80b4b570c1ca802715a138aacef09ee"
     },
     {
       "path": "Documentation/Releases/4.0-evidence/README.md",
       "sha256": "25b3a87d44095e0dc1c7b84939f98752c9687bee665f076bf0c5897d906fe451"
+    },
+    {
+      "path": "Documentation/Releases/4.0-evidence/json-evidence.json",
+      "sha256": "e811879cd6ba7e381e21be73fbc5052e32e647c5816d8bd7fcf620406102f53d"
+    },
+    {
+      "path": "Documentation/Releases/4.0-evidence/native-debug-tests.json",
+      "sha256": "b48f431220811f1ac042fe8ee8f772f37aa0373f722854642d3ac68231afbb00"
+    },
+    {
+      "path": "Documentation/Releases/4.0-evidence/native-receipt.json",
+      "sha256": "4ce7b48aad83a0c95413ab2b50cd1c83fba02aaeb15b3ed9cf4c1f94cc85d140"
+    },
+    {
+      "path": "Documentation/Releases/4.0-evidence/native-release-tests.json",
+      "sha256": "1bb4589e4997540931a214d7915c1cef45be4e34641409bbcf1ce8c3e7f612f6"
+    },
+    {
+      "path": "Documentation/Releases/4.0-evidence/wasi-receipt.json",
+      "sha256": "844b7734548bd2d8334307dd2cdfa218dbb63b4f353c94243eef4fbc8a918680"
+    },
+    {
+      "path": "Documentation/Releases/4.0-evidence/wasi-release-tests.json",
+      "sha256": "39eae40bffd5a0d4596777f2145c074deae8819b346b74094050b96f7d9d8a26"
+    },
+    {
+      "path": "Documentation/Releases/4.0-evidence/wasi-summary.json",
+      "sha256": "e7c55c8459fa4f52f2436b1b631b965c64c5fd1897c8df91064c800717962a1d"
+    },
+    {
+      "path": "Documentation/Releases/4.0.0.md",
+      "sha256": "dd982c0caf6fad700f97df7e75d7e3dff2a2418a3c506c6aac9e2b5771b82ce7"
     },
     {
       "path": "Documentation/ReportRendering.md",
@@ -2358,11 +2410,11 @@
     },
     {
       "path": "Documentation/Testing.md",
-      "sha256": "d26eb2fbcd94ec5847970877c6529dfcf061c819c87bd64338a7be245976b5fa"
+      "sha256": "2fa6128614ff9f95c7859eac1579540a381596bc7b1b50f1981a591ffc217c1b"
     },
     {
       "path": "Examples/Consumer/Package.resolved",
-      "sha256": "8d137c70dddae230e10861cf03fcd5aa37e271116b44057a48fcb28449ee178d"
+      "sha256": "12a335a893e02c43aaac7e0e00c9e473e9a6e13dfa6071267a46370391bf22c2"
     },
     {
       "path": "Examples/Consumer/Package.swift",
@@ -2378,7 +2430,7 @@
     },
     {
       "path": "Examples/DependencyConsumer/Package.resolved",
-      "sha256": "8216957dec0b65d5625cedf971bfa874ba056ce242e53f9d1e07da38915ad8fe"
+      "sha256": "2886eb6dea5f51f81bdd29c0b584304c9bb871028ba1c3c35fb68cb1b50acdab"
     },
     {
       "path": "Examples/DependencyConsumer/Package.swift",
@@ -2394,7 +2446,7 @@
     },
     {
       "path": "Examples/ExactRegistryConsumer/Package.resolved",
-      "sha256": "5bab76482df85fa250b32ff3386be8edf58e451ce06c5d6f1b00bc911b30e2b7"
+      "sha256": "fef2736b0e1f0dfd040156459356d3e6877c1c2a6abed115f49ca8ca8f7d7e98"
     },
     {
       "path": "Examples/ExactRegistryConsumer/Package.swift",
@@ -2410,7 +2462,7 @@
     },
     {
       "path": "Examples/FiltersConsumer/Package.resolved",
-      "sha256": "98baa54bafa10230ca9e8dca9f8bb2725041149c5def9b44cce4215fd33739e9"
+      "sha256": "b2b7694c9ea947c71a434466b0120c9936f3758ccdfc1d5794c849b8361ecce2"
     },
     {
       "path": "Examples/FiltersConsumer/Package.swift",
@@ -2426,7 +2478,7 @@
     },
     {
       "path": "Examples/InspectionConsumer/Package.resolved",
-      "sha256": "fcfff13548ff8305c29b2b476464ad98e85b17af24356936940717198ae7cf5e"
+      "sha256": "289251b779c5efa24245525e00864216e3deae39221438f3303eedd957f6ee98"
     },
     {
       "path": "Examples/InspectionConsumer/Package.swift",
@@ -2442,7 +2494,7 @@
     },
     {
       "path": "Examples/MetricsConsumer/Package.resolved",
-      "sha256": "46dfb1c049da4ea21967e700debf30674a780d41aba429d081838342ba3cc20f"
+      "sha256": "3721f77670cbfd53bd8a577c53d093c1738ed5a14f98356996952868f107bb54"
     },
     {
       "path": "Examples/MetricsConsumer/Package.swift",
@@ -2458,7 +2510,7 @@
     },
     {
       "path": "Examples/READMEConsumer/Package.resolved",
-      "sha256": "3770ca15a8bc5e76b45438b727750b07efdade63f5c3766029a024fcaa397ed0"
+      "sha256": "c924169922d1e8c393a7409575c99c55f1419d7f44a7b9e987087cb37e6c1988"
     },
     {
       "path": "Examples/READMEConsumer/Package.swift",
@@ -2474,7 +2526,7 @@
     },
     {
       "path": "Examples/RegistryConsumer/Package.resolved",
-      "sha256": "76df6ee7ea41f55f74a363dace4603f361ec7a6ae68fb5b01a8c2a36efc05ecf"
+      "sha256": "24bab18455346fd16757c87740a71b75b930fc2751376bc761210aa0184599af"
     },
     {
       "path": "Examples/RegistryConsumer/Package.swift",
@@ -2490,7 +2542,7 @@
     },
     {
       "path": "Examples/ReportConsumer/Package.resolved",
-      "sha256": "02f280c178c273ed9b4309819777551931d64ed7efcba76559f885ca839422aa"
+      "sha256": "9f697ccab6fef061b1b1344895d0b9b349fa809338576c16c494e6065f366267"
     },
     {
       "path": "Examples/ReportConsumer/Package.swift",
@@ -2534,15 +2586,15 @@
     },
     {
       "path": "Package.resolved",
-      "sha256": "5aedb2d93618f1821c209e8c0de2c8fe129938bee3927f9ad57f1a90dcbe69fd"
+      "sha256": "174e3271003046f13538d3902455efb7d8e28489778ec2c856c6dc776bf34582"
     },
     {
       "path": "Package.swift",
-      "sha256": "e48cc4a917a620548b5a84b27ac0360c476aab9b888b9dfcf83934198c39205a"
+      "sha256": "20c9d5f984cb25f6de813cedcb51eb8f27d4021364e91ab1fe6d3ecde6d62c87"
     },
     {
       "path": "README.md",
-      "sha256": "687153bf687d3f2c7e4e2a90233022c51dfbe5ca90d63428e5a13aa11d184247"
+      "sha256": "5d8ad4e7b73d80cd840745703cb90c3fc34dfad2b55f3b094027b91731df84f7"
     },
     {
       "path": "RELEASING.md",
@@ -2622,7 +2674,7 @@
     },
     {
       "path": "Scripts/check_installation.py",
-      "sha256": "2e7e7a07785c9a74c41816ad09a8270a54c25dad2deb52647e9257ff11dedb8b"
+      "sha256": "a98b49631b3a4ff067258dfeb005f5dfa4523b18978d469899ce37f0fba03481"
     },
     {
       "path": "Scripts/check_liquid_spec.py",
@@ -2694,11 +2746,11 @@
     },
     {
       "path": "Scripts/check_workflow_policy.py",
-      "sha256": "e9a8a2dc76d89e4c1bcfa42c78d25984bf21f158c45dcfa76c517688573c4a5c"
+      "sha256": "2274c529acbb80b6de88a0adc1871a3c35dd169bedf1cabc7ad6304d6d8ec670"
     },
     {
       "path": "Scripts/ci.py",
-      "sha256": "915319bfe66e395c6563b2bc97c1304b40270592646dd1173263fa5dcb553535"
+      "sha256": "4fbde29950497998b486a36e262279b3019a76af14016502169c0549b3bd095b"
     },
     {
       "path": "Scripts/cli_release_identity.py",
@@ -2721,12 +2773,16 @@
       "sha256": "a8c0344d415d6631a042848a0278566602ec53c6e36a9fb8e915034e423e3105"
     },
     {
+      "path": "Scripts/compare_with_ruby.py",
+      "sha256": "0c35edd3fc0ff4229a4c55d14ef3f860ee587dd6f05811fa067c0e37675067fe"
+    },
+    {
       "path": "Scripts/documentation_admission.py",
-      "sha256": "0d20a01739b9d66c0c0e3b0617abd8780af163771ce40cb93a57aa4467db33ed"
+      "sha256": "709ea4a246b24a3be0e2be4a394ebed9601aecb375db5d7c72ded99b09b33f1d"
     },
     {
       "path": "Scripts/documentation_catalog.py",
-      "sha256": "e593d50356a275d0ee12dd836209c4e200c367f6b0d33be5834820328d532b6c"
+      "sha256": "3572b75505efd6e563ea447559c58fff18a3e715824d14f57f78accea89834ef"
     },
     {
       "path": "Scripts/documentation_transport.py",
@@ -2741,6 +2797,10 @@
       "sha256": "8fdfeb31f9c104cb00a542e88457f58f0847b5c591fcd8479a9c0a60139a0146"
     },
     {
+      "path": "Scripts/generate_sync_renderer.py",
+      "sha256": "f27332aea74728bca93befa55385abf1b896da3f6ddc4de3bb11a128c0761a5f"
+    },
+    {
       "path": "Scripts/liquid_spec_diagnostics.py",
       "sha256": "8d4bf354e9196706c9be8ad4726503f11dddfbdf17c3a0acb92401bcafe85d80"
     },
@@ -2750,7 +2810,7 @@
     },
     {
       "path": "Scripts/package_boundary.py",
-      "sha256": "2d982ccce3efa59f08f90dbd414b79be2a1b45246ed60a0ac233a3ca862bb6e5"
+      "sha256": "65ae24c478713022588fee2305a6d703df854fa711e1f2a7e0875ea7556b13b6"
     },
     {
       "path": "Scripts/prepare_release.py",
@@ -2790,7 +2850,7 @@
     },
     {
       "path": "Scripts/workflow_policy.py",
-      "sha256": "2cc2f71243037afb837ded31143df001ec5a5492a4071a996fc70b13220c17c6"
+      "sha256": "548c58595ad5fceba2da2731399865b17154e1966e393b8ef68a0504b150d6c8"
     },
     {
       "path": "Sources/Liquid/Documentation.docc/CommandLine.md",
@@ -2874,7 +2934,7 @@
     },
     {
       "path": "Sources/Liquid/LiquidEngine.swift",
-      "sha256": "abb3ec06681e15bd096851e0a586c1b0d6b1994e25d1b090eeb35156b5d78503"
+      "sha256": "027fc63f183c5057f9ad527e225a906ccd3aa21ed99eb504a18323251e782e85"
     },
     {
       "path": "Sources/Liquid/LiquidError.swift",
@@ -2882,7 +2942,7 @@
     },
     {
       "path": "Sources/Liquid/LiquidExtensionProfile.swift",
-      "sha256": "d70f5a3b08c0c46eb48aa5ae13cfd0d32cd027a2816200bc68ba8d482430e392"
+      "sha256": "0dd235e5a48f784c013d84c0925d7a1080baa5dba14ca7209af8973402827d9d"
     },
     {
       "path": "Sources/Liquid/LiquidFilter.swift",
@@ -2898,7 +2958,7 @@
     },
     {
       "path": "Sources/Liquid/LiquidLimits.swift",
-      "sha256": "1c5b614cf943c21624bde96017b3cac9123e68594ff9033d64f05860510ec44d"
+      "sha256": "a352232bcd2402eab346a3cc5284ebbe10d308e2ac9765adfad114ddcab1daf5"
     },
     {
       "path": "Sources/Liquid/LiquidRenderMetrics.swift",
@@ -2938,7 +2998,7 @@
     },
     {
       "path": "Sources/Liquid/LiquidTemplate.swift",
-      "sha256": "64e397e84ff6b1fcbe224def0f1424737c845cfdd5de4a60c41b0c9eac11a7f2"
+      "sha256": "20deb2bb4ca6a052d958c95b26b569a06a5dff8c3a1b556ec96847353d6709d8"
     },
     {
       "path": "Sources/Liquid/LiquidTemplateInspection.swift",
@@ -2958,51 +3018,51 @@
     },
     {
       "path": "Sources/Liquid/LiquidValue.swift",
-      "sha256": "06bfa4b55a035a3ad70bae13c94a5a6ccdf1d183b312dfe0695ce71c2233a3cc"
+      "sha256": "bb3e510c0b9fd79491b682cb5e16113fc40a2321a56c239160eb84773599b1a7"
     },
     {
       "path": "Sources/Liquid/Rendering/Renderer+ControlFlow.swift",
-      "sha256": "3fb16d38d7b072d05041f0848546ca4ded184f4d089563c5bb3d7ef6903caa01"
+      "sha256": "a4c13fc7e7c4a81e9b24877634786589dd5e790230eb1337b1a0a66578eaa312"
     },
     {
       "path": "Sources/Liquid/Rendering/Renderer+CustomFilters.swift",
-      "sha256": "8c72dd3adc7bdb271fcf203caba8707bcaa7b983eeed9b2a66eb5b23e5d3f0d8"
+      "sha256": "d7e8989a2bec0defeca973e7068eacd4c1f28c3a2123a383d3d67c08f4d83959"
     },
     {
       "path": "Sources/Liquid/Rendering/Renderer+Expressions.swift",
-      "sha256": "8e18747d04ef9a7607ce54df3936bd517e1f06ad9965b594c1046a49dab74469"
+      "sha256": "c312c836b21f309d1efe67a49b0f83c000d92ab685fb7f084201e1abfec9798f"
     },
     {
       "path": "Sources/Liquid/Rendering/Renderer+FilterHelpers.swift",
-      "sha256": "9e461aee9be51854b1deb4bc241a33c2e1b3301cb693e2fcfc4811e11ca3f544"
+      "sha256": "56d222f3c184db762559894cc96c838e974e289f571b1f49f2dda939d60657fd"
     },
     {
       "path": "Sources/Liquid/Rendering/Renderer+Filters.swift",
-      "sha256": "cf41071a0f49e6e6db23227237c40f4c361c1bd52634df1c270fd43b11df8a06"
+      "sha256": "adf952212e0eb671a0921142b084f39b21991c3be107ef6bf340bcb593c6fb23"
     },
     {
       "path": "Sources/Liquid/Rendering/Renderer+HostObjects.swift",
-      "sha256": "d8bee5a382e30015ecab050bf7fc5f3072d46188f4b47e493bd1b59d56ecfc6d"
+      "sha256": "c629906aa0bebd25c368f655a3f140556665f435918fa9048a9bf1c049d21d36"
     },
     {
       "path": "Sources/Liquid/Rendering/Renderer+ImmediateTemplates.swift",
-      "sha256": "b467bff23558420cf5a105597043415f3397a6ee65b73ebfba2197b7b16a3e28"
+      "sha256": "333e0de2520e5530142d1a74f786ccfd88a889b92f3ad4f9cf90974d2e569ac2"
     },
     {
       "path": "Sources/Liquid/Rendering/Renderer+NodeRendering.swift",
-      "sha256": "466375ccfebe5943e1de5af58f7bf4b9dd9e13796c4629cc35192907b766bf88"
+      "sha256": "9a78cd0638ed78e2bb7d90964ffd9afa4521bf8396befe46fa2c52872b23d873"
     },
     {
       "path": "Sources/Liquid/Rendering/Renderer+SystemValues.swift",
-      "sha256": "8d698d9da5f21d03e2a872eb8e01dac7f7335c1d653fc0f9eb618b0784d049a7"
+      "sha256": "777b195567da473470bab9afd81a8f002a661785ef1012021d11d613e7e675f4"
     },
     {
       "path": "Sources/Liquid/Rendering/Renderer+Utilities.swift",
-      "sha256": "7ccc1c1d13f92bdde4cead4f2632f9309d7698c9cd58eb69dd7b41c2d03b38fc"
+      "sha256": "c20256374e5abb2e7cee3622b0e2e1f241b3cd459b40d43403493b637299a2a6"
     },
     {
       "path": "Sources/Liquid/Rendering/Renderer.swift",
-      "sha256": "6999c0983a85ff7443bd67321846839f7a196348a1046b4438c461d3e9bea4ab"
+      "sha256": "3d6e396a5cab289dbfc80831e5888f15e55f00ac7319b6203c718da231ee5588"
     },
     {
       "path": "Sources/Liquid/Support/DateFormatting.swift",
@@ -3010,19 +3070,27 @@
     },
     {
       "path": "Sources/Liquid/Support/DateParsing.swift",
-      "sha256": "47d4442e1df120c0f2bfa9bfaf1b06ca6bbcf80cdc614a0bad029e6f2caaf5e6"
+      "sha256": "f8c8dc95c25b0b9de3883b389152edc0e6a1c1e4bb9cd7fbf600f6a86d81634c"
+    },
+    {
+      "path": "Sources/Liquid/Support/ExactDecimal.swift",
+      "sha256": "dacba4060a23e594d214af37c9df7a778557febe31bdda115fc5a0c1fcaa1fb4"
+    },
+    {
+      "path": "Sources/Liquid/Support/FilterReach.swift",
+      "sha256": "b91cda29b7facd80096dd0d8cf329404ee7c27e1f89e6864df8c7d961b83d161"
     },
     {
       "path": "Sources/Liquid/Support/HTMLEscape.swift",
-      "sha256": "cebf1bb7ce44f9295e978c866e2ef7dede92ac9696ed7f88e9327ef93adcc649"
+      "sha256": "a10d86858c3f128e02e5e0f1d7566b580fdea3a100dd5bab325c431b20637423"
     },
     {
       "path": "Sources/Liquid/Support/InlineString.swift",
-      "sha256": "5367aff07a6dc42acfd81a3070506df843dcd71ee5060ff8732632dfb6e76241"
+      "sha256": "d1d0aad8239cf30c926c6908f2ea1e50368e0d3837298d2a65157ac3bf70b0d2"
     },
     {
       "path": "Sources/Liquid/Support/IntegerDomain.swift",
-      "sha256": "40c5541a381714b0f006e906745c0b99f63f5a040b02f130a17f11ba9bd21fad"
+      "sha256": "1a646d0e6be0d5ad47e1e030bfc2104acf3b89ce3e1fd4a8634e2647be7920b6"
     },
     {
       "path": "Sources/Liquid/Support/LexerError.swift",
@@ -3030,7 +3098,11 @@
     },
     {
       "path": "Sources/Liquid/Support/LiquidSpecialValue.swift",
-      "sha256": "bb61617b51d7effabbca10c2adc932c82fd6457c772a7d18b3afde1ce362063c"
+      "sha256": "3dced2542898895c9648b83e828f6b3e73f1a014b3cc7f644ea2ff3b7627547c"
+    },
+    {
+      "path": "Sources/Liquid/Support/LiteralSearch.swift",
+      "sha256": "977054f892f3a476b04fd70023f7fb6a0a566be2f6aac9138d7fdf90119ea734"
     },
     {
       "path": "Sources/Liquid/Support/ParserError.swift",
@@ -3038,15 +3110,15 @@
     },
     {
       "path": "Sources/Liquid/Support/RenderError.swift",
-      "sha256": "b39e6e516107e3781959ed24fd1b21346bd6ea5be973c08b967ccdb8eda733eb"
+      "sha256": "2051c008f2071fc4c5bd3c5d19af36f248b05d38101b125c3975fcc128802f2e"
     },
     {
       "path": "Sources/Liquid/Support/RubyDateParser.swift",
-      "sha256": "deb788b880dbb2078ebad3de08257eb45e87092c08e5d9179083be3a5b4242de"
+      "sha256": "dd69c316061e3d0c83b0a707940a81cb62f696363b4b0e365ceeaf2df30ce379"
     },
     {
       "path": "Sources/Liquid/Support/RuntimeEqualityKey.swift",
-      "sha256": "3287533d8f5e036c6732dca528b6dfd6105f930bbb3d66d3b29249a575eebf96"
+      "sha256": "3ca403714a9f4583a42de3f7d2f1efa08490c236b772f24e4e56924d7581925f"
     },
     {
       "path": "Sources/Liquid/Support/RuntimeError.swift",
@@ -3054,15 +3126,19 @@
     },
     {
       "path": "Sources/Liquid/Support/RuntimeObject.swift",
-      "sha256": "455efe7fd71e2f724cc1035e68185c33a31b51f2f104e93109d48b6091564c69"
+      "sha256": "9b819bbd7da9f305f7857dcc2962e67389ffeee59c48a73d6aa355fb17f285f5"
     },
     {
       "path": "Sources/Liquid/Support/RuntimeSize.swift",
-      "sha256": "0e9140d6b402ca8d5275b7f7f4bb71b5bad7d85c4d2b9014d8b214a87d3d933a"
+      "sha256": "c3224bfd29db287b3e89517fa5254b168f73977032c3d8d5939a88655cc56602"
+    },
+    {
+      "path": "Sources/Liquid/Support/RuntimeValue.swift",
+      "sha256": "61d23f6b4b215576f1edc77805a8bf879388ccb6525bb4b0c95fd49bf3400ccb"
     },
     {
       "path": "Sources/Liquid/Support/ScalarKey.swift",
-      "sha256": "952a4bda75dc29506c8d8c20994925fa73c27e1134cc081edced6c8607a20ed0"
+      "sha256": "08d55d4776352e544599419fdc02ab033341c7b21b2663dea69039b4587eb2f5"
     },
     {
       "path": "Sources/Liquid/Support/SourceLocation.swift",
@@ -3070,7 +3146,7 @@
     },
     {
       "path": "Sources/Liquid/Support/StandardFilters.swift",
-      "sha256": "1559f25a3a2d5a400aed85a0e54991d490d5118c20ef4fe5fa2f88313df8a306"
+      "sha256": "b1e4007ea0390f4c01f490524dabdceda7c1cf5e3c67ab84d856c04cc19a2321"
     },
     {
       "path": "Sources/Liquid/Support/StringUtils.swift",
@@ -3078,7 +3154,7 @@
     },
     {
       "path": "Sources/Liquid/Support/TemplateLoader.swift",
-      "sha256": "7e38c807c8bf96d8e7165532e30ead27382cd36af684b95db634ed0f96dd568b"
+      "sha256": "3b0895e64e37071f8a7e93786040d6b5507918e0f30b77641b0732c03bd172fe"
     },
     {
       "path": "Sources/Liquid/Support/TemplateValidation.swift",
@@ -3086,7 +3162,7 @@
     },
     {
       "path": "Sources/Liquid/Syntax/ASTNode.swift",
-      "sha256": "a1a0f1d4e8ca44802426279e799f8a732b2d25f7c9d06d92891217fd7ba8eb4e"
+      "sha256": "376faca6b64ac893dad330523a19e05ea236754e41cc47ae7ad66fca99ba0179"
     },
     {
       "path": "Sources/Liquid/Syntax/DiagnosticSourceOrigin.swift",
@@ -3094,15 +3170,19 @@
     },
     {
       "path": "Sources/Liquid/Syntax/Expression.swift",
-      "sha256": "7486bbebcaf84eecffd7da20ae00123c97232f466ab668166e7993cb6954f01e"
+      "sha256": "d41306d1e5ae1d3230b6cbc8e00b1be89912c04551aa58ab529b0672b1159c6d"
     },
     {
       "path": "Sources/Liquid/Syntax/FilterNameGrammar.swift",
       "sha256": "638e46cb8483ac3ad3af7877b3af412d82790eb93ad348c3b89620c6bf2e0f00"
     },
     {
+      "path": "Sources/Liquid/Syntax/LoopObjectReference.swift",
+      "sha256": "a65017f6312f20d5dd5826f5029fff70aec859467580da4b1e0973ea23897c9d"
+    },
+    {
       "path": "Sources/Liquid/Syntax/SourceOwned/DirectAssembly.swift",
-      "sha256": "b011845ac079ffb54aa857009cc7207c921f6b0d6bb1d226cb8fb2bb77243090"
+      "sha256": "716a1d9d76691e238c41f00fbea9f36704ab431638ccefaf8d85fddae4439e4f"
     },
     {
       "path": "Sources/Liquid/Syntax/SourceOwned/ExpressionReader.swift",
@@ -3142,7 +3222,7 @@
     },
     {
       "path": "Sources/LiquidCLI/CLIReleaseIdentity.swift",
-      "sha256": "124b190328190fceb3d3953d9059ae6a6aeaf24526f1ae10b5e956d04e387302"
+      "sha256": "c516ab3f1e4a28c1f7dafff7955e6a52d5c5a82e75940e1324ee6c2907e1a5b3"
     },
     {
       "path": "Sources/LiquidCLI/DependencyCommand.swift",
@@ -3205,6 +3285,10 @@
       "sha256": "7095007c3b2951852234c744905e3e2a4c380e67e8e0794e48a56518b259eca5"
     },
     {
+      "path": "Tests/LiquidTests/CalledFilterCollectionTests.swift",
+      "sha256": "522e0775cd68aada98a17f7b1ba2829e828040c42d620cbd030b93f6edbee1b2"
+    },
+    {
       "path": "Tests/LiquidTests/CancellationMaintenanceTests.swift",
       "sha256": "80a52b3bc4ac7d2a865765439b4bda09d5e358977dad28911c1e4e4579f9103e"
     },
@@ -3253,6 +3337,10 @@
       "sha256": "ade2aadadb38791b4538e23297d6e584847b56d0da567c69386e5dc9d1663cb8"
     },
     {
+      "path": "Tests/LiquidTests/DecimalUnderflowTests.swift",
+      "sha256": "3cd28d59851ad46ef9795410face1645ba377f343f40e36c55b9f97a23ffaf5b"
+    },
+    {
       "path": "Tests/LiquidTests/DeepParserStackTests.swift",
       "sha256": "0914ad6513e96cfcbc060fbc800f3489d860e45fece7aec8eb8e0379e162c7ec"
     },
@@ -3277,8 +3365,12 @@
       "sha256": "d4d6f487986090ae8d79842e7762f794d21519a252865b1093f931fd98d108b9"
     },
     {
+      "path": "Tests/LiquidTests/EscapeCombiningMarkTests.swift",
+      "sha256": "f7cb14550ecba94c1edbfb4703e7c50ee2ab015c84a56e5801c8cc7fa041b60d"
+    },
+    {
       "path": "Tests/LiquidTests/ExactMixedNumericOrderingTests.swift",
-      "sha256": "b538b9c91db94ad83cca20a79854b339130e22ba6cf348ecf942f443892342a5"
+      "sha256": "92186d192ccf80b9d7add337461a08dc4c34e87fff64b2615cb36b75da933d15"
     },
     {
       "path": "Tests/LiquidTests/ExactPropertySortTests.swift",
@@ -3303,6 +3395,14 @@
     {
       "path": "Tests/LiquidTests/ExpressionTokenDiagnosticTests.swift",
       "sha256": "2b3561dcf10406f413e6fc282410efd02eede85b08d7eca583d477c6ea252cb1"
+    },
+    {
+      "path": "Tests/LiquidTests/ExtensionProfileTests.swift",
+      "sha256": "d6d9fd902912884b29ee76861df38915e084d1af61a21819688e5dd59ed57cba"
+    },
+    {
+      "path": "Tests/LiquidTests/FastPathEquivalenceTests.swift",
+      "sha256": "2c086e0fddf8b5be934ae9d766e43baf32e5e73b435627f24ca860372c7223da"
     },
     {
       "path": "Tests/LiquidTests/FilterArgumentBoundaryTests.swift",
@@ -3394,7 +3494,7 @@
     },
     {
       "path": "Tests/LiquidTests/GoldenTests.swift",
-      "sha256": "a6bedebb3d097e763d422d14b03e2a5fd499109bc9b072ca4ae2f4e1627a56f1"
+      "sha256": "a14476dda754890925d6b1c58a79dd46ff517b49bbee7c5f3a90f5224aa240cf"
     },
     {
       "path": "Tests/LiquidTests/HistoricalJSONReader.swift",
@@ -3422,7 +3522,7 @@
     },
     {
       "path": "Tests/LiquidTests/ImmediateTemplateTests.swift",
-      "sha256": "fa806eb1dedc9d5788a0ed8ed42ded835fa5c535da5022a2b0b1fc0739df9590"
+      "sha256": "a28081a9456a86154fcb040888682b55eeab28c20304b6bb392a60a7ab36054e"
     },
     {
       "path": "Tests/LiquidTests/InlineCommentCompatibilityTests.swift",
@@ -3502,7 +3602,7 @@
     },
     {
       "path": "Tests/LiquidTests/LosslessStaticLookupTests.swift",
-      "sha256": "93803565d03e6b9a9cf47d431975b83cd19802efa1984e0fee8ed232492a12d0"
+      "sha256": "7063ecadb04e592ec8362cde623de6740a64816cce2f9f0dac72e70a58212194"
     },
     {
       "path": "Tests/LiquidTests/MapStringCompatibilityTests.swift",
@@ -3519,6 +3619,10 @@
     {
       "path": "Tests/LiquidTests/NilTruncationTests.swift",
       "sha256": "d0b883da2b4b1ec13770487250c627948d6bbc28dee98502ad23fb27015014c7"
+    },
+    {
+      "path": "Tests/LiquidTests/NonStandardFilterNameTests.swift",
+      "sha256": "258fce91b1034a4f4781d4a85175f716d1354303c166dd5525bb9c4e145429de"
     },
     {
       "path": "Tests/LiquidTests/NumericTagDiagnosticTests.swift",
@@ -3633,6 +3737,10 @@
       "sha256": "2efe3985c7d9795e3b30d64a6adb07370962c296c924459d236a8857daea83c6"
     },
     {
+      "path": "Tests/LiquidTests/SynchronousRenderPathTests.swift",
+      "sha256": "614c70c45aca7057142a90692152884e0878d930fc142c5b2c6e561b2349c679"
+    },
+    {
       "path": "Tests/LiquidTests/SystemDescriptorAdmissionTests.swift",
       "sha256": "0c60db54324360eaa289f944160176cb6401a2692540b08527b5295311928494"
     },
@@ -3646,7 +3754,7 @@
     },
     {
       "path": "Tests/LiquidTests/SystemPrimaryOrderingTests.swift",
-      "sha256": "f4a3ccaddf4fc80de2be18731eb5eef4392afe66fb2a123f33a8e959a5aba9eb"
+      "sha256": "359350229e3b47d0bdbed4216a76f7ebff196cc227be3d9c8121951622cefc65"
     },
     {
       "path": "Tests/LiquidTests/SystemRenderingTests.swift",
@@ -3702,7 +3810,7 @@
     },
     {
       "path": "Tests/TestInventory.json",
-      "sha256": "b92f0cbb287ce98c296558afa42ab57be4c2ce676fce405a44b24ef9d35ca1c0"
+      "sha256": "bbbedded0a75ee084e80bcc027952a2c5130cfd1eeb27b24754adaffcf403b02"
     },
     {
       "path": "Tests/U2CaseMap.json",
@@ -3722,7 +3830,7 @@
     },
     {
       "path": "Tools/Benchmarks/Package.resolved",
-      "sha256": "e4cad8aac398129c67017bc181146bc15a84bdfce5a81e63c1d07e127449e6f6"
+      "sha256": "6862b0c5e0e93c6e07b4c43cc30876afcd4f6ac9316f613664d1f403d60ac928"
     },
     {
       "path": "Tools/Benchmarks/Package.swift",
@@ -3758,7 +3866,7 @@
     },
     {
       "path": "Tools/DependencyBenchmarks/Package.resolved",
-      "sha256": "61b2232e1282dc5664059d454d06cf65f58c760bcc8a188513db786ef88e44b3"
+      "sha256": "f599a03d6757448c3d6274b49b419930af75de38ece4d8bae42a51c97946dc7d"
     },
     {
       "path": "Tools/DependencyBenchmarks/Package.swift",
@@ -3826,7 +3934,7 @@
     },
     {
       "path": "Tools/LiquidSpecAdapter/Package.resolved",
-      "sha256": "69168ca0523460efc6672e693da25e50ec48b5ddbc6defcf3f93f4e76f5cb043"
+      "sha256": "f797019218606d7788b6ab3dcb6d7ae0cb5b27ae2f702ff99a8fcb68e3ad7f87"
     },
     {
       "path": "Tools/LiquidSpecAdapter/Package.swift",
@@ -3850,7 +3958,7 @@
     },
     {
       "path": "Tools/LiquidSpecAdapter/Sources/LiquidSpecJSONRPC/Server.swift",
-      "sha256": "ac6a3f45b9ca0bae25df6478b271f33ae53f98446955e5fd3d8c1fa127e9916d"
+      "sha256": "0d1a298204fba701008e9775fd8b60a3de7088571054dcc5d6c8298f73a5087f"
     },
     {
       "path": "Tools/LiquidSpecAdapter/StandardDropAdmissionEvidence.json",
@@ -3962,7 +4070,7 @@
     },
     {
       "path": "Tools/MaintenanceBenchmarks/Package.resolved",
-      "sha256": "2555404c9f80506008c4dd1027f2baa342cbd02ff77201177bbb9c902b4a0a11"
+      "sha256": "1a6650426f5dac6ebee971001efc83773b4845644d4c6709386930b065f876a1"
     },
     {
       "path": "Tools/MaintenanceBenchmarks/Package.swift",
@@ -4026,7 +4134,7 @@
     },
     {
       "path": "Tools/QuotedStringRawTests/Package.resolved",
-      "sha256": "56124ed7cbdb87a8c0d14d3d706c9e98a8d760e09bfc0b6c928afc598042abbb"
+      "sha256": "533838f9f7d5b23a35f4ea963a263bc98b6c8573ea67f716e5795fa721fd589c"
     },
     {
       "path": "Tools/QuotedStringRawTests/Package.swift",
@@ -4051,6 +4159,78 @@
     {
       "path": "Tools/QuotedStringRawTests/Tests/QuotedStringRawTests/QuotedStringCompatibilityTests.swift",
       "sha256": "666e68c578b98ebcdfaec6f6dbc1e467a875464189b9a0218a519b2e8c9b111a"
+    },
+    {
+      "path": "Tools/RubyComparison/Fixtures/blog.json",
+      "sha256": "eb25b42eae5d374c3e6351d1419cb4d02ddad45c107f3fea8cb1e102975a64cd"
+    },
+    {
+      "path": "Tools/RubyComparison/Fixtures/blog.liquid",
+      "sha256": "786caf23afb8e90837e2b0b0b10ea674fe3fb2b2b09d53e1b76be4ea1a7b59b9"
+    },
+    {
+      "path": "Tools/RubyComparison/Fixtures/card.liquid",
+      "sha256": "0c2101aae8001ac3a207c226dff393f286a23f69f9db366661a024c2846c5fbe"
+    },
+    {
+      "path": "Tools/RubyComparison/Fixtures/generate.py",
+      "sha256": "bd641200c7d0528914fda13a6a6bf6764c894008a3f3f5d744cf449f34fed91d"
+    },
+    {
+      "path": "Tools/RubyComparison/Fixtures/table.json",
+      "sha256": "13c0e9a67ced7c0a99f9b9d94feee73fafe55bb21c22895135b54c04049b6b59"
+    },
+    {
+      "path": "Tools/RubyComparison/Fixtures/table.liquid",
+      "sha256": "d282ed2e8880e3430ad2fc4f6a26f9ee29ef9ab80efcffe45148e1c40911db8b"
+    },
+    {
+      "path": "Tools/RubyComparison/Gemfile",
+      "sha256": "7bc066a89708b37799d35a589bc8896beeb55469c192e788d2388f320a97c51f"
+    },
+    {
+      "path": "Tools/RubyComparison/Gemfile.lock",
+      "sha256": "2e63b67749f558388c58fbdf793b14cb5ec4b350c5ff2b2b80e650f02c4fed67"
+    },
+    {
+      "path": "Tools/RubyComparison/Package.resolved",
+      "sha256": "9854c089c1d9588bdd08a9b599640277101bf53615b7e5530e46a6bc643a2d46"
+    },
+    {
+      "path": "Tools/RubyComparison/Package.swift",
+      "sha256": "078df34f2eb4d46aa3bef967c495e74a2389d506db0bc8cbaaa86f8245ddd038"
+    },
+    {
+      "path": "Tools/RubyComparison/README.md",
+      "sha256": "72a5a781a24855fee6a980337648400011e06fca04533a4503355dab38a44fa7"
+    },
+    {
+      "path": "Tools/RubyComparison/Results/2026-12-17-linux-x86_64/compatibility.json",
+      "sha256": "b78bd520a9c0831d145a35c0c7b89d34dd9a21492a2678fd637deeffb7b875de"
+    },
+    {
+      "path": "Tools/RubyComparison/Results/2026-12-17-linux-x86_64/liquid-spec-reviewed.json",
+      "sha256": "b7c0e8c9f05d4b3414efa6c42fe23c748c6d4e1455ca41f92462094df392f85d"
+    },
+    {
+      "path": "Tools/RubyComparison/Results/2026-12-17-linux-x86_64/results.json",
+      "sha256": "27160530e3df208e07be52911aa815d898d04110200eaf1adec70a52beb4897c"
+    },
+    {
+      "path": "Tools/RubyComparison/Results/2026-12-19-linux-x86_64/results.json",
+      "sha256": "d62a9190e273e27f39f8c73a10af931efd2d4f5f332128f3978df34d38206e2b"
+    },
+    {
+      "path": "Tools/RubyComparison/Sources/RubyComparison/main.swift",
+      "sha256": "a3f5f0f2c5c2aaa6c7b47c9693935b94733e02eed28dd1a903b9a40f2800803b"
+    },
+    {
+      "path": "Tools/RubyComparison/Workloads.json",
+      "sha256": "d4f08fb43a3b04c319d73eac4a51bdfe6eb79616ba9675cf0b90b48913e7cfaa"
+    },
+    {
+      "path": "Tools/RubyComparison/bench.rb",
+      "sha256": "130acb46089e117152e730af9a425f8b7f3a97b3c132368ad8f89d4b2760822f"
     },
     {
       "path": "Tools/SOEP/ASTBodyBench.swift",
@@ -4206,15 +4386,15 @@
     },
     {
       "path": "Tools/SchemaQualification/Package.resolved",
-      "sha256": "a7bed434a29ab0ad62cb3ae100f9e840f98581c703c49f4f9491510ff9a70ebd"
+      "sha256": "bcd41bcab8ed7e8eca47c7a6c5f3798368e7c16b6c0e3187aa526c7fa93c7a94"
     },
     {
       "path": "Tools/SchemaQualification/Package.swift",
-      "sha256": "ba8bb429e8728216df659f9cc0fc5d0221978055f37bc97014b26f92b9e08925"
+      "sha256": "6b25064858e0c016ba037ca06c10d9250ec81f5058a306417bad0e98ee2c1dae"
     },
     {
       "path": "Tools/SchemaQualification/README.md",
-      "sha256": "7c27a2441b9fe8fd2c123211417d3d9b02cfb8079387d59a560e6c7881abb7d2"
+      "sha256": "610e919e970f837694d9a1f3173acab8a57c7357d3a3f3adc29f39f85243a37d"
     },
     {
       "path": "Tools/SchemaQualification/Sources/LiquidSchemaQualification/main.swift",
@@ -4707,6 +4887,16 @@
       "command": [
         "/usr/local/bin/python3",
         "-B",
+        "Scripts/generate_sync_renderer.py",
+        "--check"
+      ],
+      "exitCode": 0,
+      "log": "synchronous-render-path.log"
+    },
+    {
+      "command": [
+        "/usr/local/bin/python3",
+        "-B",
         "Scripts/check_quoted_literal_review.py"
       ],
       "exitCode": 0,
@@ -5015,13 +5205,13 @@
       "skippedTests": [],
       "recordedIssues": [],
       "cancelledTests": [],
-      "eventsSHA256": "e6c4458858a55afc7487b8a5ae027cbf187c78c4bab8e704c74be8139090a467",
-      "testFunctions": 502,
-      "suites": 106,
-      "completedFunctions": 502,
-      "parameterizedCases": 2558,
-      "startedCases": 2558,
-      "completedCases": 2558,
+      "eventsSHA256": "1d1975bdc9577a0758d3078d21b729763f1003232913b1a83022fabbc5cea8e6",
+      "testFunctions": 519,
+      "suites": 110,
+      "completedFunctions": 519,
+      "parameterizedCases": 2569,
+      "startedCases": 2569,
+      "completedCases": 2569,
       "functions": {
         "LiquidTests.APII01ReportTests/callbackThrownSyntaxAndCancellationRemainUnchanged()": {
           "parameterizedCases": null,
@@ -5453,6 +5643,11 @@
           "completed": true,
           "completedCases": 8
         },
+        "LiquidTests.DecimalUnderflowTests/tinyProductsDoNotTerminateTheProcess()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
         "LiquidTests.DeepParserStackTests/admittedDefaultDepth()": {
           "parameterizedCases": null,
           "completed": true,
@@ -5639,6 +5834,16 @@
           "completedCases": 0
         },
         "LiquidTests.DynamicIncludeAccessTests/computedNamesKeepExactIdentityAndDoNotRetryVariables()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
+        "LiquidTests.EscapeCombiningMarkTests/combiningMarksDoNotShieldSpecialCharacters(filter:)": {
+          "parameterizedCases": 3,
+          "completed": true,
+          "completedCases": 3
+        },
+        "LiquidTests.EscapeCombiningMarkTests/escapeOnceKeepsShopifyEntitiesOnly()": {
           "parameterizedCases": null,
           "completed": true,
           "completedCases": 0
@@ -5889,6 +6094,46 @@
           "completedCases": 0
         },
         "LiquidTests.ExpressionTokenDiagnosticTests/pinnedOperatorsUseShopifyReasons()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
+        "LiquidTests.ExtensionProfileTests/profilesAreDistinctNamedValues()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
+        "LiquidTests.ExtensionProfileTests/profilesMatchInSwitchStatements()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
+        "LiquidTests.FastPathEquivalenceTests/exactDecimalArithmeticMatchesFoundationDecimal()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
+        "LiquidTests.FastPathEquivalenceTests/isoDateFastPathMatchesTheRegexGrammar()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
+        "LiquidTests.FastPathEquivalenceTests/literalSearchMatchesFoundationLiteralSearch()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
+        "LiquidTests.FastPathEquivalenceTests/smallAndLargeObjectsFindTheSameKeys()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
+        "LiquidTests.FastPathEquivalenceTests/truncateFiltersMatchTheScalarReference()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
+        "LiquidTests.FastPathEquivalenceTests/typedRuntimeKeepsTheUntypedFallbacks()": {
           "parameterizedCases": null,
           "completed": true,
           "completedCases": 0
@@ -6492,6 +6737,11 @@
           "parameterizedCases": null,
           "completed": true,
           "completedCases": 0
+        },
+        "LiquidTests.LosslessStaticLookupTests/dottedPathsMatchTheStringKeyedRoute(mode:)": {
+          "parameterizedCases": 3,
+          "completed": true,
+          "completedCases": 3
         },
         "LiquidTests.LosslessStaticLookupTests/emptyKeysPreserveHostAdmissionAndErrors(mode:)": {
           "parameterizedCases": 3,
@@ -7398,6 +7648,16 @@
           "completed": true,
           "completedCases": 0
         },
+        "LiquidTests.applicationFiltersReachedThroughPartialsRun()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
+        "LiquidTests.applicationJSONFilterIsAdmittedAndUsed()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
         "LiquidTests.arithmeticOverflowAndNonfiniteContextThrow()": {
           "parameterizedCases": null,
           "completed": true,
@@ -7483,7 +7743,17 @@
           "completed": true,
           "completedCases": 0
         },
+        "LiquidTests.nonStandardFilterNamesFollowTheUnknownFilterContract(name:)": {
+          "parameterizedCases": 5,
+          "completed": true,
+          "completedCases": 5
+        },
         "LiquidTests.orderedObjectIterationAndJSONOrderAgree()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
+        "LiquidTests.parsedTemplatesRecordApplicationFilterNames()": {
           "parameterizedCases": null,
           "completed": true,
           "completedCases": 0
@@ -7532,9 +7802,14 @@
           "parameterizedCases": null,
           "completed": true,
           "completedCases": 0
+        },
+        "LiquidTests.unusedApplicationFilterLeavesOutputUnchanged()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
         }
       },
-      "inventorySHA256": "b92f0cbb287ce98c296558afa42ab57be4c2ce676fce405a44b24ef9d35ca1c0",
+      "inventorySHA256": "bbbedded0a75ee084e80bcc027952a2c5130cfd1eeb27b24754adaffcf403b02",
       "profile": "full",
       "name": "debug-tests",
       "events": "debug-tests.events.jsonl",
@@ -7553,13 +7828,13 @@
       "skippedTests": [],
       "recordedIssues": [],
       "cancelledTests": [],
-      "eventsSHA256": "218dd1ae6fdd607c8146f84c65501692483b1b19295f4355f8f2f5eb54f9ec1b",
-      "testFunctions": 502,
-      "suites": 106,
-      "completedFunctions": 502,
-      "parameterizedCases": 2558,
-      "startedCases": 2558,
-      "completedCases": 2558,
+      "eventsSHA256": "f4aab69ff3b114089a630555b11fceb9da88eb2c68e2815a03cfa136b5c111b5",
+      "testFunctions": 519,
+      "suites": 110,
+      "completedFunctions": 519,
+      "parameterizedCases": 2569,
+      "startedCases": 2569,
+      "completedCases": 2569,
       "functions": {
         "LiquidTests.APII01ReportTests/callbackThrownSyntaxAndCancellationRemainUnchanged()": {
           "parameterizedCases": null,
@@ -7991,6 +8266,11 @@
           "completed": true,
           "completedCases": 8
         },
+        "LiquidTests.DecimalUnderflowTests/tinyProductsDoNotTerminateTheProcess()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
         "LiquidTests.DeepParserStackTests/admittedDefaultDepth()": {
           "parameterizedCases": null,
           "completed": true,
@@ -8177,6 +8457,16 @@
           "completedCases": 0
         },
         "LiquidTests.DynamicIncludeAccessTests/computedNamesKeepExactIdentityAndDoNotRetryVariables()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
+        "LiquidTests.EscapeCombiningMarkTests/combiningMarksDoNotShieldSpecialCharacters(filter:)": {
+          "parameterizedCases": 3,
+          "completed": true,
+          "completedCases": 3
+        },
+        "LiquidTests.EscapeCombiningMarkTests/escapeOnceKeepsShopifyEntitiesOnly()": {
           "parameterizedCases": null,
           "completed": true,
           "completedCases": 0
@@ -8427,6 +8717,46 @@
           "completedCases": 0
         },
         "LiquidTests.ExpressionTokenDiagnosticTests/pinnedOperatorsUseShopifyReasons()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
+        "LiquidTests.ExtensionProfileTests/profilesAreDistinctNamedValues()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
+        "LiquidTests.ExtensionProfileTests/profilesMatchInSwitchStatements()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
+        "LiquidTests.FastPathEquivalenceTests/exactDecimalArithmeticMatchesFoundationDecimal()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
+        "LiquidTests.FastPathEquivalenceTests/isoDateFastPathMatchesTheRegexGrammar()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
+        "LiquidTests.FastPathEquivalenceTests/literalSearchMatchesFoundationLiteralSearch()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
+        "LiquidTests.FastPathEquivalenceTests/smallAndLargeObjectsFindTheSameKeys()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
+        "LiquidTests.FastPathEquivalenceTests/truncateFiltersMatchTheScalarReference()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
+        "LiquidTests.FastPathEquivalenceTests/typedRuntimeKeepsTheUntypedFallbacks()": {
           "parameterizedCases": null,
           "completed": true,
           "completedCases": 0
@@ -9030,6 +9360,11 @@
           "parameterizedCases": null,
           "completed": true,
           "completedCases": 0
+        },
+        "LiquidTests.LosslessStaticLookupTests/dottedPathsMatchTheStringKeyedRoute(mode:)": {
+          "parameterizedCases": 3,
+          "completed": true,
+          "completedCases": 3
         },
         "LiquidTests.LosslessStaticLookupTests/emptyKeysPreserveHostAdmissionAndErrors(mode:)": {
           "parameterizedCases": 3,
@@ -9936,6 +10271,16 @@
           "completed": true,
           "completedCases": 0
         },
+        "LiquidTests.applicationFiltersReachedThroughPartialsRun()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
+        "LiquidTests.applicationJSONFilterIsAdmittedAndUsed()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
         "LiquidTests.arithmeticOverflowAndNonfiniteContextThrow()": {
           "parameterizedCases": null,
           "completed": true,
@@ -10021,7 +10366,17 @@
           "completed": true,
           "completedCases": 0
         },
+        "LiquidTests.nonStandardFilterNamesFollowTheUnknownFilterContract(name:)": {
+          "parameterizedCases": 5,
+          "completed": true,
+          "completedCases": 5
+        },
         "LiquidTests.orderedObjectIterationAndJSONOrderAgree()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
+        },
+        "LiquidTests.parsedTemplatesRecordApplicationFilterNames()": {
           "parameterizedCases": null,
           "completed": true,
           "completedCases": 0
@@ -10070,9 +10425,14 @@
           "parameterizedCases": null,
           "completed": true,
           "completedCases": 0
+        },
+        "LiquidTests.unusedApplicationFilterLeavesOutputUnchanged()": {
+          "parameterizedCases": null,
+          "completed": true,
+          "completedCases": 0
         }
       },
-      "inventorySHA256": "b92f0cbb287ce98c296558afa42ab57be4c2ce676fce405a44b24ef9d35ca1c0",
+      "inventorySHA256": "bbbedded0a75ee084e80bcc027952a2c5130cfd1eeb27b24754adaffcf403b02",
       "profile": "full",
       "name": "release-tests",
       "events": "release-tests.events.jsonl",
@@ -10091,7 +10451,7 @@
       "skippedTests": [],
       "recordedIssues": [],
       "cancelledTests": [],
-      "eventsSHA256": "5198325cbf736df2c7c8b006583e8e2f9a064fd3a19758d8e5027b9372f8db6b",
+      "eventsSHA256": "f9330b90063550e633c4ebdb636ee856cb9ab98ac74f61e6a4dd1e102bfe4244",
       "testFunctions": 48,
       "suites": 23,
       "completedFunctions": 48,
@@ -10340,7 +10700,7 @@
           "completedCases": 2
         }
       },
-      "inventorySHA256": "b92f0cbb287ce98c296558afa42ab57be4c2ce676fce405a44b24ef9d35ca1c0",
+      "inventorySHA256": "bbbedded0a75ee084e80bcc027952a2c5130cfd1eeb27b24754adaffcf403b02",
       "profile": "adversarial",
       "name": "adversarial-repeat-1",
       "events": "adversarial-repeat-1.events.jsonl",
@@ -10359,7 +10719,7 @@
       "skippedTests": [],
       "recordedIssues": [],
       "cancelledTests": [],
-      "eventsSHA256": "d8f66b3c94bf2cd083d79222a39382c53bae14457bf8f09e130e7e69b7d99401",
+      "eventsSHA256": "1fa973c9a1f8d076b48b79e9e8a01de6bf9cb4ecc30f2e8d3d9efac8a9db2eb3",
       "testFunctions": 48,
       "suites": 23,
       "completedFunctions": 48,
@@ -10608,7 +10968,7 @@
           "completedCases": 2
         }
       },
-      "inventorySHA256": "b92f0cbb287ce98c296558afa42ab57be4c2ce676fce405a44b24ef9d35ca1c0",
+      "inventorySHA256": "bbbedded0a75ee084e80bcc027952a2c5130cfd1eeb27b24754adaffcf403b02",
       "profile": "adversarial",
       "name": "adversarial-repeat-2",
       "events": "adversarial-repeat-2.events.jsonl",
@@ -10616,8 +10976,8 @@
     }
   ],
   "endingSourceRevision": {
-    "commit": "1dfe593ec459587c417ff1da7b141c017ef30775",
-    "tree": "587b61f578ebcb79464cd3fb919e3e5620378aff",
+    "commit": "e2e461b0b36c26e7180f19f03d54e17c5d22b179",
+    "tree": "c9ffa4d4f1fb8a070f01df9d02a0b4d9c3a00040",
     "clean": true
   },
   "sourceUnchanged": true,

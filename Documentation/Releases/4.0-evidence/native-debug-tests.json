@@ -11,13 +11,13 @@
   "skippedTests": [],
   "recordedIssues": [],
   "cancelledTests": [],
-  "eventsSHA256": "e6c4458858a55afc7487b8a5ae027cbf187c78c4bab8e704c74be8139090a467",
-  "testFunctions": 502,
-  "suites": 106,
-  "completedFunctions": 502,
-  "parameterizedCases": 2558,
-  "startedCases": 2558,
-  "completedCases": 2558,
+  "eventsSHA256": "1d1975bdc9577a0758d3078d21b729763f1003232913b1a83022fabbc5cea8e6",
+  "testFunctions": 519,
+  "suites": 110,
+  "completedFunctions": 519,
+  "parameterizedCases": 2569,
+  "startedCases": 2569,
+  "completedCases": 2569,
   "functions": {
     "LiquidTests.APII01ReportTests/callbackThrownSyntaxAndCancellationRemainUnchanged()": {
       "parameterizedCases": null,
@@ -449,6 +449,11 @@
       "completed": true,
       "completedCases": 8
     },
+    "LiquidTests.DecimalUnderflowTests/tinyProductsDoNotTerminateTheProcess()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
     "LiquidTests.DeepParserStackTests/admittedDefaultDepth()": {
       "parameterizedCases": null,
       "completed": true,
@@ -635,6 +640,16 @@
       "completedCases": 0
     },
     "LiquidTests.DynamicIncludeAccessTests/computedNamesKeepExactIdentityAndDoNotRetryVariables()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.EscapeCombiningMarkTests/combiningMarksDoNotShieldSpecialCharacters(filter:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
+    },
+    "LiquidTests.EscapeCombiningMarkTests/escapeOnceKeepsShopifyEntitiesOnly()": {
       "parameterizedCases": null,
       "completed": true,
       "completedCases": 0
@@ -885,6 +900,46 @@
       "completedCases": 0
     },
     "LiquidTests.ExpressionTokenDiagnosticTests/pinnedOperatorsUseShopifyReasons()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExtensionProfileTests/profilesAreDistinctNamedValues()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.ExtensionProfileTests/profilesMatchInSwitchStatements()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.FastPathEquivalenceTests/exactDecimalArithmeticMatchesFoundationDecimal()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.FastPathEquivalenceTests/isoDateFastPathMatchesTheRegexGrammar()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.FastPathEquivalenceTests/literalSearchMatchesFoundationLiteralSearch()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.FastPathEquivalenceTests/smallAndLargeObjectsFindTheSameKeys()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.FastPathEquivalenceTests/truncateFiltersMatchTheScalarReference()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.FastPathEquivalenceTests/typedRuntimeKeepsTheUntypedFallbacks()": {
       "parameterizedCases": null,
       "completed": true,
       "completedCases": 0
@@ -1488,6 +1543,11 @@
       "parameterizedCases": null,
       "completed": true,
       "completedCases": 0
+    },
+    "LiquidTests.LosslessStaticLookupTests/dottedPathsMatchTheStringKeyedRoute(mode:)": {
+      "parameterizedCases": 3,
+      "completed": true,
+      "completedCases": 3
     },
     "LiquidTests.LosslessStaticLookupTests/emptyKeysPreserveHostAdmissionAndErrors(mode:)": {
       "parameterizedCases": 3,
@@ -2394,6 +2454,16 @@
       "completed": true,
       "completedCases": 0
     },
+    "LiquidTests.applicationFiltersReachedThroughPartialsRun()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.applicationJSONFilterIsAdmittedAndUsed()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
     "LiquidTests.arithmeticOverflowAndNonfiniteContextThrow()": {
       "parameterizedCases": null,
       "completed": true,
@@ -2479,7 +2549,17 @@
       "completed": true,
       "completedCases": 0
     },
+    "LiquidTests.nonStandardFilterNamesFollowTheUnknownFilterContract(name:)": {
+      "parameterizedCases": 5,
+      "completed": true,
+      "completedCases": 5
+    },
     "LiquidTests.orderedObjectIterationAndJSONOrderAgree()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
+    },
+    "LiquidTests.parsedTemplatesRecordApplicationFilterNames()": {
       "parameterizedCases": null,
       "completed": true,
       "completedCases": 0
@@ -2528,9 +2608,14 @@
       "parameterizedCases": null,
       "completed": true,
       "completedCases": 0
+    },
+    "LiquidTests.unusedApplicationFilterLeavesOutputUnchanged()": {
+      "parameterizedCases": null,
+      "completed": true,
+      "completedCases": 0
     }
   },
-  "inventorySHA256": "b92f0cbb287ce98c296558afa42ab57be4c2ce676fce405a44b24ef9d35ca1c0",
+  "inventorySHA256": "bbbedded0a75ee084e80bcc027952a2c5130cfd1eeb27b24754adaffcf403b02",
   "profile": "full",
   "name": "debug-tests",
   "events": "debug-tests.events.jsonl",
