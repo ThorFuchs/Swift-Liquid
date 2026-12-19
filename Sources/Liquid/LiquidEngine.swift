@@ -52,7 +52,7 @@ public struct LiquidEngine: Sendable {
     /// - Throws: Invalid-limit, source/depth capacity or cancellation errors.
     public func inspect(_ template: LiquidTemplate) throws -> LiquidTemplateInspection {
         try Task.checkCancellation()
-        try checkSources(template.source, partials: [])
+        try checkSources(template.source, partials: EmptyCollection<String>())
         return try inspectTemplate(template.ast, limits: limits)
     }
 
@@ -65,7 +65,7 @@ public struct LiquidEngine: Sendable {
     /// - Returns: The complete rendered output.
     /// - Throws: Syntax, runtime, or cancellation errors.
     public func render(template: String, context: LiquidObject = [:], templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> String {
-        let sourceBytes = try checkSources(template, partials: Array(templates.values))
+        let sourceBytes = try checkSources(template, partials: templates.values)
         let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root)
         return try await perform(root.ast, context: context,
             loader: .sources(.init(sources: templates, syntaxMode: syntaxMode, extensionProfile: .standard, limits: limits)),
@@ -83,7 +83,7 @@ public struct LiquidEngine: Sendable {
     /// - Throws: Invalid bindings, callback, syntax, runtime, quota or cancellation errors.
     public func render(template: String, context: LiquidObject = [:], hostObjects: [LiquidHostObject],
                        templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> String {
-        let sourceBytes = try checkSources(template, partials: Array(templates.values))
+        let sourceBytes = try checkSources(template, partials: templates.values)
         let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root)
         return try await perform(root.ast, context: context,
             loader: .sources(.init(sources: templates, syntaxMode: syntaxMode, extensionProfile: .standard, limits: limits)),
@@ -102,9 +102,9 @@ public struct LiquidEngine: Sendable {
                        templates: [String: LiquidTemplate] = [:]) async throws -> String {
         try Task.checkCancellation()
         try limits.validate()
-        let sourceBytes = try checkSources(template.source, partials: templates.values.map(\.source))
+        let sourceBytes = try checkSources(template.source, partials: templates.values.lazy.map(\.source))
         return try await perform(template.ast, context: context,
-            loader: TemplateLoader(templates: templates.mapValues(\.ast)), sourceBytes: sourceBytes,
+            loader: TemplateLoader(templates: templates), sourceBytes: sourceBytes,
             recovering: false, measurement: nil, hostObjects: hostObjects).result.output
     }
 
@@ -170,7 +170,7 @@ public struct LiquidEngine: Sendable {
     /// - Throws: Syntax, runtime, invalid-value, quota or cancellation errors.
     ///   Only explicitly recoverable Liquid failures become diagnostics; other host errors propagate.
     public func renderWithDiagnostics(template: String, context: LiquidObject = [:], templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidRenderResult {
-        let sourceBytes = try checkSources(template, partials: Array(templates.values))
+        let sourceBytes = try checkSources(template, partials: templates.values)
         let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root)
         return try await perform(root.ast, context: context,
             loader: .sources(.init(sources: templates, syntaxMode: syntaxMode, extensionProfile: .standard, limits: limits)),
@@ -188,7 +188,7 @@ public struct LiquidEngine: Sendable {
     /// - Throws: Syntax, unexpected host, invalid-value, quota or cancellation errors.
     public func renderWithDiagnostics(template: String, context: LiquidObject = [:], hostObjects: [LiquidHostObject],
                                       templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidRenderResult {
-        let sourceBytes = try checkSources(template, partials: Array(templates.values))
+        let sourceBytes = try checkSources(template, partials: templates.values)
         let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root)
         return try await perform(root.ast, context: context,
             loader: .sources(.init(sources: templates, syntaxMode: syntaxMode, extensionProfile: .standard, limits: limits)),
@@ -207,9 +207,9 @@ public struct LiquidEngine: Sendable {
                                       templates: [String: LiquidTemplate] = [:]) async throws -> LiquidRenderResult {
         try Task.checkCancellation()
         try limits.validate()
-        let sourceBytes = try checkSources(template.source, partials: templates.values.map(\.source))
+        let sourceBytes = try checkSources(template.source, partials: templates.values.lazy.map(\.source))
         return try await perform(template.ast, context: context,
-            loader: TemplateLoader(templates: templates.mapValues(\.ast)), sourceBytes: sourceBytes,
+            loader: TemplateLoader(templates: templates), sourceBytes: sourceBytes,
             recovering: true, measurement: nil, hostObjects: hostObjects).result
     }
 
@@ -450,7 +450,7 @@ public struct LiquidEngine: Sendable {
                                syntaxMode: LiquidSyntaxMode, recovering: Bool) async throws -> LiquidMeasuredRenderResult {
         let clock = ContinuousClock()
         let start = clock.now
-        let sourceBytes = try checkSources(source, partials: Array(templates.values))
+        let sourceBytes = try checkSources(source, partials: templates.values)
         let parseStart = clock.now
         let root = try LiquidTemplate(source, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root)
         let parseDuration = parseStart.duration(to: clock.now)
@@ -473,7 +473,7 @@ public struct LiquidEngine: Sendable {
                          hostObjects: [LiquidHostObject] = [], reportMode: Bool = false) async throws -> (result: LiquidRenderResult, metrics: LiquidRenderMetrics?) {
         try Task.checkCancellation()
         try limits.validate()
-        let sourceBytes = try checkSources(template.source, partials: templates.values.map(\.source))
+        let sourceBytes = try checkSources(template.source, partials: templates.values.lazy.map(\.source))
         if reportMode {
             try validateTemplate(template.ast, limits: limits)
             for partial in templates.values {
@@ -482,16 +482,18 @@ public struct LiquidEngine: Sendable {
             }
         }
         return try await perform(template.ast, context: context,
-            loader: TemplateLoader(templates: templates.mapValues(\.ast)), sourceBytes: sourceBytes,
+            loader: TemplateLoader(templates: templates), sourceBytes: sourceBytes,
             recovering: recovering, measurement: measurement, locateFailures: locateFailures,
-            hostObjects: hostObjects, reportMode: reportMode)
+            hostObjects: hostObjects, reportMode: reportMode,
+            mayCallFilter: !filters.isEmpty && hostObjects.isEmpty
+                && (template.callsAny(of: filters) || templates.values.contains { $0.callsAny(of: filters) }))
     }
 
     private func performSources(_ template: LiquidTemplate, context: LiquidObject, sources: [String: String], resolver: LiquidTemplateNameResolver?,
                                 recovering: Bool, locateFailures: Bool = false, hostObjects: [LiquidHostObject] = [],
                                 measurement: Measurement? = nil, reportMode: Bool = false) async throws -> (result: LiquidRenderResult, metrics: LiquidRenderMetrics?) {
         try Task.checkCancellation()
-        let sourceBytes = try checkSources(template.source, partials: Array(sources.values))
+        let sourceBytes = try checkSources(template.source, partials: sources.values)
         if reportMode { try validateTemplate(template.ast, limits: limits) }
         return try await perform(template.ast, context: context,
             loader: .sources(.init(sources: sources, syntaxMode: template.syntaxMode,
@@ -504,7 +506,13 @@ public struct LiquidEngine: Sendable {
     // evaluator, recovery collection, output admission and metrics snapshot.
     private func perform(_ ast: ASTNode, context: LiquidObject, loader: TemplateLoader,
                          sourceBytes: Int, recovering: Bool, measurement: Measurement?, locateFailures: Bool = false,
-                         hostObjects: [LiquidHostObject] = [], reportMode: Bool = false) async throws -> (result: LiquidRenderResult, metrics: LiquidRenderMetrics?) {
+                         hostObjects: [LiquidHostObject] = [], reportMode: Bool = false,
+                         mayCallFilter: Bool? = nil) async throws -> (result: LiquidRenderResult, metrics: LiquidRenderMetrics?) {
+        // Only application filters and host objects can suspend. A render that
+        // reaches neither takes the generated synchronous path, which produces
+        // the same output without the per-call task frames of the async renderer.
+        let synchronous = hostObjects.isEmpty && !(mayCallFilter ?? (!filters.isEmpty
+            && (calledFilterNames(ast).contains { filters[$0] != nil } || loader.mayCallFilter(in: filters))))
         let renderer = Renderer(configuration: .init(strictMode: strictFilters), limits: limits,
             recoveryEnabled: recovering, locateFailures: locateFailures, referenceTime: referenceTime ?? Date(), filters: filters,
             hostContextEnabled: !hostObjects.isEmpty, reportMode: reportMode)
@@ -546,23 +554,23 @@ public struct LiquidEngine: Sendable {
                     renderer.hostOpaqueContextEnabled = true
                     try renderer.budget.filterValue(depth: 2)
                     guard displayName.utf8.count <= limits.outputBytes else { throw LiquidError.limitExceeded("outputBytes") }
-                    roots.append((object.name, RuntimeHostOpaque(displayName: displayName)))
+                    roots.append((object.name, .hostOpaque(RuntimeHostOpaque(displayName: displayName))))
                 } else if let node = object.nodeValue {
                     renderer.hostNodeContextEnabled = true
-                    roots.append((object.name, try renderer.admitHostNode(node, depth: 1, chargeRoot: false)))
+                    roots.append((object.name, .hostNode(try renderer.admitHostNode(node, depth: 1, chargeRoot: false))))
                 } else if let sequence = object.sequenceValue {
                     renderer.hostSequenceContextEnabled = true
                     guard sequence.displayName.utf8.count <= limits.outputBytes else { throw LiquidError.limitExceeded("outputBytes") }
                     guard sequence.values.count <= renderer.budget.remainingValues else { throw LiquidError.limitExceeded("contextValues") }
                     var bridge = FilterValueBridge(budget: renderer.budget)
-                    var values: [Any] = []
+                    var values: [RuntimeValue] = []
                     values.reserveCapacity(sequence.values.count)
                     for value in sequence.values { values.append(try bridge.write(value, depth: 2)) }
-                    roots.append((object.name, RuntimeHostSequence(values: values, displayName: sequence.displayName)))
+                    roots.append((object.name, .hostSequence(RuntimeHostSequence(values: values, displayName: sequence.displayName))))
                 } else if let elements = object.arrayValues {
                     guard elements.count <= renderer.budget.remainingValues else { throw LiquidError.limitExceeded("contextValues") }
                     var bridge = FilterValueBridge(budget: renderer.budget)
-                    var values: [Any] = []
+                    var values: [RuntimeValue] = []
                     values.reserveCapacity(elements.count)
                     for element in elements {
                         switch element {
@@ -571,18 +579,23 @@ public struct LiquidEngine: Sendable {
                             renderer.boxedStringContextEnabled = true
                             try renderer.budget.filterValue(depth: 2)
                             if let value { try bridge.key(value) }
-                            values.append(RuntimeHostString(value: value, identity: RuntimeHostStringIdentity()))
+                            values.append(.hostString(RuntimeHostString(value: value, identity: RuntimeHostStringIdentity())))
                         }
                     }
-                    roots.append((object.name, values))
+                    roots.append((object.name, .array(values)))
                 } else {
-                    roots.append((object.name, object))
+                    roots.append((object.name, .hostObject(object)))
                 }
             }
         }
         let values = RuntimeVariables(roots)
         do {
-            let output = try await renderer.render(ast, with: values)
+            // Only custom filters and host objects can suspend. Without them the
+            // generated synchronous path renders the same output without the
+            // per-call task frames of the async renderer.
+            let output = synchronous
+                ? try renderer.renderSynchronously(ast, with: values)
+                : try await renderer.render(ast, with: values)
             try renderer.budget.output(output)
             let metrics = measurement.map {
                 LiquidRenderMetrics(totalDuration: $0.start.duration(to: ContinuousClock().now),
@@ -644,7 +657,7 @@ public struct LiquidEngine: Sendable {
         guard environment.entries.count <= renderer.budget.remainingValues else {
             throw LiquidError.limitExceeded("contextValues")
         }
-        var roots: [(String, Any)] = []
+        var roots: [(String, RuntimeValue)] = []
         roots.reserveCapacity(environment.entries.count)
         for entry in environment.entries {
             try renderer.budget.step()
@@ -652,7 +665,9 @@ public struct LiquidEngine: Sendable {
         }
         renderer.setTemplateLoader(.exact(prepared.templates))
         do {
-            let result = try await renderer.render(prepared.root, with: RuntimeVariables(roots))
+            let result = filters.isEmpty
+                ? try renderer.renderSynchronously(prepared.root, with: RuntimeVariables(roots))
+                : try await renderer.render(prepared.root, with: RuntimeVariables(roots))
             try renderer.budget.output(result)
             try Task.checkCancellation()
             return result
@@ -728,43 +743,42 @@ public struct LiquidEngine: Sendable {
         case .raw(let value): source = value
         case .parsed(let value): source = value.source
         }
-        var untilPoll = 0
-        for _ in source.utf8 {
-            if untilPoll == 0 { try Task.checkCancellation(); untilPoll = 64 }
-            guard remaining > 0 else {
-                try Task.checkCancellation()
-                throw LiquidError.limitExceeded("sourceBytes")
-            }
-            remaining -= 1
-            untilPoll -= 1
-        }
+        // UTF-8 byte counts are O(1) for native strings; no per-byte walk.
         try Task.checkCancellation()
+        let count = source.utf8.count
+        guard count <= remaining else { throw LiquidError.limitExceeded("sourceBytes") }
+        remaining -= count
     }
 
     @discardableResult
-    private func checkSources(_ root: String, partials: [String]) throws -> Int {
+    private func checkSources(_ root: String, partials: some Sequence<String>) throws -> Int {
         try limits.validate()
         var remaining = limits.sourceBytes
-        for source in [root] + partials {
+        func admit(_ source: String) throws {
             let count = source.utf8.count
             guard count <= remaining else { throw LiquidError.limitExceeded("sourceBytes") }
             remaining -= count
         }
+        try admit(root)
+        for source in partials { try admit(source) }
         return limits.sourceBytes - remaining
     }
 
     private func admit(_ object: LiquidObject, budget: RuntimeBudget) throws {
+        try Task.checkCancellation()
         var stack = object.entries.map { ($0.value, 1) }
         while let (value, depth) = stack.popLast() {
-            try Task.checkCancellation()
+            // Admission is synchronous; checking every 64 values bounds the work
+            // after a cancellation without a task lookup per value.
+            if budget.remainingValues & 63 == 0 { try Task.checkCancellation() }
             guard budget.remainingValues > 0 else { throw LiquidError.limitExceeded("contextValues") }
             guard depth <= limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
             budget.remainingValues -= 1
             switch value {
             case .number(let number):
                 guard number.isFinite else { throw LiquidError.invalidValue("Numbers must be finite") }
-            case .array(let values): stack.append(contentsOf: values.map { ($0, depth + 1) })
-            case .object(let object): stack.append(contentsOf: object.entries.map { ($0.value, depth + 1) })
+            case .array(let values): for child in values { stack.append((child, depth + 1)) }
+            case .object(let object): for entry in object.entries { stack.append((entry.value, depth + 1)) }
             default: break
             }
         }

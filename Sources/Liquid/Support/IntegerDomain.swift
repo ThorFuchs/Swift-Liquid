@@ -39,17 +39,11 @@ func integerDomainViolation(_ site: String) {
     assertionFailure("native Int in the Liquid value domain at \(site)")
 }
 /// Debug tripwire: a runtime value must never carry a native `Int`, because its
-/// width differs between platforms. Checks the value and, one level deep, array
-/// elements and object values.
-func assertLiquidIntegerDomain(_ value: Any, _ site: @autoclosure () -> String = "", function: StaticString = #function) {
-    func check(_ element: Any) {
-        if type(of: element) == Int.self { integerDomainViolation("\(function) \(site())") }
-    }
-    check(value)
-    if let array = value as? [Any] { array.forEach(check) }
-    if let object = value as? RuntimeObject { object.elements.forEach { check($0.value) } }
-    if let dictionary = value as? [String: Any] { dictionary.values.forEach(check) }
+/// width differs between platforms. The typed runtime value cannot hold one
+/// except through reflection, so only foreign values are checked.
+func assertLiquidIntegerDomain(_ value: RuntimeValue, _ site: @autoclosure () -> String = "", function: StaticString = #function) {
+    if case .foreign(let element) = value, type(of: element) == Int.self { integerDomainViolation("\(function) \(site())") }
 }
 #else
-@inline(__always) func assertLiquidIntegerDomain(_ value: Any, _ site: @autoclosure () -> String = "", function: StaticString = #function) {}
+@inline(__always) func assertLiquidIntegerDomain(_ value: RuntimeValue, _ site: @autoclosure () -> String = "", function: StaticString = #function) {}
 #endif

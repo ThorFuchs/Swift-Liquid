@@ -123,6 +123,9 @@ internal struct ForParams: Sendable, Equatable {
 
     internal let renderPlan: LoopBodyRenderPlan?
 
+    /// Whether the body reads `forloop`, recorded once the body is parsed.
+    internal var bodyUsesLoopObject: Bool?
+
     internal init(
         limit: Int? = nil,
         offset: Int? = nil,
@@ -184,6 +187,9 @@ internal struct TableRowParams: Sendable, Equatable {
     internal let staticBodySegment: InlineString?
 
     internal let renderPlan: LoopBodyRenderPlan?
+
+    /// Whether the body reads `tablerowloop`, recorded once the body is parsed.
+    internal var bodyUsesLoopObject: Bool?
 
     internal init(cols: LiquidExpression? = nil, limit: LiquidExpression? = nil, offset: LiquidExpression? = nil) {
         self.cols = cols

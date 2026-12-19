@@ -29,9 +29,9 @@ struct ExactMixedNumericOrderingTests {
         let renderer = Renderer()
         for (integer, bits, expected) in pairs {
             let float = Double(bitPattern: bits)
-            #expect(try renderer.compareValues(integer, float) == expected, "\(integer), bits \(String(bits, radix: 16))")
-            #expect(try renderer.compareValues(float, integer) == -expected, "reversed \(integer), bits \(String(bits, radix: 16))")
-            #expect(try renderer.isEqual(integer, float) == (expected == 0))
+            #expect(try renderer.compareValues(.integer(integer), .number(float)) == expected, "\(integer), bits \(String(bits, radix: 16))")
+            #expect(try renderer.compareValues(.number(float), .integer(integer)) == -expected, "reversed \(integer), bits \(String(bits, radix: 16))")
+            #expect(try renderer.isEqual(.integer(integer), .number(float)) == (expected == 0))
         }
     }
 
@@ -56,27 +56,27 @@ struct ExactMixedNumericOrderingTests {
 
     @Test func equalityAndTypeBoundaries() throws {
         let renderer = Renderer()
-        #expect(try !renderer.isEqual(true, Int64(1)))
-        #expect(try !renderer.isEqual(false, Int64(0)))
-        #expect(try !renderer.isEqual("1", Int64(1)))
-        #expect(try !renderer.isLess(true, Int64(1)))
-        #expect(try !renderer.isGreaterEqual(false, Int64(0)))
-        #expect(throws: (any Error).self) { try renderer.compareValues(Int64(1), "1") }
-        #expect(try renderer.isEqual([Int64(1), "é"] as [Any], [1.0, "é"] as [Any]))
-        #expect(try !renderer.isEqual([Int64(1), "é"] as [Any], [1.0, "e\u{301}"] as [Any]))
-        #expect(RuntimeEqualityKey.make([Int64(1), "x"] as [Any]) == RuntimeEqualityKey.make([1.0, "x"] as [Any]))
-        #expect(Set([RuntimeEqualityKey.make([Int64(1), "x"] as [Any])!, RuntimeEqualityKey.make([1.0, "x"] as [Any])!]).count == 1)
+        #expect(try !renderer.isEqual(true, .integer(1)))
+        #expect(try !renderer.isEqual(false, .integer(0)))
+        #expect(try !renderer.isEqual("1", .integer(1)))
+        #expect(try !renderer.isLess(true, .integer(1)))
+        #expect(try !renderer.isGreaterEqual(false, .integer(0)))
+        #expect(throws: (any Error).self) { try renderer.compareValues(.integer(1), "1") }
+        #expect(try renderer.isEqual([.integer(1), "é"] as RuntimeValue, [1.0, "é"] as RuntimeValue))
+        #expect(try !renderer.isEqual([.integer(1), "é"] as RuntimeValue, [1.0, "e\u{301}"] as RuntimeValue))
+        #expect(RuntimeEqualityKey.make([.integer(1), "x"] as RuntimeValue) == RuntimeEqualityKey.make([1.0, "x"] as RuntimeValue))
+        #expect(Set([RuntimeEqualityKey.make([.integer(1), "x"] as RuntimeValue)!, RuntimeEqualityKey.make([1.0, "x"] as RuntimeValue)!]).count == 1)
     }
 
     @Test func existingNonFiniteBehavior() throws {
         let renderer = Renderer()
-        let positive = RuntimeNonFinite(value: .infinity)
-        let negative = RuntimeNonFinite(value: -.infinity)
-        let nan = RuntimeNonFinite(value: .nan)
-        #expect(try renderer.isGreater(positive, Int64.max))
-        #expect(try renderer.isLess(negative, Int64.min))
-        #expect(try !renderer.isLess(nan, Int64(0)))
-        #expect(try !renderer.isGreaterEqual(nan, Int64(0)))
+        let positive = RuntimeValue.nonFinite(RuntimeNonFinite(value: .infinity))
+        let negative = RuntimeValue.nonFinite(RuntimeNonFinite(value: -.infinity))
+        let nan = RuntimeValue.nonFinite(RuntimeNonFinite(value: .nan))
+        #expect(try renderer.isGreater(positive, .integer(Int64.max)))
+        #expect(try renderer.isLess(negative, .integer(Int64.min)))
+        #expect(try !renderer.isLess(nan, .integer(0)))
+        #expect(try !renderer.isGreaterEqual(nan, .integer(0)))
         #expect(try !renderer.isEqual(nan, nan))
     }
 

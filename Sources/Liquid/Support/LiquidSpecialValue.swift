@@ -10,7 +10,7 @@ internal struct RuntimeRange: Sendable {
     // count never overflows; property access never materializes the range.
     var count: Int64 { start > end ? 0 : end - start + 1 }
     var description: String { "\(start)..\(end)" }
-    var values: [Any] { start > end ? [] : Array(start...end) }
+    var values: [RuntimeValue] { start > end ? [] : (start...end).map { .integer($0) } }
 
     func commandValue(for key: String) -> Int64? {
         switch key {

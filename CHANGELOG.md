@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+- Performance (4.1): renders that reach no application filter and no host object
+  run on a synchronous copy of the renderer, generated from the async source by
+  `Scripts/generate_sync_renderer.py`, so they skip the per-call task frames of
+  async code. Application filters that a template never calls no longer slow it
+  down. Cancellation is checked every 64 evaluation steps on that path, partial
+  maps are no longer copied per render, assignments no longer copy their scope,
+  `for` loops update one `forloop` record per iteration instead of building a
+  new one, filters are classified when the template is parsed instead of on
+  every call, and `truncate` stops counting a long input once it passes the
+  limit. Output is byte-identical; table and blog render about 1.5x and loops
+  about 1.3x faster than the typed-value stage alone.
+- Performance (4.1): the renderer evaluates templates on a typed internal value
+  (`RuntimeValue`, an enum of Liquid's value kinds plus the host and system forms)
+  instead of `Any`, so lookups, comparisons, filters and loops switch on a tag
+  instead of probing dynamic casts. Small context objects are searched without a
+  per-render hash index, `sort` with a property reads each element's key once,
+  and `replace`, `remove` and `contains` search UTF-8 bytes instead of going
+  through Foundation. Output is byte-identical; the blog workload renders about
+  2.4x and the table workload about 2.3x faster than 4.0 main.
+- Performance (4.1): `truncate` slices by scalar index instead of rebuilding the
+  string scalar by scalar, and `truncatewords` cuts words on UTF-8 bytes and stops
+  after the first word beyond the limit. Renders without system values skip the
+  system-value cast on every value, and partial sources are admitted by byte
+  count instead of a per-byte walk. Same output; blog workload about 1.2x.
 - Removed unreachable renderer code for `json`, `slugify`, `raw`, `limit` and
   `offset` (#71). None of them is a Shopify Liquid 5.14.0 standard filter, so the
   renderer never reached these branches: like any unknown filter they leave the

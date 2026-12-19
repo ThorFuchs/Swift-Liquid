@@ -3,7 +3,9 @@ import Foundation
 
 // Explicit source maps keep the runtime independent of filesystems and networks.
 internal struct LegacyTemplates: Sendable {
-    let templates: [String: ASTNode]
+    // Holds the caller's parsed templates as given, so a render does not copy
+    // the partial map into a new dictionary of syntax trees.
+    let templates: [String: LiquidTemplate]
     func resolvedTemplatePath(for path: String, relativeTo: String?) throws -> String {
         if templates[path] != nil { return path }
         if templates[path + ".liquid"] != nil { return path + ".liquid" }
@@ -12,7 +14,7 @@ internal struct LegacyTemplates: Sendable {
     func loadTemplateAST(_ path: String, relativeTo: String?) throws -> ASTNode {
         let key = try resolvedTemplatePath(for: path, relativeTo: relativeTo)
         guard let template = templates[key] else { throw TemplateLoaderError.templateNotFound(path) }
-        return template
+        return template.ast
     }
 }
 
@@ -22,7 +24,7 @@ internal enum TemplateLoader: Sendable {
     case sources(LegacySources)
     case exact(PreparedExactTemplates)
 
-    init(templates: [String: ASTNode]) {
+    init(templates: [String: LiquidTemplate]) {
         self = .legacy(.init(templates: templates))
     }
 }

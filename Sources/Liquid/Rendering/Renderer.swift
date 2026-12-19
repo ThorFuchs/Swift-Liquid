@@ -163,6 +163,21 @@ internal final class Renderer {
 
     // MARK: - Public Interface
 
+    /// Renders on the generated synchronous path (Scripts/generate_sync_renderer.py).
+    /// Only valid when no host object is present and no custom filter can be
+    /// reached; LiquidEngine decides that before it calls this.
+    internal func renderSynchronously(_ node: borrowing ASTNode, with variables: RuntimeVariables = [:]) throws -> String {
+        budget.cancellationMask = 63
+        return try render(node, with: variables)
+    }
+
+    /// Stands in for a real suspension point in the synchronous copies. It is
+    /// unreachable when LiquidEngine chose the synchronous path correctly.
+    internal func synchronousPathReachedSuspension<T>(_ suspendedWork: Any...) throws -> T {
+        assertionFailure("synchronous render path reached a suspension point")
+        throw RenderError.custom("Internal error: synchronous render reached a suspension point")
+    }
+
     internal func render(_ node: borrowing ASTNode, with variables: RuntimeVariables = [:]) async throws -> String {
         context.setVariables(variables)
         resetTemplatePathStack()
@@ -192,15 +207,15 @@ internal final class RuntimeSelfScope {
     // stored in the same namespace and narrowed where they are used.
     var counters: [String: Int64] = [:]
 
-    func lookup(_ name: String) -> Any? {
+    func lookup(_ name: String) -> RuntimeValue? {
         if let value = currentScope?[name] { return value }
         for scope in scopes.reversed() {
             if let value = scope[name] { return value }
         }
         if let value = variables[name] { return value }
-        if let value = counters[name] { return value }
-        if let value = hostInputs[name], !(name == "self" && value is NSNull) { return value }
-        if name == "self" { return RuntimeSelf(scope: self) }
+        if let value = counters[name] { return .integer(value) }
+        if let value = hostInputs[name], !(name == "self" && value.isNull) { return value }
+        if name == "self" { return .runtimeSelf(RuntimeSelf(scope: self)) }
         return nil
     }
 }
@@ -208,13 +223,13 @@ internal final class RuntimeSelfScope {
 internal final class RuntimeSelf {
     weak var scope: RuntimeSelfScope?
     init(scope: RuntimeSelfScope) { self.scope = scope }
-    func lookup(_ name: String) -> Any? { scope?.lookup(name) }
+    func lookup(_ name: String) -> RuntimeValue? { scope?.lookup(name) }
 }
 
 internal final class RenderingContext {
     internal struct VariableSnapshot {
         let name: String
-        let storedValue: Any?
+        let storedValue: RuntimeValue?
         let existed: Bool
         let usedLocalScope: Bool
     }
@@ -234,14 +249,16 @@ internal final class RenderingContext {
 
     // Admitted once at render entry, then shared read-only by every partial.
     // Liquid assignments remain in separate invocation-owned scope overlays.
+    // The forwarding properties yield in place (_modify), so assigning into a
+    // scope mutates its dictionary instead of copying it on every write.
     private var selfScope = RuntimeSelfScope()
-    private var hostInputs: RuntimeVariables { get { selfScope.hostInputs } set { selfScope.hostInputs = newValue } }
-    private var variables: RuntimeVariables { get { selfScope.variables } set { selfScope.variables = newValue } }
-    private var scopes: [RuntimeVariables] { get { selfScope.scopes } set { selfScope.scopes = newValue } }
-    private var currentScope: RuntimeVariables? { get { selfScope.currentScope } set { selfScope.currentScope = newValue } }
+    private var hostInputs: RuntimeVariables { get { selfScope.hostInputs } set { selfScope.hostInputs = newValue } _modify { yield &selfScope.hostInputs } }
+    private var variables: RuntimeVariables { get { selfScope.variables } set { selfScope.variables = newValue } _modify { yield &selfScope.variables } }
+    private var scopes: [RuntimeVariables] { get { selfScope.scopes } set { selfScope.scopes = newValue } _modify { yield &selfScope.scopes } }
+    private var currentScope: RuntimeVariables? { get { selfScope.currentScope } set { selfScope.currentScope = newValue } _modify { yield &selfScope.currentScope } }
     private var variablePathCache: [ScalarKey: CachedVariablePath] = [:]
     private var loopDepth: Int = 0
-    private var counters: [String: Int64] { get { selfScope.counters } set { selfScope.counters = newValue } }
+    private var counters: [String: Int64] { get { selfScope.counters } set { selfScope.counters = newValue } _modify { yield &selfScope.counters } }
     private var cycleCounters: [ObjectIdentifier: Int] = [:]
 
 
@@ -264,8 +281,8 @@ internal final class RenderingContext {
 
     }
 
-    func getVariable(_ name: String) -> Any? {
-        let value: Any?
+    func getVariable(_ name: String) -> RuntimeValue? {
+        let value: RuntimeValue?
 
         if let path = cachedVariablePath(for: name) {
             switch path.components.count {
@@ -295,7 +312,7 @@ internal final class RenderingContext {
         return value
     }
 
-    func setVariable(_ name: String, value: Any) {
+    func setVariable(_ name: String, value: RuntimeValue) {
         assertLiquidIntegerDomain(value, name)
         if currentScope != nil {
             currentScope?[name] = value
@@ -305,7 +322,7 @@ internal final class RenderingContext {
 
     }
 
-    func setRootVariable(_ name: String, value: Any) {
+    func setRootVariable(_ name: String, value: RuntimeValue) {
         variables[name] = value
     }
 
@@ -465,9 +482,9 @@ internal final class RenderingContext {
 
 
 
-    func getLiteralVariable(_ name: String) -> Any? { lookupValue(named: name) }
+    func getLiteralVariable(_ name: String) -> RuntimeValue? { lookupValue(named: name) }
 
-    private func lookupValue(named name: String) -> Any? {
+    private func lookupValue(named name: String) -> RuntimeValue? {
         selfScope.lookup(name)
     }
 
@@ -481,7 +498,7 @@ internal final class RenderingContext {
 
     private enum StaticPathLookup {
         case notStatic
-        case resolved(Any?)
+        case resolved(RuntimeValue?)
     }
 
     /// Resolves a dotted access chain such as `row.price` or `site.posts.first`
@@ -492,7 +509,7 @@ internal final class RenderingContext {
     /// every evaluation. It returns `nil` when the expression is not a static
     /// path (bracket lookups with dynamic keys, `[...]` indirection, base names
     /// that contain a dot); the caller then keeps using the general path.
-    func getStaticPathVariable(_ expression: LiquidExpression) -> Any?? {
+    func getStaticPathVariable(_ expression: LiquidExpression) -> RuntimeValue?? {
         switch staticPathValue(expression, outermost: true) {
         case .notStatic: return nil
         case .resolved(let value): return .some(value)
@@ -608,68 +625,57 @@ internal final class RenderingContext {
     /// One-step paths keep Ruby's extra rules for `first`/`last` on objects
     /// and strings; longer chains use `resolve(_:from:)` for every step.
     ///
-    /// `RuntimeObject` is tested before `[String: Any]`: a failed cast of a
-    /// struct to a bridgeable dictionary walks Foundation's bridging path and
-    /// cost more than the lookup itself.
-    private func resolveSingleComponent(_ component: PathComponent, from baseValue: Any) -> Any? {
-        if Self.isRuntimeSelf(baseValue) { return resolve(component, from: baseValue) }
+    private func resolveSingleComponent(_ component: PathComponent, from baseValue: RuntimeValue) -> RuntimeValue? {
+        if baseValue.isSelf { return resolve(component, from: baseValue) }
         switch component {
         case .size:
             return runtimeSizeProperty(baseValue)
         case .first:
-            if let range = baseValue as? RuntimeRange { return range.commandValue(for: "first") }
-            if let ordered = baseValue as? RuntimeObject {
+            if let range = baseValue.rangeValue { return range.commandValue(for: "first").map(RuntimeValue.integer) }
+            if let ordered = baseValue.objectValue {
                 if let v = ordered["first"] { return v }
                 guard !ordered.isEmpty else { return nil }
                 let first = ordered.elements[0]
-                return [first.key, first.value] as [Any]
+                return .array([.string(first.key), first.value])
             }
-            if let dict = baseValue as? [String: Any], let v = dict["first"] { return v }
-            if let string = baseValue as? String { return string.unicodeScalars.first.map(String.init) }
-            if let array = baseValue as? [Any], !array.isEmpty { return array[0] }
+            if let dict = baseValue.recordValue, let v = dict["first"] { return v }
+            if let string = baseValue.stringValue { return string.unicodeScalars.first.map { .string(String($0)) } }
+            if let array = baseValue.arrayValue, !array.isEmpty { return array[0] }
             return nil
         case .last:
-            if let range = baseValue as? RuntimeRange { return range.commandValue(for: "last") }
-            if let ordered = baseValue as? RuntimeObject { return ordered["last"] }
-            if let dict = baseValue as? [String: Any], let v = dict["last"] { return v }
-            if let string = baseValue as? String { return string.unicodeScalars.last.map(String.init) }
-            if let array = baseValue as? [Any], !array.isEmpty { return array[array.count - 1] }
+            if let range = baseValue.rangeValue { return range.commandValue(for: "last").map(RuntimeValue.integer) }
+            if let ordered = baseValue.objectValue { return ordered["last"] }
+            if let dict = baseValue.recordValue, let v = dict["last"] { return v }
+            if let string = baseValue.stringValue { return string.unicodeScalars.last.map { .string(String($0)) } }
+            if let array = baseValue.arrayValue, !array.isEmpty { return array[array.count - 1] }
             return nil
         case .index(let index):
-            if let array = baseValue as? [Any], index >= 0 && index < array.count { return array[index] }
+            if let array = baseValue.arrayValue, index >= 0 && index < array.count { return array[index] }
             return nil
         case .key(let key):
-            if let ordered = baseValue as? RuntimeObject {
+            if let ordered = baseValue.objectValue {
                 // Check for special properties first, then dict key
                 if let v = ordered[key] { return v }
                 if key == "first", !ordered.isEmpty {
                     let first = ordered.elements[0]
-                    return [first.key, first.value] as [Any]
+                    return .array([.string(first.key), first.value])
                 }
                 if key == "last", !ordered.isEmpty {
                     let lastPair = ordered.elements[ordered.count - 1]
-                    return [lastPair.key, lastPair.value] as [Any]
+                    return .array([.string(lastPair.key), lastPair.value])
                 }
                 return nil
             }
-            if let dictionary = baseValue as? [String: Any] { return dictionary[key] }
+            if let dictionary = baseValue.recordValue { return dictionary[key] }
             return resolve(component, from: baseValue)
         }
     }
 
-    /// `RuntimeSelf` is the only class a path step tests for. Casting a
-    /// bridgeable value (String, Dictionary, Array) to a class makes the
-    /// runtime bridge it to Foundation first, so non-class values skip the cast.
-    @inline(__always)
-    private static func isRuntimeSelf(_ value: Any) -> Bool {
-        guard type(of: value) is AnyObject.Type else { return false }
-        return value is RuntimeSelf
-    }
 
-    private func resolve(_ component: PathComponent, from value: Any) -> Any? {
+    private func resolve(_ component: PathComponent, from value: RuntimeValue) -> RuntimeValue? {
         // A cached path must never reflect on an explicitly registered host object.
-        if value is LiquidHostObject { return nil }
-        if Self.isRuntimeSelf(value), let selfValue = value as? RuntimeSelf {
+        if value.isHostObject { return nil }
+        if let selfValue = value.selfValue {
             switch component {
             case .size: return selfValue.lookup("size")
             case .first: return selfValue.lookup("first")
@@ -683,51 +689,47 @@ internal final class RenderingContext {
             return runtimeSizeProperty(value)
 
         case .first:
-            if let range = value as? RuntimeRange { return range.commandValue(for: "first") }
-            if let ordered = value as? RuntimeObject {
+            if let range = value.rangeValue { return range.commandValue(for: "first").map(RuntimeValue.integer) }
+            if let ordered = value.objectValue {
                 if let val = ordered["first"] { return val }
-            } else if let dict = value as? [String: Any], let val = dict["first"] {
+            } else if let dict = value.recordValue, let val = dict["first"] {
                 // Dictionary key "first" takes priority (e.g., forloop.first)
                 return val
             }
-            if let array = value as? [Any], !array.isEmpty {
+            if let array = value.arrayValue, !array.isEmpty {
                 return array[0]
             }
             return nil
 
         case .last:
-            if let range = value as? RuntimeRange { return range.commandValue(for: "last") }
-            if let ordered = value as? RuntimeObject {
+            if let range = value.rangeValue { return range.commandValue(for: "last").map(RuntimeValue.integer) }
+            if let ordered = value.objectValue {
                 if let val = ordered["last"] { return val }
-            } else if let dict = value as? [String: Any], let val = dict["last"] {
+            } else if let dict = value.recordValue, let val = dict["last"] {
                 // Dictionary key "last" takes priority (e.g., forloop.last)
                 return val
             }
-            if let array = value as? [Any], !array.isEmpty {
+            if let array = value.arrayValue, !array.isEmpty {
                 return array[array.count - 1]
             }
             return nil
 
         case .index(let index):
-            if let array = value as? [Any], index >= 0 && index < array.count {
+            if let array = value.arrayValue, index >= 0 && index < array.count {
                 return array[index]
             }
             return nil
 
         case .key(let key):
-            if let ordered = value as? RuntimeObject {
+            if let ordered = value.objectValue {
                 return ordered[key]
             }
-            if let dictionary = value as? [String: Any] {
+            if let dictionary = value.recordValue {
                 return dictionary[key]
             }
 
 
-            let mirror = Mirror(reflecting: value)
-            for child in mirror.children where child.label == key {
-                return child.value
-            }
-            return nil
+            return value.reflectedChild(key)
         }
     }
 
@@ -742,6 +744,34 @@ extension Sequence {
         var results: [T] = []
         for element in self {
             results.append(try await transform(element))
+        }
+        return results
+    }
+}
+
+// MARK: - Generated synchronous variants
+// Generated by Scripts/generate_sync_renderer.py from the async functions
+// above. Do not edit by hand: change the async original and rerun the script.
+
+extension Renderer {
+    internal func render(_ node: borrowing ASTNode, with variables: RuntimeVariables = [:]) throws -> String {
+        context.setVariables(variables)
+        resetTemplatePathStack()
+        do {
+            if !hostContextEnabled, let output = try renderImmediateTemplate(node) { return output }
+            return try renderNode(node)
+        }
+        catch let signal as LoopControlSignal {
+            return signal.partialOutput
+        }
+    }
+}
+
+extension Sequence {
+    func asyncMap<T>(_ transform: (Element) throws -> T) rethrows -> [T] {
+        var results: [T] = []
+        for element in self {
+            results.append(try transform(element))
         }
         return results
     }

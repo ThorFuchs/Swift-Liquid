@@ -33,13 +33,13 @@ internal func hashUTF8Bytes(_ string: String, into hasher: inout Hasher) {
 }
 
 internal struct RuntimeVariables: ExpressibleByDictionaryLiteral, Sequence {
-    private var storage: [ScalarKey: Any] = [:]
-    init(_ pairs: [(String, Any)] = []) { for (key, value) in pairs { storage[ScalarKey(key)] = value } }
-    init(dictionaryLiteral elements: (String, Any)...) { self.init(elements) }
-    subscript(_ key: String) -> Any? {
+    private var storage: [ScalarKey: RuntimeValue] = [:]
+    init(_ pairs: [(String, RuntimeValue)] = []) { for (key, value) in pairs { storage[ScalarKey(key)] = value } }
+    init(dictionaryLiteral elements: (String, RuntimeValue)...) { self.init(elements) }
+    subscript(_ key: String) -> RuntimeValue? {
         get { storage[ScalarKey(key)] }
         set {
-            if newValue is LiquidSpecialValue { storage[ScalarKey(key)] = "" }
+            if newValue?.isSpecial == true { storage[ScalarKey(key)] = "" }
             else { storage[ScalarKey(key)] = newValue }
         }
     }
@@ -48,7 +48,7 @@ internal struct RuntimeVariables: ExpressibleByDictionaryLiteral, Sequence {
     var count: Int { storage.count }
     mutating func removeValue(forKey key: String) { storage.removeValue(forKey: ScalarKey(key)) }
     mutating func removeAll(keepingCapacity: Bool) { storage.removeAll(keepingCapacity: keepingCapacity) }
-    func makeIterator() -> IndexingIterator<[(key: String, value: Any)]> {
+    func makeIterator() -> IndexingIterator<[(key: String, value: RuntimeValue)]> {
         storage.map { (key: $0.key.string, value: $0.value) }.makeIterator()
     }
 }

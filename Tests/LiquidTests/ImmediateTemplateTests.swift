@@ -46,7 +46,7 @@ struct ImmediateTemplateTests {
             #expect(probe.budget.remainingSteps == probe.budget.limits.renderSteps)
             #expect(probe.budget.remainingValues == probe.budget.limits.contextValues)
             #expect(probe.budget.activeDepth == 0 && probe.diagnostics.isEmpty)
-            #expect(probe.context.getVariable("value") as? String == "Swift")
+            #expect(probe.context.getVariable("value")?.stringValue == "Swift")
         }
         let profiles: [LiquidLimits] = [
             .default, .init(renderSteps: 1), .init(renderSteps: 2), .init(renderSteps: 3),
@@ -68,7 +68,7 @@ struct ImmediateTemplateTests {
                 return RenderSnapshot(output: output, error: failure, diagnostics: renderer.diagnostics,
                     steps: renderer.budget.remainingSteps, iterations: renderer.budget.remainingIterations,
                     values: renderer.budget.remainingValues, depth: renderer.budget.activeDepth,
-                    assigned: renderer.context.getVariable("value") as? String)
+                    assigned: renderer.context.getVariable("value")?.stringValue)
             }
             let expected = await snapshot(general: true)
             let actual = await snapshot(general: false)
@@ -82,7 +82,7 @@ struct ImmediateTemplateTests {
         let template = try LiquidTemplate(source)
         let worker = Task {
             let renderer = Renderer(limits: .init(outputBytes: 1))
-            return try await renderer.render(template.ast, with: ["value": CancellingDescription(output: output)])
+            return try await renderer.render(template.ast, with: ["value": .foreign(CancellingDescription(output: output))])
         }
         defer { worker.cancel() }
         await #expect(throws: CancellationError.self) { try await worker.value }

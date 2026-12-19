@@ -12,6 +12,7 @@ extension LiquidTemplate {
     fileprivate init(spDirectAST: ASTNode, original: String, mode: LiquidSyntaxMode,
                      extensionProfile: LiquidExtensionProfile) {
         self.ast = spDirectAST
+        self.calledFilters = calledFilterNames(spDirectAST)
         self.source = original
         self.syntaxMode = mode
         self.extensionProfile = extensionProfile
@@ -215,9 +216,12 @@ private struct SODirectBlock {
             try state.finish(body: body, budget: &budget)
             return .case(value: state.value, branches: state.branches)
         case .loop(let state):
+            var params = state.params
+            params.bodyUsesLoopObject = nodesReferenceVariable(named: "forloop", body)
             return .for(variable: state.variable, in: state.collection, body: body,
-                        empty: state.emptyNodes, params: state.params)
-        case .table(let variable, let collection, let params):
+                        empty: state.emptyNodes, params: params)
+        case .table(let variable, let collection, var params):
+            params.bodyUsesLoopObject = nodesReferenceVariable(named: "tablerowloop", body)
             return .tablerow(variable: variable, in: collection, body: body, params: params)
         }
     }

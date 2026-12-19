@@ -2,7 +2,7 @@
 import Foundation
 
 extension Renderer {
-    internal func applyCustomFilter(_ filter: LiquidFilter, syntax: Filter, input: Any) async throws -> Any {
+    internal func applyCustomFilter(_ filter: LiquidFilter, syntax: Filter, input: RuntimeValue) async throws -> RuntimeValue {
         var incoming = FilterValueBridge(budget: budget, allowSystemValues: systemContextEnabled)
         let value = try incoming.read(input)
         var arguments: [LiquidValue] = []
@@ -18,7 +18,7 @@ extension Renderer {
         try budget.step()
         let result: LiquidValue
         do {
-            result = try await filter.body(value, arguments, LiquidObject(named))
+            result = try await filter.body(value, arguments, LiquidObject(named)) // sync: result = try synchronousPathReachedSuspension(filter, value, arguments, named)
         } catch {
             try Task.checkCancellation()
             if let failure = error as? LiquidFilterFailure {
@@ -59,41 +59,41 @@ internal struct FilterValueBridge {
         guard count <= budget.remainingValues else { throw LiquidError.limitExceeded("contextValues") }
     }
 
-    mutating func read(_ value: Any, depth: Int = 1) throws -> LiquidValue {
+    mutating func read(_ value: RuntimeValue, depth: Int = 1) throws -> LiquidValue {
         try budget.filterValue(depth: depth)
         // Native strings need no failed Foundation bridge probes. Keep the
         // original conversion precedence for every other runtime value.
-        if type(of: value) == String.self, let text = value as? String {
+        if case .string(let text) = value {
             try key(text)
             return .string(text)
         }
         switch value {
-        case let value as RuntimeHostBoolean: return .bool(value.value)
-        case let value as RuntimeHostNumber: return .integer(value.value)
-        case let value as RuntimeHostNode: return .integer(value.node.integerValue)
-        case let value as RuntimeHostSequence: return try read(value.values, depth: depth + 1)
-        case let value as RuntimeHostOpaque: try key(value.displayName); return .string(value.displayName)
-        case let value as RuntimeHostString:
+        case .hostBoolean(let value): return .bool(value.value)
+        case .hostNumber(let value): return .integer(value.value)
+        case .hostNode(let value): return .integer(value.node.integerValue)
+        case .hostSequence(let value): return try read(.array(value.values), depth: depth + 1)
+        case .hostOpaque(let value): try key(value.displayName); return .string(value.displayName)
+        case .hostString(let value):
             if let text = value.value { try key(text); return .string(text) }
             return .null
-        case let wrapped as SystemRuntimeValue where allowSystemValues:
+        case .system(let wrapped) where allowSystemValues:
             return try read(wrapped.primary, depth: depth + 1)
-        case let html as SafeHTML where allowSystemValues:
+        case .safeHTML(let html) where allowSystemValues:
             try key(html.value)
             return .string(html.value)
-        case is NSNull: return .null
-        case let value as Bool: return .bool(value)
-        case let value as Int64: return .integer(value)
-        case let value as Double:
+        case .null: return .null
+        case .bool(let value): return .bool(value)
+        case .integer(let value): return .integer(value)
+        case .number(let value):
             guard value.isFinite else { throw LiquidError.invalidValue("Custom filter numbers must be finite") }
             return .number(value)
-        case let value as String:
+        case .string(let value):
             try key(value)
             return .string(value)
-        case let values as [Any]:
+        case .array(let values):
             try container(values.count)
             return .array(try values.map { try read($0, depth: depth + 1) })
-        case let value as RuntimeObject:
+        case .object(let value):
             try container(value.count)
             var entries: [LiquidObject.Entry] = []
             for entry in value {
@@ -101,7 +101,7 @@ internal struct FilterValueBridge {
                 entries.append(.init(entry.key, try read(entry.value, depth: depth + 1)))
             }
             return .object(LiquidObject(entries))
-        case let value as [String: Any]:
+        case .record(let value):
             try container(value.count)
             var entries: [LiquidObject.Entry] = []
             for (name, element) in value.sorted(by: { $0.key.utf8.lexicographicallyPrecedes($1.key.utf8) }) {
@@ -109,41 +109,81 @@ internal struct FilterValueBridge {
                 entries.append(.init(name, try read(element, depth: depth + 1)))
             }
             return .object(LiquidObject(entries))
-        case let range as RuntimeRange:
+        case .range(let range):
             if range.start > range.end { return .array([]) }
             let (distance, overflow) = range.end.subtractingReportingOverflow(range.start)
             guard !overflow, distance < budget.remainingValues else { throw LiquidError.limitExceeded("contextValues") }
-            return .array(try (range.start...range.end).map { try read($0, depth: depth + 1) })
-        case is LiquidSpecialValue:
+            return .array(try (range.start...range.end).map { try read(.integer($0), depth: depth + 1) })
+        case .special:
             throw LiquidError.invalidValue("Custom filters do not accept blank or empty comparison literals")
         default:
             throw LiquidError.invalidValue("Unsupported value at a custom filter boundary")
         }
     }
 
-    mutating func write(_ value: LiquidValue, depth: Int = 1) throws -> Any {
+    mutating func write(_ value: LiquidValue, depth: Int = 1) throws -> RuntimeValue {
         try budget.filterValue(depth: depth)
         switch value {
-        case .null: return NSNull()
-        case .bool(let value): return value
-        case .integer(let value): return value
+        case .null: return .null
+        case .bool(let value): return .bool(value)
+        case .integer(let value): return .integer(value)
         case .number(let value):
             guard value.isFinite else { throw LiquidError.invalidValue("Custom filter numbers must be finite") }
-            return value
+            return .number(value)
         case .string(let value):
             try key(value)
-            return value
+            return .string(value)
         case .array(let values):
             try container(values.count)
-            return try values.map { try write($0, depth: depth + 1) }
+            return .array(try values.map { try write($0, depth: depth + 1) })
         case .object(let value):
             try container(value.entries.count)
-            var entries: [(String, Any)] = []
+            var entries: [(String, RuntimeValue)] = []
             for entry in value.entries {
                 try key(entry.key)
                 entries.append((entry.key, try write(entry.value, depth: depth + 1)))
             }
-            return RuntimeObject(uniqueKeysWithValues: entries)
+            return .object(RuntimeObject(uniqueKeysWithValues: entries))
         }
+    }
+}
+
+// MARK: - Generated synchronous variants
+// Generated by Scripts/generate_sync_renderer.py from the async functions
+// above. Do not edit by hand: change the async original and rerun the script.
+
+extension Renderer {
+    internal func applyCustomFilter(_ filter: LiquidFilter, syntax: Filter, input: RuntimeValue) throws -> RuntimeValue {
+        var incoming = FilterValueBridge(budget: budget, allowSystemValues: systemContextEnabled)
+        let value = try incoming.read(input)
+        var arguments: [LiquidValue] = []
+        for expression in syntax.arguments {
+            arguments.append(try incoming.read(try evaluateFilterArgumentFast(expression)))
+        }
+        var named: [LiquidObject.Entry] = []
+        for argument in syntax.namedArguments {
+            try incoming.key(argument.name)
+            let value = try incoming.read(try evaluateFilterArgumentFast(argument.value))
+            named.append(.init(argument.name, value))
+        }
+        try budget.step()
+        let result: LiquidValue
+        do {
+            result = try synchronousPathReachedSuspension(filter, value, arguments, named)
+        } catch {
+            try Task.checkCancellation()
+            if let failure = error as? LiquidFilterFailure {
+                let renderError = RenderError.filterError(filter.name, underlying: failure.message)
+                try budget.output(renderError.message)
+                if reportMode { throw RenderError.reportHostFilter(filter.name, underlying: failure.message) }
+                throw renderError
+            }
+            if error is CancellationError { throw error }
+            if reportMode { throw ForeignCallbackFailure(underlying: error) }
+            throw error
+        }
+        try budget.step()
+        var outgoing = FilterValueBridge(budget: budget, allowSystemValues: systemContextEnabled)
+        return try outgoing.write(result)
     }
 }

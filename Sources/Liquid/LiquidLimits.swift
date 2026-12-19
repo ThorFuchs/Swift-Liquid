@@ -76,12 +76,21 @@ internal final class RuntimeBudget {
     var remainingIterations: Int
     var remainingValues: Int
     var activeDepth = 0
+    /// Steps between cooperative cancellation checks, minus one. The async
+    /// renderer checks on every step (0). The synchronous path never suspends,
+    /// so cancellation can only arrive from another thread; it checks every 64
+    /// steps, and the engine still checks once more before returning output.
+    var cancellationMask = 0
     init(_ limits: LiquidLimits) {
         self.limits = limits; remainingSteps = limits.renderSteps; remainingIterations = limits.loopIterations
         remainingValues = limits.contextValues
     }
+    @inline(__always)
+    func checkpoint() throws {
+        if remainingSteps & cancellationMask == 0 { try Task.checkCancellation() }
+    }
     func step() throws {
-        try Task.checkCancellation()
+        try checkpoint()
         guard remainingSteps > 0 else { throw LiquidError.limitExceeded("renderSteps") }
         remainingSteps -= 1
     }
@@ -103,7 +112,7 @@ internal final class RuntimeBudget {
     }
     func output(_ text: String) throws {
         // Final synchronous work can finish after the last evaluator checkpoint.
-        try Task.checkCancellation()
+        try checkpoint()
         guard text.utf8.count <= limits.outputBytes else { throw LiquidError.limitExceeded("outputBytes") }
     }
     func capacity(_ bytes: Int, count: Int) throws -> Int {

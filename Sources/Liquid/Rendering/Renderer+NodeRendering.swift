@@ -140,12 +140,12 @@ extension Renderer {
                     return try await renderInclude(template: template, with: withVars, as: asVar, isRender: false, allowContextFallback: false)
                 }
                 let value = systemPrimary(try await evaluateExpression(reference))
-                guard let name = value as? String else { throw RenderError.illegalIncludeName() }
+                guard let name = value.stringValue else { throw RenderError.illegalIncludeName() }
                 return try await renderInclude(template: InlineString(name), with: withVars, as: asVar, isRender: false, allowContextFallback: false)
             }
             if case .access = reference {
                 let value = try await evaluateExpression(reference)
-                guard let name = systemPrimary(value) as? String else { throw RenderError.illegalIncludeName() }
+                guard let name = systemPrimary(value).stringValue else { throw RenderError.illegalIncludeName() }
                 return try await renderInclude(template: InlineString(name), with: withVars, as: asVar, isRender: isRender, allowContextFallback: false)
             }
             if case .literal(.string) = reference {} else if case .variable = reference {} else {
@@ -173,7 +173,7 @@ extension Renderer {
         }
 
         for node in nodes {
-            try Task.checkCancellation()
+            try budget.checkpoint()
             do { output.append(try await renderNode(node)) }
             catch let signal as LoopControlSignal {
                 output.append(signal.partialOutput)
@@ -254,7 +254,7 @@ extension Renderer {
         }
 
         for node in nodes {
-            try Task.checkCancellation()
+            try budget.checkpoint()
             try await appendRenderedSimpleNodeFast(node, to: &output)
         }
     }
@@ -445,14 +445,14 @@ extension Renderer {
             try appendStringifiedUnescapedValueFast(try evaluateValue(value), to: &output)
 
         case .variable(let name):
-            try appendStringifiedUnescapedValueFast(ordinaryHostValue(context.getVariable(name.string) ?? NSNull()), to: &output)
+            try appendStringifiedUnescapedValueFast(ordinaryHostValue(context.getVariable(name.string) ?? .null), to: &output)
 
         case .access:
             if !systemContextEnabled, !hostContextEnabled, let value = context.getStaticPathVariable(expression) {
-                try appendStringifiedUnescapedValueFast(value ?? NSNull(), to: &output)
+                try appendStringifiedUnescapedValueFast(value ?? .null, to: &output)
             } else if !systemContextEnabled, let path = expression.staticVariablePath,
                (!hostContextEnabled || canUseStaticPath(path)) {
-                try appendStringifiedUnescapedValueFast(context.getVariable(path) ?? NSNull(), to: &output)
+                try appendStringifiedUnescapedValueFast(context.getVariable(path) ?? .null, to: &output)
             } else {
                 output.append(try await renderExpressionFast(expression))
             }
@@ -466,33 +466,25 @@ extension Renderer {
     }
 
     @inline(__always)
-    internal func appendStringifiedUnescapedValueFast(_ value: Any, to output: inout String) throws {
+    internal func appendStringifiedUnescapedValueFast(_ value: RuntimeValue, to output: inout String) throws {
         let value = systemPrimary(value)
         switch value {
-        case let str as String:
+        case .string(let str):
             output.append(str)
-        case let inline as InlineString:
-            output.append(inline.string)
-        case let safeHTML as SafeHTML:
+        case .safeHTML(let safeHTML):
             output.append(safeHTML.value)
-        case let num as Double:
+        case .number(let num):
             output.append(formatDouble(num))
-        case let num as Int64:
+        case .integer(let num):
             output.append(String(num))
-        case let bool as Bool:
+        case .bool(let bool):
             output.append(bool ? "true" : "false")
-        case let number as NSNumber:
-            output.append(
-                number.doubleValue == floor(number.doubleValue)
-                    ? String(number.intValue)
-                    : String(number.doubleValue)
-            )
-        case is NSNull:
+        case .null:
             return
-        case is [Any], is RuntimeObject, is [String: Any]:
+        case .array, .object, .record:
             output.append(try renderStringify(value))
         default:
-            output.append(String(describing: value))
+            output.append(String(describing: value.legacyBoxed))
         }
     }
 
@@ -517,83 +509,11 @@ extension Renderer {
     }
 
     internal func bodyNeedsImplicitLoopObject(named variableName: String, nodes: [ASTNode]) -> Bool {
-        var stack = nodes
-
-        while let node = stack.popLast() {
-            switch node {
-            case .include:
-                return true
-
-            default:
-                break
-            }
-
-            for expression in node.expressions {
-                if expressionReferencesVariable(expression, named: variableName) {
-                    return true
-                }
-            }
-
-            stack.append(contentsOf: node.children)
-        }
-
-        return false
+        nodesReferenceVariable(named: variableName, nodes)
     }
 
     internal func expressionReferencesVariable(_ expression: LiquidExpression, named variableName: String) -> Bool {
-        switch expression {
-        case .literal:
-            return false
-
-        case .variable(let name):
-            let nameString = name.string
-            return nameString == variableName || nameString.hasPrefix(variableName + ".")
-
-        case .binary(let left, _, let right):
-            return expressionReferencesVariable(left, named: variableName)
-                || expressionReferencesVariable(right, named: variableName)
-
-        case .unknownCondition(let left, _, let right):
-            return expressionReferencesVariable(left, named: variableName)
-                || expressionReferencesVariable(right, named: variableName)
-
-        case .unary(_, let expr):
-            return expressionReferencesVariable(expr, named: variableName)
-
-        case .range(let start, let end):
-            return expressionReferencesVariable(start, named: variableName)
-                || expressionReferencesVariable(end, named: variableName)
-
-        case .filtered(let expr, let filters):
-            if expressionReferencesVariable(expr, named: variableName) {
-                return true
-            }
-            for filter in filters {
-                for argument in filter.arguments where expressionReferencesVariable(argument, named: variableName) {
-                    return true
-                }
-                for argument in filter.namedArguments where expressionReferencesVariable(argument.value, named: variableName) {
-                    return true
-                }
-            }
-            return false
-
-        case .test(let expr, _):
-            return expressionReferencesVariable(expr, named: variableName)
-
-        case .access(let expr, let key, _):
-            return expressionReferencesVariable(expr, named: variableName)
-                || expressionReferencesVariable(key, named: variableName)
-
-        case .systemAccess(let expr, _):
-            return expressionReferencesVariable(expr, named: variableName)
-
-        case .call(_, let arguments):
-            for argument in arguments where expressionReferencesVariable(argument.value, named: variableName) {
-                return true
-            }
-            return false
-        }
+        Liquid.expressionReferencesVariable(expression, named: variableName)
     }
 
     internal func expressionToPath(_ expression: LiquidExpression) -> String {
@@ -606,7 +526,7 @@ extension Renderer {
             case .literal(.string(let keyName)):
                 return basePath.isEmpty ? keyName.string : "\(basePath).\(keyName.string)"
             case .literal(.number(let num, _)):
-                return "\(basePath)[\(integerValue(num).map(String.init) ?? String(num))]"
+                return "\(basePath)[\(integerValue(double: num).map(String.init) ?? String(num))]"
             default:
                 return basePath
             }
@@ -616,7 +536,7 @@ extension Renderer {
             return "(\(startStr)..\(endStr))"
         case .literal(.integer(let number)): return String(number)
         case .literal(.number(let num, _)):
-            return integerValue(num).map(String.init) ?? String(num)
+            return integerValue(double: num).map(String.init) ?? String(num)
         case .literal(.string(let s)):
             return s.string
         default:
@@ -626,7 +546,7 @@ extension Renderer {
 
     internal func expressionToPathForRange(_ expression: LiquidExpression) -> String {
         if case .literal(.number(let num, _)) = expression {
-            return integerValue(num).map(String.init) ?? String(num)
+            return integerValue(double: num).map(String.init) ?? String(num)
         }
         return expressionToPath(expression)
     }
@@ -688,6 +608,440 @@ extension Renderer {
 
     internal func renderAssign(variable: InlineString, value: LiquidExpression) async throws -> String {
         let evaluatedValue = try await evaluateExpression(value)
+        // Shopify Liquid: assign always sets at root scope so variables persist after loops/blocks
+        context.setRootVariable(variable.string, value: evaluatedValue)
+        return "" // Assign produces no output
+    }
+}
+
+// MARK: - Generated synchronous variants
+// Generated by Scripts/generate_sync_renderer.py from the async functions
+// above. Do not edit by hand: change the async original and rerun the script.
+
+extension Renderer {
+    internal func renderNode(_ node: ASTNode) throws -> String {
+        try budget.enter()
+        defer { budget.activeDepth -= 1 }
+        do {
+            let output = try executeNode(node)
+            try budget.output(output)
+            return output
+        } catch let error as RenderError {
+            if locateFailures {
+                let location: RenderLocation?
+                if case .include(_, _, _, _, _, let includeLocation) = node,
+               error == .includeDisabled() || error == .illegalIncludeName() {
+                    location = includeLocation
+                } else {
+                    location = node.renderLocation
+                }
+                recordLocatedFailure(error, location: location)
+            }
+            guard recoveryEnabled, error.renderErrorCategory != .resource,
+                  error.renderErrorCategory != .security else { throw error }
+            let location: RenderLocation?
+            let diagnosticName: String?
+            if case .include(_, _, _, _, _, let includeLocation) = node,
+               error == .includeDisabled() || error == .illegalIncludeName() {
+                location = includeLocation
+                diagnosticName = diagnosticTemplateNameStack.last ?? currentTemplatePath
+            } else {
+                location = node.renderLocation
+                diagnosticName = diagnosticTemplateNameStack.last ?? currentTemplatePath
+            }
+            let message = error.message
+            diagnostics.append(.init(message: message, line: location?.line, templateName: diagnosticName))
+            if reportMode { reportIssues.append(reportIssue(error, location: location, name: diagnosticName, sourceKnown: true)) }
+            if location?.suppressErrorText == true {
+                switch node {
+                case .if, .unless, .for:
+                    if RenderingContext.isStaticallyBlankBlock([node]) { return "" }
+                default:
+                    return ""
+                }
+            }
+            if case .undefinedFilter = error { return "" }
+            let prefix = location.map { "Liquid error (\(diagnosticName.map { $0 + " " } ?? "")line \($0.line)): " } ?? "Liquid error: "
+            let output = prefix + message
+            try budget.output(output)
+            return output
+        }
+    }
+
+    internal func executeNode(_ node: ASTNode) throws -> String {
+        switch node {
+        case .template(let nodes):
+            return try renderTemplate(nodes)
+
+        case .text(let content):
+            return content.string
+
+        case .output(let expression, _):
+            return try renderExpression(expression)
+
+        case .assign(let variable, let value, _):
+            return try renderAssign(variable: variable, value: value)
+
+        case .echo(let expression, _):
+            return try renderExpression(expression)
+
+
+        case .ifchanged(let nodes):
+            let output = try renderTemplate(nodes)
+            if output == lastIfChanged { return "" }
+            lastIfChanged = output
+            return output
+        case .comment:
+            return ""
+
+        case .if(let condition, let thenNodes, let elsifBranches, let elseNodes, _):
+            return try renderIf(condition: condition, then: thenNodes, elsif: elsifBranches, else: elseNodes)
+
+        case .unless(let condition, let thenNodes, let elseNodes, _):
+            return try renderUnless(condition: condition, then: thenNodes, else: elseNodes)
+
+        case .case(let value, let branches):
+            return try renderCase(value: value, branches: branches)
+
+        case .for(let variable, let collection, let body, let empty, let params):
+            return try renderFor(variable: variable, collection: collection, body: body, empty: empty, params: params)
+
+        case .tablerow(let variable, let collection, let body, let params):
+            return try renderTableRow(variable: variable, collection: collection, body: body, params: params)
+
+        case .capture(let variable, let body):
+            return try renderCapture(variable: variable, body: body)
+
+        case .increment(let name):
+            return try renderIncrement(name: name)
+
+        case .decrement(let name):
+            return try renderDecrement(name: name)
+
+        case .break:
+            throw LoopControlSignal.breakLoop
+
+        case .continue:
+            throw LoopControlSignal.continueLoop
+
+        case .cycle(let group, let items, let site):
+            return try renderCycle(group: group, items: items, site: site)
+
+        case .raw(let content):
+            return content.string
+
+        case .liquid(let nodes):
+            return try renderTemplate(nodes)
+
+        case .include(let template, let reference, let withVars, let asVar, let isRender, _):
+            if isolatedRenderDepth > 0, !isRender {
+                throw RenderError.includeDisabled()
+            }
+            let shopifyNames: Bool
+            switch templateLoader {
+            case .legacy, .sources: shopifyNames = true
+            case .exact, nil: shopifyNames = false
+            }
+            if !isRender && shopifyNames {
+                if case .literal(.string) = reference {
+                    return try renderInclude(template: template, with: withVars, as: asVar, isRender: false, allowContextFallback: false)
+                }
+                let value = systemPrimary(try evaluateExpression(reference))
+                guard let name = value.stringValue else { throw RenderError.illegalIncludeName() }
+                return try renderInclude(template: InlineString(name), with: withVars, as: asVar, isRender: false, allowContextFallback: false)
+            }
+            if case .access = reference {
+                let value = try evaluateExpression(reference)
+                guard let name = systemPrimary(value).stringValue else { throw RenderError.illegalIncludeName() }
+                return try renderInclude(template: InlineString(name), with: withVars, as: asVar, isRender: isRender, allowContextFallback: false)
+            }
+            if case .literal(.string) = reference {} else if case .variable = reference {} else {
+                throw RenderError.illegalIncludeName()
+            }
+            return try renderInclude(template: template, with: withVars, as: asVar, isRender: isRender)
+
+        }
+    }
+
+    internal func renderTemplate(_ nodes: [ASTNode], staticCapacityHint: Int? = nil) throws -> String {
+        switch nodes.count {
+        case 0:
+            return ""
+        case 1:
+            return try renderNode(nodes[0])
+        default:
+            break
+        }
+
+        var output = String()
+        let staticCapacity = staticCapacityHint ?? estimatedStaticCapacity(for: nodes)
+        if staticCapacity > 0 {
+            output.reserveCapacity(staticCapacity)
+        }
+
+        for node in nodes {
+            try budget.checkpoint()
+            do { output.append(try renderNode(node)) }
+            catch let signal as LoopControlSignal {
+                output.append(signal.partialOutput)
+                // The root renderer or an isolated render boundary consumes
+                // this signal; intermediate blocks must preserve it.
+                throw signal.carrying(output)
+            }
+        }
+
+        return output
+    }
+
+    internal func renderSimpleNodeListFast(_ nodes: [ASTNode], staticCapacityHint: Int) throws -> String {
+        if recoveryEnabled { return try renderTemplate(nodes, staticCapacityHint: staticCapacityHint) }
+
+
+        switch nodes.count {
+        case 0:
+            return ""
+        case 1:
+            switch nodes[0] {
+            case .text(let content), .raw(let content):
+                return content.string
+            case .output(let expression, let location), .echo(let expression, let location):
+                do { return try renderExpressionFast(expression) }
+                catch let error as RenderError { recordLocatedFailure(error, location: location); throw error }
+            default:
+                return try renderNode(nodes[0])
+            }
+        case 2:
+            var output = String()
+            if staticCapacityHint > 0 {
+                output.reserveCapacity(staticCapacityHint)
+            }
+            do { try appendRenderedSimpleNodePairFast(nodes[0], nodes[1], to: &output) }
+            catch let signal as LoopControlSignal { throw signal.carrying(output + signal.partialOutput) }
+            return output
+        case 3:
+            var output = String()
+            if staticCapacityHint > 0 {
+                output.reserveCapacity(staticCapacityHint)
+            }
+            do { try appendRenderedSimpleNodeTripleFast(nodes[0], nodes[1], nodes[2], to: &output) }
+            catch let signal as LoopControlSignal { throw signal.carrying(output + signal.partialOutput) }
+            return output
+        default:
+            break
+        }
+
+        var output = String()
+        if staticCapacityHint > 0 {
+            output.reserveCapacity(staticCapacityHint)
+        }
+
+        do { try appendRenderedSimpleNodeListFast(nodes, to: &output) }
+        catch let signal as LoopControlSignal { throw signal.carrying(output + signal.partialOutput) }
+        return output
+    }
+
+    internal func appendRenderedSimpleNodeListFast(_ nodes: [ASTNode], to output: inout String) throws {
+        if recoveryEnabled { output.append(try renderTemplate(nodes)); return }
+
+
+        switch nodes.count {
+        case 0:
+            return
+        case 1:
+            try appendRenderedSimpleNodeFast(nodes[0], to: &output)
+            return
+        case 2:
+            try appendRenderedSimpleNodePairFast(nodes[0], nodes[1], to: &output)
+            return
+        case 3:
+            try appendRenderedSimpleNodeTripleFast(nodes[0], nodes[1], nodes[2], to: &output)
+            return
+        default:
+            break
+        }
+
+        for node in nodes {
+            try budget.checkpoint()
+            try appendRenderedSimpleNodeFast(node, to: &output)
+        }
+    }
+
+    @inline(__always)
+    internal func appendRenderedSimpleNodeFast(_ node: ASTNode, to output: inout String) throws {
+        if recoveryEnabled { output.append(try renderNode(node)); return }
+        switch node {
+        case .text(let content), .raw(let content):
+            output.append(content.string)
+        case .output(let expression, let location), .echo(let expression, let location):
+            try appendLocatedExpressionFast(expression, location: location, to: &output)
+        default:
+            output.append(try renderNode(node))
+        }
+    }
+
+    @inline(__always)
+    internal func appendRenderedSimpleNodePairFast(
+        _ first: ASTNode,
+        _ second: ASTNode,
+        to output: inout String
+    ) throws {
+        if locateFailures {
+            try appendRenderedSimpleNodeFast(first, to: &output)
+            try appendRenderedSimpleNodeFast(second, to: &output)
+            return
+        }
+        switch (first, second) {
+        case (.text(let leading), .text(let trailing)),
+             (.text(let leading), .raw(let trailing)),
+             (.raw(let leading), .text(let trailing)),
+             (.raw(let leading), .raw(let trailing)):
+            output.append(leading.string)
+            output.append(trailing.string)
+            return
+
+        case (.text(let leading), .output(let expression, _)),
+             (.text(let leading), .echo(let expression, _)),
+             (.raw(let leading), .output(let expression, _)),
+             (.raw(let leading), .echo(let expression, _)):
+            output.append(leading.string)
+            try appendRenderedExpressionFast(expression, to: &output)
+            return
+
+        case (.output(let expression, _), .text(let trailing)),
+             (.output(let expression, _), .raw(let trailing)),
+             (.echo(let expression, _), .text(let trailing)),
+             (.echo(let expression, _), .raw(let trailing)):
+            try appendRenderedExpressionFast(expression, to: &output)
+            output.append(trailing.string)
+            return
+
+        default:
+            break
+        }
+
+        try appendRenderedSimpleNodeFast(first, to: &output)
+        try appendRenderedSimpleNodeFast(second, to: &output)
+    }
+
+    @inline(__always)
+    internal func appendRenderedSimpleNodeTripleFast(
+        _ first: ASTNode,
+        _ second: ASTNode,
+        _ third: ASTNode,
+        to output: inout String
+    ) throws {
+        if locateFailures {
+            try appendRenderedSimpleNodeFast(first, to: &output)
+            try appendRenderedSimpleNodeFast(second, to: &output)
+            try appendRenderedSimpleNodeFast(third, to: &output)
+            return
+        }
+        switch (first, second, third) {
+        case (.text(let leading), .output(let expression, _), .text(let trailing)),
+             (.text(let leading), .output(let expression, _), .raw(let trailing)),
+             (.text(let leading), .echo(let expression, _), .text(let trailing)),
+             (.text(let leading), .echo(let expression, _), .raw(let trailing)),
+             (.raw(let leading), .output(let expression, _), .text(let trailing)),
+             (.raw(let leading), .output(let expression, _), .raw(let trailing)),
+             (.raw(let leading), .echo(let expression, _), .text(let trailing)),
+             (.raw(let leading), .echo(let expression, _), .raw(let trailing)):
+            output.append(leading.string)
+            try appendRenderedExpressionFast(expression, to: &output)
+            output.append(trailing.string)
+            return
+
+        default:
+            break
+        }
+
+        try appendRenderedSimpleNodeFast(first, to: &output)
+        try appendRenderedSimpleNodeFast(second, to: &output)
+        try appendRenderedSimpleNodeFast(third, to: &output)
+    }
+
+    @inline(__always)
+    internal func appendLoopBodyRenderPlanFast(
+        _ plan: LoopBodyRenderPlan,
+        locations: [RenderLocation?]? = nil,
+        to output: inout String
+    ) throws {
+        switch plan {
+        case .single(let prefix, let expression, let suffix):
+            output.append(prefix.string)
+            try appendLocatedExpressionFast(expression, location: locations?.first ?? nil, to: &output)
+            output.append(suffix.string)
+
+        case .double(let prefix, let first, let middle, let second, let suffix):
+            output.append(prefix.string)
+            try appendLocatedExpressionFast(first, location: locations?.first ?? nil, to: &output)
+            output.append(middle.string)
+            try appendLocatedExpressionFast(second, location: (locations?.count ?? 0) > 1 ? locations?[1] : nil, to: &output)
+            output.append(suffix.string)
+        }
+    }
+
+    @inline(__always)
+    internal func appendLocatedExpressionFast(_ expression: LiquidExpression, location: RenderLocation?, to output: inout String) throws {
+        guard locateFailures else { try appendRenderedExpressionFast(expression, to: &output); return }
+        do { try appendRenderedExpressionFast(expression, to: &output) }
+        catch let error as RenderError { recordLocatedFailure(error, location: location); throw error }
+    }
+
+    @inline(__always)
+    internal func appendRenderedExpressionFast(
+        _ expression: LiquidExpression,
+        to output: inout String
+    ) throws {
+        guard !autoEscapeEnabled else {
+            output.append(try renderExpressionFast(expression))
+            return
+        }
+
+        switch expression {
+        case .literal(let value):
+            try appendStringifiedUnescapedValueFast(try evaluateValue(value), to: &output)
+
+        case .variable(let name):
+            try appendStringifiedUnescapedValueFast(ordinaryHostValue(context.getVariable(name.string) ?? .null), to: &output)
+
+        case .access:
+            if !systemContextEnabled, !hostContextEnabled, let value = context.getStaticPathVariable(expression) {
+                try appendStringifiedUnescapedValueFast(value ?? .null, to: &output)
+            } else if !systemContextEnabled, let path = expression.staticVariablePath,
+               (!hostContextEnabled || canUseStaticPath(path)) {
+                try appendStringifiedUnescapedValueFast(context.getVariable(path) ?? .null, to: &output)
+            } else {
+                output.append(try renderExpressionFast(expression))
+            }
+
+        case .filtered:
+            output.append(try renderExpressionFast(expression))
+
+        default:
+            output.append(try renderExpressionFast(expression))
+        }
+    }
+
+    @inline(__always)
+    internal func renderNodeListFast(_ nodes: [ASTNode], staticCapacityHint: Int? = nil) throws -> String {
+        let staticCapacity = staticCapacityHint ?? estimatedStaticCapacity(for: nodes)
+        return try renderSimpleNodeListFast(nodes, staticCapacityHint: staticCapacity)
+    }
+
+    internal func prepareASTForRendering(_ node: ASTNode) throws -> ASTNode {
+        return node
+    }
+
+    internal func withAuthoringScope<T>(
+        for node: ASTNode,
+        templatePath: String?,
+        operation: () throws -> T
+    ) throws -> T {
+        return try operation()
+    }
+
+    internal func renderAssign(variable: InlineString, value: LiquidExpression) throws -> String {
+        let evaluatedValue = try evaluateExpression(value)
         // Shopify Liquid: assign always sets at root scope so variables persist after loops/blocks
         context.setRootVariable(variable.string, value: evaluatedValue)
         return "" // Assign produces no output

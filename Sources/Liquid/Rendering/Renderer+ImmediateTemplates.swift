@@ -82,7 +82,7 @@ extension Renderer {
         let output: String
         switch leaf {
         case .text(let text): output = text.string
-        case .variable(let name): output = try renderStringify(context.getVariable(name.string) ?? NSNull())
+        case .variable(let name): output = try renderStringify(context.getVariable(name.string) ?? .null)
         }
         try budget.output(output)
         return output
@@ -90,7 +90,7 @@ extension Renderer {
 
     private func appendImmediateLeaf(_ leaf: ImmediateLeaf, to output: inout String) throws {
         // The general multi-node template loop checks here before entering each child.
-        try Task.checkCancellation()
+        try budget.checkpoint()
         output.append(try renderImmediateLeaf(leaf))
     }
 }

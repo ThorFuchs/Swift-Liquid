@@ -141,6 +141,13 @@ private func renderGoldenFixture(_ fixture: GoldenCase) async throws {
             return .object(LiquidObject(entries))
         })
         #expect(observedErrors == expectedErrors)
+        // A host object forces the async renderer; without one the engine takes
+        // the generated synchronous path. Both must agree on every fixture.
+        let probe = LiquidHostObject("sync_path_probe", properties: [])
+        let asyncResult = try await LiquidEngine().renderWithDiagnostics(template: source, context: context,
+            hostObjects: [probe], templates: templates, syntaxMode: syntaxMode)
+        #expect(asyncResult.output.utf8.elementsEqual(actual.utf8), "Synchronous and async render paths disagree")
+        #expect(asyncResult.diagnostics == result.diagnostics, "Synchronous and async render paths disagree on diagnostics")
         if case .array(let errors) = expectedErrors, errors.isEmpty {
             let direct = try await LiquidEngine().render(template: source, context: context, templates: templates, syntaxMode: syntaxMode)
             #expect(direct.utf8.elementsEqual(actual.utf8), "Raising and diagnostic render paths disagree")

@@ -176,6 +176,10 @@
     "LiquidTests.CommentDelimiterCompatibilityTests/closingMarkupAndWhitespaceControl()": null,
     "LiquidTests.FastPathEquivalenceTests/exactDecimalArithmeticMatchesFoundationDecimal()": null,
     "LiquidTests.FastPathEquivalenceTests/isoDateFastPathMatchesTheRegexGrammar()": null,
+    "LiquidTests.FastPathEquivalenceTests/truncateFiltersMatchTheScalarReference()": null,
+    "LiquidTests.FastPathEquivalenceTests/literalSearchMatchesFoundationLiteralSearch()": null,
+    "LiquidTests.FastPathEquivalenceTests/typedRuntimeKeepsTheUntypedFallbacks()": null,
+    "LiquidTests.FastPathEquivalenceTests/smallAndLargeObjectsFindTheSameKeys()": null,
     "LiquidTests.FilterArgumentBoundaryTests/emptyAndTrailingArgumentsFollowSyntaxMode()": null,
     "LiquidTests.TableRowCompatibilityTests/attributeScanningMatchesShopifyModes()": null,
     "LiquidTests.DocDelimiterCompatibilityTests/closingMarkupIsIgnoredButNamesStayDistinct()": null,
@@ -512,7 +516,9 @@
     "LiquidTests.JSONNumberBoundaryTests/scalarDistinctKeysAreKeptAndExactDuplicatesRejected()": null,
     "LiquidTests.JSONNumberBoundaryTests/nestingAndByteLimitsAreEnforced()": null,
     "LiquidTests.JSONNumberBoundaryTests/cancellationStopsParsing()": null,
-    "LiquidTests.JSONNumberBoundaryTests/everyLiquidValueCaseRoundTripsUnderEveryPolicy()": null
+    "LiquidTests.JSONNumberBoundaryTests/everyLiquidValueCaseRoundTripsUnderEveryPolicy()": null,
+    "LiquidTests.applicationFiltersReachedThroughPartialsRun()": null,
+    "LiquidTests.unusedApplicationFilterLeavesOutputUnchanged()": null
   },
   "quotedReviewedFunctions": [
     "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()",

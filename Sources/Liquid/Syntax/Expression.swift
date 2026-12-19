@@ -146,6 +146,9 @@ internal struct Filter: Sendable, Equatable {
 
     internal let builtinKind: BuiltinKind?
     internal let singleLiteralIntegerArgument: Int?
+    /// Resolved once at parse time so rendering does not hash the name per call.
+    internal let isStandard: Bool
+    internal let inspectsStringInput: Bool
 
     internal init(
         name: InlineString,
@@ -156,6 +159,8 @@ internal struct Filter: Sendable, Equatable {
         self.arguments = arguments
         self.namedArguments = namedArguments
         self.builtinKind = Filter.builtinKind(for: name)
+        self.isStandard = standardFilterNames.contains(name.string)
+        self.inspectsStringInput = stringInspectingFilterNames.contains(name.string)
         if arguments.count == 1,
            namedArguments.isEmpty,
            case .literal(.number(let value, let isFloat)) = arguments[0],
@@ -484,49 +489,6 @@ extension Value {
         case .special: return "special"
         case .array: return "array"
         case .dictionary: return "object"
-        }
-    }
-
-    internal func toAny() -> Any {
-        switch self {
-        case .string(let str):
-            return str.description
-        case .integer(let number): return number
-        case .number(let num, _):
-            return num
-        case .boolean(let bool):
-            return bool
-        case .special(let value):
-            return value
-        case .null:
-            return NSNull()
-        case .array(let arr):
-            return arr.map { $0.toAny() }
-        case .dictionary(let dict):
-            return dict.mapValues { $0.toAny() }
-        }
-    }
-
-    internal static func from(_ any: Any) -> Value {
-        switch any {
-        case let str as String:
-            return .string(InlineString(str))
-        case let num as Double:
-            return .number(num)
-        case let num as Int64:
-            return .number(Double(num))
-        case let num as Float:
-            return .number(Double(num))
-        case let bool as Bool:
-            return .boolean(bool)
-        case is NSNull:
-            return .null
-        case let arr as [Any]:
-            return .array(arr.map { Value.from($0) })
-        case let dict as [String: Any]:
-            return .dictionary(dict.mapValues { Value.from($0) })
-        default:
-            return .string(InlineString(String(describing: any)))
         }
     }
 }

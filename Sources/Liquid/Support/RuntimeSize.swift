@@ -4,19 +4,23 @@
 // documented nil/unsupported fallback is zero. Text counts Unicode scalars.
 // Sizes are Liquid integers (Int64). An integer's own size is its byte width,
 // which is 8 on every platform because the integer domain is Int64.
-internal func runtimeValueSize(_ value: Any) -> Int64? {
-    if let range = value as? RuntimeRange { return range.count }
-    if value is Int64 { return Int64(MemoryLayout<Int64>.size) }
-    if let string = value as? String { return string.unicodeScalars.count.liquidInteger }
-    if let array = value as? [Any] { return array.count.liquidInteger }
-    if let object = value as? RuntimeObject { return object.count.liquidInteger }
-    return nil
+internal func runtimeValueSize(_ value: RuntimeValue) -> Int64? {
+    switch value {
+    case .range(let range): return range.count
+    case .integer: return Int64(MemoryLayout<Int64>.size)
+    case .string(let string): return string.unicodeScalars.count.liquidInteger
+    case .array(let array): return array.count.liquidInteger
+    case .object(let object): return object.count.liquidInteger
+    default: return nil
+    }
 }
 
-internal func runtimeSizeProperty(_ value: Any) -> Any? {
-    if let object = value as? RuntimeObject { return object["size"] ?? object.count.liquidInteger }
+internal func runtimeSizeProperty(_ value: RuntimeValue) -> RuntimeValue? {
+    switch value {
+    case .object(let object): return object["size"] ?? .integer(object.count.liquidInteger)
     // Engine-created loop records expose their declared fields, including
     // length. They are not user-supplied maps with an implicit size command.
-    if let fields = value as? [String: Any] { return fields["size"] }
-    return runtimeValueSize(value)
+    case .record(let fields): return fields["size"]
+    default: return runtimeValueSize(value).map { .integer($0) }
+    }
 }
