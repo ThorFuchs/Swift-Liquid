@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## [4.0.1](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.0.1) — 2026-12-21
+
+- Performance: small templates parse faster. Reserved keywords are recognized by
+  length first, filters are classified with one table lookup, tag headers compare
+  words on bytes, the source buffer shares one storage reference, small tapes and
+  validation stacks allocate once, validation polls cancellation every 64 items,
+  and inspection walks expressions without temporary arrays. Parse plus inspection
+  is about 28% faster than 4.0.0, small templates 11–15%, a render with a source
+  partial about 11% (Linux development measurements; see the
+  [4.0.1 release notes](Documentation/Releases/4.0.1.md)). Output, inspection
+  results and diagnostics are unchanged; no API changes.
+
 ## [4.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.0.0) — 2026-12-20
 
 - Matched timing qualification builds the candidate with the pinned 1.3.0

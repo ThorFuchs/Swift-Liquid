@@ -4,7 +4,6 @@
 struct SODirectResult {
     let template: LiquidTemplate
     let tape: SOFrameTape
-    let work: [Int]
     let recoveries: [SPRecovery]
 }
 
@@ -319,10 +318,18 @@ enum SONativeCompiler {
 enum SONativeASTValidation {
     static func validate(_ ast: ASTNode, limits: LiquidLimits, budget: inout SPBudget) throws -> Set<ScalarKey> {
         var calledFilters: Set<ScalarKey> = []
-        var nodes: [(ASTNode, Int)] = [(ast, 0)]
+        var nodes: [(ASTNode, Int)] = []
         var expressions: [(LiquidExpression, Int)] = []
+        // One allocation each for small templates; large ones grow as before.
+        nodes.reserveCapacity(16)
+        expressions.reserveCapacity(16)
+        nodes.append((ast, 0))
+        // Cancellation is polled every 64 items (and once at the end), as on
+        // the synchronous render path, instead of per node and expression.
+        var visited = 0
         while let (node, depth) = nodes.popLast() {
-            try Task.checkCancellation()
+            if visited & 63 == 0 { try Task.checkCancellation() }
+            visited &+= 1
             guard depth < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
             try budget.step(.validation)
             func pushNode(_ child: ASTNode) throws {
@@ -401,7 +408,8 @@ enum SONativeASTValidation {
         }
 
         while let (expression, depth) = expressions.popLast() {
-            try Task.checkCancellation()
+            if visited & 63 == 0 { try Task.checkCancellation() }
+            visited &+= 1
             guard depth < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
             try budget.step(.validation)
             func push(_ child: LiquidExpression) throws {
@@ -766,7 +774,7 @@ private struct SODirectAssembly: SPAssemblyContext {
         try Task.checkCancellation()
         return SODirectResult(template: LiquidTemplate(spDirectAST: ast, calledFilters: calledFilters, original: source.text, mode: mode,
                                                        extensionProfile: extensionProfile),
-                              tape: tape, work: budget.work, recoveries: recoveries)
+                              tape: tape, recoveries: recoveries)
     }
 
 

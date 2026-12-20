@@ -472,6 +472,10 @@ struct SOFrameTape {
         let identity = SOTapeIdentity()
         var events: [SOFrameEvent] = []
         var parts: [SOFramePart] = []
+        // Small templates hold a handful of frames: one allocation each
+        // instead of repeated growth (larger tapes still grow geometrically).
+        events.reserveCapacity(16)
+        parts.reserveCapacity(16)
         var trimNext = false
         var terminalQuoteCandidate: SOConditionalQuoteBoundary?
 
@@ -1889,7 +1893,9 @@ struct SOFrameTape {
             }
         }
         let source = try cursor.finish()
-        var siblingEnds: [Int: Int] = [:]
+        // Indexed by parent frame + 1 (slot 0 is the root); same check as a
+        // dictionary keyed by parent with default 0, without hashing.
+        var siblingEnds = [Int](repeating: 0, count: events.count + 1)
         for (index, event) in events.enumerated() {
             try cursor.budget.step(.validation)
             guard let full = source.span(event.complete.lowerBound, event.complete.upperBound) else {
@@ -1899,14 +1905,15 @@ struct SOFrameTape {
                 throw SPFailure.invalidOwnership
             }
             let parent = event.parent ?? -1
+            guard parent >= -1 else { throw SPFailure.invalidOwnership }
             if parent >= 0 {
                 guard parent < index else { throw SPFailure.invalidOwnership }
                 let owner = events[parent].body
                 guard owner.lowerBound <= event.complete.lowerBound,
                       event.complete.upperBound <= owner.upperBound else { throw SPFailure.invalidOwnership }
             }
-            guard siblingEnds[parent, default: 0] <= event.complete.lowerBound else { throw SPFailure.invalidOwnership }
-            siblingEnds[parent] = event.complete.upperBound
+            guard siblingEnds[parent + 1] <= event.complete.lowerBound else { throw SPFailure.invalidOwnership }
+            siblingEnds[parent + 1] = event.complete.upperBound
         }
         if let candidate = terminalQuoteCandidate {
             try cursor.budget.step(.validation)

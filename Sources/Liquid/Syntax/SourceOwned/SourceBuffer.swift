@@ -109,15 +109,33 @@ struct SPSourceBuffer: Sendable {
         let scalars: Int
     }
 
-    let identity: SPSourceIdentity
-    let text: String
-    let bytes: [UInt8]
-    private let lines: [Line]
-    private let blockScalars: [Int]
+    // Immutable shared storage: a buffer is copied into every reader, span
+    // owner and assembly; one reference keeps each copy to a single retain.
+    private final class Storage: Sendable {
+        let identity: SPSourceIdentity
+        let text: String
+        let bytes: [UInt8]
+        let lines: [Line]
+        let blockScalars: [Int]
+
+        init(identity: SPSourceIdentity, text: String, bytes: [UInt8], lines: [Line], blockScalars: [Int]) {
+            self.identity = identity
+            self.text = text
+            self.bytes = bytes
+            self.lines = lines
+            self.blockScalars = blockScalars
+        }
+    }
+
+    private let storage: Storage
+    var identity: SPSourceIdentity { storage.identity }
+    var text: String { storage.text }
+    var bytes: [UInt8] { storage.bytes }
+    private var lines: [Line] { storage.lines }
+    private var blockScalars: [Int] { storage.blockScalars }
 
     init(_ text: String, name: String, budget: inout SPBudget) throws {
-        identity = SPSourceIdentity(name)
-        self.text = text
+        let identity = SPSourceIdentity(name)
         let byteCount = text.utf8.count
         var bytes: [UInt8] = []
         bytes.reserveCapacity(byteCount)
@@ -137,9 +155,7 @@ struct SPSourceBuffer: Sendable {
             if byte == 10 { lines.append(Line(offset: bytes.count, scalars: scalars)) }
             if bytes.count % 256 == 0 { blocks.append(scalars) }
         }
-        self.bytes = bytes
-        self.lines = lines
-        blockScalars = blocks
+        storage = Storage(identity: identity, text: text, bytes: bytes, lines: lines, blockScalars: blocks)
     }
 
     // Constructed only from the same-file original-source cursor's indexed result.
@@ -154,11 +170,8 @@ struct SPSourceBuffer: Sendable {
             try budget.step(.validation)
             indexedLines.append(Line(offset: lineOffsets[index], scalars: lineScalars[index]))
         }
-        self.identity = identity
-        text = fusedText
-        self.bytes = bytes
-        lines = indexedLines
-        self.blockScalars = blockScalars
+        storage = Storage(identity: identity, text: fusedText, bytes: bytes, lines: indexedLines,
+                          blockScalars: blockScalars)
     }
 
     func span(_ lower: Int, _ upper: Int) -> SPSourceSpan? {
