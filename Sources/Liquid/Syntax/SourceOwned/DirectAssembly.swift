@@ -324,8 +324,12 @@ enum SONativeASTValidation {
         nodes.reserveCapacity(16)
         expressions.reserveCapacity(16)
         nodes.append((ast, 0))
+        // Cancellation is polled every 64 items (and once at the end), as on
+        // the synchronous render path, instead of per node and expression.
+        var visited = 0
         while let (node, depth) = nodes.popLast() {
-            try Task.checkCancellation()
+            if visited & 63 == 0 { try Task.checkCancellation() }
+            visited &+= 1
             guard depth < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
             try budget.step(.validation)
             func pushNode(_ child: ASTNode) throws {
@@ -404,7 +408,8 @@ enum SONativeASTValidation {
         }
 
         while let (expression, depth) = expressions.popLast() {
-            try Task.checkCancellation()
+            if visited & 63 == 0 { try Task.checkCancellation() }
+            visited &+= 1
             guard depth < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
             try budget.step(.validation)
             func push(_ child: LiquidExpression) throws {
