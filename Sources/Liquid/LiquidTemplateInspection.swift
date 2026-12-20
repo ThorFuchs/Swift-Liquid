@@ -44,29 +44,32 @@ internal func inspectTemplate(_ ast: ASTNode, limits: LiquidLimits) throws -> Li
             if case .literal(.string(let name)) = reference { partials.insert(ScalarKey(name.string)) }
             else { dynamic = true }
         }
-        nodes.append(contentsOf: node.children.map { ($0, depth + 1) })
-        expressions.append(contentsOf: node.expressions.map { ($0, 0) })
+        for child in node.children { nodes.append((child, depth + 1)) }
+        for expression in node.expressions { expressions.append((expression, 0)) }
     }
     while let (expression, depth) = expressions.popLast() {
         try Task.checkCancellation()
         guard depth < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
-        let children: [LiquidExpression]
+        // Children are pushed directly, in the same order as before, without
+        // building a temporary array per expression.
+        let next = depth + 1
         switch expression {
-        case .variable(let name): variables.insert(ScalarKey(name.string)); children = []
-        case .literal: children = []
-        case .binary(let left, _, let right): children = [left, right]
-        case .unknownCondition(let left, _, let right): children = [left, right]
-        case .unary(_, let value): children = [value]
-        case .range(let start, let end): children = [start, end]
-        case .access(let value, let key, _): children = [value, key]
-        case .systemAccess(let value, _): children = [value]
+        case .variable(let name): variables.insert(ScalarKey(name.string))
+        case .literal: break
+        case .binary(let left, _, let right), .unknownCondition(let left, _, let right),
+             .range(let left, let right), .access(let left, let right, _):
+            expressions.append((left, next)); expressions.append((right, next))
+        case .unary(_, let value), .systemAccess(let value, _): expressions.append((value, next))
         case .filtered(let value, let pipeline):
             for filter in pipeline { filters.insert(ScalarKey(filter.name.string)) }
-            children = [value] + pipeline.flatMap { $0.arguments + $0.namedArguments.map(\.value) }
+            expressions.append((value, next))
+            for filter in pipeline {
+                for argument in filter.arguments { expressions.append((argument, next)) }
+                for named in filter.namedArguments { expressions.append((named.value, next)) }
+            }
         case .call, .test:
             throw LiquidError.syntax(message: "Expression is outside standard Liquid", line: nil, column: nil)
         }
-        expressions.append(contentsOf: children.map { ($0, depth + 1) })
     }
     func sorted(_ values: Set<ScalarKey>) -> [String] {
         values.map(\.string).sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }

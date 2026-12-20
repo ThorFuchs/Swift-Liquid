@@ -100,6 +100,13 @@ struct SPExpressionReader {
     // Bounded tag-context lookahead. No token array and no cursor rewind.
     // Charge inspection as well as later consumption.
     private mutating func headerWord(at start: Int) throws -> InlineString? {
+        guard let index = try headerWordEnd(at: start) else { return nil }
+        return cursor.source.value(start..<index)
+    }
+
+    // The extent of headerWord(at:), with the same charges, without
+    // materializing the spelling.
+    private mutating func headerWordEnd(at start: Int) throws -> Int? {
         let end = cursor.span.end.offset
         guard start >= cursor.offset, start < end else { return nil }
         let bytes = cursor.source.bytes
@@ -119,12 +126,18 @@ struct SPExpressionReader {
             index += 1
         }
         if index < end && bytes[index] == 63 { index += 1 }
-        return cursor.source.value(start..<index)
+        return index
     }
 
     mutating func headerConsumeWord(_ word: StaticString) throws -> Bool {
         _ = try headerPeek()
-        guard let name = try headerWord(at: cursor.offset), name.equals(word) else { return false }
+        let start = cursor.offset
+        guard let end = try headerWordEnd(at: start) else { return false }
+        let bytes = cursor.source.bytes
+        let matches = word.withUTF8Buffer { literal in
+            literal.count == end - start && literal.elementsEqual(bytes[start..<end])
+        }
+        guard matches else { return false }
         _ = try identifier(header: true)
         return true
     }
