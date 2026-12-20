@@ -14,3 +14,31 @@ func parsedTemplatesRecordApplicationFilterNames() throws {
     #expect(template.calledFilters == calledFilterNames(template.ast))
     #expect(try LiquidTemplate("{{ a | upcase }}{{ b | date: '%Y' }}").calledFilters.isEmpty)
 }
+
+// 4.0.1 parse fast paths must classify exactly like the lists they replace.
+@Test("Reserved header keywords keep their exact spellings")
+func reservedHeaderKeywordsKeepExactSpellings() {
+    let reserved = ["if", "in", "is", "or", "and", "for", "raw", "case", "echo", "else", "when", "with",
+                    "break", "cycle", "elsif", "empty", "endif", "assign", "endfor", "endraw", "liquid",
+                    "render", "unless", "capture", "comment", "endcase", "include", "contains", "continue",
+                    "endblock", "endmacro", "tablerow", "decrement", "endliquid", "endunless", "increment",
+                    "endcapture", "endcomment", "endtablerow"]
+    for word in reserved { #expect(SOFilterNameGrammar.headerKeyword(word) == word) }
+    #expect(SOFilterNameGrammar.headerKeyword("elseif") == "elsif")
+    #expect(SOFilterNameGrammar.headerKeyword("else_if") == "elsif")
+    for word in ["", "i", "IF", "Raw", "item", "title", "iff", "endtablerows", "endtablero", "forloop",
+                 "émpty", "with?", "and-or", "contains_x"] {
+        #expect(SOFilterNameGrammar.headerKeyword(word) == nil)
+    }
+}
+
+@Test("Parse-time filter classification matches the standard filter lists")
+func parseTimeFilterClassificationMatchesLists() {
+    let names = Array(standardFilterNames) + ["shout", "json", "slugify", "Upcase", "escapé", "h1", "", "where_exp"]
+    for name in names {
+        let filter = Filter(name: InlineString(name))
+        #expect(filter.isStandard == standardFilterNames.contains(name))
+        #expect(filter.inspectsStringInput == stringInspectingFilterNames.contains(name))
+        #expect(filter.builtinKind == Filter.builtinKind(for: InlineString(name)))
+    }
+}

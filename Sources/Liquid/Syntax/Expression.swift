@@ -158,9 +158,10 @@ internal struct Filter: Sendable, Equatable {
         self.name = name
         self.arguments = arguments
         self.namedArguments = namedArguments
-        self.builtinKind = Filter.builtinKind(for: name)
-        self.isStandard = standardFilterNames.contains(name.string)
-        self.inspectsStringInput = stringInspectingFilterNames.contains(name.string)
+        let classification = Filter.classification(for: name)
+        self.builtinKind = classification.builtinKind
+        self.isStandard = classification.isStandard
+        self.inspectsStringInput = classification.inspectsStringInput
         if arguments.count == 1,
            namedArguments.isEmpty,
            case .literal(.number(let value, let isFloat)) = arguments[0],
@@ -170,6 +171,34 @@ internal struct Filter: Sendable, Equatable {
         } else {
             self.singleLiteralIntegerArgument = nil
         }
+    }
+
+    internal struct Classification: Sendable {
+        let builtinKind: BuiltinKind?
+        let isStandard: Bool
+        let inspectsStringInput: Bool
+        static let none = Classification(builtinKind: nil, isStandard: false, inspectsStringInput: false)
+    }
+
+    /// Every standard filter name with its parse-time classification, built once.
+    /// Standard names are ASCII, so an exact byte lookup equals the canonical
+    /// `Set<String>` membership test it replaces; non-ASCII names classify as none.
+    private static let classifications: [String: Classification] = {
+        var table: [String: Classification] = [:]
+        for name in standardFilterNames {
+            let inline = InlineString(name)
+            table[name] = Classification(builtinKind: builtinKind(for: inline), isStandard: true,
+                                         inspectsStringInput: stringInspectingFilterNames.contains(name))
+        }
+        return table
+    }()
+
+    /// One hash lookup per parsed filter instead of a linear comparison chain
+    /// plus two set lookups.
+    internal static func classification(for name: InlineString) -> Classification {
+        let spelling = name.string
+        guard spelling.utf8.allSatisfy({ $0 < 0x80 }) else { return .none }
+        return classifications[spelling] ?? .none
     }
 
     internal static func builtinKind(for name: InlineString) -> BuiltinKind? {

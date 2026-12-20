@@ -519,7 +519,9 @@
     "LiquidTests.JSONNumberBoundaryTests/everyLiquidValueCaseRoundTripsUnderEveryPolicy()": null,
     "LiquidTests.applicationFiltersReachedThroughPartialsRun()": null,
     "LiquidTests.unusedApplicationFilterLeavesOutputUnchanged()": null,
-    "LiquidTests.parsedTemplatesRecordApplicationFilterNames()": null
+    "LiquidTests.parsedTemplatesRecordApplicationFilterNames()": null,
+    "LiquidTests.reservedHeaderKeywordsKeepExactSpellings()": null,
+    "LiquidTests.parseTimeFilterClassificationMatchesLists()": null
   },
   "quotedReviewedFunctions": [
     "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()",

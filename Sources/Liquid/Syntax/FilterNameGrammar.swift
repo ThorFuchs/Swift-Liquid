@@ -72,16 +72,46 @@ enum SOFilterNameGrammar {
     // Exact reserved-token presentation for tag/header contexts. Filter
     // context additionally admits raw. Neither context grants tag ownership.
     static func headerKeyword(_ spelling: String) -> String? {
-        switch spelling {
-        case "elseif", "else_if": return "elsif"
-        case "if", "in", "is", "or", "and", "for", "raw", "case", "echo", "else",
-             "when", "with", "break", "cycle", "elsif", "empty", "endif", "assign",
-             "endfor", "endraw", "liquid", "render", "unless", "capture", "comment",
-             "endcase", "include", "contains", "continue", "endblock", "endmacro",
-             "tablerow", "decrement", "endliquid", "endunless", "increment",
-             "endcapture", "endcomment", "endtablerow":
-            return spelling
-        default: return nil
+        // Reserved spellings are 2–11 ASCII bytes. Dispatch on the byte
+        // count first so an ordinary identifier is compared against at most
+        // seven same-length spellings instead of the whole list.
+        switch spelling.utf8.count {
+        case 2:
+            switch spelling { case "if", "in", "is", "or": return spelling; default: return nil }
+        case 3:
+            switch spelling { case "and", "for", "raw": return spelling; default: return nil }
+        case 4:
+            switch spelling { case "case", "echo", "else", "when", "with": return spelling; default: return nil }
+        case 5:
+            switch spelling { case "break", "cycle", "elsif", "empty", "endif": return spelling; default: return nil }
+        case 6:
+            switch spelling {
+            case "elseif": return "elsif"
+            case "assign", "endfor", "endraw", "liquid", "render", "unless": return spelling
+            default: return nil
+            }
+        case 7:
+            switch spelling {
+            case "else_if": return "elsif"
+            case "capture", "comment", "endcase", "include": return spelling
+            default: return nil
+            }
+        case 8:
+            switch spelling {
+            case "contains", "continue", "endblock", "endmacro", "tablerow": return spelling
+            default: return nil
+            }
+        case 9:
+            switch spelling {
+            case "decrement", "endliquid", "endunless", "increment": return spelling
+            default: return nil
+            }
+        case 10:
+            switch spelling { case "endcapture", "endcomment": return spelling; default: return nil }
+        case 11:
+            return spelling == "endtablerow" ? spelling : nil
+        default:
+            return nil
         }
     }
 }

@@ -4,7 +4,6 @@
 struct SODirectResult {
     let template: LiquidTemplate
     let tape: SOFrameTape
-    let work: [Int]
     let recoveries: [SPRecovery]
 }
 
@@ -319,8 +318,12 @@ enum SONativeCompiler {
 enum SONativeASTValidation {
     static func validate(_ ast: ASTNode, limits: LiquidLimits, budget: inout SPBudget) throws -> Set<ScalarKey> {
         var calledFilters: Set<ScalarKey> = []
-        var nodes: [(ASTNode, Int)] = [(ast, 0)]
+        var nodes: [(ASTNode, Int)] = []
         var expressions: [(LiquidExpression, Int)] = []
+        // One allocation each for small templates; large ones grow as before.
+        nodes.reserveCapacity(16)
+        expressions.reserveCapacity(16)
+        nodes.append((ast, 0))
         while let (node, depth) = nodes.popLast() {
             try Task.checkCancellation()
             guard depth < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
@@ -766,7 +769,7 @@ private struct SODirectAssembly: SPAssemblyContext {
         try Task.checkCancellation()
         return SODirectResult(template: LiquidTemplate(spDirectAST: ast, calledFilters: calledFilters, original: source.text, mode: mode,
                                                        extensionProfile: extensionProfile),
-                              tape: tape, work: budget.work, recoveries: recoveries)
+                              tape: tape, recoveries: recoveries)
     }
 
 
