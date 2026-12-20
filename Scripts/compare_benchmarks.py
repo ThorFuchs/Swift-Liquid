@@ -19,6 +19,7 @@ BASELINE_VERSION = '1.3.0'
 HARNESS = 'Tools/Benchmarks/Sources/LiquidBenchmarks/main.swift'
 HARNESS_SHA256 = '2aed7fe384085e4b4b5ba26dcb2545f4006248822b21a864ef515cc51d3c985f'
 MANIFEST_SHA256 = 'aaf1bad0e6c4c7165b35320bf95878a2a3ac20a5efa9362066901ac9836b4439'
+PINNED_PLATFORMS = b'platforms: [.macOS(.v14)],'
 COMMON_RECORD_COUNT = 26
 RENDER_NAMES = ['interpolation', 'filter-chain', 'loop', 'partial', 'date', 'custom-filter']
 OUTPUT = ROOT / 'Artifacts/matched-performance'
@@ -46,6 +47,22 @@ def extract(commit, destination):
             if member.issym() or member.islnk() or Path(member.name).is_absolute() or '..' in Path(member.name).parts:
                 raise RuntimeError(f'Unsafe tracked archive entry: {member.name}')
         archive.extractall(destination)
+
+
+def candidate_manifest(pinned, root):
+    """The pinned manifest with only its platform line taken from the candidate.
+
+    4.0 raised the library's macOS minimum, so the 1.3.0 manifest's macOS 14
+    floor cannot link the candidate. Every other byte stays pinned.
+    """
+    own = (root / 'Tools/Benchmarks/Package.swift').read_bytes()
+    lines = [line for line in own.splitlines() if line.strip().startswith(b'platforms:')]
+    if pinned.count(PINNED_PLATFORMS) != 1 or len(lines) != 1:
+        raise RuntimeError('Benchmark manifest platform line is not uniquely identifiable')
+    adapted = pinned.replace(PINNED_PLATFORMS, lines[0].strip())
+    if adapted.replace(lines[0].strip(), PINNED_PLATFORMS) != pinned:
+        raise RuntimeError('Candidate manifest adaptation changed more than the platform line')
+    return adapted
 
 
 def library_hash(root):
@@ -162,7 +179,11 @@ def main():
                 (root / HARNESS).write_bytes(harness)
             else:
                 metadata['metricsHarnessSHA256'] = hashlib.sha256((root / HARNESS).read_bytes()).hexdigest()
-            (root / 'Tools/Benchmarks/Package.swift').write_bytes(manifest)
+            used = manifest if label == 'baseline' else candidate_manifest(manifest, root)
+            if label != 'baseline':
+                metadata['candidateManifestSHA256'] = hashlib.sha256(used).hexdigest()
+                metadata['candidateManifestAdaptation'] = 'platforms line from the candidate tree; all other bytes pinned'
+            (root / 'Tools/Benchmarks/Package.swift').write_bytes(used)
             metadata[label + 'LibrarySHA256'] = library_hash(root)
             package = str(root / 'Tools/Benchmarks')
             flags = shlex.split(ENV.get('LIQUID_SWIFTPM_FLAGS', ''))

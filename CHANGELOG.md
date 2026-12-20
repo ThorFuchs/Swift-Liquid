@@ -4,6 +4,10 @@
 
 ## [4.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.0.0) — 2026-12-20
 
+- Matched timing qualification builds the candidate with the pinned 1.3.0
+  benchmark manifest whose platform line comes from the candidate tree (macOS 15
+  since 4.0); every other manifest byte and the harness stay pinned, and the
+  adapted manifest's SHA-256 is retained with the comparison.
 - Swift-JSON minimum `from: "1.14.0"` (resolved `6fd0cd1`) in the root, every
   example consumer and tool. 1.14.0 parses JSON about 20x faster than 1.13.0, so
   `liquid render --data` and `LiquidValue(parsing:)` are back at 3.0 speed or better.
