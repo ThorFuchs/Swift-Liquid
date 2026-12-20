@@ -14,12 +14,12 @@ state. Explicit host capabilities expose only what the application registers.
 
 [Read the documentation →](https://thorfuchs.github.io/Swift-Liquid/)
 
-**Current stable release: [4.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.0.0)** (20 December 2026).
+**Current stable release: [4.0.1](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.0.1)** (21 December 2026).
 Maintained by [Thorsten Fuchs](https://github.com/ThorFuchs).
 4.0 reads JSON through [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON), makes
 Liquid integers `Int64` on every platform, runs on WebAssembly (WASI) and renders
 about two to five times faster than 3.0. The [4.0.0 release notes](Documentation/Releases/4.0.0.md)
-summarize the release, and the [4.0 migration guide](Documentation/Releases/4.0-Migration.md)
+summarize the release, [4.0.1](Documentation/Releases/4.0.1.md) parses small templates faster, and the [4.0 migration guide](Documentation/Releases/4.0-Migration.md)
 lists what to change when you upgrade from 3.0.
 The documentation site tracks admitted `main` builds. Release assets include
 source, compiled DocC, qualification evidence and SHA-256 checksums bound to
@@ -69,7 +69,7 @@ and nothing else (3.0.x acquired no package dependencies).
 Add the published package to your SwiftPM manifest's dependencies:
 
 ```swift
-.package(url: "https://github.com/ThorFuchs/Swift-Liquid.git", from: "4.0.0")
+.package(url: "https://github.com/ThorFuchs/Swift-Liquid.git", from: "4.0.1")
 ```
 
 Then add the library product to your target:
