@@ -1,0 +1,7 @@
+<h1>Order 1042</h1>
+<p>Thank you, Ada &amp; Co.</p>
+<ul>
+  <li>2 × Notebook &lt;A5&gt;: 9.0 EUR</li>
+  <li>1 × Fountain pen: 24 EUR</li>
+</ul>
+<p>Total: 33.0 EUR</p>

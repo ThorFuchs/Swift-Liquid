@@ -1,0 +1,3 @@
+{% render "header", title: page.title %}
+{% for product in page.products %}{% render "product", product: product %}{% endfor %}
+{% render "footer" %}

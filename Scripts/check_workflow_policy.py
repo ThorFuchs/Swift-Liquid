@@ -16,7 +16,7 @@ from unittest.mock import patch
 import urllib.error
 import zipfile
 from ci import ROOT
-from workflow_policy import load_yaml, validate, audit
+from workflow_policy import LINUX_LANES, MACOS_LANES, load_yaml, validate, audit
 from benchmark_request import admit as admit_benchmark
 from documentation_admission import (REPOSITORY, REPOSITORY_ID, CHECKS, GitHub,
                                      validate_run, validate_run_stable, validate_artifact, admit_zip, digest, strict_json)
@@ -109,6 +109,13 @@ class WorkflowPolicyTests(unittest.TestCase):
             result = subprocess.run(['/bin/bash', '-e', '-c', script],
                 env={**os.environ, 'NEEDS_JSON': json.dumps(needs)}, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
+
+    def test_deployment_admission_requires_exactly_the_correctness_jobs(self):
+        # A job added to ci.yml but missing here makes every later main run inadmissible.
+        expected = ({'Swift 6.4 / ' + lane for lane in MACOS_LANES + ['reference', 'WASI']}
+                    | {'Swift 6.4 / Linux ' + lane for lane in LINUX_LANES}
+                    | {'Qualify clean source archive', 'Repository correctness'})
+        self.assertEqual(CHECKS, expected)
 
     def test_linux_native_and_wasi_jobs_are_closed_and_digest_pinned(self):
         for name, change in [(name, change) for name in ['linux', 'wasi', 'archive'] for change in [

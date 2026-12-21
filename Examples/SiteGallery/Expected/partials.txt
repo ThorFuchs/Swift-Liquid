@@ -1,0 +1,8 @@
+<section class="invoice">
+  <address>Ada &amp; Co, London</address>
+  <p>Analytical engine <span>1,200.00</span></p>
+  <p>Punched cards &lt;100&gt; <span>8.00</span></p>
+  <p>Shipping <span>15.00</span></p>
+</section>
+Outside the partials, line is "": render keeps its variables to itself.
+

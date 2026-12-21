@@ -1,0 +1,8 @@
+{
+  "customer": { "name": "Ada & Co", "city": "London" },
+  "lines": [
+    { "title": "Analytical engine", "price": "1,200.00" },
+    { "title": "Punched cards <100>", "price": "8.00" }
+  ],
+  "shipping": { "title": "Shipping", "price": "15.00" }
+}

@@ -54,7 +54,7 @@ def source_revision(archive_provenance=None):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--lane', choices=['native', 'safety', 'docs', 'performance', 'reference', 'development', 'platforms', 'archive', 'matched-performance', 'installation', 'swift-json-2', 'wasi', 'liquid-spec', 'liquid-spec-reviewed', 'conformance-console', 'fixture-inventory', 'quoted-literal-reviewed', 'quoted-literal-raw', 'method-drop', 'index-drop', 'boolean-drop', 'number-drop', 'string-drop', 'sequence-drop', 'nested-drop', 'nil-drop', 'opaque-drop', 'error-drop', 'error-drop-inline'], default='native')
+    parser.add_argument('--lane', choices=['native', 'safety', 'docs', 'release-docs', 'performance', 'reference', 'development', 'platforms', 'archive', 'matched-performance', 'installation', 'swift-json-2', 'wasi', 'liquid-spec', 'liquid-spec-reviewed', 'conformance-console', 'fixture-inventory', 'quoted-literal-reviewed', 'quoted-literal-raw', 'method-drop', 'index-drop', 'boolean-drop', 'number-drop', 'string-drop', 'sequence-drop', 'nested-drop', 'nil-drop', 'opaque-drop', 'error-drop', 'error-drop-inline'], default='native')
     parser.add_argument('--output-root', type=Path,
                         help='External artifacts root for isolated liquid-spec or conformance-console runs')
     parser.add_argument('--reference-path', type=Path, help='Clean checkout of the pinned Shopify reference (reference or liquid-spec lane)')
@@ -263,6 +263,10 @@ def main():
             run(['ruby', '-I', str(args.reference_path.resolve() / 'lib'), 'Scripts/check_reference.rb', str(output / 'reference.json')], 'reference')
         elif args.lane == 'docs':
             run([sys.executable, '-B', 'Scripts/build_documentation.py'], 'documentation')
+        elif args.lane == 'release-docs':
+            # The newest stable release's documentation, with this checkout's site tooling, as a preview.
+            run([sys.executable, '-B', 'Scripts/build_release_documentation.py', '--fetch-tags', '--out', str(output)],
+                'release-documentation')
         elif args.lane == 'platforms':
             # The complete Apple-host build. Platform-independent tests run in the Linux lanes;
             # the CLI check covers the Darwin file and stream paths.

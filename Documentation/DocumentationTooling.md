@@ -19,6 +19,7 @@ python3 -B Scripts/ci.py --lane docs
 | `api-compatibility.json` | 4.0.0 baseline compatibility (additions remain allowed) and the reviewed diff against 3.0.0 |
 | `readme-examples.log` | Exact README Swift fences compiled with their documented stdout |
 | `Liquid.doccarchive` and `Liquid.doccarchive.tar.gz` | Native API reference and guides for offline use |
+| `gallery.json` | Every gallery example and CLI command with its observed output |
 | `site` | Landing page, existing DocC routes and generated public build information |
 | `site.json` | Route/asset checks, file hashes and source identity |
 | `site.tar.gz` and `site-transport.json` | Complete site transport, exact names/bytes/modes and archive/manifest digests |
@@ -59,9 +60,77 @@ ln -sfn ../site Artifacts/docs/preview/Swift-Liquid
 python3 -m http.server 8771 --directory Artifacts/docs/preview
 ```
 
-Open `http://localhost:8771/Swift-Liquid/`. The preview alias is outside the site
+Open `http://localhost:8771/Swift-Liquid/`. A downloaded `site.tar.gz` (from the
+`liquid-docs` or `liquid-linux-release-docs` artifact of a pull request) is served the
+same way after `mkdir -p /tmp/preview/Swift-Liquid && tar -xzf site.tar.gz -C /tmp/preview/Swift-Liquid`
+and `python3 -m http.server 8771 --directory /tmp/preview`. The preview alias is outside the site
 and is excluded from deployment. Open `Liquid.doccarchive` in Xcode for offline
 reference. All generated files stay outside Git.
+
+## The site
+
+The landing page follows the design of
+[Swift Math Engine's documentation site](https://thorfuchs.github.io/Swift-Math-Engine/)
+(templates and styles adapted from its `Docs/Site`, Apache-2.0). Its parts:
+
+| Path | Content |
+| --- | --- |
+| `Documentation/Site/index.html` | Page template: `{{value}}` placeholders and `<!-- if:flag -->` blocks; an unknown value fails the build |
+| `Documentation/Site/site.css`, `site.js`, `favicon.svg` | Styles, menu/copy/tab script, icon; published under `assets/site/` |
+| `Documentation/Site/docc-header.html`, `theme-settings.json` | The bar above every DocC page (back to the landing page, documented version) and the colours merged into DocC's theme |
+| `Documentation/Site/site.json` | Gallery examples, CLI commands, guide cards, files copied from the tooling and from the documented source |
+| `Examples/SiteGallery` | The gallery as a Swift package: one executable, one folder of templates and JSON per example, and `Expected/` |
+
+The page shows example files, Swift code and outputs as text; everything is
+HTML-escaped by the builder. The Swift code on the page is cut from
+`Examples/SiteGallery/Sources/LiquidSiteGallery/main.swift` between
+`// site:begin NAME` and `// site:end NAME`; the program is compiled and every example
+runs in its folder. The `liquid` commands of the CLI card run with the executable built
+from the documented source. Each stdout (stderr for the failing command) must equal
+`Examples/SiteGallery/Expected/` byte for byte, otherwise the lane fails with
+"output drift". After changing an example:
+
+```sh
+python3 -B Scripts/documentation_gallery.py --write-expected   # review the diff of Expected/
+python3 -B Scripts/documentation_gallery.py                    # check
+```
+
+`build-info.json` keeps the keys that admission checks (`documentationTracks`,
+`sourceCommit`, `sourceInventorySHA256`, `runURL`, `sourceState`) and adds
+`packageVersion`, `toolingCommit`, `toolingState` and the gallery's count and digest.
+The landing page's `swift-liquid-docs:*` meta tags and every DocC header bar must
+name the same version and commit; a main or local build carries a visible
+"Development build" or "Local preview" banner and can never be labelled a release.
+
+### Documenting the stable release
+
+`Scripts/build_release_documentation.py` builds the site of the newest stable
+release tag (`MAJOR.MINOR.PATCH`; prereleases and older tags are refused): the
+DocC catalog, symbol graph, version, CLI and the engine that runs the gallery come
+from a worktree of the tag's commit, while the templates, gallery examples and
+scripts come from this checkout, whose commit is recorded as `toolingCommit`. The
+tooling must be clean, the tag must name the documented commit and the source's
+release identity must equal the tag. Without the preview banner, `build-info.json`
+says `"documentationTracks": "release"` and `releaseTag`.
+
+```sh
+python3 -B Scripts/ci.py --lane release-docs        # newest stable tag, fetched from origin
+python3 -B Scripts/build_release_documentation.py --tag 4.0.2 --out /tmp/release-docs --site /tmp/release-site
+```
+
+The `Swift 6.4 / Linux release-docs` job runs this lane for every pull request and
+push and retains `site.tar.gz`, `site-transport.json`, `site.json` and
+`gallery.json` as the artifact `liquid-linux-release-docs`: a downloadable preview
+built without any deployment permission. To view it, unpack the tarball into a
+folder and serve it as described under "Build and preview".
+
+**Remaining migration.** Deployment still admits only the main documentation of an
+exact-main correctness run (`documentation_admission.py` requires
+`documentationTracks: main` and `sourceCommit` equal to the run's head). Publishing
+the release site instead needs the admission contract to qualify two commits, the
+release source and the tooling, and to read the release artifact of that run. Until
+that change is reviewed, production keeps its main path, labelled as a development
+build, and the release build exists as the checked preview above.
 
 ## Keep examples and links honest
 
@@ -98,8 +167,8 @@ path and checks byte equality, preserving article URLs and generated JavaScript.
 
 GitHub Pages receives only the admitted site. Compiler graphs, command logs and
 maintainer records are not website content. Deployment requires a separate
-explicit main-only dispatch and a successful exact-main correctness run: six
-matrix lanes, strict archive and the fail-closed summary. Pages/OIDC permissions
+explicit main-only dispatch and a successful exact-main correctness run: every
+matrix lane of `ci.yml`, strict archive and the fail-closed summary. Pages/OIDC permissions
 remain confined to the deployment job, which executes no checked-out source.
 PRs compile and verify documentation without deploying it. Actions are pinned by
 commit; release qualification remains a separate nine-lane obligation.
@@ -125,5 +194,8 @@ receives only the admitted site, through its separate Pages tar artifact.
 
 `build-info.json` identifies clean source, compiler and CI run. Dirty local builds
 are marked as local previews and do not claim their HEAD commit represents the
-modified source. The website tracks `main`; a release's compiled DocC archive
-remains associated with that version's source and qualification evidence.
+modified source. The deployed website tracks `main` and says so in its banner; a
+release's compiled DocC archive remains associated with that version's source and
+qualification evidence. Admission requires exactly the jobs of `ci.yml`
+(`CHECKS` in `documentation_admission.py`, kept equal to `workflow_policy.py` by a
+regression test).

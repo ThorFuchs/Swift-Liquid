@@ -1,0 +1,9 @@
+{
+  "customer": { "name": "Ada", "vip": true, "tags": ["wholesale", "eu"] },
+  "shipments": [
+    { "id": 7, "status": "delivered", "date": "2026-12-18", "insured": true },
+    { "id": 8, "status": "dispatched", "carrier": "Swift Post", "insured": false },
+    { "id": 9, "status": "in_transit", "carrier": null, "insured": true },
+    { "id": 10, "status": "packing", "insured": true }
+  ]
+}

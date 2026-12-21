@@ -4047,6 +4047,25 @@
         "Tests/LiquidTests/GoldenTests.swift",
         "Tests/LiquidTests/SynchronousRenderPathTests.swift"
       ]
+    },
+    {
+      "area": "Documentation site design and gallery (issue #79)",
+      "scopeDecision": "Thorsten, 2026-12-21: bring the public documentation site to the design and functional level of Swift Math Engine; documentation, examples and their build only, no engine change, release or deployment.",
+      "changes": [
+        "Adapt the compact navigation, split hero, type scale, alternating sections, code blocks, footer, menu and copy script, DocC header bar and theme merge from Swift Math Engine's Docs/Site and Scripts/Docs/site.py at f30bc5455c875301935e3cd6498ebd94a8480169 (Apache-2.0, Copyright 2026 Thor Fuchs), with Swift Liquid's identity colours and its own template values.",
+        "Replace the inline landing page with Documentation/Site (template, styles, script, header, theme and site.json) rendered by Scripts/build_documentation_site.py; existing DocC routes, the navigator alias, link/route checks and the main build information keys are unchanged.",
+        "Add Examples/SiteGallery: every gallery example and CLI command runs with the documented source at build time and must equal Examples/SiteGallery/Expected byte for byte (Scripts/documentation_gallery.py).",
+        "Add Scripts/build_release_documentation.py: a release site built from a stable tag's worktree with separately identified tooling, as a preview only; deployment still admits main documentation alone."
+      ],
+      "files": [
+        "Documentation/Site",
+        "Examples/SiteGallery",
+        "Scripts/build_documentation_site.py",
+        "Scripts/documentation_gallery.py",
+        "Scripts/build_release_documentation.py",
+        "Scripts/build_documentation.py",
+        "Scripts/check_documentation_contract.py"
+      ]
     }
   ]
 }

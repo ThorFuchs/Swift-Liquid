@@ -1,0 +1,7 @@
+root → footer: missing
+root → header: header
+root → product: product
+partial("header") → logo: logo
+Variables of the page: ["page", "product"]
+Missing partials: ["footer"]
+Cycles: 0 · dynamic partial names: 0

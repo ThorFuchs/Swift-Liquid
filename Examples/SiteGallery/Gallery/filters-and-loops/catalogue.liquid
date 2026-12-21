@@ -1,0 +1,7 @@
+{%- assign available = products | where: "available", true | sort: "price" -%}
+{{ available.size }} of {{ products.size }} products in stock:
+{% for product in available -%}
+{{ forloop.index }}. {{ product.title | upcase }} ({{ product.price | divided_by: 100.0 }} EUR){% unless forloop.last %},{% endunless %}
+{% endfor -%}
+Tags: {{ products | map: "tags" | uniq | sort | join: ", " }}
+Cheapest: {{ available.first.title | truncate: 12 }}

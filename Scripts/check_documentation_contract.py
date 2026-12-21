@@ -7,7 +7,10 @@ from pathlib import Path
 import tempfile
 import unittest
 from documentation_catalog import api_diff, canonical_identifier, public_symbols, verify_comments, verify_public_baseline, readme_examples
-from build_documentation_site import verify_site, verify_docc_routes, prepare_navigation_index
+from build_documentation_site import (Landing, SiteError, label_context, render_template, verify_labels, verify_site,
+                                      verify_docc_routes, prepare_navigation_index)
+from build_release_documentation import resolve_release
+from documentation_gallery import GalleryError, compare, snippets
 
 
 def symbol():
@@ -159,6 +162,84 @@ class DocumentationContractTests(unittest.TestCase):
             with self.assertRaises(ValueError): verify_docc_routes(site)
             data.write_text('{"variants":[{"paths":["/documentation/%2e%2e/%2e%2e/escape"]}]}')
             with self.assertRaises(ValueError): verify_docc_routes(site)
+
+    def test_gallery_text_is_shown_as_text(self):
+        landing = Landing.__new__(Landing); landing.ids = 0
+        html = landing.code('<script>alert("x")</script> & Co', 'order.liquid', 'https://example.com/a"b', output=True, note='ok')
+        self.assertNotIn('<script>', html); self.assertIn('&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt; &amp; Co', html)
+        self.assertIn('href="https://example.com/a&quot;b"', html)
+
+    def test_output_drift_and_missing_expectations_fail(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            expected = Path(temporary); (expected/'order.txt').write_text('Hello, Ada &amp; Co\n')
+            compare('example', 'order', 'Hello, Ada &amp; Co\n', expected)
+            for actual in ['Hello, Ada & Co\n', 'Hello, Ada &amp; Co', '']:
+                with self.assertRaises(GalleryError): compare('example', 'order', actual, expected)
+            with self.assertRaises(GalleryError): compare('cli', 'render', 'x', expected)
+
+    def test_snippets_are_exact_and_balanced(self):
+        source = 'import Liquid\n// site:begin a\n    let x = 1\n        print(x)\n// site:end a\n'
+        self.assertEqual(snippets(source), {'a': 'let x = 1\n    print(x)'})
+        for invalid in [source.replace('// site:end a\n', ''), source + '// site:begin a\nx\n// site:end a\n',
+                        source + '// site:end b\n']:
+            with self.assertRaises(GalleryError): snippets(invalid)
+
+    def test_template_values_and_blocks_must_resolve(self):
+        page = '<!-- if:release -->R<!-- endif:release --><!-- if:preview -->P<!-- endif:preview -->{{version}}'
+        self.assertEqual(render_template(page, {'preview'}, lambda key: '4.0.2'), 'P4.0.2')
+        def unknown(key): raise SiteError(key)
+        with self.assertRaises(SiteError): render_template('{{missing}}', set(), unknown)
+        with self.assertRaises(SiteError): render_template('<!-- if:release -->R', set(), str)
+
+    def labelled_site(self, root, info, meta=None, banner=True, header=None):
+        meta = meta or {'version': info['packageVersion'], 'commit': info['sourceCommit'], 'tracks': info['documentationTracks']}
+        tags = ''.join(f'<meta name="swift-liquid-docs:{k}" content="{v}">' for k, v in meta.items())
+        (root/'index.html').write_text(tags + ('<div class="preview-banner"></div>' if banner else ''))
+        (root/'build-info.json').write_text(json.dumps(info))
+        page = root/'documentation/liquid/index.html'; page.parent.mkdir(parents=True, exist_ok=True)
+        marker = header or (info['packageVersion'], info['sourceCommit'])
+        page.write_text(f'<span data-swift-liquid-docs-version="{marker[0]}" data-swift-liquid-docs-commit="{marker[1]}"></span>')
+
+    def test_stale_or_mismatched_labels_cannot_publish(self):
+        main = {'documentationTracks': 'main', 'sourceCommit': 'a' * 40, 'packageVersion': '4.0.2', 'sourceState': 'clean'}
+        release = dict(main, documentationTracks='release', releaseTag='4.0.2')
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.labelled_site(root, main); verify_labels(root)
+            self.labelled_site(root, release, banner=False); verify_labels(root)
+            for args in [(main, {'version': '4.0.1', 'commit': 'a' * 40, 'tracks': 'main'}),
+                         (main, {'version': '4.0.2', 'commit': 'b' * 40, 'tracks': 'main'}),
+                         (main, {'version': '4.0.2', 'commit': 'a' * 40, 'tracks': 'release'})]:
+                self.labelled_site(root, *args)
+                with self.assertRaises(SiteError): verify_labels(root)
+            self.labelled_site(root, main, banner=False)
+            with self.assertRaises(SiteError): verify_labels(root)
+            self.labelled_site(root, release, banner=True)
+            with self.assertRaises(SiteError): verify_labels(root)
+            self.labelled_site(root, dict(main, releaseTag='4.0.2'))
+            with self.assertRaises(SiteError): verify_labels(root)
+            self.labelled_site(root, dict(release, releaseTag='4.0.1'), banner=False)
+            with self.assertRaises(SiteError): verify_labels(root)
+            self.labelled_site(root, main, header=('4.0.1', 'a' * 40))
+            with self.assertRaises(SiteError): verify_labels(root)
+
+    def test_only_a_clean_tagged_source_is_labelled_a_release(self):
+        clean = {'commit': 'a' * 40, 'head': 'a' * 40, 'clean': True}
+        dirty = {'commit': None, 'head': 'a' * 40, 'clean': False}
+        release = {'tag': '4.0.2', 'commit': 'a' * 40, 'date': '2026-12-21T19:45:00+01:00'}
+        self.assertEqual(label_context('release', '4.0.2', clean, clean, release)['tracks'], 'release')
+        for args in [('release', '4.0.2', clean, clean, dict(release, commit='b' * 40)),
+                     ('release', '4.0.1', clean, clean, release), ('release', '4.0.2', dirty, clean, release),
+                     ('release', '4.0.2', clean, dirty, release), ('release', '4.0.2', clean, clean, None),
+                     ('preview', '4.0.2', clean, clean, None)]:
+            with self.assertRaises(SiteError): label_context(*args)
+        main = label_context('main', '4.0.2', clean, dirty)
+        self.assertEqual((main['tracks'], main['version'], main['flags']), ('main', 'main', ['preview']))
+        self.assertIn('Local preview', label_context('main', '4.0.2', dirty, dirty)['doccLabel'])
+
+    def test_release_resolution_refuses_prereleases_and_older_tags(self):
+        for tag, tags in [('4.0.2-beta.1', ['4.0.2-beta.1']), ('4.0.1', ['4.0.1', '4.0.2']), ('4.0.3', ['4.0.2'])]:
+            with self.assertRaises(SiteError): resolve_release(tag, tags=tags)
 
 
 if __name__ == '__main__':

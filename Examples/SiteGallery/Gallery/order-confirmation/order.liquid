@@ -1,0 +1,11 @@
+<h1>Order {{ order.number }}</h1>
+<p>Thank you, {{ customer.name | escape }}.</p>
+{%- assign total = 0 %}
+<ul>
+{%- for line in order.lines %}
+  {%- assign amount = line.price | times: line.quantity %}
+  {%- assign total = total | plus: amount %}
+  <li>{{ line.quantity }} × {{ line.title | escape }}: {{ amount }} {{ order.currency }}</li>
+{%- endfor %}
+</ul>
+<p>Total: {{ total }} {{ order.currency }}</p>

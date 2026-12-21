@@ -1,0 +1,4 @@
+<main>Liquid error: Template not found: 'product'</main>
+
+diagnostic: Template not found: 'product'
+render failed: Liquid render: Template not found: 'product'
