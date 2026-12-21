@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## [4.0.2](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.0.2) — 2026-12-21
+
+- Swift-JSON `"1.14.0"..<"3.0.0"`: applications on Swift-JSON 2 can use Swift-Liquid
+  (maintainer decision, 2026-12-20). The committed pin stays 1.14.0.
+- With Swift-JSON 2, an encoded `Double` keeps its float identity through
+  `JSONNumber.isFloatingPoint` (`LiquidValue(encoding: 2.0)` is `2.0`, not `2`), and
+  a cancelled JSON parse or encode throws `CancellationError` as documented instead
+  of `LiquidJSONError`. Behavior with Swift-JSON 1.x is unchanged.
+- New required Linux CI lane `swift-json-2` builds and tests against the newest
+  admitted Swift-JSON 2 release. See the [4.0.2 release notes](Documentation/Releases/4.0.2.md).
+
 ## [4.0.1](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.0.1) — 2026-12-21
 
 - Performance: small templates parse faster. Reserved keywords are recognized by
