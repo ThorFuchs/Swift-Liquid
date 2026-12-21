@@ -51,6 +51,7 @@ extension LiquidValue {
         let input = Array(bytes)
         let json: JSON
         do { json = try JSON.parse(input, options: .init(limits: limits)) }
+        catch let failure as JSONFailure where failure.category.rawValue == "cancellation" { throw CancellationError() }
         catch let failure as JSONFailure { throw LiquidJSONError(failure, pointer: nil).located(in: input) }
         self = try LiquidJSONConversion.value(json, limits: limits, numbers: numbers)
     }
@@ -93,6 +94,7 @@ extension LiquidValue {
                 numbers: LiquidJSONNumberPolicy = .standard) throws {
         let json: JSON
         do { json = try JSONValueEncoder(options: options).encode(value) }
+        catch let failure as JSONFailure where failure.category.rawValue == "cancellation" { throw CancellationError() }
         catch let failure as JSONFailure { throw LiquidJSONError(failure, pointer: nil) }
         self = try LiquidJSONConversion.value(json, limits: options.limits, numbers: numbers)
     }
@@ -202,6 +204,7 @@ enum LiquidJSONConversion {
                 case .string(let value): done = .string(value)
                 case .number(let number):
                     do { done = try scalar(number, limits: limits, numbers: numbers) }
+                    catch let failure as JSONFailure where failure.category.rawValue == "cancellation" { throw CancellationError() }
                     catch let failure as JSONFailure { throw LiquidJSONError(failure, pointer: pointer(frames.map(\.token))) }
                 case .array(let values):
                     try Task.checkCancellation()
@@ -232,7 +235,8 @@ enum LiquidJSONConversion {
 
     /// Applies the number rule. A spelling without `.`, `e` or `E` is an integer.
     static func scalar(_ number: JSONNumber, limits: JSONLimits, numbers: LiquidJSONNumberPolicy) throws -> LiquidValue {
-        let isInteger = number.originalLexeme.map { !$0.utf8.contains { $0 == 46 || $0 == 101 || $0 == 69 } } ?? number.isInteger
+        let isInteger = number.originalLexeme.map { !$0.utf8.contains { $0 == 46 || $0 == 101 || $0 == 69 } }
+            ?? (!floatingPointMark(number) && number.isInteger)
         guard isInteger else {
             // Swift-JSON keeps one zero identity; the spelling keeps the sign of -0.0, as in 3.0.
             if number.isZero, number.originalLexeme?.utf8.first == 45 { return .number(-0.0) }
@@ -301,9 +305,24 @@ enum LiquidJSONConversion {
                     if index + 1 < entries.count { frames.append(.object(entries, index + 1, built)); next = entries[index + 1].value }
                     else { done = .object(try JSONObject(members: built, limits: limits)) }
                 }
+            } catch let failure as JSONFailure where failure.category.rawValue == "cancellation" {
+                throw CancellationError()
             } catch let failure as JSONFailure {
                 throw LiquidJSONError(failure, pointer: pointer(frames.map(\.token)))
             }
         }
     }
 }
+
+// Swift-JSON 2 reports cancellation as a JSONFailure whose category is
+// `cancellation`; 1.x has no such case and throws CancellationError itself. The raw
+// value compiles against both majors.
+//
+// Swift-JSON 2 encodes a Double without a lexeme and marks it with
+// `JSONNumber.isFloatingPoint`; 1.x keeps the lexeme and has no mark. The
+// protocol default answers false on 1.x, where the lexeme path decides; on 2.x
+// JSONNumber's own property is the witness, so Double 2.0 stays a float.
+protocol LiquidFloatingPointMark { var isFloatingPoint: Bool { get } }
+extension LiquidFloatingPointMark { var isFloatingPoint: Bool { false } }
+extension JSONNumber: LiquidFloatingPointMark {}
+@inline(__always) private func floatingPointMark<N: LiquidFloatingPointMark>(_ number: N) -> Bool { number.isFloatingPoint }
