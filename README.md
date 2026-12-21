@@ -1,4 +1,17 @@
-# Swift-Liquid
+<!-- swift-banner:start -->
+<h1 align="center" id="swift-liquid">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Documentation/Identity/compact/dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="Documentation/Identity/compact/light.svg">
+    <img alt="Swift Liquid" src="Documentation/Identity/compact/light.png" width="100%">
+  </picture>
+</h1>
+<!-- swift-banner:end -->
+
+[![Release](https://img.shields.io/github/v/release/ThorFuchs/Swift-Liquid)](https://github.com/ThorFuchs/Swift-Liquid/releases/latest)
+[![CI](https://github.com/ThorFuchs/Swift-Liquid/actions/workflows/ci.yml/badge.svg)](https://github.com/ThorFuchs/Swift-Liquid/actions/workflows/ci.yml)
+[![Swift 6.4](https://img.shields.io/badge/Swift-6.4-orange.svg)](https://www.swift.org)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 **Shopify Liquid templates for modern Swift. One library, one CLI, built on Swift-JSON.**
 
@@ -7,10 +20,6 @@ parsed templates and Swift 6 concurrency. Supply partials and application filter
 explicitly, inspect templates before rendering, and opt into typed render reports,
 timing and budget metrics when you need them. Each operation owns its mutable
 state. Explicit host capabilities expose only what the application registers.
-
-[![CI](https://github.com/ThorFuchs/Swift-Liquid/actions/workflows/ci.yml/badge.svg)](https://github.com/ThorFuchs/Swift-Liquid/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/ThorFuchs/Swift-Liquid)](https://github.com/ThorFuchs/Swift-Liquid/releases/latest)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 [Read the documentation →](https://thorfuchs.github.io/Swift-Liquid/)
 
