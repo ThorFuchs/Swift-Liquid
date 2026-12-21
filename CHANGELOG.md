@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Target: 4.1.0. The Jekyll profile (`LiquidJekyll`) moves to 4.2 (decision D11).
+
 - Swift-JSON minimum `from: "2.0.0"` (resolved `f11b2b6`) in the root, every example
   consumer and tool; SchemaQualification pins exact 2.0.0. Swift-JSON 1.x is no longer
   admitted. Liquid's public API is unchanged.

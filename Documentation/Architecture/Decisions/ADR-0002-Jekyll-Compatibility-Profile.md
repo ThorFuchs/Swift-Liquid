@@ -3,7 +3,9 @@
 - Status: accepted by the maintainer on 2026-12-13. Decision D10 (maintainer, 2026-12-14)
   moves the release target from 4.0.0 to 4.1: `LiquidJekyll` is an additive product, and
   4.0.0 ships the JSON and `Int64` changes without it. Where this record says "4.0" for
-  the profile, read "4.1".
+  the profile, read "4.1". Decision D11 (maintainer, 2026-12-21) gives 4.1.0 to the
+  Swift-JSON 2 dependency update, so the profile ships in 4.2; read "4.2" wherever this
+  record or D10 says "4.1" for the profile.
 - Builds on: [ADR 0001](ADR-0001-Swift-JSON-Core-Dependency.md)
 - Supersedes: the "separate Swift-Liquid-Jekyll companion" preference in
   [PORTABLE-LIQUID-SCOPE.md](../../ControlTower/PORTABLE-LIQUID-SCOPE.md), and the

@@ -63,7 +63,7 @@ the exact version; documentation on a later branch is not part of an older tag.
 | Declared Apple minimums | macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2 (3.0.x: macOS 14, iOS 17, tvOS 17, watchOS 10, visionOS 1) |
 | Correctness qualification | macOS ARM64, Ubuntu 24.04.5 LTS on x86_64 and ARM64, using Swift 6.4.2; four Apple simulator SDK compilation gates |
 | Package products | `Liquid` library and `liquid` executable |
-| Root package dependencies | [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON)'s `JSON` product only, from 2.0.0 (4.0.0 and 4.0.1: from 1.14.0; 3.0.x: none). Foundation comes from the platform SDK |
+| Root package dependencies | [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON)'s `JSON` product only, from 2.0.0 since 4.1.0 (4.0.x: from 1.14.0; 3.0.x: none). Foundation comes from the platform SDK |
 | WebAssembly | `wasm32-unknown-wasip1` with the Swift 6.4.2 WASM SDK; library tests and the `liquid` CLI run under wasmtime in the required `Swift 6.4 / WASI` CI job (new in 4.0) |
 | License | Apache-2.0 original code, with retained upstream notices |
 

@@ -10,7 +10,7 @@ let package = Package(
         .executable(name: "liquid", targets: ["LiquidCLI"])
     ],
     dependencies: [
-        // ADR-0001: the only permitted package. 1.13.0 was the WP0 release (decision D1); 4.0.0 requires 1.14.0 with the parser performance work; the next release requires 2.0.0.
+        // ADR-0001: the only permitted package. 1.13.0 was the WP0 release (decision D1); 4.0.0 requires 1.14.0 with the parser performance work; 4.1.0 requires 2.0.0.
         .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "2.0.0")
     ],
     targets: [
