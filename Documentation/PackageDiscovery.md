@@ -11,21 +11,21 @@ package index to that same documentation site.
 ## Verify a public installation
 
 Use Swift tools/compiler 6.4 or later, in Swift language mode 6. To build the
-published 4.0.1 CLI from a clean directory:
+published 4.0.2 CLI from a clean directory:
 
 ```sh
-git clone --branch 4.0.1 --depth 1 https://github.com/ThorFuchs/Swift-Liquid.git
+git clone --branch 4.0.2 --depth 1 https://github.com/ThorFuchs/Swift-Liquid.git
 cd Swift-Liquid
 swift build -c release --product liquid
 swift run -c release liquid --version
 ```
 
-Expected version output: `Swift-Liquid 4.0.1`.
+Expected version output: `Swift-Liquid 4.0.2`.
 
 Select the supported Xcode using `DEVELOPER_DIR` if your default compiler is older.
 For a library target, use the repository URL and `Liquid` product shown in the
 [README](../README.md#installation). From 4.0 the root package depends only on
-[Swift-JSON](https://github.com/ThorFuchs/Swift-JSON)'s `JSON` product (from 1.14.0);
+[Swift-JSON](https://github.com/ThorFuchs/Swift-JSON)'s `JSON` product (1.14.0 up to but excluding 3.0.0 since 4.0.2);
 through 3.0.x it had no package dependencies. Foundation and Swift Testing are supplied by the SDK/toolchain.
 
 ```sh

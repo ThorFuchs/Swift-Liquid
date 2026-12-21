@@ -23,12 +23,12 @@ state. Explicit host capabilities expose only what the application registers.
 
 [Read the documentation →](https://thorfuchs.github.io/Swift-Liquid/)
 
-**Current stable release: [4.0.1](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.0.1)** (21 December 2026).
+**Current stable release: [4.0.2](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.0.2)** (21 December 2026).
 Maintained by [Thorsten Fuchs](https://github.com/ThorFuchs).
 4.0 reads JSON through [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON), makes
 Liquid integers `Int64` on every platform, runs on WebAssembly (WASI) and renders
 about two to five times faster than 3.0. The [4.0.0 release notes](Documentation/Releases/4.0.0.md)
-summarize the release, [4.0.1](Documentation/Releases/4.0.1.md) parses small templates faster, and the [4.0 migration guide](Documentation/Releases/4.0-Migration.md)
+summarize the release, [4.0.1](Documentation/Releases/4.0.1.md) parses small templates faster, [4.0.2](Documentation/Releases/4.0.2.md) admits Swift-JSON 2, and the [4.0 migration guide](Documentation/Releases/4.0-Migration.md)
 lists what to change when you upgrade from 3.0.
 The documentation site tracks admitted `main` builds. Release assets include
 source, compiled DocC, qualification evidence and SHA-256 checksums bound to
@@ -63,7 +63,7 @@ the exact version; documentation on a later branch is not part of an older tag.
 | Declared Apple minimums | macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2 (3.0.x: macOS 14, iOS 17, tvOS 17, watchOS 10, visionOS 1) |
 | Correctness qualification | macOS ARM64, Ubuntu 24.04.5 LTS on x86_64 and ARM64, using Swift 6.4.2; four Apple simulator SDK compilation gates |
 | Package products | `Liquid` library and `liquid` executable |
-| Root package dependencies | [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON)'s `JSON` product only, from 1.14.0 (3.0.x: none). Foundation comes from the platform SDK |
+| Root package dependencies | [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON)'s `JSON` product only, 1.14.0 up to but excluding 3.0.0 (4.0.0–4.0.1: 1.x; 3.0.x: none). Foundation comes from the platform SDK |
 | WebAssembly | `wasm32-unknown-wasip1` with the Swift 6.4.2 WASM SDK; library tests and the `liquid` CLI run under wasmtime in the required `Swift 6.4 / WASI` CI job (new in 4.0) |
 | License | Apache-2.0 original code, with retained upstream notices |
 
@@ -78,7 +78,7 @@ and nothing else (3.0.x acquired no package dependencies).
 Add the published package to your SwiftPM manifest's dependencies:
 
 ```swift
-.package(url: "https://github.com/ThorFuchs/Swift-Liquid.git", from: "4.0.1")
+.package(url: "https://github.com/ThorFuchs/Swift-Liquid.git", from: "4.0.2")
 ```
 
 Then add the library product to your target:

@@ -11,7 +11,8 @@ let package = Package(
     ],
     dependencies: [
         // ADR-0001: the only permitted package. 1.13.0 was the WP0 release (decision D1); 4.0.0 requires 1.14.0 with the parser performance work.
-        .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.14.0")
+        // 4.0.2 also admits Swift-JSON 2.x (maintainer decision 2026-12-20); CI tests both majors.
+        .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", "1.14.0"..<"3.0.0")
     ],
     targets: [
         .target(name: "Liquid", dependencies: [.product(name: "JSON", package: "swift-json")]),
