@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Swift-JSON minimum `from: "2.0.0"` (resolved `f11b2b6`) in the root, every example
+  consumer and tool; SchemaQualification pins exact 2.0.0. Swift-JSON 1.x is no longer
+  admitted. Liquid's public API is unchanged.
+- Cancellation keeps Liquid's contract: Swift-JSON 2 reports a cancelled parse or
+  conversion as `JSONFailure.cancelled`; `LiquidValue(parsing:)`, `LiquidValue(encoding:)`,
+  `LiquidValue(_:)` and the JSON context initializers still throw `CancellationError`.
+- Encoded `Double` and `Float` values stay floating-point (`2.0` renders as `2.0`):
+  Swift-JSON 2 encodes them without a lexeme, so the number rule now also reads
+  `JSONNumber.isFloatingPoint`.
+
 ## [4.0.1](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.0.1) — 2026-12-21
 
 - Performance: small templates parse faster. Reserved keywords are recognized by

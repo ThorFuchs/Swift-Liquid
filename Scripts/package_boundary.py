@@ -84,7 +84,7 @@ def check_pins(resolved, own_revision=None, own_version=None):
 
 
 def _self_test():
-    good = ('dependencies: [.package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.14.0")],\n'
+    good = ('dependencies: [.package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "2.0.0")],\n'
             '.target(name: "Liquid", dependencies: [.product(name: "JSON", package: "swift-json")])')
     assert check_manifest_source(good) == []
     second_package = good.replace('],\n', ', .package(url: "https://example.com/Other.git", from: "1.0.0")],\n', 1)
