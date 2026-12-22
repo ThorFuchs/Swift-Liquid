@@ -47,6 +47,18 @@ MACOS_LANES = ['platforms']
 LINUX_LANES = ['native', 'safety', 'installation', 'swift-json-2', 'release-docs']
 LANES = MACOS_LANES + ['docs', 'reference'] + LINUX_LANES
 CI_JOBS = ['qualify', 'docs', 'archive', 'linux', 'reference', 'wasi']
+# The privileged Pages job's only command: fresh read-only observations of main and the
+# release tag right before deployment. It reads the API only; no source, no artifact.
+PAGES_RECHECK = '''set -euo pipefail
+api() { gh api -H 'X-GitHub-Api-Version: 2022-11-28' "repos/ThorFuchs/Swift-Liquid/$1" --jq "$2"; }
+[[ "$MAIN_COMMIT" =~ ^[0-9a-f]{40}$ && "$RELEASE_COMMIT" =~ ^[0-9a-f]{40}$ && "$RELEASE_TAG" =~ ^[0-9]+\\.[0-9]+\\.[0-9]+$ ]]
+test "$(api branches/main .commit.sha)" = "$MAIN_COMMIT"
+test "$(api releases/latest '[.tag_name, .draft, .prerelease] | @tsv')" = "$(printf '%s\\tfalse\\tfalse' "$RELEASE_TAG")"
+read -r type sha < <(api "git/ref/tags/$RELEASE_TAG" '[.object.type, .object.sha] | @tsv')
+if [ "$type" = tag ]; then read -r type sha < <(api "git/tags/$sha" '[.object.type, .object.sha] | @tsv'); fi
+test "$type" = commit
+test "$sha" = "$RELEASE_COMMIT"
+'''
 PINS = {
     'actions/checkout': '3d3c42e5aac5ba805825da76410c181273ba90b1',
     'actions/upload-artifact': 'cf430e030ddbb5b0abf93d22962f4752f3646cd9',
@@ -168,6 +180,7 @@ def validate(document, kind='ci'):
         else:
             allowed |= {'if', 'permissions'}
             if name == 'deploy': allowed |= {'needs', 'environment'}
+            if name == 'admit': allowed |= {'outputs'}
         demand(set(job) == allowed, 'Review job defaults, environment, container or execution substitution')
         expected_env = {'DEVELOPER_DIR': '/Applications/Xcode_27.2.app/Contents/Developer', 'PYTHONDONTWRITEBYTECODE': '1'}
         if kind == 'ci' and name in ['archive', 'linux', 'wasi']: expected_env = {'PYTHONDONTWRITEBYTECODE': '1', 'LIQUID_SWIFTPM_FLAGS': '--jobs 2'}
@@ -326,24 +339,31 @@ def validate(document, kind='ci'):
         demand(document.get('concurrency') == {'group': 'liquid-ruby-comparison', 'cancel-in-progress': False},
                'Do not overlap or cancel comparison runs')
     else:
-        manual_inputs(triggers, ['correctness_run_id', 'main_commit', 'approval_record'])
+        manual_inputs(triggers, ['correctness_run_id', 'correctness_run_attempt', 'main_commit', 'release_tag', 'approval_record'])
         admit, deploy = jobs['admit'], jobs['deploy']
         demand(admit.get('if') == MAIN_DISPATCH and deploy.get('if') == MAIN_DISPATCH
                and 'needs' not in admit and deploy.get('needs') == 'admit', 'Pages requires explicit admitted main dispatch')
-        demand(len(admit['steps']) == 5 and len(deploy['steps']) == 3, 'Review documentation admission/deployment graph')
-        step = run_step(admit, 'Verify run, source and artifact', 'python3 -B Scripts/documentation_admission.py --run-id "$CORRECTNESS_RUN_ID" --commit "$MAIN_COMMIT" --approval-record "$APPROVAL_RECORD" --output "$RUNNER_TEMP/liquid-docs-admission"')
+        demand(len(admit['steps']) == 5 and len(deploy['steps']) == 4, 'Review documentation admission/deployment graph')
+        step = run_step(admit, 'Verify run, release, source and artifact', 'python3 -B Scripts/documentation_admission.py --run-id "$CORRECTNESS_RUN_ID" --run-attempt "$CORRECTNESS_RUN_ATTEMPT" --commit "$MAIN_COMMIT" --release-tag "$RELEASE_TAG" --approval-record "$APPROVAL_RECORD" --output "$RUNNER_TEMP/liquid-docs-admission"')
         demand(step.get('env') == {'GH_TOKEN': '${{ github.token }}', 'CORRECTNESS_RUN_ID': '${{ inputs.correctness_run_id }}',
-               'MAIN_COMMIT': '${{ inputs.main_commit }}', 'APPROVAL_RECORD': '${{ inputs.approval_record }}'}, 'Unbound documentation request')
-        demand(set(step) == {'name', 'env', 'run'} and admit['steps'][1] == {
+               'CORRECTNESS_RUN_ATTEMPT': '${{ inputs.correctness_run_attempt }}', 'MAIN_COMMIT': '${{ inputs.main_commit }}',
+               'RELEASE_TAG': '${{ inputs.release_tag }}', 'APPROVAL_RECORD': '${{ inputs.approval_record }}'}, 'Unbound documentation request')
+        demand(admit.get('outputs') == {'release_commit': '${{ steps.admission.outputs.release_commit }}'},
+               'Admission may only hand the verified release commit to deployment')
+        demand(set(step) == {'name', 'id', 'env', 'run'} and step['id'] == 'admission' and admit['steps'][1] == {
             'uses': 'actions/checkout@' + PINS['actions/checkout'], 'with': {'persist-credentials': False}}, 'Read-only admission source changed')
         demand(admit['steps'][3] == {'name': 'Retain admission evidence', 'if': 'always()',
             'uses': 'actions/upload-artifact@' + PINS['actions/upload-artifact'], 'with': {
                 'name': 'liquid-documentation-admission', 'path': '${{ runner.temp }}/liquid-docs-admission/admission.json',
                 'if-no-files-found': 'error', 'retention-days': 30}}, 'Complete admission preservation required')
-        demand([step.get('uses') for step in deploy['steps'][1:]] == ['actions/configure-pages@' + PINS['actions/configure-pages'], 'actions/deploy-pages@' + PINS['actions/deploy-pages']],
+        demand(deploy['steps'][1] == {'name': 'Recheck admitted revisions', 'env': {
+                   'GH_TOKEN': '${{ github.token }}', 'MAIN_COMMIT': '${{ inputs.main_commit }}',
+                   'RELEASE_TAG': '${{ inputs.release_tag }}', 'RELEASE_COMMIT': '${{ needs.admit.outputs.release_commit }}'},
+                   'run': PAGES_RECHECK}, 'Deployment must recheck main and the release tag, and run nothing else')
+        demand([step.get('uses') for step in deploy['steps'][2:]] == ['actions/configure-pages@' + PINS['actions/configure-pages'], 'actions/deploy-pages@' + PINS['actions/deploy-pages']],
                'Privileged Pages job may only configure/deploy; no checkout or source/artifact execution')
-        demand(deploy['steps'][1] == {'uses': 'actions/configure-pages@' + PINS['actions/configure-pages']}
-               and deploy['steps'][2] == {'id': 'deployment', 'uses': 'actions/deploy-pages@' + PINS['actions/deploy-pages']},
+        demand(deploy['steps'][2] == {'uses': 'actions/configure-pages@' + PINS['actions/configure-pages']}
+               and deploy['steps'][3] == {'id': 'deployment', 'uses': 'actions/deploy-pages@' + PINS['actions/deploy-pages']},
                'No alternate privileged artifact, ref, token or command')
         pages = admit['steps'][-1]
         demand(pages.get('uses') == 'actions/upload-pages-artifact@' + PINS['actions/upload-pages-artifact']

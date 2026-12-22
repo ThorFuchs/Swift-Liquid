@@ -30,7 +30,8 @@ Liquid integers `Int64` on every platform, runs on WebAssembly (WASI) and render
 about two to five times faster than 3.0. The [4.0.0 release notes](Documentation/Releases/4.0.0.md)
 summarize the release, [4.0.1](Documentation/Releases/4.0.1.md) parses small templates faster, [4.0.2](Documentation/Releases/4.0.2.md) admits Swift-JSON 2, and the [4.0 migration guide](Documentation/Releases/4.0-Migration.md)
 lists what to change when you upgrade from 3.0.
-The documentation site tracks admitted `main` builds. Release assets include
+The [documentation site](https://thorfuchs.github.io/Swift-Liquid/) documents the latest stable release, built
+and admitted from a qualified `main` run. Release assets include
 source, compiled DocC, qualification evidence and SHA-256 checksums bound to
 the exact version; documentation on a later branch is not part of an older tag.
 

@@ -17,6 +17,7 @@ import shutil
 import subprocess
 from urllib.parse import unquote, urlsplit
 from ci import ROOT, source_snapshot
+from documentation_corrections import QUICK_START, CorrectionError, verify_quick_start
 
 BASE_PATH = '/Swift-Liquid'
 SITE_CONFIG = 'Documentation/Site/site.json'
@@ -402,7 +403,8 @@ def label_context(mode, version, source_state, tooling_state, release=None):
     return context
 
 
-def build_site(archive, output, toolchain, gallery, *, source=ROOT, tooling=ROOT, mode='main', release=None):
+def build_site(archive, output, toolchain, gallery, *, source=ROOT, tooling=ROOT, mode='main', release=None,
+               corrections=()):
     """Assemble the DocC archive, the landing page and the gallery into one site."""
     source, tooling = Path(source).resolve(), Path(tooling).resolve()
     config = json.loads((tooling / SITE_CONFIG).read_text())
@@ -428,18 +430,24 @@ def build_site(archive, output, toolchain, gallery, *, source=ROOT, tooling=ROOT
     landing = Landing(config, tooling, source, output, gallery, context)
     docc_pages = decorate_docc(output, config, tooling, landing.docc_header())
     (output / 'index.html').write_text(landing.page())
+    run_id = os.environ.get('GITHUB_RUN_ID', '')
+    run_url = REPOSITORY + '/actions/runs/' + run_id if run_id.isdigit() else None
     if mode == 'main':
         inventory = source_snapshot() if source == ROOT else None
-        run_id = os.environ.get('GITHUB_RUN_ID', '')
         info = {'schemaVersion': 1, 'documentationTracks': 'main', 'sourceCommit': source_state['commit'],
                 'sourceInventorySHA256': hashlib.sha256(json.dumps(inventory, sort_keys=True).encode()).hexdigest(),
                 'toolchain': toolchain.splitlines()[0],
-                'runURL': REPOSITORY + '/actions/runs/' + run_id if run_id.isdigit() else None,
+                'runURL': run_url,
                 'sourceState': 'clean' if source_state['clean'] else 'local-preview'}
     else:
         info = {'schemaVersion': 1, 'documentationTracks': 'release', 'releaseTag': release['tag'],
                 'sourceCommit': source_state['commit'], 'sourceTree': git(source, 'rev-parse', 'HEAD^{tree}'),
-                'toolchain': toolchain.splitlines()[0], 'sourceState': 'clean'}
+                'toolchain': toolchain.splitlines()[0], 'sourceState': 'clean',
+                # The tooling is this checkout: the deployment admission binds it to the qualified main run.
+                'toolingTree': git(tooling, 'rev-parse', 'HEAD^{tree}') if tooling_state['clean'] else None,
+                'toolingInventorySHA256': hashlib.sha256(json.dumps(
+                    source_snapshot() if tooling == ROOT else None, sort_keys=True).encode()).hexdigest(),
+                'runURL': run_url, 'documentationCorrections': list(corrections)}
     info.update({'packageVersion': context['packageVersion'], 'toolingCommit': tooling_state['commit'],
                  'toolingState': 'clean' if tooling_state['clean'] else 'local-preview',
                  'galleryExamples': len(gallery['examples']), 'galleryCommands': len(gallery['cli']),
@@ -453,6 +461,13 @@ def build_site(archive, output, toolchain, gallery, *, source=ROOT, tooling=ROOT
             raise ValueError('Missing qualified DocC route: ' + str(folder.relative_to(output)))
         if not (output / 'data' / (route + '.json')).is_file():
             raise ValueError('Missing qualified DocC page data: ' + route)
+    if mode == 'release':
+        try:
+            verify_quick_start((output / QUICK_START).read_bytes(), release['tag'])
+        except CorrectionError as error:
+            raise SiteError(str(error)) from error
+    elif corrections:
+        raise SiteError('Catalog corrections belong to release sites only')
     verify_labels(output)
     links = verify_site(output)
     docc_routes = verify_docc_routes(output)

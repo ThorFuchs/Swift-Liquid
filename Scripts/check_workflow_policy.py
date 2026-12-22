@@ -16,10 +16,12 @@ from unittest.mock import patch
 import urllib.error
 import zipfile
 from ci import ROOT
-from workflow_policy import LINUX_LANES, MACOS_LANES, load_yaml, validate, audit
+from workflow_policy import LINUX_LANES, MACOS_LANES, PAGES_RECHECK, load_yaml, validate, audit
 from benchmark_request import admit as admit_benchmark
-from documentation_admission import (REPOSITORY, REPOSITORY_ID, CHECKS, GitHub,
-                                     validate_run, validate_run_stable, validate_artifact, admit_zip, digest, strict_json)
+from documentation_admission import (REPOSITORY, REPOSITORY_ID, CHECKS, ARTIFACT, SITE_JOB, GitHub,
+                                     validate_run, validate_run_stable, validate_artifact, validate_release,
+                                     validate_release_stable, admit_zip, digest, strict_json)
+import documentation_corrections
 import documentation_transport as transport
 from documentation_transport import ARCHIVE, DESCRIPTOR, pack_site, admit_site, write_site
 
@@ -62,7 +64,8 @@ class WorkflowPolicyTests(unittest.TestCase):
 
     def test_publishing_requires_manual_main_admission_and_no_privileged_checkout(self):
         document = load_yaml((ROOT / '.github/workflows/documentation.yml').read_text())
-        for change in ['condition', 'needs', 'checkout', 'script', 'permissions', 'environment', 'trigger', 'artifact-override']:
+        for change in ['condition', 'needs', 'checkout', 'script', 'permissions', 'environment', 'trigger', 'artifact-override',
+                       'no-recheck', 'recheck-body', 'recheck-input', 'release-input', 'attempt-input', 'admit-output']:
             changed = copy.deepcopy(document); job = changed['jobs']['deploy']
             if change == 'condition': job['if'] = 'always()'
             elif change == 'needs': job['needs'] = []
@@ -71,6 +74,12 @@ class WorkflowPolicyTests(unittest.TestCase):
             elif change == 'permissions': job['permissions']['contents'] = 'write'
             elif change == 'environment': job['environment']['name'] = 'production'
             elif change == 'trigger': changed['on']['workflow_run'] = {'workflows': ['Swift-Liquid CI']}
+            elif change == 'no-recheck': job['steps'].pop(1)
+            elif change == 'recheck-body': job['steps'][1]['run'] = 'true\n'
+            elif change == 'recheck-input': job['steps'][1]['env']['RELEASE_COMMIT'] = '${{ inputs.release_tag }}'
+            elif change == 'release-input': del changed['on']['workflow_dispatch']['inputs']['release_tag']
+            elif change == 'attempt-input': changed['jobs']['admit']['steps'][2]['env']['CORRECTNESS_RUN_ATTEMPT'] = '1'
+            elif change == 'admit-output': changed['jobs']['admit']['outputs']['site'] = '${{ steps.admission.outputs.site }}'
             else: job['steps'][-1]['with'] = {'artifact_name': 'unqualified-site'}
             with self.subTest(change=change), self.assertRaises(RuntimeError): validate(changed, 'documentation')
 
@@ -256,24 +265,38 @@ class DocumentationAdmissionTests(unittest.TestCase):
         self.jobs = [{'name': name, 'run_id': 123, 'head_sha': self.commit, 'status': 'completed',
                       'conclusion': 'success', 'started_at': '2026-10-18T01:00:00Z',
                       'completed_at': '2026-10-18T01:10:00Z'} for name in sorted(CHECKS)]
-        self.docs_job = next(job for job in self.jobs if job['name'] == 'Swift 6.4 / docs')
+        self.docs_job = next(job for job in self.jobs if job['name'] == SITE_JOB)
         self.context = {'GITHUB_REPOSITORY': REPOSITORY, 'GITHUB_EVENT_NAME': 'workflow_dispatch',
                         'GITHUB_REF': 'refs/heads/main', 'GITHUB_SHA': self.commit}
         self.main = {'commit': {'sha': self.commit}}
         sources = [{'path': 'Package.swift', 'sha256': 'c' * 64}]
-        info = {'sourceCommit': self.commit, 'sourceState': 'clean', 'documentationTracks': 'main',
-                'sourceInventorySHA256': digest(json.dumps(sources, sort_keys=True).encode()),
-                'runURL': 'https://github.com/' + REPOSITORY + '/actions/runs/123'}
-        self.site_files = {'index.html': b'<html>qualified main</html>', '.nojekyll': b'',
+        self.release = {'tag': '4.0.2', 'commit': 'e' * 40, 'tree': 'f' * 40, 'releaseID': 77,
+                        'publishedAt': '2026-12-21T18:45:00Z', 'tagObject': '1' * 40}
+        self.corrections = documentation_corrections.expected(documentation_corrections.load(ROOT), '4.0.2')
+        self.assertEqual(len(self.corrections), 1)
+        self.info = info = {
+            'schemaVersion': 1, 'documentationTracks': 'release', 'releaseTag': '4.0.2', 'packageVersion': '4.0.2',
+            'sourceCommit': 'e' * 40, 'sourceTree': 'f' * 40, 'sourceState': 'clean',
+            'toolingCommit': self.commit, 'toolingTree': self.tree, 'toolingState': 'clean',
+            'toolingInventorySHA256': digest(json.dumps(sources, sort_keys=True).encode()),
+            'runURL': 'https://github.com/' + REPOSITORY + '/actions/runs/123',
+            'documentationCorrections': self.corrections}
+        page = ('<html><meta name="swift-liquid-docs:version" content="4.0.2">'
+                '<meta name="swift-liquid-docs:commit" content="' + 'e' * 40 + '">'
+                '<meta name="swift-liquid-docs:tracks" content="release"></html>')
+        self.quick_start = json.dumps({'references': {'r': {'url': 'https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.0.2'}},
+                                       'text': 'This site documents release 4.0.2.'}).encode()
+        self.site_files = {'index.html': page.encode(), '.nojekyll': b'',
                            'build-info.json': json.dumps(info).encode(),
+                           documentation_corrections.QUICK_START: self.quick_start,
                            'data/documentation/liquid/liquiddependencyedge/!=(_:_:).json': b'{"qualified":true}',
                            'data/über/Δ(_:).json': b'{"unicode":true}'}
         revision = {'commit': self.commit, 'tree': self.tree, 'clean': True}
-        self.receipt = {'lane': 'docs', 'status': 'passed', 'sourceQualified': True, 'sourceUnchanged': True,
+        self.receipt = {'lane': 'release-docs', 'status': 'passed', 'sourceQualified': True, 'sourceUnchanged': True,
                         'sourceRevision': revision, 'endingSourceRevision': revision, 'sources': sources}
         self.site = {'status': 'passed', 'basePath': '/Swift-Liquid', 'buildInformation': info,
                      'files': [{'path': name, 'sha256': digest(body)} for name, body in self.site_files.items()]}
-        self.metadata = {'id': 9, 'name': 'liquid-docs', 'expired': False,
+        self.metadata = {'id': 9, 'name': ARTIFACT, 'expired': False,
             'created_at': '2026-10-18T01:05:00Z', 'updated_at': '2026-10-18T01:06:00Z', 'workflow_run': {
             'id': 123, 'repository_id': REPOSITORY_ID, 'head_repository_id': REPOSITORY_ID,
             'head_branch': 'main', 'head_sha': self.commit}}
@@ -305,7 +328,7 @@ class DocumentationAdmissionTests(unittest.TestCase):
     def test_success_requires_actual_main_run_jobs_and_all_site_bytes(self):
         validate_run(self.repository, self.run, self.workflow, self.jobs, self.commit, self.context, self.main)
         body, metadata = self.archive()
-        self.assertEqual(admit_zip(body, metadata, self.run, self.tree, self.docs_job).files, self.site_files)
+        self.assertEqual(admit_zip(body, metadata, self.run, self.tree, self.docs_job, self.release, self.corrections).files, self.site_files)
         with zipfile.ZipFile(io.BytesIO(body)) as archive:
             self.assertTrue(all(':' not in name for name in archive.namelist()))
             self.assertFalse(any(name.startswith('site/') for name in archive.namelist()))
@@ -339,25 +362,25 @@ class DocumentationAdmissionTests(unittest.TestCase):
                         {'workflow_run': {**metadata['workflow_run'], 'id': 456}},
                         {'workflow_run': {**metadata['workflow_run'], 'head_sha': 'd' * 40}}]:
             with self.subTest(changes=changes), self.assertRaises(ValueError):
-                admit_zip(body, {**metadata, **changes}, self.run, self.tree, self.docs_job)
+                admit_zip(body, {**metadata, **changes}, self.run, self.tree, self.docs_job, self.release, self.corrections)
         for field in ['sourceQualified', 'sourceUnchanged']:
             self.receipt[field] = False; body, metadata = self.archive()
-            with self.assertRaises(ValueError): admit_zip(body, metadata, self.run, self.tree, self.docs_job)
+            with self.assertRaises(ValueError): admit_zip(body, metadata, self.run, self.tree, self.docs_job, self.release, self.corrections)
             self.receipt[field] = True
         body, metadata = self.archive()
-        with self.assertRaises(ValueError): admit_zip(body, metadata, self.run, 'd' * 40, self.docs_job)
+        with self.assertRaises(ValueError): admit_zip(body, metadata, self.run, 'd' * 40, self.docs_job, self.release, self.corrections)
 
     def test_altered_missing_extra_and_escaping_site_bodies_fail(self):
         for name, value in [('index.html', b'altered'), ('extra.html', b'extra')]:
             original = dict(self.site_files); self.site_files[name] = value
             body, metadata = self.archive()
-            with self.assertRaises(ValueError): admit_zip(body, metadata, self.run, self.tree, self.docs_job)
+            with self.assertRaises(ValueError): admit_zip(body, metadata, self.run, self.tree, self.docs_job, self.release, self.corrections)
             self.site_files = original
         for name, body, mode in [('site/../escape', b'x', stat.S_IFREG | 0o644),
                                  ('site/link', b'../../escape', stat.S_IFLNK | 0o777),
                                  ('site/INDEX.html', b'ambiguous', stat.S_IFREG | 0o644)]:
             body, metadata = self.archive([(name, body, mode)])
-            with self.assertRaises(ValueError): admit_zip(body, metadata, self.run, self.tree, self.docs_job)
+            with self.assertRaises(ValueError): admit_zip(body, metadata, self.run, self.tree, self.docs_job, self.release, self.corrections)
         with self.assertRaises(ValueError): strict_json(b'{"passed":true,"passed":false}')
 
     def test_old_attempt_same_run_and_head_or_unknown_timestamp_cannot_supply_site(self):
@@ -366,7 +389,7 @@ class DocumentationAdmissionTests(unittest.TestCase):
                        {'created_at': None}, {'updated_at': '2026-10-18T01:11:00Z'},
                        {'created_at': '2026-10-18T01:07:00Z'}, {'created_at': '2026-10-18T01:05:00+01:00'}]:
             with self.subTest(change=change), self.assertRaises(ValueError):
-                admit_zip(body, {**metadata, **change}, self.run, self.tree, self.docs_job)
+                admit_zip(body, {**metadata, **change}, self.run, self.tree, self.docs_job, self.release, self.corrections)
 
     def test_rerun_race_or_absent_workflow_identity_cannot_supply_admission(self):
         validate_run_stable(self.run, dict(self.run))
@@ -377,6 +400,132 @@ class DocumentationAdmissionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_run(self.repository, invalid_run, {'path': '.github/workflows/ci.yml'}, self.jobs,
                          self.commit, self.context, self.main)
+
+    def admit(self, **changes):
+        body, metadata = self.archive()
+        return admit_zip(body, metadata, self.run, self.tree, self.docs_job,
+                         changes.get('release', self.release), changes.get('corrections', self.corrections))
+
+    def test_development_site_or_other_job_cannot_be_admitted(self):
+        body, metadata = self.archive()
+        for changes in [{'name': 'liquid-docs'}, {'name': 'liquid-linux-native'}]:
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                admit_zip(body, {**metadata, **changes}, self.run, self.tree, self.docs_job, self.release, self.corrections)
+        docs = next(job for job in self.jobs if job['name'] == 'Swift 6.4 / docs')
+        with self.assertRaises(ValueError):
+            admit_zip(body, metadata, self.run, self.tree, docs, self.release, self.corrections)
+        self.receipt['lane'] = 'docs'
+        with self.assertRaises(ValueError): self.admit()
+
+    def test_tooling_must_be_the_qualified_main_commit_tree_and_inventory(self):
+        self.assertEqual(self.admit().files, self.site_files)
+        for key, value in [('toolingCommit', 'd' * 40), ('toolingTree', 'd' * 40), ('toolingState', 'local-preview'),
+                           ('toolingInventorySHA256', '0' * 64), ('runURL', None), ('toolingCommit', None)]:
+            original = dict(self.info)
+            self.info[key] = value
+            self.site_files['build-info.json'] = json.dumps(self.info).encode()
+            with self.subTest(key=key), self.assertRaises(ValueError): self.admit()
+            self.info.clear(); self.info.update(original)
+            self.site_files['build-info.json'] = json.dumps(self.info).encode()
+
+    def test_release_source_must_match_the_verified_tag_commit_and_tree(self):
+        for key, value in [('releaseTag', '4.0.1'), ('packageVersion', '4.0.1'), ('sourceCommit', 'd' * 40),
+                           ('sourceTree', 'd' * 40), ('sourceState', 'local-preview'), ('documentationTracks', 'main'),
+                           ('sourceInventorySHA256', '0' * 64), ('documentationCorrections', [])]:
+            original = dict(self.info)
+            self.info[key] = value
+            self.site_files['build-info.json'] = json.dumps(self.info).encode()
+            with self.subTest(key=key), self.assertRaises(ValueError): self.admit()
+            self.info.clear(); self.info.update(original)
+            self.site_files['build-info.json'] = json.dumps(self.info).encode()
+        # The same site against a newer verified release, or another reviewed correction list, fails.
+        for release in [{**self.release, 'tag': '4.0.3'}, {**self.release, 'commit': 'd' * 40},
+                        {**self.release, 'tree': 'd' * 40}]:
+            with self.subTest(release=release), self.assertRaises(ValueError): self.admit(release=release)
+        with self.assertRaises(ValueError): self.admit(corrections=[])
+
+    def test_landing_labels_and_quick_start_must_describe_the_release(self):
+        for name, value in [('index.html', self.site_files['index.html'].replace(b'4.0.2', b'main')),
+                            ('index.html', self.site_files['index.html'] + b'<div class="preview-banner"></div>'),
+                            (documentation_corrections.QUICK_START, self.quick_start.replace(b'4.0.2', b'3.0.0')),
+                            (documentation_corrections.QUICK_START, self.quick_start + b' The site tracks development on main.')]:
+            original = dict(self.site_files); self.site_files[name] = value
+            with self.subTest(name=name), self.assertRaises(ValueError): self.admit()
+            self.site_files = original
+        del self.site_files[documentation_corrections.QUICK_START]
+        with self.assertRaises(ValueError): self.admit()
+
+    def release_api(self):
+        latest = {'id': 77, 'tag_name': '4.0.2', 'draft': False, 'prerelease': False, 'published_at': '2026-12-21T18:45:00Z'}
+        releases = [latest, {'tag_name': '4.1.0-beta.1', 'draft': False, 'prerelease': True},
+                    {'tag_name': '5.0.0', 'draft': True, 'prerelease': False},
+                    {'tag_name': '4.0.1', 'draft': False, 'prerelease': False}]
+        ref = {'ref': 'refs/tags/4.0.2', 'object': {'type': 'tag', 'sha': '1' * 40}}
+        tag_object = {'sha': '1' * 40, 'tag': '4.0.2', 'object': {'type': 'commit', 'sha': 'e' * 40}}
+        commit = {'sha': 'e' * 40, 'tree': {'sha': 'f' * 40}}
+        return latest, releases, ref, tag_object, commit
+
+    def test_latest_stable_release_tag_commit_and_tree_are_verified(self):
+        latest, releases, ref, tag_object, commit = self.release_api()
+        self.assertEqual(validate_release('4.0.2', latest, releases, ref, tag_object, commit), self.release)
+        lightweight = {'ref': 'refs/tags/4.0.2', 'object': {'type': 'commit', 'sha': 'e' * 40}}
+        self.assertEqual(validate_release('4.0.2', latest, releases, lightweight, None, commit)['tree'], 'f' * 40)
+        cases = [('4.0.1', latest, releases, ref, tag_object, commit),             # not the approved latest
+                 ('4.0.2-rc.1', latest, releases, ref, tag_object, commit),        # not stable
+                 ('4.0.2', {**latest, 'draft': True}, releases, ref, tag_object, commit),
+                 ('4.0.2', {**latest, 'prerelease': True}, releases, ref, tag_object, commit),
+                 ('4.0.2', latest, releases + [{'tag_name': '4.0.3', 'draft': False, 'prerelease': False}],
+                  ref, tag_object, commit),                                        # a newer stable release exists
+                 ('4.0.2', latest, releases, {**ref, 'ref': 'refs/tags/4.0.1'}, tag_object, commit),
+                 ('4.0.2', latest, releases, ref, {**tag_object, 'object': {'type': 'commit', 'sha': 'd' * 40}}, commit),
+                 ('4.0.2', latest, releases, ref, {**tag_object, 'object': {'type': 'tree', 'sha': 'e' * 40}}, commit),
+                 ('4.0.2', latest, releases, ref, None, commit),
+                 ('4.0.2', latest, releases, lightweight, tag_object, commit),
+                 ('4.0.2', latest, releases, ref, tag_object, {'sha': 'e' * 40}),
+                 ('4.0.2', latest, releases, ref, tag_object, {'sha': 'd' * 40, 'tree': {'sha': 'f' * 40}})]
+        for case in cases:
+            with self.subTest(case=case[0:2]), self.assertRaises(ValueError): validate_release(*case)
+        validate_release_stable(self.release, dict(self.release))
+        for key, value in [('commit', 'd' * 40), ('tree', 'd' * 40), ('releaseID', 78), ('tagObject', '2' * 40)]:
+            with self.subTest(moved=key), self.assertRaises(ValueError):
+                validate_release_stable(self.release, {**self.release, key: value})
+
+    def test_approved_attempt_is_exact(self):
+        validate_run(self.repository, self.run, self.workflow, self.jobs, self.commit, self.context, self.main, 2)
+        with self.assertRaises(ValueError):
+            validate_run(self.repository, self.run, self.workflow, self.jobs, self.commit, self.context, self.main, 1)
+
+    def recheck(self, responses, **env):
+        """Runs the deploy job's recheck with a stub `gh` that answers from `responses`."""
+        with tempfile.TemporaryDirectory() as temporary:
+            stub = Path(temporary) / 'gh'
+            stub.write_text('#!/bin/bash\n'
+                            'route="${@: -3:1}"\n'
+                            'python3 -c "import json,sys; r=json.load(open(sys.argv[1])); '
+                            'v=r.get(sys.argv[2].removeprefix(\'repos/ThorFuchs/Swift-Liquid/\')); '
+                            'sys.exit(1) if v is None else print(v)" "$GH_STUB" "$route"\n')
+            stub.chmod(0o755)
+            (Path(temporary) / 'responses.json').write_text(json.dumps(responses))
+            values = {'MAIN_COMMIT': self.commit, 'RELEASE_TAG': '4.0.2', 'RELEASE_COMMIT': 'e' * 40, **env}
+            return subprocess.run(['/bin/bash', '-c', PAGES_RECHECK], capture_output=True, env={
+                'PATH': temporary + ':' + os.environ['PATH'], 'GH_STUB': str(Path(temporary) / 'responses.json'),
+                **values}).returncode
+
+    def test_deploy_recheck_fails_closed_when_main_or_release_moved(self):
+        good = {'branches/main': self.commit, 'releases/latest': '4.0.2\tfalse\tfalse',
+                'git/ref/tags/4.0.2': 'tag\t' + '1' * 40, 'git/tags/' + '1' * 40: 'commit\t' + 'e' * 40}
+        self.assertEqual(self.recheck(good), 0)
+        lightweight = {**good, 'git/ref/tags/4.0.2': 'commit\t' + 'e' * 40}
+        self.assertEqual(self.recheck(lightweight), 0)
+        for change in [{'branches/main': 'd' * 40}, {'releases/latest': '4.0.3\tfalse\tfalse'},
+                       {'releases/latest': '4.0.2\ttrue\tfalse'}, {'releases/latest': '4.0.2\tfalse\ttrue'},
+                       {'git/tags/' + '1' * 40: 'commit\t' + 'd' * 40}, {'git/ref/tags/4.0.2': 'tree\t' + 'e' * 40},
+                       {'branches/main': None}, {'git/ref/tags/4.0.2': None}]:
+            with self.subTest(change=change):
+                self.assertNotEqual(self.recheck({**good, **change}), 0)
+        for env in [{'RELEASE_COMMIT': ''}, {'RELEASE_TAG': '4.0.2; true'}, {'MAIN_COMMIT': 'main'}]:
+            with self.subTest(env=env):
+                self.assertNotEqual(self.recheck(good, **env), 0)
 
     def test_signed_storage_download_receives_no_github_authorization(self):
         calls = []
