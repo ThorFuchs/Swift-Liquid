@@ -10,9 +10,7 @@ concurrency:
   group: liquid-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  # Platform-independent lanes run on Linux. The few xcode-27 runners only run
-  # what depends on Apple hosts: the macOS/iOS platform builds and, until the 4.0
-  # API baseline (WP6) admits Linux symbol graphs, the documentation lane.
+  # Only macOS and iOS platform builds need an Apple SDK.
   qualify:
     name: Swift 6.4 / ${{ matrix.lane }}
     runs-on: xcode-27
@@ -20,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lane: [docs, platforms]
+        lane: [platforms]
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       PYTHONDONTWRITEBYTECODE: '1'
@@ -35,26 +33,55 @@ jobs:
         with:
           persist-credentials: false
       - name: Qualify
-        if: matrix.lane != 'docs'
         run: env LIQUID_SWIFTPM_FLAGS='--jobs 2' python3 -B Scripts/ci.py --lane '${{ matrix.lane }}'
-      - name: Qualify documentation
-        if: matrix.lane == 'docs'
-        run: env -u LIQUID_SWIFTPM_FLAGS python3 -B Scripts/ci.py --lane docs
       - name: Retain qualification evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: liquid-${{ matrix.lane }}
+          path: Artifacts/${{ matrix.lane }}/
+          if-no-files-found: error
+          retention-days: 30
+  docs:
+    name: Swift 6.4 / docs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    container:
+      image: swift:6.4.2-noble@sha256:97b9d09f1e922ee794067ea8eec4874083c97d2d5027a6a409e398d82ebca016
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Require GitHub-hosted isolation
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          test "$RUNNER_ENVIRONMENT" = "github-hosted"
+          echo "LIQUID_RUNNER_ENVIRONMENT=$RUNNER_ENVIRONMENT" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Linux qualification tools
+        run: |
+          apt-get update
+          apt-get install --yes --no-install-recommends python3 ruby
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Qualify documentation
+        run: env -u LIQUID_SWIFTPM_FLAGS python3 -B Scripts/ci.py --lane docs
+      - name: Retain qualification evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: liquid-docs
           path: |
-            Artifacts/${{ matrix.lane }}/
+            Artifacts/docs/
             !Artifacts/docs/Liquid.doccarchive/**
             !Artifacts/docs/site/**
           if-no-files-found: error
           retention-days: 30
-          include-hidden-files: ${{ matrix.lane == 'docs' }}
+          include-hidden-files: true
   archive:
     name: Qualify clean source archive
-    needs: qualify
+    needs: docs
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     container:
@@ -207,7 +234,7 @@ jobs:
           retention-days: 30
   correctness:
     name: Repository correctness
-    needs: [qualify, archive, linux, reference, wasi]
+    needs: [qualify, docs, archive, linux, reference, wasi]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -225,7 +252,7 @@ jobs:
           python3 - <<'PY'
           import json, os
           needs = json.loads(os.environ['NEEDS_JSON'])
-          if set(needs) != {'qualify', 'archive', 'linux', 'reference', 'wasi'} or any(
+          if set(needs) != {'qualify', 'docs', 'archive', 'linux', 'reference', 'wasi'} or any(
               needs[name].get('result') != 'success' for name in needs
           ):
               raise SystemExit('Every required lane and clean archive must succeed')

@@ -101,7 +101,7 @@ class WorkflowPolicyTests(unittest.TestCase):
 
     def test_actual_aggregate_program_fails_closed_for_every_non_success(self):
         script = self.document['jobs']['correctness']['steps'][1]['run']
-        members = ['qualify', 'archive', 'linux', 'reference', 'wasi']
+        members = ['qualify', 'docs', 'archive', 'linux', 'reference', 'wasi']
         for member in members:
             for conclusion in ['success', 'failure', 'skipped', 'cancelled', 'neutral', None, 'unknown']:
                 needs = {name: {'result': 'success'} for name in members}
@@ -121,13 +121,13 @@ class WorkflowPolicyTests(unittest.TestCase):
 
     def test_deployment_admission_requires_exactly_the_correctness_jobs(self):
         # A job added to ci.yml but missing here makes every later main run inadmissible.
-        expected = ({'Swift 6.4 / ' + lane for lane in MACOS_LANES + ['reference', 'WASI']}
+        expected = ({'Swift 6.4 / ' + lane for lane in MACOS_LANES + ['docs', 'reference', 'WASI']}
                     | {'Swift 6.4 / Linux ' + lane for lane in LINUX_LANES}
                     | {'Qualify clean source archive', 'Repository correctness'})
         self.assertEqual(CHECKS, expected)
 
     def test_linux_native_and_wasi_jobs_are_closed_and_digest_pinned(self):
-        for name, change in [(name, change) for name in ['linux', 'wasi', 'archive'] for change in [
+        for name, change in [(name, change) for name in ['docs', 'linux', 'wasi', 'archive'] for change in [
                 'tag-only', 'other-image', 'latest-runner', 'options', 'skippable', 'not-required',
                 'command', 'tools', 'extra-step', 'shell', 'env', 'evidence', 'matrix']]:
             changed = copy.deepcopy(self.document); job = changed['jobs'][name]
@@ -192,16 +192,27 @@ class WorkflowPolicyTests(unittest.TestCase):
     def test_unpinned_actions_and_reduced_gates_are_rejected(self):
         changed = copy.deepcopy(self.document); changed['jobs']['archive']['steps'][1]['uses'] = 'actions/checkout@v6'
         with self.assertRaises(RuntimeError): validate(changed)
-        for job, lane in [('qualify', 'platforms'), ('qualify', 'docs'), ('linux', 'native'), ('linux', 'installation')]:
+        for job, lane in [('qualify', 'platforms'), ('linux', 'native'), ('linux', 'installation')]:
             changed = copy.deepcopy(self.document); changed['jobs'][job]['strategy']['matrix']['lane'].remove(lane)
             with self.subTest(job=job, lane=lane), self.assertRaises(RuntimeError): validate(changed)
         changed = copy.deepcopy(self.document); changed['jobs']['qualify']['strategy']['matrix']['lane'].append('native')
         with self.assertRaises(RuntimeError): validate(changed)
 
+    def test_linux_docs_and_archive_handoff_are_required(self):
+        for change in ['omit', 'runner', 'image', 'artifact', 'needs']:
+            changed = copy.deepcopy(self.document)
+            jobs = changed['jobs']
+            if change == 'omit': del jobs['docs']
+            elif change == 'runner': jobs['docs']['runs-on'] = 'xcode-27'
+            elif change == 'image': jobs['docs']['container']['image'] = 'swift:latest'
+            elif change == 'artifact': jobs['docs']['steps'][-1]['with']['name'] = 'other'
+            elif change == 'needs': jobs['archive']['needs'] = 'qualify'
+            with self.subTest(change=change), self.assertRaises(RuntimeError): validate(changed)
+
     def test_raw_docc_and_site_trees_cannot_reenter_zip_upload(self):
         for exclusion in ['!Artifacts/docs/site/**\n', '!Artifacts/docs/Liquid.doccarchive/**\n']:
             changed = copy.deepcopy(self.document)
-            upload = changed['jobs']['qualify']['steps'][-1]['with']
+            upload = changed['jobs']['docs']['steps'][-1]['with']
             upload['path'] = upload['path'].replace(exclusion, '')
             with self.subTest(exclusion=exclusion), self.assertRaises(RuntimeError): validate(changed)
 
