@@ -4066,6 +4066,24 @@
         "Scripts/build_documentation.py",
         "Scripts/check_documentation_contract.py"
       ]
+    },
+    {
+      "area": "Stable release documentation deployment (issue #81)",
+      "scopeDecision": "Thorsten, 2026-12-22: admit the checked liquid-linux-release-docs artifact for Pages, verify the main tooling and the documented release independently, keep every safety and artifact check and the manual approval, correct the 4.0.2 Getting Started article during site generation; no renderer, dependency or package release change.",
+      "changes": [
+        "Scripts/documentation_admission.py admits only liquid-linux-release-docs from the Swift 6.4 / Linux release-docs job of the approved run and attempt, binds its receipt and toolingCommit/toolingTree/toolingInventorySHA256 to qualified main, and verifies the latest stable GitHub release, its tag commit and tree against releaseTag, packageVersion, sourceCommit and sourceTree.",
+        "documentation.yml takes the run attempt and release tag as inputs; the Pages job rechecks main and the release tag with read-only API calls before deploy-pages and still runs no source or artifact.",
+        "Documentation/Site/corrections.json and Scripts/documentation_corrections.py: digest-bound corrections applied to a copy of a tagged catalog, recorded as documentationCorrections and recomputed by the admission; the 4.0.2 quick start now installs 4.0.2 and no longer claims to track main."
+      ],
+      "files": [
+        "Scripts/documentation_admission.py",
+        "Scripts/documentation_corrections.py",
+        "Documentation/Site/corrections.json",
+        ".github/workflows/documentation.yml",
+        "Scripts/workflow_policy.py",
+        "Scripts/check_workflow_policy.py",
+        "Documentation/DocumentationTooling.md"
+      ]
     }
   ]
 }
