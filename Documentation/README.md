@@ -5,7 +5,7 @@ Start with the [README](../README.md#installation) or the
 The [documentation site](https://thorfuchs.github.io/Swift-Liquid/) contains the
 compiled [API reference](https://thorfuchs.github.io/Swift-Liquid/documentation/liquid/)
 and the guides. Use an available release's compiled DocC archive for version-bound
-reference; the site tracks admitted development on `main`.
+reference; the site documents the latest stable release.
 
 ## Start building
 

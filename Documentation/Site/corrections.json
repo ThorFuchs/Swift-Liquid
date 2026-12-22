@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "about": "Narrow corrections to a tagged DocC catalog, applied to a copy while the release site is generated. The tagged source is never changed. Each entry names the exact releases, the exact original file and the exact result; anything else fails the build.",
+  "corrections": [
+    {
+      "id": "getting-started-install-version-4.0.2",
+      "releases": ["4.0.2"],
+      "path": "Sources/Liquid/Documentation.docc/GettingStarted.md",
+      "originalSHA256": "22b485f678cdaffd81fa646d3c3040f6fb47c36e0e7568622f426b8595eb4036",
+      "correctedSHA256": "62edc586f2a342e960d1c462a95da8b0b6ef6a65a5d269cb4e557c877832b9fa",
+      "reason": "The 4.0.2 article predates the release site (issue #81): it installs 3.0.0 and says the site tracks main. The release site links installation to 4.0.2 and states what it documents; historical 3.0.0 statements stay.",
+      "replacements": [
+        {
+          "find": "select [3.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.0) and add",
+          "replace": "select [4.0.2](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.0.2) and add"
+        },
+        {
+          "find": "The site tracks development on `main`. Each\n",
+          "replace": "This site documents release 4.0.2, built from its tagged source. Each\n"
+        }
+      ]
+    }
+  ]
+}

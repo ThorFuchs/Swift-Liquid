@@ -11,6 +11,10 @@ from build_documentation_site import (Landing, SiteError, label_context, render_
                                       verify_docc_routes, prepare_navigation_index)
 from build_release_documentation import resolve_release
 from documentation_gallery import GalleryError, compare, snippets
+import documentation_corrections as corrections
+from ci import ROOT
+import hashlib
+import subprocess
 
 
 def symbol():
@@ -241,6 +245,91 @@ class DocumentationContractTests(unittest.TestCase):
         for tag, tags in [('4.0.2-beta.1', ['4.0.2-beta.1']), ('4.0.1', ['4.0.1', '4.0.2']), ('4.0.3', ['4.0.2'])]:
             with self.assertRaises(SiteError): resolve_release(tag, tags=tags)
 
+
+
+class DocumentationCorrectionTests(unittest.TestCase):
+    ORIGINAL = b'select [3.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.0) and add\n3.0.0 declares macOS 14.\nThe site tracks development on `main`. Each\n'
+
+    def entry(self, **changes):
+        corrected = self.ORIGINAL.replace(b'tag/3.0.0) ', b'tag/4.0.2) ').replace(b'[3.0.0]', b'[4.0.2]').replace(
+            b'The site tracks development on `main`. Each', b'This site documents release 4.0.2. Each')
+        entry = {'id': 'specimen', 'releases': ['4.0.2'], 'path': corrections.CATALOG + 'GettingStarted.md',
+                 'originalSHA256': hashlib.sha256(self.ORIGINAL).hexdigest(),
+                 'correctedSHA256': hashlib.sha256(corrected).hexdigest(), 'reason': 'specimen',
+                 'replacements': [{'find': '[3.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.0)',
+                                   'replace': '[4.0.2](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.0.2)'},
+                                  {'find': 'The site tracks development on `main`. Each',
+                                   'replace': 'This site documents release 4.0.2. Each'}]}
+        return {**entry, **changes}
+
+    def config(self, *entries):
+        return {'schemaVersion': 1, 'about': 'specimen', 'corrections': list(entries)}
+
+    def test_reviewed_corrections_file_is_valid_and_versioned(self):
+        config = corrections.load(ROOT)
+        self.assertEqual([entry['id'] for entry in corrections.expected(config, '4.0.2')],
+                         ['getting-started-install-version-4.0.2'])
+        self.assertEqual(corrections.expected(config, '4.0.3'), [])
+        self.assertEqual(corrections.expected(config, '4.0.1'), [])
+
+    def test_reviewed_correction_reproduces_its_result_from_the_tag(self):
+        entry = corrections.expected(corrections.load(ROOT), '4.0.2')[0]
+        full = next(e for e in corrections.load(ROOT)['corrections'] if e['id'] == entry['id'])
+        shown = subprocess.run(['git', 'show', 'refs/tags/4.0.2:' + full['path']], cwd=ROOT, capture_output=True)
+        if shown.returncode:
+            self.skipTest('Tag 4.0.2 is not fetched here; the release-docs lane applies it for real')
+        body = corrections.correct(full, shown.stdout)
+        text = body.decode()
+        self.assertIn('select [4.0.2](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.0.2)', text)
+        self.assertNotIn('tracks development on', text)
+        # Historical statements about 3.0.0 stay as tagged.
+        self.assertIn('3.0.0 declares macOS 14', text)
+        self.assertEqual(text.count('3.0.0'), shown.stdout.decode().count('3.0.0') - 2)
+
+    def test_copy_is_corrected_and_tagged_source_is_untouched(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            source, catalog = Path(temporary) / 'source', Path(temporary) / 'catalog'
+            article = source / corrections.CATALOG / 'GettingStarted.md'
+            article.parent.mkdir(parents=True); article.write_bytes(self.ORIGINAL)
+            catalog.mkdir(); (catalog / 'GettingStarted.md').write_bytes(self.ORIGINAL)
+            records = corrections.apply(self.config(self.entry()), '4.0.2', source, catalog)
+            self.assertEqual([r['id'] for r in records], ['specimen'])
+            self.assertEqual(article.read_bytes(), self.ORIGINAL)
+            corrections.verify_quick_start((catalog / 'GettingStarted.md').read_bytes(), '4.0.2')
+            (catalog / 'GettingStarted.md').write_bytes(self.ORIGINAL)
+            self.assertEqual(corrections.apply(self.config(self.entry()), '4.0.3', source, catalog), [])
+            self.assertEqual((catalog / 'GettingStarted.md').read_bytes(), self.ORIGINAL)
+
+    def test_changed_original_ambiguous_or_unexpected_result_fails(self):
+        corrections.correct(self.entry(), self.ORIGINAL)
+        doubled = self.ORIGINAL + b'The site tracks development on `main`. Each\n'
+        for entry, original in [
+                (self.entry(), self.ORIGINAL + b'edited'),                                          # tag text differs
+                (self.entry(originalSHA256=hashlib.sha256(doubled).hexdigest()), doubled),          # two matches
+                (self.entry(correctedSHA256='0' * 64), self.ORIGINAL),                             # other result
+                (self.entry(replacements=[{'find': 'absent', 'replace': 'x'}]), self.ORIGINAL)]:   # no match
+            with self.subTest(original=original[-12:]), self.assertRaises(corrections.CorrectionError):
+                corrections.correct(entry, original)
+
+    def test_loose_or_unscoped_corrections_are_rejected(self):
+        for change in [{'releases': []}, {'releases': ['main']}, {'releases': ['4.1.0-beta.1']},
+                       {'path': 'Sources/Liquid/Engine.swift'}, {'path': corrections.CATALOG + '../../Package.md'},
+                       {'path': 'README.md'}, {'originalSHA256': 'x'}, {'reason': ' '},
+                       {'replacements': []}, {'replacements': [{'find': 'a', 'replace': 'a'}]},
+                       {'extra': True}]:
+            with self.subTest(change=change), self.assertRaises(corrections.CorrectionError):
+                corrections.validate_config(self.config(self.entry(**change)))
+        with self.assertRaises(corrections.CorrectionError):
+            corrections.validate_config(self.config(self.entry(), self.entry()))
+
+    def test_release_quick_start_guard(self):
+        good = 'select https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.0.2 and add'
+        corrections.verify_quick_start(good, '4.0.2')
+        corrections.verify_quick_start('the https://github.com/ThorFuchs/Swift-Liquid/releases/latest', '4.0.3')
+        for text in [good.replace('4.0.2', '3.0.0'), good + ' The site tracks development on `main`.',
+                     'no release named', good + ' https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.0.1']:
+            with self.subTest(text=text), self.assertRaises(corrections.CorrectionError):
+                corrections.verify_quick_start(text, '4.0.2')
 
 if __name__ == '__main__':
     unittest.main()

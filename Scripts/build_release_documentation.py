@@ -15,8 +15,10 @@ is a complete static site with its transport envelope:
 `python3 -B Scripts/ci.py --lane release-docs` runs it for the newest stable tag.
 
 The tag must be the highest stable version tag unless --allow-older is given.
-This builder never deploys. The Pages deployment still admits only the main
-documentation of a qualified correctness run; see Documentation/DocumentationTooling.md.
+Corrections listed for the tag in Documentation/Site/corrections.json are applied
+to a copy of its catalog and recorded in build-info.json. This builder never
+deploys: the Pages deployment admits the `liquid-linux-release-docs` artifact of a
+qualified main run; see Documentation/DocumentationTooling.md.
 """
 import argparse
 import json
@@ -31,6 +33,7 @@ from documentation_catalog import extension_graphs
 from build_documentation_site import SiteError, build_site, prepare_navigation_index
 from documentation_gallery import GalleryError, run_gallery
 from documentation_transport import ARCHIVE, DESCRIPTOR, pack_site
+import documentation_corrections
 
 STABLE = re.compile(r'^(\d+)\.(\d+)\.(\d+)$')
 
@@ -91,10 +94,17 @@ def build(release, output, env, keep=None, site_dir=None):
         graphs.mkdir()
         for path in [graph, *extension_graphs(graph)]:
             shutil.copyfile(path, graphs / path.name)
+        # DocC converts a copy of the tagged catalog with the reviewed corrections for this
+        # release (Documentation/Site/corrections.json); the tagged checkout stays clean.
+        catalog = work / 'catalog' / 'Documentation.docc'
+        shutil.rmtree(catalog.parent, ignore_errors=True)
+        shutil.copytree(source / 'Sources/Liquid/Documentation.docc', catalog)
+        corrections = documentation_corrections.apply(documentation_corrections.load(ROOT), release['tag'],
+                                                      source, catalog)
         archive = work / 'Liquid.doccarchive'
         shutil.rmtree(archive, ignore_errors=True)
         tool = ['xcrun', 'docc'] if sys.platform == 'darwin' else ['docc']
-        run(tool + ['convert', str(source / 'Sources/Liquid/Documentation.docc'),
+        run(tool + ['convert', str(catalog),
                     '--additional-symbol-graph-dir', str(graphs), '--output-dir', str(archive),
                     '--fallback-bundle-identifier', 'org.swift-liquid.Liquid',
                     '--transform-for-static-hosting', '--hosting-base-path', 'Swift-Liquid',
@@ -105,7 +115,7 @@ def build(release, output, env, keep=None, site_dir=None):
         gallery = run_gallery(tooling=ROOT, source=source, work=work, env=env, swift=swift())
         (output / 'gallery.json').write_text(json.dumps(gallery, indent=2, sort_keys=True) + '\n')
         site = build_site(archive, site_dir, toolchain, gallery, source=source, tooling=ROOT,
-                          mode='release', release=release)
+                          mode='release', release=release, corrections=corrections)
         site_body = (json.dumps(site, indent=2) + '\n').encode()
         (output / 'site.json').write_bytes(site_body)
         site_archive, transport = pack_site(site_dir, site_body)
@@ -134,7 +144,8 @@ def main(argv):
         tag = args.tag or max(tags, key=lambda t: tuple(map(int, t.split('.'))))
         release = resolve_release(tag, args.allow_older)
         site = build(release, args.out.resolve(), environment(), args.work, args.site)
-    except (SiteError, GalleryError, subprocess.CalledProcessError) as error:
+    except (SiteError, GalleryError, documentation_corrections.CorrectionError,
+            subprocess.CalledProcessError) as error:
         print('error: ' + str(error), file=sys.stderr)
         return 1
     info = site['buildInformation']

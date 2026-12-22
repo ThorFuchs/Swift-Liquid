@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Admit an exact successful main site's artifact before a separate Pages job.
+"""Admit the stable release site of an exact successful main run before a separate Pages job.
+
+The site is the `liquid-linux-release-docs` artifact: the documentation of the
+latest published stable release (its tag's commit and tree), built by the site
+tooling of the qualified main commit. Both revisions are verified independently:
+the tooling against the run, its receipt and main; the release against GitHub's
+latest release, the tag and its commit tree. The development site `liquid-docs`
+stays a preview and archive input and is never admitted.
 
 The read-only admission job runs reviewed main tooling. The privileged deploy job
 never checks out source or executes artifact contents. Importing this module is
@@ -20,6 +27,7 @@ import urllib.request
 import zipfile
 from documentation_transport import (ARCHIVE, DESCRIPTOR, admit_site, write_site,
                                      require, digest, strict_json, safe_path)
+import documentation_corrections
 
 REPOSITORY = 'ThorFuchs/Swift-Liquid'
 REPOSITORY_ID = 1419107517
@@ -27,11 +35,16 @@ REPOSITORY_ID = 1419107517
 CHECKS = ({'Swift 6.4 / ' + lane for lane in ['docs', 'platforms', 'reference', 'WASI']}
           | {'Swift 6.4 / Linux ' + lane for lane in ['native', 'safety', 'installation', 'swift-json-2', 'release-docs']}
           | {'Qualify clean source archive', 'Repository correctness'})
+ARTIFACT = 'liquid-linux-release-docs'
+SITE_JOB = 'Swift 6.4 / Linux release-docs'
+LANE = 'release-docs'
+STABLE = re.compile(r'^(\d+)\.(\d+)\.(\d+)$')
+SHA = re.compile('[0-9a-f]{40}')
 MAX_ZIP = 64 * 1024 * 1024
 MAX_EXPANDED = 256 * 1024 * 1024
 
 
-def validate_run(repository, run, workflow, jobs, commit, context, main):
+def validate_run(repository, run, workflow, jobs, commit, context, main, attempt=None):
     require(re.fullmatch('[0-9a-f]{40}', commit), 'Full source commit required')
     require(context.get('GITHUB_REPOSITORY') == REPOSITORY
             and context.get('GITHUB_EVENT_NAME') == 'workflow_dispatch'
@@ -49,6 +62,7 @@ def validate_run(repository, run, workflow, jobs, commit, context, main):
             and run.get('head_sha') == commit and run.get('path') == '.github/workflows/ci.yml'
             and run.get('workflow_id') == workflow.get('id')
             and workflow.get('path') == '.github/workflows/ci.yml', 'Wrong correctness run source or workflow')
+    require(attempt is None or run['run_attempt'] == attempt, 'Run attempt differs from the approved attempt')
     require(run.get('status') == 'completed' and run.get('conclusion') == 'success',
             'Correctness run did not succeed')
     require(main.get('commit', {}).get('sha') == commit, 'Main moved; dispatch must be reconsidered')
@@ -74,7 +88,7 @@ def utc_timestamp(value):
 
 def validate_artifact(metadata, run, docs_job):
     origin = metadata.get('workflow_run', {})
-    require(metadata.get('name') == 'liquid-docs' and metadata.get('expired') is False
+    require(metadata.get('name') == ARTIFACT and metadata.get('expired') is False
             and type(metadata.get('id')) is int and metadata['id'] > 0,
             'Wrong, absent or expired documentation artifact')
     require(origin.get('id') == run['id'] and origin.get('repository_id') == REPOSITORY_ID
@@ -85,16 +99,52 @@ def validate_artifact(metadata, run, docs_job):
             and re.fullmatch('sha256:[0-9a-f]{64}', metadata['digest']), 'Artifact digest required')
     require(type(metadata.get('size_in_bytes')) is int and 0 < metadata['size_in_bytes'] <= MAX_ZIP,
             'Artifact download size outside admitted bound')
-    require(docs_job.get('name') == 'Swift 6.4 / docs' and docs_job.get('run_id') == run['id']
+    require(docs_job.get('name') == SITE_JOB and docs_job.get('run_id') == run['id']
             and docs_job.get('head_sha') == run['head_sha'] and docs_job.get('conclusion') == 'success',
-            'Latest-attempt documentation job required')
+            'Latest-attempt release documentation job required')
     started, completed = (utc_timestamp(docs_job.get(key)) for key in ['started_at', 'completed_at'])
     created, updated = (utc_timestamp(metadata.get(key)) for key in ['created_at', 'updated_at'])
     require(started <= created <= updated <= completed,
             'Artifact was not created/finalized inside admitted latest-attempt documentation job')
 
 
-def admit_zip(body, metadata, run, tree, docs_job):
+def validate_release(tag, latest, releases, ref, tag_object, commit):
+    """The approved tag is GitHub's latest stable release; returns its exact commit and tree.
+
+    `tag_object` is the annotated tag (None for a lightweight tag). A matching version
+    string is not enough: the tag must resolve to `commit`, whose tree is recorded.
+    """
+    require(isinstance(tag, str) and STABLE.match(tag), 'Stable release tag (MAJOR.MINOR.PATCH) required')
+    require(latest.get('tag_name') == tag and latest.get('draft') is False and latest.get('prerelease') is False
+            and type(latest.get('id')) is int and isinstance(latest.get('published_at'), str),
+            'Approved tag is not the latest published stable release')
+    require(isinstance(releases, list) and len(releases) < 100, 'Unexpected release listing')
+    published = [row.get('tag_name') for row in releases if row.get('draft') is False and row.get('prerelease') is False
+                 and isinstance(row.get('tag_name'), str) and STABLE.match(row['tag_name'])]
+    require(tag in published and max(published, key=lambda t: tuple(map(int, t.split('.')))) == tag,
+            'A newer stable release exists than the approved tag')
+    target = ref.get('object', {})
+    require(ref.get('ref') == 'refs/tags/' + tag and target.get('type') in ['tag', 'commit']
+            and isinstance(target.get('sha'), str) and SHA.fullmatch(target['sha']), 'Release tag reference not found')
+    if target['type'] == 'tag':
+        require(tag_object is not None and tag_object.get('sha') == target['sha'] and tag_object.get('tag') == tag
+                and tag_object.get('object', {}).get('type') == 'commit', 'Annotated release tag does not name a commit')
+        sha = tag_object['object'].get('sha')
+    else:
+        require(tag_object is None, 'Unexpected annotated tag object')
+        sha = target['sha']
+    require(isinstance(sha, str) and SHA.fullmatch(sha) and commit.get('sha') == sha
+            and isinstance(commit.get('tree', {}).get('sha'), str) and SHA.fullmatch(commit['tree']['sha']),
+            'Release tag commit or tree is unavailable')
+    return {'tag': tag, 'commit': sha, 'tree': commit['tree']['sha'], 'releaseID': latest['id'],
+            'publishedAt': latest['published_at'], 'tagObject': target['sha'] if target['type'] == 'tag' else None}
+
+
+def validate_release_stable(before, after):
+    require(before == after, 'Release, tag or tag commit changed during admission')
+
+
+def admit_zip(body, metadata, run, tree, docs_job, release, corrections):
     validate_artifact(metadata, run, docs_job)
     require(len(body) == metadata['size_in_bytes'] and 'sha256:' + digest(body) == metadata['digest'],
             'Downloaded artifact digest/size mismatch')
@@ -118,10 +168,10 @@ def admit_zip(body, metadata, run, tree, docs_job):
                     for name in files), 'Raw DocC/site trees must not enter the ZIP transport')
     receipt, site = strict_json(files['receipt.json']), strict_json(files['site.json'])
     revision = {'commit': run['head_sha'], 'tree': tree, 'clean': True}
-    require(receipt.get('lane') == 'docs' and receipt.get('status') == 'passed'
+    require(receipt.get('lane') == LANE and receipt.get('status') == 'passed'
             and receipt.get('sourceQualified') is True and receipt.get('sourceUnchanged') is True
             and receipt.get('sourceRevision') == revision and receipt.get('endingSourceRevision') == revision,
-            'Documentation receipt is not bound to exact clean main')
+            'Release documentation receipt is not bound to exact clean main tooling')
     sources = receipt.get('sources', [])
     require(sources and len({row['path'] for row in sources}) == len(sources), 'Invalid source inventory')
     for row in sources:
@@ -129,16 +179,29 @@ def admit_zip(body, metadata, run, tree, docs_job):
         require(re.fullmatch('[0-9a-f]{64}', row['sha256']), 'Invalid source digest')
     info = site.get('buildInformation', {})
     require(site.get('status') == 'passed' and site.get('basePath') == '/Swift-Liquid'
-            and info.get('sourceCommit') == run['head_sha'] and info.get('sourceState') == 'clean'
-            and info.get('documentationTracks') == 'main'
+            and info.get('toolingCommit') == run['head_sha'] and info.get('toolingTree') == tree
+            and info.get('toolingState') == 'clean'
             and info.get('runURL') == 'https://github.com/' + REPOSITORY + '/actions/runs/' + str(run['id'])
-            and info.get('sourceInventorySHA256') == digest(json.dumps(sources, sort_keys=True).encode()),
-            'Site build provenance differs from qualified run/source inventory')
+            and info.get('toolingInventorySHA256') == digest(json.dumps(sources, sort_keys=True).encode()),
+            'Site tooling provenance differs from the qualified main run/source inventory')
+    require(info.get('documentationTracks') == 'release' and info.get('sourceState') == 'clean'
+            and info.get('releaseTag') == release['tag'] and info.get('packageVersion') == release['tag']
+            and info.get('sourceCommit') == release['commit'] and info.get('sourceTree') == release['tree']
+            and 'sourceInventorySHA256' not in info,
+            'Site does not document the clean source of the latest stable release')
+    require(info.get('documentationCorrections') == corrections, 'Documentation corrections differ from the reviewed list')
     actual = admit_site(files[ARCHIVE], strict_json(files[DESCRIPTOR]), files['site.json'])
     require(sum(len(data) for name, data in files.items() if name != ARCHIVE)
             + sum(len(data) for data in actual.files.values()) <= MAX_EXPANDED, 'Combined expanded artifact exceeds bound')
-    require({'index.html', 'build-info.json', '.nojekyll'} <= set(actual.files), 'Required site bodies missing')
+    require({'index.html', 'build-info.json', '.nojekyll', documentation_corrections.QUICK_START} <= set(actual.files),
+            'Required site bodies missing')
     require(strict_json(actual.files['build-info.json']) == info, 'Embedded site provenance mismatch')
+    page = actual.files['index.html'].decode('utf-8', 'replace')
+    require(f'<meta name="swift-liquid-docs:version" content="{release["tag"]}">' in page
+            and f'<meta name="swift-liquid-docs:commit" content="{release["commit"]}">' in page
+            and '<meta name="swift-liquid-docs:tracks" content="release">' in page
+            and 'class="preview-banner"' not in page, 'Landing page does not label the admitted release')
+    documentation_corrections.verify_quick_start(actual.files[documentation_corrections.QUICK_START], release['tag'])
     return actual
 
 
@@ -195,19 +258,38 @@ class GitHub:
         raise ValueError('API pagination exceeds admitted bound')
 
 
+def fetch_release(api, base, tag):
+    """GitHub's latest release, the release list, the tag reference, its tag object and commit."""
+    latest = api.json(base + '/releases/latest')
+    releases = api.json(base + '/releases?per_page=100&page=1')
+    ref = api.json(base + '/git/ref/tags/' + urllib.parse.quote(tag, safe=''))
+    target = ref.get('object', {})
+    require(isinstance(target.get('sha'), str) and SHA.fullmatch(target['sha']), 'Release tag reference not found')
+    tag_object = api.json(base + '/git/tags/' + target['sha']) if target.get('type') == 'tag' else None
+    sha = tag_object.get('object', {}).get('sha') if tag_object else target['sha']
+    require(isinstance(sha, str) and SHA.fullmatch(sha), 'Release tag does not name a commit')
+    commit = api.json(base + '/git/commits/' + sha)
+    return validate_release(tag, latest, releases, ref, tag_object, commit)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run-id', required=True)
+    parser.add_argument('--run-attempt', required=True)
     parser.add_argument('--commit', required=True)
+    parser.add_argument('--release-tag', required=True)
     parser.add_argument('--approval-record', required=True)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     require(re.fullmatch('[1-9][0-9]*', args.run_id), 'Numeric correctness run ID required')
+    require(re.fullmatch('[1-9][0-9]*', args.run_attempt), 'Numeric correctness run attempt required')
     require(re.fullmatch('[0-9a-f]{40}', args.commit), 'Full source commit required')
+    require(STABLE.match(args.release_tag), 'Stable release tag required')
     require(args.approval_record.strip(), 'Explicit deployment approval record required')
     args.output.mkdir(parents=True, exist_ok=False)
-    record = {'status': 'failed', 'sourceCommit': args.commit, 'correctnessRunID': int(args.run_id),
-              'approvalRecord': args.approval_record,
+    record = {'status': 'failed', 'sourceCommit': args.commit, 'toolingCommit': args.commit,
+              'correctnessRunID': int(args.run_id), 'correctnessRunAttempt': int(args.run_attempt),
+              'releaseTag': args.release_tag, 'approvalRecord': args.approval_record,
               'authorityLimit': 'Metadata admission does not grant or independently verify human approval'}
     try:
         api = GitHub(os.environ['GH_TOKEN'])
@@ -216,30 +298,42 @@ def main():
         run = api.json(base + '/actions/runs/' + args.run_id)
         require(run.get('id') == int(args.run_id), 'Wrong run ID')
         workflow = api.json(base + '/actions/workflows/ci.yml')
-        attempt = run.get('run_attempt')
-        require(type(attempt) is int and attempt > 0, 'Run attempt identity required')
+        attempt = int(args.run_attempt)
+        require(run.get('run_attempt') == attempt, 'Run attempt differs from the approved attempt')
         jobs = api.pages(base + '/actions/runs/' + args.run_id + '/attempts/' + str(attempt) + '/jobs', 'jobs')
         main = api.json(base + '/branches/main')
-        validate_run(repository, run, workflow, jobs, args.commit, os.environ, main)
-        docs_job = next(job for job in jobs if job['name'] == 'Swift 6.4 / docs')
+        validate_run(repository, run, workflow, jobs, args.commit, os.environ, main, attempt)
+        release = fetch_release(api, base, args.release_tag)
+        corrections = documentation_corrections.expected(
+            documentation_corrections.load(Path(__file__).resolve().parent.parent), release['tag'])
+        site_job = next(job for job in jobs if job['name'] == SITE_JOB)
         artifacts = api.pages(base + '/actions/runs/' + args.run_id + '/artifacts', 'artifacts')
-        selected = [row for row in artifacts if row.get('name') == 'liquid-docs']
-        require(len(selected) == 1, 'Exactly one qualified docs artifact required')
+        selected = [row for row in artifacts if row.get('name') == ARTIFACT]
+        require(len(selected) == 1, 'Exactly one qualified release documentation artifact required')
         metadata = selected[0]
-        validate_artifact(metadata, run, docs_job)
+        validate_artifact(metadata, run, site_job)
         tree = main['commit']['commit']['tree']['sha']
-        site = admit_zip(api.download(metadata['id']), metadata, run, tree, docs_job)
+        site = admit_zip(api.download(metadata['id']), metadata, run, tree, site_job, release, corrections)
+        # Fresh observations immediately before the site becomes the Pages artifact.
         ending_run = api.json(base + '/actions/runs/' + args.run_id)
         validate_run_stable(run, ending_run)
         require(api.json(base + '/branches/main')['commit']['sha'] == args.commit, 'Main moved during admission')
+        ending_release = fetch_release(api, base, args.release_tag)
+        validate_release_stable(release, ending_release)
         target = args.output / 'site'
         write_site(site, target)
         record.update(status='passed', repository=repository['full_name'], run=run, endingRun=ending_run,
-                      requiredJobs=jobs, artifact=metadata, sourceTree=tree,
+                      requiredJobs=jobs, artifact=metadata, sourceTree=tree, toolingTree=tree,
+                      release=release, documentationCorrections=corrections,
                       siteFiles=[{'path': name, 'sha256': digest(body), 'mode': site.modes[name]}
                                  for name, body in sorted(site.files.items())],
-                      limitation='Fresh sequential main observations are not a branch lock; no source or artifact code executed')
-    except (ValueError, KeyError, TypeError, OSError, zipfile.BadZipFile) as error:
+                      limitation='Fresh sequential main and release observations are not a lock; the deploy job '
+                                 'rechecks main and the release tag before publishing; no source or artifact code executed')
+        outputs = os.environ.get('GITHUB_OUTPUT')
+        if outputs:
+            with open(outputs, 'a') as handle:
+                handle.write('release_commit=' + release['commit'] + '\n')
+    except (ValueError, KeyError, TypeError, OSError, StopIteration, zipfile.BadZipFile) as error:
         record['error'] = str(error)
     (args.output / 'admission.json').write_text(json.dumps(record, indent=2) + '\n')
     return 0 if record['status'] == 'passed' else 1

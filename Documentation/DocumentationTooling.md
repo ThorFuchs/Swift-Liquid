@@ -111,7 +111,9 @@ from a worktree of the tag's commit, while the templates, gallery examples and
 scripts come from this checkout, whose commit is recorded as `toolingCommit`. The
 tooling must be clean, the tag must name the documented commit and the source's
 release identity must equal the tag. Without the preview banner, `build-info.json`
-says `"documentationTracks": "release"` and `releaseTag`.
+says `"documentationTracks": "release"` and records both revisions: the release
+(`releaseTag`, `sourceCommit`, `sourceTree`) and the tooling (`toolingCommit`,
+`toolingTree`, `toolingInventorySHA256`, `runURL`).
 
 ```sh
 python3 -B Scripts/ci.py --lane release-docs        # newest stable tag, fetched from origin
@@ -124,13 +126,18 @@ push and retains `site.tar.gz`, `site-transport.json`, `site.json` and
 built without any deployment permission. To view it, unpack the tarball into a
 folder and serve it as described under "Build and preview".
 
-**Remaining migration.** Deployment still admits only the main documentation of an
-exact-main correctness run (`documentation_admission.py` requires
-`documentationTracks: main` and `sourceCommit` equal to the run's head). Publishing
-the release site instead needs the admission contract to qualify two commits, the
-release source and the tooling, and to read the release artifact of that run. Until
-that change is reviewed, production keeps its main path, labelled as a development
-build, and the release build exists as the checked preview above.
+**Corrections to a tagged catalog.** A tag cannot change, but its articles can be
+wrong about things that came later. The 4.0.2 Getting Started article selects
+3.0.0 in "Add the package" and says the site tracks `main`. Such corrections are
+listed in `Documentation/Site/corrections.json`. Each entry names the exact releases,
+the catalog article, the digest of the tagged original, exact replacements that must
+each match once and the digest of the result. The builder applies them to a copy of
+the catalog (the tagged checkout stays clean), records them as
+`documentationCorrections` in `build-info.json`, and checks the built quick start:
+it must select the documented release (or the latest release) and must not claim to
+track `main`. Historical statements, the API, examples and the release's own assets
+stay as tagged. A new release with a correct article needs no entry; an entry for a
+release whose article differs from the reviewed original fails the build.
 
 ## Keep examples and links honest
 
@@ -165,13 +172,91 @@ path and checks byte equality, preserving article URLs and generated JavaScript.
 
 ## Publication and provenance
 
-GitHub Pages receives only the admitted site. Compiler graphs, command logs and
-maintainer records are not website content. Deployment requires a separate
-explicit main-only dispatch and a successful exact-main correctness run: every
-matrix lane of `ci.yml`, strict archive and the fail-closed summary. Pages/OIDC permissions
-remain confined to the deployment job, which executes no checked-out source.
-PRs compile and verify documentation without deploying it. Actions are pinned by
-commit; release qualification remains a separate nine-lane obligation.
+GitHub Pages receives only the admitted site: the documentation of the latest
+published stable release, from the `liquid-linux-release-docs` artifact of a
+successful push-to-main correctness run. The development site `liquid-docs`
+remains the main preview and the input of the archive lane; it is never deployed.
+Compiler graphs, command logs and maintainer records are not website content.
+Deployment requires a separate explicit main-only dispatch and a successful
+exact-main correctness run: every matrix lane of `ci.yml`, strict archive and the
+fail-closed summary. Pages/OIDC permissions remain confined to the deployment job,
+which executes no checked-out source. PRs compile and verify documentation without
+deploying it. Actions are pinned by commit; release qualification remains a
+separate nine-lane obligation.
+
+`documentation_admission.py` verifies the two revisions independently:
+
+- **Tooling (main).** The dispatch names the run, its attempt and the main commit.
+  The run is the exact push-to-main `ci.yml` run of that commit and attempt, every
+  required job succeeded, main has not moved, and exactly one unexpired
+  `liquid-linux-release-docs` artifact was created inside the successful
+  `Swift 6.4 / Linux release-docs` job. Its receipt is the `release-docs` lane on
+  the clean main commit and tree; `build-info.json` names that commit, tree, source
+  inventory and run as `toolingCommit`, `toolingTree`, `toolingInventorySHA256` and
+  `runURL`.
+- **Release.** The dispatch names the tag. It must be GitHub's latest release, not
+  a draft or prerelease, and no newer stable release may exist. The tag reference
+  (annotated or lightweight) is resolved to its commit and that commit's tree;
+  `releaseTag`, `packageVersion`, `sourceCommit`, `sourceTree` and `sourceState:
+  clean` must match them. A version string alone is never enough.
+- **Site.** The ZIP digest and size, the transport envelope, every file body and
+  mode, the embedded `build-info.json`, the landing page's version/commit/tracks
+  labels (no preview banner), the reviewed `documentationCorrections` for this tag
+  and the built Getting Started page are checked before anything is written.
+
+The run, main and the release are read again at the end of admission; any change
+fails it. The deploy job then rechecks main and the release tag's commit with
+read-only API calls (`PAGES_RECHECK` in `workflow_policy.py`), immediately before
+`deploy-pages`, so an approval that waited while main or the tag moved publishes
+nothing. If admission or the recheck fails, Pages keeps the last good website.
+
+## Deploying the documentation
+
+Only the maintainer approves a deployment. The operator, with that approval:
+
+1. Waits for a **fresh** successful `Swift-Liquid CI` push run on the current main
+   commit (after the change being published was merged). Never use a run of an
+   older main commit, a pull request run or a run whose attempt was retried after
+   the approval.
+2. Collects the inputs:
+
+   ```sh
+   gh api repos/ThorFuchs/Swift-Liquid/branches/main --jq .commit.sha                         # main_commit
+   gh api "repos/ThorFuchs/Swift-Liquid/actions/workflows/ci.yml/runs?branch=main&event=push&per_page=1" \
+     --jq '.workflow_runs[0] | [.id, .run_attempt, .head_sha, .conclusion] | @tsv'            # run, attempt
+   gh api repos/ThorFuchs/Swift-Liquid/releases/latest --jq .tag_name                          # release_tag
+   ```
+
+   The run's `head_sha` must equal `main_commit` and its conclusion must be `success`.
+3. Optionally inspects the run's `liquid-linux-release-docs` artifact locally
+   (unpack `site.tar.gz`, serve it under `/Swift-Liquid/`, see "Build and preview").
+4. Dispatches `Deploy admitted release documentation` (`documentation.yml`) on
+   `main`:
+
+   ```sh
+   gh workflow run documentation.yml --ref main \
+     -f correctness_run_id=<run> -f correctness_run_attempt=<attempt> \
+     -f main_commit=<main_commit> -f release_tag=<tag> \
+     -f approval_record='<who approved, when and where>'
+   ```
+
+5. Approves the `github-pages` environment if it asks for a reviewer.
+6. Verifies the live site against the admission record (`liquid-documentation-admission`):
+
+   ```sh
+   curl -fsS https://thorfuchs.github.io/Swift-Liquid/build-info.json   # releaseTag, sourceCommit, toolingCommit
+   curl -fsS https://thorfuchs.github.io/Swift-Liquid/ | grep 'swift-liquid-docs:'
+   curl -fsS https://thorfuchs.github.io/Swift-Liquid/data/documentation/documentation/gettingstarted.json | grep -o 'releases/tag/[0-9.]*'
+   curl -fsSo /dev/null -w '%{http_code}\n' https://thorfuchs.github.io/Swift-Liquid/documentation/liquid/
+   ```
+
+**Recovery.** A failed admission or recheck deploys nothing and leaves the last
+good website online; read `admission.json` in the `liquid-documentation-admission`
+artifact, fix the cause, and dispatch again with a fresh run. If main moved, start
+over at step 1. If a deployed site is wrong, fix it on `main` and deploy from the
+next fresh run; there is no deployment from a pull request, a tag, an older run or
+a local build. A new stable release needs no change
+here: after it is published, the next main run's `release-docs` job documents it.
 
 Raw DocC and site trees contain Swift declaration filenames with colons. They are
 excluded from the general ZIP evidence artifact, whose uploader rejects those
@@ -194,8 +279,9 @@ receives only the admitted site, through its separate Pages tar artifact.
 
 `build-info.json` identifies clean source, compiler and CI run. Dirty local builds
 are marked as local previews and do not claim their HEAD commit represents the
-modified source. The deployed website tracks `main` and says so in its banner; a
-release's compiled DocC archive remains associated with that version's source and
-qualification evidence. Admission requires exactly the jobs of `ci.yml`
+modified source. The deployed website documents the latest stable release and
+names it in its header; development builds of `main` carry a banner and stay
+previews. A release's compiled DocC archive remains associated with that version's
+source and qualification evidence. Admission requires exactly the jobs of `ci.yml`
 (`CHECKS` in `documentation_admission.py`, kept equal to `workflow_policy.py` by a
 regression test).
