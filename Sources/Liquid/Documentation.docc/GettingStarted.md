@@ -6,7 +6,7 @@ Install one library, supply a typed context and render a Liquid template.
 
 Swift-Liquid requires Swift tools/compiler 6.4 or later and Swift language mode 6.
 Add `https://github.com/ThorFuchs/Swift-Liquid.git` to your SwiftPM dependencies,
-select [3.0.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/3.0.0) and add the `Liquid` product to your target.
+select the [latest release](https://github.com/ThorFuchs/Swift-Liquid/releases/latest) and add the `Liquid` product to your target.
 For Xcode projects, use File > Add Package Dependencies with the same repository
 URL. Through 3.0.0 the root package has no package dependencies; from 4.0 its only
 dependency is [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON) (`JSON` product). See the
@@ -62,6 +62,7 @@ HTML. Supply partials by name instead of relying on implicit loading. Begin with
 - Collect elapsed durations and charged counts with <doc:RenderMetrics>.
 - Use the same engine from the terminal with <doc:CommandLine>.
 
-The site tracks development on `main`. Each
+The bar above these pages names the documented version: a release, or a
+development build of `main`. Each
 [release](https://github.com/ThorFuchs/Swift-Liquid/releases) includes a compiled
 DocC archive for its exact qualified source.

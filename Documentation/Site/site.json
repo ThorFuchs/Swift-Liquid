@@ -1,0 +1,94 @@
+{
+  "comment": "Content of the documentation site. Scripts/build_documentation_site.py reads it; Documentation/DocumentationTooling.md explains the build.",
+  "title": "Swift Liquid",
+  "repository": "ThorFuchs/Swift-Liquid",
+  "basePath": "/Swift-Liquid",
+  "template": "Documentation/Site/index.html",
+  "toolingFiles": [
+    {"from": "Documentation/Site/site.css", "to": "assets/site/site.css"},
+    {"from": "Documentation/Site/site.js", "to": "assets/site/site.js"},
+    {"from": "Documentation/Site/favicon.svg", "to": "assets/site/favicon.svg"},
+    {"from": "Documentation/Identity/compact/light.svg", "to": "assets/site/identity-light.svg"},
+    {"from": "Documentation/Identity/compact/dark.svg", "to": "assets/site/identity-dark.svg"}
+  ],
+  "sourceFiles": [
+    {"from": "Documentation/Images/ruby-comparison-compatibility.svg", "to": "assets/site/compatibility.svg", "flag": "compatibility-chart"}
+  ],
+  "version": {"file": "Sources/LiquidCLI/CLIReleaseIdentity.swift", "pattern": "releaseVersion: String\\? = \"([^\"]+)\""},
+  "pins": "Documentation/ConformancePins.json",
+  "docc": {
+    "header": "Documentation/Site/docc-header.html",
+    "theme": "Documentation/Site/theme-settings.json"
+  },
+  "gallery": {
+    "package": "Examples/SiteGallery",
+    "product": "LiquidSiteGallery",
+    "main": "Examples/SiteGallery/Sources/LiquidSiteGallery/main.swift",
+    "inputs": "Examples/SiteGallery/Gallery",
+    "expected": "Examples/SiteGallery/Expected",
+    "examples": [
+      {
+        "id": "order-confirmation",
+        "eyebrow": "Compile once, render many times",
+        "title": "One order confirmation, two customers",
+        "summary": "The template is parsed and validated once. Each JSON file becomes a typed context: 2 and 1042 stay integers, 4.5 is a Double, so 2 × 4.5 renders as 9.0 exactly as Shopify Liquid prints it. The customer name is escaped where it enters HTML.",
+        "files": ["order.liquid", "ada.json", "grace.json"],
+        "guide": "gettingstarted"
+      },
+      {
+        "id": "filters-and-loops",
+        "eyebrow": "Filters and loops",
+        "title": "Filter, sort and list a catalogue",
+        "summary": "where, sort, map, uniq and join work on arrays; forloop knows its position. Prices are integers in cents, and divided_by: 100.0 turns them into decimals.",
+        "files": ["catalogue.liquid", "products.json"],
+        "guide": "valuesandjson"
+      },
+      {
+        "id": "control-flow",
+        "eyebrow": "Control flow",
+        "title": "Branches, cases and captured text",
+        "summary": "if, case/when with several values, unless, contains and capture. A null carrier falls back to the default filter's value.",
+        "files": ["shipment.liquid", "customer.json"],
+        "guide": "renderingandpartials"
+      },
+      {
+        "id": "partials",
+        "eyebrow": "Explicit partials",
+        "title": "Compose an invoice from partials",
+        "summary": "Partials are passed by name; the library never reads files or the network on its own. render gives each partial its own scope, so a variable it sets is not visible outside it.",
+        "files": ["invoice.liquid", "partials/address.liquid", "partials/line.liquid", "invoice.json"],
+        "guide": "renderingandpartials"
+      },
+      {
+        "id": "dependencies",
+        "eyebrow": "Dependency analysis before rendering",
+        "title": "Find a missing partial before anything renders",
+        "summary": "inspectDependencies walks the literal partial references of the page and its partials without a context, without filters and without rendering. The page asks for a footer that the bundle does not contain.",
+        "files": ["page.liquid", "partials/header.liquid", "partials/logo.liquid", "partials/product.liquid"],
+        "guide": "partialdependencies"
+      },
+      {
+        "id": "missing-partial",
+        "eyebrow": "A reproducible failure",
+        "title": "What happens when a partial is missing",
+        "summary": "In the default lax mode a report render keeps the output and returns a typed diagnostic, like Shopify Liquid's inline error. A plain render throws instead. Neither reads a file to look for the partial.",
+        "files": ["page.liquid", "product.json"],
+        "guide": "reportrendering"
+      },
+      {
+        "id": "limits-and-metrics",
+        "eyebrow": "Resource limits and metrics",
+        "title": "A bounded render that reports its work",
+        "summary": "Every render counts output bytes, loop iterations, render steps and admitted context values against its limits. Metrics are opt-in; durations vary between machines and are not shown. The same template stops cleanly when the loop limit is lower than the work.",
+        "files": ["report.liquid", "rows.json"],
+        "guide": "rendermetrics"
+      }
+    ],
+    "cli": [
+      {"id": "render", "folder": "order-confirmation", "args": ["render", "order.liquid", "--data", "ada.json"], "exit": 0, "stream": "stdout", "prefixOf": "order-confirmation"},
+      {"id": "dependencies", "folder": "dependencies", "args": ["inspect", "dependencies", "page.liquid", "--partials", "partials"], "exit": 0, "stream": "stdout"},
+      {"id": "missing-partial", "folder": "missing-partial", "args": ["render", "page.liquid", "--data", "product.json"], "exit": 5, "stream": "stderr"}
+    ]
+  },
+  "guides": ["gettingstarted", "commandline", "valuesandjson", "renderingandpartials", "customfilters", "templateinspection", "partialdependencies", "reportrendering", "rendermetrics", "limitsandconcurrency", "errorrecovery", "testingandconformance"]
+}

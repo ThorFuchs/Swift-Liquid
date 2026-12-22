@@ -1,0 +1,8 @@
+{
+  "products": [
+    { "title": "Liquid handbook", "price": 3900, "available": true, "tags": ["books", "liquid"] },
+    { "title": "Swift sticker set", "price": 450, "available": true, "tags": ["swift", "stickers"] },
+    { "title": "Template poster", "price": 1800, "available": false, "tags": ["liquid", "posters"] },
+    { "title": "Keyboard cap", "price": 1250, "available": true, "tags": ["swift"] }
+  ]
+}

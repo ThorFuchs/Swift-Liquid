@@ -1,0 +1,6 @@
+<section class="invoice">
+{%- render "address", person: customer %}
+{%- render "line" for lines as line %}
+{%- render "line", line: shipping %}
+</section>
+Outside the partials, line is "{{ line }}": render keeps its variables to itself.

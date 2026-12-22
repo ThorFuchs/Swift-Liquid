@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}} {{version}}: Liquid templates in native Swift</title>
+<meta name="description" content="Swift Liquid compiles Shopify Liquid templates once and renders them many times from typed JSON, with explicit partials, dependency analysis, resource limits and metrics. Documentation for {{version}}.">
+<meta name="color-scheme" content="light dark">
+<meta name="generator" content="Scripts/build_documentation_site.py">
+<meta name="swift-liquid-docs:version" content="{{package_version}}">
+<meta name="swift-liquid-docs:commit" content="{{sha}}">
+<meta name="swift-liquid-docs:tracks" content="{{tracks}}">
+<meta property="og:title" content="{{title}} {{version}}">
+<meta property="og:description" content="Compile a Liquid template once. Render it safely, many times.">
+<link rel="canonical" href="https://thorfuchs.github.io{{site_root}}">
+<link rel="icon" href="assets/site/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site/site.css">
+<script src="assets/site/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="./" aria-label="{{title}}, home">
+      <span class="brand-mark" aria-hidden="true">{%</span>
+      <span class="brand-name">Swift <span>Liquid</span></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" class="site-nav" aria-label="Site">
+      <a href="#get-started">Get started</a>
+      <a href="#capabilities">Capabilities</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#compatibility">Compatibility</a>
+      <a href="#reference">API reference</a>
+      <a href="{{repo_url}}">GitHub</a>
+    </nav>
+  </div>
+</header>
+<!-- if:preview -->
+<div class="preview-banner" role="note">
+  <div class="wrap"><strong>{{preview_title}}</strong> {{preview_text}}</div>
+</div>
+<!-- endif:preview -->
+
+<main id="main">
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <p class="eyebrow">Swift package · Shopify Liquid core · macOS, iOS, Linux and WASI</p>
+      <h1 id="hero-title">Compile a Liquid template once. Render it safely, many times.</h1>
+      <p class="lead">Swift Liquid is a native Swift implementation of Shopify's Liquid template language. It renders typed JSON with explicit partials, checks dependencies before rendering, bounds every render and measures the work you ask it to.</p>
+      <p class="actions">
+        <a class="button primary" href="#get-started">Get started</a>
+        <a class="button" href="{{doc:liquid}}">API reference</a>
+        <a class="button" href="#gallery">See the Gallery</a>
+      </p>
+      <dl class="release-facts" aria-label="Documented revision">
+        <div><dt>Version</dt><dd><a href="{{release_url}}">{{version}}</a></dd></div>
+<!-- if:release -->
+        <div><dt>Released</dt><dd>{{release_date}}</dd></div>
+<!-- endif:release -->
+        <div><dt>Commit</dt><dd><a href="{{source_tree}}"><code>{{sha_short}}</code></a></dd></div>
+        <div><dt>Licence</dt><dd><a href="{{source_blob}}/LICENSE">Apache 2.0</a></dd></div>
+        <div><dt>Source</dt><dd><a href="{{repo_url}}">GitHub</a></dd></div>
+      </dl>
+    </div>
+    <figure class="hero-art">
+      <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="assets/site/identity-dark.svg">
+        <img src="assets/site/identity-light.svg" width="1600" height="540" alt="The Swift Liquid wordmark next to a template that produces a document">
+      </picture>
+    </figure>
+  </div>
+</section>
+
+<section id="get-started" class="band" aria-labelledby="get-started-title">
+  <div class="wrap">
+    <h2 id="get-started-title">Get started</h2>
+    <p class="section-lead">Compile an order confirmation once and render it for two customers. Every file below is part of the site's example package; this build compiled and ran it against {{version}} and checked the output byte for byte.</p>
+    <ol class="steps">
+      <li>
+        <h3>Add the package</h3>
+        <p>In your <code>Package.swift</code>, then add the <code>Liquid</code> product to your target. Swift 6.4 or later, Swift language mode 6.</p>
+        <div class="code"><button class="copy" type="button" data-copy="package-line">Copy</button><pre id="package-line"><code>{{package_line}}</code></pre></div>
+        <div class="code"><button class="copy" type="button" data-copy="product-line">Copy</button><pre id="product-line"><code>.product(name: "Liquid", package: "Swift-Liquid")</code></pre></div>
+      </li>
+      <li>
+        <h3>Write a template</h3>
+        <p>Liquid output is not escaped automatically. The <code>escape</code> filter makes text safe where it enters HTML.</p>
+        {{file:order-confirmation/order.liquid}}
+      </li>
+      <li>
+        <h3>Supply typed JSON</h3>
+        <div class="pair">{{file:order-confirmation/ada.json}}{{file:order-confirmation/grace.json}}</div>
+      </li>
+      <li>
+        <h3>Compile once, render twice</h3>
+        <p>Two small helpers read a file and turn a JSON object into a typed <code>LiquidObject</code>:</p>
+        {{snippet:helpers}}
+        <p>Then one parsed <code>LiquidTemplate</code> renders both inputs:</p>
+        {{snippet:order-confirmation}}
+      </li>
+      <li>
+        <h3>The exact output</h3>
+        <p>Shown as text. <code>Ada &amp; Co</code> arrives as <code>Ada &amp;amp; Co</code> and <code>&lt;A5&gt;</code> as <code>&amp;lt;A5&amp;gt;</code>:</p>
+        {{output:order-confirmation}}
+      </li>
+    </ol>
+    <p class="note">The <a href="{{guide:gettingstarted}}">Getting started guide</a> covers installation in Xcode, platforms and the first render. The same template renders from the terminal with the <a href="#cli">liquid command</a>.</p>
+  </div>
+</section>
+
+<section id="capabilities" class="band alt" aria-labelledby="capabilities-title">
+  <div class="wrap">
+    <h2 id="capabilities-title">What the engine does</h2>
+
+    <article class="feature" aria-labelledby="f-native">
+      <div class="feature-text">
+        <p class="eyebrow">Native Swift implementation</p>
+        <h3 id="f-native">Liquid without Ruby, JavaScript or a web view</h3>
+        <p>Swift Liquid parses Liquid into a validated syntax tree and renders it in Swift. The engine, parsed templates, inputs and results are checked <code>Sendable</code> values; variables, counters, diagnostics and budgets belong to one render.</p>
+        <ul class="checks">
+          <li>The <code>Liquid</code> library and the <code>liquid</code> command, built from the same source.</li>
+          <li>One package dependency: <a href="https://github.com/ThorFuchs/Swift-JSON">Swift-JSON</a> for JSON input.</li>
+          <li>No implicit file or network access: partials and filters are explicit.</li>
+        </ul>
+        <p class="links"><a href="{{doc:liquid}}">Liquid reference</a> · <a href="{{guide:limitsandconcurrency}}">Limits and concurrency</a></p>
+      </div>
+      <figure class="feature-art">
+        <dl class="facts">
+          <div><dt>LiquidEngine</dt><dd>Immutable configuration: limits, filters, strictness.</dd></div>
+          <div><dt>LiquidTemplate</dt><dd>A parsed, validated template you keep and reuse.</dd></div>
+          <div><dt>LiquidObject</dt><dd>A typed, ordered context from Swift literals, JSON or Encodable.</dd></div>
+          <div><dt>liquid</dt><dd>Render, validate and inspect from the terminal.</dd></div>
+        </dl>
+      </figure>
+    </article>
+
+    <article class="feature" aria-labelledby="f-reuse">
+      <div class="feature-text">
+        <p class="eyebrow">Compile once, render many times</p>
+        <h3 id="f-reuse">Parse at start-up, render per request</h3>
+        <p>A <code>LiquidTemplate</code> holds the parsed, validated template. Keep it, share it between tasks and render it with any context; each render creates its own mutable state.</p>
+        <p class="links"><a href="#example-order-confirmation">Example</a> · <a href="{{guide:renderingandpartials}}">Rendering and partials</a></p>
+      </div>
+      <figure class="feature-art">{{snippet:order-confirmation}}</figure>
+    </article>
+
+    <article class="feature" aria-labelledby="f-json">
+      <div class="feature-text">
+        <p class="eyebrow">Typed JSON input</p>
+        <h3 id="f-json">JSON in, typed values out</h3>
+        <p>JSON is read with Swift-JSON into <code>LiquidValue</code>: integers become <code>Int64</code> and are rejected when they do not fit, decimals become the nearest <code>Double</code>, and object member order is kept. Errors give the byte, line and column, or the JSON Pointer of the value.</p>
+        <p class="links"><a href="{{guide:valuesandjson}}">Values and JSON</a> · <a href="{{guide:jsoncontexts}}">JSON contexts</a></p>
+      </div>
+      <figure class="feature-art">{{snippet:helpers}}</figure>
+    </article>
+
+    <article class="feature" aria-labelledby="f-language">
+      <div class="feature-text">
+        <p class="eyebrow">Filters, control flow and partials</p>
+        <h3 id="f-language">The Liquid you know</h3>
+        <p>Standard tags and filters of Shopify's open-source Liquid core, with its lax, strict and strict2 parser modes. Add your own filters on an engine; pass partials by name to <code>render</code> and <code>include</code>.</p>
+        <p class="links"><a href="#example-filters-and-loops">Filters and loops</a> · <a href="#example-control-flow">Control flow</a> · <a href="#example-partials">Partials</a> · <a href="{{guide:customfilters}}">Custom filters</a></p>
+      </div>
+      <figure class="feature-art">{{file:control-flow/shipment.liquid}}</figure>
+    </article>
+
+    <article class="feature" aria-labelledby="f-deps">
+      <div class="feature-text">
+        <p class="eyebrow">Dependency analysis before rendering</p>
+        <h3 id="f-deps">Know what a template needs</h3>
+        <p>Inspect a template's variables, filters and partial names without rendering it. For a bundle of partials, read the dependency graph: resolved and missing partials, dynamic names and cycles, within limits of its own.</p>
+        <p class="links"><a href="#example-dependencies">Example</a> · <a href="{{guide:templateinspection}}">Template inspection</a> · <a href="{{guide:partialdependencies}}">Partial dependencies</a></p>
+      </div>
+      <figure class="feature-art">{{output:dependencies}}</figure>
+    </article>
+
+    <article class="feature" aria-labelledby="f-limits">
+      <div class="feature-text">
+        <p class="eyebrow">Resource limits and rendering metrics</p>
+        <h3 id="f-limits">Bounded work, measured on request</h3>
+        <p>Source size, output size, loop iterations, nesting depth, render steps and context values have limits on every render, with cooperative cancellation. Opt-in metrics report what a render did; the CLI writes them with <code>--metrics</code>.</p>
+        <p class="links"><a href="#example-limits-and-metrics">Example</a> · <a href="{{guide:rendermetrics}}">Render metrics</a> · <a href="{{guide:limitsandconcurrency}}">Limits and concurrency</a></p>
+      </div>
+      <figure class="feature-art">{{output:limits-and-metrics}}</figure>
+    </article>
+  </div>
+</section>
+
+<section id="gallery" class="band" aria-labelledby="gallery-title">
+  <div class="wrap">
+    <h2 id="gallery-title">Gallery</h2>
+    <p class="section-lead">Each example shows the template, its JSON data, the Swift code that runs it and the output. This build ran every program against {{version}} (<code>{{sha_short}}</code>) and compared the output byte for byte with the expected text kept in the repository.</p>
+    <ul class="gallery-nav" aria-label="Examples">
+{{gallery_nav}}
+    </ul>
+{{gallery}}
+    <article class="example" id="cli" aria-labelledby="cli-title">
+      <header>
+        <p class="eyebrow">Command line</p>
+        <h3 id="cli-title">The same templates from the terminal</h3>
+        <p>The <code>liquid</code> command uses the same engine. This build ran these commands with the <code>liquid</code> executable of {{version}} in the example folders above.</p>
+      </header>
+      <div class="code"><button class="copy" type="button" data-copy="cli-build">Copy</button><pre id="cli-build"><code>git clone https://github.com/{{repository}}.git
+cd Swift-Liquid
+swift build -c release --product liquid
+export PATH="$(swift build -c release --show-bin-path):$PATH"</code></pre></div>
+{{cli}}
+      <p class="links"><a href="{{guide:commandline}}">Command-line guide</a> · <a href="{{source_blob}}/Documentation/CLI.md">CLI reference</a></p>
+    </article>
+  </div>
+</section>
+
+<section id="compatibility" class="band alt" aria-labelledby="compatibility-title">
+  <div class="wrap">
+    <h2 id="compatibility-title">Compatibility with Shopify Liquid</h2>
+    <p class="section-lead">The language target is <a href="https://github.com/Shopify/liquid">Shopify's open-source Liquid core</a>. Compatibility is measured against pinned fixtures and the pinned Ruby reference, and reported with its exclusions; it is not a claim of complete Shopify conformance.</p>
+    <dl class="evidence">
+      <div><dt>Ruby reference</dt><dd>Liquid {{pin:shopify_version}}<span>pinned at <a href="{{pin:shopify_url}}"><code>{{pin:shopify_short}}</code></a></span></dd></div>
+      <div><dt>Golden Liquid</dt><dd>{{pin:golden_cases}} cases<span>independent corpus, pinned at <a href="{{pin:golden_url}}"><code>{{pin:golden_short}}</code></a></span></dd></div>
+      <div><dt>Authored probes</dt><dd>{{pin:probe_cases}} cases<span>checked against the Ruby reference</span></dd></div>
+    </dl>
+<!-- if:compatibility-chart -->
+    <figure class="chart">
+      <img src="assets/site/compatibility.svg" alt="Compatibility with Shopify Liquid, as recorded in the README of this revision" loading="lazy">
+      <figcaption>The chart of this revision's README, generated from retained results by <code>Scripts/compare_with_ruby.py</code>.</figcaption>
+    </figure>
+<!-- endif:compatibility-chart -->
+    <div class="split">
+      <div>
+        <h3>What is measured</h3>
+        <ul class="checks">
+          <li>The independent liquid-spec track, with unchanged suite verdicts and reviewed reference conflicts kept as failures.</li>
+          <li>Every Golden Liquid case and authored probe, with the pinned Ruby reference confirming the expectations.</li>
+          <li>Public consumer packages, Swift Testing, sanitizers and the CLI schemas.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What is outside</h3>
+        <p class="note">Storefront objects, theme-only tags, template inheritance, macros, platform data loaders and hosting services are not part of the language contract. Cases that need Ruby objects or unsupported parser modes are not executed and are not counted as passes; exclusions and conflicts stay visible in the records.</p>
+      </div>
+    </div>
+    <p class="links"><a href="{{source_blob}}/Documentation/Conformance.md">Conformance record</a> · <a href="{{source_blob}}/Documentation/ConformancePins.json">Pinned fixtures</a> · <a href="{{source_blob}}/README.md#compared-with-ruby-liquid">Compared with Ruby Liquid</a> · <a href="{{source_blob}}/Documentation/Language.md">Language contract</a> · <a href="{{guide:testingandconformance}}">Testing and conformance</a></p>
+  </div>
+</section>
+
+<section id="reference" class="band" aria-labelledby="reference-title">
+  <div class="wrap">
+    <h2 id="reference-title">API reference</h2>
+    <p class="section-lead">The DocC documentation of the <code>Liquid</code> library: every public declaration with its parameters, result and errors, and guides for common tasks. Every page belongs to {{version}}.</p>
+    <ul class="modules">
+{{guide_cards}}
+    </ul>
+    <p class="note">Search the reference with the filter above its sidebar, or press <kbd>/</kbd> for quick navigation.</p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <p>Documentation for {{title}} <a href="{{release_url}}">{{version}}</a>, built from <a href="{{source_tree}}"><code>{{sha_short}}</code></a> on {{build_date}}. Released under the <a href="{{source_blob}}/LICENSE">Apache License 2.0</a>. Site design adapted from <a href="https://github.com/ThorFuchs/Swift-Math-Engine">Swift Math Engine</a>.</p>
+    <p><a href="{{repo_url}}">Source</a> · <a href="{{repo_url}}/releases">Releases</a> · <a href="{{source_blob}}/CHANGELOG.md">Changelog</a> · <a href="{{repo_url}}/security/advisories/new">Security</a> · <a href="build-info.json">Build information</a></p>
+  </div>
+</footer>
+</body>
+</html>

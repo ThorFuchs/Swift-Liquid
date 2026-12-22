@@ -25,7 +25,7 @@ REPOSITORY = 'ThorFuchs/Swift-Liquid'
 REPOSITORY_ID = 1419107517
 # Mirrors the correctness jobs in .github/workflows/ci.yml (see workflow_policy.py).
 CHECKS = ({'Swift 6.4 / ' + lane for lane in ['docs', 'platforms', 'reference', 'WASI']}
-          | {'Swift 6.4 / Linux ' + lane for lane in ['native', 'safety', 'installation']}
+          | {'Swift 6.4 / Linux ' + lane for lane in ['native', 'safety', 'installation', 'swift-json-2', 'release-docs']}
           | {'Qualify clean source archive', 'Repository correctness'})
 MAX_ZIP = 64 * 1024 * 1024
 MAX_EXPANDED = 256 * 1024 * 1024

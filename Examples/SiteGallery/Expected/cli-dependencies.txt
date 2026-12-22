@@ -1,0 +1,11 @@
+Partial dependencies:
+Node: {"kind":"root"}
+Node: {"kind":"partial","name":"header"}
+Node: {"kind":"partial","name":"logo"}
+Node: {"kind":"partial","name":"product"}
+Edge: {"origin":{"kind":"root"},"requestedName":"footer","resolvedName":null}
+Edge: {"origin":{"kind":"root"},"requestedName":"header","resolvedName":"header"}
+Edge: {"origin":{"kind":"root"},"requestedName":"product","resolvedName":"product"}
+Edge: {"origin":{"kind":"partial","name":"header"},"requestedName":"logo","resolvedName":"logo"}
+Dynamic references: []
+Cycles: []

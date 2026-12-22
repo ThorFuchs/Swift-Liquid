@@ -1,0 +1,5 @@
+north: 3 + 5 + 8 = 16
+south: 2 + 4 + 6 = 12
+west: 1 + 1 + 2 = 4
+output bytes: 64, loop iterations: 3, render steps: 22, admitted values: 19
+stopped: Liquid limit exceeded: loopIterations

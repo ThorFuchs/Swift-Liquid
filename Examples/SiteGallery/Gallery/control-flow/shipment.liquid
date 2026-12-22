@@ -1,0 +1,13 @@
+{%- capture greeting -%}
+  {%- if customer.vip %}Welcome back, {{ customer.name }}!{% else %}Hello {{ customer.name }}.{% endif -%}
+{%- endcapture -%}
+{{ greeting }}
+{% for shipment in shipments -%}
+#{{ shipment.id }}: {% case shipment.status -%}
+  {%- when "delivered" %}delivered on {{ shipment.date }}
+  {%- when "in_transit", "dispatched" %}on its way via {{ shipment.carrier | default: "our courier" }}
+  {%- else %}being prepared
+{%- endcase %}
+{%- unless shipment.insured %} (uninsured){% endunless %}
+{% endfor -%}
+{%- if customer.tags contains "wholesale" %}Wholesale terms apply.{% endif %}

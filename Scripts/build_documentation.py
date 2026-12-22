@@ -14,6 +14,7 @@ from documentation_catalog import (API_DIFF, api_diff, api_diff_markdown, extens
                                    public_symbols, published_baseline, verify_comments, verify_public_baseline)
 from build_documentation_site import build_site, prepare_navigation_index
 from documentation_transport import ARCHIVE, DESCRIPTOR, pack_site
+from documentation_gallery import GalleryError, run_gallery
 
 env = environment()
 output = ROOT / 'Artifacts/docs'
@@ -72,7 +73,13 @@ run(tool + ['convert', str(ROOT / 'Sources/Liquid/Documentation.docc'),
 (archive / '.nojekyll').write_text('')
 prepare_navigation_index(archive)
 toolchain = run(swift() + ['--version'], 'site-toolchain')
-site = build_site(archive, output / 'site', toolchain)
+try:
+    # The site's examples, built against this checkout and compared with their expected output.
+    gallery = run_gallery(env=env, swift=swift())
+except GalleryError as error:
+    raise RuntimeError('Documentation gallery failed: ' + str(error)) from error
+(output / 'gallery.json').write_text(json.dumps(gallery, indent=2, sort_keys=True) + '\n')
+site = build_site(archive, output / 'site', toolchain, gallery)
 (output / 'site.json').write_text(json.dumps(site, indent=2) + '\n')
 with tarfile.open(output / 'Liquid.doccarchive.tar.gz', 'w:gz') as package:
     package.add(archive, arcname='Liquid.doccarchive')
