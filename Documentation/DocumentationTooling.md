@@ -62,7 +62,7 @@ python3 -m http.server 8771 --directory Artifacts/docs/preview
 
 Open `http://localhost:8771/Swift-Liquid/`. A downloaded `site.tar.gz` (from the
 `liquid-docs` or `liquid-linux-release-docs` artifact of a pull request) is served the
-same way after `mkdir -p /tmp/preview/Swift-Liquid && tar -xzf site.tar.gz -C /tmp/preview/Swift-Liquid`
+same way after `mkdir -p /tmp/preview && tar -xzf site.tar.gz -C /tmp/preview && mv /tmp/preview/site /tmp/preview/Swift-Liquid`
 and `python3 -m http.server 8771 --directory /tmp/preview`. The preview alias is outside the site
 and is excluded from deployment. Open `Liquid.doccarchive` in Xcode for offline
 reference. All generated files stay outside Git.
