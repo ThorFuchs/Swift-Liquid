@@ -4,6 +4,11 @@ Swift source comments define the public API reference. A native Swift 6.4 symbol
 graph and DocC catalog provide the reference and guides; Python tooling uses only
 the standard library. The root package needs no documentation plugin or dependency.
 
+CI builds candidate documentation in the same pinned Linux Swift image as
+release documentation. The `Swift 6.4 / docs` check supplies `liquid-docs` to
+the clean archive job. The aggregate gate also requires the independent macOS
+and iOS builds on Xcode.
+
 ## Build and preview
 
 Run the documentation lane from the repository root:

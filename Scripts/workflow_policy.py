@@ -43,10 +43,10 @@ HOST_GUARD = {
 }
 MAIN_DISPATCH = "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'"
 # Platform-independent lanes run on Linux; xcode-27 keeps only Apple-host lanes.
-MACOS_LANES = ['docs', 'platforms']
+MACOS_LANES = ['platforms']
 LINUX_LANES = ['native', 'safety', 'installation', 'swift-json-2', 'release-docs']
-LANES = MACOS_LANES + ['reference'] + LINUX_LANES
-CI_JOBS = ['qualify', 'archive', 'linux', 'reference', 'wasi']
+LANES = MACOS_LANES + ['docs', 'reference'] + LINUX_LANES
+CI_JOBS = ['qualify', 'docs', 'archive', 'linux', 'reference', 'wasi']
 PINS = {
     'actions/checkout': '3d3c42e5aac5ba805825da76410c181273ba90b1',
     'actions/upload-artifact': 'cf430e030ddbb5b0abf93d22962f4752f3646cd9',
@@ -85,7 +85,7 @@ COMPARISON_RUN = ('python3 -B Scripts/compare_with_ruby.py all --spec-path "$LIQ
 AGGREGATE_RUN = '''python3 - <<'PY'
 import json, os
 needs = json.loads(os.environ['NEEDS_JSON'])
-if set(needs) != {'qualify', 'archive', 'linux', 'reference', 'wasi'} or any(
+if set(needs) != {'qualify', 'docs', 'archive', 'linux', 'reference', 'wasi'} or any(
     needs[name].get('result') != 'success' for name in needs
 ):
     raise SystemExit('Every required lane and clean archive must succeed')
@@ -161,7 +161,7 @@ def validate(document, kind='ci'):
         allowed = {'name', 'runs-on', 'timeout-minutes', 'steps'}
         if kind == 'ci':
             allowed |= {'qualify': {'strategy', 'env'}, 'archive': {'needs', 'container', 'env'},
-                        'linux': {'strategy', 'container', 'env'}, 'reference': {'env'},
+                        'docs': {'container', 'env'}, 'linux': {'strategy', 'container', 'env'}, 'reference': {'env'},
                         'wasi': {'container', 'env'}, 'correctness': {'needs', 'if'}}[name]
         elif kind in ['benchmarks', 'ruby-comparison']:
             allowed |= {'env'}
@@ -171,11 +171,11 @@ def validate(document, kind='ci'):
         demand(set(job) == allowed, 'Review job defaults, environment, container or execution substitution')
         expected_env = {'DEVELOPER_DIR': '/Applications/Xcode_27.2.app/Contents/Developer', 'PYTHONDONTWRITEBYTECODE': '1'}
         if kind == 'ci' and name in ['archive', 'linux', 'wasi']: expected_env = {'PYTHONDONTWRITEBYTECODE': '1', 'LIQUID_SWIFTPM_FLAGS': '--jobs 2'}
-        if (kind == 'ci' and name == 'reference') or kind == 'ruby-comparison': expected_env = {'PYTHONDONTWRITEBYTECODE': '1'}
+        if (kind == 'ci' and name in ['docs', 'reference']) or kind == 'ruby-comparison': expected_env = {'PYTHONDONTWRITEBYTECODE': '1'}
         if 'env' in allowed: demand(job['env'] == expected_env, 'Review compiler/tool/environment substitution')
         privileged = kind == 'documentation' and name == 'deploy'
         expected_runner = 'xcode-27' if kind == 'benchmarks' or (kind == 'ci' and name not in ['correctness', 'linux', 'wasi']) else 'ubuntu-latest'
-        if (kind == 'ci' and name in ['archive', 'linux', 'reference', 'wasi']) or kind == 'ruby-comparison': expected_runner = 'ubuntu-24.04'
+        if (kind == 'ci' and name in ['docs', 'archive', 'linux', 'reference', 'wasi']) or kind == 'ruby-comparison': expected_runner = 'ubuntu-24.04'
         if job.get('runs-on') != expected_runner:
             raise RuntimeError('Only the reviewed GitHub-hosted image labels are permitted')
         steps(job, 'privileged' if privileged else 'read-only')
@@ -196,7 +196,7 @@ def validate(document, kind='ci'):
         demand(isinstance(triggers, dict) and set(triggers) == {'push', 'pull_request', 'workflow_dispatch'}
                and triggers['push'] == {'branches': ['main']} and triggers['pull_request'] is None
                and triggers['workflow_dispatch'] is None, 'Correctness events must remain complete without path filters')
-        q, a, l, r, w, c = (jobs[name] for name in CI_JOBS + ['correctness'])
+        q, d, a, l, r, w, c = (jobs[name] for name in CI_JOBS + ['correctness'])
         checkout = {'uses': 'actions/checkout@' + PINS['actions/checkout'], 'with': {'persist-credentials': False}}
         tools = {'name': 'Install Linux qualification tools', 'run': LINUX_TOOLS}
 
@@ -208,25 +208,23 @@ def validate(document, kind='ci'):
         demand(q.get('strategy') == {'fail-fast': False, 'matrix': {'lane': MACOS_LANES}}, 'Apple-host lanes changed')
         demand(q.get('name') == 'Swift 6.4 / ${{ matrix.lane }}', 'Apple-host job identity changed')
         demand('if' not in q and 'needs' not in q, 'Correctness lanes cannot be conditionally skipped or depend on timing')
-        run_step(q, 'Qualify', "env LIQUID_SWIFTPM_FLAGS='--jobs 2' python3 -B Scripts/ci.py --lane '${{ matrix.lane }}'",
-                 "matrix.lane != 'docs'")
-        run_step(q, 'Qualify documentation', 'env -u LIQUID_SWIFTPM_FLAGS python3 -B Scripts/ci.py --lane docs', "matrix.lane == 'docs'")
-        demand([step.get('name') for step in q['steps']] == [
-            HOST_GUARD['name'], None, 'Qualify', 'Qualify documentation', 'Retain qualification evidence'],
-            'Review changed correctness execution steps')
-        demand(q['steps'][1] == checkout, 'Only credential-free checkout permitted')
-        for index in [2, 3]: demand(set(q['steps'][index]) == {'name', 'if', 'run'}, 'Review qualification step substitution')
-        artifact = q['steps'][-1]
-        demand(artifact.get('if') == 'always()' and artifact.get('with') == {
-            'name': 'liquid-${{ matrix.lane }}',
-            'path': 'Artifacts/${{ matrix.lane }}/\n!Artifacts/docs/Liquid.doccarchive/**\n!Artifacts/docs/site/**\n',
-            'if-no-files-found': 'error', 'retention-days': 30,
-            'include-hidden-files': "${{ matrix.lane == 'docs' }}"}, 'Complete bounded lane/site evidence required')
-        demand(set(artifact) == {'name', 'if', 'uses', 'with'}
-               and artifact['uses'] == 'actions/upload-artifact@' + PINS['actions/upload-artifact'], 'Lane evidence action changed')
+        demand(q['steps'] == [HOST_GUARD, checkout,
+            {'name': 'Qualify', 'run': "env LIQUID_SWIFTPM_FLAGS='--jobs 2' python3 -B Scripts/ci.py --lane '${{ matrix.lane }}'"},
+            evidence('Retain qualification evidence', 'liquid-${{ matrix.lane }}', 'Artifacts/${{ matrix.lane }}/')],
+            'Apple platform qualification steps changed')
+
+        # Keep the admission job and artifact names stable across the host change.
+        demand(d['name'] == 'Swift 6.4 / docs' and d['container'] == {'image': LINUX_IMAGE},
+               'Documentation job identity or image changed')
+        upload = evidence('Retain qualification evidence', 'liquid-docs',
+                          'Artifacts/docs/\n!Artifacts/docs/Liquid.doccarchive/**\n!Artifacts/docs/site/**\n')
+        upload['with']['include-hidden-files'] = True
+        demand(d['steps'] == [HOST_GUARD, checkout, tools,
+            {'name': 'Qualify documentation', 'run': 'env -u LIQUID_SWIFTPM_FLAGS python3 -B Scripts/ci.py --lane docs'},
+            upload], 'Complete Linux documentation qualification and bounded evidence required')
 
         # Clean source archive on Linux, consuming this run's documentation.
-        demand(a.get('name') == 'Qualify clean source archive' and 'if' not in a and a.get('needs') == 'qualify'
+        demand(a.get('name') == 'Qualify clean source archive' and 'if' not in a and a.get('needs') == 'docs'
                and a.get('container') == {'image': LINUX_IMAGE}, 'Clean archive identity, ordering or image changed')
         downloads = [step for step in a['steps'] if step.get('uses', '').startswith('actions/download-artifact@')]
         demand(len(downloads) == 1 and downloads[0].get('with') == {'name': 'liquid-docs', 'path': 'Artifacts/docs'},
