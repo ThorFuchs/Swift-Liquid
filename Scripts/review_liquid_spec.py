@@ -132,8 +132,8 @@ def evaluate(rows, policy):
     if len(rows) != policy['expectedPopulation'] or current_digest != policy['eligibilitySHA256']:
         raise ValueError('Fixture identities, eligibility, or expectations changed; review required')
     conflicts = {item['caseID']: item for item in policy['conflicts']}
-    if len(conflicts) != 5 or len(policy['conflicts']) != 5:
-        raise ValueError('Exactly five distinct reviewed conflicts are required')
+    if len(conflicts) != 8 or len(policy['conflicts']) != 8:
+        raise ValueError('Exactly eight distinct reviewed conflicts are required')
     unresolved = []
     for row in rows:
         case = row['caseID']

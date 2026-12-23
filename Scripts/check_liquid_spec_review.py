@@ -21,10 +21,10 @@ def examples():
                    referenceComparison='mismatched', referenceQualificationComparison='mismatched',
                    upstreamVerdict={'passed': False}, referenceUpstreamVerdict={'passed': False})
         rows.append(row)
-    matched = deepcopy(rows[0]); matched.update(caseID='matched', case='matched', sourceLocation={'file': 'fixture', 'line': 6},
+    matched = deepcopy(rows[0]); matched.update(caseID='matched', case='matched', sourceLocation={'file': 'fixture', 'line': 100},
         comparison='matched', qualificationComparison='matched', upstreamVerdict={'passed': True},
         referenceQualificationComparison='matched')
-    excluded = deepcopy(matched); excluded.update(caseID='excluded', case='excluded', sourceLocation={'file': 'fixture', 'line': 7},
+    excluded = deepcopy(matched); excluded.update(caseID='excluded', case='excluded', sourceLocation={'file': 'fixture', 'line': 101},
         selected=False, reason='transport-inapplicable: test', observedCategory='transport-inapplicable',
         comparison='not-executed', qualificationComparison='not-executed')
     rows.extend([matched, excluded])
@@ -37,9 +37,9 @@ class ReviewTests(unittest.TestCase):
     def test_expected_conflicts_remain_raw_failures(self):
         rows, policy = examples()
         result = evaluate(rows, policy)
-        self.assertEqual((result['matched'], result['reviewedConflicts'], result['notExecuted'], result['unexpectedFailures']), (1, 5, 1, 0))
+        self.assertEqual((result['matched'], result['reviewedConflicts'], result['notExecuted'], result['unexpectedFailures']), (1, 8, 1, 0))
         self.assertEqual(result['rawStatus'], 'failed')
-        self.assertTrue(all(row['comparison'] == 'mismatched' for row in rows[:5]))
+        self.assertTrue(all(row['comparison'] == 'mismatched' for row in rows[:8]))
 
     def test_changed_conflict_or_reference_is_not_waived(self):
         for key in ('actual', 'referenceActual', 'semanticResultDigest'):
