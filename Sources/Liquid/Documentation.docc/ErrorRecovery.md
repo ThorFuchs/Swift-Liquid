@@ -20,8 +20,8 @@ let result = try await LiquidEngine().renderWithDiagnostics(
 numbers, and partial names. A result with diagnostics is not an error-free
 render. Each invocation owns its errors and scopes.
 
-Lax/strict assignments suppress error text while recording diagnostics; strict2
-emits it. Output expressions and `echo` emit error text. Resource exhaustion,
+Assignments suppress error text while recording diagnostics, in every syntax mode
+(strict2 since Ruby Liquid 5.14.1). Output expressions and `echo` emit error text. Resource exhaustion,
 unsupported values, cancellation and syntax errors still throw.
 
 For new integrations needing stable issue codes, phases, optional source/resource

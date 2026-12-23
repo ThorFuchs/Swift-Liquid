@@ -3,9 +3,9 @@
   "issue": "https://github.com/Shopify/liquid-spec/issues/170",
   "pins": {
     "spec": "84bf25e0edbca5f7e530574788b0f875ab331f50",
-    "ruby": "4e39ae4cc3da73921923c0669e0fc84a66b2f696"
+    "ruby": "8e5f12483b86a01ec763041c7b240588e64c5058"
   },
-  "scope": "Five observed upstream/reference conflicts; do not promote raw failures to passes.",
+  "scope": "Eight observed upstream/reference conflicts; do not promote raw failures to passes.",
   "conflicts": [
     {
       "caseID": "basics/specs/basics/security.yml:12/security_var_name_no_interpolation/lax/raise",
@@ -35,19 +35,19 @@
       }
     },
     {
-      "caseID": "liquid_ruby/specs/liquid_ruby/blank_body_error_handling.yml:162/blank_if_body_suppresses_error_text_strict [error_mode=strict2]/strict2/inline",
+      "caseID": "liquid_ruby/specs/liquid_ruby/blank_body_error_handling.yml:199/blank_if_body_shows_error_text_strict2 [error_mode=strict2]/strict2/inline",
       "sourceDigest": "4971f3e583d056aa92c341ab88b730a31c5ba3351c03b36182ff22a8e54d69f5",
       "parserMode": "strict2",
       "renderMode": "inline",
       "expectedCategory": "output",
       "expectation": {
-        "output": "",
+        "output": "Liquid error (line 1): comparison of Integer with String failed",
         "outputPattern": null,
         "errors": {}
       },
       "observedCategory": "recovered-error",
-      "actual": "Liquid error (line 1): comparison of Integer with String failed",
-      "semanticResultDigest": "bee9a3e63219dfb9486ca928a234d84c9af749349f7d14b5a8e4218a7850f51c",
+      "actual": "",
+      "semanticResultDigest": "890bf37ad2a4836bd295d702c5131d1009153c62dbdf7f4d7c32e8459e09d212",
       "reportedErrors": [
         {
           "type": "render_error",
@@ -56,7 +56,7 @@
         }
       ],
       "referenceObservedCategory": "recovered-error",
-      "referenceActual": "Liquid error (line 1): comparison of Integer with String failed",
+      "referenceActual": "",
       "referenceReportedErrors": [
         {
           "type": "Liquid::ArgumentError",
@@ -66,19 +66,19 @@
       ]
     },
     {
-      "caseID": "liquid_ruby/specs/liquid_ruby/blank_body_error_handling.yml:174/blank_unless_body_suppresses_error_text_strict [error_mode=strict2]/strict2/inline",
+      "caseID": "liquid_ruby/specs/liquid_ruby/blank_body_error_handling.yml:211/whitespace_if_body_shows_error_text_strict2 [error_mode=strict2]/strict2/inline",
       "sourceDigest": "4971f3e583d056aa92c341ab88b730a31c5ba3351c03b36182ff22a8e54d69f5",
       "parserMode": "strict2",
       "renderMode": "inline",
       "expectedCategory": "output",
       "expectation": {
-        "output": "",
+        "output": "Liquid error (line 1): comparison of Integer with String failed",
         "outputPattern": null,
         "errors": {}
       },
       "observedCategory": "recovered-error",
-      "actual": "Liquid error (line 1): comparison of Integer with String failed",
-      "semanticResultDigest": "bee9a3e63219dfb9486ca928a234d84c9af749349f7d14b5a8e4218a7850f51c",
+      "actual": "",
+      "semanticResultDigest": "890bf37ad2a4836bd295d702c5131d1009153c62dbdf7f4d7c32e8459e09d212",
       "reportedErrors": [
         {
           "type": "render_error",
@@ -87,7 +87,7 @@
         }
       ],
       "referenceObservedCategory": "recovered-error",
-      "referenceActual": "Liquid error (line 1): comparison of Integer with String failed",
+      "referenceActual": "",
       "referenceReportedErrors": [
         {
           "type": "Liquid::ArgumentError",
@@ -97,50 +97,143 @@
       ]
     },
     {
-      "caseID": "liquid_ruby/specs/liquid_ruby/blank_body_error_handling.yml:184/blank_for_body_suppresses_error_text_strict [error_mode=strict2]/strict2/inline",
+      "caseID": "liquid_ruby/specs/liquid_ruby/blank_body_error_handling.yml:222/assign_if_body_shows_error_text_strict2 [error_mode=strict2]/strict2/inline",
       "sourceDigest": "4971f3e583d056aa92c341ab88b730a31c5ba3351c03b36182ff22a8e54d69f5",
       "parserMode": "strict2",
       "renderMode": "inline",
       "expectedCategory": "output",
       "expectation": {
-        "output": "",
+        "output": "Liquid error (line 1): comparison of Integer with String failed",
         "outputPattern": null,
         "errors": {}
       },
       "observedCategory": "recovered-error",
-      "actual": "Liquid error (line 1): invalid integer",
-      "semanticResultDigest": "37476d42f3ea742c382f423eff19b4303a420b73be94e04ded9b6bdff8c4976b",
+      "actual": "",
+      "semanticResultDigest": "890bf37ad2a4836bd295d702c5131d1009153c62dbdf7f4d7c32e8459e09d212",
       "reportedErrors": [
         {
           "type": "render_error",
-          "message": "invalid integer",
+          "message": "comparison of Integer with String failed",
           "line": 1
         }
       ],
       "referenceObservedCategory": "recovered-error",
-      "referenceActual": "Liquid error (line 1): invalid integer",
+      "referenceActual": "",
       "referenceReportedErrors": [
         {
           "type": "Liquid::ArgumentError",
-          "message": "Liquid error (line 1): invalid integer",
+          "message": "Liquid error (line 1): comparison of Integer with String failed",
           "line": 1
         }
       ]
     },
     {
-      "caseID": "liquid_ruby/specs/liquid_ruby/filter_argument_semantics.yml:57/assign_swallows_filter_error/strict2/inline",
-      "sourceDigest": "37d0766cae9da24de63f52a846c1abc4f3c9ecca77fca4118ddc0fd52142e53e",
+      "caseID": "liquid_ruby/specs/liquid_ruby/blank_body_error_handling.yml:234/comment_if_body_shows_error_text_strict2 [error_mode=strict2]/strict2/inline",
+      "sourceDigest": "4971f3e583d056aa92c341ab88b730a31c5ba3351c03b36182ff22a8e54d69f5",
       "parserMode": "strict2",
       "renderMode": "inline",
       "expectedCategory": "output",
       "expectation": {
-        "output": "beforeafter[]",
+        "output": "Liquid error (line 1): comparison of Integer with String failed",
         "outputPattern": null,
         "errors": {}
       },
       "observedCategory": "recovered-error",
-      "actual": "beforeLiquid error (line 1): invalid integerafter[]",
-      "semanticResultDigest": "744f6b737e9f0c1638d37c61bc50e6a732b5362a5bc1d24dafe5601819929f70",
+      "actual": "",
+      "semanticResultDigest": "890bf37ad2a4836bd295d702c5131d1009153c62dbdf7f4d7c32e8459e09d212",
+      "reportedErrors": [
+        {
+          "type": "render_error",
+          "message": "comparison of Integer with String failed",
+          "line": 1
+        }
+      ],
+      "referenceObservedCategory": "recovered-error",
+      "referenceActual": "",
+      "referenceReportedErrors": [
+        {
+          "type": "Liquid::ArgumentError",
+          "message": "Liquid error (line 1): comparison of Integer with String failed",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "caseID": "liquid_ruby/specs/liquid_ruby/blank_body_error_handling.yml:245/capture_if_body_shows_error_text_strict2 [error_mode=strict2]/strict2/inline",
+      "sourceDigest": "4971f3e583d056aa92c341ab88b730a31c5ba3351c03b36182ff22a8e54d69f5",
+      "parserMode": "strict2",
+      "renderMode": "inline",
+      "expectedCategory": "output",
+      "expectation": {
+        "output": "Liquid error (line 1): comparison of Integer with String failed",
+        "outputPattern": null,
+        "errors": {}
+      },
+      "observedCategory": "recovered-error",
+      "actual": "",
+      "semanticResultDigest": "890bf37ad2a4836bd295d702c5131d1009153c62dbdf7f4d7c32e8459e09d212",
+      "reportedErrors": [
+        {
+          "type": "render_error",
+          "message": "comparison of Integer with String failed",
+          "line": 1
+        }
+      ],
+      "referenceObservedCategory": "recovered-error",
+      "referenceActual": "",
+      "referenceReportedErrors": [
+        {
+          "type": "Liquid::ArgumentError",
+          "message": "Liquid error (line 1): comparison of Integer with String failed",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "caseID": "liquid_ruby/specs/liquid_ruby/blank_body_error_handling.yml:257/blank_unless_body_shows_error_text_strict2 [error_mode=strict2]/strict2/inline",
+      "sourceDigest": "4971f3e583d056aa92c341ab88b730a31c5ba3351c03b36182ff22a8e54d69f5",
+      "parserMode": "strict2",
+      "renderMode": "inline",
+      "expectedCategory": "output",
+      "expectation": {
+        "output": "Liquid error (line 1): comparison of Integer with String failed",
+        "outputPattern": null,
+        "errors": {}
+      },
+      "observedCategory": "recovered-error",
+      "actual": "",
+      "semanticResultDigest": "890bf37ad2a4836bd295d702c5131d1009153c62dbdf7f4d7c32e8459e09d212",
+      "reportedErrors": [
+        {
+          "type": "render_error",
+          "message": "comparison of Integer with String failed",
+          "line": 1
+        }
+      ],
+      "referenceObservedCategory": "recovered-error",
+      "referenceActual": "",
+      "referenceReportedErrors": [
+        {
+          "type": "Liquid::ArgumentError",
+          "message": "Liquid error (line 1): comparison of Integer with String failed",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "caseID": "liquid_ruby/specs/liquid_ruby/blank_body_error_handling.yml:268/blank_for_body_shows_error_text_strict2 [error_mode=strict2]/strict2/inline",
+      "sourceDigest": "4971f3e583d056aa92c341ab88b730a31c5ba3351c03b36182ff22a8e54d69f5",
+      "parserMode": "strict2",
+      "renderMode": "inline",
+      "expectedCategory": "output",
+      "expectation": {
+        "output": "Liquid error (line 1): invalid integer",
+        "outputPattern": null,
+        "errors": {}
+      },
+      "observedCategory": "recovered-error",
+      "actual": "",
+      "semanticResultDigest": "8e72ac28be19dcab19a62a882b45b1a2c4abef514d42ab5983782242c1538e04",
       "reportedErrors": [
         {
           "type": "render_error",
@@ -149,7 +242,7 @@
         }
       ],
       "referenceObservedCategory": "recovered-error",
-      "referenceActual": "beforeLiquid error (line 1): invalid integerafter[]",
+      "referenceActual": "",
       "referenceReportedErrors": [
         {
           "type": "Liquid::ArgumentError",

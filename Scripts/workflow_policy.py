@@ -77,7 +77,7 @@ REFERENCE_PREPARATION = '''gem install date --version 3.5.1 --no-document
 gem install time --version 0.4.2 --no-document
 git init "$LIQUID_REFERENCE_PATH"
 git -C "$LIQUID_REFERENCE_PATH" remote add origin https://github.com/Shopify/liquid.git
-git -C "$LIQUID_REFERENCE_PATH" fetch --depth 1 origin 4e39ae4cc3da73921923c0669e0fc84a66b2f696
+git -C "$LIQUID_REFERENCE_PATH" fetch --depth 1 origin 8e5f12483b86a01ec763041c7b240588e64c5058
 git -C "$LIQUID_REFERENCE_PATH" checkout --detach FETCH_HEAD
 '''
 SWIFT_TOOLCHAIN = '''curl -fsSL -o "$RUNNER_TEMP/swift.tar.gz" https://download.swift.org/swift-6.4.2-release/ubuntu2404/swift-6.4.2-RELEASE/swift-6.4.2-RELEASE-ubuntu24.04.tar.gz

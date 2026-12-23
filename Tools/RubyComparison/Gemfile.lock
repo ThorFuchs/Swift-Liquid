@@ -3,7 +3,7 @@ GEM
   specs:
     base64 (0.3.0)
     bigdecimal (4.1.4)
-    liquid (5.14.0)
+    liquid (5.14.1)
       bigdecimal
       strscan (>= 3.1.1)
     strscan (3.2.0)
@@ -16,12 +16,12 @@ PLATFORMS
 
 DEPENDENCIES
   base64 (= 0.3.0)
-  liquid (= 5.14.0)
+  liquid (= 5.14.1)
 
 CHECKSUMS
   base64 (0.3.0) sha256=27337aeabad6ffae05c265c450490628ef3ebd4b67be58257393227588f5a97b
   bigdecimal (4.1.4) sha256=786b23cdc1f7d300c68400d618781cf8c812a5eceb657e7792774569a8cae593
-  liquid (5.14.0) sha256=e1020c2b2ee58c7a4d3bfdc7a331537bd27a783353748bff0bf27c6ac0c17065
+  liquid (5.14.1) sha256=b75119f149a67a667593587119cd6ec19926a198ef714bd49d859768d505d42c
   strscan (3.2.0) sha256=602853681e6952472a74f79f3d50cdaac7dc23bdf658587d9505b8130af2f114
 
 RUBY VERSION

@@ -2354,7 +2354,7 @@
           "y"
         ]
       },
-      "result": "ALiquid error (line 1): cannot select the property ''B",
+      "result": "AB",
       "diagnostics": [
         {
           "message": "cannot select the property ''",
@@ -2414,7 +2414,7 @@
           "y"
         ]
       },
-      "result": "ALiquid error (line 1): cannot select the property ''BALiquid error (line 1): cannot select the property ''B",
+      "result": "ABAB",
       "diagnostics": [
         {
           "message": "cannot select the property ''",
@@ -2532,7 +2532,7 @@
       "tags": [
         "strict2"
       ],
-      "result": "A\nLiquid error (line 3): cannot select the property ''after\nB",
+      "result": "A\nafter\nB",
       "diagnostics": [
         {
           "message": "cannot select the property ''",

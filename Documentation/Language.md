@@ -1,6 +1,6 @@
 # Liquid language contract
 
-The 1.0 target is the open-source Shopify Liquid core, with the pinned 5.14.0
+The 1.0 target is the open-source Shopify Liquid core, with the pinned 5.14.1
 Ruby implementation as a reference. It is separate from Shopify's hosted theme
 objects, tags, and commerce filters. Shopify documents that distinction in
 [Liquid variations](https://shopify.github.io/liquid/basics/variations/).

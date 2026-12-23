@@ -151,7 +151,7 @@ class WorkflowPolicyTests(unittest.TestCase):
         for change in ['ruby', 'pin', 'container', 'command', 'skippable', 'not-required', 'cache', 'evidence']:
             changed = copy.deepcopy(self.document); job = changed['jobs']['reference']
             if change == 'ruby': job['steps'][2]['with']['ruby-version'] = '3.3'
-            elif change == 'pin': job['steps'][3]['run'] = job['steps'][3]['run'].replace('4e39ae4cc3da73921923c0669e0fc84a66b2f696', 'main')
+            elif change == 'pin': job['steps'][3]['run'] = job['steps'][3]['run'].replace('8e5f12483b86a01ec763041c7b240588e64c5058', 'main')
             elif change == 'container': job['container'] = {'image': 'ruby:4.0'}
             elif change == 'command': job['steps'][4]['run'] = 'true'
             elif change == 'skippable': job['if'] = 'false'

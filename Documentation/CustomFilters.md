@@ -91,8 +91,8 @@ These failures remain operational errors in both rendering APIs.
 Throw `LiquidFilterFailure(message)` for an application filter failure that may
 participate in explicit recovery. The raising API throws `LiquidError.rendering`
 with `Filter 'name' failed: message`. `renderWithDiagnostics` applies the existing
-node recovery rules: lax/strict assignments suppress error text, strict2
-assignments emit it, output/echo emit it, and failed assignments retain the old
+node recovery rules: assignments suppress error text in every syntax mode,
+output/echo emit it, and failed assignments retain the old
 value. Diagnostics include the available line and partial name. Error messages
 also respect output capacity.
 

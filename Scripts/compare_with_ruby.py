@@ -38,10 +38,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TOOL = ROOT / 'Tools/RubyComparison'
 RUBY_VERSION = '4.0.1'
-LIQUID_VERSION = '5.14.0'
+LIQUID_VERSION = '5.14.1'
 ENGINES = {
-    'ruby': 'Ruby Liquid 5.14.0 (Ruby 4.0.1, interpreter)',
-    'ruby-yjit': 'Ruby Liquid 5.14.0 (Ruby 4.0.1 + YJIT)',
+    'ruby': 'Ruby Liquid 5.14.1 (Ruby 4.0.1, interpreter)',
+    'ruby-yjit': 'Ruby Liquid 5.14.1 (Ruby 4.0.1 + YJIT)',
     'swift': 'Swift-Liquid (Swift 6.4, release build)',
 }
 METRICS = ['parse_us', 'render_us', 'parse_render_us']
@@ -257,7 +257,7 @@ def compatibility_svg(record):
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="640" height="{height}" viewBox="0 0 640 {height}" role="img" '
              'aria-label="Swift-Liquid compatibility with Ruby Liquid">', STYLE,
              f'<rect class="bg" width="640" height="{height}" rx="6"/>',
-             '<text x="20" y="28" font-size="16" font-weight="600">Compatibility with Shopify Liquid 5.14.0</text>',
+             '<text x="20" y="28" font-size="16" font-weight="600">Compatibility with Shopify Liquid 5.14.1</text>',
              f'<text x="20" y="48" font-size="12" class="muted">{escape(record["caption"])}</text>']
     for index, suite in enumerate(suites):
         y = top + index * row_height
@@ -311,7 +311,7 @@ def compatibility(args):
         'generatedUTC': datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat(),
         'source': review['sourceRevision'],
         'pins': review['pins'],
-        'caption': f"Swift-Liquid {review['sourceRevision']['commit'][:7]} against Shopify/liquid 5.14.0 ({review['pins']['ruby'][:7]}) on Ruby 4.0.1",
+        'caption': f"Swift-Liquid {review['sourceRevision']['commit'][:7]} against Shopify/liquid 5.14.1 ({review['pins']['ruby'][:7]}) on Ruby 4.0.1",
         'suites': [
             {'name': f"Shopify liquid-spec 2.0.0 ({matched + conflicts + skipped:,} variants)", 'total': matched + conflicts + skipped,
              'matched': matched, 'referenceConflicts': conflicts, 'notExecuted': skipped,

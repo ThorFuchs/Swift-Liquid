@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="590" viewBox="0 0 640 590" role="img" aria-label="Swift-Liquid speed relative to Ruby Liquid 5.14.0 (Ruby 4.0.1 + YJIT)">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="590" viewBox="0 0 640 590" role="img" aria-label="Swift-Liquid speed relative to Ruby Liquid 5.14.1 (Ruby 4.0.1 + YJIT)">
 <style>
 text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f2328}
 .muted{fill:#59636e}.grid{stroke:#d1d9e0}.axis{stroke:#59636e}
@@ -8,7 +8,7 @@ text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,san
 .ruby{fill:#656c76}.both{fill:#ff8a73}.parse{fill:#7a2a1c}.skip{fill:#3d444d}.match{fill:#3fb950}.conflict{fill:#d29922}.bg{fill:#0d1117}}
 </style>
 <rect class="bg" width="640" height="590" rx="6"/>
-<text x="20" y="28" font-size="16" font-weight="600">Speed relative to Ruby Liquid 5.14.0 (Ruby 4.0.1 + YJIT)</text>
+<text x="20" y="28" font-size="16" font-weight="600">Speed relative to Ruby Liquid 5.14.1 (Ruby 4.0.1 + YJIT)</text>
 <text x="20" y="48" font-size="12" class="muted">Higher is faster. Same machine, same templates and data, byte-identical output. Log scale.</text>
 <line class="grid" x1="130.0" x2="130.0" y1="66" y2="506"/>
 <text x="130.0" y="522" font-size="11" text-anchor="middle" class="muted">0.5×</text>
@@ -21,63 +21,63 @@ text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,san
 <line class="grid" x1="600.0" x2="600.0" y1="66" y2="506"/>
 <text x="600.0" y="522" font-size="11" text-anchor="middle" class="muted">8×</text>
 <text x="120" y="101" font-size="13" text-anchor="end">blog</text>
-<rect class="parse" x="247.5" y="78" width="108.4" height="13" rx="2"/>
-<text x="360.9" y="89" font-size="11" text-anchor="start">1.9×</text>
-<rect class="swift" x="247.5" y="93" width="105.3" height="13" rx="2"/>
-<text x="357.8" y="104" font-size="11" text-anchor="start">1.9×</text>
-<rect class="both" x="247.5" y="108" width="101.4" height="13" rx="2"/>
-<text x="353.9" y="119" font-size="11" text-anchor="start">1.8×</text>
+<rect class="parse" x="247.5" y="78" width="148.0" height="13" rx="2"/>
+<text x="400.5" y="89" font-size="11" text-anchor="start">2.4×</text>
+<rect class="swift" x="247.5" y="93" width="100.8" height="13" rx="2"/>
+<text x="353.3" y="104" font-size="11" text-anchor="start">1.8×</text>
+<rect class="both" x="247.5" y="108" width="87.1" height="13" rx="2"/>
+<text x="339.6" y="119" font-size="11" text-anchor="start">1.7×</text>
 <text x="120" y="155" font-size="13" text-anchor="end">custom-filter</text>
-<rect class="parse" x="247.5" y="132" width="92.2" height="13" rx="2"/>
-<text x="344.7" y="143" font-size="11" text-anchor="start">1.7×</text>
-<rect class="swift" x="247.5" y="147" width="9.7" height="13" rx="2"/>
-<text x="262.2" y="158" font-size="11" text-anchor="start">1.1×</text>
-<rect class="both" x="247.5" y="162" width="64.1" height="13" rx="2"/>
-<text x="316.6" y="173" font-size="11" text-anchor="start">1.5×</text>
+<rect class="parse" x="247.5" y="132" width="154.1" height="13" rx="2"/>
+<text x="406.6" y="143" font-size="11" text-anchor="start">2.5×</text>
+<rect class="swift" x="247.5" y="147" width="1.0" height="13" rx="2"/>
+<text x="253.2" y="158" font-size="11" text-anchor="start">1.0×</text>
+<rect class="both" x="247.5" y="162" width="99.7" height="13" rx="2"/>
+<text x="352.2" y="173" font-size="11" text-anchor="start">1.8×</text>
 <text x="120" y="209" font-size="13" text-anchor="end">date</text>
-<rect class="parse" x="247.5" y="186" width="82.7" height="13" rx="2"/>
-<text x="335.2" y="197" font-size="11" text-anchor="start">1.6×</text>
-<rect class="swift" x="247.5" y="201" width="180.9" height="13" rx="2"/>
-<text x="433.4" y="212" font-size="11" text-anchor="start">2.9×</text>
-<rect class="both" x="247.5" y="216" width="147.6" height="13" rx="2"/>
-<text x="400.1" y="227" font-size="11" text-anchor="start">2.4×</text>
+<rect class="parse" x="247.5" y="186" width="190.2" height="13" rx="2"/>
+<text x="442.7" y="197" font-size="11" text-anchor="start">3.1×</text>
+<rect class="swift" x="247.5" y="201" width="225.3" height="13" rx="2"/>
+<text x="477.8" y="212" font-size="11" text-anchor="start">3.8×</text>
+<rect class="both" x="247.5" y="216" width="238.3" height="13" rx="2"/>
+<text x="490.8" y="227" font-size="11" text-anchor="start">4.1×</text>
 <text x="120" y="263" font-size="13" text-anchor="end">filter-chain</text>
-<rect class="parse" x="247.5" y="240" width="25.3" height="13" rx="2"/>
-<text x="277.8" y="251" font-size="11" text-anchor="start">1.2×</text>
-<rect class="swift" x="232.1" y="255" width="15.4" height="13" rx="2"/>
-<text x="227.1" y="266" font-size="11" text-anchor="end">0.9×</text>
-<rect class="both" x="247.5" y="270" width="49.1" height="13" rx="2"/>
-<text x="301.6" y="281" font-size="11" text-anchor="start">1.3×</text>
+<rect class="parse" x="247.5" y="240" width="153.2" height="13" rx="2"/>
+<text x="405.7" y="251" font-size="11" text-anchor="start">2.5×</text>
+<rect class="swift" x="247.5" y="255" width="51.2" height="13" rx="2"/>
+<text x="303.7" y="266" font-size="11" text-anchor="start">1.4×</text>
+<rect class="both" x="247.5" y="270" width="110.5" height="13" rx="2"/>
+<text x="363.0" y="281" font-size="11" text-anchor="start">1.9×</text>
 <text x="120" y="317" font-size="13" text-anchor="end">interpolation</text>
-<rect class="parse" x="247.5" y="294" width="55.3" height="13" rx="2"/>
-<text x="307.8" y="305" font-size="11" text-anchor="start">1.4×</text>
-<rect class="swift" x="247.5" y="309" width="13.0" height="13" rx="2"/>
-<text x="265.5" y="320" font-size="11" text-anchor="start">1.1×</text>
-<rect class="both" x="247.5" y="324" width="20.4" height="13" rx="2"/>
-<text x="272.9" y="335" font-size="11" text-anchor="start">1.1×</text>
+<rect class="parse" x="247.5" y="294" width="107.7" height="13" rx="2"/>
+<text x="360.2" y="305" font-size="11" text-anchor="start">1.9×</text>
+<rect class="swift" x="247.5" y="309" width="87.0" height="13" rx="2"/>
+<text x="339.5" y="320" font-size="11" text-anchor="start">1.7×</text>
+<rect class="both" x="247.5" y="324" width="112.5" height="13" rx="2"/>
+<text x="365.0" y="335" font-size="11" text-anchor="start">1.9×</text>
 <text x="120" y="371" font-size="13" text-anchor="end">loop</text>
-<rect class="parse" x="247.5" y="348" width="92.7" height="13" rx="2"/>
-<text x="345.2" y="359" font-size="11" text-anchor="start">1.7×</text>
-<rect class="swift" x="236.1" y="363" width="11.4" height="13" rx="2"/>
-<text x="231.1" y="374" font-size="11" text-anchor="end">0.9×</text>
-<rect class="both" x="247.5" y="378" width="23.0" height="13" rx="2"/>
-<text x="275.5" y="389" font-size="11" text-anchor="start">1.1×</text>
+<rect class="parse" x="247.5" y="348" width="167.7" height="13" rx="2"/>
+<text x="420.2" y="359" font-size="11" text-anchor="start">2.7×</text>
+<rect class="swift" x="247.5" y="363" width="50.8" height="13" rx="2"/>
+<text x="303.3" y="374" font-size="11" text-anchor="start">1.3×</text>
+<rect class="both" x="247.5" y="378" width="130.5" height="13" rx="2"/>
+<text x="383.0" y="389" font-size="11" text-anchor="start">2.2×</text>
 <text x="120" y="425" font-size="13" text-anchor="end">partial</text>
-<rect class="parse" x="247.5" y="402" width="63.4" height="13" rx="2"/>
-<text x="315.9" y="413" font-size="11" text-anchor="start">1.5×</text>
-<rect class="swift" x="247.5" y="417" width="126.8" height="13" rx="2"/>
-<text x="379.3" y="428" font-size="11" text-anchor="start">2.1×</text>
-<rect class="both" x="247.5" y="432" width="154.1" height="13" rx="2"/>
-<text x="406.6" y="443" font-size="11" text-anchor="start">2.5×</text>
+<rect class="parse" x="247.5" y="402" width="156.2" height="13" rx="2"/>
+<text x="408.7" y="413" font-size="11" text-anchor="start">2.5×</text>
+<rect class="swift" x="247.5" y="417" width="200.0" height="13" rx="2"/>
+<text x="452.5" y="428" font-size="11" text-anchor="start">3.3×</text>
+<rect class="both" x="247.5" y="432" width="237.2" height="13" rx="2"/>
+<text x="489.7" y="443" font-size="11" text-anchor="start">4.1×</text>
 <text x="120" y="479" font-size="13" text-anchor="end">table</text>
-<rect class="parse" x="247.5" y="456" width="77.6" height="13" rx="2"/>
-<text x="330.1" y="467" font-size="11" text-anchor="start">1.6×</text>
-<rect class="swift" x="247.5" y="471" width="152.9" height="13" rx="2"/>
-<text x="405.4" y="482" font-size="11" text-anchor="start">2.5×</text>
-<rect class="both" x="247.5" y="486" width="152.6" height="13" rx="2"/>
-<text x="405.1" y="497" font-size="11" text-anchor="start">2.5×</text>
+<rect class="parse" x="247.5" y="456" width="133.1" height="13" rx="2"/>
+<text x="385.6" y="467" font-size="11" text-anchor="start">2.2×</text>
+<rect class="swift" x="247.5" y="471" width="137.9" height="13" rx="2"/>
+<text x="390.4" y="482" font-size="11" text-anchor="start">2.3×</text>
+<rect class="both" x="247.5" y="486" width="110.2" height="13" rx="2"/>
+<text x="362.7" y="497" font-size="11" text-anchor="start">1.9×</text>
 <rect class="parse" x="130" y="534" width="12" height="12" rx="2"/><text x="148" y="544" font-size="12">parse</text>
 <rect class="swift" x="210" y="534" width="12" height="12" rx="2"/><text x="228" y="544" font-size="12">render a parsed template</text>
 <rect class="both" x="410" y="534" width="12" height="12" rx="2"/><text x="428" y="544" font-size="12">parse + render</text>
-<text x="20" y="570" font-size="11" class="muted">Intel(R) Xeon(R) Processor @ 2.30GHz · Ubuntu 24.04.5 LTS · 2026-12-19</text>
+<text x="20" y="570" font-size="11" class="muted">Intel(R) Xeon(R) Processor @ 2.10GHz · Ubuntu 24.04.5 LTS · 2026-12-23</text>
 </svg>

@@ -9,8 +9,8 @@
   },
   "shopifyLiquid": {
     "repository": "https://github.com/Shopify/liquid",
-    "commit": "4e39ae4cc3da73921923c0669e0fc84a66b2f696",
-    "version": "5.14.0",
+    "commit": "8e5f12483b86a01ec763041c7b240588e64c5058",
+    "version": "5.14.1",
     "settings": {
       "timezone": "UTC",
       "lineNumbers": true,
@@ -20,8 +20,8 @@
   "authoredProbes": {
     "path": "Tests/LiquidTests/Fixtures/compatibility_probes.json",
     "cases": 221,
-    "sha256": "da9c0a3171835c9d9144912242f491ad784eba16cdaca09b9ac6aeceabc6e59d",
-    "referenceCommit": "4e39ae4cc3da73921923c0669e0fc84a66b2f696",
+    "sha256": "1fb277f2527a33bfcd3357a22c0706ba88bc115edb9d1062da6c8ab9f7fa3c17",
+    "referenceCommit": "8e5f12483b86a01ec763041c7b240588e64c5058",
     "license": "Apache-2.0",
     "settings": {
       "timezone": "UTC",

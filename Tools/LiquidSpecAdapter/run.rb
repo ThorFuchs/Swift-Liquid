@@ -27,7 +27,7 @@ require_relative 'adapter'
 require_relative 'admission'
 require_relative 'inventory_fixtures'
 require_relative 'safe_runner_spec'
-raise 'Wrong Ruby Liquid version' unless Liquid::VERSION == '5.14.0'
+raise 'Wrong Ruby Liquid version' unless Liquid::VERSION == '5.14.1'
 raise 'Wrong liquid-spec version' unless Liquid::Spec::VERSION == '2.0.0'
 raise 'Only the pinned complete suite selection is supported' unless options[:suites] == LQ1FixtureInventory::SUITES && options[:seed] == 15401
 raise 'A pinned spec checkout is required' unless options[:spec_path]

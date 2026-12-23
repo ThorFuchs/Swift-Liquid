@@ -25,7 +25,7 @@ import uuid
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = Path(__file__).resolve().parent / 'web'
 PINS = {'specPath': '84bf25e0edbca5f7e530574788b0f875ab331f50',
-        'referencePath': '4e39ae4cc3da73921923c0669e0fc84a66b2f696'}
+        'referencePath': '8e5f12483b86a01ec763041c7b240588e64c5058'}
 CONFIG_KEYS = {'specPath', 'referencePath', 'rubyPath', 'gemPath'}
 RUN_ID = re.compile(r'^[0-9]{8}T[0-9]{12}Z-[0-9a-f]{8}$')
 

@@ -43,12 +43,13 @@ the distinction between source, construct and offending-character positions.
 branch parser, while retaining their verified origin and position. Other
 constructs keep their existing context wrappers.
 
-In lax and strict modes an error inside `assign` is recorded while its rendered
-text is suppressed. Strict2 emits its error text. Output variables and `echo`
+In every syntax mode an error inside `assign` is recorded while its rendered
+text is suppressed. Output variables and `echo`
 emit error text; captures and explicit partials retain the same boundaries.
 For `if`, `unless` and `for`, recovered errors carry the block's source line.
-In lax and strict modes, statically blank blocks suppress the error text while
-retaining the diagnostic; strict2 emits it even for a blank block.
+Statically blank blocks suppress the error text while retaining the diagnostic, in
+every syntax mode. Strict2 emitted it until Swift-Liquid 4.0.2, matching Ruby
+Liquid 5.14.0; Ruby Liquid 5.14.1 and Swift-Liquid 4.0.3 suppress it there too.
 Unknown filters with strict filtering record an error without emitting error
 text. Failed assignments leave the previous variable value intact.
 
