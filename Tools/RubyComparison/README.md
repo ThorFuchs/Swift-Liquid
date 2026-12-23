@@ -9,7 +9,7 @@ render byte-identical output. The README charts are generated from its results.
 
 | Piece | Pin |
 | --- | --- |
-| Ruby Liquid | `liquid` 5.14.0 from RubyGems, locked with checksums in [Gemfile.lock](Gemfile.lock); the same release as the conformance reference (`Shopify/liquid@4e39ae4`) |
+| Ruby Liquid | `liquid` 5.14.1 from RubyGems, locked with checksums in [Gemfile.lock](Gemfile.lock); the same release as the conformance reference (`Shopify/liquid@8e5f124`) |
 | Ruby | 4.0.1, measured twice: interpreter (`--disable-yjit`) and YJIT (`--yjit`) |
 | Swift-Liquid | the checked-out commit, release build of [Sources/RubyComparison](Sources/RubyComparison/main.swift), Swift 6.4 |
 | Workloads | [Workloads.json](Workloads.json) and [Fixtures](Fixtures/) (`generate.py` regenerates the JSON data byte for byte) |
