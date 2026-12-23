@@ -682,7 +682,7 @@ private struct SODirectAssembly: SPAssemblyContext {
                     if let enclosing = blocks.indices.last, blocks[enclosing].liquidParent == liquidParent {
                         blocks[enclosing].lastEnd = frame.complete.upperBound
                     }
-                    let blockLocation = location(block.opening, suppressErrorText: mode != .strict2)
+                    let blockLocation = location(block.opening, suppressErrorText: true)
                     let completed = try block.completed(location: blockLocation, budget: &budget)
                     try append(completed)
                 case .ordinary:
@@ -1180,7 +1180,7 @@ private struct SODirectAssembly: SPAssemblyContext {
     }
 
     private mutating func directForHeader(_ payload: SOOwnedPayload, opening: Int) throws -> SODirectLoopState {
-        let blockLocation = location(opening, suppressErrorText: mode != .strict2)
+        let blockLocation = location(opening, suppressErrorText: true)
         var reader = try SOExpressionReader(source: source, payload: payload, mode: mode,
                                             extensionProfile: extensionProfile,
                                             depthLimit: limits.nestingDepth, budget: budget)
@@ -1512,7 +1512,7 @@ private struct SODirectAssembly: SPAssemblyContext {
             let (name, rhs) = try directAssignmentTarget(header, innerLiquid: frame.role == .statement)
             return .assign(variable: name, value: try directExpression(header.child(rhs, source: source), assignmentRHS: true,
                                                                        lexicalOwner: lexicalOwner),
-                           location: RenderLocation(line: source.line(at: position), suppressErrorText: mode != .strict2,
+                           location: RenderLocation(line: source.line(at: position), suppressErrorText: true,
                                                     hasOriginalSource: frame.role != .statement))
         case "echo":
             // Empty echo is an empty string (not an empty output null).

@@ -164,7 +164,8 @@ struct CustomFilterTests {
         #expect(partial.diagnostics.first?.templateName == "card")
         #expect(partial.output.contains(message))
         let strict = try await engine.renderWithDiagnostics(template: "{% assign x = '' | fail %}", syntaxMode: .strict2)
-        #expect(strict.output.contains(message))
+        #expect(strict.output == "")
+        #expect(strict.diagnostics.first?.message == message)
         #expect(try await engine.renderWithDiagnostics(template: "clean").diagnostics.isEmpty)
     }
 

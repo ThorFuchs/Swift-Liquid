@@ -13,7 +13,8 @@ struct BlockRecoveryCompatibilityTests {
             #expect(recovered.diagnostics.count == 1)
             #expect(recovered.diagnostics.first?.message == reason)
             #expect(recovered.diagnostics.first?.line == 2)
-            #expect(recovered.output == (mode == .strict2 ? "before\nLiquid error (line 2): \(reason)after" : "before\nafter"))
+            // Ruby Liquid 5.14.1 hides the error text of a blank tag in every mode, strict2 included.
+            #expect(recovered.output == "before\nafter")
             do { _ = try await engine.render(template: source, syntaxMode: mode); Issue.record("Expected error") }
             catch LiquidError.rendering(let message) { #expect(message == reason) }
             let visible = "{% unless 5 > 'x' %}shown{% endunless %}"
@@ -29,7 +30,7 @@ struct BlockRecoveryCompatibilityTests {
             let result = try await engine.renderWithDiagnostics(template: source, context: ["value": "bad"], syntaxMode: mode)
             #expect(result.diagnostics.first?.message == "invalid integer")
             #expect(result.diagnostics.first?.line == 1)
-            #expect(result.output == (mode == .strict2 ? "Liquid error (line 1): invalid integer" : ""))
+            #expect(result.output == "")
         }
         let task = Task { () async throws -> String in
             withUnsafeCurrentTask { $0?.cancel() }

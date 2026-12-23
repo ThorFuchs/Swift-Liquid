@@ -50,7 +50,7 @@ jobs:
           BUNDLE_GEMFILE="$PWD/Tools/LiquidSpecAdapter/Gemfile" BUNDLE_FROZEN=true bundle install
           git init "$LIQUID_REFERENCE_PATH"
           git -C "$LIQUID_REFERENCE_PATH" remote add origin https://github.com/Shopify/liquid.git
-          git -C "$LIQUID_REFERENCE_PATH" fetch --depth 1 origin 4e39ae4cc3da73921923c0669e0fc84a66b2f696
+          git -C "$LIQUID_REFERENCE_PATH" fetch --depth 1 origin 8e5f12483b86a01ec763041c7b240588e64c5058
           git -C "$LIQUID_REFERENCE_PATH" checkout --detach FETCH_HEAD
           git init "$LIQUID_SPEC_PATH"
           git -C "$LIQUID_SPEC_PATH" remote add origin https://github.com/Shopify/liquid-spec.git

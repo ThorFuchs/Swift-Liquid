@@ -13,7 +13,7 @@ import sys
 from ci import ROOT, environment, swift, source_snapshot, source_revision
 from safe_preparation_evidence import check as check_preparation
 
-PINS = {'spec': '84bf25e0edbca5f7e530574788b0f875ab331f50', 'ruby': '4e39ae4cc3da73921923c0669e0fc84a66b2f696'}
+PINS = {'spec': '84bf25e0edbca5f7e530574788b0f875ab331f50', 'ruby': '8e5f12483b86a01ec763041c7b240588e64c5058'}
 
 
 def main():
