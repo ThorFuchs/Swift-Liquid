@@ -7,7 +7,7 @@ not replace applicable licenses on qualification inputs.
 | --- | --- |
 | RhoePlatform/RhoeLiquid | Source extraction from `9e52492671bc31741932811fe689a86fed76be69`; Apache-2.0. Original LICENSE and NOTICE retained in Licenses/RhoeLiquid. Changed source carries modification notices. |
 | jg-rp/golden-liquid | All 1,098 fixture cases from `65c2f76ea64ef20647c295b000df5fcd9fc471cd`; MIT. Original license and README accompany the corpus. |
-| Shopify/liquid | Reference implementation only, `4e39ae4cc3da73921923c0669e0fc84a66b2f696`, version 5.14.0. No Ruby implementation is included in the distributed runtime. |
+| Shopify/liquid | Reference implementation only, `8e5f12483b86a01ec763041c7b240588e64c5058`, version 5.14.1. No Ruby implementation is included in the distributed runtime. |
 
 The root package has no third-party dependencies. Reference clones and build
 outputs are not distributed. File-level source adaptations and hashes are
@@ -38,7 +38,7 @@ upstream BSD-2-Clause terms. They are never evaluated as Ruby test code.
 
 The optional `Tools/LiquidSpecAdapter` driver uses externally checked out
 [Shopify/liquid-spec](https://github.com/Shopify/liquid-spec/tree/84bf25e0edbca5f7e530574788b0f875ab331f50)
-and [Shopify/liquid](https://github.com/Shopify/liquid/tree/4e39ae4cc3da73921923c0669e0fc84a66b2f696),
+and [Shopify/liquid](https://github.com/Shopify/liquid/tree/8e5f12483b86a01ec763041c7b240588e64c5058),
 both under MIT. The full reference implementations and complete liquid-spec corpus
 remain external. The derived nineteen-case fixture
 `Tests/LiquidTests/Fixtures/R6ExpectedTokenCases.json` includes selected original

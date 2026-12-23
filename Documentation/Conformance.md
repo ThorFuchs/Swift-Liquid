@@ -74,7 +74,9 @@ fails the five expectations; the cases and reproduction were reported in
 [liquid-spec issue #170](https://github.com/Shopify/liquid-spec/issues/170).
 The original verdict and the independent lane remain failed. A separate,
 opt-in `liquid-spec-reviewed` lane requires the same complete raw evidence and
-can report zero **unexpected** failures with five reviewed conflicts. It does
+can report zero **unexpected** failures with eight reviewed conflicts (five against
+Ruby Liquid 5.14.0; since 5.14.1 four of those match and seven stale strict2
+blank-tag expectations fail on Ruby as well). It does
 not count those conflicts or unexecuted cases as passes. Its policy binds exact
 case identities, modes, fixture bytes, observed results, reference results and
 eligibility, and requires reassessment on drift.
@@ -105,7 +107,7 @@ The [case-by-case review](LQ1/UNEXECUTED-CASE-REVIEW.md) records the fixture
 identity and historical adapter boundary for those 425 variants.
 
 Swift-Liquid targets Shopify's open-source Liquid core. The reference is
-Shopify/liquid 5.14.0 at commit `4e39ae4cc3da73921923c0669e0fc84a66b2f696`,
+Shopify/liquid 5.14.1 at commit `8e5f12483b86a01ec763041c7b240588e64c5058` (5.14.0, `4e39ae4`, until Swift-Liquid 4.0.2),
 with Ruby 4.0.1, Date 3.5.1, and Time 0.4.2. Reference runs use UTC, line numbers,
 and each fixture's lax/strict/strict2 metadata.
 

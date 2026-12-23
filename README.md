@@ -302,46 +302,48 @@ same pinned reference and the same templates. Every chart below is generated
 from retained results by [Scripts/compare_with_ruby.py](Scripts/compare_with_ruby.py);
 the [method, workloads and reproduction steps](Tools/RubyComparison/README.md) are in the repository.
 
-![Compatibility with Shopify Liquid 5.14.0: 4,738 of 5,112 liquid-spec variants match, 5 expectations also fail on Ruby, 369 not executed; all 1,098 Golden Liquid cases, 221 probes and 8 benchmark outputs match](Documentation/Images/ruby-comparison-compatibility.svg)
+![Compatibility with Shopify Liquid 5.14.1: 4,735 of 5,112 liquid-spec variants match, 8 expectations also fail on Ruby, 369 not executed; all 1,098 Golden Liquid cases, 221 probes and 8 benchmark outputs match](Documentation/Images/ruby-comparison-compatibility.svg)
 
-On commit `60f0c4c`, 4,738 of 5,112 liquid-spec variants match Ruby Liquid with
-zero unexpected failures. The five remaining expectations fail on Ruby Liquid as
-well ([liquid-spec issue 170](https://github.com/Shopify/liquid-spec/issues/170));
+On commit `4b00f03`, 4,735 of 5,112 liquid-spec variants match Ruby Liquid 5.14.1
+with zero unexpected failures. The eight remaining expectations fail on Ruby Liquid
+as well: one is [liquid-spec issue 170](https://github.com/Shopify/liquid-spec/issues/170),
+seven still expect the strict2 blank-tag error text that Ruby Liquid 5.14.1 removed;
 the 369 variants that need Ruby objects or unsupported parser modes were not
 executed and are not counted as passes. All 1,098 Golden Liquid cases and the 221
 compatibility probes pass, and the pinned Ruby reference confirms every one of
 their expectations. Every benchmark template below renders byte-identical output.
 
-![Speed relative to Ruby Liquid 5.14.0 with YJIT, per workload: parse 1.2 to 1.9 times faster; render 0.91 to 2.9 times; parse plus render 1.1 to 2.5 times faster](Documentation/Images/ruby-comparison-performance.svg)
+![Speed relative to Ruby Liquid 5.14.1 with YJIT, per workload: parse 1.9 to 3.1 times faster; render 1.0 to 3.8 times; parse plus render 1.7 to 4.1 times faster](Documentation/Images/ruby-comparison-performance.svg)
 
 Median microseconds per iteration (lower is faster):
 
 | Workload | Parse: Ruby | Ruby + YJIT | Swift | Render: Ruby | Ruby + YJIT | Swift |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `blog` | 482.8 | 276.6 | 145.9 | 13,221.2 | 6,009.2 | 3,229.6 |
-| `custom-filter` | 25.3 | 12.3 | 7.1 | 7.4 | 3.9 | 3.7 |
-| `date` | 16.4 | 7.6 | 4.7 | 24.0 | 16.1 | 5.5 |
-| `filter-chain` | 15.1 | 7.3 | 6.3 | 7.3 | 3.1 | 3.4 |
-| `interpolation` | 11.2 | 4.9 | 3.5 | 4.3 | 1.9 | 1.8 |
-| `loop` | 46.4 | 17.0 | 9.8 | 20.0 | 5.2 | 5.6 |
-| `partial` | 11.5 | 7.2 | 4.9 | 15.0 | 5.1 | 2.4 |
-| `table` | 116.1 | 60.2 | 38.1 | 16,592.5 | 7,046.9 | 2,860.1 |
+| `blog` | 584.7 | 325.1 | 135.8 | 16,774.2 | 7,275.7 | 4,015.4 |
+| `custom-filter` | 32.4 | 14.8 | 6.0 | 9.2 | 4.4 | 4.4 |
+| `date` | 21.8 | 11.7 | 3.8 | 35.2 | 24.0 | 6.4 |
+| `filter-chain` | 19.7 | 10.8 | 4.4 | 8.3 | 4.4 | 3.3 |
+| `interpolation` | 14.3 | 5.9 | 3.1 | 5.2 | 2.7 | 1.6 |
+| `loop` | 57.9 | 24.7 | 9.2 | 28.3 | 9.1 | 6.7 |
+| `partial` | 17.6 | 11.3 | 4.5 | 14.6 | 9.0 | 2.8 |
+| `table` | 138.7 | 69.2 | 31.6 | 19,475.5 | 8,220.3 | 3,645.2 |
 
-Swift-Liquid parses 1.2–1.9× faster than Ruby with YJIT and 2.3–4.7× faster than
-the Ruby interpreter. Rendering an already parsed template is 2.0–6.3× faster than
-the interpreter and, against YJIT, 1.9–2.9× faster on the large `blog` and `table`
-pages and on `date` and `partial`; `custom-filter` and `interpolation` are level
-(1.1×), `filter-chain` and `loop` slightly slower (0.9×). One-shot parse + render is
-faster than YJIT on every workload (1.1–2.5×).
+Swift-Liquid parses 1.9–3.1× faster than Ruby with YJIT and 3.9–6.3× faster than
+the Ruby interpreter. Rendering an already parsed template is 2.1–5.5× faster than
+the interpreter and, against YJIT, 1.8–3.8× faster on the large `blog` and `table`
+pages and on `date` and `partial`, 1.3–1.7× on `filter-chain`, `interpolation` and
+`loop`; `custom-filter` is level (1.0×). One-shot parse + render is faster than YJIT
+on every workload (1.7–4.1×). On this shared VM Ruby measured slower than in the
+19 December run while Swift moved little, so part of the wider gap is machine noise.
 
-Measured on 19 December 2026 on commit `8c9b805` (the 4.0.0 renderer) on a shared cloud VM (Intel Xeon @ 2.30 GHz, 4 vCPUs,
+Measured on 23 December 2026 on commit `4b00f03` (the 4.0.2 renderer plus the 5.14.1 change) on a shared cloud VM (Intel Xeon @ 2.30 GHz, 4 vCPUs,
 15.7 GiB, Ubuntu 24.04.5 x86_64) with Swift 6.4.2 (release build), Ruby 4.0.1 and
-`liquid` 5.14.0, six alternating rounds of 15 samples per engine. These are
+`liquid` 5.14.1, six alternating rounds of 15 samples per engine. These are
 same-machine ratios, not the controlled release timing described in
 [Performance.md](Documentation/Performance.md). Raw samples, tool versions and
 conformance digests:
-[results.json](Tools/RubyComparison/Results/2026-12-19-linux-x86_64/results.json),
-[compatibility.json](Tools/RubyComparison/Results/2026-12-17-linux-x86_64/compatibility.json).
+[results.json](Tools/RubyComparison/Results/2026-12-23-linux-x86_64/results.json),
+[compatibility.json](Tools/RubyComparison/Results/2026-12-23-linux-x86_64/compatibility.json).
 To reproduce on your own machine, or on a fresh GitHub-hosted runner with the
 manual [Ruby comparison workflow](.github/workflows/ruby-comparison.yml):
 
@@ -377,7 +379,7 @@ maintained by James Prior, contributes all **1,098 cases** from a
 [pinned revision](https://github.com/jg-rp/golden-liquid/tree/65c2f76ea64ef20647c295b000df5fcd9fc471cd).
 The complete fixture bytes, original license, checksum and parser-mode metadata
 are retained. This corpus is separate from
-[Shopify's own upstream tests](https://github.com/Shopify/liquid/tree/4e39ae4cc3da73921923c0669e0fc84a66b2f696/test).
+[Shopify's own upstream tests](https://github.com/Shopify/liquid/tree/8e5f12483b86a01ec763041c7b240588e64c5058/test).
 
 Release qualification also compares authored probes and date grammar behavior
 with pinned Ruby Liquid. Receipts distinguish successful renders, parsed cases,

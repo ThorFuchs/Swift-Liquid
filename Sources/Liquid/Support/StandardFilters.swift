@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Shopify Liquid 5.14.0 StandardFilters public surface.
+// Shopify Liquid 5.14 StandardFilters public surface.
 internal let standardFilterNames: Set<String> = [
     "abs", "append", "at_least", "at_most", "base64_decode", "base64_encode",
     "base64_url_safe_decode", "base64_url_safe_encode", "capitalize", "ceil",

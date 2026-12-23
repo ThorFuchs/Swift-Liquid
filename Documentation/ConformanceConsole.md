@@ -31,7 +31,7 @@ keeps exact historical source identities and failed snapshots.
 
 The console retains `liquid-spec` at
 `84bf25e0edbca5f7e530574788b0f875ab331f50` and Ruby Liquid at
-`4e39ae4cc3da73921923c0669e0fc84a66b2f696`. The official
+`8e5f12483b86a01ec763041c7b240588e64c5058`. The official
 [protocol](https://github.com/Shopify/liquid-spec/blob/84bf25e0edbca5f7e530574788b0f875ab331f50/docs/json-rpc-protocol.md)
 connects engines as subprocesses. There is no dependency on a global Shopify
 testing endpoint. Root products, dependencies, public API and platform floors do

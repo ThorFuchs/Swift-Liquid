@@ -16,7 +16,8 @@ exact source/mode/provenance, literal inventory joins and asset checksums.
 
 Use `LIQUID_SWIFTPM_FLAGS='--jobs 2'` for bounded local non-docs checks. Remove that
 variable entirely for documentation. Reference needs a clean checkout at
-`4e39ae4cc3da73921923c0669e0fc84a66b2f696`; the optional independent lane also needs
+`8e5f12483b86a01ec763041c7b240588e64c5058` (5.14.1); the Drop study lanes stay bound to their recorded
+5.14.0 study pin `4e39ae4cc3da73921923c0669e0fc84a66b2f696`. The optional independent lane also needs
 liquid-spec at `84bf25e0edbca5f7e530574788b0f875ab331f50`. Never repair a retained
 historical reference in place or silently advance a pin. The schema tool retains
 Swift-JSON 1.3.0 at `9517233ef0a3c1b961b738df58fe3ee4081d780c`. Installation tests

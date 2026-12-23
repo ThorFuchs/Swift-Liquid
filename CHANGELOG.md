@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- Reference moves to Ruby Liquid 5.14.1 (`Shopify/liquid@8e5f124`). Behavior change
+  in strict2 only: a recovered error inside a blank tag (`assign`, or an `if`,
+  `unless` or `for` whose body renders nothing) no longer writes its
+  `Liquid error …` text into the output, as in lax and strict. The diagnostic is
+  still recorded and the raising `render` still throws. This follows Ruby
+  Liquid 5.14.1 (3a7aaec), which reverted the strict2 exception of 5.14.0. The
+  5.14.1 tokenizer change for invalid UTF-8 needs no change: Swift strings are
+  valid UTF-8 and the CLI already rejects invalid input bytes (exit 3).
+- `liquid-spec-reviewed` (pin 84bf25e): 4,735 matches and eight reviewed conflicts.
+  The four strict2 blank-tag conflicts now match; seven liquid-spec cases still
+  expect the 5.14.0 strict2 error text and fail on Ruby Liquid 5.14.1 the same
+  way. The Ruby comparison in the README was measured again against 5.14.1.
+
 ## [4.0.2](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.0.2) — 2026-12-21
 
 - Swift-JSON `"1.14.0"..<"3.0.0"`: applications on Swift-JSON 2 can use Swift-Liquid
