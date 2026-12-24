@@ -106,7 +106,7 @@ struct FieldReadInspectionTests {
         #expect(byline.arguments[0].value == .path(LiquidFieldPath("author", .key("name"))))
         #expect(byline.arguments[1].value == .literal(.integer(2)))
         #expect(text(source, byline.range) == "{% render 'byline', name: author.name, size: 2 %}")
-        #expect(result.partialCalls[1].with == LiquidPartialArgument(name: "post", value: .path(LiquidFieldPath("entry")), filters: []))
+        #expect(result.partialCalls[1].with == LiquidPartialArgument(name: "post", value: .path(LiquidFieldPath("entry")), filters: [], valueRead: 1))
         let item = try #require(result.partialCalls[2].for)
         #expect(item.name == "item")
         #expect(item.value == .path(LiquidFieldPath("site", .key("posts"))))
@@ -140,5 +140,68 @@ struct FieldReadInspectionTests {
             #expect(result.reads.allSatisfy { $0.range != nil })
             #expect(result.reads.map(\.role) == [.condition, .condition, .output, .filterArgument])
         }
+    }
+
+    // Thorsten's review cases: conditions, when values and loop bounds are
+    // located inside their own tag, never at an earlier spelling of the path.
+    private func line(_ source: String, _ range: LiquidSourceRange?) -> Int? {
+        guard let range else { return nil }
+        return Array(source.utf8)[..<range.utf8.lowerBound].filter { $0 == 10 }.count + 1
+    }
+
+    @Test func elsifConditionIsLocatedInItsOwnTag() throws {
+        let source = "{% if a %}{% assign t = 1 %}\n{{ t }}\n{% elsif t %}{% endif %}"
+        let reads = try LiquidEngine().inspectFieldReads(template: source).reads.filter { $0.path.root == "t" }
+        #expect(reads.map { line(source, $0.range) } == [2, 3])
+        #expect(reads.map(\.role) == [.output, .condition])
+        #expect(reads.map(\.binding) == [.local(bindingIndices: [0]), .input])
+    }
+
+    @Test func whenValueIsLocatedInItsOwnTag() throws {
+        let source = "{% case a %}{% when 1 %}{% assign t = 1 %}\n{{ t }}\n{% when t, u %}{{ u }}{% endcase %}"
+        let reads = try LiquidEngine().inspectFieldReads(template: source).reads
+        let t = reads.filter { $0.path.root == "t" }
+        #expect(t.map { line(source, $0.range) } == [2, 3])
+        #expect(t.map(\.role) == [.output, .condition])
+        #expect(t.map(\.binding) == [.local(bindingIndices: [0]), .input])
+        // Values sharing one when tag read once, and the body is walked once.
+        #expect(reads.filter { $0.path.root == "u" }.map(\.role) == [.condition, .output])
+    }
+
+    @Test func loopBoundsAndKeywordsStayInTheirTag() throws {
+        let source = "{% for p in posts offset: o limit: l %}{% endfor %}\n{{ o }}{{ l }}"
+        let reads = try LiquidEngine().inspectFieldReads(template: source).reads
+        #expect(reads.map(\.path.description) == ["posts", "o", "l", "o", "l"])
+        #expect(reads.map { line(source, $0.range) } == [1, 1, 1, 2, 2])
+        #expect(reads.map(\.role) == [.loopCollection, .loopBound, .loopBound, .output, .output])
+
+        let keyword = "{% for p in posts reversed %}{% endfor %}\n{{ reversed }}"
+        let read = try #require(LiquidEngine().inspectFieldReads(template: keyword).reads.last)
+        #expect(read.path.description == "reversed")
+        #expect(line(keyword, read.range) == 2)
+        #expect(text(keyword, read.range) == "reversed")
+    }
+
+    @Test func ambiguousSpellingsInOneTagStayUnlocated() throws {
+        // `{% unless %}` with elsif is rewritten to `if not`; the condition is
+        // still located in the unless tag.
+        let source = "{% unless a %}x{% elsif b %}y{% endunless %}"
+        let reads = try LiquidEngine().inspectFieldReads(template: source).reads
+        #expect(reads.map { text(source, $0.range) } == ["a", "b"])
+    }
+
+    @Test func bindingsAndArgumentsPointAtTheirValueRead() throws {
+        let source = """
+        {% assign s = p.items | sort %}{% for i in s %}{% endfor %}{% assign n = 1 %}
+        {% render 'card', entry: post.author, size: 2 %}
+        """
+        let result = try LiquidEngine().inspectFieldReads(template: source)
+        let assign = try #require(result.bindings.first)
+        #expect(assign.valueRead.map { result.reads[$0].path.description } == "p.items")
+        #expect(result.bindings[1].valueRead.map { result.reads[$0].path.description } == "s")
+        #expect(result.bindings[2].valueRead == nil)
+        let arguments = try #require(result.partialCalls.first?.arguments)
+        #expect(arguments[0].valueRead.map { text(source, result.reads[$0].range) } == "post.author")
+        #expect(arguments[1].valueRead == nil)
     }
 }

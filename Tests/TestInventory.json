@@ -530,6 +530,11 @@
     "LiquidTests.FieldReadInspectionTests/partialCallsMapParametersToPaths()": null,
     "LiquidTests.FieldReadInspectionTests/rawCommentsAndLiquidTagsAreHandled()": null,
     "LiquidTests.FieldReadInspectionTests/everySyntaxModeLocatesReads()": null,
+    "LiquidTests.FieldReadInspectionTests/elsifConditionIsLocatedInItsOwnTag()": null,
+    "LiquidTests.FieldReadInspectionTests/whenValueIsLocatedInItsOwnTag()": null,
+    "LiquidTests.FieldReadInspectionTests/loopBoundsAndKeywordsStayInTheirTag()": null,
+    "LiquidTests.FieldReadInspectionTests/ambiguousSpellingsInOneTagStayUnlocated()": null,
+    "LiquidTests.FieldReadInspectionTests/bindingsAndArgumentsPointAtTheirValueRead()": null,
     "LiquidTests.goldenFieldReadsAreLocated()": null
   },
   "quotedReviewedFunctions": [
