@@ -20,6 +20,25 @@
 - Replacing standard filters by name (#87, additive): `LiquidEngine(filters:replacingStandardFilters:...)`
   and the profile parameter of the same name. Unlisted standard names stay rejected; only the written
   spelling is replaced, so `h` stays standard when `escape` is replaced.
+- Filter context (#85, additive): `LiquidFilter(contextual:origin:body:)` and
+  `LiquidFilter.resolving(contextual:body:)` receive `LiquidFilterArguments` and a
+  `LiquidFilterContext` with `value(at:)` (a `LiquidFieldPath` or root plus keys),
+  `prepareExpression(_:)`, `prepareCondition(_:)`, `evaluate(_:binding:)`, `templateName`,
+  `referenceTime`, `limits`, `syntaxMode`, `extensionProfile` and the recorded
+  `inputOrigin`/`argumentOrigins`. Reads and evaluation share the render budget and cannot
+  change the scope; the context is valid only during the call.
+- Custom tags (#86, additive): `LiquidTag.inline` and `LiquidTag.block` create tag definitions
+  for `LiquidExtensionProfile(name:...tags:replacingStandardTags:)`. Markup grammars `.none`,
+  `.arguments`, `.partialReference` (Jekyll-style path with `{{ }}` interpolation and
+  `name=value` parameters) and `.raw`; bodies `.liquid` or `.raw`. `LiquidTagCall` offers the
+  evaluated arguments, the filter context, `renderBody()` and
+  `renderPartial(_:assigning:scope:)` with `.isolated` (like `render`) or `.shared` (like
+  `include`) scope. `include` can be replaced. Inspection adds `customTagNames` and
+  `hasOpaqueTags`. `LiquidTagFailure` recovers like `LiquidFilterFailure`. See
+  [Custom tags](Documentation/CustomTags.md).
+- Opt-in JSON filter (#109, additive): `LiquidFilter.json(named:indentation:)` writes its input
+  as JSON in key order, for consumers such as Jekyll's `jsonify` or a `to_json`. `json` stays
+  a non-standard name.
 
 ## 4.0.3 (unreleased; prepared on `d18b879`)
 

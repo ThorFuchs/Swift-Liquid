@@ -18,7 +18,7 @@ extension Renderer {
         try budget.step()
         let result: LiquidValue
         do {
-            let resolved = try await filter.resolve(value, arguments, LiquidObject(named)) // sync: let resolved: LiquidFilterResult = try synchronousPathReachedSuspension(filter, value, arguments, named)
+            let resolved = try await invokeCustomFilter(filter, syntax: syntax, input: value, arguments: arguments, named: named) // sync: let resolved: LiquidFilterResult = try synchronousPathReachedSuspension(filter, value, arguments, named)
             result = resolved.value
             origins?.customFilterOrigin = filter.declaresOrigins ? resolved.origin : nil // sync:
         } catch {
