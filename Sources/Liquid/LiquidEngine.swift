@@ -471,7 +471,7 @@ public struct LiquidEngine: Sendable {
     private func perform(_ template: LiquidTemplate, context: LiquidObject, templates: [String: LiquidTemplate],
                          recovering: Bool, measurement: Measurement? = nil, locateFailures: Bool = false,
                          hostObjects: [LiquidHostObject] = [], reportMode: Bool = false,
-                         observers: RenderObservers = RenderObservers()) async throws -> (result: LiquidRenderResult, metrics: LiquidRenderMetrics?) {
+                         observers: RenderObservers? = nil) async throws -> (result: LiquidRenderResult, metrics: LiquidRenderMetrics?) {
         try Task.checkCancellation()
         try limits.validate()
         let sourceBytes = try checkSources(template.source, partials: templates.values.lazy.map(\.source))
@@ -493,7 +493,7 @@ public struct LiquidEngine: Sendable {
     private func performSources(_ template: LiquidTemplate, context: LiquidObject, sources: [String: String], resolver: LiquidTemplateNameResolver?,
                                 recovering: Bool, locateFailures: Bool = false, hostObjects: [LiquidHostObject] = [],
                                 measurement: Measurement? = nil, reportMode: Bool = false,
-                                observers: RenderObservers = RenderObservers()) async throws -> (result: LiquidRenderResult, metrics: LiquidRenderMetrics?) {
+                                observers: RenderObservers? = nil) async throws -> (result: LiquidRenderResult, metrics: LiquidRenderMetrics?) {
         try Task.checkCancellation()
         let sourceBytes = try checkSources(template.source, partials: sources.values)
         if reportMode { try validateTemplate(template.ast, limits: limits) }
@@ -508,14 +508,14 @@ public struct LiquidEngine: Sendable {
     // evaluator, recovery collection, output admission and metrics snapshot.
     private func perform(_ ast: ASTNode, context: LiquidObject, loader: TemplateLoader,
                          sourceBytes: Int, recovering: Bool, measurement: Measurement?, locateFailures: Bool = false,
-                         hostObjects: [LiquidHostObject] = [], reportMode: Bool = false, observers: RenderObservers = RenderObservers(),
+                         hostObjects: [LiquidHostObject] = [], reportMode: Bool = false, observers: RenderObservers? = nil,
                          mayCallFilter: Bool? = nil) async throws -> (result: LiquidRenderResult, metrics: LiquidRenderMetrics?) {
         // Only application filters and host objects can suspend. A render that
         // reaches neither takes the generated synchronous path, which produces
         // the same output without the per-call task frames of the async renderer.
         // Origin recording runs on the async path only (its hooks are not in
         // the generated synchronous copy).
-        let synchronous = observers.isEmpty && hostObjects.isEmpty && !(mayCallFilter ?? (!filters.isEmpty
+        let synchronous = observers == nil && hostObjects.isEmpty && !(mayCallFilter ?? (!filters.isEmpty
             && (calledFilterNames(ast).contains { filters[$0] != nil } || loader.mayCallFilter(in: filters))))
         let renderer = Renderer(configuration: .init(strictMode: strictFilters), limits: limits,
             recoveryEnabled: recovering, locateFailures: locateFailures, referenceTime: referenceTime ?? Date(), filters: filters,
@@ -523,11 +523,11 @@ public struct LiquidEngine: Sendable {
         try admit(context, budget: renderer.budget)
         renderer.setTemplateLoader(loader)
         // Read sets reuse origin tracking to resolve loop variables to entries.
-        let recorder = (observers.origins ?? observers.reads.map { _ in LiquidOriginRecording() })
-            .map { OriginRecorder($0, reads: observers.reads) }
+        let recorder = (observers?.origins ?? observers?.reads.map { _ in LiquidOriginRecording() })
+            .map { OriginRecorder($0, reads: observers?.reads) }
         if let recorder { renderer.recordOrigins(recorder) }
-        let sinkWriter = observers.sink.map(SinkWriter.init)
-        renderer.sinkWriter = sinkWriter
+        let sinkWriter = observers?.sink.map(SinkWriter.init)
+        if let sinkWriter { renderer.sinkWriter = sinkWriter }
         var roots = context.entries.map { ($0.key, $0.value.runtimeValue) }
         if !hostObjects.isEmpty {
             var names = Set(context.entries.map { ScalarKey($0.key) })
@@ -616,10 +616,14 @@ public struct LiquidEngine: Sendable {
                     admittedValues: limits.contextValues - renderer.budget.remainingValues)
             }
             try Task.checkCancellation()
+            guard let observers else {
+                return (LiquidRenderResult(output: output, diagnostics: renderer.diagnostics,
+                                           reportIssues: renderer.reportIssues), metrics)
+            }
+            let observed = ObservedRender(origins: observers.origins == nil ? nil : recorder?.finish(output: output),
+                                          reads: recorder?.readSet, outputByteCount: output.utf8.count)
             return (LiquidRenderResult(output: sinkWriter == nil ? output : "", diagnostics: renderer.diagnostics,
-                                       reportIssues: renderer.reportIssues,
-                                       origins: observers.origins == nil ? nil : recorder?.finish(output: output),
-                                       outputByteCount: output.utf8.count, reads: recorder?.readSet), metrics)
+                                       reportIssues: renderer.reportIssues, observed: observed), metrics)
         } catch {
             if reportMode {
                 let written = sinkWriter?.written ?? 0
@@ -642,7 +646,7 @@ public struct LiquidEngine: Sendable {
                               registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode,
                               recovering: Bool, measuring: Bool, reportMode: Bool = false,
                               measurementStart: ContinuousClock.Instant? = nil,
-                              observers: RenderObservers = RenderObservers()) async throws -> (result: LiquidRenderResult, metrics: LiquidRenderMetrics?) {
+                              observers: RenderObservers? = nil) async throws -> (result: LiquidRenderResult, metrics: LiquidRenderMetrics?) {
         let start = measuring ? (measurementStart ?? ContinuousClock().now) : nil
         let prepared = try prepareExact(root, registry: registry, syntaxMode: syntaxMode, measuring: measuring,
                                         captureReportSource: reportMode)
@@ -888,7 +892,7 @@ extension LiquidEngine {
     public func renderReport(_ template: LiquidTemplate, context: LiquidObject = [:],
                              options: LiquidReportOptions = .init()) async throws -> LiquidRenderReport {
         try await renderReport(template, context: context, options: options,
-                               observers: RenderObservers(origins: options.recordOrigins, reads: options.recordReads))
+                               observers: RenderObservers(origins: options.recordOrigins, reads: options.recordReads).active)
     }
 
     /// Renders like ``renderReport(_:context:options:)`` and writes the output
@@ -907,11 +911,11 @@ extension LiquidEngine {
                              options: LiquidReportOptions = .init(),
                              into sink: some LiquidOutputSink) async throws -> LiquidRenderReport {
         try await renderReport(template, context: context, options: options,
-                               observers: RenderObservers(origins: options.recordOrigins, sink: sink, reads: options.recordReads))
+                               observers: RenderObservers(origins: options.recordOrigins, sink: sink, reads: options.recordReads).active)
     }
 
     private func renderReport(_ template: LiquidTemplate, context: LiquidObject,
-                              options: LiquidReportOptions, observers: RenderObservers) async throws -> LiquidRenderReport {
+                              options: LiquidReportOptions, observers: RenderObservers?) async throws -> LiquidRenderReport {
         try Task.checkCancellation()
         guard template.extensionProfile == .standard else {
             throw LiquidOperationFailure(issue: .init(code: .invalidConfiguration, phase: .admission,

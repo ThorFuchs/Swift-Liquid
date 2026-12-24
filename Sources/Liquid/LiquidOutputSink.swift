@@ -48,6 +48,8 @@ internal struct RenderObservers {
     var reads: LiquidReadRecording?
 
     var isEmpty: Bool { origins == nil && sink == nil && reads == nil }
+    /// nil when nothing observes, so plain report renders keep the fast path.
+    var active: RenderObservers? { isEmpty ? nil : self }
 }
 
 /// Writes root-level pieces to the sink and counts the bytes that reached it.
