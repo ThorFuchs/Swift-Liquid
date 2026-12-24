@@ -47,6 +47,10 @@ MACOS_LANES = ['platforms']
 LINUX_LANES = ['native', 'safety', 'installation', 'swift-json-2', 'release-docs']
 LANES = MACOS_LANES + ['docs', 'reference'] + LINUX_LANES
 CI_JOBS = ['qualify', 'docs', 'archive', 'linux', 'reference', 'wasi']
+# Known consumers built against this checkout (Scripts/check_downstream.py); not a correctness gate.
+DOWNSTREAM_PACKAGES = ['content-collections', 'liquid-vapor', 'liquid-hummingbird']
+DOWNSTREAM_PATHS = ['Sources/**', 'Package.swift', 'Package.resolved', 'Scripts/check_downstream.py',
+                    '.github/workflows/downstream.yml']
 # The privileged Pages job's only command: fresh read-only observations of main and the
 # release tag right before deployment. It reads the API only; no source, no artifact.
 PAGES_RECHECK = '''set -euo pipefail
@@ -167,7 +171,8 @@ def validate(document, kind='ci'):
         raise RuntimeError('Workflow defaults must be contents: read')
     jobs = document.get('jobs', {})
     membership = {'ci': set(CI_JOBS) | {'correctness'}, 'benchmarks': {'benchmarks'},
-                  'documentation': {'admit', 'deploy'}, 'ruby-comparison': {'compare'}}
+                  'documentation': {'admit', 'deploy'}, 'ruby-comparison': {'compare'},
+                  'downstream': {'downstream'}}
     demand(kind in membership and set(jobs) == membership[kind], 'Review changed workflow/job membership')
     for name, job in jobs.items():
         allowed = {'name', 'runs-on', 'timeout-minutes', 'steps'}
@@ -177,18 +182,20 @@ def validate(document, kind='ci'):
                         'wasi': {'container', 'env'}, 'correctness': {'needs', 'if'}}[name]
         elif kind in ['benchmarks', 'ruby-comparison']:
             allowed |= {'env'}
+        elif kind == 'downstream':
+            allowed |= {'strategy', 'container', 'env'}
         else:
             allowed |= {'if', 'permissions'}
             if name == 'deploy': allowed |= {'needs', 'environment'}
             if name == 'admit': allowed |= {'outputs'}
         demand(set(job) == allowed, 'Review job defaults, environment, container or execution substitution')
         expected_env = {'DEVELOPER_DIR': '/Applications/Xcode_27.2.app/Contents/Developer', 'PYTHONDONTWRITEBYTECODE': '1'}
-        if kind == 'ci' and name in ['archive', 'linux', 'wasi']: expected_env = {'PYTHONDONTWRITEBYTECODE': '1', 'LIQUID_SWIFTPM_FLAGS': '--jobs 2'}
+        if (kind == 'ci' and name in ['archive', 'linux', 'wasi']) or kind == 'downstream': expected_env = {'PYTHONDONTWRITEBYTECODE': '1', 'LIQUID_SWIFTPM_FLAGS': '--jobs 2'}
         if (kind == 'ci' and name in ['docs', 'reference']) or kind == 'ruby-comparison': expected_env = {'PYTHONDONTWRITEBYTECODE': '1'}
         if 'env' in allowed: demand(job['env'] == expected_env, 'Review compiler/tool/environment substitution')
         privileged = kind == 'documentation' and name == 'deploy'
         expected_runner = 'xcode-27' if kind == 'benchmarks' or (kind == 'ci' and name not in ['correctness', 'linux', 'wasi']) else 'ubuntu-latest'
-        if (kind == 'ci' and name in ['docs', 'archive', 'linux', 'reference', 'wasi']) or kind == 'ruby-comparison': expected_runner = 'ubuntu-24.04'
+        if (kind == 'ci' and name in ['docs', 'archive', 'linux', 'reference', 'wasi']) or kind in ['ruby-comparison', 'downstream']: expected_runner = 'ubuntu-24.04'
         if job.get('runs-on') != expected_runner:
             raise RuntimeError('Only the reviewed GitHub-hosted image labels are permitted')
         steps(job, 'privileged' if privileged else 'read-only')
@@ -319,6 +326,28 @@ def validate(document, kind='ci'):
             'uses': 'actions/upload-artifact@' + PINS['actions/upload-artifact'], 'with': {
                 'name': 'liquid-controlled-benchmarks', 'path': 'Artifacts/benchmark-request.json\nArtifacts/performance/\nArtifacts/matched-performance/\n',
                 'if-no-files-found': 'error', 'retention-days': 30}}, 'Complete measurement preservation required')
+    elif kind == 'downstream':
+        # Consumer builds on Linux; they report breaks and never gate Repository correctness.
+        demand(set(triggers) == {'push', 'pull_request', 'workflow_dispatch'}
+               and triggers['push'] == {'branches': ['main'], 'paths': DOWNSTREAM_PATHS}
+               and triggers['pull_request'] == {'paths': DOWNSTREAM_PATHS} and triggers['workflow_dispatch'] is None,
+               'Downstream triggers changed')
+        j = jobs['downstream']
+        demand(j.get('name') == 'Downstream / ${{ matrix.package }}' and 'if' not in j and 'needs' not in j
+               and j.get('container') == {'image': LINUX_IMAGE}, 'Downstream job identity, ordering or image changed')
+        demand(j.get('strategy') == {'fail-fast': False, 'matrix': {'package': DOWNSTREAM_PACKAGES}},
+               'Every known downstream package required')
+        demand(j['steps'] == [HOST_GUARD,
+            {'uses': 'actions/checkout@' + PINS['actions/checkout'], 'with': {'persist-credentials': False}},
+            {'name': 'Install Linux qualification tools', 'run': LINUX_TOOLS},
+            {'name': 'Build and test the downstream package', 'run': "python3 -B Scripts/check_downstream.py '${{ matrix.package }}'"},
+            {'name': 'Retain downstream evidence', 'if': 'always()', 'uses': 'actions/upload-artifact@' + PINS['actions/upload-artifact'],
+             'with': {'name': 'liquid-downstream-${{ matrix.package }}', 'path': 'Artifacts/downstream-${{ matrix.package }}/',
+                      'if-no-files-found': 'error', 'retention-days': 30}}],
+            'Downstream has a closed uncached action/command/evidence graph')
+        demand(document['concurrency'] == {'group': 'liquid-${{ github.workflow }}-${{ github.ref }}', 'cancel-in-progress': True},
+               'Downstream cancellation policy changed')
+        demand(not any(word in serialized for word in ['deploy-pages', 'github.token']), 'Downstream cannot publish or receive an API token')
     elif kind == 'ruby-comparison':
         # Manual, read-only comparison on one hosted Linux VM; it never gates correctness.
         manual_inputs(triggers, ['machine_label'])
@@ -379,7 +408,7 @@ def validate(document, kind='ci'):
 def audit(path):
     root = Path(path).parent
     expected = {'ci.yml': 'ci', 'benchmarks.yml': 'benchmarks', 'documentation.yml': 'documentation',
-                'ruby-comparison.yml': 'ruby-comparison'}
+                'ruby-comparison.yml': 'ruby-comparison', 'downstream.yml': 'downstream'}
     demand({p.name for p in root.iterdir() if p.is_file()} == set(expected), 'Review the complete workflow closure')
     demand(not any(p.is_symlink() or not p.is_file() for p in root.iterdir()), 'Only declared regular workflow files permitted')
     return {name: validate(load_yaml((root / name).read_text()), kind) for name, kind in expected.items()}

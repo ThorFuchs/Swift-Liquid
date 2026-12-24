@@ -39,6 +39,11 @@
 - Opt-in JSON filter (#109, additive): `LiquidFilter.json(named:indentation:)` writes its input
   as JSON in key order, for consumers such as Jekyll's `jsonify` or a `to_json`. `json` stays
   a non-standard name.
+- Downstream check (#118, CI only): the `Downstream packages` workflow builds and tests
+  Swift-Content-Collections, Swift-Liquid-Vapor and Swift-Liquid-Hummingbird at reviewed
+  commits against the current checkout (`Scripts/check_downstream.py`, Linux). It runs on main
+  and on pull requests that touch the sources or manifest, and blocks the release checklist,
+  not the pull request.
 
 ## 4.0.3 (unreleased; prepared on `d18b879`)
 
