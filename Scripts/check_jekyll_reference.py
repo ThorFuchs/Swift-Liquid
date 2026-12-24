@@ -25,6 +25,7 @@ TOOL = ROOT / 'Tools/JekyllReference'
 FIXTURES = ROOT / 'Tests/LiquidJekyllTests/Fixtures'
 MANIFEST = FIXTURES / 'JekyllReference.json'
 ENVIRONMENTS = ['jekyll-4.4.1', 'github-pages-233']
+MARKDOWN = 'markdownify-github-pages-233'
 
 
 def sha256(path):
@@ -35,17 +36,28 @@ def outcome(case):
     return case['output'] if 'output' in case else {'error': case['error']}
 
 
+def bundle_environment(environment, bundle_path):
+    return dict(os.environ, LANG='C.UTF-8', LC_ALL='C.UTF-8', TZ='UTC',
+                BUNDLE_GEMFILE=str(TOOL / f'{environment}.gemfile'),
+                BUNDLE_PATH=str(bundle_path), BUNDLE_FROZEN='true')
+
+
 def render(environment, bundle_path, output):
-    env = dict(os.environ, LANG='C.UTF-8', LC_ALL='C.UTF-8', TZ='UTC',
-               BUNDLE_GEMFILE=str(TOOL / f'{environment}.gemfile'),
-               BUNDLE_PATH=str(bundle_path), BUNDLE_FROZEN='true')
+    env = bundle_environment(environment, bundle_path)
     subprocess.run(['bundle', 'install', '--quiet'], env=env, check=True, cwd=TOOL)
     subprocess.run(['bundle', 'exec', 'ruby', '-W0', str(TOOL / 'generate.rb'), environment,
                     str(TOOL / 'Cases.json'), str(output)], env=env, check=True, cwd=TOOL)
 
 
-def manifest(outputs):
+def render_markdown(bundle_path, output):
+    env = bundle_environment('github-pages-233', bundle_path)
+    subprocess.run(['bundle', 'exec', 'ruby', '-W0', str(TOOL / 'generate_markdown.rb'), str(output)],
+                   env=env, check=True, cwd=TOOL)
+
+
+def manifest(outputs, markdown):
     documents = {name: json.loads(path.read_text()) for name, path in outputs.items()}
+    markdown_document = json.loads(markdown.read_text())
     first, second = (documents[name] for name in ENVIRONMENTS)
     second_cases = {case['name']: case for case in second['cases']}
     delta = [case['name'] for case in first['cases']
@@ -62,6 +74,14 @@ def manifest(outputs):
                 'cases': len(documents[name]['cases']),
                 'errorCases': sorted(case['name'] for case in documents[name]['cases'] if 'error' in case),
             } for name, path in outputs.items()
+        },
+        'markdownify': {
+            'file': f'{MARKDOWN}.json',
+            'sha256': sha256(markdown),
+            'environment': markdown_document['environment'],
+            'sources': markdown_document['sources'],
+            'cases': len(markdown_document['cases']),
+            'rougeLexerNames': len(markdown_document['rougeLexerNames']),
         },
         'githubPagesDelta': {
             'description': f'Cases whose outcome differs between {ENVIRONMENTS[0]} and {ENVIRONMENTS[1]}.',
@@ -87,18 +107,21 @@ def main():
         outputs = {name: output / f'{name}.json' for name in ENVIRONMENTS}
         for name, path in outputs.items():
             render(name, bundle_path, path)
-        expected_manifest = json.dumps(manifest(outputs), indent=2, ensure_ascii=False) + '\n'
+        markdown = output / f'{MARKDOWN}.json'
+        render_markdown(bundle_path, markdown)
+        expected_manifest = json.dumps(manifest(outputs, markdown), indent=2, ensure_ascii=False) + '\n'
+        files = dict(outputs, **{MARKDOWN: markdown})
 
         if args.write:
             FIXTURES.mkdir(parents=True, exist_ok=True)
-            for name, path in outputs.items():
+            for name, path in files.items():
                 (FIXTURES / path.name).write_bytes(path.read_bytes())
             MANIFEST.write_text(expected_manifest)
-            print(f'Wrote {len(outputs)} fixtures and {MANIFEST.relative_to(ROOT)}')
+            print(f'Wrote {len(files)} fixtures and {MANIFEST.relative_to(ROOT)}')
             return 0
 
         failures = []
-        for name, path in outputs.items():
+        for name, path in files.items():
             committed = FIXTURES / path.name
             if not committed.exists():
                 failures.append(f'missing {committed.relative_to(ROOT)}')
@@ -110,7 +133,7 @@ def main():
             print(f'error: {failure}', file=sys.stderr)
         if failures:
             return 1
-        counts = ', '.join(f'{name}: {len(json.loads(path.read_text())["cases"])} cases' for name, path in outputs.items())
+        counts = ', '.join(f'{name}: {len(json.loads(path.read_text())["cases"])} cases' for name, path in files.items())
         print(f'Jekyll reference fixtures reproduce byte for byte ({counts})')
         return 0
 

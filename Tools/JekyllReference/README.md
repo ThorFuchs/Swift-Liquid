@@ -12,6 +12,8 @@ work package WP10). The outputs are the fixtures in
 | `Cases.json` | The case catalog: template, `page` fields, extra top-level `data` |
 | `site/` | The site every case runs in: includes, posts, pages, data |
 | `generate.rb` | Renders the catalog in one environment and writes a fixture file |
+| `markdown/` | cmark-gfm's `spec.txt` and `extensions.txt` (CC BY-SA 4.0), the Markdown inputs |
+| `generate_markdown.rb` | Renders those 702 examples through `CommonMarkGhPages` and lists the language names Rouge resolves |
 
 ## Run
 
@@ -21,7 +23,7 @@ Ruby 3.3 and Bundler are required. Gems are installed outside the repository:
 python3 Scripts/ci.py --lane jekyll-reference --bundle-path ~/.cache/liquid-jekyll-bundle
 ```
 
-The lane regenerates both fixture files and the manifest
+The lane regenerates the three fixture files and the manifest
 (`JekyllReference.json`) and fails unless they match the committed bytes. After
 changing the catalog, the site or a lockfile, regenerate them:
 

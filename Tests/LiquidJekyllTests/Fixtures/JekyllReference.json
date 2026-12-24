@@ -82,6 +82,41 @@
       ]
     }
   },
+  "markdownify": {
+    "file": "markdownify-github-pages-233.json",
+    "sha256": "48b754bb7cd5951c9d8913416ac33f72a56beba88787ca693da11ae611f8e210",
+    "environment": {
+      "name": "github-pages-233",
+      "ruby": "3.3.6",
+      "gems": {
+        "jekyll": "3.10.0",
+        "commonmarker": "0.23.12",
+        "jekyll-commonmark": "1.4.0",
+        "jekyll-commonmark-ghpages": "0.5.1",
+        "rouge": "3.30.0"
+      },
+      "configuration": {
+        "commonmark": {
+          "extensions": [
+            "table",
+            "strikethrough",
+            "autolink",
+            "tagfilter"
+          ],
+          "options": [
+            "unsafe",
+            "footnotes"
+          ]
+        }
+      }
+    },
+    "sources": {
+      "Tools/JekyllReference/markdown/spec.txt": "7d8e5814befec287ac116786d81ff14e0adc9b13295b4494649e995408fd871c",
+      "Tools/JekyllReference/markdown/extensions.txt": "a2a45e98be9fca95f564f927265a0f63beea6cae5369d1cf4bde44caa51b2a3a"
+    },
+    "cases": 702,
+    "rougeLexerNames": 364
+  },
   "githubPagesDelta": {
     "description": "Cases whose outcome differs between jekyll-4.4.1 and github-pages-233.",
     "cases": [

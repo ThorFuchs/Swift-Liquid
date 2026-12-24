@@ -1,0 +1,3911 @@
+{
+  "generator": "Tools/JekyllReference/generate_markdown.rb",
+  "environment": {
+    "name": "github-pages-233",
+    "ruby": "3.3.6",
+    "gems": {
+      "jekyll": "3.10.0",
+      "commonmarker": "0.23.12",
+      "jekyll-commonmark": "1.4.0",
+      "jekyll-commonmark-ghpages": "0.5.1",
+      "rouge": "3.30.0"
+    },
+    "configuration": {
+      "commonmark": {
+        "extensions": [
+          "table",
+          "strikethrough",
+          "autolink",
+          "tagfilter"
+        ],
+        "options": [
+          "unsafe",
+          "footnotes"
+        ]
+      }
+    }
+  },
+  "sources": {
+    "Tools/JekyllReference/markdown/spec.txt": "7d8e5814befec287ac116786d81ff14e0adc9b13295b4494649e995408fd871c",
+    "Tools/JekyllReference/markdown/extensions.txt": "a2a45e98be9fca95f564f927265a0f63beea6cae5369d1cf4bde44caa51b2a3a"
+  },
+  "license": "Markdown inputs from the cmark-gfm test suite (CommonMark Spec), CC BY-SA 4.0; see Tools/JekyllReference/markdown/LICENSE. Outputs of commonmarker, jekyll-commonmark-ghpages and Rouge (MIT).",
+  "rougeLexerNames": [
+    "abap",
+    "actionscript",
+    "ada",
+    "apache",
+    "apex",
+    "apib",
+    "apiblueprint",
+    "applescript",
+    "armasm",
+    "as",
+    "as3",
+    "aug",
+    "augeas",
+    "awk",
+    "bash",
+    "bat",
+    "batch",
+    "batchfile",
+    "bbcbasic",
+    "behat",
+    "bib",
+    "bibtex",
+    "biml",
+    "bpf",
+    "brainfuck",
+    "brightscript",
+    "brs",
+    "bs",
+    "bsdmake",
+    "bsl",
+    "c",
+    "c#",
+    "c++",
+    "ceylon",
+    "cfc",
+    "cfscript",
+    "cl",
+    "clean",
+    "clj",
+    "cljs",
+    "clojure",
+    "cmake",
+    "cmhg",
+    "cmm",
+    "coffee",
+    "coffee-script",
+    "coffeescript",
+    "common-lisp",
+    "common_lisp",
+    "conf",
+    "config",
+    "configuration",
+    "console",
+    "coq",
+    "cpp",
+    "cr",
+    "crystal",
+    "cs",
+    "csharp",
+    "css",
+    "csvs",
+    "cucumber",
+    "cuda",
+    "cypher",
+    "cython",
+    "d",
+    "dafny",
+    "dart",
+    "datastudio",
+    "diff",
+    "digdag",
+    "django",
+    "dlang",
+    "docker",
+    "dockerfile",
+    "dosbatch",
+    "dot",
+    "e-mail",
+    "ecl",
+    "eex",
+    "eiffel",
+    "elisp",
+    "elixir",
+    "elm",
+    "emacs-lisp",
+    "email",
+    "eml",
+    "epp",
+    "eps",
+    "erb",
+    "erl",
+    "erlang",
+    "eruby",
+    "esc",
+    "escape",
+    "ex",
+    "exs",
+    "factor",
+    "fea",
+    "ff",
+    "fluent",
+    "fortran",
+    "freefem",
+    "fsharp",
+    "ftl",
+    "gd",
+    "gdscript",
+    "ghc-cmm",
+    "ghc-core",
+    "gherkin",
+    "glsl",
+    "gnumake",
+    "go",
+    "golang",
+    "gradle",
+    "graphql",
+    "groovy",
+    "hack",
+    "haml",
+    "handlebars",
+    "haskell",
+    "haxe",
+    "hbs",
+    "hcl",
+    "heex",
+    "hh",
+    "hlsl",
+    "hocon",
+    "hql",
+    "hs",
+    "html",
+    "http",
+    "hx",
+    "hy",
+    "hylang",
+    "idlang",
+    "idr",
+    "idris",
+    "igorpro",
+    "ini",
+    "io",
+    "irb",
+    "irb_output",
+    "isa",
+    "isabelle",
+    "isbl",
+    "j",
+    "janet",
+    "java",
+    "javascript",
+    "jdn",
+    "jinja",
+    "jl",
+    "js",
+    "jsl",
+    "json",
+    "json-doc",
+    "jsonc",
+    "jsonnet",
+    "jsp",
+    "jsx",
+    "julia",
+    "kdb+",
+    "kotlin",
+    "ksh",
+    "lasso",
+    "lassoscript",
+    "latex",
+    "lean",
+    "leex",
+    "lhaskell",
+    "lhs",
+    "liquid",
+    "lisp",
+    "litcoffee",
+    "literate_coffeescript",
+    "literate_haskell",
+    "lithaskell",
+    "livescript",
+    "llvm",
+    "ls",
+    "lua",
+    "lustre",
+    "lutin",
+    "m",
+    "m68k",
+    "magik",
+    "make",
+    "makefile",
+    "markdown",
+    "mason",
+    "mathematica",
+    "matlab",
+    "md",
+    "meson",
+    "mf",
+    "microsoftshell",
+    "minizinc",
+    "mkd",
+    "ml",
+    "moon",
+    "moonscript",
+    "mosel",
+    "msgtrans",
+    "msshell",
+    "mustache",
+    "mxml",
+    "nasm",
+    "nes",
+    "nesasm",
+    "nginx",
+    "nial",
+    "nim",
+    "nimrod",
+    "nix",
+    "nixos",
+    "obj-c",
+    "obj-c++",
+    "obj-cpp",
+    "obj_c",
+    "obj_c++",
+    "obj_cpp",
+    "objc",
+    "objc++",
+    "objcpp",
+    "objective_c",
+    "objective_cpp",
+    "objectivec",
+    "objectivec++",
+    "objectivecpp",
+    "ocaml",
+    "ocl",
+    "openedge",
+    "opentype",
+    "opentype_feature_file",
+    "opentypefeature",
+    "pascal",
+    "patch",
+    "perl",
+    "php",
+    "php3",
+    "php4",
+    "php5",
+    "pl",
+    "plaintext",
+    "plist",
+    "plsql",
+    "pony",
+    "posh",
+    "postscr",
+    "postscript",
+    "powershell",
+    "pp",
+    "praat",
+    "prolog",
+    "prometheus",
+    "properties",
+    "proto",
+    "protobuf",
+    "pry",
+    "ps",
+    "puppet",
+    "py",
+    "pyrex",
+    "python",
+    "pyx",
+    "q",
+    "qml",
+    "r",
+    "racket",
+    "rb",
+    "react",
+    "realbasic",
+    "reasonml",
+    "rego",
+    "rescript",
+    "rhtml",
+    "robot",
+    "robot-framework",
+    "robot_framework",
+    "rs",
+    "rs,ignore",
+    "rs,no_run",
+    "rs,should_panic",
+    "ruby",
+    "rust",
+    "rust,ignore",
+    "rust,no_run",
+    "rust,should_panic",
+    "s",
+    "sas",
+    "sass",
+    "scala",
+    "scheme",
+    "scss",
+    "sed",
+    "sh",
+    "shell",
+    "shell-session",
+    "shell_session",
+    "sieve",
+    "slice",
+    "slim",
+    "smalltalk",
+    "smarty",
+    "sml",
+    "solidity",
+    "sparql",
+    "sqf",
+    "sql",
+    "squeak",
+    "ssh",
+    "st",
+    "stan",
+    "stata",
+    "supercollider",
+    "swift",
+    "systemd",
+    "syzlang",
+    "syzprog",
+    "tap",
+    "tcl",
+    "terminal",
+    "terraform",
+    "tex",
+    "text",
+    "tf",
+    "toml",
+    "ts",
+    "tsx",
+    "ttcn3",
+    "tulip",
+    "turtle",
+    "twig",
+    "typescript",
+    "udiff",
+    "unit-file",
+    "vala",
+    "varnish",
+    "varnishconf",
+    "vb",
+    "vcl",
+    "velocity",
+    "verilog",
+    "vhdl",
+    "vim",
+    "viml",
+    "vimscript",
+    "visualbasic",
+    "vue",
+    "vuejs",
+    "winbatch",
+    "wl",
+    "wollok",
+    "xml",
+    "xojo",
+    "xpath",
+    "xquery",
+    "yaml",
+    "yang",
+    "yml",
+    "zig",
+    "zir",
+    "zsh"
+  ],
+  "cases": [
+    {
+      "name": "spec/1",
+      "markdown": "\tfoo\tbaz\t\tbim\n",
+      "output": "<pre><code>foo\tbaz\t\tbim\n</code></pre>"
+    },
+    {
+      "name": "spec/2",
+      "markdown": "  \tfoo\tbaz\t\tbim\n",
+      "output": "<pre><code>foo\tbaz\t\tbim\n</code></pre>"
+    },
+    {
+      "name": "spec/3",
+      "markdown": "    a\ta\n    ὐ\ta\n",
+      "output": "<pre><code>a\ta\nὐ\ta\n</code></pre>"
+    },
+    {
+      "name": "spec/4",
+      "markdown": "  - foo\n\n\tbar\n",
+      "output": "<ul>\n<li>\n<p>foo</p>\n<p>bar</p>\n</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/5",
+      "markdown": "- foo\n\n\t\tbar\n",
+      "output": "<ul>\n<li>\n<p>foo</p>\n<pre><code>  bar\n</code></pre></li>\n</ul>\n"
+    },
+    {
+      "name": "spec/6",
+      "markdown": ">\t\tfoo\n",
+      "output": "<blockquote>\n<pre><code>  foo\n</code></pre></blockquote>\n"
+    },
+    {
+      "name": "spec/7",
+      "markdown": "-\t\tfoo\n",
+      "output": "<ul>\n<li><pre><code>  foo\n</code></pre></li>\n</ul>\n"
+    },
+    {
+      "name": "spec/8",
+      "markdown": "    foo\n\tbar\n",
+      "output": "<pre><code>foo\nbar\n</code></pre>"
+    },
+    {
+      "name": "spec/9",
+      "markdown": " - foo\n   - bar\n\t - baz\n",
+      "output": "<ul>\n<li>foo\n<ul>\n<li>bar\n<ul>\n<li>baz</li>\n</ul>\n</li>\n</ul>\n</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/10",
+      "markdown": "#\tFoo\n",
+      "output": "<h1 id=\"foo\">Foo</h1>\n"
+    },
+    {
+      "name": "spec/11",
+      "markdown": "*\t*\t*\t\n",
+      "output": "<hr />\n"
+    },
+    {
+      "name": "spec/12",
+      "markdown": "- `one\n- two`\n",
+      "output": "<ul>\n<li>`one</li>\n<li>two`</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/13",
+      "markdown": "***\n---\n___\n",
+      "output": "<hr />\n<hr />\n<hr />\n"
+    },
+    {
+      "name": "spec/14",
+      "markdown": "+++\n",
+      "output": "<p>+++</p>\n"
+    },
+    {
+      "name": "spec/15",
+      "markdown": "===\n",
+      "output": "<p>===</p>\n"
+    },
+    {
+      "name": "spec/16",
+      "markdown": "--\n**\n__\n",
+      "output": "<p>--\n**\n__</p>\n"
+    },
+    {
+      "name": "spec/17",
+      "markdown": " ***\n  ***\n   ***\n",
+      "output": "<hr />\n<hr />\n<hr />\n"
+    },
+    {
+      "name": "spec/18",
+      "markdown": "    ***\n",
+      "output": "<pre><code>***\n</code></pre>"
+    },
+    {
+      "name": "spec/19",
+      "markdown": "Foo\n    ***\n",
+      "output": "<p>Foo\n***</p>\n"
+    },
+    {
+      "name": "spec/20",
+      "markdown": "_____________________________________\n",
+      "output": "<hr />\n"
+    },
+    {
+      "name": "spec/21",
+      "markdown": " - - -\n",
+      "output": "<hr />\n"
+    },
+    {
+      "name": "spec/22",
+      "markdown": " **  * ** * ** * **\n",
+      "output": "<hr />\n"
+    },
+    {
+      "name": "spec/23",
+      "markdown": "-     -      -      -\n",
+      "output": "<hr />\n"
+    },
+    {
+      "name": "spec/24",
+      "markdown": "- - - -    \n",
+      "output": "<hr />\n"
+    },
+    {
+      "name": "spec/25",
+      "markdown": "_ _ _ _ a\n\na------\n\n---a---\n",
+      "output": "<p>_ _ _ _ a</p>\n<p>a------</p>\n<p>---a---</p>\n"
+    },
+    {
+      "name": "spec/26",
+      "markdown": " *-*\n",
+      "output": "<p><em>-</em></p>\n"
+    },
+    {
+      "name": "spec/27",
+      "markdown": "- foo\n***\n- bar\n",
+      "output": "<ul>\n<li>foo</li>\n</ul>\n<hr />\n<ul>\n<li>bar</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/28",
+      "markdown": "Foo\n***\nbar\n",
+      "output": "<p>Foo</p>\n<hr />\n<p>bar</p>\n"
+    },
+    {
+      "name": "spec/29",
+      "markdown": "Foo\n---\nbar\n",
+      "output": "<h2 id=\"foo\">Foo</h2>\n<p>bar</p>\n"
+    },
+    {
+      "name": "spec/30",
+      "markdown": "* Foo\n* * *\n* Bar\n",
+      "output": "<ul>\n<li>Foo</li>\n</ul>\n<hr />\n<ul>\n<li>Bar</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/31",
+      "markdown": "- Foo\n- * * *\n",
+      "output": "<ul>\n<li>Foo</li>\n<li>\n<hr />\n</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/32",
+      "markdown": "# foo\n## foo\n### foo\n#### foo\n##### foo\n###### foo\n",
+      "output": "<h1 id=\"foo\">foo</h1>\n<h2 id=\"foo-1\">foo</h2>\n<h3 id=\"foo-2\">foo</h3>\n<h4 id=\"foo-3\">foo</h4>\n<h5 id=\"foo-4\">foo</h5>\n<h6 id=\"foo-5\">foo</h6>\n"
+    },
+    {
+      "name": "spec/33",
+      "markdown": "####### foo\n",
+      "output": "<p>####### foo</p>\n"
+    },
+    {
+      "name": "spec/34",
+      "markdown": "#5 bolt\n\n#hashtag\n",
+      "output": "<p>#5 bolt</p>\n<p>#hashtag</p>\n"
+    },
+    {
+      "name": "spec/35",
+      "markdown": "\\## foo\n",
+      "output": "<p>## foo</p>\n"
+    },
+    {
+      "name": "spec/36",
+      "markdown": "# foo *bar* \\*baz\\*\n",
+      "output": "<h1 id=\"foo-embarem-baz\">foo <em>bar</em> *baz*</h1>\n"
+    },
+    {
+      "name": "spec/37",
+      "markdown": "#                  foo                     \n",
+      "output": "<h1 id=\"foo\">foo</h1>\n"
+    },
+    {
+      "name": "spec/38",
+      "markdown": " ### foo\n  ## foo\n   # foo\n",
+      "output": "<h3 id=\"foo\">foo</h3>\n<h2 id=\"foo-1\">foo</h2>\n<h1 id=\"foo-2\">foo</h1>\n"
+    },
+    {
+      "name": "spec/39",
+      "markdown": "    # foo\n",
+      "output": "<pre><code># foo\n</code></pre>"
+    },
+    {
+      "name": "spec/40",
+      "markdown": "foo\n    # bar\n",
+      "output": "<p>foo\n# bar</p>\n"
+    },
+    {
+      "name": "spec/41",
+      "markdown": "## foo ##\n  ###   bar    ###\n",
+      "output": "<h2 id=\"foo\">foo</h2>\n<h3 id=\"bar\">bar</h3>\n"
+    },
+    {
+      "name": "spec/42",
+      "markdown": "# foo ##################################\n##### foo ##\n",
+      "output": "<h1 id=\"foo\">foo</h1>\n<h5 id=\"foo-1\">foo</h5>\n"
+    },
+    {
+      "name": "spec/43",
+      "markdown": "### foo ###     \n",
+      "output": "<h3 id=\"foo\">foo</h3>\n"
+    },
+    {
+      "name": "spec/44",
+      "markdown": "### foo ### b\n",
+      "output": "<h3 id=\"foo--b\">foo ### b</h3>\n"
+    },
+    {
+      "name": "spec/45",
+      "markdown": "# foo#\n",
+      "output": "<h1 id=\"foo\">foo#</h1>\n"
+    },
+    {
+      "name": "spec/46",
+      "markdown": "### foo \\###\n## foo #\\##\n# foo \\#\n",
+      "output": "<h3 id=\"foo-\">foo ###</h3>\n<h2 id=\"foo--1\">foo ###</h2>\n<h1 id=\"foo--2\">foo #</h1>\n"
+    },
+    {
+      "name": "spec/47",
+      "markdown": "****\n## foo\n****\n",
+      "output": "<hr />\n<h2 id=\"foo\">foo</h2>\n<hr />\n"
+    },
+    {
+      "name": "spec/48",
+      "markdown": "Foo bar\n# baz\nBar foo\n",
+      "output": "<p>Foo bar</p>\n<h1 id=\"baz\">baz</h1>\n<p>Bar foo</p>\n"
+    },
+    {
+      "name": "spec/49",
+      "markdown": "## \n#\n### ###\n",
+      "output": "<h2 id=\"section\"></h2>\n<h1 id=\"section-1\"></h1>\n<h3 id=\"section-2\"></h3>\n"
+    },
+    {
+      "name": "spec/50",
+      "markdown": "Foo *bar*\n=========\n\nFoo *bar*\n---------\n",
+      "output": "<h1 id=\"foo-embarem\">Foo <em>bar</em></h1>\n<h2 id=\"foo-embarem-1\">Foo <em>bar</em></h2>\n"
+    },
+    {
+      "name": "spec/51",
+      "markdown": "Foo *bar\nbaz*\n====\n",
+      "output": "<h1 id=\"foo-embarbazem\">Foo <em>bar\nbaz</em></h1>\n"
+    },
+    {
+      "name": "spec/52",
+      "markdown": "  Foo *bar\nbaz*\t\n====\n",
+      "output": "<h1 id=\"foo-embarbazem\">Foo <em>bar\nbaz</em></h1>\n"
+    },
+    {
+      "name": "spec/53",
+      "markdown": "Foo\n-------------------------\n\nFoo\n=\n",
+      "output": "<h2 id=\"foo\">Foo</h2>\n<h1 id=\"foo-1\">Foo</h1>\n"
+    },
+    {
+      "name": "spec/54",
+      "markdown": "   Foo\n---\n\n  Foo\n-----\n\n  Foo\n  ===\n",
+      "output": "<h2 id=\"foo\">Foo</h2>\n<h2 id=\"foo-1\">Foo</h2>\n<h1 id=\"foo-2\">Foo</h1>\n"
+    },
+    {
+      "name": "spec/55",
+      "markdown": "    Foo\n    ---\n\n    Foo\n---\n",
+      "output": "<pre><code>Foo\n---\n\nFoo\n</code></pre>\n<hr />\n"
+    },
+    {
+      "name": "spec/56",
+      "markdown": "Foo\n   ----      \n",
+      "output": "<h2 id=\"foo\">Foo</h2>\n"
+    },
+    {
+      "name": "spec/57",
+      "markdown": "Foo\n    ---\n",
+      "output": "<p>Foo\n---</p>\n"
+    },
+    {
+      "name": "spec/58",
+      "markdown": "Foo\n= =\n\nFoo\n--- -\n",
+      "output": "<p>Foo\n= =</p>\n<p>Foo</p>\n<hr />\n"
+    },
+    {
+      "name": "spec/59",
+      "markdown": "Foo  \n-----\n",
+      "output": "<h2 id=\"foo\">Foo</h2>\n"
+    },
+    {
+      "name": "spec/60",
+      "markdown": "Foo\\\n----\n",
+      "output": "<h2 id=\"foo\">Foo\\</h2>\n"
+    },
+    {
+      "name": "spec/61",
+      "markdown": "`Foo\n----\n`\n\n<a title=\"a lot\n---\nof dashes\"/>\n",
+      "output": "<h2 id=\"foo\">`Foo</h2>\n<p>`</p>\n<h2 id=\"lta-titlequota-lot\">&lt;a title=&quot;a lot</h2>\n<p>of dashes&quot;/&gt;</p>\n"
+    },
+    {
+      "name": "spec/62",
+      "markdown": "> Foo\n---\n",
+      "output": "<blockquote>\n<p>Foo</p>\n</blockquote>\n<hr />\n"
+    },
+    {
+      "name": "spec/63",
+      "markdown": "> foo\nbar\n===\n",
+      "output": "<blockquote>\n<p>foo\nbar\n===</p>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/64",
+      "markdown": "- Foo\n---\n",
+      "output": "<ul>\n<li>Foo</li>\n</ul>\n<hr />\n"
+    },
+    {
+      "name": "spec/65",
+      "markdown": "Foo\nBar\n---\n",
+      "output": "<h2 id=\"foobar\">Foo\nBar</h2>\n"
+    },
+    {
+      "name": "spec/66",
+      "markdown": "---\nFoo\n---\nBar\n---\nBaz\n",
+      "output": "<hr />\n<h2 id=\"foo\">Foo</h2>\n<h2 id=\"bar\">Bar</h2>\n<p>Baz</p>\n"
+    },
+    {
+      "name": "spec/67",
+      "markdown": "\n====\n",
+      "output": "<p>====</p>\n"
+    },
+    {
+      "name": "spec/68",
+      "markdown": "---\n---\n",
+      "output": "<hr />\n<hr />\n"
+    },
+    {
+      "name": "spec/69",
+      "markdown": "- foo\n-----\n",
+      "output": "<ul>\n<li>foo</li>\n</ul>\n<hr />\n"
+    },
+    {
+      "name": "spec/70",
+      "markdown": "    foo\n---\n",
+      "output": "<pre><code>foo\n</code></pre>\n<hr />\n"
+    },
+    {
+      "name": "spec/71",
+      "markdown": "> foo\n-----\n",
+      "output": "<blockquote>\n<p>foo</p>\n</blockquote>\n<hr />\n"
+    },
+    {
+      "name": "spec/72",
+      "markdown": "\\> foo\n------\n",
+      "output": "<h2 id=\"gt-foo\">&gt; foo</h2>\n"
+    },
+    {
+      "name": "spec/73",
+      "markdown": "Foo\n\nbar\n---\nbaz\n",
+      "output": "<p>Foo</p>\n<h2 id=\"bar\">bar</h2>\n<p>baz</p>\n"
+    },
+    {
+      "name": "spec/74",
+      "markdown": "Foo\nbar\n\n---\n\nbaz\n",
+      "output": "<p>Foo\nbar</p>\n<hr />\n<p>baz</p>\n"
+    },
+    {
+      "name": "spec/75",
+      "markdown": "Foo\nbar\n* * *\nbaz\n",
+      "output": "<p>Foo\nbar</p>\n<hr />\n<p>baz</p>\n"
+    },
+    {
+      "name": "spec/76",
+      "markdown": "Foo\nbar\n\\---\nbaz\n",
+      "output": "<p>Foo\nbar\n---\nbaz</p>\n"
+    },
+    {
+      "name": "spec/77",
+      "markdown": "    a simple\n      indented code block\n",
+      "output": "<pre><code>a simple\n  indented code block\n</code></pre>"
+    },
+    {
+      "name": "spec/78",
+      "markdown": "  - foo\n\n    bar\n",
+      "output": "<ul>\n<li>\n<p>foo</p>\n<p>bar</p>\n</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/79",
+      "markdown": "1.  foo\n\n    - bar\n",
+      "output": "<ol>\n<li>\n<p>foo</p>\n<ul>\n<li>bar</li>\n</ul>\n</li>\n</ol>\n"
+    },
+    {
+      "name": "spec/80",
+      "markdown": "    <a/>\n    *hi*\n\n    - one\n",
+      "output": "<pre><code>&lt;a/&gt;\n*hi*\n\n- one\n</code></pre>"
+    },
+    {
+      "name": "spec/81",
+      "markdown": "    chunk1\n\n    chunk2\n  \n \n \n    chunk3\n",
+      "output": "<pre><code>chunk1\n\nchunk2\n\n\n\nchunk3\n</code></pre>"
+    },
+    {
+      "name": "spec/82",
+      "markdown": "    chunk1\n      \n      chunk2\n",
+      "output": "<pre><code>chunk1\n  \n  chunk2\n</code></pre>"
+    },
+    {
+      "name": "spec/83",
+      "markdown": "Foo\n    bar\n\n",
+      "output": "<p>Foo\nbar</p>\n"
+    },
+    {
+      "name": "spec/84",
+      "markdown": "    foo\nbar\n",
+      "output": "<pre><code>foo\n</code></pre>\n<p>bar</p>\n"
+    },
+    {
+      "name": "spec/85",
+      "markdown": "# Heading\n    foo\nHeading\n------\n    foo\n----\n",
+      "output": "<h1 id=\"heading\">Heading</h1>\n<pre><code>foo\n</code></pre>\n<h2 id=\"heading-1\">Heading</h2>\n<pre><code>foo\n</code></pre>\n<hr />\n"
+    },
+    {
+      "name": "spec/86",
+      "markdown": "        foo\n    bar\n",
+      "output": "<pre><code>    foo\nbar\n</code></pre>"
+    },
+    {
+      "name": "spec/87",
+      "markdown": "\n    \n    foo\n    \n\n",
+      "output": "<pre><code>foo\n</code></pre>"
+    },
+    {
+      "name": "spec/88",
+      "markdown": "    foo  \n",
+      "output": "<pre><code>foo  \n</code></pre>"
+    },
+    {
+      "name": "spec/89",
+      "markdown": "```\n<\n >\n```\n",
+      "output": "<pre><code>&lt;\n &gt;\n</code></pre>"
+    },
+    {
+      "name": "spec/90",
+      "markdown": "~~~\n<\n >\n~~~\n",
+      "output": "<pre><code>&lt;\n &gt;\n</code></pre>"
+    },
+    {
+      "name": "spec/91",
+      "markdown": "``\nfoo\n``\n",
+      "output": "<p><code>foo</code></p>\n"
+    },
+    {
+      "name": "spec/92",
+      "markdown": "```\naaa\n~~~\n```\n",
+      "output": "<pre><code>aaa\n~~~\n</code></pre>"
+    },
+    {
+      "name": "spec/93",
+      "markdown": "~~~\naaa\n```\n~~~\n",
+      "output": "<pre><code>aaa\n```\n</code></pre>"
+    },
+    {
+      "name": "spec/94",
+      "markdown": "````\naaa\n```\n``````\n",
+      "output": "<pre><code>aaa\n```\n</code></pre>"
+    },
+    {
+      "name": "spec/95",
+      "markdown": "~~~~\naaa\n~~~\n~~~~\n",
+      "output": "<pre><code>aaa\n~~~\n</code></pre>"
+    },
+    {
+      "name": "spec/96",
+      "markdown": "```\n",
+      "output": "<pre><code></code></pre>"
+    },
+    {
+      "name": "spec/97",
+      "markdown": "`````\n\n```\naaa\n",
+      "output": "<pre><code>\n```\naaa\n</code></pre>"
+    },
+    {
+      "name": "spec/98",
+      "markdown": "> ```\n> aaa\n\nbbb\n",
+      "output": "<blockquote>\n<pre><code>aaa\n</code></pre></blockquote>\n<p>bbb</p>\n"
+    },
+    {
+      "name": "spec/99",
+      "markdown": "```\n\n  \n```\n",
+      "output": "<pre><code>\n  \n</code></pre>"
+    },
+    {
+      "name": "spec/100",
+      "markdown": "```\n```\n",
+      "output": "<pre><code></code></pre>"
+    },
+    {
+      "name": "spec/101",
+      "markdown": " ```\n aaa\naaa\n```\n",
+      "output": "<pre><code>aaa\naaa\n</code></pre>"
+    },
+    {
+      "name": "spec/102",
+      "markdown": "  ```\naaa\n  aaa\naaa\n  ```\n",
+      "output": "<pre><code>aaa\naaa\naaa\n</code></pre>"
+    },
+    {
+      "name": "spec/103",
+      "markdown": "   ```\n   aaa\n    aaa\n  aaa\n   ```\n",
+      "output": "<pre><code>aaa\n aaa\naaa\n</code></pre>"
+    },
+    {
+      "name": "spec/104",
+      "markdown": "    ```\n    aaa\n    ```\n",
+      "output": "<pre><code>```\naaa\n```\n</code></pre>"
+    },
+    {
+      "name": "spec/105",
+      "markdown": "```\naaa\n  ```\n",
+      "output": "<pre><code>aaa\n</code></pre>"
+    },
+    {
+      "name": "spec/106",
+      "markdown": "   ```\naaa\n  ```\n",
+      "output": "<pre><code>aaa\n</code></pre>"
+    },
+    {
+      "name": "spec/107",
+      "markdown": "```\naaa\n    ```\n",
+      "output": "<pre><code>aaa\n    ```\n</code></pre>"
+    },
+    {
+      "name": "spec/108",
+      "markdown": "``` ```\naaa\n",
+      "output": "<p><code> </code>\naaa</p>\n"
+    },
+    {
+      "name": "spec/109",
+      "markdown": "~~~~~~\naaa\n~~~ ~~\n",
+      "output": "<pre><code>aaa\n~~~ ~~\n</code></pre>"
+    },
+    {
+      "name": "spec/110",
+      "markdown": "foo\n```\nbar\n```\nbaz\n",
+      "output": "<p>foo</p>\n<pre><code>bar\n</code></pre>\n<p>baz</p>\n"
+    },
+    {
+      "name": "spec/111",
+      "markdown": "foo\n---\n~~~\nbar\n~~~\n# baz\n",
+      "output": "<h2 id=\"foo\">foo</h2>\n<pre><code>bar\n</code></pre>\n<h1 id=\"baz\">baz</h1>\n"
+    },
+    {
+      "name": "spec/112",
+      "markdown": "```ruby\ndef foo(x)\n  return 3\nend\n```\n",
+      "output": "<div class=\"language-ruby highlighter-rouge\"><div class=\"highlight\"><pre class=\"highlight\"><code><span class=\"k\">def</span> <span class=\"nf\">foo</span><span class=\"p\">(</span><span class=\"n\">x</span><span class=\"p\">)</span>\n  <span class=\"k\">return</span> <span class=\"mi\">3</span>\n<span class=\"k\">end</span>\n</code></pre></div></div>\n"
+    },
+    {
+      "name": "spec/113",
+      "markdown": "~~~~    ruby startline=3 $%@#$\ndef foo(x)\n  return 3\nend\n~~~~~~~\n",
+      "output": "<div class=\"language-ruby highlighter-rouge\"><div class=\"highlight\"><pre class=\"highlight\"><code><span class=\"k\">def</span> <span class=\"nf\">foo</span><span class=\"p\">(</span><span class=\"n\">x</span><span class=\"p\">)</span>\n  <span class=\"k\">return</span> <span class=\"mi\">3</span>\n<span class=\"k\">end</span>\n</code></pre></div></div>\n"
+    },
+    {
+      "name": "spec/114",
+      "markdown": "````;\n````\n",
+      "output": "<pre><code class=\"language-;\"></code></pre>"
+    },
+    {
+      "name": "spec/115",
+      "markdown": "``` aa ```\nfoo\n",
+      "output": "<p><code>aa</code>\nfoo</p>\n"
+    },
+    {
+      "name": "spec/116",
+      "markdown": "~~~ aa ``` ~~~\nfoo\n~~~\n",
+      "output": "<pre><code class=\"language-aa\">foo\n</code></pre>"
+    },
+    {
+      "name": "spec/117",
+      "markdown": "```\n``` aaa\n```\n",
+      "output": "<pre><code>``` aaa\n</code></pre>"
+    },
+    {
+      "name": "spec/118",
+      "markdown": "<table><tr><td>\n<pre>\n**Hello**,\n\n_world_.\n</pre>\n</td></tr></table>\n",
+      "output": "<table><tr><td>\n<pre>\n**Hello**,\n<p><em>world</em>.\n</pre></p>\n</td></tr></table>\n"
+    },
+    {
+      "name": "spec/119",
+      "markdown": "<table>\n  <tr>\n    <td>\n           hi\n    </td>\n  </tr>\n</table>\n\nokay.\n",
+      "output": "<table>\n  <tr>\n    <td>\n           hi\n    </td>\n  </tr>\n</table>\n<p>okay.</p>\n"
+    },
+    {
+      "name": "spec/120",
+      "markdown": " <div>\n  *hello*\n         <foo><a>\n",
+      "output": " <div>\n  *hello*\n         <foo><a>\n"
+    },
+    {
+      "name": "spec/121",
+      "markdown": "</div>\n*foo*\n",
+      "output": "</div>\n*foo*\n"
+    },
+    {
+      "name": "spec/122",
+      "markdown": "<DIV CLASS=\"foo\">\n\n*Markdown*\n\n</DIV>\n",
+      "output": "<DIV CLASS=\"foo\">\n<p><em>Markdown</em></p>\n</DIV>\n"
+    },
+    {
+      "name": "spec/123",
+      "markdown": "<div id=\"foo\"\n  class=\"bar\">\n</div>\n",
+      "output": "<div id=\"foo\"\n  class=\"bar\">\n</div>\n"
+    },
+    {
+      "name": "spec/124",
+      "markdown": "<div id=\"foo\" class=\"bar\n  baz\">\n</div>\n",
+      "output": "<div id=\"foo\" class=\"bar\n  baz\">\n</div>\n"
+    },
+    {
+      "name": "spec/125",
+      "markdown": "<div>\n*foo*\n\n*bar*\n",
+      "output": "<div>\n*foo*\n<p><em>bar</em></p>\n"
+    },
+    {
+      "name": "spec/126",
+      "markdown": "<div id=\"foo\"\n*hi*\n",
+      "output": "<div id=\"foo\"\n*hi*\n"
+    },
+    {
+      "name": "spec/127",
+      "markdown": "<div class\nfoo\n",
+      "output": "<div class\nfoo\n"
+    },
+    {
+      "name": "spec/128",
+      "markdown": "<div *???-&&&-<---\n*foo*\n",
+      "output": "<div *???-&&&-<---\n*foo*\n"
+    },
+    {
+      "name": "spec/129",
+      "markdown": "<div><a href=\"bar\">*foo*</a></div>\n",
+      "output": "<div><a href=\"bar\">*foo*</a></div>\n"
+    },
+    {
+      "name": "spec/130",
+      "markdown": "<table><tr><td>\nfoo\n</td></tr></table>\n",
+      "output": "<table><tr><td>\nfoo\n</td></tr></table>\n"
+    },
+    {
+      "name": "spec/131",
+      "markdown": "<div></div>\n``` c\nint x = 33;\n```\n",
+      "output": "<div></div>\n``` c\nint x = 33;\n```\n"
+    },
+    {
+      "name": "spec/132",
+      "markdown": "<a href=\"foo\">\n*bar*\n</a>\n",
+      "output": "<a href=\"foo\">\n*bar*\n</a>\n"
+    },
+    {
+      "name": "spec/133",
+      "markdown": "<Warning>\n*bar*\n</Warning>\n",
+      "output": "<Warning>\n*bar*\n</Warning>\n"
+    },
+    {
+      "name": "spec/134",
+      "markdown": "<i class=\"foo\">\n*bar*\n</i>\n",
+      "output": "<i class=\"foo\">\n*bar*\n</i>\n"
+    },
+    {
+      "name": "spec/135",
+      "markdown": "</ins>\n*bar*\n",
+      "output": "</ins>\n*bar*\n"
+    },
+    {
+      "name": "spec/136",
+      "markdown": "<del>\n*foo*\n</del>\n",
+      "output": "<del>\n*foo*\n</del>\n"
+    },
+    {
+      "name": "spec/137",
+      "markdown": "<del>\n\n*foo*\n\n</del>\n",
+      "output": "<del>\n<p><em>foo</em></p>\n</del>\n"
+    },
+    {
+      "name": "spec/138",
+      "markdown": "<del>*foo*</del>\n",
+      "output": "<p><del><em>foo</em></del></p>\n"
+    },
+    {
+      "name": "spec/139",
+      "markdown": "<pre language=\"haskell\"><code>\nimport Text.HTML.TagSoup\n\nmain :: IO ()\nmain = print $ parseTags tags\n</code></pre>\nokay\n",
+      "output": "<pre language=\"haskell\"><code>\nimport Text.HTML.TagSoup\n\nmain :: IO ()\nmain = print $ parseTags tags\n</code></pre>\n<p>okay</p>\n"
+    },
+    {
+      "name": "spec/140",
+      "markdown": "<script type=\"text/javascript\">\n// JavaScript example\n\ndocument.getElementById(\"demo\").innerHTML = \"Hello JavaScript!\";\n</script>\nokay\n",
+      "output": "&lt;script type=\"text/javascript\">\n// JavaScript example\n\ndocument.getElementById(\"demo\").innerHTML = \"Hello JavaScript!\";\n</script>\n<p>okay</p>\n"
+    },
+    {
+      "name": "spec/141",
+      "markdown": "<style\n  type=\"text/css\">\nh1 {color:red;}\n\np {color:blue;}\n</style>\nokay\n",
+      "output": "&lt;style\n  type=\"text/css\">\nh1 {color:red;}\n\np {color:blue;}\n</style>\n<p>okay</p>\n"
+    },
+    {
+      "name": "spec/142",
+      "markdown": "<style\n  type=\"text/css\">\n\nfoo\n",
+      "output": "&lt;style\n  type=\"text/css\">\n\nfoo\n"
+    },
+    {
+      "name": "spec/143",
+      "markdown": "> <div>\n> foo\n\nbar\n",
+      "output": "<blockquote>\n<div>\nfoo\n</blockquote>\n<p>bar</p>\n"
+    },
+    {
+      "name": "spec/144",
+      "markdown": "- <div>\n- foo\n",
+      "output": "<ul>\n<li>\n<div>\n</li>\n<li>foo</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/145",
+      "markdown": "<style>p{color:red;}</style>\n*foo*\n",
+      "output": "&lt;style>p{color:red;}</style>\n<p><em>foo</em></p>\n"
+    },
+    {
+      "name": "spec/146",
+      "markdown": "<!-- foo -->*bar*\n*baz*\n",
+      "output": "<!-- foo -->*bar*\n<p><em>baz</em></p>\n"
+    },
+    {
+      "name": "spec/147",
+      "markdown": "<script>\nfoo\n</script>1. *bar*\n",
+      "output": "&lt;script>\nfoo\n</script>1. *bar*\n"
+    },
+    {
+      "name": "spec/148",
+      "markdown": "<!-- Foo\n\nbar\n   baz -->\nokay\n",
+      "output": "<!-- Foo\n\nbar\n   baz -->\n<p>okay</p>\n"
+    },
+    {
+      "name": "spec/149",
+      "markdown": "<?php\n\n  echo '>';\n\n?>\nokay\n",
+      "output": "<?php\n\n  echo '>';\n\n?>\n<p>okay</p>\n"
+    },
+    {
+      "name": "spec/150",
+      "markdown": "<!DOCTYPE html>\n",
+      "output": "<!DOCTYPE html>\n"
+    },
+    {
+      "name": "spec/151",
+      "markdown": "<![CDATA[\nfunction matchwo(a,b)\n{\n  if (a < b && a < 0) then {\n    return 1;\n\n  } else {\n\n    return 0;\n  }\n}\n]]>\nokay\n",
+      "output": "<![CDATA[\nfunction matchwo(a,b)\n{\n  if (a < b && a < 0) then {\n    return 1;\n\n  } else {\n\n    return 0;\n  }\n}\n]]>\n<p>okay</p>\n"
+    },
+    {
+      "name": "spec/152",
+      "markdown": "  <!-- foo -->\n\n    <!-- foo -->\n",
+      "output": "  <!-- foo -->\n<pre><code>&lt;!-- foo --&gt;\n</code></pre>"
+    },
+    {
+      "name": "spec/153",
+      "markdown": "  <div>\n\n    <div>\n",
+      "output": "  <div>\n<pre><code>&lt;div&gt;\n</code></pre>"
+    },
+    {
+      "name": "spec/154",
+      "markdown": "Foo\n<div>\nbar\n</div>\n",
+      "output": "<p>Foo</p>\n<div>\nbar\n</div>\n"
+    },
+    {
+      "name": "spec/155",
+      "markdown": "<div>\nbar\n</div>\n*foo*\n",
+      "output": "<div>\nbar\n</div>\n*foo*\n"
+    },
+    {
+      "name": "spec/156",
+      "markdown": "Foo\n<a href=\"bar\">\nbaz\n",
+      "output": "<p>Foo\n<a href=\"bar\">\nbaz</p>\n"
+    },
+    {
+      "name": "spec/157",
+      "markdown": "<div>\n\n*Emphasized* text.\n\n</div>\n",
+      "output": "<div>\n<p><em>Emphasized</em> text.</p>\n</div>\n"
+    },
+    {
+      "name": "spec/158",
+      "markdown": "<div>\n*Emphasized* text.\n</div>\n",
+      "output": "<div>\n*Emphasized* text.\n</div>\n"
+    },
+    {
+      "name": "spec/159",
+      "markdown": "<table>\n\n<tr>\n\n<td>\nHi\n</td>\n\n</tr>\n\n</table>\n",
+      "output": "<table>\n<tr>\n<td>\nHi\n</td>\n</tr>\n</table>\n"
+    },
+    {
+      "name": "spec/160",
+      "markdown": "<table>\n\n  <tr>\n\n    <td>\n      Hi\n    </td>\n\n  </tr>\n\n</table>\n",
+      "output": "<table>\n  <tr>\n<pre><code>&lt;td&gt;\n  Hi\n&lt;/td&gt;\n</code></pre>\n  </tr>\n</table>\n"
+    },
+    {
+      "name": "spec/161",
+      "markdown": "[foo]: /url \"title\"\n\n[foo]\n",
+      "output": "<p><a href=\"/url\" title=\"title\">foo</a></p>\n"
+    },
+    {
+      "name": "spec/162",
+      "markdown": "   [foo]: \n      /url  \n           'the title'  \n\n[foo]\n",
+      "output": "<p><a href=\"/url\" title=\"the title\">foo</a></p>\n"
+    },
+    {
+      "name": "spec/163",
+      "markdown": "[Foo*bar\\]]:my_(url) 'title (with parens)'\n\n[Foo*bar\\]]\n",
+      "output": "<p><a href=\"my_(url)\" title=\"title (with parens)\">Foo*bar]</a></p>\n"
+    },
+    {
+      "name": "spec/164",
+      "markdown": "[Foo bar]:\n<my url>\n'title'\n\n[Foo bar]\n",
+      "output": "<p><a href=\"my%20url\" title=\"title\">Foo bar</a></p>\n"
+    },
+    {
+      "name": "spec/165",
+      "markdown": "[foo]: /url '\ntitle\nline1\nline2\n'\n\n[foo]\n",
+      "output": "<p><a href=\"/url\" title=\"\ntitle\nline1\nline2\n\">foo</a></p>\n"
+    },
+    {
+      "name": "spec/166",
+      "markdown": "[foo]: /url 'title\n\nwith blank line'\n\n[foo]\n",
+      "output": "<p>[foo]: /url 'title</p>\n<p>with blank line'</p>\n<p>[foo]</p>\n"
+    },
+    {
+      "name": "spec/167",
+      "markdown": "[foo]:\n/url\n\n[foo]\n",
+      "output": "<p><a href=\"/url\">foo</a></p>\n"
+    },
+    {
+      "name": "spec/168",
+      "markdown": "[foo]:\n\n[foo]\n",
+      "output": "<p>[foo]:</p>\n<p>[foo]</p>\n"
+    },
+    {
+      "name": "spec/169",
+      "markdown": "[foo]: <>\n\n[foo]\n",
+      "output": "<p><a href=\"\">foo</a></p>\n"
+    },
+    {
+      "name": "spec/170",
+      "markdown": "[foo]: <bar>(baz)\n\n[foo]\n",
+      "output": "<p>[foo]: <bar>(baz)</p>\n<p>[foo]</p>\n"
+    },
+    {
+      "name": "spec/171",
+      "markdown": "[foo]: /url\\bar\\*baz \"foo\\\"bar\\baz\"\n\n[foo]\n",
+      "output": "<p><a href=\"/url%5Cbar*baz\" title=\"foo&quot;bar\\baz\">foo</a></p>\n"
+    },
+    {
+      "name": "spec/172",
+      "markdown": "[foo]\n\n[foo]: url\n",
+      "output": "<p><a href=\"url\">foo</a></p>\n"
+    },
+    {
+      "name": "spec/173",
+      "markdown": "[foo]\n\n[foo]: first\n[foo]: second\n",
+      "output": "<p><a href=\"first\">foo</a></p>\n"
+    },
+    {
+      "name": "spec/174",
+      "markdown": "[FOO]: /url\n\n[Foo]\n",
+      "output": "<p><a href=\"/url\">Foo</a></p>\n"
+    },
+    {
+      "name": "spec/175",
+      "markdown": "[ΑΓΩ]: /φου\n\n[αγω]\n",
+      "output": "<p><a href=\"/%CF%86%CE%BF%CF%85\">αγω</a></p>\n"
+    },
+    {
+      "name": "spec/176",
+      "markdown": "[foo]: /url\n",
+      "output": ""
+    },
+    {
+      "name": "spec/177",
+      "markdown": "[\nfoo\n]: /url\nbar\n",
+      "output": "<p>bar</p>\n"
+    },
+    {
+      "name": "spec/178",
+      "markdown": "[foo]: /url \"title\" ok\n",
+      "output": "<p>[foo]: /url &quot;title&quot; ok</p>\n"
+    },
+    {
+      "name": "spec/179",
+      "markdown": "[foo]: /url\n\"title\" ok\n",
+      "output": "<p>&quot;title&quot; ok</p>\n"
+    },
+    {
+      "name": "spec/180",
+      "markdown": "    [foo]: /url \"title\"\n\n[foo]\n",
+      "output": "<pre><code>[foo]: /url &quot;title&quot;\n</code></pre>\n<p>[foo]</p>\n"
+    },
+    {
+      "name": "spec/181",
+      "markdown": "```\n[foo]: /url\n```\n\n[foo]\n",
+      "output": "<pre><code>[foo]: /url\n</code></pre>\n<p>[foo]</p>\n"
+    },
+    {
+      "name": "spec/182",
+      "markdown": "Foo\n[bar]: /baz\n\n[bar]\n",
+      "output": "<p>Foo\n[bar]: /baz</p>\n<p>[bar]</p>\n"
+    },
+    {
+      "name": "spec/183",
+      "markdown": "# [Foo]\n[foo]: /url\n> bar\n",
+      "output": "<h1 id=\"a-hrefurlfooa\"><a href=\"/url\">Foo</a></h1>\n<blockquote>\n<p>bar</p>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/184",
+      "markdown": "[foo]: /url\nbar\n===\n[foo]\n",
+      "output": "<h1 id=\"bar\">bar</h1>\n<p><a href=\"/url\">foo</a></p>\n"
+    },
+    {
+      "name": "spec/185",
+      "markdown": "[foo]: /url\n===\n[foo]\n",
+      "output": "<p>===\n<a href=\"/url\">foo</a></p>\n"
+    },
+    {
+      "name": "spec/186",
+      "markdown": "[foo]: /foo-url \"foo\"\n[bar]: /bar-url\n  \"bar\"\n[baz]: /baz-url\n\n[foo],\n[bar],\n[baz]\n",
+      "output": "<p><a href=\"/foo-url\" title=\"foo\">foo</a>,\n<a href=\"/bar-url\" title=\"bar\">bar</a>,\n<a href=\"/baz-url\">baz</a></p>\n"
+    },
+    {
+      "name": "spec/187",
+      "markdown": "[foo]\n\n> [foo]: /url\n",
+      "output": "<p><a href=\"/url\">foo</a></p>\n<blockquote>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/188",
+      "markdown": "[foo]: /url\n",
+      "output": ""
+    },
+    {
+      "name": "spec/189",
+      "markdown": "aaa\n\nbbb\n",
+      "output": "<p>aaa</p>\n<p>bbb</p>\n"
+    },
+    {
+      "name": "spec/190",
+      "markdown": "aaa\nbbb\n\nccc\nddd\n",
+      "output": "<p>aaa\nbbb</p>\n<p>ccc\nddd</p>\n"
+    },
+    {
+      "name": "spec/191",
+      "markdown": "aaa\n\n\nbbb\n",
+      "output": "<p>aaa</p>\n<p>bbb</p>\n"
+    },
+    {
+      "name": "spec/192",
+      "markdown": "  aaa\n bbb\n",
+      "output": "<p>aaa\nbbb</p>\n"
+    },
+    {
+      "name": "spec/193",
+      "markdown": "aaa\n             bbb\n                                       ccc\n",
+      "output": "<p>aaa\nbbb\nccc</p>\n"
+    },
+    {
+      "name": "spec/194",
+      "markdown": "   aaa\nbbb\n",
+      "output": "<p>aaa\nbbb</p>\n"
+    },
+    {
+      "name": "spec/195",
+      "markdown": "    aaa\nbbb\n",
+      "output": "<pre><code>aaa\n</code></pre>\n<p>bbb</p>\n"
+    },
+    {
+      "name": "spec/196",
+      "markdown": "aaa     \nbbb     \n",
+      "output": "<p>aaa<br />\nbbb</p>\n"
+    },
+    {
+      "name": "spec/197",
+      "markdown": "  \n\naaa\n  \n\n# aaa\n\n  \n",
+      "output": "<p>aaa</p>\n<h1 id=\"aaa\">aaa</h1>\n"
+    },
+    {
+      "name": "spec/198",
+      "markdown": "| foo | bar |\n| --- | --- |\n| baz | bim |\n",
+      "output": "<table>\n<thead>\n<tr>\n<th>foo</th>\n<th>bar</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>baz</td>\n<td>bim</td>\n</tr>\n</tbody>\n</table>\n"
+    },
+    {
+      "name": "spec/199",
+      "markdown": "| abc | defghi |\n:-: | -----------:\nbar | baz\n",
+      "output": "<table>\n<thead>\n<tr>\n<th align=\"center\">abc</th>\n<th align=\"right\">defghi</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"center\">bar</td>\n<td align=\"right\">baz</td>\n</tr>\n</tbody>\n</table>\n"
+    },
+    {
+      "name": "spec/200",
+      "markdown": "| f\\|oo  |\n| ------ |\n| b `\\|` az |\n| b **\\|** im |\n",
+      "output": "<table>\n<thead>\n<tr>\n<th>f|oo</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>b <code>|</code> az</td>\n</tr>\n<tr>\n<td>b <strong>|</strong> im</td>\n</tr>\n</tbody>\n</table>\n"
+    },
+    {
+      "name": "spec/201",
+      "markdown": "| abc | def |\n| --- | --- |\n| bar | baz |\n> bar\n",
+      "output": "<table>\n<thead>\n<tr>\n<th>abc</th>\n<th>def</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>bar</td>\n<td>baz</td>\n</tr>\n</tbody>\n</table>\n<blockquote>\n<p>bar</p>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/202",
+      "markdown": "| abc | def |\n| --- | --- |\n| bar | baz |\nbar\n\nbar\n",
+      "output": "<table>\n<thead>\n<tr>\n<th>abc</th>\n<th>def</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>bar</td>\n<td>baz</td>\n</tr>\n<tr>\n<td>bar</td>\n<td></td>\n</tr>\n</tbody>\n</table>\n<p>bar</p>\n"
+    },
+    {
+      "name": "spec/203",
+      "markdown": "| abc | def |\n| --- |\n| bar |\n",
+      "output": "<p>| abc | def |\n| --- |\n| bar |</p>\n"
+    },
+    {
+      "name": "spec/204",
+      "markdown": "| abc | def |\n| --- | --- |\n| bar |\n| bar | baz | boo |\n",
+      "output": "<table>\n<thead>\n<tr>\n<th>abc</th>\n<th>def</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>bar</td>\n<td></td>\n</tr>\n<tr>\n<td>bar</td>\n<td>baz</td>\n</tr>\n</tbody>\n</table>\n"
+    },
+    {
+      "name": "spec/205",
+      "markdown": "| abc | def |\n| --- | --- |\n",
+      "output": "<table>\n<thead>\n<tr>\n<th>abc</th>\n<th>def</th>\n</tr>\n</thead>\n</table>\n"
+    },
+    {
+      "name": "spec/206",
+      "markdown": "> # Foo\n> bar\n> baz\n",
+      "output": "<blockquote>\n<h1 id=\"foo\">Foo</h1>\n<p>bar\nbaz</p>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/207",
+      "markdown": "># Foo\n>bar\n> baz\n",
+      "output": "<blockquote>\n<h1 id=\"foo\">Foo</h1>\n<p>bar\nbaz</p>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/208",
+      "markdown": "   > # Foo\n   > bar\n > baz\n",
+      "output": "<blockquote>\n<h1 id=\"foo\">Foo</h1>\n<p>bar\nbaz</p>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/209",
+      "markdown": "    > # Foo\n    > bar\n    > baz\n",
+      "output": "<pre><code>&gt; # Foo\n&gt; bar\n&gt; baz\n</code></pre>"
+    },
+    {
+      "name": "spec/210",
+      "markdown": "> # Foo\n> bar\nbaz\n",
+      "output": "<blockquote>\n<h1 id=\"foo\">Foo</h1>\n<p>bar\nbaz</p>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/211",
+      "markdown": "> bar\nbaz\n> foo\n",
+      "output": "<blockquote>\n<p>bar\nbaz\nfoo</p>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/212",
+      "markdown": "> foo\n---\n",
+      "output": "<blockquote>\n<p>foo</p>\n</blockquote>\n<hr />\n"
+    },
+    {
+      "name": "spec/213",
+      "markdown": "> - foo\n- bar\n",
+      "output": "<blockquote>\n<ul>\n<li>foo</li>\n</ul>\n</blockquote>\n<ul>\n<li>bar</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/214",
+      "markdown": ">     foo\n    bar\n",
+      "output": "<blockquote>\n<pre><code>foo\n</code></pre></blockquote>\n<pre><code>bar\n</code></pre>"
+    },
+    {
+      "name": "spec/215",
+      "markdown": "> ```\nfoo\n```\n",
+      "output": "<blockquote>\n<pre><code></code></pre></blockquote>\n<p>foo</p>\n<pre><code></code></pre>"
+    },
+    {
+      "name": "spec/216",
+      "markdown": "> foo\n    - bar\n",
+      "output": "<blockquote>\n<p>foo\n- bar</p>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/217",
+      "markdown": ">\n",
+      "output": "<blockquote>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/218",
+      "markdown": ">\n>  \n> \n",
+      "output": "<blockquote>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/219",
+      "markdown": ">\n> foo\n>  \n",
+      "output": "<blockquote>\n<p>foo</p>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/220",
+      "markdown": "> foo\n\n> bar\n",
+      "output": "<blockquote>\n<p>foo</p>\n</blockquote>\n<blockquote>\n<p>bar</p>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/221",
+      "markdown": "> foo\n> bar\n",
+      "output": "<blockquote>\n<p>foo\nbar</p>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/222",
+      "markdown": "> foo\n>\n> bar\n",
+      "output": "<blockquote>\n<p>foo</p>\n<p>bar</p>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/223",
+      "markdown": "foo\n> bar\n",
+      "output": "<p>foo</p>\n<blockquote>\n<p>bar</p>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/224",
+      "markdown": "> aaa\n***\n> bbb\n",
+      "output": "<blockquote>\n<p>aaa</p>\n</blockquote>\n<hr />\n<blockquote>\n<p>bbb</p>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/225",
+      "markdown": "> bar\nbaz\n",
+      "output": "<blockquote>\n<p>bar\nbaz</p>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/226",
+      "markdown": "> bar\n\nbaz\n",
+      "output": "<blockquote>\n<p>bar</p>\n</blockquote>\n<p>baz</p>\n"
+    },
+    {
+      "name": "spec/227",
+      "markdown": "> bar\n>\nbaz\n",
+      "output": "<blockquote>\n<p>bar</p>\n</blockquote>\n<p>baz</p>\n"
+    },
+    {
+      "name": "spec/228",
+      "markdown": "> > > foo\nbar\n",
+      "output": "<blockquote>\n<blockquote>\n<blockquote>\n<p>foo\nbar</p>\n</blockquote>\n</blockquote>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/229",
+      "markdown": ">>> foo\n> bar\n>>baz\n",
+      "output": "<blockquote>\n<blockquote>\n<blockquote>\n<p>foo\nbar\nbaz</p>\n</blockquote>\n</blockquote>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/230",
+      "markdown": ">     code\n\n>    not code\n",
+      "output": "<blockquote>\n<pre><code>code\n</code></pre></blockquote>\n<blockquote>\n<p>not code</p>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/231",
+      "markdown": "A paragraph\nwith two lines.\n\n    indented code\n\n> A block quote.\n",
+      "output": "<p>A paragraph\nwith two lines.</p>\n<pre><code>indented code\n</code></pre>\n<blockquote>\n<p>A block quote.</p>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/232",
+      "markdown": "1.  A paragraph\n    with two lines.\n\n        indented code\n\n    > A block quote.\n",
+      "output": "<ol>\n<li>\n<p>A paragraph\nwith two lines.</p>\n<pre><code>indented code\n</code></pre>\n<blockquote>\n<p>A block quote.</p>\n</blockquote>\n</li>\n</ol>\n"
+    },
+    {
+      "name": "spec/233",
+      "markdown": "- one\n\n two\n",
+      "output": "<ul>\n<li>one</li>\n</ul>\n<p>two</p>\n"
+    },
+    {
+      "name": "spec/234",
+      "markdown": "- one\n\n  two\n",
+      "output": "<ul>\n<li>\n<p>one</p>\n<p>two</p>\n</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/235",
+      "markdown": " -    one\n\n     two\n",
+      "output": "<ul>\n<li>one</li>\n</ul>\n<pre><code> two\n</code></pre>"
+    },
+    {
+      "name": "spec/236",
+      "markdown": " -    one\n\n      two\n",
+      "output": "<ul>\n<li>\n<p>one</p>\n<p>two</p>\n</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/237",
+      "markdown": "   > > 1.  one\n>>\n>>     two\n",
+      "output": "<blockquote>\n<blockquote>\n<ol>\n<li>\n<p>one</p>\n<p>two</p>\n</li>\n</ol>\n</blockquote>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/238",
+      "markdown": ">>- one\n>>\n  >  > two\n",
+      "output": "<blockquote>\n<blockquote>\n<ul>\n<li>one</li>\n</ul>\n<p>two</p>\n</blockquote>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/239",
+      "markdown": "-one\n\n2.two\n",
+      "output": "<p>-one</p>\n<p>2.two</p>\n"
+    },
+    {
+      "name": "spec/240",
+      "markdown": "- foo\n\n\n  bar\n",
+      "output": "<ul>\n<li>\n<p>foo</p>\n<p>bar</p>\n</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/241",
+      "markdown": "1.  foo\n\n    ```\n    bar\n    ```\n\n    baz\n\n    > bam\n",
+      "output": "<ol>\n<li>\n<p>foo</p>\n<pre><code>bar\n</code></pre>\n<p>baz</p>\n<blockquote>\n<p>bam</p>\n</blockquote>\n</li>\n</ol>\n"
+    },
+    {
+      "name": "spec/242",
+      "markdown": "- Foo\n\n      bar\n\n\n      baz\n",
+      "output": "<ul>\n<li>\n<p>Foo</p>\n<pre><code>bar\n\n\nbaz\n</code></pre></li>\n</ul>\n"
+    },
+    {
+      "name": "spec/243",
+      "markdown": "123456789. ok\n",
+      "output": "<ol start=\"123456789\">\n<li>ok</li>\n</ol>\n"
+    },
+    {
+      "name": "spec/244",
+      "markdown": "1234567890. not ok\n",
+      "output": "<p>1234567890. not ok</p>\n"
+    },
+    {
+      "name": "spec/245",
+      "markdown": "0. ok\n",
+      "output": "<ol start=\"0\">\n<li>ok</li>\n</ol>\n"
+    },
+    {
+      "name": "spec/246",
+      "markdown": "003. ok\n",
+      "output": "<ol start=\"3\">\n<li>ok</li>\n</ol>\n"
+    },
+    {
+      "name": "spec/247",
+      "markdown": "-1. not ok\n",
+      "output": "<p>-1. not ok</p>\n"
+    },
+    {
+      "name": "spec/248",
+      "markdown": "- foo\n\n      bar\n",
+      "output": "<ul>\n<li>\n<p>foo</p>\n<pre><code>bar\n</code></pre></li>\n</ul>\n"
+    },
+    {
+      "name": "spec/249",
+      "markdown": "  10.  foo\n\n           bar\n",
+      "output": "<ol start=\"10\">\n<li>\n<p>foo</p>\n<pre><code>bar\n</code></pre></li>\n</ol>\n"
+    },
+    {
+      "name": "spec/250",
+      "markdown": "    indented code\n\nparagraph\n\n    more code\n",
+      "output": "<pre><code>indented code\n</code></pre>\n<p>paragraph</p>\n<pre><code>more code\n</code></pre>"
+    },
+    {
+      "name": "spec/251",
+      "markdown": "1.     indented code\n\n   paragraph\n\n       more code\n",
+      "output": "<ol>\n<li><pre><code>indented code\n</code></pre>\n<p>paragraph</p>\n<pre><code>more code\n</code></pre></li>\n</ol>\n"
+    },
+    {
+      "name": "spec/252",
+      "markdown": "1.      indented code\n\n   paragraph\n\n       more code\n",
+      "output": "<ol>\n<li><pre><code> indented code\n</code></pre>\n<p>paragraph</p>\n<pre><code>more code\n</code></pre></li>\n</ol>\n"
+    },
+    {
+      "name": "spec/253",
+      "markdown": "   foo\n\nbar\n",
+      "output": "<p>foo</p>\n<p>bar</p>\n"
+    },
+    {
+      "name": "spec/254",
+      "markdown": "-    foo\n\n  bar\n",
+      "output": "<ul>\n<li>foo</li>\n</ul>\n<p>bar</p>\n"
+    },
+    {
+      "name": "spec/255",
+      "markdown": "-  foo\n\n   bar\n",
+      "output": "<ul>\n<li>\n<p>foo</p>\n<p>bar</p>\n</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/256",
+      "markdown": "-\n  foo\n-\n  ```\n  bar\n  ```\n-\n      baz\n",
+      "output": "<ul>\n<li>foo</li>\n<li><pre><code>bar\n</code></pre></li>\n<li><pre><code>baz\n</code></pre></li>\n</ul>\n"
+    },
+    {
+      "name": "spec/257",
+      "markdown": "-   \n  foo\n",
+      "output": "<ul>\n<li>foo</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/258",
+      "markdown": "-\n\n  foo\n",
+      "output": "<ul>\n<li></li>\n</ul>\n<p>foo</p>\n"
+    },
+    {
+      "name": "spec/259",
+      "markdown": "- foo\n-\n- bar\n",
+      "output": "<ul>\n<li>foo</li>\n<li></li>\n<li>bar</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/260",
+      "markdown": "- foo\n-   \n- bar\n",
+      "output": "<ul>\n<li>foo</li>\n<li></li>\n<li>bar</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/261",
+      "markdown": "1. foo\n2.\n3. bar\n",
+      "output": "<ol>\n<li>foo</li>\n<li></li>\n<li>bar</li>\n</ol>\n"
+    },
+    {
+      "name": "spec/262",
+      "markdown": "*\n",
+      "output": "<ul>\n<li></li>\n</ul>\n"
+    },
+    {
+      "name": "spec/263",
+      "markdown": "foo\n*\n\nfoo\n1.\n",
+      "output": "<p>foo\n*</p>\n<p>foo\n1.</p>\n"
+    },
+    {
+      "name": "spec/264",
+      "markdown": " 1.  A paragraph\n     with two lines.\n\n         indented code\n\n     > A block quote.\n",
+      "output": "<ol>\n<li>\n<p>A paragraph\nwith two lines.</p>\n<pre><code>indented code\n</code></pre>\n<blockquote>\n<p>A block quote.</p>\n</blockquote>\n</li>\n</ol>\n"
+    },
+    {
+      "name": "spec/265",
+      "markdown": "  1.  A paragraph\n      with two lines.\n\n          indented code\n\n      > A block quote.\n",
+      "output": "<ol>\n<li>\n<p>A paragraph\nwith two lines.</p>\n<pre><code>indented code\n</code></pre>\n<blockquote>\n<p>A block quote.</p>\n</blockquote>\n</li>\n</ol>\n"
+    },
+    {
+      "name": "spec/266",
+      "markdown": "   1.  A paragraph\n       with two lines.\n\n           indented code\n\n       > A block quote.\n",
+      "output": "<ol>\n<li>\n<p>A paragraph\nwith two lines.</p>\n<pre><code>indented code\n</code></pre>\n<blockquote>\n<p>A block quote.</p>\n</blockquote>\n</li>\n</ol>\n"
+    },
+    {
+      "name": "spec/267",
+      "markdown": "    1.  A paragraph\n        with two lines.\n\n            indented code\n\n        > A block quote.\n",
+      "output": "<pre><code>1.  A paragraph\n    with two lines.\n\n        indented code\n\n    &gt; A block quote.\n</code></pre>"
+    },
+    {
+      "name": "spec/268",
+      "markdown": "  1.  A paragraph\nwith two lines.\n\n          indented code\n\n      > A block quote.\n",
+      "output": "<ol>\n<li>\n<p>A paragraph\nwith two lines.</p>\n<pre><code>indented code\n</code></pre>\n<blockquote>\n<p>A block quote.</p>\n</blockquote>\n</li>\n</ol>\n"
+    },
+    {
+      "name": "spec/269",
+      "markdown": "  1.  A paragraph\n    with two lines.\n",
+      "output": "<ol>\n<li>A paragraph\nwith two lines.</li>\n</ol>\n"
+    },
+    {
+      "name": "spec/270",
+      "markdown": "> 1. > Blockquote\ncontinued here.\n",
+      "output": "<blockquote>\n<ol>\n<li>\n<blockquote>\n<p>Blockquote\ncontinued here.</p>\n</blockquote>\n</li>\n</ol>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/271",
+      "markdown": "> 1. > Blockquote\n> continued here.\n",
+      "output": "<blockquote>\n<ol>\n<li>\n<blockquote>\n<p>Blockquote\ncontinued here.</p>\n</blockquote>\n</li>\n</ol>\n</blockquote>\n"
+    },
+    {
+      "name": "spec/272",
+      "markdown": "- foo\n  - bar\n    - baz\n      - boo\n",
+      "output": "<ul>\n<li>foo\n<ul>\n<li>bar\n<ul>\n<li>baz\n<ul>\n<li>boo</li>\n</ul>\n</li>\n</ul>\n</li>\n</ul>\n</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/273",
+      "markdown": "- foo\n - bar\n  - baz\n   - boo\n",
+      "output": "<ul>\n<li>foo</li>\n<li>bar</li>\n<li>baz</li>\n<li>boo</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/274",
+      "markdown": "10) foo\n    - bar\n",
+      "output": "<ol start=\"10\">\n<li>foo\n<ul>\n<li>bar</li>\n</ul>\n</li>\n</ol>\n"
+    },
+    {
+      "name": "spec/275",
+      "markdown": "10) foo\n   - bar\n",
+      "output": "<ol start=\"10\">\n<li>foo</li>\n</ol>\n<ul>\n<li>bar</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/276",
+      "markdown": "- - foo\n",
+      "output": "<ul>\n<li>\n<ul>\n<li>foo</li>\n</ul>\n</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/277",
+      "markdown": "1. - 2. foo\n",
+      "output": "<ol>\n<li>\n<ul>\n<li>\n<ol start=\"2\">\n<li>foo</li>\n</ol>\n</li>\n</ul>\n</li>\n</ol>\n"
+    },
+    {
+      "name": "spec/278",
+      "markdown": "- # Foo\n- Bar\n  ---\n  baz\n",
+      "output": "<ul>\n<li>\n<h1 id=\"foo\">Foo</h1>\n</li>\n<li>\n<h2 id=\"bar\">Bar</h2>\nbaz</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/279",
+      "markdown": "- [ ] foo\n- [x] bar\n",
+      "output": "<ul>\n<li>[ ] foo</li>\n<li>[x] bar</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/280",
+      "markdown": "- [x] foo\n  - [ ] bar\n  - [x] baz\n- [ ] bim\n",
+      "output": "<ul>\n<li>[x] foo\n<ul>\n<li>[ ] bar</li>\n<li>[x] baz</li>\n</ul>\n</li>\n<li>[ ] bim</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/281",
+      "markdown": "- foo\n- bar\n+ baz\n",
+      "output": "<ul>\n<li>foo</li>\n<li>bar</li>\n</ul>\n<ul>\n<li>baz</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/282",
+      "markdown": "1. foo\n2. bar\n3) baz\n",
+      "output": "<ol>\n<li>foo</li>\n<li>bar</li>\n</ol>\n<ol start=\"3\">\n<li>baz</li>\n</ol>\n"
+    },
+    {
+      "name": "spec/283",
+      "markdown": "Foo\n- bar\n- baz\n",
+      "output": "<p>Foo</p>\n<ul>\n<li>bar</li>\n<li>baz</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/284",
+      "markdown": "The number of windows in my house is\n14.  The number of doors is 6.\n",
+      "output": "<p>The number of windows in my house is\n14.  The number of doors is 6.</p>\n"
+    },
+    {
+      "name": "spec/285",
+      "markdown": "The number of windows in my house is\n1.  The number of doors is 6.\n",
+      "output": "<p>The number of windows in my house is</p>\n<ol>\n<li>The number of doors is 6.</li>\n</ol>\n"
+    },
+    {
+      "name": "spec/286",
+      "markdown": "- foo\n\n- bar\n\n\n- baz\n",
+      "output": "<ul>\n<li>\n<p>foo</p>\n</li>\n<li>\n<p>bar</p>\n</li>\n<li>\n<p>baz</p>\n</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/287",
+      "markdown": "- foo\n  - bar\n    - baz\n\n\n      bim\n",
+      "output": "<ul>\n<li>foo\n<ul>\n<li>bar\n<ul>\n<li>\n<p>baz</p>\n<p>bim</p>\n</li>\n</ul>\n</li>\n</ul>\n</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/288",
+      "markdown": "- foo\n- bar\n\n<!-- -->\n\n- baz\n- bim\n",
+      "output": "<ul>\n<li>foo</li>\n<li>bar</li>\n</ul>\n<!-- -->\n<ul>\n<li>baz</li>\n<li>bim</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/289",
+      "markdown": "-   foo\n\n    notcode\n\n-   foo\n\n<!-- -->\n\n    code\n",
+      "output": "<ul>\n<li>\n<p>foo</p>\n<p>notcode</p>\n</li>\n<li>\n<p>foo</p>\n</li>\n</ul>\n<!-- -->\n<pre><code>code\n</code></pre>"
+    },
+    {
+      "name": "spec/290",
+      "markdown": "- a\n - b\n  - c\n   - d\n  - e\n - f\n- g\n",
+      "output": "<ul>\n<li>a</li>\n<li>b</li>\n<li>c</li>\n<li>d</li>\n<li>e</li>\n<li>f</li>\n<li>g</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/291",
+      "markdown": "1. a\n\n  2. b\n\n   3. c\n",
+      "output": "<ol>\n<li>\n<p>a</p>\n</li>\n<li>\n<p>b</p>\n</li>\n<li>\n<p>c</p>\n</li>\n</ol>\n"
+    },
+    {
+      "name": "spec/292",
+      "markdown": "- a\n - b\n  - c\n   - d\n    - e\n",
+      "output": "<ul>\n<li>a</li>\n<li>b</li>\n<li>c</li>\n<li>d\n- e</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/293",
+      "markdown": "1. a\n\n  2. b\n\n    3. c\n",
+      "output": "<ol>\n<li>\n<p>a</p>\n</li>\n<li>\n<p>b</p>\n</li>\n</ol>\n<pre><code>3. c\n</code></pre>"
+    },
+    {
+      "name": "spec/294",
+      "markdown": "- a\n- b\n\n- c\n",
+      "output": "<ul>\n<li>\n<p>a</p>\n</li>\n<li>\n<p>b</p>\n</li>\n<li>\n<p>c</p>\n</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/295",
+      "markdown": "* a\n*\n\n* c\n",
+      "output": "<ul>\n<li>\n<p>a</p>\n</li>\n<li></li>\n<li>\n<p>c</p>\n</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/296",
+      "markdown": "- a\n- b\n\n  c\n- d\n",
+      "output": "<ul>\n<li>\n<p>a</p>\n</li>\n<li>\n<p>b</p>\n<p>c</p>\n</li>\n<li>\n<p>d</p>\n</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/297",
+      "markdown": "- a\n- b\n\n  [ref]: /url\n- d\n",
+      "output": "<ul>\n<li>\n<p>a</p>\n</li>\n<li>\n<p>b</p>\n</li>\n<li>\n<p>d</p>\n</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/298",
+      "markdown": "- a\n- ```\n  b\n\n\n  ```\n- c\n",
+      "output": "<ul>\n<li>a</li>\n<li><pre><code>b\n\n\n</code></pre></li>\n<li>c</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/299",
+      "markdown": "- a\n  - b\n\n    c\n- d\n",
+      "output": "<ul>\n<li>a\n<ul>\n<li>\n<p>b</p>\n<p>c</p>\n</li>\n</ul>\n</li>\n<li>d</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/300",
+      "markdown": "* a\n  > b\n  >\n* c\n",
+      "output": "<ul>\n<li>a\n<blockquote>\n<p>b</p>\n</blockquote>\n</li>\n<li>c</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/301",
+      "markdown": "- a\n  > b\n  ```\n  c\n  ```\n- d\n",
+      "output": "<ul>\n<li>a\n<blockquote>\n<p>b</p>\n</blockquote>\n<pre><code>c\n</code></pre></li>\n<li>d</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/302",
+      "markdown": "- a\n",
+      "output": "<ul>\n<li>a</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/303",
+      "markdown": "- a\n  - b\n",
+      "output": "<ul>\n<li>a\n<ul>\n<li>b</li>\n</ul>\n</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/304",
+      "markdown": "1. ```\n   foo\n   ```\n\n   bar\n",
+      "output": "<ol>\n<li><pre><code>foo\n</code></pre>\n<p>bar</p>\n</li>\n</ol>\n"
+    },
+    {
+      "name": "spec/305",
+      "markdown": "* foo\n  * bar\n\n  baz\n",
+      "output": "<ul>\n<li>\n<p>foo</p>\n<ul>\n<li>bar</li>\n</ul>\n<p>baz</p>\n</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/306",
+      "markdown": "- a\n  - b\n  - c\n\n- d\n  - e\n  - f\n",
+      "output": "<ul>\n<li>\n<p>a</p>\n<ul>\n<li>b</li>\n<li>c</li>\n</ul>\n</li>\n<li>\n<p>d</p>\n<ul>\n<li>e</li>\n<li>f</li>\n</ul>\n</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/307",
+      "markdown": "`hi`lo`\n",
+      "output": "<p><code>hi</code>lo`</p>\n"
+    },
+    {
+      "name": "spec/308",
+      "markdown": "\\!\\\"\\#\\$\\%\\&\\'\\(\\)\\*\\+\\,\\-\\.\\/\\:\\;\\<\\=\\>\\?\\@\\[\\\\\\]\\^\\_\\`\\{\\|\\}\\~\n",
+      "output": "<p>!&quot;#$%&amp;'()*+,-./:;&lt;=&gt;?@[\\]^_`{|}~</p>\n"
+    },
+    {
+      "name": "spec/309",
+      "markdown": "\\\t\\A\\a\\ \\3\\φ\\«\n",
+      "output": "<p>\\\t\\A\\a\\ \\3\\φ\\«</p>\n"
+    },
+    {
+      "name": "spec/310",
+      "markdown": "\\*not emphasized*\n\\<br/> not a tag\n\\[not a link](/foo)\n\\`not code`\n1\\. not a list\n\\* not a list\n\\# not a heading\n\\[foo]: /url \"not a reference\"\n\\&ouml; not a character entity\n",
+      "output": "<p>*not emphasized*\n&lt;br/&gt; not a tag\n[not a link](/foo)\n`not code`\n1. not a list\n* not a list\n# not a heading\n[foo]: /url &quot;not a reference&quot;\n&amp;ouml; not a character entity</p>\n"
+    },
+    {
+      "name": "spec/311",
+      "markdown": "\\\\*emphasis*\n",
+      "output": "<p>\\<em>emphasis</em></p>\n"
+    },
+    {
+      "name": "spec/312",
+      "markdown": "foo\\\nbar\n",
+      "output": "<p>foo<br />\nbar</p>\n"
+    },
+    {
+      "name": "spec/313",
+      "markdown": "`` \\[\\` ``\n",
+      "output": "<p><code>\\[\\`</code></p>\n"
+    },
+    {
+      "name": "spec/314",
+      "markdown": "    \\[\\]\n",
+      "output": "<pre><code>\\[\\]\n</code></pre>"
+    },
+    {
+      "name": "spec/315",
+      "markdown": "~~~\n\\[\\]\n~~~\n",
+      "output": "<pre><code>\\[\\]\n</code></pre>"
+    },
+    {
+      "name": "spec/316",
+      "markdown": "<http://example.com?find=\\*>\n",
+      "output": "<p><a href=\"http://example.com?find=%5C*\">http://example.com?find=\\*</a></p>\n"
+    },
+    {
+      "name": "spec/317",
+      "markdown": "<a href=\"/bar\\/)\">\n",
+      "output": "<a href=\"/bar\\/)\">\n"
+    },
+    {
+      "name": "spec/318",
+      "markdown": "[foo](/bar\\* \"ti\\*tle\")\n",
+      "output": "<p><a href=\"/bar*\" title=\"ti*tle\">foo</a></p>\n"
+    },
+    {
+      "name": "spec/319",
+      "markdown": "[foo]\n\n[foo]: /bar\\* \"ti\\*tle\"\n",
+      "output": "<p><a href=\"/bar*\" title=\"ti*tle\">foo</a></p>\n"
+    },
+    {
+      "name": "spec/320",
+      "markdown": "``` foo\\+bar\nfoo\n```\n",
+      "output": "<pre><code class=\"language-foo+bar\">foo\n</code></pre>"
+    },
+    {
+      "name": "spec/321",
+      "markdown": "&nbsp; &amp; &copy; &AElig; &Dcaron;\n&frac34; &HilbertSpace; &DifferentialD;\n&ClockwiseContourIntegral; &ngE;\n",
+      "output": "<p>  &amp; © Æ Ď\n¾ ℋ ⅆ\n∲ ≧̸</p>\n"
+    },
+    {
+      "name": "spec/322",
+      "markdown": "&#35; &#1234; &#992; &#0;\n",
+      "output": "<p># Ӓ Ϡ �</p>\n"
+    },
+    {
+      "name": "spec/323",
+      "markdown": "&#X22; &#XD06; &#xcab;\n",
+      "output": "<p>&quot; ആ ಫ</p>\n"
+    },
+    {
+      "name": "spec/324",
+      "markdown": "&nbsp &x; &#; &#x;\n&#987654321;\n&#abcdef0;\n&ThisIsNotDefined; &hi?;\n",
+      "output": "<p>&amp;nbsp &amp;x; &amp;#; &amp;#x;\n&amp;#987654321;\n&amp;#abcdef0;\n&amp;ThisIsNotDefined; &amp;hi?;</p>\n"
+    },
+    {
+      "name": "spec/325",
+      "markdown": "&copy\n",
+      "output": "<p>&amp;copy</p>\n"
+    },
+    {
+      "name": "spec/326",
+      "markdown": "&MadeUpEntity;\n",
+      "output": "<p>&amp;MadeUpEntity;</p>\n"
+    },
+    {
+      "name": "spec/327",
+      "markdown": "<a href=\"&ouml;&ouml;.html\">\n",
+      "output": "<a href=\"&ouml;&ouml;.html\">\n"
+    },
+    {
+      "name": "spec/328",
+      "markdown": "[foo](/f&ouml;&ouml; \"f&ouml;&ouml;\")\n",
+      "output": "<p><a href=\"/f%C3%B6%C3%B6\" title=\"föö\">foo</a></p>\n"
+    },
+    {
+      "name": "spec/329",
+      "markdown": "[foo]\n\n[foo]: /f&ouml;&ouml; \"f&ouml;&ouml;\"\n",
+      "output": "<p><a href=\"/f%C3%B6%C3%B6\" title=\"föö\">foo</a></p>\n"
+    },
+    {
+      "name": "spec/330",
+      "markdown": "``` f&ouml;&ouml;\nfoo\n```\n",
+      "output": "<pre><code class=\"language-föö\">foo\n</code></pre>"
+    },
+    {
+      "name": "spec/331",
+      "markdown": "`f&ouml;&ouml;`\n",
+      "output": "<p><code>f&amp;ouml;&amp;ouml;</code></p>\n"
+    },
+    {
+      "name": "spec/332",
+      "markdown": "    f&ouml;f&ouml;\n",
+      "output": "<pre><code>f&amp;ouml;f&amp;ouml;\n</code></pre>"
+    },
+    {
+      "name": "spec/333",
+      "markdown": "&#42;foo&#42;\n*foo*\n",
+      "output": "<p>*foo*\n<em>foo</em></p>\n"
+    },
+    {
+      "name": "spec/334",
+      "markdown": "&#42; foo\n\n* foo\n",
+      "output": "<p>* foo</p>\n<ul>\n<li>foo</li>\n</ul>\n"
+    },
+    {
+      "name": "spec/335",
+      "markdown": "foo&#10;&#10;bar\n",
+      "output": "<p>foo\n\nbar</p>\n"
+    },
+    {
+      "name": "spec/336",
+      "markdown": "&#9;foo\n",
+      "output": "<p>\tfoo</p>\n"
+    },
+    {
+      "name": "spec/337",
+      "markdown": "[a](url &quot;tit&quot;)\n",
+      "output": "<p>[a](url &quot;tit&quot;)</p>\n"
+    },
+    {
+      "name": "spec/338",
+      "markdown": "`foo`\n",
+      "output": "<p><code>foo</code></p>\n"
+    },
+    {
+      "name": "spec/339",
+      "markdown": "`` foo ` bar ``\n",
+      "output": "<p><code>foo ` bar</code></p>\n"
+    },
+    {
+      "name": "spec/340",
+      "markdown": "` `` `\n",
+      "output": "<p><code>``</code></p>\n"
+    },
+    {
+      "name": "spec/341",
+      "markdown": "`  ``  `\n",
+      "output": "<p><code> `` </code></p>\n"
+    },
+    {
+      "name": "spec/342",
+      "markdown": "` a`\n",
+      "output": "<p><code> a</code></p>\n"
+    },
+    {
+      "name": "spec/343",
+      "markdown": "` b `\n",
+      "output": "<p><code> b </code></p>\n"
+    },
+    {
+      "name": "spec/344",
+      "markdown": "` `\n`  `\n",
+      "output": "<p><code> </code>\n<code>  </code></p>\n"
+    },
+    {
+      "name": "spec/345",
+      "markdown": "``\nfoo\nbar  \nbaz\n``\n",
+      "output": "<p><code>foo bar   baz</code></p>\n"
+    },
+    {
+      "name": "spec/346",
+      "markdown": "``\nfoo \n``\n",
+      "output": "<p><code>foo </code></p>\n"
+    },
+    {
+      "name": "spec/347",
+      "markdown": "`foo   bar \nbaz`\n",
+      "output": "<p><code>foo   bar  baz</code></p>\n"
+    },
+    {
+      "name": "spec/348",
+      "markdown": "`foo\\`bar`\n",
+      "output": "<p><code>foo\\</code>bar`</p>\n"
+    },
+    {
+      "name": "spec/349",
+      "markdown": "``foo`bar``\n",
+      "output": "<p><code>foo`bar</code></p>\n"
+    },
+    {
+      "name": "spec/350",
+      "markdown": "` foo `` bar `\n",
+      "output": "<p><code>foo `` bar</code></p>\n"
+    },
+    {
+      "name": "spec/351",
+      "markdown": "*foo`*`\n",
+      "output": "<p>*foo<code>*</code></p>\n"
+    },
+    {
+      "name": "spec/352",
+      "markdown": "[not a `link](/foo`)\n",
+      "output": "<p>[not a <code>link](/foo</code>)</p>\n"
+    },
+    {
+      "name": "spec/353",
+      "markdown": "`<a href=\"`\">`\n",
+      "output": "<p><code>&lt;a href=&quot;</code>&quot;&gt;`</p>\n"
+    },
+    {
+      "name": "spec/354",
+      "markdown": "<a href=\"`\">`\n",
+      "output": "<p><a href=\"`\">`</p>\n"
+    },
+    {
+      "name": "spec/355",
+      "markdown": "`<http://foo.bar.`baz>`\n",
+      "output": "<p><code>&lt;http://foo.bar.</code>baz&gt;`</p>\n"
+    },
+    {
+      "name": "spec/356",
+      "markdown": "<http://foo.bar.`baz>`\n",
+      "output": "<p><a href=\"http://foo.bar.%60baz\">http://foo.bar.`baz</a>`</p>\n"
+    },
+    {
+      "name": "spec/357",
+      "markdown": "```foo``\n",
+      "output": "<p>```foo``</p>\n"
+    },
+    {
+      "name": "spec/358",
+      "markdown": "`foo\n",
+      "output": "<p>`foo</p>\n"
+    },
+    {
+      "name": "spec/359",
+      "markdown": "`foo``bar``\n",
+      "output": "<p>`foo<code>bar</code></p>\n"
+    },
+    {
+      "name": "spec/360",
+      "markdown": "*foo bar*\n",
+      "output": "<p><em>foo bar</em></p>\n"
+    },
+    {
+      "name": "spec/361",
+      "markdown": "a * foo bar*\n",
+      "output": "<p>a * foo bar*</p>\n"
+    },
+    {
+      "name": "spec/362",
+      "markdown": "a*\"foo\"*\n",
+      "output": "<p>a*&quot;foo&quot;*</p>\n"
+    },
+    {
+      "name": "spec/363",
+      "markdown": "* a *\n",
+      "output": "<p>* a *</p>\n"
+    },
+    {
+      "name": "spec/364",
+      "markdown": "foo*bar*\n",
+      "output": "<p>foo<em>bar</em></p>\n"
+    },
+    {
+      "name": "spec/365",
+      "markdown": "5*6*78\n",
+      "output": "<p>5<em>6</em>78</p>\n"
+    },
+    {
+      "name": "spec/366",
+      "markdown": "_foo bar_\n",
+      "output": "<p><em>foo bar</em></p>\n"
+    },
+    {
+      "name": "spec/367",
+      "markdown": "_ foo bar_\n",
+      "output": "<p>_ foo bar_</p>\n"
+    },
+    {
+      "name": "spec/368",
+      "markdown": "a_\"foo\"_\n",
+      "output": "<p>a_&quot;foo&quot;_</p>\n"
+    },
+    {
+      "name": "spec/369",
+      "markdown": "foo_bar_\n",
+      "output": "<p>foo_bar_</p>\n"
+    },
+    {
+      "name": "spec/370",
+      "markdown": "5_6_78\n",
+      "output": "<p>5_6_78</p>\n"
+    },
+    {
+      "name": "spec/371",
+      "markdown": "пристаням_стремятся_\n",
+      "output": "<p>пристаням_стремятся_</p>\n"
+    },
+    {
+      "name": "spec/372",
+      "markdown": "aa_\"bb\"_cc\n",
+      "output": "<p>aa_&quot;bb&quot;_cc</p>\n"
+    },
+    {
+      "name": "spec/373",
+      "markdown": "foo-_(bar)_\n",
+      "output": "<p>foo-<em>(bar)</em></p>\n"
+    },
+    {
+      "name": "spec/374",
+      "markdown": "_foo*\n",
+      "output": "<p>_foo*</p>\n"
+    },
+    {
+      "name": "spec/375",
+      "markdown": "*foo bar *\n",
+      "output": "<p>*foo bar *</p>\n"
+    },
+    {
+      "name": "spec/376",
+      "markdown": "*foo bar\n*\n",
+      "output": "<p>*foo bar\n*</p>\n"
+    },
+    {
+      "name": "spec/377",
+      "markdown": "*(*foo)\n",
+      "output": "<p>*(*foo)</p>\n"
+    },
+    {
+      "name": "spec/378",
+      "markdown": "*(*foo*)*\n",
+      "output": "<p><em>(<em>foo</em>)</em></p>\n"
+    },
+    {
+      "name": "spec/379",
+      "markdown": "*foo*bar\n",
+      "output": "<p><em>foo</em>bar</p>\n"
+    },
+    {
+      "name": "spec/380",
+      "markdown": "_foo bar _\n",
+      "output": "<p>_foo bar _</p>\n"
+    },
+    {
+      "name": "spec/381",
+      "markdown": "_(_foo)\n",
+      "output": "<p>_(_foo)</p>\n"
+    },
+    {
+      "name": "spec/382",
+      "markdown": "_(_foo_)_\n",
+      "output": "<p><em>(<em>foo</em>)</em></p>\n"
+    },
+    {
+      "name": "spec/383",
+      "markdown": "_foo_bar\n",
+      "output": "<p>_foo_bar</p>\n"
+    },
+    {
+      "name": "spec/384",
+      "markdown": "_пристаням_стремятся\n",
+      "output": "<p>_пристаням_стремятся</p>\n"
+    },
+    {
+      "name": "spec/385",
+      "markdown": "_foo_bar_baz_\n",
+      "output": "<p><em>foo_bar_baz</em></p>\n"
+    },
+    {
+      "name": "spec/386",
+      "markdown": "_(bar)_.\n",
+      "output": "<p><em>(bar)</em>.</p>\n"
+    },
+    {
+      "name": "spec/387",
+      "markdown": "**foo bar**\n",
+      "output": "<p><strong>foo bar</strong></p>\n"
+    },
+    {
+      "name": "spec/388",
+      "markdown": "** foo bar**\n",
+      "output": "<p>** foo bar**</p>\n"
+    },
+    {
+      "name": "spec/389",
+      "markdown": "a**\"foo\"**\n",
+      "output": "<p>a**&quot;foo&quot;**</p>\n"
+    },
+    {
+      "name": "spec/390",
+      "markdown": "foo**bar**\n",
+      "output": "<p>foo<strong>bar</strong></p>\n"
+    },
+    {
+      "name": "spec/391",
+      "markdown": "__foo bar__\n",
+      "output": "<p><strong>foo bar</strong></p>\n"
+    },
+    {
+      "name": "spec/392",
+      "markdown": "__ foo bar__\n",
+      "output": "<p>__ foo bar__</p>\n"
+    },
+    {
+      "name": "spec/393",
+      "markdown": "__\nfoo bar__\n",
+      "output": "<p>__\nfoo bar__</p>\n"
+    },
+    {
+      "name": "spec/394",
+      "markdown": "a__\"foo\"__\n",
+      "output": "<p>a__&quot;foo&quot;__</p>\n"
+    },
+    {
+      "name": "spec/395",
+      "markdown": "foo__bar__\n",
+      "output": "<p>foo__bar__</p>\n"
+    },
+    {
+      "name": "spec/396",
+      "markdown": "5__6__78\n",
+      "output": "<p>5__6__78</p>\n"
+    },
+    {
+      "name": "spec/397",
+      "markdown": "пристаням__стремятся__\n",
+      "output": "<p>пристаням__стремятся__</p>\n"
+    },
+    {
+      "name": "spec/398",
+      "markdown": "__foo, __bar__, baz__\n",
+      "output": "<p><strong>foo, bar, baz</strong></p>\n"
+    },
+    {
+      "name": "spec/399",
+      "markdown": "foo-__(bar)__\n",
+      "output": "<p>foo-<strong>(bar)</strong></p>\n"
+    },
+    {
+      "name": "spec/400",
+      "markdown": "**foo bar **\n",
+      "output": "<p>**foo bar **</p>\n"
+    },
+    {
+      "name": "spec/401",
+      "markdown": "**(**foo)\n",
+      "output": "<p>**(**foo)</p>\n"
+    },
+    {
+      "name": "spec/402",
+      "markdown": "*(**foo**)*\n",
+      "output": "<p><em>(<strong>foo</strong>)</em></p>\n"
+    },
+    {
+      "name": "spec/403",
+      "markdown": "**Gomphocarpus (*Gomphocarpus physocarpus*, syn.\n*Asclepias physocarpa*)**\n",
+      "output": "<p><strong>Gomphocarpus (<em>Gomphocarpus physocarpus</em>, syn.\n<em>Asclepias physocarpa</em>)</strong></p>\n"
+    },
+    {
+      "name": "spec/404",
+      "markdown": "**foo \"*bar*\" foo**\n",
+      "output": "<p><strong>foo &quot;<em>bar</em>&quot; foo</strong></p>\n"
+    },
+    {
+      "name": "spec/405",
+      "markdown": "**foo**bar\n",
+      "output": "<p><strong>foo</strong>bar</p>\n"
+    },
+    {
+      "name": "spec/406",
+      "markdown": "__foo bar __\n",
+      "output": "<p>__foo bar __</p>\n"
+    },
+    {
+      "name": "spec/407",
+      "markdown": "__(__foo)\n",
+      "output": "<p>__(__foo)</p>\n"
+    },
+    {
+      "name": "spec/408",
+      "markdown": "_(__foo__)_\n",
+      "output": "<p><em>(<strong>foo</strong>)</em></p>\n"
+    },
+    {
+      "name": "spec/409",
+      "markdown": "__foo__bar\n",
+      "output": "<p>__foo__bar</p>\n"
+    },
+    {
+      "name": "spec/410",
+      "markdown": "__пристаням__стремятся\n",
+      "output": "<p>__пристаням__стремятся</p>\n"
+    },
+    {
+      "name": "spec/411",
+      "markdown": "__foo__bar__baz__\n",
+      "output": "<p><strong>foo__bar__baz</strong></p>\n"
+    },
+    {
+      "name": "spec/412",
+      "markdown": "__(bar)__.\n",
+      "output": "<p><strong>(bar)</strong>.</p>\n"
+    },
+    {
+      "name": "spec/413",
+      "markdown": "*foo [bar](/url)*\n",
+      "output": "<p><em>foo <a href=\"/url\">bar</a></em></p>\n"
+    },
+    {
+      "name": "spec/414",
+      "markdown": "*foo\nbar*\n",
+      "output": "<p><em>foo\nbar</em></p>\n"
+    },
+    {
+      "name": "spec/415",
+      "markdown": "_foo __bar__ baz_\n",
+      "output": "<p><em>foo <strong>bar</strong> baz</em></p>\n"
+    },
+    {
+      "name": "spec/416",
+      "markdown": "_foo _bar_ baz_\n",
+      "output": "<p><em>foo <em>bar</em> baz</em></p>\n"
+    },
+    {
+      "name": "spec/417",
+      "markdown": "__foo_ bar_\n",
+      "output": "<p><em><em>foo</em> bar</em></p>\n"
+    },
+    {
+      "name": "spec/418",
+      "markdown": "*foo *bar**\n",
+      "output": "<p><em>foo <em>bar</em></em></p>\n"
+    },
+    {
+      "name": "spec/419",
+      "markdown": "*foo **bar** baz*\n",
+      "output": "<p><em>foo <strong>bar</strong> baz</em></p>\n"
+    },
+    {
+      "name": "spec/420",
+      "markdown": "*foo**bar**baz*\n",
+      "output": "<p><em>foo<strong>bar</strong>baz</em></p>\n"
+    },
+    {
+      "name": "spec/421",
+      "markdown": "*foo**bar*\n",
+      "output": "<p><em>foo**bar</em></p>\n"
+    },
+    {
+      "name": "spec/422",
+      "markdown": "***foo** bar*\n",
+      "output": "<p><em><strong>foo</strong> bar</em></p>\n"
+    },
+    {
+      "name": "spec/423",
+      "markdown": "*foo **bar***\n",
+      "output": "<p><em>foo <strong>bar</strong></em></p>\n"
+    },
+    {
+      "name": "spec/424",
+      "markdown": "*foo**bar***\n",
+      "output": "<p><em>foo<strong>bar</strong></em></p>\n"
+    },
+    {
+      "name": "spec/425",
+      "markdown": "foo***bar***baz\n",
+      "output": "<p>foo<em><strong>bar</strong></em>baz</p>\n"
+    },
+    {
+      "name": "spec/426",
+      "markdown": "foo******bar*********baz\n",
+      "output": "<p>foo<strong>bar</strong>***baz</p>\n"
+    },
+    {
+      "name": "spec/427",
+      "markdown": "*foo **bar *baz* bim** bop*\n",
+      "output": "<p><em>foo <strong>bar <em>baz</em> bim</strong> bop</em></p>\n"
+    },
+    {
+      "name": "spec/428",
+      "markdown": "*foo [*bar*](/url)*\n",
+      "output": "<p><em>foo <a href=\"/url\"><em>bar</em></a></em></p>\n"
+    },
+    {
+      "name": "spec/429",
+      "markdown": "** is not an empty emphasis\n",
+      "output": "<p>** is not an empty emphasis</p>\n"
+    },
+    {
+      "name": "spec/430",
+      "markdown": "**** is not an empty strong emphasis\n",
+      "output": "<p>**** is not an empty strong emphasis</p>\n"
+    },
+    {
+      "name": "spec/431",
+      "markdown": "**foo [bar](/url)**\n",
+      "output": "<p><strong>foo <a href=\"/url\">bar</a></strong></p>\n"
+    },
+    {
+      "name": "spec/432",
+      "markdown": "**foo\nbar**\n",
+      "output": "<p><strong>foo\nbar</strong></p>\n"
+    },
+    {
+      "name": "spec/433",
+      "markdown": "__foo _bar_ baz__\n",
+      "output": "<p><strong>foo <em>bar</em> baz</strong></p>\n"
+    },
+    {
+      "name": "spec/434",
+      "markdown": "__foo __bar__ baz__\n",
+      "output": "<p><strong>foo bar baz</strong></p>\n"
+    },
+    {
+      "name": "spec/435",
+      "markdown": "____foo__ bar__\n",
+      "output": "<p><strong>foo bar</strong></p>\n"
+    },
+    {
+      "name": "spec/436",
+      "markdown": "**foo **bar****\n",
+      "output": "<p><strong>foo bar</strong></p>\n"
+    },
+    {
+      "name": "spec/437",
+      "markdown": "**foo *bar* baz**\n",
+      "output": "<p><strong>foo <em>bar</em> baz</strong></p>\n"
+    },
+    {
+      "name": "spec/438",
+      "markdown": "**foo*bar*baz**\n",
+      "output": "<p><strong>foo<em>bar</em>baz</strong></p>\n"
+    },
+    {
+      "name": "spec/439",
+      "markdown": "***foo* bar**\n",
+      "output": "<p><strong><em>foo</em> bar</strong></p>\n"
+    },
+    {
+      "name": "spec/440",
+      "markdown": "**foo *bar***\n",
+      "output": "<p><strong>foo <em>bar</em></strong></p>\n"
+    },
+    {
+      "name": "spec/441",
+      "markdown": "**foo *bar **baz**\nbim* bop**\n",
+      "output": "<p><strong>foo <em>bar <strong>baz</strong>\nbim</em> bop</strong></p>\n"
+    },
+    {
+      "name": "spec/442",
+      "markdown": "**foo [*bar*](/url)**\n",
+      "output": "<p><strong>foo <a href=\"/url\"><em>bar</em></a></strong></p>\n"
+    },
+    {
+      "name": "spec/443",
+      "markdown": "__ is not an empty emphasis\n",
+      "output": "<p>__ is not an empty emphasis</p>\n"
+    },
+    {
+      "name": "spec/444",
+      "markdown": "____ is not an empty strong emphasis\n",
+      "output": "<p>____ is not an empty strong emphasis</p>\n"
+    },
+    {
+      "name": "spec/445",
+      "markdown": "foo ***\n",
+      "output": "<p>foo ***</p>\n"
+    },
+    {
+      "name": "spec/446",
+      "markdown": "foo *\\**\n",
+      "output": "<p>foo <em>*</em></p>\n"
+    },
+    {
+      "name": "spec/447",
+      "markdown": "foo *_*\n",
+      "output": "<p>foo <em>_</em></p>\n"
+    },
+    {
+      "name": "spec/448",
+      "markdown": "foo *****\n",
+      "output": "<p>foo *****</p>\n"
+    },
+    {
+      "name": "spec/449",
+      "markdown": "foo **\\***\n",
+      "output": "<p>foo <strong>*</strong></p>\n"
+    },
+    {
+      "name": "spec/450",
+      "markdown": "foo **_**\n",
+      "output": "<p>foo <strong>_</strong></p>\n"
+    },
+    {
+      "name": "spec/451",
+      "markdown": "**foo*\n",
+      "output": "<p>*<em>foo</em></p>\n"
+    },
+    {
+      "name": "spec/452",
+      "markdown": "*foo**\n",
+      "output": "<p><em>foo</em>*</p>\n"
+    },
+    {
+      "name": "spec/453",
+      "markdown": "***foo**\n",
+      "output": "<p>*<strong>foo</strong></p>\n"
+    },
+    {
+      "name": "spec/454",
+      "markdown": "****foo*\n",
+      "output": "<p>***<em>foo</em></p>\n"
+    },
+    {
+      "name": "spec/455",
+      "markdown": "**foo***\n",
+      "output": "<p><strong>foo</strong>*</p>\n"
+    },
+    {
+      "name": "spec/456",
+      "markdown": "*foo****\n",
+      "output": "<p><em>foo</em>***</p>\n"
+    },
+    {
+      "name": "spec/457",
+      "markdown": "foo ___\n",
+      "output": "<p>foo ___</p>\n"
+    },
+    {
+      "name": "spec/458",
+      "markdown": "foo _\\__\n",
+      "output": "<p>foo <em>_</em></p>\n"
+    },
+    {
+      "name": "spec/459",
+      "markdown": "foo _*_\n",
+      "output": "<p>foo <em>*</em></p>\n"
+    },
+    {
+      "name": "spec/460",
+      "markdown": "foo _____\n",
+      "output": "<p>foo _____</p>\n"
+    },
+    {
+      "name": "spec/461",
+      "markdown": "foo __\\___\n",
+      "output": "<p>foo <strong>_</strong></p>\n"
+    },
+    {
+      "name": "spec/462",
+      "markdown": "foo __*__\n",
+      "output": "<p>foo <strong>*</strong></p>\n"
+    },
+    {
+      "name": "spec/463",
+      "markdown": "__foo_\n",
+      "output": "<p>_<em>foo</em></p>\n"
+    },
+    {
+      "name": "spec/464",
+      "markdown": "_foo__\n",
+      "output": "<p><em>foo</em>_</p>\n"
+    },
+    {
+      "name": "spec/465",
+      "markdown": "___foo__\n",
+      "output": "<p>_<strong>foo</strong></p>\n"
+    },
+    {
+      "name": "spec/466",
+      "markdown": "____foo_\n",
+      "output": "<p>___<em>foo</em></p>\n"
+    },
+    {
+      "name": "spec/467",
+      "markdown": "__foo___\n",
+      "output": "<p><strong>foo</strong>_</p>\n"
+    },
+    {
+      "name": "spec/468",
+      "markdown": "_foo____\n",
+      "output": "<p><em>foo</em>___</p>\n"
+    },
+    {
+      "name": "spec/469",
+      "markdown": "**foo**\n",
+      "output": "<p><strong>foo</strong></p>\n"
+    },
+    {
+      "name": "spec/470",
+      "markdown": "*_foo_*\n",
+      "output": "<p><em><em>foo</em></em></p>\n"
+    },
+    {
+      "name": "spec/471",
+      "markdown": "__foo__\n",
+      "output": "<p><strong>foo</strong></p>\n"
+    },
+    {
+      "name": "spec/472",
+      "markdown": "_*foo*_\n",
+      "output": "<p><em><em>foo</em></em></p>\n"
+    },
+    {
+      "name": "spec/473",
+      "markdown": "****foo****\n",
+      "output": "<p><strong>foo</strong></p>\n"
+    },
+    {
+      "name": "spec/474",
+      "markdown": "____foo____\n",
+      "output": "<p><strong>foo</strong></p>\n"
+    },
+    {
+      "name": "spec/475",
+      "markdown": "******foo******\n",
+      "output": "<p><strong>foo</strong></p>\n"
+    },
+    {
+      "name": "spec/476",
+      "markdown": "***foo***\n",
+      "output": "<p><em><strong>foo</strong></em></p>\n"
+    },
+    {
+      "name": "spec/477",
+      "markdown": "_____foo_____\n",
+      "output": "<p><em><strong>foo</strong></em></p>\n"
+    },
+    {
+      "name": "spec/478",
+      "markdown": "*foo _bar* baz_\n",
+      "output": "<p><em>foo _bar</em> baz_</p>\n"
+    },
+    {
+      "name": "spec/479",
+      "markdown": "*foo __bar *baz bim__ bam*\n",
+      "output": "<p><em>foo <strong>bar *baz bim</strong> bam</em></p>\n"
+    },
+    {
+      "name": "spec/480",
+      "markdown": "**foo **bar baz**\n",
+      "output": "<p>**foo <strong>bar baz</strong></p>\n"
+    },
+    {
+      "name": "spec/481",
+      "markdown": "*foo *bar baz*\n",
+      "output": "<p>*foo <em>bar baz</em></p>\n"
+    },
+    {
+      "name": "spec/482",
+      "markdown": "*[bar*](/url)\n",
+      "output": "<p>*<a href=\"/url\">bar*</a></p>\n"
+    },
+    {
+      "name": "spec/483",
+      "markdown": "_foo [bar_](/url)\n",
+      "output": "<p>_foo <a href=\"/url\">bar_</a></p>\n"
+    },
+    {
+      "name": "spec/484",
+      "markdown": "*<img src=\"foo\" title=\"*\"/>\n",
+      "output": "<p>*<img src=\"foo\" title=\"*\"/></p>\n"
+    },
+    {
+      "name": "spec/485",
+      "markdown": "**<a href=\"**\">\n",
+      "output": "<p>**<a href=\"**\"></p>\n"
+    },
+    {
+      "name": "spec/486",
+      "markdown": "__<a href=\"__\">\n",
+      "output": "<p>__<a href=\"__\"></p>\n"
+    },
+    {
+      "name": "spec/487",
+      "markdown": "*a `*`*\n",
+      "output": "<p><em>a <code>*</code></em></p>\n"
+    },
+    {
+      "name": "spec/488",
+      "markdown": "_a `_`_\n",
+      "output": "<p><em>a <code>_</code></em></p>\n"
+    },
+    {
+      "name": "spec/489",
+      "markdown": "**a<http://foo.bar/?q=**>\n",
+      "output": "<p>**a<a href=\"http://foo.bar/?q=**\">http://foo.bar/?q=**</a></p>\n"
+    },
+    {
+      "name": "spec/490",
+      "markdown": "__a<http://foo.bar/?q=__>\n",
+      "output": "<p>__a<a href=\"http://foo.bar/?q=__\">http://foo.bar/?q=__</a></p>\n"
+    },
+    {
+      "name": "spec/491",
+      "markdown": "~~Hi~~ Hello, world!\n",
+      "output": "<p><del>Hi</del> Hello, world!</p>\n"
+    },
+    {
+      "name": "spec/492",
+      "markdown": "This ~~has a\n\nnew paragraph~~.\n",
+      "output": "<p>This ~~has a</p>\n<p>new paragraph~~.</p>\n"
+    },
+    {
+      "name": "spec/493",
+      "markdown": "[link](/uri \"title\")\n",
+      "output": "<p><a href=\"/uri\" title=\"title\">link</a></p>\n"
+    },
+    {
+      "name": "spec/494",
+      "markdown": "[link](/uri)\n",
+      "output": "<p><a href=\"/uri\">link</a></p>\n"
+    },
+    {
+      "name": "spec/495",
+      "markdown": "[link]()\n",
+      "output": "<p><a href=\"\">link</a></p>\n"
+    },
+    {
+      "name": "spec/496",
+      "markdown": "[link](<>)\n",
+      "output": "<p><a href=\"\">link</a></p>\n"
+    },
+    {
+      "name": "spec/497",
+      "markdown": "[link](/my uri)\n",
+      "output": "<p>[link](/my uri)</p>\n"
+    },
+    {
+      "name": "spec/498",
+      "markdown": "[link](</my uri>)\n",
+      "output": "<p><a href=\"/my%20uri\">link</a></p>\n"
+    },
+    {
+      "name": "spec/499",
+      "markdown": "[link](foo\nbar)\n",
+      "output": "<p>[link](foo\nbar)</p>\n"
+    },
+    {
+      "name": "spec/500",
+      "markdown": "[link](<foo\nbar>)\n",
+      "output": "<p>[link](<foo\nbar>)</p>\n"
+    },
+    {
+      "name": "spec/501",
+      "markdown": "[a](<b)c>)\n",
+      "output": "<p><a href=\"b)c\">a</a></p>\n"
+    },
+    {
+      "name": "spec/502",
+      "markdown": "[link](<foo\\>)\n",
+      "output": "<p>[link](&lt;foo&gt;)</p>\n"
+    },
+    {
+      "name": "spec/503",
+      "markdown": "[a](<b)c\n[a](<b)c>\n[a](<b>c)\n",
+      "output": "<p>[a](&lt;b)c\n[a](&lt;b)c&gt;\n[a](<b>c)</p>\n"
+    },
+    {
+      "name": "spec/504",
+      "markdown": "[link](\\(foo\\))\n",
+      "output": "<p><a href=\"(foo)\">link</a></p>\n"
+    },
+    {
+      "name": "spec/505",
+      "markdown": "[link](foo(and(bar)))\n",
+      "output": "<p><a href=\"foo(and(bar))\">link</a></p>\n"
+    },
+    {
+      "name": "spec/506",
+      "markdown": "[link](foo\\(and\\(bar\\))\n",
+      "output": "<p><a href=\"foo(and(bar)\">link</a></p>\n"
+    },
+    {
+      "name": "spec/507",
+      "markdown": "[link](<foo(and(bar)>)\n",
+      "output": "<p><a href=\"foo(and(bar)\">link</a></p>\n"
+    },
+    {
+      "name": "spec/508",
+      "markdown": "[link](foo\\)\\:)\n",
+      "output": "<p><a href=\"foo):\">link</a></p>\n"
+    },
+    {
+      "name": "spec/509",
+      "markdown": "[link](#fragment)\n\n[link](http://example.com#fragment)\n\n[link](http://example.com?foo=3#frag)\n",
+      "output": "<p><a href=\"#fragment\">link</a></p>\n<p><a href=\"http://example.com#fragment\">link</a></p>\n<p><a href=\"http://example.com?foo=3#frag\">link</a></p>\n"
+    },
+    {
+      "name": "spec/510",
+      "markdown": "[link](foo\\bar)\n",
+      "output": "<p><a href=\"foo%5Cbar\">link</a></p>\n"
+    },
+    {
+      "name": "spec/511",
+      "markdown": "[link](foo%20b&auml;)\n",
+      "output": "<p><a href=\"foo%20b%C3%A4\">link</a></p>\n"
+    },
+    {
+      "name": "spec/512",
+      "markdown": "[link](\"title\")\n",
+      "output": "<p><a href=\"%22title%22\">link</a></p>\n"
+    },
+    {
+      "name": "spec/513",
+      "markdown": "[link](/url \"title\")\n[link](/url 'title')\n[link](/url (title))\n",
+      "output": "<p><a href=\"/url\" title=\"title\">link</a>\n<a href=\"/url\" title=\"title\">link</a>\n<a href=\"/url\" title=\"title\">link</a></p>\n"
+    },
+    {
+      "name": "spec/514",
+      "markdown": "[link](/url \"title \\\"&quot;\")\n",
+      "output": "<p><a href=\"/url\" title=\"title &quot;&quot;\">link</a></p>\n"
+    },
+    {
+      "name": "spec/515",
+      "markdown": "[link](/url \"title\")\n",
+      "output": "<p><a href=\"/url%C2%A0%22title%22\">link</a></p>\n"
+    },
+    {
+      "name": "spec/516",
+      "markdown": "[link](/url \"title \"and\" title\")\n",
+      "output": "<p>[link](/url &quot;title &quot;and&quot; title&quot;)</p>\n"
+    },
+    {
+      "name": "spec/517",
+      "markdown": "[link](/url 'title \"and\" title')\n",
+      "output": "<p><a href=\"/url\" title=\"title &quot;and&quot; title\">link</a></p>\n"
+    },
+    {
+      "name": "spec/518",
+      "markdown": "[link](   /uri\n  \"title\"  )\n",
+      "output": "<p><a href=\"/uri\" title=\"title\">link</a></p>\n"
+    },
+    {
+      "name": "spec/519",
+      "markdown": "[link] (/uri)\n",
+      "output": "<p>[link] (/uri)</p>\n"
+    },
+    {
+      "name": "spec/520",
+      "markdown": "[link [foo [bar]]](/uri)\n",
+      "output": "<p><a href=\"/uri\">link [foo [bar]]</a></p>\n"
+    },
+    {
+      "name": "spec/521",
+      "markdown": "[link] bar](/uri)\n",
+      "output": "<p>[link] bar](/uri)</p>\n"
+    },
+    {
+      "name": "spec/522",
+      "markdown": "[link [bar](/uri)\n",
+      "output": "<p>[link <a href=\"/uri\">bar</a></p>\n"
+    },
+    {
+      "name": "spec/523",
+      "markdown": "[link \\[bar](/uri)\n",
+      "output": "<p><a href=\"/uri\">link [bar</a></p>\n"
+    },
+    {
+      "name": "spec/524",
+      "markdown": "[link *foo **bar** `#`*](/uri)\n",
+      "output": "<p><a href=\"/uri\">link <em>foo <strong>bar</strong> <code>#</code></em></a></p>\n"
+    },
+    {
+      "name": "spec/525",
+      "markdown": "[![moon](moon.jpg)](/uri)\n",
+      "output": "<p><a href=\"/uri\"><img src=\"moon.jpg\" alt=\"moon\" /></a></p>\n"
+    },
+    {
+      "name": "spec/526",
+      "markdown": "[foo [bar](/uri)](/uri)\n",
+      "output": "<p>[foo <a href=\"/uri\">bar</a>](/uri)</p>\n"
+    },
+    {
+      "name": "spec/527",
+      "markdown": "[foo *[bar [baz](/uri)](/uri)*](/uri)\n",
+      "output": "<p>[foo <em>[bar <a href=\"/uri\">baz</a>](/uri)</em>](/uri)</p>\n"
+    },
+    {
+      "name": "spec/528",
+      "markdown": "![[[foo](uri1)](uri2)](uri3)\n",
+      "output": "<p><img src=\"uri3\" alt=\"[foo](uri2)\" /></p>\n"
+    },
+    {
+      "name": "spec/529",
+      "markdown": "*[foo*](/uri)\n",
+      "output": "<p>*<a href=\"/uri\">foo*</a></p>\n"
+    },
+    {
+      "name": "spec/530",
+      "markdown": "[foo *bar](baz*)\n",
+      "output": "<p><a href=\"baz*\">foo *bar</a></p>\n"
+    },
+    {
+      "name": "spec/531",
+      "markdown": "*foo [bar* baz]\n",
+      "output": "<p><em>foo [bar</em> baz]</p>\n"
+    },
+    {
+      "name": "spec/532",
+      "markdown": "[foo <bar attr=\"](baz)\">\n",
+      "output": "<p>[foo <bar attr=\"](baz)\"></p>\n"
+    },
+    {
+      "name": "spec/533",
+      "markdown": "[foo`](/uri)`\n",
+      "output": "<p>[foo<code>](/uri)</code></p>\n"
+    },
+    {
+      "name": "spec/534",
+      "markdown": "[foo<http://example.com/?search=](uri)>\n",
+      "output": "<p>[foo<a href=\"http://example.com/?search=%5D(uri)\">http://example.com/?search=](uri)</a></p>\n"
+    },
+    {
+      "name": "spec/535",
+      "markdown": "[foo][bar]\n\n[bar]: /url \"title\"\n",
+      "output": "<p><a href=\"/url\" title=\"title\">foo</a></p>\n"
+    },
+    {
+      "name": "spec/536",
+      "markdown": "[link [foo [bar]]][ref]\n\n[ref]: /uri\n",
+      "output": "<p><a href=\"/uri\">link [foo [bar]]</a></p>\n"
+    },
+    {
+      "name": "spec/537",
+      "markdown": "[link \\[bar][ref]\n\n[ref]: /uri\n",
+      "output": "<p><a href=\"/uri\">link [bar</a></p>\n"
+    },
+    {
+      "name": "spec/538",
+      "markdown": "[link *foo **bar** `#`*][ref]\n\n[ref]: /uri\n",
+      "output": "<p><a href=\"/uri\">link <em>foo <strong>bar</strong> <code>#</code></em></a></p>\n"
+    },
+    {
+      "name": "spec/539",
+      "markdown": "[![moon](moon.jpg)][ref]\n\n[ref]: /uri\n",
+      "output": "<p><a href=\"/uri\"><img src=\"moon.jpg\" alt=\"moon\" /></a></p>\n"
+    },
+    {
+      "name": "spec/540",
+      "markdown": "[foo [bar](/uri)][ref]\n\n[ref]: /uri\n",
+      "output": "<p>[foo <a href=\"/uri\">bar</a>]<a href=\"/uri\">ref</a></p>\n"
+    },
+    {
+      "name": "spec/541",
+      "markdown": "[foo *bar [baz][ref]*][ref]\n\n[ref]: /uri\n",
+      "output": "<p>[foo <em>bar <a href=\"/uri\">baz</a></em>]<a href=\"/uri\">ref</a></p>\n"
+    },
+    {
+      "name": "spec/542",
+      "markdown": "*[foo*][ref]\n\n[ref]: /uri\n",
+      "output": "<p>*<a href=\"/uri\">foo*</a></p>\n"
+    },
+    {
+      "name": "spec/543",
+      "markdown": "[foo *bar][ref]\n\n[ref]: /uri\n",
+      "output": "<p><a href=\"/uri\">foo *bar</a></p>\n"
+    },
+    {
+      "name": "spec/544",
+      "markdown": "[foo <bar attr=\"][ref]\">\n\n[ref]: /uri\n",
+      "output": "<p>[foo <bar attr=\"][ref]\"></p>\n"
+    },
+    {
+      "name": "spec/545",
+      "markdown": "[foo`][ref]`\n\n[ref]: /uri\n",
+      "output": "<p>[foo<code>][ref]</code></p>\n"
+    },
+    {
+      "name": "spec/546",
+      "markdown": "[foo<http://example.com/?search=][ref]>\n\n[ref]: /uri\n",
+      "output": "<p>[foo<a href=\"http://example.com/?search=%5D%5Bref%5D\">http://example.com/?search=][ref]</a></p>\n"
+    },
+    {
+      "name": "spec/547",
+      "markdown": "[foo][BaR]\n\n[bar]: /url \"title\"\n",
+      "output": "<p><a href=\"/url\" title=\"title\">foo</a></p>\n"
+    },
+    {
+      "name": "spec/548",
+      "markdown": "[Толпой][Толпой] is a Russian word.\n\n[ТОЛПОЙ]: /url\n",
+      "output": "<p><a href=\"/url\">Толпой</a> is a Russian word.</p>\n"
+    },
+    {
+      "name": "spec/549",
+      "markdown": "[Foo\n  bar]: /url\n\n[Baz][Foo bar]\n",
+      "output": "<p><a href=\"/url\">Baz</a></p>\n"
+    },
+    {
+      "name": "spec/550",
+      "markdown": "[foo] [bar]\n\n[bar]: /url \"title\"\n",
+      "output": "<p>[foo] <a href=\"/url\" title=\"title\">bar</a></p>\n"
+    },
+    {
+      "name": "spec/551",
+      "markdown": "[foo]\n[bar]\n\n[bar]: /url \"title\"\n",
+      "output": "<p>[foo]\n<a href=\"/url\" title=\"title\">bar</a></p>\n"
+    },
+    {
+      "name": "spec/552",
+      "markdown": "[foo]: /url1\n\n[foo]: /url2\n\n[bar][foo]\n",
+      "output": "<p><a href=\"/url1\">bar</a></p>\n"
+    },
+    {
+      "name": "spec/553",
+      "markdown": "[bar][foo\\!]\n\n[foo!]: /url\n",
+      "output": "<p>[bar][foo!]</p>\n"
+    },
+    {
+      "name": "spec/554",
+      "markdown": "[foo][ref[]\n\n[ref[]: /uri\n",
+      "output": "<p>[foo][ref[]</p>\n<p>[ref[]: /uri</p>\n"
+    },
+    {
+      "name": "spec/555",
+      "markdown": "[foo][ref[bar]]\n\n[ref[bar]]: /uri\n",
+      "output": "<p>[foo][ref[bar]]</p>\n<p>[ref[bar]]: /uri</p>\n"
+    },
+    {
+      "name": "spec/556",
+      "markdown": "[[[foo]]]\n\n[[[foo]]]: /url\n",
+      "output": "<p>[[[foo]]]</p>\n<p>[[[foo]]]: /url</p>\n"
+    },
+    {
+      "name": "spec/557",
+      "markdown": "[foo][ref\\[]\n\n[ref\\[]: /uri\n",
+      "output": "<p><a href=\"/uri\">foo</a></p>\n"
+    },
+    {
+      "name": "spec/558",
+      "markdown": "[bar\\\\]: /uri\n\n[bar\\\\]\n",
+      "output": "<p><a href=\"/uri\">bar\\</a></p>\n"
+    },
+    {
+      "name": "spec/559",
+      "markdown": "[]\n\n[]: /uri\n",
+      "output": "<p>[]</p>\n<p>[]: /uri</p>\n"
+    },
+    {
+      "name": "spec/560",
+      "markdown": "[\n ]\n\n[\n ]: /uri\n",
+      "output": "<p>[\n]</p>\n<p>[\n]: /uri</p>\n"
+    },
+    {
+      "name": "spec/561",
+      "markdown": "[foo][]\n\n[foo]: /url \"title\"\n",
+      "output": "<p><a href=\"/url\" title=\"title\">foo</a></p>\n"
+    },
+    {
+      "name": "spec/562",
+      "markdown": "[*foo* bar][]\n\n[*foo* bar]: /url \"title\"\n",
+      "output": "<p><a href=\"/url\" title=\"title\"><em>foo</em> bar</a></p>\n"
+    },
+    {
+      "name": "spec/563",
+      "markdown": "[Foo][]\n\n[foo]: /url \"title\"\n",
+      "output": "<p><a href=\"/url\" title=\"title\">Foo</a></p>\n"
+    },
+    {
+      "name": "spec/564",
+      "markdown": "[foo] \n[]\n\n[foo]: /url \"title\"\n",
+      "output": "<p><a href=\"/url\" title=\"title\">foo</a>\n[]</p>\n"
+    },
+    {
+      "name": "spec/565",
+      "markdown": "[foo]\n\n[foo]: /url \"title\"\n",
+      "output": "<p><a href=\"/url\" title=\"title\">foo</a></p>\n"
+    },
+    {
+      "name": "spec/566",
+      "markdown": "[*foo* bar]\n\n[*foo* bar]: /url \"title\"\n",
+      "output": "<p><a href=\"/url\" title=\"title\"><em>foo</em> bar</a></p>\n"
+    },
+    {
+      "name": "spec/567",
+      "markdown": "[[*foo* bar]]\n\n[*foo* bar]: /url \"title\"\n",
+      "output": "<p>[<a href=\"/url\" title=\"title\"><em>foo</em> bar</a>]</p>\n"
+    },
+    {
+      "name": "spec/568",
+      "markdown": "[[bar [foo]\n\n[foo]: /url\n",
+      "output": "<p>[[bar <a href=\"/url\">foo</a></p>\n"
+    },
+    {
+      "name": "spec/569",
+      "markdown": "[Foo]\n\n[foo]: /url \"title\"\n",
+      "output": "<p><a href=\"/url\" title=\"title\">Foo</a></p>\n"
+    },
+    {
+      "name": "spec/570",
+      "markdown": "[foo] bar\n\n[foo]: /url\n",
+      "output": "<p><a href=\"/url\">foo</a> bar</p>\n"
+    },
+    {
+      "name": "spec/571",
+      "markdown": "\\[foo]\n\n[foo]: /url \"title\"\n",
+      "output": "<p>[foo]</p>\n"
+    },
+    {
+      "name": "spec/572",
+      "markdown": "[foo*]: /url\n\n*[foo*]\n",
+      "output": "<p>*<a href=\"/url\">foo*</a></p>\n"
+    },
+    {
+      "name": "spec/573",
+      "markdown": "[foo][bar]\n\n[foo]: /url1\n[bar]: /url2\n",
+      "output": "<p><a href=\"/url2\">foo</a></p>\n"
+    },
+    {
+      "name": "spec/574",
+      "markdown": "[foo][]\n\n[foo]: /url1\n",
+      "output": "<p><a href=\"/url1\">foo</a></p>\n"
+    },
+    {
+      "name": "spec/575",
+      "markdown": "[foo]()\n\n[foo]: /url1\n",
+      "output": "<p><a href=\"\">foo</a></p>\n"
+    },
+    {
+      "name": "spec/576",
+      "markdown": "[foo](not a link)\n\n[foo]: /url1\n",
+      "output": "<p><a href=\"/url1\">foo</a>(not a link)</p>\n"
+    },
+    {
+      "name": "spec/577",
+      "markdown": "[foo][bar][baz]\n\n[baz]: /url\n",
+      "output": "<p>[foo]<a href=\"/url\">bar</a></p>\n"
+    },
+    {
+      "name": "spec/578",
+      "markdown": "[foo][bar][baz]\n\n[baz]: /url1\n[bar]: /url2\n",
+      "output": "<p><a href=\"/url2\">foo</a><a href=\"/url1\">baz</a></p>\n"
+    },
+    {
+      "name": "spec/579",
+      "markdown": "[foo][bar][baz]\n\n[baz]: /url1\n[foo]: /url2\n",
+      "output": "<p>[foo]<a href=\"/url1\">bar</a></p>\n"
+    },
+    {
+      "name": "spec/580",
+      "markdown": "![foo](/url \"title\")\n",
+      "output": "<p><img src=\"/url\" alt=\"foo\" title=\"title\" /></p>\n"
+    },
+    {
+      "name": "spec/581",
+      "markdown": "![foo *bar*]\n\n[foo *bar*]: train.jpg \"train & tracks\"\n",
+      "output": "<p><img src=\"train.jpg\" alt=\"foo bar\" title=\"train &amp; tracks\" /></p>\n"
+    },
+    {
+      "name": "spec/582",
+      "markdown": "![foo ![bar](/url)](/url2)\n",
+      "output": "<p><img src=\"/url2\" alt=\"foo bar\" /></p>\n"
+    },
+    {
+      "name": "spec/583",
+      "markdown": "![foo [bar](/url)](/url2)\n",
+      "output": "<p><img src=\"/url2\" alt=\"foo bar\" /></p>\n"
+    },
+    {
+      "name": "spec/584",
+      "markdown": "![foo *bar*][]\n\n[foo *bar*]: train.jpg \"train & tracks\"\n",
+      "output": "<p><img src=\"train.jpg\" alt=\"foo bar\" title=\"train &amp; tracks\" /></p>\n"
+    },
+    {
+      "name": "spec/585",
+      "markdown": "![foo *bar*][foobar]\n\n[FOOBAR]: train.jpg \"train & tracks\"\n",
+      "output": "<p><img src=\"train.jpg\" alt=\"foo bar\" title=\"train &amp; tracks\" /></p>\n"
+    },
+    {
+      "name": "spec/586",
+      "markdown": "![foo](train.jpg)\n",
+      "output": "<p><img src=\"train.jpg\" alt=\"foo\" /></p>\n"
+    },
+    {
+      "name": "spec/587",
+      "markdown": "My ![foo bar](/path/to/train.jpg  \"title\"   )\n",
+      "output": "<p>My <img src=\"/path/to/train.jpg\" alt=\"foo bar\" title=\"title\" /></p>\n"
+    },
+    {
+      "name": "spec/588",
+      "markdown": "![foo](<url>)\n",
+      "output": "<p><img src=\"url\" alt=\"foo\" /></p>\n"
+    },
+    {
+      "name": "spec/589",
+      "markdown": "![](/url)\n",
+      "output": "<p><img src=\"/url\" alt=\"\" /></p>\n"
+    },
+    {
+      "name": "spec/590",
+      "markdown": "![foo][bar]\n\n[bar]: /url\n",
+      "output": "<p><img src=\"/url\" alt=\"foo\" /></p>\n"
+    },
+    {
+      "name": "spec/591",
+      "markdown": "![foo][bar]\n\n[BAR]: /url\n",
+      "output": "<p><img src=\"/url\" alt=\"foo\" /></p>\n"
+    },
+    {
+      "name": "spec/592",
+      "markdown": "![foo][]\n\n[foo]: /url \"title\"\n",
+      "output": "<p><img src=\"/url\" alt=\"foo\" title=\"title\" /></p>\n"
+    },
+    {
+      "name": "spec/593",
+      "markdown": "![*foo* bar][]\n\n[*foo* bar]: /url \"title\"\n",
+      "output": "<p><img src=\"/url\" alt=\"foo bar\" title=\"title\" /></p>\n"
+    },
+    {
+      "name": "spec/594",
+      "markdown": "![Foo][]\n\n[foo]: /url \"title\"\n",
+      "output": "<p><img src=\"/url\" alt=\"Foo\" title=\"title\" /></p>\n"
+    },
+    {
+      "name": "spec/595",
+      "markdown": "![foo] \n[]\n\n[foo]: /url \"title\"\n",
+      "output": "<p><img src=\"/url\" alt=\"foo\" title=\"title\" />\n[]</p>\n"
+    },
+    {
+      "name": "spec/596",
+      "markdown": "![foo]\n\n[foo]: /url \"title\"\n",
+      "output": "<p><img src=\"/url\" alt=\"foo\" title=\"title\" /></p>\n"
+    },
+    {
+      "name": "spec/597",
+      "markdown": "![*foo* bar]\n\n[*foo* bar]: /url \"title\"\n",
+      "output": "<p><img src=\"/url\" alt=\"foo bar\" title=\"title\" /></p>\n"
+    },
+    {
+      "name": "spec/598",
+      "markdown": "![[foo]]\n\n[[foo]]: /url \"title\"\n",
+      "output": "<p>![[foo]]</p>\n<p>[[foo]]: /url &quot;title&quot;</p>\n"
+    },
+    {
+      "name": "spec/599",
+      "markdown": "![Foo]\n\n[foo]: /url \"title\"\n",
+      "output": "<p><img src=\"/url\" alt=\"Foo\" title=\"title\" /></p>\n"
+    },
+    {
+      "name": "spec/600",
+      "markdown": "!\\[foo]\n\n[foo]: /url \"title\"\n",
+      "output": "<p>![foo]</p>\n"
+    },
+    {
+      "name": "spec/601",
+      "markdown": "\\![foo]\n\n[foo]: /url \"title\"\n",
+      "output": "<p>!<a href=\"/url\" title=\"title\">foo</a></p>\n"
+    },
+    {
+      "name": "spec/602",
+      "markdown": "<http://foo.bar.baz>\n",
+      "output": "<p><a href=\"http://foo.bar.baz\">http://foo.bar.baz</a></p>\n"
+    },
+    {
+      "name": "spec/603",
+      "markdown": "<http://foo.bar.baz/test?q=hello&id=22&boolean>\n",
+      "output": "<p><a href=\"http://foo.bar.baz/test?q=hello&amp;id=22&amp;boolean\">http://foo.bar.baz/test?q=hello&amp;id=22&amp;boolean</a></p>\n"
+    },
+    {
+      "name": "spec/604",
+      "markdown": "<irc://foo.bar:2233/baz>\n",
+      "output": "<p><a href=\"irc://foo.bar:2233/baz\">irc://foo.bar:2233/baz</a></p>\n"
+    },
+    {
+      "name": "spec/605",
+      "markdown": "<MAILTO:FOO@BAR.BAZ>\n",
+      "output": "<p><a href=\"MAILTO:FOO@BAR.BAZ\">MAILTO:FOO@BAR.BAZ</a></p>\n"
+    },
+    {
+      "name": "spec/606",
+      "markdown": "<a+b+c:d>\n",
+      "output": "<p><a href=\"a+b+c:d\">a+b+c:d</a></p>\n"
+    },
+    {
+      "name": "spec/607",
+      "markdown": "<made-up-scheme://foo,bar>\n",
+      "output": "<p><a href=\"made-up-scheme://foo,bar\">made-up-scheme://foo,bar</a></p>\n"
+    },
+    {
+      "name": "spec/608",
+      "markdown": "<http://../>\n",
+      "output": "<p><a href=\"http://../\">http://../</a></p>\n"
+    },
+    {
+      "name": "spec/609",
+      "markdown": "<localhost:5001/foo>\n",
+      "output": "<p><a href=\"localhost:5001/foo\">localhost:5001/foo</a></p>\n"
+    },
+    {
+      "name": "spec/610",
+      "markdown": "<http://foo.bar/baz bim>\n",
+      "output": "<p>&lt;<a href=\"http://foo.bar/baz\">http://foo.bar/baz</a> bim&gt;</p>\n"
+    },
+    {
+      "name": "spec/611",
+      "markdown": "<http://example.com/\\[\\>\n",
+      "output": "<p><a href=\"http://example.com/%5C%5B%5C\">http://example.com/\\[\\</a></p>\n"
+    },
+    {
+      "name": "spec/612",
+      "markdown": "<foo@bar.example.com>\n",
+      "output": "<p><a href=\"mailto:foo@bar.example.com\">foo@bar.example.com</a></p>\n"
+    },
+    {
+      "name": "spec/613",
+      "markdown": "<foo+special@Bar.baz-bar0.com>\n",
+      "output": "<p><a href=\"mailto:foo+special@Bar.baz-bar0.com\">foo+special@Bar.baz-bar0.com</a></p>\n"
+    },
+    {
+      "name": "spec/614",
+      "markdown": "<foo\\+@bar.example.com>\n",
+      "output": "<p>&lt;<a href=\"mailto:foo+@bar.example.com\">foo+@bar.example.com</a>&gt;</p>\n"
+    },
+    {
+      "name": "spec/615",
+      "markdown": "<>\n",
+      "output": "<p>&lt;&gt;</p>\n"
+    },
+    {
+      "name": "spec/616",
+      "markdown": "< http://foo.bar >\n",
+      "output": "<p>&lt; <a href=\"http://foo.bar\">http://foo.bar</a> &gt;</p>\n"
+    },
+    {
+      "name": "spec/617",
+      "markdown": "<m:abc>\n",
+      "output": "<p>&lt;m:abc&gt;</p>\n"
+    },
+    {
+      "name": "spec/618",
+      "markdown": "<foo.bar.baz>\n",
+      "output": "<p>&lt;foo.bar.baz&gt;</p>\n"
+    },
+    {
+      "name": "spec/619",
+      "markdown": "http://example.com\n",
+      "output": "<p><a href=\"http://example.com\">http://example.com</a></p>\n"
+    },
+    {
+      "name": "spec/620",
+      "markdown": "foo@bar.example.com\n",
+      "output": "<p><a href=\"mailto:foo@bar.example.com\">foo@bar.example.com</a></p>\n"
+    },
+    {
+      "name": "spec/621",
+      "markdown": "www.commonmark.org\n",
+      "output": "<p><a href=\"http://www.commonmark.org\">www.commonmark.org</a></p>\n"
+    },
+    {
+      "name": "spec/622",
+      "markdown": "Visit www.commonmark.org/help for more information.\n",
+      "output": "<p>Visit <a href=\"http://www.commonmark.org/help\">www.commonmark.org/help</a> for more information.</p>\n"
+    },
+    {
+      "name": "spec/623",
+      "markdown": "Visit www.commonmark.org.\n\nVisit www.commonmark.org/a.b.\n",
+      "output": "<p>Visit <a href=\"http://www.commonmark.org\">www.commonmark.org</a>.</p>\n<p>Visit <a href=\"http://www.commonmark.org/a.b\">www.commonmark.org/a.b</a>.</p>\n"
+    },
+    {
+      "name": "spec/624",
+      "markdown": "www.google.com/search?q=Markup+(business)\n\nwww.google.com/search?q=Markup+(business)))\n\n(www.google.com/search?q=Markup+(business))\n\n(www.google.com/search?q=Markup+(business)\n",
+      "output": "<p><a href=\"http://www.google.com/search?q=Markup+(business)\">www.google.com/search?q=Markup+(business)</a></p>\n<p><a href=\"http://www.google.com/search?q=Markup+(business)\">www.google.com/search?q=Markup+(business)</a>))</p>\n<p>(<a href=\"http://www.google.com/search?q=Markup+(business)\">www.google.com/search?q=Markup+(business)</a>)</p>\n<p>(<a href=\"http://www.google.com/search?q=Markup+(business)\">www.google.com/search?q=Markup+(business)</a></p>\n"
+    },
+    {
+      "name": "spec/625",
+      "markdown": "www.google.com/search?q=(business))+ok\n",
+      "output": "<p><a href=\"http://www.google.com/search?q=(business))+ok\">www.google.com/search?q=(business))+ok</a></p>\n"
+    },
+    {
+      "name": "spec/626",
+      "markdown": "www.google.com/search?q=commonmark&hl=en\n\nwww.google.com/search?q=commonmark&hl;\n",
+      "output": "<p><a href=\"http://www.google.com/search?q=commonmark&amp;hl=en\">www.google.com/search?q=commonmark&amp;hl=en</a></p>\n<p><a href=\"http://www.google.com/search?q=commonmark\">www.google.com/search?q=commonmark</a>&amp;hl;</p>\n"
+    },
+    {
+      "name": "spec/627",
+      "markdown": "www.commonmark.org/he<lp\n",
+      "output": "<p><a href=\"http://www.commonmark.org/he\">www.commonmark.org/he</a>&lt;lp</p>\n"
+    },
+    {
+      "name": "spec/628",
+      "markdown": "http://commonmark.org\n\n(Visit https://encrypted.google.com/search?q=Markup+(business))\n\nAnonymous FTP is available at ftp://foo.bar.baz.\n",
+      "output": "<p><a href=\"http://commonmark.org\">http://commonmark.org</a></p>\n<p>(Visit <a href=\"https://encrypted.google.com/search?q=Markup+(business)\">https://encrypted.google.com/search?q=Markup+(business)</a>)</p>\n<p>Anonymous FTP is available at <a href=\"ftp://foo.bar.baz\">ftp://foo.bar.baz</a>.</p>\n"
+    },
+    {
+      "name": "spec/629",
+      "markdown": "foo@bar.baz\n",
+      "output": "<p><a href=\"mailto:foo@bar.baz\">foo@bar.baz</a></p>\n"
+    },
+    {
+      "name": "spec/630",
+      "markdown": "hello@mail+xyz.example isn't valid, but hello+xyz@mail.example is.\n",
+      "output": "<p>hello@mail+xyz.example isn't valid, but <a href=\"mailto:hello+xyz@mail.example\">hello+xyz@mail.example</a> is.</p>\n"
+    },
+    {
+      "name": "spec/631",
+      "markdown": "a.b-c_d@a.b\n\na.b-c_d@a.b.\n\na.b-c_d@a.b-\n\na.b-c_d@a.b_\n",
+      "output": "<p><a href=\"mailto:a.b-c_d@a.b\">a.b-c_d@a.b</a></p>\n<p><a href=\"mailto:a.b-c_d@a.b\">a.b-c_d@a.b</a>.</p>\n<p>a.b-c_d@a.b-</p>\n<p>a.b-c_d@a.b_</p>\n"
+    },
+    {
+      "name": "spec/632",
+      "markdown": "<a><bab><c2c>\n",
+      "output": "<p><a><bab><c2c></p>\n"
+    },
+    {
+      "name": "spec/633",
+      "markdown": "<a/><b2/>\n",
+      "output": "<p><a/><b2/></p>\n"
+    },
+    {
+      "name": "spec/634",
+      "markdown": "<a  /><b2\ndata=\"foo\" >\n",
+      "output": "<p><a  /><b2\ndata=\"foo\" ></p>\n"
+    },
+    {
+      "name": "spec/635",
+      "markdown": "<a foo=\"bar\" bam = 'baz <em>\"</em>'\n_boolean zoop:33=zoop:33 />\n",
+      "output": "<p><a foo=\"bar\" bam = 'baz <em>\"</em>'\n_boolean zoop:33=zoop:33 /></p>\n"
+    },
+    {
+      "name": "spec/636",
+      "markdown": "Foo <responsive-image src=\"foo.jpg\" />\n",
+      "output": "<p>Foo <responsive-image src=\"foo.jpg\" /></p>\n"
+    },
+    {
+      "name": "spec/637",
+      "markdown": "<33> <__>\n",
+      "output": "<p>&lt;33&gt; &lt;__&gt;</p>\n"
+    },
+    {
+      "name": "spec/638",
+      "markdown": "<a h*#ref=\"hi\">\n",
+      "output": "<p>&lt;a h*#ref=&quot;hi&quot;&gt;</p>\n"
+    },
+    {
+      "name": "spec/639",
+      "markdown": "<a href=\"hi'> <a href=hi'>\n",
+      "output": "<p>&lt;a href=&quot;hi'&gt; &lt;a href=hi'&gt;</p>\n"
+    },
+    {
+      "name": "spec/640",
+      "markdown": "< a><\nfoo><bar/ >\n<foo bar=baz\nbim!bop />\n",
+      "output": "<p>&lt; a&gt;&lt;\nfoo&gt;&lt;bar/ &gt;\n&lt;foo bar=baz\nbim!bop /&gt;</p>\n"
+    },
+    {
+      "name": "spec/641",
+      "markdown": "<a href='bar'title=title>\n",
+      "output": "<p>&lt;a href='bar'title=title&gt;</p>\n"
+    },
+    {
+      "name": "spec/642",
+      "markdown": "</a></foo >\n",
+      "output": "<p></a></foo ></p>\n"
+    },
+    {
+      "name": "spec/643",
+      "markdown": "</a href=\"foo\">\n",
+      "output": "<p>&lt;/a href=&quot;foo&quot;&gt;</p>\n"
+    },
+    {
+      "name": "spec/644",
+      "markdown": "foo <!-- this is a --\ncomment - with hyphens -->\n",
+      "output": "<p>foo <!-- this is a --\ncomment - with hyphens --></p>\n"
+    },
+    {
+      "name": "spec/645",
+      "markdown": "foo <!--> foo -->\n\nfoo <!---> foo -->\n",
+      "output": "<p>foo <!--> foo --&gt;</p>\n<p>foo <!---> foo --&gt;</p>\n"
+    },
+    {
+      "name": "spec/646",
+      "markdown": "foo <?php echo $a; ?>\n",
+      "output": "<p>foo <?php echo $a; ?></p>\n"
+    },
+    {
+      "name": "spec/647",
+      "markdown": "foo <!ELEMENT br EMPTY>\n",
+      "output": "<p>foo <!ELEMENT br EMPTY></p>\n"
+    },
+    {
+      "name": "spec/648",
+      "markdown": "foo <![CDATA[>&<]]>\n",
+      "output": "<p>foo <![CDATA[>&<]]></p>\n"
+    },
+    {
+      "name": "spec/649",
+      "markdown": "foo <a href=\"&ouml;\">\n",
+      "output": "<p>foo <a href=\"&ouml;\"></p>\n"
+    },
+    {
+      "name": "spec/650",
+      "markdown": "foo <a href=\"\\*\">\n",
+      "output": "<p>foo <a href=\"\\*\"></p>\n"
+    },
+    {
+      "name": "spec/651",
+      "markdown": "<a href=\"\\\"\">\n",
+      "output": "<p>&lt;a href=&quot;&quot;&quot;&gt;</p>\n"
+    },
+    {
+      "name": "spec/652",
+      "markdown": "<strong> <title> <style> <em>\n\n<blockquote>\n  <xmp> is disallowed.  <XMP> is also disallowed.\n</blockquote>\n",
+      "output": "<p><strong> &lt;title> &lt;style> <em></p>\n<blockquote>\n  &lt;xmp> is disallowed.  &lt;XMP> is also disallowed.\n</blockquote>\n"
+    },
+    {
+      "name": "spec/653",
+      "markdown": "foo  \nbaz\n",
+      "output": "<p>foo<br />\nbaz</p>\n"
+    },
+    {
+      "name": "spec/654",
+      "markdown": "foo\\\nbaz\n",
+      "output": "<p>foo<br />\nbaz</p>\n"
+    },
+    {
+      "name": "spec/655",
+      "markdown": "foo       \nbaz\n",
+      "output": "<p>foo<br />\nbaz</p>\n"
+    },
+    {
+      "name": "spec/656",
+      "markdown": "foo  \n     bar\n",
+      "output": "<p>foo<br />\nbar</p>\n"
+    },
+    {
+      "name": "spec/657",
+      "markdown": "foo\\\n     bar\n",
+      "output": "<p>foo<br />\nbar</p>\n"
+    },
+    {
+      "name": "spec/658",
+      "markdown": "*foo  \nbar*\n",
+      "output": "<p><em>foo<br />\nbar</em></p>\n"
+    },
+    {
+      "name": "spec/659",
+      "markdown": "*foo\\\nbar*\n",
+      "output": "<p><em>foo<br />\nbar</em></p>\n"
+    },
+    {
+      "name": "spec/660",
+      "markdown": "`code  \nspan`\n",
+      "output": "<p><code>code   span</code></p>\n"
+    },
+    {
+      "name": "spec/661",
+      "markdown": "`code\\\nspan`\n",
+      "output": "<p><code>code\\ span</code></p>\n"
+    },
+    {
+      "name": "spec/662",
+      "markdown": "<a href=\"foo  \nbar\">\n",
+      "output": "<p><a href=\"foo  \nbar\"></p>\n"
+    },
+    {
+      "name": "spec/663",
+      "markdown": "<a href=\"foo\\\nbar\">\n",
+      "output": "<p><a href=\"foo\\\nbar\"></p>\n"
+    },
+    {
+      "name": "spec/664",
+      "markdown": "foo\\\n",
+      "output": "<p>foo\\</p>\n"
+    },
+    {
+      "name": "spec/665",
+      "markdown": "foo  \n",
+      "output": "<p>foo</p>\n"
+    },
+    {
+      "name": "spec/666",
+      "markdown": "### foo\\\n",
+      "output": "<h3 id=\"foo\">foo\\</h3>\n"
+    },
+    {
+      "name": "spec/667",
+      "markdown": "### foo  \n",
+      "output": "<h3 id=\"foo\">foo</h3>\n"
+    },
+    {
+      "name": "spec/668",
+      "markdown": "foo\nbaz\n",
+      "output": "<p>foo\nbaz</p>\n"
+    },
+    {
+      "name": "spec/669",
+      "markdown": "foo \n baz\n",
+      "output": "<p>foo\nbaz</p>\n"
+    },
+    {
+      "name": "spec/670",
+      "markdown": "hello $.;'there\n",
+      "output": "<p>hello $.;'there</p>\n"
+    },
+    {
+      "name": "spec/671",
+      "markdown": "Foo χρῆν\n",
+      "output": "<p>Foo χρῆν</p>\n"
+    },
+    {
+      "name": "spec/672",
+      "markdown": "Multiple     spaces\n",
+      "output": "<p>Multiple     spaces</p>\n"
+    },
+    {
+      "name": "extensions/1",
+      "markdown": "| abc | def |\n| --- | --- |\n| ghi | jkl |\n| mno | pqr |\n",
+      "output": "<table>\n<thead>\n<tr>\n<th>abc</th>\n<th>def</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>ghi</td>\n<td>jkl</td>\n</tr>\n<tr>\n<td>mno</td>\n<td>pqr</td>\n</tr>\n</tbody>\n</table>\n"
+    },
+    {
+      "name": "extensions/2",
+      "markdown": "Hello!\n\n| _abc_ | セン |\n| ----- | ---- |\n| 1. Block elements inside cells don't work. | |\n| But _**inline elements do**_. | x |\n\nHi!\n",
+      "output": "<p>Hello!</p>\n<table>\n<thead>\n<tr>\n<th><em>abc</em></th>\n<th>セン</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1. Block elements inside cells don't work.</td>\n<td></td>\n</tr>\n<tr>\n<td>But <em><strong>inline elements do</strong></em>.</td>\n<td>x</td>\n</tr>\n</tbody>\n</table>\n<p>Hi!</p>\n"
+    },
+    {
+      "name": "extensions/3",
+      "markdown": "| Not enough table | to be considered table |\n\n| Not enough table | to be considered table |\n| Not enough table | to be considered table |\n\n| Just enough table | to be considered table |\n| ----------------- | ---------------------- |\n\n| ---- | --- |\n\n|x|\n|-|\n\n| xyz |\n| --- |\n",
+      "output": "<p>| Not enough table | to be considered table |</p>\n<p>| Not enough table | to be considered table |\n| Not enough table | to be considered table |</p>\n<table>\n<thead>\n<tr>\n<th>Just enough table</th>\n<th>to be considered table</th>\n</tr>\n</thead>\n</table>\n<p>| ---- | --- |</p>\n<table>\n<thead>\n<tr>\n<th>x</th>\n</tr>\n</thead>\n</table>\n<table>\n<thead>\n<tr>\n<th>xyz</th>\n</tr>\n</thead>\n</table>\n"
+    },
+    {
+      "name": "extensions/4",
+      "markdown": "abc | def\n--- | ---\nxyz | ghi\n",
+      "output": "<table>\n<thead>\n<tr>\n<th>abc</th>\n<th>def</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>xyz</td>\n<td>ghi</td>\n</tr>\n</tbody>\n</table>\n"
+    },
+    {
+      "name": "extensions/5",
+      "markdown": "Hello!\n\n| _abc_ | セン |\n| ----- | ---- |\n| this row has a space at the end | | \n| But _**inline elements do**_. | x |\n\nHi!\n",
+      "output": "<p>Hello!</p>\n<table>\n<thead>\n<tr>\n<th><em>abc</em></th>\n<th>セン</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>this row has a space at the end</td>\n<td></td>\n</tr>\n<tr>\n<td>But <em><strong>inline elements do</strong></em>.</td>\n<td>x</td>\n</tr>\n</tbody>\n</table>\n<p>Hi!</p>\n"
+    },
+    {
+      "name": "extensions/6",
+      "markdown": "aaa | bbb | ccc | ddd | eee\n:-- | --- | :-: | --- | --:\nfff | ggg | hhh | iii | jjj\n",
+      "output": "<table>\n<thead>\n<tr>\n<th align=\"left\">aaa</th>\n<th>bbb</th>\n<th align=\"center\">ccc</th>\n<th>ddd</th>\n<th align=\"right\">eee</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">fff</td>\n<td>ggg</td>\n<td align=\"center\">hhh</td>\n<td>iii</td>\n<td align=\"right\">jjj</td>\n</tr>\n</tbody>\n</table>\n"
+    },
+    {
+      "name": "extensions/7",
+      "markdown": "| a | b | c |\n| --- | --- |\n| this | isn't | okay |\n",
+      "output": "<p>| a | b | c |\n| --- | --- |\n| this | isn't | okay |</p>\n"
+    },
+    {
+      "name": "extensions/8",
+      "markdown": "| a | b | c |\n| --- | --- | ---\n| x\n| a | b\n| 1 | 2 | 3 | 4 | 5 |\n",
+      "output": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n<th>c</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>x</td>\n<td></td>\n<td></td>\n</tr>\n<tr>\n<td>a</td>\n<td>b</td>\n<td></td>\n</tr>\n<tr>\n<td>1</td>\n<td>2</td>\n<td>3</td>\n</tr>\n</tbody>\n</table>\n"
+    },
+    {
+      "name": "extensions/9",
+      "markdown": "| a | b |\n| --- | --- |\n| Escaped pipes are \\|okay\\|. | Like \\| this. |\n| Within `\\|code\\| is okay` too. |\n| _**`c\\|`**_ \\| complex\n| don't **\\_reparse\\_**\n",
+      "output": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Escaped pipes are |okay|.</td>\n<td>Like | this.</td>\n</tr>\n<tr>\n<td>Within <code>|code| is okay</code> too.</td>\n<td></td>\n</tr>\n<tr>\n<td><em><strong><code>c|</code></strong></em> | complex</td>\n<td></td>\n</tr>\n<tr>\n<td>don't <strong>_reparse_</strong></td>\n<td></td>\n</tr>\n</tbody>\n</table>\n"
+    },
+    {
+      "name": "extensions/10",
+      "markdown": "| a |\n--- |\n",
+      "output": "<table>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n</table>\n"
+    },
+    {
+      "name": "extensions/11",
+      "markdown": "| a | b |\n| --- | --- |\n| \\\\ | `\\\\` |\n| \\\\\\\\ | `\\\\\\\\` |\n| \\_ | `\\_` |\n| \\| | `\\|` |\n| \\a | `\\a` |\n\n\\\\ `\\\\`\n\n\\\\\\\\ `\\\\\\\\`\n\n\\_ `\\_`\n\n\\| `\\|`\n\n\\a `\\a`\n",
+      "output": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>\\</td>\n<td><code>\\\\</code></td>\n</tr>\n<tr>\n<td>\\\\</td>\n<td><code>\\\\\\\\</code></td>\n</tr>\n<tr>\n<td>_</td>\n<td><code>\\_</code></td>\n</tr>\n<tr>\n<td>|</td>\n<td><code>|</code></td>\n</tr>\n<tr>\n<td>\\a</td>\n<td><code>\\a</code></td>\n</tr>\n</tbody>\n</table>\n<p>\\ <code>\\\\</code></p>\n<p>\\\\ <code>\\\\\\\\</code></p>\n<p>_ <code>\\_</code></p>\n<p>| <code>\\|</code></p>\n<p>\\a <code>\\a</code></p>\n"
+    },
+    {
+      "name": "extensions/12",
+      "markdown": "| a |\n| --- |\n| <strong>hello</strong> |\n| ok <br> sure |\n",
+      "output": "<table>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><strong>hello</strong></td>\n</tr>\n<tr>\n<td>ok <br> sure</td>\n</tr>\n</tbody>\n</table>\n"
+    },
+    {
+      "name": "extensions/13",
+      "markdown": "Here's a link to [Freedom Planet 2][].\n\n| Here's a link to [Freedom Planet 2][] in a table header. |\n| --- |\n| Here's a link to [Freedom Planet 2][] in a table row. |\n\n[Freedom Planet 2]: http://www.freedomplanet2.com/\n",
+      "output": "<p>Here's a link to <a href=\"http://www.freedomplanet2.com/\">Freedom Planet 2</a>.</p>\n<table>\n<thead>\n<tr>\n<th>Here's a link to <a href=\"http://www.freedomplanet2.com/\">Freedom Planet 2</a> in a table header.</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Here's a link to <a href=\"http://www.freedomplanet2.com/\">Freedom Planet 2</a> in a table row.</td>\n</tr>\n</tbody>\n</table>\n"
+    },
+    {
+      "name": "extensions/14",
+      "markdown": "| a | b | c |\n| --- | --- | --- |\n| d || e |\n",
+      "output": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n<th>c</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>d</td>\n<td></td>\n<td>e</td>\n</tr>\n</tbody>\n</table>\n"
+    },
+    {
+      "name": "extensions/15",
+      "markdown": "| a | b |\n| --- | --- |\n|***(a)***|\n",
+      "output": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><em><strong>(a)</strong></em></td>\n<td></td>\n</tr>\n</tbody>\n</table>\n"
+    },
+    {
+      "name": "extensions/16",
+      "markdown": "123\n456\n| a | b |\n| ---| --- |\nd | e\n",
+      "output": "<p>123\n456</p>\n<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>d</td>\n<td>e</td>\n</tr>\n</tbody>\n</table>\n"
+    },
+    {
+      "name": "extensions/17",
+      "markdown": "A proper ~strikethrough~.\n",
+      "output": "<p>A proper <del>strikethrough</del>.</p>\n"
+    },
+    {
+      "name": "extensions/18",
+      "markdown": "These are ~not strikethroughs.\n\nNo, they are not~\n\nThis ~is ~ legit~ isn't ~ legit.\n\nThis is not ~~~~~one~~~~~ huge strikethrough.\n\n~one~ ~~two~~ ~~~three~~~\n\nNo ~mismatch~~\n",
+      "output": "<p>These are ~not strikethroughs.</p>\n<p>No, they are not~</p>\n<p>This <del>is ~ legit</del> isn't ~ legit.</p>\n<p>This is not ~~~~~one~~~~~ huge strikethrough.</p>\n<p><del>one</del> <del>two</del> ~~~three~~~</p>\n<p>No ~mismatch~~</p>\n"
+    },
+    {
+      "name": "extensions/19",
+      "markdown": ": http://google.com https://google.com\n\n<http://google.com/å> http://google.com/å\n\nscyther@pokemon.com\n\nscy.the_rbe-edr+ill@pokemon.com\n\nscyther@pokemon.com.\n\nscyther@pokemon.com/\n\nscyther@pokemon.com/beedrill@pokemon.com\n\nmailto:scyther@pokemon.com\n\nThis is a mailto:scyther@pokemon.com\n\nmailto:scyther@pokemon.com.\n\nmmmmailto:scyther@pokemon.com\n\nmailto:scyther@pokemon.com/\n\nmailto:scyther@pokemon.com/message\n\nmailto:scyther@pokemon.com/mailto:beedrill@pokemon.com\n\nxmpp:scyther@pokemon.com\n\nxmpp:scyther@pokemon.com.\n\nxmpp:scyther@pokemon.com/message\n\nxmpp:scyther@pokemon.com/message.\n\nEmail me at:scyther@pokemon.com\n\nwww.github.com www.github.com/á\n\nwww.google.com/a_b\n\nUnderscores not allowed in host name www.xxx.yyy._zzz\n\nUnderscores not allowed in host name www.xxx._yyy.zzz\n\nUnderscores allowed in domain name www._xxx.yyy.zzz\n\n**Autolink and http://inlines**\n\n![http://inline.com/image](http://inline.com/image)\n\na.w@b.c\n\nFull stop outside parens shouldn't be included http://google.com/ok.\n\n(Full stop inside parens shouldn't be included http://google.com/ok.)\n\n\"http://google.com\"\n\n'http://google.com'\n\nhttp://🍄.ga/ http://x🍄.ga/\n",
+      "output": "<p>: <a href=\"http://google.com\">http://google.com</a> <a href=\"https://google.com\">https://google.com</a></p>\n<p><a href=\"http://google.com/%C3%A5\">http://google.com/å</a> <a href=\"http://google.com/%C3%A5\">http://google.com/å</a></p>\n<p><a href=\"mailto:scyther@pokemon.com\">scyther@pokemon.com</a></p>\n<p><a href=\"mailto:scy.the_rbe-edr+ill@pokemon.com\">scy.the_rbe-edr+ill@pokemon.com</a></p>\n<p><a href=\"mailto:scyther@pokemon.com\">scyther@pokemon.com</a>.</p>\n<p><a href=\"mailto:scyther@pokemon.com\">scyther@pokemon.com</a>/</p>\n<p><a href=\"mailto:scyther@pokemon.com\">scyther@pokemon.com</a>/<a href=\"mailto:beedrill@pokemon.com\">beedrill@pokemon.com</a></p>\n<p><a href=\"mailto:scyther@pokemon.com\">mailto:scyther@pokemon.com</a></p>\n<p>This is a <a href=\"mailto:scyther@pokemon.com\">mailto:scyther@pokemon.com</a></p>\n<p><a href=\"mailto:scyther@pokemon.com\">mailto:scyther@pokemon.com</a>.</p>\n<p>mmmmailto:<a href=\"mailto:scyther@pokemon.com\">scyther@pokemon.com</a></p>\n<p><a href=\"mailto:scyther@pokemon.com\">mailto:scyther@pokemon.com</a>/</p>\n<p><a href=\"mailto:scyther@pokemon.com\">mailto:scyther@pokemon.com</a>/message</p>\n<p><a href=\"mailto:scyther@pokemon.com\">mailto:scyther@pokemon.com</a>/<a href=\"mailto:beedrill@pokemon.com\">mailto:beedrill@pokemon.com</a></p>\n<p><a href=\"xmpp:scyther@pokemon.com\">xmpp:scyther@pokemon.com</a></p>\n<p><a href=\"xmpp:scyther@pokemon.com\">xmpp:scyther@pokemon.com</a>.</p>\n<p><a href=\"xmpp:scyther@pokemon.com/message\">xmpp:scyther@pokemon.com/message</a></p>\n<p><a href=\"xmpp:scyther@pokemon.com/message\">xmpp:scyther@pokemon.com/message</a>.</p>\n<p>Email me at:<a href=\"mailto:scyther@pokemon.com\">scyther@pokemon.com</a></p>\n<p><a href=\"http://www.github.com\">www.github.com</a> <a href=\"http://www.github.com/%C3%A1\">www.github.com/á</a></p>\n<p><a href=\"http://www.google.com/a_b\">www.google.com/a_b</a></p>\n<p>Underscores not allowed in host name www.xxx.yyy._zzz</p>\n<p>Underscores not allowed in host name www.xxx._yyy.zzz</p>\n<p>Underscores allowed in domain name <a href=\"http://www._xxx.yyy.zzz\">www._xxx.yyy.zzz</a></p>\n<p><strong>Autolink and <a href=\"http://inlines\">http://inlines</a></strong></p>\n<p><img src=\"http://inline.com/image\" alt=\"http://inline.com/image\" /></p>\n<p><a href=\"mailto:a.w@b.c\">a.w@b.c</a></p>\n<p>Full stop outside parens shouldn't be included <a href=\"http://google.com/ok\">http://google.com/ok</a>.</p>\n<p>(Full stop inside parens shouldn't be included <a href=\"http://google.com/ok\">http://google.com/ok</a>.)</p>\n<p>&quot;<a href=\"http://google.com\">http://google.com</a>&quot;</p>\n<p>'<a href=\"http://google.com\">http://google.com</a>'</p>\n<p><a href=\"http://%F0%9F%8D%84.ga/\">http://🍄.ga/</a> <a href=\"http://x%F0%9F%8D%84.ga/\">http://x🍄.ga/</a></p>\n"
+    },
+    {
+      "name": "extensions/20",
+      "markdown": "This shouldn't crash everything: (_A_@_.A\n",
+      "output": "<p>This shouldn't crash everything: (<em>A</em>@_.A</p>\n"
+    },
+    {
+      "name": "extensions/21",
+      "markdown": "These should not link:\n\n* @a.b.c@. x\n* n@.  b\n",
+      "output": "<p>These should not link:</p>\n<ul>\n<li>@a.b.c@. x</li>\n<li>n@.  b</li>\n</ul>\n"
+    },
+    {
+      "name": "extensions/22",
+      "markdown": "This is <xmp> not okay, but **this** <strong>is</strong>.\n\n<p>This is <xmp> not okay, but **this** <strong>is</strong>.</p>\n\nNope, I won't have <textarea>.\n\n<p>No <textarea> here either.</p>\n\n<p>This <random /> <thing> is okay</thing> though.</p>\n\nYep, <totally>okay</totally>.\n\n<!-- HTML comments are okay, though. -->\n<!- But we're strict. ->\n<! No nonsense. >\n<!-- Leave multiline comments the heck alone, though, okay?\nEven with {\"x\":\"y\"} or 1 > 2 or whatever. Even **markdown**.\n-->\n<!--- Support everything CommonMark's parser does. -->\n<!---->\n<!--thistoo-->\n",
+      "output": "<p>This is &lt;xmp> not okay, but <strong>this</strong> <strong>is</strong>.</p>\n<p>This is &lt;xmp> not okay, but **this** <strong>is</strong>.</p>\n<p>Nope, I won't have &lt;textarea>.</p>\n<p>No &lt;textarea> here either.</p>\n<p>This <random /> <thing> is okay</thing> though.</p>\n<p>Yep, <totally>okay</totally>.</p>\n<!-- HTML comments are okay, though. -->\n<p>&lt;!- But we're strict. -&gt;\n&lt;! No nonsense. &gt;</p>\n<!-- Leave multiline comments the heck alone, though, okay?\nEven with {\"x\":\"y\"} or 1 > 2 or whatever. Even **markdown**.\n-->\n<!--- Support everything CommonMark's parser does. -->\n<!---->\n<!--thistoo-->\n"
+    },
+    {
+      "name": "extensions/23",
+      "markdown": "This is some text![^1]. Other text.[^footnote].\n\nHere's a thing[^other-note].\n\nAnd another thing[^codeblock-note].\n\nThis doesn't have a referent[^nope].\n\n\n[^other-note]:       no code block here (spaces are stripped away)\n\n[^codeblock-note]:\n        this is now a code block (8 spaces indentation)\n\n[^1]: Some *bolded* footnote definition.\n\nHi!\n\n[^footnote]:\n    > Blockquotes can be in a footnote.\n\n        as well as code blocks\n\n    or, naturally, simple paragraphs.\n\n[^unused]: This is unused.\n",
+      "output": "<p>This is some text!<sup class=\"footnote-ref\"><a href=\"#fn1\" id=\"fnref1\">1</a></sup>. Other text.<sup class=\"footnote-ref\"><a href=\"#fn2\" id=\"fnref2\">2</a></sup>.</p>\n<p>Here's a thing<sup class=\"footnote-ref\"><a href=\"#fn3\" id=\"fnref3\">3</a></sup>.</p>\n<p>And another thing<sup class=\"footnote-ref\"><a href=\"#fn4\" id=\"fnref4\">4</a></sup>.</p>\n<p>This doesn't have a referent[^nope].</p>\n<p>Hi!</p>\n<section class=\"footnotes\">\n<ol>\n<li id=\"fn1\">\n<p>Some <em>bolded</em> footnote definition. <a href=\"#fnref1\" class=\"footnote-backref\">↩</a></p>\n</li>\n<li id=\"fn2\">\n<blockquote>\n<p>Blockquotes can be in a footnote.</p>\n</blockquote>\n<pre><code>as well as code blocks\n</code></pre>\n<p>or, naturally, simple paragraphs. <a href=\"#fnref2\" class=\"footnote-backref\">↩</a></p>\n</li>\n<li id=\"fn3\">\n<p>no code block here (spaces are stripped away) <a href=\"#fnref3\" class=\"footnote-backref\">↩</a></p>\n</li>\n<li id=\"fn4\">\n<pre><code>this is now a code block (8 spaces indentation)\n</code></pre><a href=\"#fnref4\" class=\"footnote-backref\">↩</a>\n</li>\n</ol>\n</section>\n"
+    },
+    {
+      "name": "extensions/24",
+      "markdown": "This is some text. It has a footnote[^a-footnote].\n\nThis footnote is referenced[^a-footnote] multiple times, in lots of different places.[^a-footnote]\n\n[^a-footnote]: This footnote definition should have three backrefs.\n",
+      "output": "<p>This is some text. It has a footnote<sup class=\"footnote-ref\"><a href=\"#fn1\" id=\"fnref1\">1</a></sup>.</p>\n<p>This footnote is referenced<sup class=\"footnote-ref\"><a href=\"#fn1\" id=\"fnref1\">1</a></sup> multiple times, in lots of different places.<sup class=\"footnote-ref\"><a href=\"#fn1\" id=\"fnref1\">1</a></sup></p>\n<section class=\"footnotes\">\n<ol>\n<li id=\"fn1\">\n<p>This footnote definition should have three backrefs. <a href=\"#fnref1\" class=\"footnote-backref\">↩</a></p>\n</li>\n</ol>\n</section>\n"
+    },
+    {
+      "name": "extensions/25",
+      "markdown": "Hello[^\"><script>alert(1)</script>]\n\n[^\"><script>alert(1)</script>]: pwned\n",
+      "output": "<p>Hello<sup class=\"footnote-ref\"><a href=\"#fn1\" id=\"fnref1\">1</a></sup></p>\n<section class=\"footnotes\">\n<ol>\n<li id=\"fn1\">\n<p>pwned <a href=\"#fnref1\" class=\"footnote-backref\">↩</a></p>\n</li>\n</ol>\n</section>\n"
+    },
+    {
+      "name": "extensions/26",
+      "markdown": "~~www.google.com~~\n\n~~http://google.com~~\n",
+      "output": "<p><del><a href=\"http://www.google.com\">www.google.com</a></del></p>\n<p><del><a href=\"http://google.com\">http://google.com</a></del></p>\n"
+    },
+    {
+      "name": "extensions/27",
+      "markdown": "| a | b |\n| --- | --- |\n| https://github.com www.github.com | http://pokemon.com |\n",
+      "output": "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><a href=\"https://github.com\">https://github.com</a> <a href=\"http://www.github.com\">www.github.com</a></td>\n<td><a href=\"http://pokemon.com\">http://pokemon.com</a></td>\n</tr>\n</tbody>\n</table>\n"
+    },
+    {
+      "name": "extensions/28",
+      "markdown": "- [ ] foo\n- [x] bar\n",
+      "output": "<ul>\n<li>[ ] foo</li>\n<li>[x] bar</li>\n</ul>\n"
+    },
+    {
+      "name": "extensions/29",
+      "markdown": "- [x] foo\n  - [ ] bar\n  - [x] baz\n- [ ] bim\n\nShow a regular (non task) list to show that it has the same structure\n- [@] foo\n  - [@] bar\n  - [@] baz\n- [@] bim\n",
+      "output": "<ul>\n<li>[x] foo\n<ul>\n<li>[ ] bar</li>\n<li>[x] baz</li>\n</ul>\n</li>\n<li>[ ] bim</li>\n</ul>\n<p>Show a regular (non task) list to show that it has the same structure</p>\n<ul>\n<li>[@] foo\n<ul>\n<li>[@] bar</li>\n<li>[@] baz</li>\n</ul>\n</li>\n<li>[@] bim</li>\n</ul>\n"
+    },
+    {
+      "name": "extensions/30",
+      "markdown": "- [x] foo\n    - [ ] bar\n    - [x] baz\n- [ ] bim\n\nShow a regular (non task) list to show that it has the same structure\n- [@] foo\n    - [@] bar\n    - [@] baz\n- [@] bim\n",
+      "output": "<ul>\n<li>[x] foo\n<ul>\n<li>[ ] bar</li>\n<li>[x] baz</li>\n</ul>\n</li>\n<li>[ ] bim</li>\n</ul>\n<p>Show a regular (non task) list to show that it has the same structure</p>\n<ul>\n<li>[@] foo\n<ul>\n<li>[@] bar</li>\n<li>[@] baz</li>\n</ul>\n</li>\n<li>[@] bim</li>\n</ul>\n"
+    }
+  ]
+}
