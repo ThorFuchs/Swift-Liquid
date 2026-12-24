@@ -58,14 +58,23 @@ public struct LiquidFilter: Sendable {
         self.declaresOrigins = true
     }
 
-    internal static func validated(_ filters: [LiquidFilter]) throws -> [ScalarKey: LiquidFilter] {
+    internal static func validated(_ filters: [LiquidFilter],
+                                   replacingStandardFilters replaced: Set<String> = []) throws -> [ScalarKey: LiquidFilter] {
+        for name in replaced.sorted(by: { $0.utf8.lexicographicallyPrecedes($1.utf8) }) {
+            guard standardFilterNames.contains(name) else {
+                throw LiquidError.invalidValue("'\(name)' is not a standard filter and cannot be replaced")
+            }
+            guard filters.contains(where: { $0.name == name }) else {
+                throw LiquidError.invalidValue("Replaced standard filter '\(name)' has no replacement filter")
+            }
+        }
         var result: [ScalarKey: LiquidFilter] = [:]
         for filter in filters {
             let name = filter.name
             guard SOFilterNameGrammar.admitsCompleteName(name) else {
                 throw LiquidError.invalidValue("Invalid custom filter name '\(name)'")
             }
-            guard !standardFilterNames.contains(name) else {
+            guard !standardFilterNames.contains(name) || replaced.contains(name) else {
                 throw LiquidError.invalidValue("Custom filter '\(name)' conflicts with a standard filter or alias")
             }
             let key = ScalarKey(name)

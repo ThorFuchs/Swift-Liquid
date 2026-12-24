@@ -51,6 +51,12 @@ Custom tags must be known at parse time, so they cannot belong to the engine.
      the template scope through the same bridge and budget, plus the reference time, limits,
      syntax mode and profile. Filters cannot write the scope. The context is valid only
      during the call.
+   - Addendum (2026-12-24): the context also exposes `templateName`, the name of the
+     template being rendered (the current partial, not the root), and evaluates Liquid
+     expressions given as strings, prepared once per render and evaluated with extra
+     bindings (`prepareExpression(_:)`, `evaluate(_:binding:)`), for filters such as Jekyll's
+     `where_exp`. Expressions use the template's syntax mode, the shared budget and
+     cancellation, and read the scope only. Inspection cannot see them.
    - Paths use `LiquidFieldPath` (root plus `.key`, `.index` and `.dynamic` steps), shared
      with template analysis and render provenance; `value(at: [String])` stays as a
      convenience.
@@ -74,6 +80,11 @@ Custom tags must be known at parse time, so they cannot belong to the engine.
      The rejected platform tags stay rejected unless a profile defines the name.
    - Tags cannot write the outer scope in 4.1. Intermediate tags (`else`-like) are not
      supported in 4.1.
+   - Addendum (2026-12-24, needed for Jekyll's `include`, which can still be dropped
+     before 4.1): `renderPartial` takes `scope: .isolated` (the default, like `render`) or
+     `.shared`, which renders the partial with exactly the standard `include` semantics, so
+     an `assign` inside it is visible afterwards. The tag closure itself still has no write
+     access to variables, and there is no API for arbitrary writes.
    - `LiquidTagFailure` is recoverable like `LiquidFilterFailure`.
 
 ## Guarantees
