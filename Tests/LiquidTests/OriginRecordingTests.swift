@@ -221,4 +221,70 @@ struct OriginRecordingTests {
         #expect(map.segment(at: 1)?.inputs == LiquidSegmentInputs.none)
         #expect(map.segments(overlapping: 0..<3).count == 3)
     }
+
+    @Test func filtersInTheLoopTagKeepElementPaths() async throws {
+        let context = posts([("C", 1), ("A", 2), ("B", 3)])
+        let source = """
+        {% for p in collections.posts | sort: 'title' %}{{ p.title }}{% endfor %}|\
+        {% for p in collections.posts | reverse | where: 'slug', 'p1' %}{{ p.title }}{% endfor %}
+        """
+        let (output, map) = try await render(source, context)
+        #expect(output == "ABC|A")
+        #expect(segments(spelling: "B", in: output, map).map(\.inputs) == [.value(path("collections.posts[2].title"))])
+        #expect(segments(spelling: "A", in: output, map).map(\.inputs) == [
+            .value(path("collections.posts[1].title")), .value(path("collections.posts[1].title")),
+        ])
+    }
+
+    @Test func tablerowCellsNameTheirEntryAndMarkupItsTag() async throws {
+        let context = posts([("A", 1), ("B", 2)])
+        let source = "{% tablerow p in collections.posts offset: 1 %}{{ p.title }}{% endtablerow %}"
+        let (output, map) = try await render(source, context)
+        #expect(output == "<tr class=\"row1\">\n<td class=\"col1\">B</td></tr>\n")
+        #expect(segments(spelling: "B", in: output, map).map(\.inputs) == [.value(path("collections.posts[1].title"))])
+        let tag = map.segments.first
+        #expect(tag?.inputs == LiquidSegmentInputs.none)
+        let bytes = Array(source.utf8)
+        #expect(tag?.source.map { String(decoding: bytes[$0.utf8], as: UTF8.self) } == "{% tablerow p in collections.posts offset: 1 %}")
+        let (empty, emptyMap) = try await render("{% tablerow p in collections.posts %}x{% endtablerow %}",
+                                                 ["collections": .object(["posts": .array([])])])
+        #expect(empty == "<tr class=\"row1\">\n</tr>\n")
+        #expect(emptyMap.segments.map(\.inputs) == [LiquidSegmentInputs.none])
+        #expect(emptyMap.segments.first?.source != nil)
+    }
+
+    @Test func cycleNamesTheChosenItem() async throws {
+        let context: LiquidObject = ["page": .object(["title": "T"])]
+        let source = "{% for i in (1..2) %}{% cycle page.title, 'b' %}{% endfor %}"
+        let (output, map) = try await render(source, context)
+        #expect(output == "Tb")
+        #expect(map.segments.map(\.inputs) == [.value(path("page.title")), LiquidSegmentInputs.none])
+        let bytes = Array(source.utf8)
+        #expect(map.segments.allSatisfy { $0.source.map { String(decoding: bytes[$0.utf8], as: UTF8.self) } == "{% cycle page.title, 'b' %}" })
+    }
+
+    @Test func objectLoopKeysDeriveFromTheObject() async throws {
+        let context: LiquidObject = ["entry": .object(["title": "T"])]
+        let (output, map) = try await render("{% for kv in entry %}{{ kv[0] }}={{ kv[1] }}{% endfor %}", context)
+        #expect(output == "title=T")
+        #expect(map.segments.map(\.inputs) == [.derived([path("entry")], complete: true), .none, .value(path("entry.title"))])
+    }
+
+    @Test func candidatesKeepFurtherStepsAndCollapseWhenSame() async throws {
+        let source = """
+        {% assign twice = collections.posts | concat: collections.posts %}{{ twice[1].title }}|\
+        {% assign same = list | sort %}{{ same[0].name }}
+        """
+        let entry: LiquidValue = .object(["name": "N"])
+        let data: LiquidObject = [
+            "collections": .object(["posts": .array([.object(["title": "A"])])]),
+            "list": .array([entry, entry]),
+        ]
+        let (output, map) = try await render(source, data)
+        #expect(output == "A|N")
+        #expect(segments(spelling: "A", in: output, map).map(\.inputs) == [.value(path("collections.posts[0].title"))])
+        #expect(segments(spelling: "N", in: output, map).map(\.inputs) == [
+            .derived([path("list[0].name"), path("list[1].name")], complete: true),
+        ])
+    }
 }

@@ -43,6 +43,19 @@ internal indirect enum ValueOrigin {
     case captured([OriginRecorder.Entry])
     /// Not established; inputs seen on the way.
     case unknown([LiquidFieldPath])
+    /// One of these, which cannot be told apart (identical candidates).
+    case candidates([ValueOrigin])
+
+    /// The origin of a value taken from one of several identical candidates.
+    static func oneOf(_ origins: [ValueOrigin]) -> ValueOrigin {
+        guard let first = origins.first else { return .unknown([]) }
+        if origins.count == 1 { return first }
+        if case .path(let path) = first,
+           origins.allSatisfy({ if case .path(let other) = $0 { return other == path }; return false }) {
+            return first
+        }
+        return .candidates(origins)
+    }
 
     init(_ declared: LiquidValueOrigin) {
         switch declared {
@@ -68,7 +81,8 @@ internal indirect enum ValueOrigin {
         case .path(let path): if seen.insert(path).inserted { result.append(path) }
         case .derived(let paths, _), .unknown(let paths):
             for path in paths where seen.insert(path).inserted { result.append(path) }
-        case .elements(let elements): for element in elements { element.collect(into: &result, seen: &seen) }
+        case .elements(let elements), .candidates(let elements):
+            for element in elements { element.collect(into: &result, seen: &seen) }
         case .captured(let entries):
             for entry in entries { for path in entry.inputs.paths where seen.insert(path).inserted { result.append(path) } }
         }
@@ -80,7 +94,7 @@ internal indirect enum ValueOrigin {
         case .none, .path: return true
         case .derived(_, let complete): return complete
         case .unknown: return false
-        case .elements(let elements): return elements.allSatisfy(\.isComplete)
+        case .elements(let elements), .candidates(let elements): return elements.allSatisfy(\.isComplete)
         case .captured(let entries): return entries.allSatisfy(\.inputs.isComplete)
         }
     }
@@ -117,6 +131,7 @@ internal indirect enum ValueOrigin {
         case .none: return .none
         case .path(let path): return .path(path.appending(.key(key)))
         case .unknown(let paths): return .unknown(paths)
+        case .candidates(let origins): return .oneOf(origins.map { $0.child(key: key) })
         case .elements, .derived, .captured: return derived
         }
     }
@@ -128,6 +143,7 @@ internal indirect enum ValueOrigin {
         case .path(let path): return .path(path.appending(.index(Int64(index))))
         case .elements(let elements): return index >= 0 && index < elements.count ? elements[index] : .none
         case .unknown(let paths): return .unknown(paths)
+        case .candidates(let origins): return .oneOf(origins.map { $0.child(index: index) })
         case .derived, .captured: return derived
         }
     }
@@ -198,6 +214,11 @@ internal final class OriginRecorder {
         }
     }
 
+    /// Markup the engine writes around template output, such as table cells.
+    func emitMarkup(_ length: Int, span: SourceSpan, in renderer: Renderer) {
+        emit(length, source: span.range == nil ? nil : span, inputs: .none, in: renderer)
+    }
+
     func emitValue(_ length: Int, source: SourceSpan?, origin: ValueOrigin, in renderer: Renderer) {
         if case .captured(let entries) = origin, entries.reduce(0, { $0 + $1.length }) == length {
             // The captured bytes are output unchanged: keep their own origins.
@@ -219,7 +240,7 @@ internal final class OriginRecorder {
         case .none: return .none
         case .path(let path): return .value(path)
         case .unknown(let paths): return .unknown(known: paths)
-        case .derived, .elements, .captured:
+        case .derived, .elements, .captured, .candidates:
             let paths = origin.paths
             return paths.isEmpty && origin.isComplete ? .none : .derived(paths, complete: origin.isComplete)
         }
@@ -296,9 +317,9 @@ internal final class OriginRecorder {
 
     // MARK: Loops
 
-    func beginLoop(_ collection: LiquidExpression, value: RuntimeValue, offset: Int, count: Int, reversed: Bool,
-                   in renderer: Renderer) {
-        loops.append(Loop(origin: renderer.pureOrigin(collection), value: value, offset: max(0, offset), count: count,
+    func beginLoop(_ collection: LiquidExpression, origin: ValueOrigin?, value: RuntimeValue, offset: Int, count: Int,
+                   reversed: Bool, in renderer: Renderer) {
+        loops.append(Loop(origin: origin ?? renderer.pureOrigin(collection), value: value, offset: max(0, offset), count: count,
                           reversed: reversed))
     }
 
@@ -322,7 +343,7 @@ internal final class OriginRecorder {
         case .record(let record): pairs = record.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
         default: pairs = nil
         }
-        if let pairs, index < pairs.count { return .elements([.none, origin.child(key: pairs[index].key)]) }
+        if let pairs, index < pairs.count { return .elements([origin.derived, origin.child(key: pairs[index].key)]) }
         return origin.derived
     }
 
@@ -394,6 +415,8 @@ extension ASTNode {
         switch self {
         case .text(_, let value), .raw(_, let value): span = value
         case .include(_, _, _, _, _, let location): span = location?.span
+        case .tablerow(_, _, _, let params): span = params.span
+        case .cycle(_, _, let site): span = site.span
         default: span = renderLocation?.span
         }
         return span?.range == nil ? nil : span
@@ -402,7 +425,7 @@ extension ASTNode {
     /// Inputs of output a node produced without logging any entry itself.
     var leafInputs: LiquidSegmentInputs {
         switch self {
-        case .text, .raw, .increment, .decrement: return .none
+        case .text, .raw, .increment, .decrement, .tablerow: return .none
         case .cycle(let group, let items, _):
             _ = group
             return items.allSatisfy { if case .literal = $0 { return true }; return false } ? .none : .unknown(known: [])
@@ -468,6 +491,16 @@ extension Renderer {
         context.pendingOrigin = origin
         context.setRootVariable(variable.string, value: evaluated)
         return ""
+    }
+
+    /// Evaluates an iterated collection, tracking element origins through a
+    /// filter chain in the loop tag. Nil origin: use ``pureOrigin(_:depth:)``.
+    func evaluateLoopCollection(_ expression: LiquidExpression) async throws -> (RuntimeValue, ValueOrigin?) {
+        if let recorder = origins, case .filtered(let base, let filters) = expression {
+            let tracked = try await evaluateFilterChainTracked(base: base, filters: filters, recorder)
+            return (tracked.value, tracked.origin)
+        }
+        return (try await evaluateExpression(expression), nil)
     }
 
     /// Runs a filter chain exactly as `evaluateFilteredValueFast` does, tracking
@@ -656,7 +689,7 @@ extension Renderer {
             let matches = (buckets[fingerprint(output)] ?? []).filter { same(candidates[$0], output) }
             if matches.count == 1 { return origins[matches[0]] }
             if matches.isEmpty { return .unknown([]) }
-            return ValueOrigin.combine(matches.map { origins[$0] })
+            return .oneOf(matches.map { origins[$0] })
         }
     }
 

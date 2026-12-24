@@ -179,7 +179,7 @@ extension Renderer {
     // MARK: - For Loop Rendering
 
     internal func renderFor(variable: InlineString, collection: LiquidExpression, body: [ASTNode], empty: [ASTNode]?, params: ForParams) async throws -> String {
-        let rawCollection = try await evaluateExpression(collection)
+        let (rawCollection, collectionOrigin) = try await evaluateLoopCollection(collection) // sync: let rawCollection = try evaluateExpression(collection)
         let collectionValue = boxedStringContextEnabled && rawCollection.isHostString ? .null : systemPrimary(rawCollection)
         let forloopName = "\(variable.string)-\(expressionToPath(collection))"
 
@@ -250,7 +250,7 @@ extension Renderer {
         if params.reversed {
             items = items.reversed()
         }
-        origins?.beginLoop(collection, value: collectionValue, offset: offset, count: items.count, reversed: params.reversed, in: self) // sync:
+        origins?.beginLoop(collection, origin: collectionOrigin, value: collectionValue, offset: offset, count: items.count, reversed: params.reversed, in: self) // sync:
         defer { origins?.endLoop() } // sync:
 
         // Check if collection is empty and render empty clause if present
@@ -398,7 +398,7 @@ extension Renderer {
     }
 
     internal func renderTableRow(variable: InlineString, collection: LiquidExpression, body: [ASTNode], params: TableRowParams) async throws -> String {
-        let rawCollection = try await evaluateExpression(collection)
+        let (rawCollection, collectionOrigin) = try await evaluateLoopCollection(collection) // sync: let rawCollection = try evaluateExpression(collection)
         let collectionValue = boxedStringContextEnabled && rawCollection.isHostString ? .null : systemPrimary(rawCollection)
         if collectionValue.isNull || (collectionValue.boolValue) == false { return "" }
 
@@ -570,6 +570,9 @@ extension Renderer {
             context.leaveLoop()
         }
 
+        origins?.beginLoop(collection, origin: collectionOrigin, value: collectionValue, // sync:
+                           offset: collectionValue.isString ? 0 : (offset ?? 0), count: items.count, reversed: false, in: self) // sync:
+        defer { origins?.endLoop() } // sync:
         // Generate table rows
         for (index, item) in items.enumerated() {
                 try budget.iterate()
@@ -579,10 +582,13 @@ extension Renderer {
 
             // Start new row
             if colIndex == 0 {
-                output.append("<tr class=\"row\(rowIndex + 1)\">"  + (rowIndex == 0 ? "\n" : ""))
+                let rowOpen = "<tr class=\"row\(rowIndex + 1)\">"  + (rowIndex == 0 ? "\n" : "")
+                output.append(rowOpen)
+                origins?.emitMarkup(rowOpen.utf8.count, span: params.span, in: self) // sync:
             }
 
             // Set loop variable
+            origins?.stageLoopItem(index, in: context) // sync:
             context.setVariable(variableName, value: item)
 
             // Set tablerowloop object
@@ -596,29 +602,36 @@ extension Renderer {
 
             // Render cell content
             let cellClass = "col\(colIndex + 1)"
-            output.append("<td class=\"\(cellClass)\">")
+            let cellOpen = "<td class=\"\(cellClass)\">"
+            output.append(cellOpen)
+            origins?.emitMarkup(cellOpen.utf8.count, span: params.span, in: self) // sync:
             do {
                 try await appendRenderedSimpleNodeListFast(body, to: &output)
             } catch let signal as LoopControlSignal {
                 output += signal.partialOutput
                 output.append("</td>")
+                origins?.emitMarkup(5, span: params.span, in: self) // sync:
 
                 switch signal {
                 case .continueLoop, .continueLoopWithOutput:
                     if colIndex == columnCount - 1 || index == lastIndex {
                         output.append("</tr>\n")
+                        origins?.emitMarkup(6, span: params.span, in: self) // sync:
                     }
                     continue
                 case .breakLoop, .breakLoopWithOutput:
                     output.append("</tr>\n")
+                    origins?.emitMarkup(6, span: params.span, in: self) // sync:
                     return output
                 }
             }
             output.append("</td>")
+            origins?.emitMarkup(5, span: params.span, in: self) // sync:
 
             // End row
             if colIndex == columnCount - 1 || index == lastIndex {
                 output.append("</tr>\n")
+                origins?.emitMarkup(6, span: params.span, in: self) // sync:
             }
         }
 
@@ -683,6 +696,7 @@ extension Renderer {
         if currentIndex < items.count {
             let value = try await evaluateExpression(items[currentIndex])
             result = stringify(value)
+            origins?.emitValue(result.utf8.count, source: site.span, origin: pureOrigin(items[currentIndex]), in: self) // sync:
         } else {
             result = ""  // Out of bounds → no output
         }
@@ -1607,7 +1621,8 @@ extension Renderer {
 
             // Start new row
             if colIndex == 0 {
-                output.append("<tr class=\"row\(rowIndex + 1)\">"  + (rowIndex == 0 ? "\n" : ""))
+                let rowOpen = "<tr class=\"row\(rowIndex + 1)\">"  + (rowIndex == 0 ? "\n" : "")
+                output.append(rowOpen)
             }
 
             // Set loop variable
@@ -1624,7 +1639,8 @@ extension Renderer {
 
             // Render cell content
             let cellClass = "col\(colIndex + 1)"
-            output.append("<td class=\"\(cellClass)\">")
+            let cellOpen = "<td class=\"\(cellClass)\">"
+            output.append(cellOpen)
             do {
                 try appendRenderedSimpleNodeListFast(body, to: &output)
             } catch let signal as LoopControlSignal {

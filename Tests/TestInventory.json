@@ -550,6 +550,11 @@
     "LiquidTests.OriginRecordingTests/capturedTextKeepsItsOwnOrigins()": null,
     "LiquidTests.OriginRecordingTests/blankSuppressionAndRecoveredErrorsStayConsistent()": null,
     "LiquidTests.OriginRecordingTests/segmentLimitTruncatesHonestly()": null,
+    "LiquidTests.OriginRecordingTests/filtersInTheLoopTagKeepElementPaths()": null,
+    "LiquidTests.OriginRecordingTests/tablerowCellsNameTheirEntryAndMarkupItsTag()": null,
+    "LiquidTests.OriginRecordingTests/cycleNamesTheChosenItem()": null,
+    "LiquidTests.OriginRecordingTests/objectLoopKeysDeriveFromTheObject()": null,
+    "LiquidTests.OriginRecordingTests/candidatesKeepFurtherStepsAndCollapseWhenSame()": null,
     "LiquidTests.goldenFieldReadsAreLocated()": null
   },
   "quotedReviewedFunctions": [

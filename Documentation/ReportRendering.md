@@ -57,11 +57,13 @@ general path, and the output stays byte-identical; the test suite checks this fo
 every golden and compatibility fixture.
 
 Segments are sorted, gapless and cover the output exactly. Input paths are
-resolved: loop variables name the element index in the original collection,
-through `offset`, `limit`, `reversed`, `assign`, `capture`, `include`, `render`
+resolved: `for`, `tablerow` and `cycle` name the element index in the original
+collection, through `offset`, `limit`, `reversed`, filters in the loop tag, `assign`, `capture`, `include`, `render`
 and the structural filters `sort`, `sort_natural`, `reverse`, `where`, `reject`,
 `find`, `first`, `last`, `uniq`, `compact`, `concat`, `slice` and `map`. When
-identical elements cannot be told apart, every candidate is named. A filter that
+identical elements cannot be told apart, every candidate is named, and later
+steps such as `.title` continue on each. Markup the engine writes, such as
+`tablerow` rows and cells, reports its tag and no input. A filter that
 changes its value reports `.derived` with all its inputs in first-use order; it
 makes no claim about which characters came from which input. Template text reports
 its source range and no input; text trimmed by `{%-` or `-%}` reports the bytes that
@@ -78,5 +80,5 @@ Recording is bounded by `maxSegments` and `maxInputsPerSegment`. Past the segmen
 limit, the rest of the output is one `.unrecorded` segment and `isTruncated` is
 true; a cut input list is marked incomplete. Origins are tracked while rendering;
 the output is never compared with input text afterwards. Where the engine cannot
-establish an origin, for example inside a `tablerow` cell or after a recovered
-error that rolls back partial output, it reports `.unknown` or a nil source.
+establish an origin, for example after a recovered error that rolls back partial
+output, it reports `.unknown` or a nil source.
