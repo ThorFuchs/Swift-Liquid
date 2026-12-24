@@ -15,8 +15,13 @@ import Foundation
 /// cannot change the scope. It is valid only during the filter call; using it
 /// afterwards throws. It is not `Sendable`: keep it inside the call.
 public final class LiquidFilterContext {
-    /// The fixed time used by `date: "now"` in this render.
-    public let referenceTime: Date
+    /// The fixed time used by `date: "now"` in this render. Reading it marks
+    /// a recorded read set as depending on the reference time.
+    public var referenceTime: Date {
+        renderer?.origins?.reads?.readsReferenceTime = true
+        return fixedReferenceTime
+    }
+    private let fixedReferenceTime: Date
     /// The limits of this render; reads and evaluation share its budget.
     public let limits: LiquidLimits
     /// The syntax mode of the rendered template; prepared expressions use it.
@@ -39,7 +44,7 @@ public final class LiquidFilterContext {
 
     init(renderer: Renderer, origins: (input: LiquidValueOrigin, arguments: [LiquidValueOrigin])?) {
         self.renderer = renderer
-        referenceTime = renderer.referenceTime
+        fixedReferenceTime = renderer.referenceTime
         limits = renderer.budget.limits
         syntaxMode = renderer.filterSyntaxMode
         extensionProfile = renderer.filterProfile
@@ -180,6 +185,7 @@ extension Renderer {
     func evaluateForFilterContext(_ expression: LiquidExpression, binding: LiquidObject,
                                   condition: Bool) async throws -> LiquidValue {
         try budget.step()
+        if let reads = origins?.reads { noteContextRead(expression, bound: binding.entries.lazy.map(\.key), reads) }
         var incoming = FilterValueBridge(budget: budget, allowSystemValues: systemContextEnabled)
         let value: RuntimeValue
         if binding.entries.isEmpty {

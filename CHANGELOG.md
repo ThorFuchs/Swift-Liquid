@@ -54,6 +54,14 @@
   unchanged. Custom filters declare origins with `LiquidFilter(_:origin:body:)` or
   `LiquidFilter.resolving(_:body:)`; undeclared ones report unknown. See
   [Report rendering](Documentation/ReportRendering.md#output-origins).
+- New: output sinks. `renderReport(_:context:options:into:)` writes the output to a
+  `LiquidOutputSink` (`LiquidStringSink` included). If a render fails after writing,
+  the sink keeps what it received and `LiquidOperationFailure.bytesWritten` says
+  how much. See [Output sinks](Documentation/ReportRendering.md#output-sinks).
+- New: read sets. `LiquidReportOptions(recordReads:)` returns a `LiquidReadSet` with
+  the values, enumerations, missing paths, partials and reference time a render
+  read, plus opaque custom filters and host objects, for incremental builds. See
+  [Read sets](Documentation/ReportRendering.md#read-sets).
 - Reference moves to Ruby Liquid 5.14.1 (`Shopify/liquid@8e5f124`). Behavior change
   in strict2 only: a recovered error inside a blank tag (`assign`, or an `if`,
   `unless` or `for` whose body renders nothing) no longer writes its

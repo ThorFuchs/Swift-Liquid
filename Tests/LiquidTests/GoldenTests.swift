@@ -223,4 +223,15 @@ private func expectOriginRecordingKeepsOutput(_ source: String, context: LiquidO
         offset = segment.output.upperBound
     }
     #expect(offset == recorded.output.utf8.count, "\(fixture): segments must cover the output")
+    // Rendering into a sink writes exactly the same bytes.
+    let sink = LiquidStringSink()
+    let streamed = try await LiquidEngine().renderReport(template, context: context,
+        options: .init(composition: composition, policy: .recover), into: sink)
+    let written = await sink.output
+    #expect(written.utf8.elementsEqual(plain.utf8), "\(fixture): the sink received different bytes")
+    #expect(streamed.output.isEmpty && streamed.outputByteCount == plain.utf8.count, "\(fixture): sink report")
+    // Recording a read set does not change the output either.
+    let read = try await LiquidEngine().renderReport(template, context: context,
+        options: .init(composition: composition, policy: .recover, recordReads: LiquidReadRecording()))
+    #expect(read.output.utf8.elementsEqual(plain.utf8) && read.reads != nil, "\(fixture): read recording changed the output")
 }

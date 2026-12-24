@@ -199,7 +199,15 @@ internal final class OriginRecorder {
     private var withOrigin: ValueOrigin?
     private var includeItemIndex = 0
 
-    init(_ options: LiquidOriginRecording) { self.options = options }
+    /// Collects the read set when one was requested.
+    let reads: ReadCollector?
+
+    init(_ options: LiquidOriginRecording, reads: LiquidReadRecording? = nil) {
+        self.options = options
+        self.reads = reads.map(ReadCollector.init)
+    }
+
+    var readSet: LiquidReadSet? { reads?.result }
 
     var mark: Int { log.count }
 
@@ -456,6 +464,7 @@ extension Renderer {
     }
 
     func renderObservedNode(_ node: ASTNode, _ recorder: OriginRecorder) async throws -> String {
+        if let reads = recorder.reads { noteReads(of: node, reads) }
         let mark = recorder.mark
         var isCall = false
         if case .include(_, _, _, _, _, let location) = node {
@@ -766,5 +775,202 @@ extension Renderer {
         case (.range(let a), .range(let b)): return a.start == b.start && a.end == b.end
         default: return false
         }
+    }
+}
+
+// MARK: - Read sets
+
+internal final class ReadCollector {
+    private let limit: Int
+    private var count = 0
+    private var truncated = false
+    private var values: Set<LiquidFieldPath> = []
+    private var enumerations: Set<LiquidFieldPath> = []
+    private var missing: Set<LiquidFieldPath> = []
+    private var partials: Set<String> = []
+    private var opaque: Set<LiquidOpaqueRead> = []
+    var readsReferenceTime = false
+    /// Names bound by a filter context evaluation: reads of them are not
+    /// reads of the render's input.
+    var shadowed: Set<String> = []
+
+    init(_ options: LiquidReadRecording) { limit = options.maxPaths }
+
+    private func admit<T: Hashable>(_ element: T, into set: inout Set<T>) {
+        guard !set.contains(element) else { return }
+        guard count < limit else { truncated = true; return }
+        set.insert(element)
+        count += 1
+    }
+
+    func value(_ path: LiquidFieldPath) { if !shadowed.contains(path.root) { admit(path, into: &values) } }
+    func enumeration(_ path: LiquidFieldPath) { if !shadowed.contains(path.root) { admit(path, into: &enumerations) } }
+    func missing(_ path: LiquidFieldPath) { if !shadowed.contains(path.root) { admit(path, into: &missing) } }
+    func partial(_ name: String) { admit(name, into: &partials) }
+    func opaque(_ read: LiquidOpaqueRead) { admit(read, into: &opaque) }
+
+    var result: LiquidReadSet {
+        LiquidReadSet(values: values, enumerations: enumerations, missing: missing, partials: partials,
+                      readsReferenceTime: readsReferenceTime, opaque: opaque, isTruncated: truncated)
+    }
+}
+
+extension Renderer {
+    /// Records what a node reads before it renders. Bodies are visited as
+    /// their own nodes, so branches not taken and partials not loaded add nothing.
+    func noteReads(of node: ASTNode, _ reads: ReadCollector) {
+        switch node {
+        case .output(let expression, _), .echo(let expression, _):
+            noteRead(expression, reads)
+        case .if(let condition, _, let branches, _, _):
+            noteRead(condition, reads)
+            for branch in branches { noteRead(branch.0, reads) }
+        case .unless(let condition, _, _, _):
+            noteRead(condition, reads)
+        case .case(let value, let branches, _):
+            noteRead(value, reads)
+            for branch in branches { if let expression = branch.expression { noteRead(expression, reads) } }
+        case .for(_, let collection, _, _, let params):
+            notePassed(collection, reads, enumerates: true)
+            for bound in [params.limitExpression, params.offsetExpression].compactMap({ $0 }) { noteRead(bound, reads) }
+        case .tablerow(_, let collection, _, let params):
+            notePassed(collection, reads, enumerates: true)
+            for bound in [params.cols, params.limit, params.offset].compactMap({ $0 }) { noteRead(bound, reads) }
+        case .cycle(let group, let items, _):
+            if let group { noteRead(group, reads) }
+            for item in items { noteRead(item, reads) }
+        case .assign(_, let value, _):
+            notePassed(value, reads, enumerates: false)
+        case .include:
+            for expression in node.expressions { notePassed(expression, reads, enumerates: false) }
+        case .customTag(let tag):
+            // The tag sees its arguments as values; what it reads through its
+            // context and what its body renders are recorded where they happen.
+            for expression in tag.arguments { noteRead(expression, reads) }
+            for argument in tag.namedArguments { noteRead(argument.value, reads) }
+            if let partial = tag.partial { noteRead(partial, reads) }
+        default:
+            break
+        }
+    }
+
+    /// A value handed on unchanged (assigned, passed to a partial, iterated)
+    /// is not read yet: what the receiver reads from it is recorded there.
+    private func notePassed(_ expression: LiquidExpression, _ reads: ReadCollector, enumerates: Bool) {
+        guard isPlainLookup(expression) else { noteRead(expression, reads); return }
+        noteKeys(of: expression, reads)
+        if let missing = missingPath(expression) { reads.missing(missing); return }
+        noteHost(expression, reads)
+        if enumerates { for path in pureOrigin(expression).paths { reads.enumeration(path) } }
+    }
+
+    /// Records an expression a filter context evaluates; `bound` names shadow
+    /// scope variables for that evaluation and are not input reads.
+    func noteContextRead(_ expression: LiquidExpression, bound: some Sequence<String>, _ reads: ReadCollector) {
+        let saved = reads.shadowed
+        reads.shadowed.formUnion(bound)
+        defer { reads.shadowed = saved }
+        noteRead(expression, reads)
+    }
+
+    private func noteRead(_ expression: LiquidExpression, _ reads: ReadCollector, depth: Int = 0) {
+        guard depth < 64 else { return }
+        let next = depth + 1
+        switch expression {
+        case .literal:
+            return
+        case .variable, .access:
+            noteKeys(of: expression, reads)
+            if let missing = missingPath(expression) { reads.missing(missing); return }
+            noteHost(expression, reads)
+            if case .access(let base, .literal(.string(let key)), true) = expression, key.string == "size",
+               let value = pureValueForReads(base), value.arrayValue != nil || value.isString == false {
+                for path in pureOrigin(base).paths { reads.enumeration(path) }
+                return
+            }
+            for path in pureOrigin(expression).paths { reads.value(path) }
+        case .filtered(let base, let filters):
+            noteRead(base, reads, depth: next)
+            for filter in filters {
+                for argument in filter.arguments { noteRead(argument, reads, depth: next) }
+                for argument in filter.namedArguments { noteRead(argument.value, reads, depth: next) }
+                let name = filter.name.string
+                if !filter.isStandard, let custom = customFilters[ScalarKey(name)],
+                   !custom.declaresOrigins, custom.originBehavior == .unknown {
+                    reads.opaque(.filter(name))
+                }
+                if name == "date", let input = pureValueForReads(base).map(systemPrimary)?.stringValue {
+                    let lowered = input.lowercased()
+                    if lowered == "now" || lowered == "today" { reads.readsReferenceTime = true }
+                }
+            }
+        case .binary(let left, _, let right), .range(let left, let right), .unknownCondition(let left, _, let right):
+            noteRead(left, reads, depth: next)
+            noteRead(right, reads, depth: next)
+        case .unary(_, let value), .test(let value, _), .systemAccess(let value, _):
+            noteRead(value, reads, depth: next)
+        case .call(_, let arguments):
+            for argument in arguments { noteRead(argument.value, reads, depth: next) }
+        }
+    }
+
+    private func isPlainLookup(_ expression: LiquidExpression) -> Bool {
+        switch expression {
+        case .variable(let name): return !name.string.isEmpty
+        case .access(let base, _, _): return isPlainLookup(base)
+        default: return false
+        }
+    }
+
+    /// Bracket keys that are expressions are read in full.
+    private func noteKeys(of expression: LiquidExpression, _ reads: ReadCollector) {
+        guard case .access(let base, let key, _) = expression else { return }
+        noteKeys(of: base, reads)
+        if case .literal = key { return }
+        noteRead(key, reads)
+    }
+
+    /// The path of a lookup whose last key or root does not exist.
+    private func missingPath(_ expression: LiquidExpression) -> LiquidFieldPath? {
+        switch expression {
+        case .variable(let name):
+            let root = name.string
+            guard !root.isEmpty, context.getLiteralVariable(root) == nil else { return nil }
+            guard case .path(let path) = context.origin(ofVariable: root) else { return nil }
+            return path
+        case .access(let base, .literal(.string(let key)), let command):
+            if let inner = missingPath(base) { return inner }
+            guard let value = pureValueForReads(base).map(systemPrimary) else { return nil }
+            let name = key.string
+            switch value {
+            case .object, .record:
+                guard dictValue(value, forKey: name) == nil else { return nil }
+                if command && name == "size" { return nil }
+            default:
+                return nil
+            }
+            guard case .path(let path) = pureOrigin(base) else { return nil }
+            return path.appending(.key(name))
+        case .access(let base, _, _):
+            return missingPath(base)
+        default:
+            return nil
+        }
+    }
+
+    private func noteHost(_ expression: LiquidExpression, _ reads: ReadCollector) {
+        var root = expression
+        while case .access(let base, _, _) = root { root = base }
+        guard case .variable(let name) = root, let value = context.getLiteralVariable(name.string) else { return }
+        switch value {
+        case .hostObject, .hostNode, .hostSequence, .hostString, .hostOpaque:
+            if case .path(let path) = context.origin(ofVariable: name.string) { reads.opaque(.hostValue(path)) }
+        default:
+            break
+        }
+    }
+
+    private func pureValueForReads(_ expression: LiquidExpression) -> RuntimeValue? {
+        pureValue(expression, depth: 0)
     }
 }

@@ -32,6 +32,8 @@ public struct LiquidReportOptions: Sendable {
     public let collectMetrics: Bool
     /// Output-origin recording, when requested; nil renders exactly as before.
     public let recordOrigins: LiquidOriginRecording?
+    /// Read-set recording, when requested; nil renders exactly as before.
+    public let recordReads: LiquidReadRecording?
     /// Creates a report request using one partial policy.
     /// - Parameters:
     ///   - composition: Explicit partial inputs and preparation policy.
@@ -45,23 +47,44 @@ public struct LiquidReportOptions: Sendable {
         self.composition = composition; self.hostObjects = hostObjects
         self.policy = policy; self.collectMetrics = collectMetrics
         self.recordOrigins = nil
+        self.recordReads = nil
     }
 
-    /// Creates a report request that also records output origins.
+    /// Creates a report request that also records output origins, and
+    /// optionally a read set.
     /// - Parameters:
     ///   - composition: Explicit partial inputs and preparation policy.
     ///   - hostObjects: Registered host roots; exact registries reject nonempty roots.
     ///   - policy: Throw or explicitly recover eligible runtime failures.
     ///   - collectMetrics: Collect successful invocation observations when true.
     ///   - recordOrigins: Origin-recording bounds; the report then carries ``LiquidRenderReport/origins``.
+    ///   - recordReads: Read-set bounds; the report then carries ``LiquidRenderReport/reads``.
     public init(composition: LiquidComposition = .none,
                 hostObjects: [LiquidHostObject] = [],
                 policy: LiquidExecutionPolicy = .fail,
                 collectMetrics: Bool = false,
-                recordOrigins: LiquidOriginRecording) {
+                recordOrigins: LiquidOriginRecording?,
+                recordReads: LiquidReadRecording? = nil) {
         self.composition = composition; self.hostObjects = hostObjects
         self.policy = policy; self.collectMetrics = collectMetrics
         self.recordOrigins = recordOrigins
+        self.recordReads = recordReads
+    }
+
+    /// Creates a report request that records a read set.
+    /// - Parameters:
+    ///   - composition: Explicit partial inputs and preparation policy.
+    ///   - hostObjects: Registered host roots; exact registries reject nonempty roots.
+    ///   - policy: Throw or explicitly recover eligible runtime failures.
+    ///   - collectMetrics: Collect successful invocation observations when true.
+    ///   - recordReads: Read-set bounds; the report then carries ``LiquidRenderReport/reads``.
+    public init(composition: LiquidComposition = .none,
+                hostObjects: [LiquidHostObject] = [],
+                policy: LiquidExecutionPolicy = .fail,
+                collectMetrics: Bool = false,
+                recordReads: LiquidReadRecording) {
+        self.init(composition: composition, hostObjects: hostObjects, policy: policy, collectMetrics: collectMetrics,
+                  recordOrigins: nil, recordReads: recordReads)
     }
 }
 
@@ -173,6 +196,9 @@ public struct LiquidIssue: Sendable {
 public struct LiquidOperationFailure: Error, Sendable {
     /// Structured details of the failure.
     public let issue: LiquidIssue
+    /// Bytes an output sink had received before the failure; 0 without a sink.
+    /// See ``LiquidOutputSink``.
+    public internal(set) var bytesWritten: Int = 0
 }
 
 /// Complete output, recovered diagnostics and optional successful metrics.
@@ -185,6 +211,11 @@ public struct LiquidRenderReport: Sendable {
     public let metrics: LiquidRenderMetrics?
     /// Output origins when ``LiquidReportOptions/recordOrigins`` was set; absent otherwise.
     public let origins: LiquidOriginMap?
+    /// UTF-8 bytes of the output: of `output`, or written to the sink when the
+    /// report was rendered into one (then `output` is empty).
+    public let outputByteCount: Int
+    /// What the render read when ``LiquidReportOptions/recordReads`` was set; absent otherwise.
+    public let reads: LiquidReadSet?
     /// True when at least one error was recovered.
     public var hasErrors: Bool { !diagnostics.isEmpty }
 }
