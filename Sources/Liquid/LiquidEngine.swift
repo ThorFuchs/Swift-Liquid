@@ -119,7 +119,7 @@ public struct LiquidEngine: Sendable {
     public func render(template: String, context: LiquidObject = [:], templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> String {
         let sourceBytes = try checkSources(template, partials: templates.values)
         let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root)
-        return try await perform(root.ast, context: context,
+        return try await perform(root.ast, context: context, syntaxMode: syntaxMode,
             loader: .sources(.init(sources: templates, syntaxMode: syntaxMode, extensionProfile: .standard, limits: limits)),
             sourceBytes: sourceBytes, recovering: false, measurement: nil).result.output
     }
@@ -137,7 +137,7 @@ public struct LiquidEngine: Sendable {
                        templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> String {
         let sourceBytes = try checkSources(template, partials: templates.values)
         let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root)
-        return try await perform(root.ast, context: context,
+        return try await perform(root.ast, context: context, syntaxMode: syntaxMode,
             loader: .sources(.init(sources: templates, syntaxMode: syntaxMode, extensionProfile: .standard, limits: limits)),
             sourceBytes: sourceBytes, recovering: false, measurement: nil, hostObjects: hostObjects).result.output
     }
@@ -156,7 +156,7 @@ public struct LiquidEngine: Sendable {
         try limits.validate()
         let sourceBytes = try checkSources(template.source, partials: templates.values.lazy.map(\.source))
         try checkPartialProfiles(template.extensionProfile, templates.values.lazy.map(\.extensionProfile))
-        return try await perform(template.ast, context: context,
+        return try await perform(template.ast, context: context, syntaxMode: template.syntaxMode,
             loader: TemplateLoader(templates: templates), sourceBytes: sourceBytes,
             recovering: false, measurement: nil, hostObjects: hostObjects,
             profile: template.extensionProfile).result.output
@@ -226,7 +226,7 @@ public struct LiquidEngine: Sendable {
     public func renderWithDiagnostics(template: String, context: LiquidObject = [:], templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidRenderResult {
         let sourceBytes = try checkSources(template, partials: templates.values)
         let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root)
-        return try await perform(root.ast, context: context,
+        return try await perform(root.ast, context: context, syntaxMode: syntaxMode,
             loader: .sources(.init(sources: templates, syntaxMode: syntaxMode, extensionProfile: .standard, limits: limits)),
             sourceBytes: sourceBytes, recovering: true, measurement: nil).result
     }
@@ -244,7 +244,7 @@ public struct LiquidEngine: Sendable {
                                       templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidRenderResult {
         let sourceBytes = try checkSources(template, partials: templates.values)
         let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root)
-        return try await perform(root.ast, context: context,
+        return try await perform(root.ast, context: context, syntaxMode: syntaxMode,
             loader: .sources(.init(sources: templates, syntaxMode: syntaxMode, extensionProfile: .standard, limits: limits)),
             sourceBytes: sourceBytes, recovering: true, measurement: nil, hostObjects: hostObjects).result
     }
@@ -263,7 +263,7 @@ public struct LiquidEngine: Sendable {
         try limits.validate()
         let sourceBytes = try checkSources(template.source, partials: templates.values.lazy.map(\.source))
         try checkPartialProfiles(template.extensionProfile, templates.values.lazy.map(\.extensionProfile))
-        return try await perform(template.ast, context: context,
+        return try await perform(template.ast, context: context, syntaxMode: template.syntaxMode,
             loader: TemplateLoader(templates: templates), sourceBytes: sourceBytes,
             recovering: true, measurement: nil, hostObjects: hostObjects, profile: template.extensionProfile).result
     }
@@ -509,7 +509,7 @@ public struct LiquidEngine: Sendable {
         let parseStart = clock.now
         let root = try LiquidTemplate(source, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root)
         let parseDuration = parseStart.duration(to: clock.now)
-        let execution = try await perform(root.ast, context: context,
+        let execution = try await perform(root.ast, context: context, syntaxMode: syntaxMode,
             loader: .sources(.init(sources: templates, syntaxMode: syntaxMode, extensionProfile: .standard, limits: limits)),
             sourceBytes: sourceBytes, recovering: recovering, measurement: .init(start: start, parseDuration: parseDuration))
         return LiquidMeasuredRenderResult(result: execution.result, metrics: execution.metrics!)
@@ -539,7 +539,7 @@ public struct LiquidEngine: Sendable {
         }
         try checkPartialProfiles(template.extensionProfile, templates.values.lazy.map(\.extensionProfile))
         let active = try renderFilters(for: template.extensionProfile).filters
-        return try await perform(template.ast, context: context,
+        return try await perform(template.ast, context: context, syntaxMode: template.syntaxMode,
             loader: TemplateLoader(templates: templates), sourceBytes: sourceBytes,
             recovering: recovering, measurement: measurement, locateFailures: locateFailures,
             hostObjects: hostObjects, reportMode: reportMode, profile: template.extensionProfile, origins: origins,
@@ -554,7 +554,7 @@ public struct LiquidEngine: Sendable {
         try Task.checkCancellation()
         let sourceBytes = try checkSources(template.source, partials: sources.values)
         if reportMode { try validateTemplate(template.ast, limits: limits) }
-        return try await perform(template.ast, context: context,
+        return try await perform(template.ast, context: context, syntaxMode: template.syntaxMode,
             loader: .sources(.init(sources: sources, syntaxMode: template.syntaxMode,
                                    extensionProfile: template.extensionProfile, limits: limits, resolver: resolver)),
             sourceBytes: sourceBytes, recovering: recovering, measurement: measurement, locateFailures: locateFailures,
@@ -563,7 +563,7 @@ public struct LiquidEngine: Sendable {
 
     // Both legacy and exact preparation converge here: one context, budget,
     // evaluator, recovery collection, output admission and metrics snapshot.
-    private func perform(_ ast: ASTNode, context: LiquidObject, loader: TemplateLoader,
+    private func perform(_ ast: ASTNode, context: LiquidObject, syntaxMode: LiquidSyntaxMode = .lax, loader: TemplateLoader,
                          sourceBytes: Int, recovering: Bool, measurement: Measurement?, locateFailures: Bool = false,
                          hostObjects: [LiquidHostObject] = [], reportMode: Bool = false,
                          profile: LiquidExtensionProfile = .standard, origins: LiquidOriginRecording? = nil,
@@ -583,6 +583,8 @@ public struct LiquidEngine: Sendable {
             hostContextEnabled: !hostObjects.isEmpty, reportMode: reportMode)
         try admit(context, budget: renderer.budget)
         renderer.setTemplateLoader(loader)
+        renderer.filterSyntaxMode = syntaxMode
+        renderer.filterProfile = profile
         let recorder = origins.map(OriginRecorder.init)
         if let recorder { renderer.recordOrigins(recorder) }
         var roots = context.entries.map { ($0.key, $0.value.runtimeValue) }
@@ -700,12 +702,19 @@ public struct LiquidEngine: Sendable {
                                         captureReportSource: reportMode)
         let measurement = start.map { Measurement(start: $0, parseDuration: prepared.parseDuration) }
         let profile: LiquidExtensionProfile
-        if case .parsed(let template) = root { profile = template.extensionProfile } else { profile = .standard }
+        let preparedSyntaxMode: LiquidSyntaxMode
+        if case .parsed(let template) = root {
+            profile = template.extensionProfile
+            preparedSyntaxMode = template.syntaxMode
+        } else {
+            profile = .standard
+            preparedSyntaxMode = syntaxMode
+        }
         try checkPartialProfiles(profile, registry.entries.lazy.compactMap { entry -> LiquidExtensionProfile? in
             if case .parsed(let template) = entry.content { return template.extensionProfile }
             return nil
         })
-        return try await perform(prepared.root, context: context,
+        return try await perform(prepared.root, context: context, syntaxMode: preparedSyntaxMode,
             loader: .exact(prepared.templates), sourceBytes: prepared.sourceBytes,
             recovering: recovering, measurement: measurement, locateFailures: reportMode && !recovering, reportMode: reportMode,
             profile: profile, origins: origins)
@@ -731,6 +740,8 @@ public struct LiquidEngine: Sendable {
         let renderer = Renderer(configuration: .init(strictMode: strictFilters), limits: limits,
                                 recoveryEnabled: false, referenceTime: referenceTime ?? Date(),
                                 filters: filters, replacedStandardFilters: replaced, systemContextEnabled: true)
+        renderer.filterSyntaxMode = template.syntaxMode
+        renderer.filterProfile = template.extensionProfile
         guard environment.entries.count <= renderer.budget.remainingValues else {
             throw LiquidError.limitExceeded("contextValues")
         }

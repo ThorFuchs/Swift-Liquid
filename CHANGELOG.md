@@ -20,6 +20,13 @@
 - Replacing standard filters by name (#87, additive): `LiquidEngine(filters:replacingStandardFilters:...)`
   and the profile parameter of the same name. Unlisted standard names stay rejected; only the written
   spelling is replaced, so `h` stays standard when `escape` is replaced.
+- Filter context (#85, additive): `LiquidFilter(contextual:origin:body:)` and
+  `LiquidFilter.resolving(contextual:body:)` receive `LiquidFilterArguments` and a
+  `LiquidFilterContext` with `value(at:)` (a `LiquidFieldPath` or root plus keys),
+  `prepareExpression(_:)`, `prepareCondition(_:)`, `evaluate(_:binding:)`, `templateName`,
+  `referenceTime`, `limits`, `syntaxMode`, `extensionProfile` and the recorded
+  `inputOrigin`/`argumentOrigins`. Reads and evaluation share the render budget and cannot
+  change the scope; the context is valid only during the call.
 
 ## 4.0.3 (unreleased; prepared on `d18b879`)
 

@@ -47,14 +47,17 @@ Custom tags must be known at parse time, so they cannot belong to the engine.
      `LiquidValue.stringValue`, `int64Value`, `doubleValue`, `boolValue`, `arrayValue`,
      `objectValue`. Accessors never coerce between types; a wrong or missing argument
      throws `LiquidFilterFailure` and stays recoverable.
-   - A second `LiquidFilter` initializer receives `LiquidFilterContext`: `value(at:)` reads
+   - A second `LiquidFilter` initializer, `init(contextual:origin:body:)` (and
+     `resolving(contextual:body:)`), receives `LiquidFilterContext`. The distinct first
+     label is needed: overloads that differ only in the closure type are ambiguous for
+     closures with unannotated parameters. `value(at:)` reads
      the template scope through the same bridge and budget, plus the reference time, limits,
      syntax mode and profile. Filters cannot write the scope. The context is valid only
      during the call.
    - Addendum (2026-12-24): the context also exposes `templateName`, the name of the
      template being rendered (the current partial, not the root), and evaluates Liquid
      expressions given as strings, prepared once per render and evaluated with extra
-     bindings (`prepareExpression(_:)`, `evaluate(_:binding:)`), for filters such as Jekyll's
+     bindings (`prepareExpression(_:)` for values, `prepareCondition(_:)` for conditions, `evaluate(_:binding:)`), for filters such as Jekyll's
      `where_exp`. Expressions use the template's syntax mode, the shared budget and
      cancellation, and read the scope only. Inspection cannot see them.
    - Paths use `LiquidFieldPath` (root plus `.key`, `.index` and `.dynamic` steps), shared
