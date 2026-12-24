@@ -82,6 +82,22 @@
         "summary": "Every render counts output bytes, loop iterations, render steps and admitted context values against its limits. Metrics are opt-in; durations vary between machines and are not shown. The same template stops cleanly when the loop limit is lower than the work.",
         "files": ["report.liquid", "rows.json"],
         "guide": "rendermetrics"
+      },
+      {
+        "id": "blog-page",
+        "eyebrow": "A realistic page",
+        "title": "A blog index inside a layout",
+        "summary": "Drafts are filtered out, posts are sorted newest first and limited to the page size, and each card is a render partial. The page body is rendered first and handed to the layout as content, the way static site generators do it. Titles are escaped; bodies become plain text with strip_html and truncatewords.",
+        "files": ["index.liquid", "layout.liquid", "partials/post-card.liquid", "site.json"],
+        "guide": "limitsandconcurrency"
+      },
+      {
+        "id": "welcome-email",
+        "eyebrow": "Encodable models",
+        "title": "One e-mail, three parts, from Swift models",
+        "summary": "The context comes from Encodable structs instead of JSON files: Int stays an integer, Double stays a decimal, and a nil optional is left out. One context renders the subject, the plain-text part and the HTML part, and only the HTML part escapes.",
+        "files": ["subject.liquid", "text.liquid", "html.liquid"],
+        "guide": "valuesandjson"
       }
     ],
     "cli": [

@@ -44,6 +44,10 @@
   commits against the current checkout (`Scripts/check_downstream.py`, Linux). It runs on main
   and on pull requests that touch the sources or manifest, and blocks the release checklist,
   not the pull request.
+- Realistic examples and host performance guidance (#92, documentation): the site gallery
+  gains a blog index rendered into a layout and a welcome e-mail (subject, plain text and HTML)
+  built from Encodable models; the Limits and concurrency guide gains a Host performance section
+  (parse once, keep the engine, parse off the main actor, share constant context, opt-in costs).
 
 ## 4.0.3 (unreleased; prepared on `d18b879`)
 

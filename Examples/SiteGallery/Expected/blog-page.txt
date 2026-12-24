@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head><title>Latest posts · Field Notes</title></head>
+<body>
+<header><a href="https://example.com/blog/">Field Notes</a></header>
+<main>
+<h1>Latest posts</h1><article>
+  <h2><a href="https://example.com/blog/no-surprises/">Templates &lt;b&gt;without&lt;/b&gt; surprises</a></h2>
+  <p class="meta">1 December 2026</p>
+  <p>Every render is bounded by limits on output, loops and steps, and...</p>
+</article><article>
+  <h2><a href="https://example.com/blog/parse-once/">Parsing once, rendering often</a></h2>
+  <p class="meta">2 November 2026 · performance, swift</p>
+  <p>A parsed LiquidTemplate is immutable and Sendable, so a server keeps it...</p>
+</article>
+<p>3 of 4 posts are published.</p>
+
+</main>
+<footer>Written by Ada &amp; Grace</footer>
+</body>
+</html>
+

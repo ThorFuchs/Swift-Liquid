@@ -9,6 +9,35 @@ Sendable. A parsed template can be shared by concurrent tasks. Each invocation
 creates separate variables, scopes, loop counters, temporary output, and budget
 state. There is no implicit global cache or mutable template registry.
 
+## Host performance
+
+Most of the cost a host controls is outside the template language:
+
+- **Parse once, render many times.** ``LiquidTemplate`` parses and validates in its
+  initializer. Keep parsed templates and partial dictionaries for the lifetime of
+  the process (a server) or the document (an editor) and share them between tasks;
+  they are immutable and Sendable. Reparsing per request costs more than most renders.
+- **Keep the engine.** A ``LiquidEngine`` holds only configuration. Create it once
+  with its filters, limits and profile instead of once per render.
+- **Keep parsing off the main actor.** Template initializers are synchronous, so
+  parsing a large template on the main actor blocks the interface. Parse in a task
+  and hand the template to the UI. Rendering is `async`; call it with `await` from a
+  task, not from synchronous main-actor code.
+- **Build the context once per render, and share the constant part.** Converting a
+  model with `LiquidValue(encoding:)` or JSON with `LiquidValue(parsing:)` walks the
+  whole value. Convert site-wide data once and combine it with the per-request part.
+- **Pay only for the extension points you use.** A render that cannot reach an
+  application filter, host object, replaced standard filter or custom tag runs on a
+  generated synchronous path without per-call task frames. Filters that a template
+  never calls do not slow it. Metrics, diagnostics and render origins are opt-in.
+- **Check dependencies before serving.** ``LiquidEngine/inspectDependencies(_:templates:analysisLimits:)``
+  finds missing partials and cycles without rendering; run it once at startup or
+  when templates change, not per request.
+
+The gallery's blog page and welcome e-mail examples on the
+[documentation site](https://thorfuchs.github.io/Swift-Liquid/#gallery) follow
+these rules.
+
 ## Finite limits
 
 ``LiquidLimits`` controls cumulative source bytes, output bytes, loop iterations,

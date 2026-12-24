@@ -1,0 +1,19 @@
+Subject: Welcome to Inkwell, Grace
+--- text/plain
+Hi Grace,
+
+your Team plan is active with a 14-day trial.
+You were added to: Docs, R&D.
+
+Monthly price after the trial: 29.0 EUR
+Tip: add your company name in the settings to get invoices with it.
+
+-- The Inkwell team
+--- text/html
+<p>Hi Grace,</p>
+<p>Your <strong>Team</strong> plan is active with a 14-day trial.</p>
+<ul>
+  <li>Docs</li>
+  <li>R&amp;D</li>
+</ul>
+<p><a href="https://example.com/start?user=u+42">Open Inkwell</a></p>
