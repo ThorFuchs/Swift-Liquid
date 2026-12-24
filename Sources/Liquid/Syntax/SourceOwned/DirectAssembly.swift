@@ -33,6 +33,7 @@ private enum SODirectBlockKind: String {
     case caseBlock = "case"
     case loop = "for"
     case table = "tablerow"
+    case custom
 
     var unclosedMessage: String {
         "'\(rawValue)' tag was never closed"
@@ -162,6 +163,7 @@ private struct SODirectBlock {
         case caseBlock(SODirectCaseState)
         case loop(SODirectLoopState)
         case table(InlineString, LiquidExpression, TableRowParams)
+        case custom(LiquidTagDefinition, SODirectCustomMarkup)
     }
 
     let content: Content
@@ -180,7 +182,13 @@ private struct SODirectBlock {
         case .caseBlock: return .caseBlock
         case .loop: return .loop
         case .table: return .table
+        case .custom: return .custom
         }
+    }
+
+    var unclosedMessage: String {
+        if case .custom(let definition, _) = content { return "'\(definition.name)' tag was never closed" }
+        return kind.unclosedMessage
     }
 
     mutating func append(_ node: ASTNode) {
@@ -225,8 +233,21 @@ private struct SODirectBlock {
         case .table(let variable, let collection, var params):
             params.bodyUsesLoopObject = nodesReferenceVariable(named: "tablerowloop", body)
             return .tablerow(variable: variable, in: collection, body: body, params: params)
+        case .custom(let definition, let markup):
+            return .customTag(CustomTagNode(definition: definition, markup: markup.text, arguments: markup.arguments,
+                                            namedArguments: markup.named, partial: markup.partial,
+                                            partialTemplate: markup.partialTemplate, body: body, location: location))
         }
     }
+}
+
+/// The parsed markup of an application tag (ADR 0004).
+private struct SODirectCustomMarkup {
+    var text = ""
+    var arguments: [LiquidExpression] = []
+    var named: [(name: String, value: LiquidExpression)] = []
+    var partial: LiquidExpression?
+    var partialTemplate: [ASTNode]?
 }
 
 
@@ -249,7 +270,7 @@ struct SONativeInvocation: ~Copyable {
     private let budget: SPBudget
 
     init(text: String, name: String, diagnosticIdentity: DiagnosticSourceIdentity = .anonymous,
-         limits: LiquidLimits, workCeiling: Int? = nil,
+         limits: LiquidLimits, workCeiling: Int? = nil, interpolatingTags: Set<String> = [],
          checkpoint: (@Sendable (SPPhase, Int) -> Void)? = nil) throws {
         try limits.validate()
         try Task.checkCancellation()
@@ -257,7 +278,8 @@ struct SONativeInvocation: ~Copyable {
         var budget = SPBudget(bytes: admission.byteCount, ceiling: workCeiling, checkpoint: checkpoint)
         do {
             framing = .sealed(try SOFrameTape.nativeFraming(admission: admission, name: name,
-                                                           diagnosticIdentity: diagnosticIdentity, limits: limits, budget: &budget))
+                                                           diagnosticIdentity: diagnosticIdentity, limits: limits,
+                                                           interpolatingTags: interpolatingTags, budget: &budget))
         } catch let error as SORejectedOutputQuote {
             framing = .rejectedOutputQuote(error)
         } catch let error as SORejectedDocBlock {
@@ -308,7 +330,8 @@ enum SONativeCompiler {
                         mode: LiquidSyntaxMode, extensionProfile: LiquidExtensionProfile,
                         limits: LiquidLimits) throws -> (ast: ASTNode, calledFilters: Set<ScalarKey>) {
         let invocation = try SONativeInvocation(text: source, name: "source-owned",
-            diagnosticIdentity: diagnosticIdentity, limits: limits)
+            diagnosticIdentity: diagnosticIdentity, limits: limits,
+            interpolatingTags: extensionProfile.interpolatingTagNames)
         let template = try invocation.finish(mode: mode, extensionProfile: extensionProfile).template
         return (template.ast, template.calledFilters)
     }
@@ -405,6 +428,9 @@ enum SONativeASTValidation {
                     if let expression = bindings.withExpression { try pushExpression(expression) }
                     if let expression = bindings.forExpression { try pushExpression(expression) }
                 }
+            case .customTag(let tag):
+                if let body = tag.body { try pushNodes(body) }
+                for expression in tag.expressions { try pushExpression(expression) }
             case .text, .increment, .decrement, .comment, .raw, .break, .continue:
                 break
             }
@@ -508,6 +534,10 @@ private struct SODirectAssembly: SPAssemblyContext {
         var statements: [ASTNode] = []
         var liquidParent: Int?
         var blocks: [SODirectBlock] = []
+        // An open application block tag with a raw body: later frames are skipped
+        // until its closing tag, and the body is the source text in between.
+        var rawCustomBlock: (definition: LiquidTagDefinition, markup: SODirectCustomMarkup, bodyStart: Int,
+                             trimLeading: Bool, opening: Int, location: RenderLocation)?
         func append(_ node: ASTNode) throws {
             if !blocks.isEmpty { try budget.step(.validation) }
             if let last = blocks.indices.last, blocks[last].liquidParent == liquidParent {
@@ -519,11 +549,29 @@ private struct SODirectAssembly: SPAssemblyContext {
             try budget.step(.validation)
             let part = try tape.part(at: index)
             let frame = try tape.event(at: part.frame)
+            if let pending = rawCustomBlock {
+                guard part.role == .tag, frame.role == .tag, let range = frame.payload else { continue }
+                let closing = plainTagName(range)
+                guard closing.name == "end" + pending.definition.name else { continue }
+                guard closing.restIsEmpty else {
+                    throw SPFailure.syntax("'\(closing.name)' takes no markup", frame.complete.lowerBound)
+                }
+                var lower = pending.bodyStart, upper = frame.complete.lowerBound
+                if pending.trimLeading { while lower < upper, Self.isSpace(source.bytes[lower]) { lower += 1 } }
+                if frame.leftTrim { while upper > lower, Self.isSpace(source.bytes[upper - 1]) { upper -= 1 } }
+                try budget.step(.validation, by: max(1, upper - lower))
+                rawCustomBlock = nil
+                try append(.customTag(CustomTagNode(definition: pending.definition, markup: pending.markup.text,
+                    arguments: pending.markup.arguments, namedArguments: pending.markup.named,
+                    partial: pending.markup.partial, partialTemplate: pending.markup.partialTemplate,
+                    rawBody: String(decoding: source.bytes[lower..<upper], as: UTF8.self), location: pending.location)))
+                continue
+            }
             if let parent = liquidParent, frame.parent != parent {
                 if let block = blocks.last, block.liquidParent == parent {
                     // The historical inner liquid parser has no public
                     // original-source opening token for this diagnostic.
-                    throw LiquidError.syntax(message: block.kind.unclosedMessage, line: nil, column: nil)
+                    throw LiquidError.syntax(message: block.unclosedMessage, line: nil, column: nil)
                 }
                 liquidParent = nil
                 try append(.liquid(body: statements))
@@ -567,6 +615,42 @@ private struct SODirectAssembly: SPAssemblyContext {
                 // retain their old policy.
                 let dispatchName =                     SPExpressionReader.headerKeyword(parts.name) == "elsif" ? "elsif" : parts.name
                 do {
+                if let custom = extensionProfile.tag(named: dispatchName), let bodyKind = custom.body {
+                    guard blocks.count + 1 < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
+                    try budget.step(.validation)
+                    try Task.checkCancellation()
+                    let markup = try customMarkup(custom, rest: parts.rest, opening: opening)
+                    let tagLocation = location(opening, span: tagSpan(frame.complete), suppressErrorText: true)
+                    if bodyKind == .raw {
+                        guard frame.role == .tag, liquidParent == nil else {
+                            throw SPFailure.syntax("Tag '\(custom.name)' has a raw body and cannot be used inside a liquid tag",
+                                                   opening)
+                        }
+                        rawCustomBlock = (custom, markup, frame.complete.upperBound, frame.rightTrim, opening, tagLocation)
+                    } else {
+                        blocks.append(SODirectBlock(content: .custom(custom, markup), opening: opening,
+                                                    openingSpan: tagSpan(frame.complete), liquidParent: liquidParent,
+                                                    bodyStart: frame.complete.upperBound, lastEnd: frame.complete.upperBound))
+                    }
+                    continue
+                }
+                if dispatchName.utf8.count > 3, dispatchName.hasPrefix("end"),
+                   let custom = extensionProfile.tag(named: String(dispatchName.dropFirst(3))), custom.body == .liquid {
+                    guard let last = blocks.indices.last, blocks[last].liquidParent == liquidParent,
+                          case .custom(let open, _) = blocks[last].content, open.name == custom.name else {
+                        throw SPFailure.syntax("Unexpected closing directive '\(dispatchName)'", opening)
+                    }
+                    try directHeaderEnd(payload.child(parts.rest, source: source))
+                    try budget.step(.validation)
+                    try Task.checkCancellation()
+                    let block = blocks.removeLast()
+                    if let enclosing = blocks.indices.last, blocks[enclosing].liquidParent == liquidParent {
+                        blocks[enclosing].lastEnd = frame.complete.upperBound
+                    }
+                    let blockLocation = location(block.opening, span: block.openingSpan, suppressErrorText: true)
+                    try append(block.completed(location: blockLocation, budget: &budget))
+                    continue
+                }
                 switch SODirectDirective(dispatchName) {
                 case .open(let kind):
                     guard blocks.count + 1 < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
@@ -595,6 +679,8 @@ private struct SODirectAssembly: SPAssemblyContext {
                         var (variable, collection, params) = try directTableHeader(header)
                         params.span = tagSpan(frame.complete)
                         content = .table(variable, collection, params)
+                    case .custom:
+                        throw SPFailure.invalidOwnership
                     }
                     blocks.append(SODirectBlock(content: content, opening: opening, openingSpan: tagSpan(frame.complete),
                                                 liquidParent: liquidParent,
@@ -653,7 +739,7 @@ private struct SODirectAssembly: SPAssemblyContext {
                         }
                         try directHeaderEnd(payload.child(parts.rest, source: source))
                         state.emptyNodes = []
-                    case .capture, .ifchanged, .table:
+                    case .capture, .ifchanged, .table, .custom:
                         throw SPFailure.syntax("Unexpected branch directive", opening)
                     }
                 case .close(let kind):
@@ -681,7 +767,7 @@ private struct SODirectAssembly: SPAssemblyContext {
                         // Preserve the existing reviewed conditional closing
                         // suffix policy; do not broaden it to other families.
                         try directInertClosingSuffix(payload)
-                    case .capture, .ifchanged, .caseBlock, .loop, .table:
+                    case .capture, .ifchanged, .caseBlock, .loop, .table, .custom:
                         try directHeaderEnd(payload.child(parts.rest, source: source))
                     }
                     try budget.step(.validation)
@@ -768,13 +854,16 @@ private struct SODirectAssembly: SPAssemblyContext {
         }
         if let parent = liquidParent {
             if let block = blocks.last, block.liquidParent == parent {
-                throw LiquidError.syntax(message: block.kind.unclosedMessage, line: nil, column: nil)
+                throw LiquidError.syntax(message: block.unclosedMessage, line: nil, column: nil)
             }
             liquidParent = nil
             try append(.liquid(body: statements))
         }
+        if let pending = rawCustomBlock {
+            throw SPFailure.syntax("'\(pending.definition.name)' tag was never closed", pending.opening)
+        }
         if let block = blocks.last {
-            throw SPFailure.syntax(block.kind.unclosedMessage, block.opening)
+            throw SPFailure.syntax(block.unclosedMessage, block.opening)
         }
         let ast = ASTNode.template(nodes)
         let calledFilters = try SONativeASTValidation.validate(ast, limits: limits, budget: &budget)
@@ -1515,6 +1604,14 @@ private struct SODirectAssembly: SPAssemblyContext {
         let position = frame.complete.lowerBound
         let lexicalOwner: SODirectLexicalOwner? = frame.role == .tag
             ? .tag(frame, name: parts.name, rest: parts.rest) : nil
+        if let custom = extensionProfile.tag(named: parts.name), custom.body == nil {
+            try Task.checkCancellation()
+            let markup = try customMarkup(custom, rest: parts.rest, opening: position)
+            return .customTag(CustomTagNode(definition: custom, markup: markup.text, arguments: markup.arguments,
+                                            namedArguments: markup.named, partial: markup.partial,
+                                            partialTemplate: markup.partialTemplate,
+                                            location: location(position, span: tagSpan(frame.complete))))
+        }
         switch parts.name {
         case "assign":
             let header = try owner.child(parts.rest, source: source)
@@ -1726,5 +1823,154 @@ private struct SODirectAssembly: SPAssemblyContext {
             try budget.step(.validation, by: amount)
             position += amount
         }
+    }
+}
+
+// MARK: - Application tags (ADR 0004)
+
+extension SODirectAssembly {
+    fileprivate static func isSpace(_ byte: UInt8) -> Bool { byte == 32 || byte == 9 || byte == 10 || byte == 13 || byte == 12 }
+
+    /// The markup text without surrounding whitespace.
+    fileprivate func trimmedMarkup(_ range: Range<Int>) -> String {
+        var lower = range.lowerBound, upper = range.upperBound
+        while lower < upper, Self.isSpace(source.bytes[lower]) { lower += 1 }
+        while upper > lower, Self.isSpace(source.bytes[upper - 1]) { upper -= 1 }
+        return String(decoding: source.bytes[lower..<upper], as: UTF8.self)
+    }
+
+    /// Parses a custom tag's markup with the grammar the tag selected.
+    fileprivate mutating func customMarkup(_ definition: LiquidTagDefinition, rest: Range<Int>,
+                                           opening: Int) throws -> SODirectCustomMarkup {
+        try budget.step(.validation, by: max(1, rest.count))
+        var markup = SODirectCustomMarkup(text: trimmedMarkup(rest))
+        switch definition.markup {
+        case .raw:
+            break
+        case .none:
+            guard markup.text.isEmpty else {
+                throw SPFailure.syntax("Tag '\(definition.name)' takes no markup", opening)
+            }
+        case .arguments:
+            guard !markup.text.isEmpty else { break }
+            let filter = try syntheticFilter(markup.text, tag: definition.name, opening: opening)
+            markup.arguments = filter.arguments
+            markup.named = filter.namedArguments.map { (name: $0.name, value: $0.value) }
+        case .partialReference:
+            try partialReferenceMarkup(&markup, tag: definition.name, opening: opening)
+        }
+        return markup
+    }
+
+    /// Parses `markup` as the arguments of one filter, with the template's mode.
+    private func syntheticFilter(_ markup: String, tag: String, opening: Int) throws -> Filter {
+        let template = try syntheticTemplate("{{ t | t: " + markup + " }}", tag: tag, opening: opening)
+        guard case .template(let nodes) = template.ast, nodes.count == 1,
+              case .output(.filtered(.variable(let input), let filters), _) = nodes[0],
+              input.string == "t", filters.count == 1, filters[0].name.string == "t" else {
+            throw SPFailure.syntax("Invalid markup for tag '\(tag)'", opening)
+        }
+        return filters[0]
+    }
+
+    /// Parses one expression, as it would appear inside `{{ }}`.
+    private func syntheticExpression(_ text: String, tag: String, opening: Int) throws -> LiquidExpression {
+        let template = try syntheticTemplate("{{ " + text + " }}", tag: tag, opening: opening)
+        guard case .template(let nodes) = template.ast, nodes.count == 1, case .output(let expression, _) = nodes[0] else {
+            throw SPFailure.syntax("Invalid markup for tag '\(tag)'", opening)
+        }
+        return expression
+    }
+
+    private func syntheticTemplate(_ text: String, tag: String, opening: Int) throws -> LiquidTemplate {
+        do {
+            return try LiquidTemplate(text, syntaxMode: mode, limits: limits)
+        } catch LiquidError.syntax(let message, _, _) {
+            throw SPFailure.syntax("Invalid markup for tag '\(tag)': \(message)", opening)
+        }
+    }
+
+    /// A partial reference (bare path, quoted string or `{{ expression }}`), then
+    /// `name=value` parameters whose values are quoted strings or expressions.
+    private func partialReferenceMarkup(_ markup: inout SODirectCustomMarkup, tag: String, opening: Int) throws {
+        let bytes = Array(markup.text.utf8)
+        var position = 0
+        func fail(_ reason: String) -> SPFailure {
+            SPFailure.syntax("Invalid markup for tag '\(tag)': \(reason)", opening)
+        }
+        func skipSpace() { while position < bytes.count, Self.isSpace(bytes[position]) { position += 1 } }
+        func text(_ range: Range<Int>) -> String { String(decoding: bytes[range], as: UTF8.self) }
+        func quoted() throws -> String? {
+            guard position < bytes.count, bytes[position] == 34 || bytes[position] == 39 else { return nil }
+            let quote = bytes[position]
+            let start = position + 1
+            guard let end = bytes[start...].firstIndex(of: quote) else { throw fail("unterminated string") }
+            position = end + 1
+            return text(start..<end)
+        }
+        guard !bytes.isEmpty else { throw fail("a partial reference is required") }
+        if let literal = try quoted() {
+            markup.partial = .literal(.string(InlineString(literal)))
+        } else {
+            // A bare path, possibly with `{{ }}` interpolations such as `{{ name }}.html`.
+            let start = position
+            var interpolated = false
+            while position < bytes.count, !Self.isSpace(bytes[position]) {
+                if position + 1 < bytes.count, bytes[position] == 123, bytes[position + 1] == 123 {
+                    interpolated = true
+                    position += 2
+                    while position + 1 < bytes.count, !(bytes[position] == 125 && bytes[position + 1] == 125) { position += 1 }
+                    guard position + 1 < bytes.count else { throw fail("unterminated {{") }
+                    position += 2
+                } else {
+                    position += 1
+                }
+            }
+            if interpolated {
+                let template = try syntheticTemplate(text(start..<position), tag: tag, opening: opening)
+                guard case .template(let nodes) = template.ast, nodes.allSatisfy({ node in
+                    switch node { case .text, .output: return true; default: return false }
+                }) else { throw fail("only {{ }} interpolation is allowed in a partial reference") }
+                markup.partialTemplate = nodes
+            } else {
+                markup.partial = .literal(.string(InlineString(text(start..<position))))
+            }
+        }
+        while true {
+            skipSpace()
+            guard position < bytes.count else { break }
+            let keyStart = position
+            while position < bytes.count, bytes[position] == 45 || bytes[position] == 95 ||
+                    (48...57).contains(bytes[position]) || (65...90).contains(bytes[position]) ||
+                    (97...122).contains(bytes[position]) { position += 1 }
+            guard position > keyStart else { throw fail("expected a parameter name") }
+            let key = text(keyStart..<position)
+            skipSpace()
+            guard position < bytes.count, bytes[position] == 61 else { throw fail("expected '=' after '\(key)'") }
+            position += 1
+            skipSpace()
+            let value: LiquidExpression
+            if let literal = try quoted() {
+                value = .literal(.string(InlineString(literal)))
+            } else {
+                let start = position
+                while position < bytes.count, !Self.isSpace(bytes[position]) { position += 1 }
+                guard position > start else { throw fail("expected a value for '\(key)'") }
+                value = try syntheticExpression(text(start..<position), tag: tag, opening: opening)
+            }
+            guard !markup.named.contains(where: { $0.name == key }) else { throw fail("duplicate parameter '\(key)'") }
+            markup.named.append((name: key, value: value))
+        }
+    }
+
+    /// The tag name of a `{% ... %}` frame, read without parsing its markup.
+    fileprivate func plainTagName(_ range: Range<Int>) -> (name: String, restIsEmpty: Bool) {
+        var position = range.lowerBound
+        while position < range.upperBound, Self.isSpace(source.bytes[position]) { position += 1 }
+        let start = position
+        while position < range.upperBound, !Self.isSpace(source.bytes[position]) { position += 1 }
+        let name = String(decoding: source.bytes[start..<position], as: UTF8.self)
+        while position < range.upperBound, Self.isSpace(source.bytes[position]) { position += 1 }
+        return (name, position == range.upperBound)
     }
 }

@@ -27,6 +27,15 @@
   `referenceTime`, `limits`, `syntaxMode`, `extensionProfile` and the recorded
   `inputOrigin`/`argumentOrigins`. Reads and evaluation share the render budget and cannot
   change the scope; the context is valid only during the call.
+- Custom tags (#86, additive): `LiquidTag.inline` and `LiquidTag.block` create tag definitions
+  for `LiquidExtensionProfile(name:...tags:replacingStandardTags:)`. Markup grammars `.none`,
+  `.arguments`, `.partialReference` (Jekyll-style path with `{{ }}` interpolation and
+  `name=value` parameters) and `.raw`; bodies `.liquid` or `.raw`. `LiquidTagCall` offers the
+  evaluated arguments, the filter context, `renderBody()` and
+  `renderPartial(_:assigning:scope:)` with `.isolated` (like `render`) or `.shared` (like
+  `include`) scope. `include` can be replaced. Inspection adds `customTagNames` and
+  `hasOpaqueTags`. `LiquidTagFailure` recovers like `LiquidFilterFailure`. See
+  [Custom tags](Documentation/CustomTags.md).
 
 ## 4.0.3 (unreleased; prepared on `d18b879`)
 

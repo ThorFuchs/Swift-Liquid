@@ -89,6 +89,13 @@ Custom tags must be known at parse time, so they cannot belong to the engine.
      an `assign` inside it is visible afterwards. The tag closure itself still has no write
      access to variables, and there is no API for arbitrary writes.
    - `LiquidTagFailure` is recoverable like `LiquidFilterFailure`.
+   - Implementation notes (#86): closures receive one `LiquidTagCall` (arguments, markup,
+     partial name, raw body, filter context, `renderBody()`,
+     `renderPartial(_:assigning:scope:)`); `as:` was dropped because `assigning:` covers it.
+     `.partialReference` accepts one `{{ }}` interpolation per path segment, as Jekyll's
+     `include` does; the lexer admits it only in tags of that markup kind. A `.raw` body
+     must still be lexically balanced and is not available inside `{% liquid %}`.
+     `.isolated` behaves exactly like `render`, so input variables stay visible.
 
 ## Guarantees
 

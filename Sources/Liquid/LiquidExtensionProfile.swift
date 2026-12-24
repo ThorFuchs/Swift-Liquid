@@ -3,7 +3,8 @@
 /// Explicit Liquid grammar extensions, independent of Shopify parser mode.
 ///
 /// A profile is a set of named components. Each component may bring application
-/// filters, and may replace standard filters by name (ADR 0004). A template is parsed
+/// filters and tags, and may replace standard filters and the `include` tag by name
+/// (ADR 0004). A template is parsed
 /// with one profile and carries it; the profile's filters apply only to templates
 /// parsed with it. Combine components with ``combining(_:)``.
 ///
@@ -17,6 +18,8 @@ public struct LiquidExtensionProfile: Sendable, Hashable, CustomStringConvertibl
         let name: String
         let filters: [ScalarKey: LiquidFilter]
         let replacedStandardFilters: Set<ScalarKey>
+        var tags: [ScalarKey: LiquidTagDefinition] = [:]
+        var replacedStandardTags: Set<ScalarKey> = []
     }
 
     /// The profile's stable name: `standard`, one component's name, or the sorted
@@ -45,16 +48,24 @@ public struct LiquidExtensionProfile: Sendable, Hashable, CustomStringConvertibl
     ///   - filters: Application filters of this component.
     ///   - replacingStandardFilters: Standard filter names that `filters` replace. Each
     ///     must be a standard name supplied in `filters`; only that spelling is replaced.
+    ///   - tags: Custom tags of this component, created with ``LiquidTag``.
+    ///   - replacingStandardTags: Standard tags that `tags` replace; only `include`,
+    ///     by an inline tag of that name.
     /// - Throws: `LiquidError.invalidValue` for an invalid or reserved name, an invalid,
-    ///   duplicate or unlisted standard filter name, or a listed name without a filter.
+    ///   duplicate or unlisted standard filter or tag name, or a listed name without a
+    ///   replacement.
     public init(name: String, filters: [LiquidFilter] = [],
-                replacingStandardFilters: Set<String> = []) throws {
+                replacingStandardFilters: Set<String> = [],
+                tags: [LiquidTagDefinition] = [], replacingStandardTags: Set<String> = []) throws {
         guard Self.admitsComponentName(name) else {
             throw LiquidError.invalidValue("Invalid extension profile name '\(name)'")
         }
         let validated = try LiquidFilter.validated(filters, replacingStandardFilters: replacingStandardFilters)
+        let validatedTags = try LiquidTag.validated(tags, replacing: replacingStandardTags)
         self.init(components: [Component(name: name, filters: validated,
-                                         replacedStandardFilters: Set(replacingStandardFilters.map(ScalarKey.init)))])
+                                         replacedStandardFilters: Set(replacingStandardFilters.map(ScalarKey.init)),
+                                         tags: validatedTags,
+                                         replacedStandardTags: Set(replacingStandardTags.map(ScalarKey.init)))])
     }
 
     /// Open-source Shopify Liquid syntax, without components.
@@ -68,11 +79,12 @@ public struct LiquidExtensionProfile: Sendable, Hashable, CustomStringConvertibl
     /// - Parameter profiles: Profiles to combine, in any order.
     /// - Returns: The combined profile.
     /// - Throws: `LiquidError.invalidValue` when two profiles contain the same component,
-    ///   define the same filter name, or replace the same standard filter.
+    ///   define the same filter or tag name, or replace the same standard filter.
     public static func combining(_ profiles: [LiquidExtensionProfile]) throws -> LiquidExtensionProfile {
         var components: [Component] = []
         var names: Set<ScalarKey> = []
         var filterNames: [ScalarKey: String] = [:]
+        var tagNames: [ScalarKey: String] = [:]
         for component in profiles.flatMap(\.components) {
             guard names.insert(ScalarKey(component.name)).inserted else {
                 throw LiquidError.invalidValue("Extension profile component '\(component.name)' appears twice")
@@ -83,6 +95,13 @@ public struct LiquidExtensionProfile: Sendable, Hashable, CustomStringConvertibl
                         "Filter '\(key.string)' is defined by both '\(other)' and '\(component.name)'")
                 }
                 filterNames[key] = component.name
+            }
+            for key in component.tags.keys.sorted(by: { $0.string.utf8.lexicographicallyPrecedes($1.string.utf8) }) {
+                if let other = tagNames[key] {
+                    throw LiquidError.invalidValue(
+                        "Tag '\(key.string)' is defined by both '\(other)' and '\(component.name)'")
+                }
+                tagNames[key] = component.name
             }
             components.append(component)
         }
@@ -104,6 +123,18 @@ public struct LiquidExtensionProfile: Sendable, Hashable, CustomStringConvertibl
     /// Application filter names this profile adds or replaces, in ascending UTF-8 order.
     public var filterNames: [String] {
         components.flatMap { $0.filters.keys.map(\.string) }.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
+    }
+
+    /// Custom tag names this profile adds, including a replaced `include`, in ascending
+    /// UTF-8 order.
+    public var tagNames: [String] {
+        components.flatMap { $0.tags.keys.map(\.string) }.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
+    }
+
+    /// Standard tag names this profile replaces (only `include` can be).
+    public var replacedStandardTags: [String] {
+        components.flatMap { $0.replacedStandardTags.map(\.string) }
+            .sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
     }
 
     /// Standard filter names this profile replaces, in ascending UTF-8 order.
@@ -128,6 +159,24 @@ public struct LiquidExtensionProfile: Sendable, Hashable, CustomStringConvertibl
 
     internal var isClosedSystem: Bool { components.contains { $0.name == "closedSystemV1" } }
     internal var hasFilters: Bool { components.contains { !$0.filters.isEmpty } }
+    internal var hasTags: Bool { components.contains { !$0.tags.isEmpty } }
+    /// Tags whose markup may hold a `{{ }}` interpolation: those with a partial reference.
+    internal var interpolatingTagNames: Set<String> {
+        guard hasTags else { return [] }
+        var names: Set<String> = []
+        for component in components {
+            for (key, tag) in component.tags where tag.markup == .partialReference { names.insert(key.string) }
+        }
+        return names
+    }
+
+    /// The custom tag with this name, if the profile defines one.
+    internal func tag(named name: String) -> LiquidTagDefinition? {
+        guard hasTags else { return nil }
+        let key = ScalarKey(name)
+        for component in components { if let tag = component.tags[key] { return tag } }
+        return nil
+    }
 
     internal var filters: [ScalarKey: LiquidFilter] {
         var result: [ScalarKey: LiquidFilter] = [:]

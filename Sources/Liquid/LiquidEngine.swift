@@ -575,7 +575,7 @@ public struct LiquidEngine: Sendable {
         // Called-filter sets list only nonstandard names, so an engine or profile that
         // replaces standard filters always takes the asynchronous path. Origin recording
         // runs on the async path only (its hooks are not in the generated synchronous copy).
-        let synchronous = origins == nil && hostObjects.isEmpty && replaced.isEmpty && !(mayCallFilter ?? (!filters.isEmpty
+        let synchronous = origins == nil && hostObjects.isEmpty && replaced.isEmpty && !profile.hasTags && !(mayCallFilter ?? (!filters.isEmpty
             && (calledFilterNames(ast).contains { filters[$0] != nil } || loader.mayCallFilter(in: filters))))
         let renderer = Renderer(configuration: .init(strictMode: strictFilters), limits: limits,
             recoveryEnabled: recovering, locateFailures: locateFailures, referenceTime: referenceTime ?? Date(), filters: filters,
@@ -753,7 +753,7 @@ public struct LiquidEngine: Sendable {
         }
         renderer.setTemplateLoader(.exact(prepared.templates))
         do {
-            let result = filters.isEmpty && replaced.isEmpty
+            let result = filters.isEmpty && replaced.isEmpty && !template.extensionProfile.hasTags
                 ? try renderer.renderSynchronously(prepared.root, with: RuntimeVariables(roots))
                 : try await renderer.render(prepared.root, with: RuntimeVariables(roots))
             try renderer.budget.output(result)
