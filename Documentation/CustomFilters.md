@@ -86,6 +86,32 @@ Returned non-finite numbers, oversized payloads, excessive nesting, or exhausted
 budgets fail before another filter or assignment can consume the value.
 These failures remain operational errors in both rendering APIs.
 
+### Typed arguments
+
+`LiquidFilterArguments` reads arguments with a type check and no coercion. Positions
+are zero-based in Swift; failure messages count from 1, as written in the template:
+
+```swift
+LiquidFilter("repeat_text") { input, positional, named in
+    let arguments = LiquidFilterArguments(positional, named: named)
+    try arguments.rejectUnknownNamed(["separator"])
+    let count = try arguments.int(0)                                  // required integer
+    let separator = try arguments.string(named: "separator", default: "")
+    return .string(Array(repeating: input.stringValue ?? "", count: Int(count))
+        .joined(separator: separator))
+}
+```
+
+`string`, `int`, `double` and `bool` exist for positions (required, or with `default:`)
+and for names (with `default:`). `double` also accepts an integer that a `Double`
+represents exactly; every other accessor accepts only its own case, so `"3"` is not an
+integer and `3` is not a string. A missing or mistyped argument throws
+`LiquidFilterFailure`, for example `argument 1 must be an integer, got a string`, which
+recovers like any other filter failure. `value(_:)` and `value(named:)` return the value
+without a check for filters that apply their own coercion. `LiquidValue` offers the same
+case checks as `stringValue`, `int64Value`, `doubleValue`, `boolValue`, `arrayValue`,
+`objectValue` and `isNull`.
+
 ## Failures and cancellation
 
 Throw `LiquidFilterFailure(message)` for an application filter failure that may
