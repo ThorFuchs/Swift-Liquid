@@ -1,0 +1,125 @@
+{
+  "description": "Checksums and summary of the Jekyll reference fixtures (ADR-0002, WP10). Regenerate with Scripts/check_jekyll_reference.py --write.",
+  "catalog": "Tools/JekyllReference/Cases.json",
+  "catalogSHA256": "2b800f7b51def6a57a2903fec216153c479cf1473cf45cdd4bec7acb2f90ee93",
+  "fixtures": {
+    "jekyll-4.4.1.json": {
+      "sha256": "26e09dd8a56d94a93d52bea0e932616eb88f44d9e4d3d5db718fecc647110972",
+      "environment": {
+        "name": "jekyll-4.4.1",
+        "ruby": "3.3.6",
+        "gems": {
+          "jekyll": "4.4.1",
+          "liquid": "4.0.4",
+          "rouge": "4.7.0",
+          "kramdown": "2.6.1",
+          "kramdown-parser-gfm": "1.1.0"
+        },
+        "configuration": {}
+      },
+      "cases": 172,
+      "errorCases": [
+        "date_to_string/invalid",
+        "include/missing",
+        "include/path-traversal",
+        "include_relative/missing",
+        "link/missing",
+        "post_url/missing",
+        "slugify/latin-cased",
+        "slugify/number",
+        "sort/nil-input",
+        "sort/plain"
+      ]
+    },
+    "github-pages-233.json": {
+      "sha256": "c3e128acf4fe00fff5d5dbc174bc2f51a8d1b585ba0b641f10fd22ba0cbe269c",
+      "environment": {
+        "name": "github-pages-233",
+        "ruby": "3.3.6",
+        "gems": {
+          "jekyll": "3.10.0",
+          "liquid": "4.0.4",
+          "rouge": "3.30.0",
+          "kramdown": "2.4.0",
+          "kramdown-parser-gfm": "1.1.0",
+          "commonmarker": "0.23.12",
+          "jekyll-commonmark": "1.4.0",
+          "jekyll-commonmark-ghpages": "0.5.1",
+          "github-pages": "233"
+        },
+        "configuration": {
+          "markdown": "CommonMarkGhPages",
+          "commonmark": {
+            "extensions": [
+              "table",
+              "strikethrough",
+              "autolink",
+              "tagfilter"
+            ],
+            "options": [
+              "unsafe",
+              "footnotes"
+            ]
+          }
+        }
+      },
+      "cases": 172,
+      "errorCases": [
+        "date_to_string/invalid",
+        "include/missing",
+        "include/path-traversal",
+        "include_relative/missing",
+        "link/missing",
+        "number_of_words/auto",
+        "number_of_words/auto-latin",
+        "number_of_words/cjk",
+        "post_url/missing",
+        "slugify/latin-cased",
+        "slugify/number",
+        "sort/nil-input",
+        "sort/plain",
+        "where_exp/and-or"
+      ]
+    }
+  },
+  "githubPagesDelta": {
+    "description": "Cases whose outcome differs between jekyll-4.4.1 and github-pages-233.",
+    "cases": [
+      "link/page",
+      "link/nested-page",
+      "link/post",
+      "link/with-relative-url",
+      "post_url/basic",
+      "post_url/second",
+      "highlight/linenos",
+      "highlight/linenos-table",
+      "highlight/mark-lines",
+      "markdownify/headings",
+      "markdownify/table",
+      "markdownify/tasklist",
+      "markdownify/strikethrough",
+      "markdownify/autolink",
+      "markdownify/footnote",
+      "markdownify/fenced-unknown",
+      "markdownify/fenced-no-info",
+      "markdownify/fenced-info-extra",
+      "markdownify/indented",
+      "markdownify/raw-html",
+      "markdownify/inline",
+      "markdownify/smart-quotes",
+      "markdownify/lists",
+      "markdownify/blockquote",
+      "markdownify/setext",
+      "markdownify/empty",
+      "markdownify/nil",
+      "number_of_words/cjk",
+      "number_of_words/auto",
+      "number_of_words/auto-latin",
+      "where/missing-property",
+      "where_exp/and-or",
+      "find/match",
+      "find/none",
+      "find_exp/match"
+    ]
+  }
+}

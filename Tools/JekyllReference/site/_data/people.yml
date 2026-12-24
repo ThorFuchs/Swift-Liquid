@@ -1,0 +1,11 @@
+- name: Ada
+  role: admin
+  age: 36
+- name: Linus
+  role: dev
+  age: 28
+- name: Grace
+  role: admin
+  age: 45
+- name: Bob
+  age: 30
