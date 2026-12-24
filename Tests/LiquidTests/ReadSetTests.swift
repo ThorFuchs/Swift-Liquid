@@ -77,4 +77,30 @@ struct ReadSetTests {
         #expect(set.isTruncated)
         #expect(set.values.count + set.enumerations.count + set.missing.count == 2)
     }
+
+    @Test func filterContextReadsCountAndBoundNamesDoNot() async throws {
+        let keep = LiquidFilter(contextual: "keep_where") { input, arguments, context in
+            let condition = try context.prepareCondition(try arguments.string(0))
+            var kept: [LiquidValue] = []
+            for item in input.arrayValue ?? [] {
+                if try await context.evaluate(condition, binding: ["item": item]) == .bool(true) { kept.append(item) }
+            }
+            _ = try await context.value(at: ["page", "title"])
+            return .array(kept)
+        }
+        let set = try await reads("{{ collections.posts | keep_where: 'item.draft == false and page.ok' | size }}",
+                                  site, filters: [keep])
+        #expect(set.values.contains(p("page", .key("title"))))
+        #expect(set.missing.contains(p("page", .key("ok"))))
+        #expect(!set.values.contains { $0.root == "item" } && !set.missing.contains { $0.root == "item" })
+        #expect(!set.readsReferenceTime)
+    }
+
+    @Test func filterContextReferenceTimeIsARead() async throws {
+        let stamp = LiquidFilter(contextual: "stamp") { _, _, context in
+            .string(context.referenceTime.timeIntervalSince1970 > 0 ? "now" : "never")
+        }
+        let set = try await reads("{{ 1 | stamp }}", [:], filters: [stamp])
+        #expect(set.readsReferenceTime)
+    }
 }

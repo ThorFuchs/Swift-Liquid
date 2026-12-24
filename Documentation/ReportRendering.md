@@ -124,7 +124,7 @@ incremental builds that re-render only pages whose inputs changed.
 | `missing` | Paths looked up that did not exist | the path appears |
 | `partials` | Stored names of loaded partials | a partial changes |
 | `layouts` | Layouts used by profiles that have them; empty otherwise | a layout changes |
-| `readsReferenceTime` | `"now"` or `"today"` was passed to `date` | always, or on a schedule |
+| `readsReferenceTime` | `"now"` or `"today"` was passed to `date`, or a filter read `LiquidFilterContext.referenceTime` | always, or on a schedule |
 | `opaque` | Custom filters that declare no origin, and host objects | the host decides |
 | `isTruncated` | `maxPaths` was reached | always |
 
@@ -135,5 +135,9 @@ recorded. Filters that look at every element (`sort`, `where`, `map`) record the
 whole collection as a value. Only branches that run and partials that load add
 reads. Custom filters that declare an origin with `LiquidFilter(_:origin:body:)` or
 `LiquidFilter.resolving(_:body:)` are not opaque; a declared `.path` origin is
-recorded where its result is read. Recording is bounded and runs on the general
+recorded where its result is read. What a contextual filter reads through its
+`LiquidFilterContext` (`value(at:)`, `evaluate(_:binding:)`) is recorded like a
+template read; names it binds for one evaluation are not inputs. Arguments of
+application tags count as values. Report rendering admits only the standard
+extension profile, so tags reach read sets once that changes. Recording is bounded and runs on the general
 render path; output is unchanged.

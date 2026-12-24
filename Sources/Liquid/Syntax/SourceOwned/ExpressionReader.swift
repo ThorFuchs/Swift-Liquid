@@ -2650,7 +2650,7 @@ struct SPExpressionReader {
     // accept a known prefix of an unknown longer property.
     private mutating func systemAccess(_ base: Term, afterDot: Int, limit: Int) throws -> Term {
         let start = cursor.offset
-        guard extensionProfile == .closedSystemV1, start == afterDot,
+        guard extensionProfile.isClosedSystem, start == afterDot,
               cursor.current == 36 else {
             try rejectOwnedLexical(36, at: start)
         }

@@ -464,6 +464,12 @@ internal struct FieldReadAnalysis {
             beginTag(location?.span)
             try partialCall(template: template.string, reference: reference, bindings: bindings,
                             alias: alias?.string, isRender: isRender, range: location?.span.range)
+        case .customTag(let tag):
+            // Application tags: markup expressions are read; the body may run any
+            // number of times and is walked once, as written.
+            beginTag(tag.location?.span)
+            for expression in tag.expressions { try read(expression, role: .other) }
+            if let body = tag.body { try walk(body, depth: next) }
         }
     }
 

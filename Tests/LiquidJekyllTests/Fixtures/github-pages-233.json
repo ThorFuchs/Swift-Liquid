@@ -1,0 +1,1169 @@
+{
+  "generator": "Tools/JekyllReference/generate.rb",
+  "environment": {
+    "name": "github-pages-233",
+    "ruby": "3.3.6",
+    "gems": {
+      "jekyll": "3.10.0",
+      "liquid": "4.0.4",
+      "rouge": "3.30.0",
+      "kramdown": "2.4.0",
+      "kramdown-parser-gfm": "1.1.0",
+      "commonmarker": "0.23.12",
+      "jekyll-commonmark": "1.4.0",
+      "jekyll-commonmark-ghpages": "0.5.1",
+      "github-pages": "233"
+    },
+    "configuration": {
+      "markdown": "CommonMarkGhPages",
+      "commonmark": {
+        "extensions": [
+          "table",
+          "strikethrough",
+          "autolink",
+          "tagfilter"
+        ],
+        "options": [
+          "unsafe",
+          "footnotes"
+        ]
+      }
+    }
+  },
+  "catalogSHA256": "2b800f7b51def6a57a2903fec216153c479cf1473cf45cdd4bec7acb2f90ee93",
+  "siteFiles": {
+    "_data/people.yml": "7e4372d3da5e6936a4ceb713bc3f6552756c037a2cd8eb2c86c7d5d87c0babdf",
+    "_includes/assign.html": "47b5096b865ebb1327273939977dc64998b3c68ffbed220c80b294914de0bd90",
+    "_includes/greet.html": "45ad0adf69a2e56ffed92977ed9d2d97b1f79370db264745778158959af68730",
+    "_includes/nested.html": "2c902771feb343eec0a6549cecb28d2c3ecec8d6a9aec970527f4351dc49f50e",
+    "_includes/page.html": "ef79bf531e1777c10079230f343487c1b99cdf4539a26d9e7d2d7d81670808d2",
+    "_includes/params.html": "808ce547b0b8a7309614af99dadf5c7d4ec88ca14e46236e72ae0a5a4ab248bd",
+    "_posts/2026-01-02-first.md": "b18b2ce7e3b108192262e8fc52a2c207049f0f41773055ba06f4bffb8852e0a4",
+    "_posts/2026-03-04-second-post.md": "5158e99749e95e782b85a771cc478062554e35645b7fb663226911047c111653",
+    "about.md": "07b4ca23cacc3d93e3233d920870bba76d33fa8ef9fc358114a77d37fdccbf3a",
+    "docs/guide.md": "4e1fd2afeb74b2d94cf9dfa4770aa11f7c054efece6f2c5ff80e200a9d9f9dea",
+    "docs/snippet.html": "96b85c70be9ddabfc4aa972806c7f6eb148a0a31c791846a3891fe1f60bf9ea0"
+  },
+  "license": "Outputs of Jekyll (MIT), Liquid (MIT), Rouge (MIT/BSD), kramdown (MIT) and commonmarker (MIT) for the cases in Tools/JekyllReference/Cases.json.",
+  "cases": [
+    {
+      "name": "include/static",
+      "template": "{% include greet.html %}",
+      "output": "Hello nobody!"
+    },
+    {
+      "name": "include/param-string",
+      "template": "{% include greet.html name=\"World\" %}",
+      "output": "Hello World!"
+    },
+    {
+      "name": "include/param-single-quote",
+      "template": "{% include greet.html name='World' %}",
+      "output": "Hello World!"
+    },
+    {
+      "name": "include/param-variable",
+      "template": "{% include greet.html name=page.title %}",
+      "page": {
+        "title": "Page"
+      },
+      "output": "Hello Page!"
+    },
+    {
+      "name": "include/params-object",
+      "template": "{% include params.html a=\"1\" b=page.n c=page.list %}",
+      "page": {
+        "n": 3,
+        "list": [
+          1,
+          2
+        ]
+      },
+      "output": "a=&quot;1&quot;;b=3;c=[1, 2];"
+    },
+    {
+      "name": "include/dynamic-name",
+      "template": "{% include {{ page.which }} name=\"dyn\" %}",
+      "page": {
+        "which": "greet.html"
+      },
+      "output": "Hello dyn!"
+    },
+    {
+      "name": "include/dynamic-name-concat",
+      "template": "{% assign f = \"greet\" %}{% include {{ f }}.html %}",
+      "output": "Hello nobody!"
+    },
+    {
+      "name": "include/nested",
+      "template": "{% include nested.html who=\"Nested\" %}",
+      "output": "[Hello Nested!]"
+    },
+    {
+      "name": "include/page-access",
+      "template": "{% include page.html x=\"1\" %}",
+      "page": {
+        "title": "T"
+      },
+      "output": "T|1"
+    },
+    {
+      "name": "include/assign-leaks",
+      "template": "{% include assign.html %}|outer:{{ leaked }}",
+      "output": "inner:from include|outer:from include"
+    },
+    {
+      "name": "include/include-scope-reset",
+      "template": "{% include greet.html name=\"A\" %}{% include greet.html %}",
+      "output": "Hello A!Hello nobody!"
+    },
+    {
+      "name": "include/missing",
+      "template": "{% include missing.html %}",
+      "error": {
+        "class": "IOError",
+        "message": "Could not locate the included file 'missing.html' in any of [\"<site>/_includes\"]. Ensure it exists in one of those directories and is not a symlink as those are not allowed in safe mode."
+      }
+    },
+    {
+      "name": "include/path-traversal",
+      "template": "{% include ../about.md %}",
+      "error": {
+        "class": "ArgumentError",
+        "message": "Invalid syntax for include tag. File contains invalid characters or sequences:"
+      }
+    },
+    {
+      "name": "include/whitespace-control",
+      "template": "a {%- include greet.html name=\"x\" -%} b",
+      "output": "aHello x!b"
+    },
+    {
+      "name": "include_relative/sibling",
+      "template": "{% include_relative snippet.html %}",
+      "page": {
+        "path": "docs/guide.md"
+      },
+      "output": "snippet in docs: none"
+    },
+    {
+      "name": "include_relative/params",
+      "template": "{% include_relative snippet.html word=\"hi\" %}",
+      "page": {
+        "path": "docs/guide.md"
+      },
+      "output": "snippet in docs: hi"
+    },
+    {
+      "name": "include_relative/from-root",
+      "template": "{% include_relative docs/snippet.html %}",
+      "output": "snippet in docs: none"
+    },
+    {
+      "name": "include_relative/missing",
+      "template": "{% include_relative nope.html %}",
+      "page": {
+        "path": "docs/guide.md"
+      },
+      "error": {
+        "class": "IOError",
+        "message": "Could not locate the included file 'nope.html' in any of [\"<site>/docs\"]. Ensure it exists in one of those directories and is not a symlink as those are not allowed in safe mode."
+      }
+    },
+    {
+      "name": "link/page",
+      "template": "{% link about.md %}",
+      "output": "/about/"
+    },
+    {
+      "name": "link/nested-page",
+      "template": "{% link docs/guide.md %}",
+      "output": "/docs/guide.html"
+    },
+    {
+      "name": "link/post",
+      "template": "{% link _posts/2026-01-02-first.md %}",
+      "output": "/2026/01/02/first.html"
+    },
+    {
+      "name": "link/missing",
+      "template": "{% link nope.md %}",
+      "error": {
+        "class": "ArgumentError",
+        "message": "Could not find document 'nope.md' in tag 'link'."
+      }
+    },
+    {
+      "name": "link/with-relative-url",
+      "template": "{{ site.baseurl }}{% link about.md %}",
+      "output": "/blog/about/"
+    },
+    {
+      "name": "post_url/basic",
+      "template": "{% post_url 2026-01-02-first %}",
+      "output": "/2026/01/02/first.html"
+    },
+    {
+      "name": "post_url/second",
+      "template": "{% post_url 2026-03-04-second-post %}",
+      "output": "/news/2026/03/04/second-post.html"
+    },
+    {
+      "name": "post_url/missing",
+      "template": "{% post_url 2026-01-01-nope %}",
+      "error": {
+        "class": "Jekyll::Errors::PostURLError",
+        "message": "Could not find post \"2026-01-01-nope\" in tag 'post_url'."
+      }
+    },
+    {
+      "name": "highlight/ruby",
+      "template": "{% highlight ruby %}\ndef foo(x) = \"a#{x}\" # hi\n{% endhighlight %}",
+      "output": "<figure class=\"highlight\"><pre><code class=\"language-ruby\" data-lang=\"ruby\"><span class=\"k\">def</span> <span class=\"nf\">foo</span><span class=\"p\">(</span><span class=\"n\">x</span><span class=\"p\">)</span> <span class=\"o\">=</span> <span class=\"s2\">\"a</span><span class=\"si\">#{</span><span class=\"n\">x</span><span class=\"si\">}</span><span class=\"s2\">\"</span> <span class=\"c1\"># hi</span></code></pre></figure>"
+    },
+    {
+      "name": "highlight/linenos",
+      "template": "{% highlight ruby linenos %}\ndef foo\n  1\nend\n{% endhighlight %}",
+      "output": "<figure class=\"highlight\"><pre><code class=\"language-ruby\" data-lang=\"ruby\"><table class=\"rouge-table\"><tbody><tr><td class=\"gutter gl\"><pre class=\"lineno\">1<br data-jekyll-commonmark-ghpages>2<br data-jekyll-commonmark-ghpages>3<br data-jekyll-commonmark-ghpages></pre></td><td class=\"code\"><pre><span class=\"k\">def</span> <span class=\"nf\">foo</span><br data-jekyll-commonmark-ghpages>  <span class=\"mi\">1</span><br data-jekyll-commonmark-ghpages><span class=\"k\">end</span><br data-jekyll-commonmark-ghpages></pre></td></tr></tbody></table></code></pre></figure>"
+    },
+    {
+      "name": "highlight/linenos-table",
+      "template": "{% highlight python linenos=table %}\nx = 1\n{% endhighlight %}",
+      "output": "<figure class=\"highlight\"><pre><code class=\"language-python\" data-lang=\"python\"><table class=\"rouge-table\"><tbody><tr><td class=\"gutter gl\"><pre class=\"lineno\">1<br data-jekyll-commonmark-ghpages></pre></td><td class=\"code\"><pre><span class=\"n\">x</span> <span class=\"o\">=</span> <span class=\"mi\">1</span><br data-jekyll-commonmark-ghpages></pre></td></tr></tbody></table></code></pre></figure>"
+    },
+    {
+      "name": "highlight/unknown-language",
+      "template": "{% highlight nolang %}\n<x> & y\n{% endhighlight %}",
+      "output": "<figure class=\"highlight\"><pre><code class=\"language-nolang\" data-lang=\"nolang\">&lt;x&gt; &amp; y</code></pre></figure>"
+    },
+    {
+      "name": "highlight/plaintext",
+      "template": "{% highlight text %}\n<x>\n{% endhighlight %}",
+      "output": "<figure class=\"highlight\"><pre><code class=\"language-text\" data-lang=\"text\">&lt;x&gt;</code></pre></figure>"
+    },
+    {
+      "name": "highlight/html-escape",
+      "template": "{% highlight html %}\n<a href=\"x\">&amp;</a>\n{% endhighlight %}",
+      "output": "<figure class=\"highlight\"><pre><code class=\"language-html\" data-lang=\"html\"><span class=\"nt\">&lt;a</span> <span class=\"na\">href=</span><span class=\"s\">\"x\"</span><span class=\"nt\">&gt;</span><span class=\"ni\">&amp;amp;</span><span class=\"nt\">&lt;/a&gt;</span></code></pre></figure>"
+    },
+    {
+      "name": "highlight/javascript",
+      "template": "{% highlight javascript %}\nconst a = [1, 'two'];\n{% endhighlight %}",
+      "output": "<figure class=\"highlight\"><pre><code class=\"language-javascript\" data-lang=\"javascript\"><span class=\"kd\">const</span> <span class=\"nx\">a</span> <span class=\"o\">=</span> <span class=\"p\">[</span><span class=\"mi\">1</span><span class=\"p\">,</span> <span class=\"dl\">'</span><span class=\"s1\">two</span><span class=\"dl\">'</span><span class=\"p\">];</span></code></pre></figure>"
+    },
+    {
+      "name": "highlight/swift",
+      "template": "{% highlight swift %}\nlet n: Int = 42\n{% endhighlight %}",
+      "output": "<figure class=\"highlight\"><pre><code class=\"language-swift\" data-lang=\"swift\"><span class=\"k\">let</span> <span class=\"nv\">n</span><span class=\"p\">:</span> <span class=\"kt\">Int</span> <span class=\"o\">=</span> <span class=\"mi\">42</span></code></pre></figure>"
+    },
+    {
+      "name": "highlight/mark-lines",
+      "template": "{% highlight ruby mark_lines=\"2\" %}\na = 1\nb = 2\n{% endhighlight %}",
+      "output": "<figure class=\"highlight\"><pre><code class=\"language-ruby\" data-lang=\"ruby\"><span class=\"n\">a</span> <span class=\"o\">=</span> <span class=\"mi\">1</span><br data-jekyll-commonmark-ghpages><span class=\"n\">b</span> <span class=\"o\">=</span> <span class=\"mi\">2</span></code></pre></figure>"
+    },
+    {
+      "name": "highlight/liquid-inside",
+      "template": "{% highlight liquid %}\n{{ page.title }}\n{% endhighlight %}",
+      "page": {
+        "title": "T"
+      },
+      "output": "<figure class=\"highlight\"><pre><code class=\"language-liquid\" data-lang=\"liquid\">T</code></pre></figure>"
+    },
+    {
+      "name": "highlight/no-trailing-newline",
+      "template": "{% highlight ruby %}puts 1{% endhighlight %}",
+      "output": "<figure class=\"highlight\"><pre><code class=\"language-ruby\" data-lang=\"ruby\"><span class=\"nb\">puts</span> <span class=\"mi\">1</span></code></pre></figure>"
+    },
+    {
+      "name": "markdownify/headings",
+      "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "# Hello World\n\n## 1. Intro & more\n\n## Hello World\n\n## Ünïcödé Straße!\n\n## Hello *World*\n\n###\n"
+      },
+      "output": "<h1 id=\"hello-world\">Hello World</h1>\n<h2 id=\"intro-amp-more\">1. Intro &amp; more</h2>\n<h2 id=\"hello-world-1\">Hello World</h2>\n<h2 id=\"ncd-strae\">Ünïcödé Straße!</h2>\n<h2 id=\"hello-emworldem\">Hello <em>World</em></h2>\n<h3 id=\"section\"></h3>\n"
+    },
+    {
+      "name": "markdownify/table",
+      "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "| a | b |\n|:--|--:|\n| 1 | 2 |\n"
+      },
+      "output": "<table>\n<thead>\n<tr>\n<th align=\"left\">a</th>\n<th align=\"right\">b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">1</td>\n<td align=\"right\">2</td>\n</tr>\n</tbody>\n</table>\n"
+    },
+    {
+      "name": "markdownify/tasklist",
+      "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "- [ ] open\n- [x] done\n"
+      },
+      "output": "<ul>\n<li>[ ] open</li>\n<li>[x] done</li>\n</ul>\n"
+    },
+    {
+      "name": "markdownify/strikethrough",
+      "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "~~gone~~ and ~one~\n"
+      },
+      "output": "<p><del>gone</del> and <del>one</del></p>\n"
+    },
+    {
+      "name": "markdownify/autolink",
+      "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "Visit www.example.com or https://example.com/a?b=c.\n"
+      },
+      "output": "<p>Visit <a href=\"http://www.example.com\">www.example.com</a> or <a href=\"https://example.com/a?b=c\">https://example.com/a?b=c</a>.</p>\n"
+    },
+    {
+      "name": "markdownify/footnote",
+      "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "Text[^1].\n\n[^1]: Note.\n"
+      },
+      "output": "<p>Text<sup class=\"footnote-ref\"><a href=\"#fn1\" id=\"fnref1\">1</a></sup>.</p>\n<section class=\"footnotes\">\n<ol>\n<li id=\"fn1\">\n<p>Note. <a href=\"#fnref1\" class=\"footnote-backref\">↩</a></p>\n</li>\n</ol>\n</section>\n"
+    },
+    {
+      "name": "markdownify/fenced-ruby",
+      "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "```ruby\ndef foo(x) = \"a#{x}\" # hi\n```\n"
+      },
+      "output": "<div class=\"language-ruby highlighter-rouge\"><div class=\"highlight\"><pre class=\"highlight\"><code><span class=\"k\">def</span> <span class=\"nf\">foo</span><span class=\"p\">(</span><span class=\"n\">x</span><span class=\"p\">)</span> <span class=\"o\">=</span> <span class=\"s2\">\"a</span><span class=\"si\">#{</span><span class=\"n\">x</span><span class=\"si\">}</span><span class=\"s2\">\"</span> <span class=\"c1\"># hi</span>\n</code></pre></div></div>\n"
+    },
+    {
+      "name": "markdownify/fenced-unknown",
+      "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "```nolang\n<x>\n```\n\n```nolang\ny\n```\n"
+      },
+      "output": "<pre><code class=\"language-nolang\">&lt;x&gt;\n</code></pre><pre><code class=\"language-nolang\">y\n</code></pre>"
+    },
+    {
+      "name": "markdownify/fenced-no-info",
+      "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "```\nplain <b>\n```\n"
+      },
+      "output": "<pre><code>plain &lt;b&gt;\n</code></pre>"
+    },
+    {
+      "name": "markdownify/fenced-info-extra",
+      "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "```ruby linenos\nputs 1\n```\n"
+      },
+      "output": "<div class=\"language-ruby highlighter-rouge\"><div class=\"highlight\"><pre class=\"highlight\"><code><span class=\"nb\">puts</span> <span class=\"mi\">1</span>\n</code></pre></div></div>\n"
+    },
+    {
+      "name": "markdownify/indented",
+      "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "    indented <code>\n"
+      },
+      "output": "<pre><code>indented &lt;code&gt;\n</code></pre>"
+    },
+    {
+      "name": "markdownify/raw-html",
+      "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "<div class=\"x\">raw</div>\n\n<script>alert(1)</script>\n\n<title>t</title>\n"
+      },
+      "output": "<div class=\"x\">raw</div>\n&lt;script>alert(1)</script>\n&lt;title>t</title>\n"
+    },
+    {
+      "name": "markdownify/inline",
+      "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "*em* **strong** `code` [link](/a \"t\") ![img](/i.png)\n"
+      },
+      "output": "<p><em>em</em> <strong>strong</strong> <code>code</code> <a href=\"/a\" title=\"t\">link</a> <img src=\"/i.png\" alt=\"img\" /></p>\n"
+    },
+    {
+      "name": "markdownify/hard-break",
+      "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "line one  \nline two\nline three\n"
+      },
+      "output": "<p>line one<br />\nline two\nline three</p>\n"
+    },
+    {
+      "name": "markdownify/entities",
+      "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "&copy; &amp; &#35; &nbsp;\n"
+      },
+      "output": "<p>© &amp; #  </p>\n"
+    },
+    {
+      "name": "markdownify/smart-quotes",
+      "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "\"Quotes\" -- and --- ...\n"
+      },
+      "output": "<p>&quot;Quotes&quot; -- and --- ...</p>\n"
+    },
+    {
+      "name": "markdownify/lists",
+      "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "1. one\n2. two\n   - nested\n\n- a\n\n- b\n"
+      },
+      "output": "<ol>\n<li>one</li>\n<li>two\n<ul>\n<li>nested</li>\n</ul>\n</li>\n</ol>\n<ul>\n<li>\n<p>a</p>\n</li>\n<li>\n<p>b</p>\n</li>\n</ul>\n"
+    },
+    {
+      "name": "markdownify/blockquote",
+      "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "> quote\n> > nested\n"
+      },
+      "output": "<blockquote>\n<p>quote</p>\n<blockquote>\n<p>nested</p>\n</blockquote>\n</blockquote>\n"
+    },
+    {
+      "name": "markdownify/setext",
+      "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "Title\n=====\n\nSub\n---\n"
+      },
+      "output": "<h1 id=\"title\">Title</h1>\n<h2 id=\"sub\">Sub</h2>\n"
+    },
+    {
+      "name": "markdownify/empty",
+      "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": ""
+      },
+      "output": ""
+    },
+    {
+      "name": "markdownify/number",
+      "template": "{{ 42 | markdownify }}",
+      "output": "<p>42</p>\n"
+    },
+    {
+      "name": "markdownify/nil",
+      "template": "{{ page.none | markdownify }}",
+      "output": ""
+    },
+    {
+      "name": "jsonify/hash",
+      "template": "{{ page.h | jsonify }}",
+      "page": {
+        "h": {
+          "a": 1,
+          "b": [
+            true,
+            null,
+            "x\"<"
+          ],
+          "c": 1.5
+        }
+      },
+      "output": "{\"a\":1,\"b\":[true,null,\"x\\\"<\"],\"c\":1.5}"
+    },
+    {
+      "name": "jsonify/string",
+      "template": "{{ \"aé\\n\" | jsonify }}",
+      "output": "\"aé\\\\n\""
+    },
+    {
+      "name": "jsonify/nil",
+      "template": "{{ page.none | jsonify }}",
+      "output": "null"
+    },
+    {
+      "name": "jsonify/data",
+      "template": "{{ site.data.people | jsonify }}",
+      "output": "[{\"name\":\"Ada\",\"role\":\"admin\",\"age\":36},{\"name\":\"Linus\",\"role\":\"dev\",\"age\":28},{\"name\":\"Grace\",\"role\":\"admin\",\"age\":45},{\"name\":\"Bob\",\"age\":30}]"
+    },
+    {
+      "name": "xml_escape/mixed",
+      "template": "{{ \"a b&c<d>\\\"e'/?é#%\" | xml_escape }}",
+      "output": "a b&amp;c&lt;d&gt;\\"
+    },
+    {
+      "name": "cgi_escape/mixed",
+      "template": "{{ \"a b&c<d>\\\"e'/?é#%\" | cgi_escape }}",
+      "output": "a+b%26c%3Cd%3E%5C"
+    },
+    {
+      "name": "uri_escape/mixed",
+      "template": "{{ \"a b&c<d>\\\"e'/?é#%\" | uri_escape }}",
+      "output": "a%20b&c%3Cd%3E%5C"
+    },
+    {
+      "name": "xml_escape/nil",
+      "template": "{{ page.none | xml_escape }}",
+      "output": ""
+    },
+    {
+      "name": "uri_escape/reserved",
+      "template": "{{ \"/a b/?q=1&r[]=x#frag\" | uri_escape }}",
+      "output": "/a%20b/?q=1&r[]=x#frag"
+    },
+    {
+      "name": "slugify/implicit",
+      "template": "{{ \"  The _Quick_ Brown Fox: Ünïcödé Straße, café! 2.0 \" | slugify }}",
+      "output": "the-quick-brown-fox-ünïcödé-straße-café-2-0"
+    },
+    {
+      "name": "slugify/raw",
+      "template": "{{ \"  The _Quick_ Brown Fox: Ünïcödé Straße, café! 2.0 \" | slugify: \"raw\" }}",
+      "output": "the-_quick_-brown-fox:-ünïcödé-straße,-café!-2.0"
+    },
+    {
+      "name": "slugify/default",
+      "template": "{{ \"  The _Quick_ Brown Fox: Ünïcödé Straße, café! 2.0 \" | slugify: \"default\" }}",
+      "output": "the-quick-brown-fox-ünïcödé-straße-café-2-0"
+    },
+    {
+      "name": "slugify/pretty",
+      "template": "{{ \"  The _Quick_ Brown Fox: Ünïcödé Straße, café! 2.0 \" | slugify: \"pretty\" }}",
+      "output": "the-_quick_-brown-fox-ünïcödé-straße,-café!-2.0"
+    },
+    {
+      "name": "slugify/ascii",
+      "template": "{{ \"  The _Quick_ Brown Fox: Ünïcödé Straße, café! 2.0 \" | slugify: \"ascii\" }}",
+      "output": "the-quick-brown-fox-n-c-d-stra-e-caf-2-0"
+    },
+    {
+      "name": "slugify/latin",
+      "template": "{{ \"  The _Quick_ Brown Fox: Ünïcödé Straße, café! 2.0 \" | slugify: \"latin\" }}",
+      "output": "the-quick-brown-fox-unicode-strasse-cafe-2-0"
+    },
+    {
+      "name": "slugify/cased",
+      "template": "{{ \"  The _Quick_ Brown Fox: Ünïcödé Straße, café! 2.0 \" | slugify: \"cased\" }}",
+      "output": "  the _quick_ brown fox: ünïcödé straße, café! 2.0 "
+    },
+    {
+      "name": "slugify/none",
+      "template": "{{ \"  The _Quick_ Brown Fox: Ünïcödé Straße, café! 2.0 \" | slugify: \"none\" }}",
+      "output": "  the _quick_ brown fox: ünïcödé straße, café! 2.0 "
+    },
+    {
+      "name": "slugify/latin-cased",
+      "template": "{{ \"Ærøskøbing Ñandú\" | slugify: \"latin\", true }}",
+      "error": {
+        "class": "Liquid::ArgumentError",
+        "message": "Liquid error (line 1): wrong number of arguments (given 3, expected 1..2)"
+      }
+    },
+    {
+      "name": "slugify/nil",
+      "template": "{{ page.none | slugify }}",
+      "output": ""
+    },
+    {
+      "name": "slugify/number",
+      "template": "{{ 42 | slugify }}",
+      "error": {
+        "class": "NoMethodError",
+        "message": "undefined method `gsub' for an instance of Integer"
+      }
+    },
+    {
+      "name": "normalize_whitespace/basic",
+      "template": "{{ \"  a\\n\\t b   c  \" | normalize_whitespace }}",
+      "output": "a\\n\\t b c"
+    },
+    {
+      "name": "number_of_words/basic",
+      "template": "{{ \"Hello world, this is  me.\" | number_of_words }}",
+      "output": "5"
+    },
+    {
+      "name": "number_of_words/cjk",
+      "template": "{{ \"Hello 日本語の文章 world\" | number_of_words: \"cjk\" }}",
+      "error": {
+        "class": "Liquid::ArgumentError",
+        "message": "Liquid error (line 1): wrong number of arguments (given 2, expected 1)"
+      }
+    },
+    {
+      "name": "number_of_words/auto",
+      "template": "{{ \"Hello 日本語の文章 world\" | number_of_words: \"auto\" }}",
+      "error": {
+        "class": "Liquid::ArgumentError",
+        "message": "Liquid error (line 1): wrong number of arguments (given 2, expected 1)"
+      }
+    },
+    {
+      "name": "number_of_words/auto-latin",
+      "template": "{{ \"Hello world\" | number_of_words: \"auto\" }}",
+      "error": {
+        "class": "Liquid::ArgumentError",
+        "message": "Liquid error (line 1): wrong number of arguments (given 2, expected 1)"
+      }
+    },
+    {
+      "name": "array_to_sentence_string/0",
+      "template": "{{ page.a | array_to_sentence_string }}",
+      "page": {
+        "a": []
+      },
+      "output": ""
+    },
+    {
+      "name": "array_to_sentence_string/1",
+      "template": "{{ page.a | array_to_sentence_string }}",
+      "page": {
+        "a": [
+          "a"
+        ]
+      },
+      "output": "a"
+    },
+    {
+      "name": "array_to_sentence_string/2",
+      "template": "{{ page.a | array_to_sentence_string }}",
+      "page": {
+        "a": [
+          "a",
+          "b"
+        ]
+      },
+      "output": "a and b"
+    },
+    {
+      "name": "array_to_sentence_string/3",
+      "template": "{{ page.a | array_to_sentence_string }}",
+      "page": {
+        "a": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "output": "a, b, and c"
+    },
+    {
+      "name": "array_to_sentence_string/connector",
+      "template": "{{ page.a | array_to_sentence_string: \"or\" }}",
+      "page": {
+        "a": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "output": "a, b, or c"
+    },
+    {
+      "name": "where/string",
+      "template": "{{ site.data.people | where: \"role\", \"admin\" | map: \"name\" | join: \",\" }}",
+      "output": "Ada,Grace"
+    },
+    {
+      "name": "where/integer-vs-string",
+      "template": "{{ site.data.people | where: \"age\", \"36\" | map: \"name\" | join: \",\" }}",
+      "output": "Ada"
+    },
+    {
+      "name": "where/missing-property",
+      "template": "{{ site.data.people | where: \"role\", nil | map: \"name\" | join: \",\" }}",
+      "output": "Ada,Linus,Grace,Bob"
+    },
+    {
+      "name": "where/array-property",
+      "template": "{{ site.posts | where: \"categories\", \"news\" | map: \"title\" | join: \",\" }}",
+      "output": "Second post"
+    },
+    {
+      "name": "where/hash-input",
+      "template": "{{ page.h | where: \"k\", \"v\" | size }}",
+      "page": {
+        "h": {
+          "x": {
+            "k": "v"
+          },
+          "y": {
+            "k": "w"
+          }
+        }
+      },
+      "output": "1"
+    },
+    {
+      "name": "where/nil-input",
+      "template": "{{ page.none | where: \"a\", \"b\" | size }}",
+      "output": "0"
+    },
+    {
+      "name": "where_exp/comparison",
+      "template": "{{ site.data.people | where_exp: \"p\", \"p.age > 30\" | map: \"name\" | join: \",\" }}",
+      "output": "Ada,Grace"
+    },
+    {
+      "name": "where_exp/and-or",
+      "template": "{{ site.data.people | where_exp: \"p\", \"p.role == 'admin' and p.age < 40 or p.name == 'Bob'\" | map: \"name\" | join: \",\" }}",
+      "error": {
+        "class": "Liquid::SyntaxError",
+        "message": "Liquid syntax error (line 1): Expected end_of_string but found id"
+      }
+    },
+    {
+      "name": "where_exp/contains",
+      "template": "{{ site.data.people | where_exp: \"p\", \"p.name contains 'a'\" | map: \"name\" | join: \",\" }}",
+      "output": "Ada,Grace"
+    },
+    {
+      "name": "where_exp/outer-variable",
+      "template": "{% assign min = 40 %}{{ site.data.people | where_exp: \"p\", \"p.age >= min\" | map: \"name\" | join: \",\" }}",
+      "output": "Grace"
+    },
+    {
+      "name": "where_exp/truthy",
+      "template": "{{ site.data.people | where_exp: \"p\", \"p.role\" | map: \"name\" | join: \",\" }}",
+      "output": "Ada,Linus,Grace"
+    },
+    {
+      "name": "find/match",
+      "template": "{{ site.data.people | find: \"role\", \"dev\" | map: \"name\" }}",
+      "output": "AdaLinusGraceBob"
+    },
+    {
+      "name": "find/none",
+      "template": "{{ site.data.people | find: \"role\", \"ceo\" | inspect }}",
+      "output": "[{&quot;name&quot;=&gt;&quot;Ada&quot;, &quot;role&quot;=&gt;&quot;admin&quot;, &quot;age&quot;=&gt;36}, {&quot;name&quot;=&gt;&quot;Linus&quot;, &quot;role&quot;=&gt;&quot;dev&quot;, &quot;age&quot;=&gt;28}, {&quot;name&quot;=&gt;&quot;Grace&quot;, &quot;role&quot;=&gt;&quot;admin&quot;, &quot;age&quot;=&gt;45}, {&quot;name&quot;=&gt;&quot;Bob&quot;, &quot;age&quot;=&gt;30}]"
+    },
+    {
+      "name": "find_exp/match",
+      "template": "{{ site.data.people | find_exp: \"p\", \"p.age < 30\" | jsonify }}",
+      "output": "[{\"name\":\"Ada\",\"role\":\"admin\",\"age\":36},{\"name\":\"Linus\",\"role\":\"dev\",\"age\":28},{\"name\":\"Grace\",\"role\":\"admin\",\"age\":45},{\"name\":\"Bob\",\"age\":30}]"
+    },
+    {
+      "name": "group_by/role",
+      "template": "{{ site.data.people | group_by: \"role\" | jsonify }}",
+      "output": "[{\"name\":\"admin\",\"items\":[{\"name\":\"Ada\",\"role\":\"admin\",\"age\":36},{\"name\":\"Grace\",\"role\":\"admin\",\"age\":45}],\"size\":2},{\"name\":\"dev\",\"items\":[{\"name\":\"Linus\",\"role\":\"dev\",\"age\":28}],\"size\":1},{\"name\":\"\",\"items\":[{\"name\":\"Bob\",\"age\":30}],\"size\":1}]"
+    },
+    {
+      "name": "group_by_exp/decade",
+      "template": "{{ site.data.people | group_by_exp: \"p\", \"p.age | divided_by: 10 | times: 10\" | jsonify }}",
+      "output": "[{\"name\":30,\"items\":[{\"name\":\"Ada\",\"role\":\"admin\",\"age\":36},{\"name\":\"Bob\",\"age\":30}],\"size\":2},{\"name\":20,\"items\":[{\"name\":\"Linus\",\"role\":\"dev\",\"age\":28}],\"size\":1},{\"name\":40,\"items\":[{\"name\":\"Grace\",\"role\":\"admin\",\"age\":45}],\"size\":1}]"
+    },
+    {
+      "name": "sort/property",
+      "template": "{{ site.data.people | sort: \"age\" | map: \"name\" | join: \",\" }}",
+      "output": "Linus,Bob,Ada,Grace"
+    },
+    {
+      "name": "sort/property-nils-first",
+      "template": "{{ site.data.people | sort: \"role\", \"first\" | map: \"name\" | join: \",\" }}",
+      "output": "Bob,Ada,Grace,Linus"
+    },
+    {
+      "name": "sort/property-nils-last",
+      "template": "{{ site.data.people | sort: \"role\", \"last\" | map: \"name\" | join: \",\" }}",
+      "output": "Ada,Grace,Linus,Bob"
+    },
+    {
+      "name": "sort/plain",
+      "template": "{{ page.a | sort | join: \",\" }}",
+      "page": {
+        "a": [
+          "b",
+          "C",
+          "a",
+          10,
+          2
+        ]
+      },
+      "error": {
+        "class": "Liquid::ArgumentError",
+        "message": "Liquid error (line 1): comparison of String with 2 failed"
+      }
+    },
+    {
+      "name": "sort/numbers",
+      "template": "{{ page.a | sort | join: \",\" }}",
+      "page": {
+        "a": [
+          10,
+          2,
+          33,
+          1.5
+        ]
+      },
+      "output": "1.5,2,10,33"
+    },
+    {
+      "name": "sort/nil-input",
+      "template": "{{ page.none | sort }}",
+      "error": {
+        "class": "Liquid::ArgumentError",
+        "message": "Liquid error (line 1): Cannot sort a null object."
+      }
+    },
+    {
+      "name": "push/basic",
+      "template": "{{ page.a | push: \"x\" | jsonify }}",
+      "page": {
+        "a": [
+          1,
+          2
+        ]
+      },
+      "output": "[1,2,\"x\"]"
+    },
+    {
+      "name": "pop/basic",
+      "template": "{{ page.a | pop | jsonify }}",
+      "page": {
+        "a": [
+          1,
+          2,
+          3
+        ]
+      },
+      "output": "[1,2]"
+    },
+    {
+      "name": "pop/count",
+      "template": "{{ page.a | pop: 2 | jsonify }}",
+      "page": {
+        "a": [
+          1,
+          2,
+          3
+        ]
+      },
+      "output": "[1]"
+    },
+    {
+      "name": "shift/basic",
+      "template": "{{ page.a | shift | jsonify }}",
+      "page": {
+        "a": [
+          1,
+          2,
+          3
+        ]
+      },
+      "output": "[2,3]"
+    },
+    {
+      "name": "shift/count",
+      "template": "{{ page.a | shift: 2 | jsonify }}",
+      "page": {
+        "a": [
+          1,
+          2,
+          3
+        ]
+      },
+      "output": "[3]"
+    },
+    {
+      "name": "unshift/basic",
+      "template": "{{ page.a | unshift: \"x\" | jsonify }}",
+      "page": {
+        "a": [
+          1,
+          2
+        ]
+      },
+      "output": "[\"x\",1,2]"
+    },
+    {
+      "name": "push/non-array",
+      "template": "{{ \"s\" | push: \"x\" | jsonify }}",
+      "output": "\"s\""
+    },
+    {
+      "name": "pop/original-unchanged",
+      "template": "{% assign b = page.a | pop %}{{ page.a | jsonify }}",
+      "page": {
+        "a": [
+          1,
+          2,
+          3
+        ]
+      },
+      "output": "[1,2,3]"
+    },
+    {
+      "name": "inspect/values",
+      "template": "{{ page.h | inspect }}",
+      "page": {
+        "h": {
+          "s": "x",
+          "n": 1,
+          "f": 1.5,
+          "t": true,
+          "z": null,
+          "a": [
+            1,
+            "b"
+          ]
+        }
+      },
+      "output": "{&quot;s&quot;=&gt;&quot;x&quot;, &quot;n&quot;=&gt;1, &quot;f&quot;=&gt;1.5, &quot;t&quot;=&gt;true, &quot;z&quot;=&gt;nil, &quot;a&quot;=&gt;[1, &quot;b&quot;]}"
+    },
+    {
+      "name": "inspect/string",
+      "template": "{{ \"a\\\"<b>\" | inspect }}",
+      "output": "&quot;a\\\\&quot;"
+    },
+    {
+      "name": "to_integer/string",
+      "template": "{{ \"42\" | to_integer | plus: 1 }}",
+      "output": "43"
+    },
+    {
+      "name": "to_integer/float",
+      "template": "{{ 4.7 | to_integer }}",
+      "output": "4"
+    },
+    {
+      "name": "to_integer/bool",
+      "template": "{{ true | to_integer }}",
+      "output": "1"
+    },
+    {
+      "name": "to_integer/invalid",
+      "template": "{{ \"abc\" | to_integer }}",
+      "output": "0"
+    },
+    {
+      "name": "date_to_string/date",
+      "template": "{{ \"2026-01-02\" | date_to_string }}",
+      "output": "02 Jan 2026"
+    },
+    {
+      "name": "date_to_string/time",
+      "template": "{{ \"2026-03-04T05:06:07+02:00\" | date_to_string }}",
+      "output": "04 Mar 2026"
+    },
+    {
+      "name": "date_to_long_string/date",
+      "template": "{{ \"2026-01-02\" | date_to_long_string }}",
+      "output": "02 January 2026"
+    },
+    {
+      "name": "date_to_long_string/time",
+      "template": "{{ \"2026-03-04T05:06:07+02:00\" | date_to_long_string }}",
+      "output": "04 March 2026"
+    },
+    {
+      "name": "date_to_xmlschema/date",
+      "template": "{{ \"2026-01-02\" | date_to_xmlschema }}",
+      "output": "2026-01-02T00:00:00+00:00"
+    },
+    {
+      "name": "date_to_xmlschema/time",
+      "template": "{{ \"2026-03-04T05:06:07+02:00\" | date_to_xmlschema }}",
+      "output": "2026-03-04T03:06:07+00:00"
+    },
+    {
+      "name": "date_to_rfc822/date",
+      "template": "{{ \"2026-01-02\" | date_to_rfc822 }}",
+      "output": "Fri, 02 Jan 2026 00:00:00 +0000"
+    },
+    {
+      "name": "date_to_rfc822/time",
+      "template": "{{ \"2026-03-04T05:06:07+02:00\" | date_to_rfc822 }}",
+      "output": "Wed, 04 Mar 2026 03:06:07 +0000"
+    },
+    {
+      "name": "date_to_string/ordinal-us-01",
+      "template": "{{ \"2026-01-01\" | date_to_string: \"ordinal\", \"US\" }}",
+      "output": "Jan 1st, 2026"
+    },
+    {
+      "name": "date_to_string/ordinal-us-02",
+      "template": "{{ \"2026-01-02\" | date_to_string: \"ordinal\", \"US\" }}",
+      "output": "Jan 2nd, 2026"
+    },
+    {
+      "name": "date_to_string/ordinal-us-03",
+      "template": "{{ \"2026-01-03\" | date_to_string: \"ordinal\", \"US\" }}",
+      "output": "Jan 3rd, 2026"
+    },
+    {
+      "name": "date_to_string/ordinal-us-11",
+      "template": "{{ \"2026-01-11\" | date_to_string: \"ordinal\", \"US\" }}",
+      "output": "Jan 11th, 2026"
+    },
+    {
+      "name": "date_to_string/ordinal-us-22",
+      "template": "{{ \"2026-01-22\" | date_to_string: \"ordinal\", \"US\" }}",
+      "output": "Jan 22nd, 2026"
+    },
+    {
+      "name": "date_to_string/ordinal-us-31",
+      "template": "{{ \"2026-01-31\" | date_to_string: \"ordinal\", \"US\" }}",
+      "output": "Jan 31st, 2026"
+    },
+    {
+      "name": "date_to_string/ordinal",
+      "template": "{{ \"2026-01-21\" | date_to_string: \"ordinal\" }}",
+      "output": "21st Jan 2026"
+    },
+    {
+      "name": "date_to_long_string/ordinal-us-01",
+      "template": "{{ \"2026-01-01\" | date_to_long_string: \"ordinal\", \"US\" }}",
+      "output": "January 1st, 2026"
+    },
+    {
+      "name": "date_to_long_string/ordinal-us-02",
+      "template": "{{ \"2026-01-02\" | date_to_long_string: \"ordinal\", \"US\" }}",
+      "output": "January 2nd, 2026"
+    },
+    {
+      "name": "date_to_long_string/ordinal-us-03",
+      "template": "{{ \"2026-01-03\" | date_to_long_string: \"ordinal\", \"US\" }}",
+      "output": "January 3rd, 2026"
+    },
+    {
+      "name": "date_to_long_string/ordinal-us-11",
+      "template": "{{ \"2026-01-11\" | date_to_long_string: \"ordinal\", \"US\" }}",
+      "output": "January 11th, 2026"
+    },
+    {
+      "name": "date_to_long_string/ordinal-us-22",
+      "template": "{{ \"2026-01-22\" | date_to_long_string: \"ordinal\", \"US\" }}",
+      "output": "January 22nd, 2026"
+    },
+    {
+      "name": "date_to_long_string/ordinal-us-31",
+      "template": "{{ \"2026-01-31\" | date_to_long_string: \"ordinal\", \"US\" }}",
+      "output": "January 31st, 2026"
+    },
+    {
+      "name": "date_to_long_string/ordinal",
+      "template": "{{ \"2026-01-21\" | date_to_long_string: \"ordinal\" }}",
+      "output": "21st January 2026"
+    },
+    {
+      "name": "date_to_string/post-date",
+      "template": "{{ site.posts.last.date | date_to_string }}",
+      "output": "02 Jan 2026"
+    },
+    {
+      "name": "date_to_string/invalid",
+      "template": "{{ \"not a date\" | date_to_string }}",
+      "error": {
+        "class": "Jekyll::Errors::InvalidDateError",
+        "message": "Invalid Date: '\"not a date\"' is not a valid datetime."
+      }
+    },
+    {
+      "name": "date_to_string/nil",
+      "template": "{{ page.none | date_to_string }}",
+      "output": ""
+    },
+    {
+      "name": "date_to_xmlschema/epoch",
+      "template": "{{ 0 | date_to_xmlschema }}",
+      "output": "1970-01-01T00:00:00+00:00"
+    },
+    {
+      "name": "relative_url/\"/a b\"",
+      "template": "{{ \"/a b\" | relative_url }}",
+      "output": "/blog/a%20b"
+    },
+    {
+      "name": "absolute_url/\"/a b\"",
+      "template": "{{ \"/a b\" | absolute_url }}",
+      "output": "https://example.com/blog/a%20b"
+    },
+    {
+      "name": "relative_url/\"a\"",
+      "template": "{{ \"a\" | relative_url }}",
+      "output": "/blog/a"
+    },
+    {
+      "name": "absolute_url/\"a\"",
+      "template": "{{ \"a\" | absolute_url }}",
+      "output": "https://example.com/blog/a"
+    },
+    {
+      "name": "relative_url/\"/\"",
+      "template": "{{ \"/\" | relative_url }}",
+      "output": "/blog/"
+    },
+    {
+      "name": "absolute_url/\"/\"",
+      "template": "{{ \"/\" | absolute_url }}",
+      "output": "https://example.com/blog/"
+    },
+    {
+      "name": "relative_url/\"\"",
+      "template": "{{ \"\" | relative_url }}",
+      "output": "/blog"
+    },
+    {
+      "name": "absolute_url/\"\"",
+      "template": "{{ \"\" | absolute_url }}",
+      "output": "https://example.com/blog"
+    },
+    {
+      "name": "relative_url/\"https://other.example/x\"",
+      "template": "{{ \"https://other.example/x\" | relative_url }}",
+      "output": "https://other.example/x"
+    },
+    {
+      "name": "absolute_url/\"https://other.example/x\"",
+      "template": "{{ \"https://other.example/x\" | absolute_url }}",
+      "output": "https://other.example/x"
+    },
+    {
+      "name": "relative_url/\"//cdn.example/x\"",
+      "template": "{{ \"//cdn.example/x\" | relative_url }}",
+      "output": "/blog//cdn.example/x"
+    },
+    {
+      "name": "absolute_url/\"//cdn.example/x\"",
+      "template": "{{ \"//cdn.example/x\" | absolute_url }}",
+      "output": "https://example.com/blog//cdn.example/x"
+    },
+    {
+      "name": "relative_url/\"/a/../b\"",
+      "template": "{{ \"/a/../b\" | relative_url }}",
+      "output": "/blog/b"
+    },
+    {
+      "name": "absolute_url/\"/a/../b\"",
+      "template": "{{ \"/a/../b\" | absolute_url }}",
+      "output": "https://example.com/blog/b"
+    },
+    {
+      "name": "relative_url/page.none",
+      "template": "{{ page.none | relative_url }}",
+      "output": ""
+    },
+    {
+      "name": "absolute_url/page.none",
+      "template": "{{ page.none | absolute_url }}",
+      "output": ""
+    },
+    {
+      "name": "relative_url/\"#top\"",
+      "template": "{{ \"#top\" | relative_url }}",
+      "output": "/blog/#top"
+    },
+    {
+      "name": "absolute_url/\"#top\"",
+      "template": "{{ \"#top\" | absolute_url }}",
+      "output": "https://example.com/blog/#top"
+    },
+    {
+      "name": "relative_url/\"?q=1\"",
+      "template": "{{ \"?q=1\" | relative_url }}",
+      "output": "/blog/?q=1"
+    },
+    {
+      "name": "absolute_url/\"?q=1\"",
+      "template": "{{ \"?q=1\" | absolute_url }}",
+      "output": "https://example.com/blog/?q=1"
+    },
+    {
+      "name": "relative_url/page-url",
+      "template": "{{ page.url | relative_url }}",
+      "page": {
+        "url": "/x/y.html"
+      },
+      "output": "/blog/x/y.html"
+    }
+  ]
+}

@@ -715,7 +715,7 @@ extension Renderer {
         return result
     }
 
-    internal func renderInclude(template: InlineString, with withVars: PartialBindings?, as asVar: InlineString?, isRender: Bool = false, allowContextFallback: Bool = true) async throws -> String {
+    internal func renderInclude(template: InlineString, with withVars: PartialBindings?, as asVar: InlineString?, isRender: Bool = false, allowContextFallback: Bool = true, presetBindings: RuntimeVariables? = nil) async throws -> String {
         guard let templateLoader else {
             throw RenderError.includeError(
                 template.string,
@@ -821,7 +821,8 @@ extension Renderer {
         }
 
         let bindings: (variables: RuntimeVariables, withValue: RuntimeValue?, forValue: RuntimeValue?)
-        if let earlyBindings { bindings = earlyBindings }
+        if let presetBindings { bindings = (presetBindings, nil, nil) }
+        else if let earlyBindings { bindings = earlyBindings }
         else { bindings = try await evaluateIncludeBindings(with: withVars, shopify: true, shareBindings: !isRender, allowHostWithBinding: isRender) }
 
         let diagnosticName: String
@@ -1746,7 +1747,7 @@ extension Renderer {
         return result
     }
 
-    internal func renderInclude(template: InlineString, with withVars: PartialBindings?, as asVar: InlineString?, isRender: Bool = false, allowContextFallback: Bool = true) throws -> String {
+    internal func renderInclude(template: InlineString, with withVars: PartialBindings?, as asVar: InlineString?, isRender: Bool = false, allowContextFallback: Bool = true, presetBindings: RuntimeVariables? = nil) throws -> String {
         guard let templateLoader else {
             throw RenderError.includeError(
                 template.string,
@@ -1852,7 +1853,8 @@ extension Renderer {
         }
 
         let bindings: (variables: RuntimeVariables, withValue: RuntimeValue?, forValue: RuntimeValue?)
-        if let earlyBindings { bindings = earlyBindings }
+        if let presetBindings { bindings = (presetBindings, nil, nil) }
+        else if let earlyBindings { bindings = earlyBindings }
         else { bindings = try evaluateIncludeBindings(with: withVars, shopify: true, shareBindings: !isRender, allowHostWithBinding: isRender) }
 
         let diagnosticName: String

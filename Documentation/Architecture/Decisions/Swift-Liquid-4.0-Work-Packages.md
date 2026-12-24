@@ -319,6 +319,11 @@ Scope: the semantic core of ADR-0001.
   1.0 and later wrap comrak.
 - Exit: the fixtures and the manifest are committed. Exclusions are listed, never
   counted as passes.
+- Status (2026-12-24): `Tools/JekyllReference` holds locked Gemfiles for Jekyll 4.4.1 and
+  pages-gem 233, the case catalog and the generator; `Scripts/ci.py --lane
+  jekyll-reference --bundle-path <dir>` regenerates the fixtures in
+  `Tests/LiquidJekyllTests/Fixtures` and requires them byte for byte. The pages-gem build
+  resolves commonmarker 0.23.12 (cmark-gfm). See the ADR-0002 amendment for the findings.
 
 ## WP11: Jekyll tags and filters (Stage 1)
 

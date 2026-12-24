@@ -54,9 +54,10 @@ def source_revision(archive_provenance=None):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--lane', choices=['native', 'safety', 'docs', 'release-docs', 'performance', 'reference', 'development', 'platforms', 'archive', 'matched-performance', 'installation', 'swift-json-2', 'wasi', 'liquid-spec', 'liquid-spec-reviewed', 'conformance-console', 'fixture-inventory', 'quoted-literal-reviewed', 'quoted-literal-raw', 'method-drop', 'index-drop', 'boolean-drop', 'number-drop', 'string-drop', 'sequence-drop', 'nested-drop', 'nil-drop', 'opaque-drop', 'error-drop', 'error-drop-inline'], default='native')
+    parser.add_argument('--lane', choices=['native', 'safety', 'docs', 'release-docs', 'performance', 'reference', 'jekyll-reference', 'development', 'platforms', 'archive', 'matched-performance', 'installation', 'swift-json-2', 'wasi', 'liquid-spec', 'liquid-spec-reviewed', 'conformance-console', 'fixture-inventory', 'quoted-literal-reviewed', 'quoted-literal-raw', 'method-drop', 'index-drop', 'boolean-drop', 'number-drop', 'string-drop', 'sequence-drop', 'nested-drop', 'nil-drop', 'opaque-drop', 'error-drop', 'error-drop-inline'], default='native')
     parser.add_argument('--output-root', type=Path,
                         help='External artifacts root for isolated liquid-spec or conformance-console runs')
+    parser.add_argument('--bundle-path', type=Path, help='Bundler install directory outside the repository (jekyll-reference lane)')
     parser.add_argument('--reference-path', type=Path, help='Clean checkout of the pinned Shopify reference (reference or liquid-spec lane)')
     parser.add_argument('--spec-path', type=Path, help='Clean pinned liquid-spec checkout for the opt-in functional lane')
     parser.add_argument('--historical-matrix', type=Path, help='Retained earlier eligibility matrix for fixture-inventory reconciliation')
@@ -109,8 +110,8 @@ def main():
             receipt['runner'] = {key: env.get(key) for key in ['LIQUID_RUNNER_ENVIRONMENT', 'RUNNER_OS', 'RUNNER_ARCH', 'ImageOS', 'ImageVersion', 'GITHUB_SHA']}
             if env.get('LIQUID_RUNNER_ENVIRONMENT') != 'github-hosted':
                 raise RuntimeError('CI qualification requires a GitHub-hosted runner')
-        if args.lane == 'reference':
-            # The pinned Shopify reference is Ruby only; CI runs it without a Swift toolchain.
+        if args.lane in ['reference', 'jekyll-reference']:
+            # The pinned Shopify and Jekyll references are Ruby only; they run without a Swift toolchain.
             receipt['toolchain'] = None
         else:
             version = run(swift() + ['--version'], 'toolchain')
@@ -261,6 +262,11 @@ def main():
             if not args.reference_path:
                 raise RuntimeError('The reference lane requires --reference-path to a clean pinned checkout')
             run(['ruby', '-I', str(args.reference_path.resolve() / 'lib'), 'Scripts/check_reference.rb', str(output / 'reference.json')], 'reference')
+        elif args.lane == 'jekyll-reference':
+            if not args.bundle_path:
+                raise RuntimeError('The jekyll-reference lane requires --bundle-path outside the repository')
+            run([sys.executable, '-B', 'Scripts/check_jekyll_reference.py', '--bundle-path', str(args.bundle_path),
+                 '--output', str(output / 'jekyll-reference')], 'jekyll-reference')
         elif args.lane == 'docs':
             run([sys.executable, '-B', 'Scripts/build_documentation.py'], 'documentation')
         elif args.lane == 'release-docs':

@@ -13,6 +13,11 @@ public struct LiquidTemplateInspection: Sendable, Equatable {
     public let literalPartialNames: [String]
     /// Whether any include uses a nonliteral template reference.
     public let hasDynamicPartials: Bool
+    /// Application tag names used in the template, including a replaced `include`.
+    /// Their partial references count as partials above.
+    public let customTagNames: [String]
+    /// Whether any application tag takes `.raw` markup, which inspection cannot read.
+    public let hasOpaqueTags: Bool
 
     /// Compares exact spellings, without Unicode canonical-equivalence folding.
     /// - Parameters:
@@ -27,6 +32,8 @@ public struct LiquidTemplateInspection: Sendable, Equatable {
             && equal(lhs.filterNames, rhs.filterNames)
             && equal(lhs.literalPartialNames, rhs.literalPartialNames)
             && lhs.hasDynamicPartials == rhs.hasDynamicPartials
+            && equal(lhs.customTagNames, rhs.customTagNames)
+            && lhs.hasOpaqueTags == rhs.hasOpaqueTags
     }
 }
 
@@ -35,6 +42,8 @@ internal func inspectTemplate(_ ast: ASTNode, limits: LiquidLimits) throws -> Li
     var filters: Set<ScalarKey> = []
     var partials: Set<ScalarKey> = []
     var dynamic = false
+    var tags: Set<ScalarKey> = []
+    var opaque = false
     var nodes = [(ast, 0)]
     var expressions: [(LiquidExpression, Int)] = []
     while let (node, depth) = nodes.popLast() {
@@ -43,6 +52,15 @@ internal func inspectTemplate(_ ast: ASTNode, limits: LiquidLimits) throws -> Li
         if case .include(_, let reference, _, _, _, _) = node {
             if case .literal(.string(let name)) = reference { partials.insert(ScalarKey(name.string)) }
             else { dynamic = true }
+        }
+        if case .customTag(let tag) = node {
+            tags.insert(ScalarKey(tag.definition.name))
+            if tag.definition.markup == .raw { opaque = true }
+            if let reference = tag.partial {
+                if case .literal(.string(let name)) = reference { partials.insert(ScalarKey(name.string)) }
+                else { dynamic = true }
+            }
+            if tag.partialTemplate != nil { dynamic = true }
         }
         for child in node.children { nodes.append((child, depth + 1)) }
         for expression in node.expressions { expressions.append((expression, 0)) }
@@ -76,7 +94,8 @@ internal func inspectTemplate(_ ast: ASTNode, limits: LiquidLimits) throws -> Li
     }
     try Task.checkCancellation()
     let result = LiquidTemplateInspection(variableRoots: sorted(variables), filterNames: sorted(filters),
-        literalPartialNames: sorted(partials), hasDynamicPartials: dynamic)
+        literalPartialNames: sorted(partials), hasDynamicPartials: dynamic,
+        customTagNames: sorted(tags), hasOpaqueTags: opaque)
     try Task.checkCancellation()
     return result
 }

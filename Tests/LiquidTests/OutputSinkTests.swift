@@ -64,4 +64,18 @@ struct OutputSinkTests {
         let map = try #require(report.origins)
         #expect(map.segments.reduce(0) { $0 + $1.output.count } == 5)
     }
+
+    @Test func contextualFiltersWriteThroughASink() async throws {
+        let title = LiquidFilter(contextual: "site_title") { input, _, context in
+            .string((input.stringValue ?? "") + ((try await context.value(at: ["site", "title"])).stringValue ?? ""))
+        }
+        let engine = try LiquidEngine(filters: [title])
+        let template = try LiquidTemplate("<title>{{ 'Hi ' | site_title }}</title>")
+        let context: LiquidObject = ["site": .object(["title": "Shelf"])]
+        let sink = PieceSink()
+        let report = try await engine.renderReport(template, context: context,
+                                                   options: .init(recordReads: LiquidReadRecording()), into: sink)
+        #expect(await sink.pieces == ["<title>", "Hi Shelf", "</title>"])
+        #expect(report.reads?.values.contains(LiquidFieldPath("site", .key("title"))) == true)
+    }
 }

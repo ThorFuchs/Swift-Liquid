@@ -92,6 +92,8 @@ extension Renderer {
             if output == lastIfChanged { return "" }
             lastIfChanged = output
             return output
+        case .customTag(let tag):
+            return try await renderCustomTag(tag) // sync: return try synchronousPathReachedSuspension(tag)
         case .comment:
             return ""
 
@@ -711,6 +713,8 @@ extension Renderer {
             if output == lastIfChanged { return "" }
             lastIfChanged = output
             return output
+        case .customTag(let tag):
+            return try synchronousPathReachedSuspension(tag)
         case .comment:
             return ""
 

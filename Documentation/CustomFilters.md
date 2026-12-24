@@ -123,6 +123,62 @@ relate to the input: `.passthrough` (the input unchanged) or
 Declarations have no effect on rendering. See
 [report rendering](ReportRendering.md#output-origins).
 
+## Filter context
+
+A filter created with `LiquidFilter(contextual:origin:body:)` receives typed arguments and
+a `LiquidFilterContext` for the call. The context reads the template scope, names the
+template being rendered and evaluates Liquid expressions given as strings, such as the
+condition of a `where_exp`-style filter:
+
+```swift
+let whereExp = LiquidFilter(contextual: "where_exp") { input, arguments, context in
+    let name = try arguments.string(0)
+    let condition = try context.prepareCondition(try arguments.string(1))
+    var kept: [LiquidValue] = []
+    for item in input.arrayValue ?? [] {
+        if try await context.evaluate(condition, binding: [name: item]) == .bool(true) {
+            kept.append(item)
+        }
+    }
+    return .array(kept)
+}
+// {{ books | where_exp: "book", "book.year >= minimum and book.tags contains 'swift'" }}
+```
+
+- `value(at:)` reads a `LiquidFieldPath` (or a root name plus keys) as `{{ path }}` would,
+  through the same value bridge and budget as arguments. A missing value is `.null`; a
+  path with a dynamic step is refused.
+- `prepareExpression(_:)` takes what would appear inside `{{ }}`, filters included;
+  `prepareCondition(_:)` takes what would appear in `{% if %}` and evaluates to `.bool`.
+  Both parse with the template's syntax mode and profile, once per render for each
+  source text. Anything that is not exactly one expression or condition, including text
+  that would close the wrapping tag, throws `LiquidFilterFailure`.
+- `evaluate(_:binding:)` evaluates with the bindings shadowing scope variables for that
+  evaluation only. Evaluation shares the render budget and cancellation and cannot
+  change the scope. Inspection does not see these expressions.
+- `templateName` is the current partial, or the root's name when it has one;
+  `referenceTime`, `limits`, `syntaxMode` and `extensionProfile` describe the render.
+- `isRecordingOrigins`, `inputOrigin` and `argumentOrigins` (positional then named) expose
+  recorded origins; `LiquidFilter.resolving(contextual:body:)` returns a
+  `LiquidFilterResult` with a declared origin.
+
+The context is not `Sendable` and is valid only during the call: using it afterwards
+throws. Filters without context keep the plain initializers and pay nothing for it.
+
+## Opt-in JSON filter
+
+`json` is not a standard filter. `LiquidFilter.json(named:indentation:)` provides one
+shared implementation built on Swift-JSON, so consumers do not each write their own:
+
+```swift
+let engine = try LiquidEngine(filters: [.json(named: "jsonify")])
+// {{ page | jsonify }}  ->  {"title":"Hello","tags":["a","b"]}
+```
+
+Objects keep their key order, integers are written as integers and decimals in their
+shortest form (ADR-0003), and `indentation` (0 through 8 spaces) writes indented JSON.
+The filter takes no arguments.
+
 ## Failures and cancellation
 
 Throw `LiquidFilterFailure(message)` for an application filter failure that may
@@ -144,9 +200,54 @@ and logical render limits cannot bound their allocations, I/O or execution time.
 Keep captured state immutable or isolate it using Swift concurrency. A shared
 engine may invoke the same callback concurrently.
 
+## Extension profiles
+
+From 4.1 a filter can also belong to an extension profile ([ADR 0004](Architecture/Decisions/ADR-0004-Public-Extension-API.md)).
+A profile is a named component; a template parsed with it carries its filters:
+
+```swift
+let loud = try LiquidExtensionProfile(name: "com.example.loud", filters: [shout])
+let quiet = try LiquidExtensionProfile(name: "com.example.quiet", filters: [whisper])
+let profile = try LiquidExtensionProfile.combining([loud, quiet])
+let page = try LiquidTemplate("{{ title | shout }}", extensionProfile: profile)
+let html = try await LiquidEngine().render(page, context: ["title": "hi"])
+```
+
+- Names are lowercase identifier segments separated by dots. `standard` and
+  `closedSystemV1` are reserved. Equality compares component names, so one name must
+  stand for one meaning.
+- `combining(_:)` is commutative and `standard` is neutral. The same component twice,
+  the same filter name in two components, or the same replaced standard filter in two
+  components is an error when combining.
+- Profile filters apply to templates parsed with that profile, in addition to the
+  engine's filters. The same name on the engine and in the profile is an error when a
+  render starts. Parsed partials must use the root's profile when either carries
+  filters; raw partial sources are parsed with the root's profile.
+- `contains(_:)` tests for a component; closed-system rendering requires
+  `contains(.closedSystemV1)`.
+- The report route (`renderReport`) still requires the standard profile.
+
+## Replacing standard filters
+
+Standard filter names stay protected. A host or profile replaces one only by listing it:
+
+```swift
+let engine = try LiquidEngine(filters: [jekyllSort], replacingStandardFilters: ["sort"])
+let jekyll = try LiquidExtensionProfile(name: "jekyll", filters: [jekyllSort, jekyllWhere],
+                                        replacingStandardFilters: ["sort", "where"])
+```
+
+Every listed name must be a standard filter name supplied in `filters`, and a standard
+name in `filters` that is not listed is still rejected. Only the written spelling is
+replaced: replacing `escape` leaves its alias `h` standard. `replacedStandardFilters`
+on the engine and the profile lists the replacements. A render that can reach a
+replaced filter takes the asynchronous path, like any render with application filters.
+The conformance lanes use the standard profile without replacements.
+
 ## Scope and qualification
 
-Configuration belongs to the engine. Parsed templates retain no callback
+Engine configuration belongs to the engine; profile filters belong to the profile a
+template was parsed with. Templates parsed with the standard profile retain no callback
 references and can be reused with differently configured engines. Each render
 owns mutable scope, diagnostics, counters and budgets; explicit partials use the
 same immutable filter configuration. The CLI does not discover or load callbacks.

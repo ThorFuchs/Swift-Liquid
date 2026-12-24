@@ -11,6 +11,7 @@ public struct LiquidEngine: Sendable {
     /// A nil value captures the current time at the start of each invocation.
     public let referenceTime: Date?
     private let filters: [ScalarKey: LiquidFilter]
+    private let replacedFilters: Set<ScalarKey>
     /// Creates an immutable engine with the standard filters.
     /// - Parameters:
     ///   - limits: Finite capacities charged independently by each invocation.
@@ -19,6 +20,7 @@ public struct LiquidEngine: Sendable {
     public init(limits: LiquidLimits = .default, strictFilters: Bool = false, referenceTime: Date? = nil) {
         self.limits = limits; self.strictFilters = strictFilters; self.referenceTime = referenceTime
         self.filters = [:]
+        self.replacedFilters = []
     }
 
     /// Creates an engine with immutable, explicitly scoped application filters.
@@ -32,6 +34,56 @@ public struct LiquidEngine: Sendable {
                 strictFilters: Bool = false, referenceTime: Date? = nil) throws {
         self.limits = limits; self.strictFilters = strictFilters; self.referenceTime = referenceTime
         self.filters = try LiquidFilter.validated(filters)
+        self.replacedFilters = []
+    }
+
+    /// Creates an engine whose application filters replace standard filters by name.
+    ///
+    /// Each name in `replacingStandardFilters` must be a standard filter name supplied in
+    /// `filters`. Only that spelling is replaced; its aliases stay standard. A standard
+    /// name in `filters` that is not listed is still rejected (ADR 0004).
+    /// - Parameters:
+    ///   - filters: Filters available to this engine and all its supplied partials.
+    ///   - replacingStandardFilters: Standard filter names that `filters` replace.
+    ///   - limits: Capacities shared by each invocation's evaluation and filter boundaries.
+    ///   - strictFilters: Whether unregistered filters fail during rendering.
+    ///   - referenceTime: An optional deterministic base clock.
+    /// - Throws: `LiquidError.invalidValue` for invalid, duplicate or unlisted standard
+    ///   names, or a listed name without a filter.
+    public init(filters: [LiquidFilter], replacingStandardFilters: Set<String>, limits: LiquidLimits = .default,
+                strictFilters: Bool = false, referenceTime: Date? = nil) throws {
+        self.limits = limits; self.strictFilters = strictFilters; self.referenceTime = referenceTime
+        self.filters = try LiquidFilter.validated(filters, replacingStandardFilters: replacingStandardFilters)
+        self.replacedFilters = Set(replacingStandardFilters.map(ScalarKey.init))
+    }
+
+    /// Standard filter names this engine's filters replace, in ascending UTF-8 order.
+    public var replacedStandardFilters: [String] {
+        replacedFilters.map(\.string).sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
+    }
+
+    // Engine filters plus the template profile's filters. The same name on both is
+    // an error, so neither side overrides the other silently (ADR 0004).
+    private func renderFilters(for profile: LiquidExtensionProfile) throws
+        -> (filters: [ScalarKey: LiquidFilter], replaced: Set<ScalarKey>) {
+        guard profile.hasFilters else { return (filters, replacedFilters) }
+        var merged = filters
+        for (key, filter) in profile.filters {
+            guard merged.updateValue(filter, forKey: key) == nil else {
+                throw LiquidError.invalidValue(
+                    "Filter '\(key.string)' is defined by both the engine and extension profile '\(profile.name)'")
+            }
+        }
+        return (merged, replacedFilters.union(profile.replacedFilterKeys))
+    }
+
+    // Parsed partials must share the root's profile when either carries filters, because
+    // one render resolves filters once for the root and every partial.
+    private func checkPartialProfiles(_ root: LiquidExtensionProfile, _ partials: some Sequence<LiquidExtensionProfile>) throws {
+        for profile in partials where profile != root && (profile.hasFilters || root.hasFilters) {
+            throw LiquidError.invalidValue(
+                "Partial extension profile '\(profile.name)' differs from the root profile '\(root.name)'")
+        }
     }
 
     /// Parses and inspects one source without evaluating expressions or loading partials.
@@ -67,7 +119,7 @@ public struct LiquidEngine: Sendable {
     public func render(template: String, context: LiquidObject = [:], templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> String {
         let sourceBytes = try checkSources(template, partials: templates.values)
         let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root)
-        return try await perform(root.ast, context: context,
+        return try await perform(root.ast, context: context, syntaxMode: syntaxMode,
             loader: .sources(.init(sources: templates, syntaxMode: syntaxMode, extensionProfile: .standard, limits: limits)),
             sourceBytes: sourceBytes, recovering: false, measurement: nil).result.output
     }
@@ -85,7 +137,7 @@ public struct LiquidEngine: Sendable {
                        templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> String {
         let sourceBytes = try checkSources(template, partials: templates.values)
         let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root)
-        return try await perform(root.ast, context: context,
+        return try await perform(root.ast, context: context, syntaxMode: syntaxMode,
             loader: .sources(.init(sources: templates, syntaxMode: syntaxMode, extensionProfile: .standard, limits: limits)),
             sourceBytes: sourceBytes, recovering: false, measurement: nil, hostObjects: hostObjects).result.output
     }
@@ -103,9 +155,11 @@ public struct LiquidEngine: Sendable {
         try Task.checkCancellation()
         try limits.validate()
         let sourceBytes = try checkSources(template.source, partials: templates.values.lazy.map(\.source))
-        return try await perform(template.ast, context: context,
+        try checkPartialProfiles(template.extensionProfile, templates.values.lazy.map(\.extensionProfile))
+        return try await perform(template.ast, context: context, syntaxMode: template.syntaxMode,
             loader: TemplateLoader(templates: templates), sourceBytes: sourceBytes,
-            recovering: false, measurement: nil, hostObjects: hostObjects).result.output
+            recovering: false, measurement: nil, hostObjects: hostObjects,
+            profile: template.extensionProfile).result.output
     }
 
     /// Renders a parsed template without repeating its parsing work.
@@ -172,7 +226,7 @@ public struct LiquidEngine: Sendable {
     public func renderWithDiagnostics(template: String, context: LiquidObject = [:], templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidRenderResult {
         let sourceBytes = try checkSources(template, partials: templates.values)
         let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root)
-        return try await perform(root.ast, context: context,
+        return try await perform(root.ast, context: context, syntaxMode: syntaxMode,
             loader: .sources(.init(sources: templates, syntaxMode: syntaxMode, extensionProfile: .standard, limits: limits)),
             sourceBytes: sourceBytes, recovering: true, measurement: nil).result
     }
@@ -190,7 +244,7 @@ public struct LiquidEngine: Sendable {
                                       templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidRenderResult {
         let sourceBytes = try checkSources(template, partials: templates.values)
         let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root)
-        return try await perform(root.ast, context: context,
+        return try await perform(root.ast, context: context, syntaxMode: syntaxMode,
             loader: .sources(.init(sources: templates, syntaxMode: syntaxMode, extensionProfile: .standard, limits: limits)),
             sourceBytes: sourceBytes, recovering: true, measurement: nil, hostObjects: hostObjects).result
     }
@@ -208,9 +262,10 @@ public struct LiquidEngine: Sendable {
         try Task.checkCancellation()
         try limits.validate()
         let sourceBytes = try checkSources(template.source, partials: templates.values.lazy.map(\.source))
-        return try await perform(template.ast, context: context,
+        try checkPartialProfiles(template.extensionProfile, templates.values.lazy.map(\.extensionProfile))
+        return try await perform(template.ast, context: context, syntaxMode: template.syntaxMode,
             loader: TemplateLoader(templates: templates), sourceBytes: sourceBytes,
-            recovering: true, measurement: nil, hostObjects: hostObjects).result
+            recovering: true, measurement: nil, hostObjects: hostObjects, profile: template.extensionProfile).result
     }
 
     /// Renders a reusable template and returns output together with recovered errors.
@@ -454,7 +509,7 @@ public struct LiquidEngine: Sendable {
         let parseStart = clock.now
         let root = try LiquidTemplate(source, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root)
         let parseDuration = parseStart.duration(to: clock.now)
-        let execution = try await perform(root.ast, context: context,
+        let execution = try await perform(root.ast, context: context, syntaxMode: syntaxMode,
             loader: .sources(.init(sources: templates, syntaxMode: syntaxMode, extensionProfile: .standard, limits: limits)),
             sourceBytes: sourceBytes, recovering: recovering, measurement: .init(start: start, parseDuration: parseDuration))
         return LiquidMeasuredRenderResult(result: execution.result, metrics: execution.metrics!)
@@ -482,12 +537,14 @@ public struct LiquidEngine: Sendable {
                 try validateTemplate(partial.ast, limits: limits)
             }
         }
-        return try await perform(template.ast, context: context,
+        try checkPartialProfiles(template.extensionProfile, templates.values.lazy.map(\.extensionProfile))
+        let active = try renderFilters(for: template.extensionProfile).filters
+        return try await perform(template.ast, context: context, syntaxMode: template.syntaxMode,
             loader: TemplateLoader(templates: templates), sourceBytes: sourceBytes,
             recovering: recovering, measurement: measurement, locateFailures: locateFailures,
-            hostObjects: hostObjects, reportMode: reportMode, observers: observers,
-            mayCallFilter: !filters.isEmpty && hostObjects.isEmpty
-                && (template.callsAny(of: filters) || templates.values.contains { $0.callsAny(of: filters) }))
+            hostObjects: hostObjects, reportMode: reportMode, profile: template.extensionProfile, observers: observers,
+            mayCallFilter: !active.isEmpty && hostObjects.isEmpty
+                && (template.callsAny(of: active) || templates.values.contains { $0.callsAny(of: active) }))
     }
 
     private func performSources(_ template: LiquidTemplate, context: LiquidObject, sources: [String: String], resolver: LiquidTemplateNameResolver?,
@@ -497,31 +554,38 @@ public struct LiquidEngine: Sendable {
         try Task.checkCancellation()
         let sourceBytes = try checkSources(template.source, partials: sources.values)
         if reportMode { try validateTemplate(template.ast, limits: limits) }
-        return try await perform(template.ast, context: context,
+        return try await perform(template.ast, context: context, syntaxMode: template.syntaxMode,
             loader: .sources(.init(sources: sources, syntaxMode: template.syntaxMode,
                                    extensionProfile: template.extensionProfile, limits: limits, resolver: resolver)),
             sourceBytes: sourceBytes, recovering: recovering, measurement: measurement, locateFailures: locateFailures,
-            hostObjects: hostObjects, reportMode: reportMode, observers: observers)
+            hostObjects: hostObjects, reportMode: reportMode, profile: template.extensionProfile, observers: observers)
     }
 
     // Both legacy and exact preparation converge here: one context, budget,
     // evaluator, recovery collection, output admission and metrics snapshot.
-    private func perform(_ ast: ASTNode, context: LiquidObject, loader: TemplateLoader,
+    private func perform(_ ast: ASTNode, context: LiquidObject, syntaxMode: LiquidSyntaxMode = .lax, loader: TemplateLoader,
                          sourceBytes: Int, recovering: Bool, measurement: Measurement?, locateFailures: Bool = false,
-                         hostObjects: [LiquidHostObject] = [], reportMode: Bool = false, observers: RenderObservers? = nil,
+                         hostObjects: [LiquidHostObject] = [], reportMode: Bool = false,
+                         profile: LiquidExtensionProfile = .standard, observers: RenderObservers? = nil,
                          mayCallFilter: Bool? = nil) async throws -> (result: LiquidRenderResult, metrics: LiquidRenderMetrics?) {
+        let (filters, replaced) = try renderFilters(for: profile)
         // Only application filters and host objects can suspend. A render that
         // reaches neither takes the generated synchronous path, which produces
         // the same output without the per-call task frames of the async renderer.
-        // Origin recording runs on the async path only (its hooks are not in
-        // the generated synchronous copy).
-        let synchronous = observers == nil && hostObjects.isEmpty && !(mayCallFilter ?? (!filters.isEmpty
+        // Called-filter sets list only nonstandard names, so an engine or profile that
+        // replaces standard filters always takes the asynchronous path. Origin recording,
+        // read sets and sinks run on the async path only (their hooks are not in the
+        // generated synchronous copy).
+        let synchronous = observers == nil && hostObjects.isEmpty && replaced.isEmpty && !profile.hasTags && !(mayCallFilter ?? (!filters.isEmpty
             && (calledFilterNames(ast).contains { filters[$0] != nil } || loader.mayCallFilter(in: filters))))
         let renderer = Renderer(configuration: .init(strictMode: strictFilters), limits: limits,
             recoveryEnabled: recovering, locateFailures: locateFailures, referenceTime: referenceTime ?? Date(), filters: filters,
+            replacedStandardFilters: replaced,
             hostContextEnabled: !hostObjects.isEmpty, reportMode: reportMode)
         try admit(context, budget: renderer.budget)
         renderer.setTemplateLoader(loader)
+        renderer.filterSyntaxMode = syntaxMode
+        renderer.filterProfile = profile
         // Read sets reuse origin tracking to resolve loop variables to entries.
         let recorder = (observers?.origins ?? observers?.reads.map { _ in LiquidOriginRecording() })
             .map { OriginRecorder($0, reads: observers?.reads) }
@@ -651,10 +715,23 @@ public struct LiquidEngine: Sendable {
         let prepared = try prepareExact(root, registry: registry, syntaxMode: syntaxMode, measuring: measuring,
                                         captureReportSource: reportMode)
         let measurement = start.map { Measurement(start: $0, parseDuration: prepared.parseDuration) }
-        return try await perform(prepared.root, context: context,
+        let profile: LiquidExtensionProfile
+        let preparedSyntaxMode: LiquidSyntaxMode
+        if case .parsed(let template) = root {
+            profile = template.extensionProfile
+            preparedSyntaxMode = template.syntaxMode
+        } else {
+            profile = .standard
+            preparedSyntaxMode = syntaxMode
+        }
+        try checkPartialProfiles(profile, registry.entries.lazy.compactMap { entry -> LiquidExtensionProfile? in
+            if case .parsed(let template) = entry.content { return template.extensionProfile }
+            return nil
+        })
+        return try await perform(prepared.root, context: context, syntaxMode: preparedSyntaxMode,
             loader: .exact(prepared.templates), sourceBytes: prepared.sourceBytes,
             recovering: recovering, measurement: measurement, locateFailures: reportMode && !recovering, reportMode: reportMode,
-            observers: observers)
+            profile: profile, observers: observers)
     }
 
     /// Renders a parsed extended template with an admitted resident environment.
@@ -670,12 +747,15 @@ public struct LiquidEngine: Sendable {
     public func render(_ template: LiquidTemplate, environment: LiquidSystemEnvironment,
                        registry: LiquidTemplateRegistry) async throws -> String {
         try Task.checkCancellation()
-        guard template.extensionProfile == .closedSystemV1 else { throw LiquidSystemError.incompatibleProfile }
+        guard template.extensionProfile.isClosedSystem else { throw LiquidSystemError.incompatibleProfile }
         let prepared = try prepareExact(.parsed(template), registry: registry, syntaxMode: template.syntaxMode,
-                                        measuring: false, extensionProfile: .closedSystemV1)
+                                        measuring: false, extensionProfile: template.extensionProfile)
+        let (filters, replaced) = try renderFilters(for: template.extensionProfile)
         let renderer = Renderer(configuration: .init(strictMode: strictFilters), limits: limits,
                                 recoveryEnabled: false, referenceTime: referenceTime ?? Date(),
-                                filters: filters, systemContextEnabled: true)
+                                filters: filters, replacedStandardFilters: replaced, systemContextEnabled: true)
+        renderer.filterSyntaxMode = template.syntaxMode
+        renderer.filterProfile = template.extensionProfile
         guard environment.entries.count <= renderer.budget.remainingValues else {
             throw LiquidError.limitExceeded("contextValues")
         }
@@ -687,7 +767,7 @@ public struct LiquidEngine: Sendable {
         }
         renderer.setTemplateLoader(.exact(prepared.templates))
         do {
-            let result = filters.isEmpty
+            let result = filters.isEmpty && replaced.isEmpty && !template.extensionProfile.hasTags
                 ? try renderer.renderSynchronously(prepared.root, with: RuntimeVariables(roots))
                 : try await renderer.render(prepared.root, with: RuntimeVariables(roots))
             try renderer.budget.output(result)

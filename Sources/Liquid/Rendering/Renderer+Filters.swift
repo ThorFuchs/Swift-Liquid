@@ -42,6 +42,18 @@ extension Renderer {
 
     internal func applyFilterCore(_ filter: Filter, to input: RuntimeValue) async throws -> RuntimeValue {
         try budget.step()
+        // An explicitly replaced standard spelling (ADR 0004) runs the application
+        // filter instead. Only the written spelling is replaced, not its aliases.
+        if !replacedStandardFilters.isEmpty, filter.isStandard,
+           replacedStandardFilters.contains(ScalarKey(filter.name.string)),
+           let custom = customFilters[ScalarKey(filter.name.string)] {
+            return try await applyCustomFilter(custom, syntax: filter, input: input)
+        }
+        return try await applyUnreplacedFilter(filter, to: input)
+    }
+
+    // The filter core after budget charging and replacement lookup.
+    private func applyUnreplacedFilter(_ filter: Filter, to input: RuntimeValue) async throws -> RuntimeValue {
         guard filter.isStandard else {
             if let custom = customFilters[ScalarKey(filter.name.string)] {
                 return try await applyCustomFilter(custom, syntax: filter, input: input)
@@ -49,7 +61,11 @@ extension Renderer {
             if configuration.strictMode { throw RenderError.undefinedFilter(filter.name.string) }
             return input
         }
-        if filter.name.equals("h") { return try await applyFilterCore(Filter(name: "escape", arguments: filter.arguments, namedArguments: filter.namedArguments), to: input) }
+        if filter.name.equals("h") {
+            // `h` stays an alias of the standard `escape`, even when `escape` is replaced.
+            try budget.step()
+            return try await applyUnreplacedFilter(Filter(name: "escape", arguments: filter.arguments, namedArguments: filter.namedArguments), to: input)
+        }
         if hostOpaqueContextEnabled, input.isHostOpaque {
             if filter.arguments.isEmpty, filter.namedArguments.isEmpty,
                filter.name.equals("first") || filter.name.equals("last") { return .null }
@@ -1171,6 +1187,17 @@ extension Renderer {
 
     internal func applyFilterCore(_ filter: Filter, to input: RuntimeValue) throws -> RuntimeValue {
         try budget.step()
+        // An explicitly replaced standard spelling (ADR 0004) runs the application
+        // filter instead. Only the written spelling is replaced, not its aliases.
+        if !replacedStandardFilters.isEmpty, filter.isStandard,
+           replacedStandardFilters.contains(ScalarKey(filter.name.string)),
+           let custom = customFilters[ScalarKey(filter.name.string)] {
+            return try applyCustomFilter(custom, syntax: filter, input: input)
+        }
+        return try applyUnreplacedFilter(filter, to: input)
+    }
+
+    private func applyUnreplacedFilter(_ filter: Filter, to input: RuntimeValue) throws -> RuntimeValue {
         guard filter.isStandard else {
             if let custom = customFilters[ScalarKey(filter.name.string)] {
                 return try applyCustomFilter(custom, syntax: filter, input: input)
@@ -1178,7 +1205,11 @@ extension Renderer {
             if configuration.strictMode { throw RenderError.undefinedFilter(filter.name.string) }
             return input
         }
-        if filter.name.equals("h") { return try applyFilterCore(Filter(name: "escape", arguments: filter.arguments, namedArguments: filter.namedArguments), to: input) }
+        if filter.name.equals("h") {
+            // `h` stays an alias of the standard `escape`, even when `escape` is replaced.
+            try budget.step()
+            return try applyUnreplacedFilter(Filter(name: "escape", arguments: filter.arguments, namedArguments: filter.namedArguments), to: input)
+        }
         if hostOpaqueContextEnabled, input.isHostOpaque {
             if filter.arguments.isEmpty, filter.namedArguments.isEmpty,
                filter.name.equals("first") || filter.name.equals("last") { return .null }
