@@ -452,8 +452,19 @@ extension SPAssemblyContext {
         }
     }
 
-    func location(_ offset: Int, suppressErrorText: Bool = false) -> RenderLocation {
-        RenderLocation(line: source.line(at: offset), suppressErrorText: suppressErrorText, hasOriginalSource: true)
+    /// A tag's or `{% liquid %}` line's bytes without surrounding whitespace.
+    func tagSpan(_ range: Range<Int>) -> SourceSpan {
+        let bytes = source.bytes
+        var lower = max(0, range.lowerBound), upper = min(bytes.count, range.upperBound)
+        func isSpace(_ byte: UInt8) -> Bool { byte == 32 || byte == 9 || byte == 10 || byte == 13 || byte == 12 }
+        while lower < upper, isSpace(bytes[lower]) { lower += 1 }
+        while upper > lower, isSpace(bytes[upper - 1]) { upper -= 1 }
+        return SourceSpan(lower..<upper)
+    }
+
+    func location(_ offset: Int, end: Int? = nil, span: SourceSpan? = nil, suppressErrorText: Bool = false) -> RenderLocation {
+        RenderLocation(line: source.line(at: offset), suppressErrorText: suppressErrorText, hasOriginalSource: true,
+                       span: span ?? end.map { SourceSpan(offset..<max(offset, $0)) } ?? .unknown)
     }
 
     typealias TagParts = (name: String, rest: Range<Int>)

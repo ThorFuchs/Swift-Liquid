@@ -4084,6 +4084,31 @@
         "Scripts/check_workflow_policy.py",
         "Documentation/DocumentationTooling.md"
       ]
+    },
+    {
+      "area": "Field-read inspection and output origins (4.1)",
+      "scopeDecision": "Thorsten, 2026-12-24: add field paths to template analysis and opt-in output-origin recording for report rendering in 4.1, additive only; without recording, output and render cost stay unchanged.",
+      "changes": [
+        "Record UTF-8 source spans on parser nodes (text, raw, if/elsif, case/when, capture, counters, cycle, tablerow, loop headers, partial calls) so inspection never infers locations from spelling.",
+        "Add LiquidEngine.inspectFieldReads with LiquidFieldPath, LiquidFieldRead, LiquidLocalBinding and LiquidPartialCall.",
+        "Add LiquidReportOptions.recordOrigins and LiquidRenderReport.origins: an internal OriginRecorder on the asynchronous renderer only; the generated synchronous copy drops its hooks (bare `// sync:` annotation).",
+        "Add origin declarations for custom filters: LiquidFilter(_:origin:body:), LiquidFilter.resolving(_:body:), LiquidFilterResult, LiquidValueOrigin and LiquidFilterOriginBehavior."
+      ],
+      "files": [
+        "Sources/Liquid/LiquidFieldPath.swift",
+        "Sources/Liquid/LiquidFieldReads.swift",
+        "Sources/Liquid/LiquidOrigins.swift",
+        "Sources/Liquid/Origins/OriginRecorder.swift",
+        "Sources/Liquid/LiquidFilter.swift",
+        "Sources/Liquid/LiquidReport.swift",
+        "Sources/Liquid/LiquidEngine.swift",
+        "Sources/Liquid/Rendering",
+        "Sources/Liquid/Syntax/SourceOwned",
+        "Scripts/generate_sync_renderer.py",
+        "Tests/LiquidTests/FieldReadInspectionTests.swift",
+        "Tests/LiquidTests/OriginRecordingTests.swift",
+        "Tests/LiquidTests/GoldenTests.swift"
+      ]
     }
   ]
 }

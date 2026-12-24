@@ -664,7 +664,7 @@ internal final class Parser {
             var caseValues: [LiquidExpression] = []
             var casePhase = 0 // 0: before a branch, 1: when, 2: else
             var thenNodes: [ASTNode] = []
-            var elsifBranches: [(LiquidExpression, [ASTNode])] = []
+            var elsifBranches: [(LiquidExpression, [ASTNode], SourceSpan)] = []
             var elseNodes: [ASTNode]? = nil
             var activeElsif: LiquidExpression? = nil
             var activeElsifNodes: [ASTNode] = []
@@ -709,7 +709,7 @@ internal final class Parser {
         var frames = [try beginFrame(initial)]
         func finishElsif(_ index: Int) {
             if let condition = frames[index].activeElsif {
-                frames[index].elsifBranches.append((condition, frames[index].activeElsifNodes))
+                frames[index].elsifBranches.append((condition, frames[index].activeElsifNodes, .unknown))
                 frames[index].activeElsif = nil
                 frames[index].activeElsifNodes = []
             }
@@ -2395,19 +2395,19 @@ internal final class Parser {
                 results.removeLast(count)
                 results.append(merged)
             case .node(let node):
-                if case .text(let text) = node {
+                if case .text(let text, _) = node {
                     results.append(text.string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? [] : [node])
                     continue
                 }
                 let groups: [[ASTNode]]
                 switch node {
-                case .template(let body), .ifchanged(let body), .capture(_, let body), .tablerow(_, _, let body, _):
+                case .template(let body), .ifchanged(let body), .capture(_, let body, _), .tablerow(_, _, let body, _):
                     groups = [body]
                 case .if(_, let body, let branches, let fallback, _):
                     groups = [body] + branches.map { $0.1 } + (fallback.map { [$0] } ?? [])
                 case .unless(_, let body, let fallback, _), .for(_, _, let body, let fallback, _):
                     groups = [body] + (fallback.map { [$0] } ?? [])
-                case .case(_, let branches):
+                case .case(_, let branches, _):
                     groups = branches.map(\.body)
                 default:
                     results.append([node])
@@ -2423,25 +2423,25 @@ internal final class Parser {
                 switch node {
                 case .template: rebuilt = .template(groups[0])
                 case .ifchanged: rebuilt = .ifchanged(groups[0])
-                case .capture(let name, _): rebuilt = .capture(variable: name, body: groups[0])
+                case .capture(let name, _, let span): rebuilt = .capture(variable: name, body: groups[0], span: span)
                 case .tablerow(let name, let collection, _, let params):
                     rebuilt = .tablerow(variable: name, in: collection, body: groups[0], params: params)
                 case .if(let condition, _, let branches, let fallback, let location):
-                    let mapped = branches.enumerated().map { ($0.element.0, groups[$0.offset + 1]) }
+                    let mapped = branches.enumerated().map { ($0.element.0, groups[$0.offset + 1], $0.element.2) }
                     rebuilt = .if(condition: condition, then: groups[0], elsif: mapped,
                                   else: fallback == nil ? nil : groups[branches.count + 1], location: location)
                 case .unless(let condition, _, let fallback, let location):
                     rebuilt = .unless(condition: condition, then: groups[0], else: fallback == nil ? nil : groups[1], location: location)
                 case .for(let name, let collection, _, let fallback, let params):
                     rebuilt = .for(variable: name, in: collection, body: groups[0], empty: fallback == nil ? nil : groups[1], params: params)
-                case .case(let value, let branches):
+                case .case(let value, let branches, let span):
                     let mapped = branches.enumerated().map { index, branch -> CaseBranch in
                         switch branch {
-                        case .when(let expression, _): return .when(expression, groups[index])
+                        case .when(let expression, _, let whenSpan): return .when(expression, groups[index], whenSpan)
                         case .otherwise: return .otherwise(groups[index])
                         }
                     }
-                    rebuilt = .case(value: value, branches: mapped)
+                    rebuilt = .case(value: value, branches: mapped, span: span)
                 default: preconditionFailure("Unexpected liquid body normalization frame")
                 }
                 results.append([rebuilt])

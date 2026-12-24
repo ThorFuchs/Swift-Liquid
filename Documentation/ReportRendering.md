@@ -31,3 +31,54 @@ coordinate is unavailable, the report leaves it unavailable. A selected
 partial's compilation work-limit failure is also projected with its actual
 stored identity, compilation phase and resource `.other("parseWork")`.
 Compatibility routes retain their established error types.
+
+## Output origins
+
+Swift-Liquid 4.1 API. `LiquidReportOptions(recordOrigins:)` asks the report to
+record, for every byte range of the output, the template bytes and input values it
+came from:
+
+```swift
+let report = try await engine.renderReport(
+    template, context: context,
+    options: .init(recordOrigins: LiquidOriginRecording())
+)
+for segment in report.origins!.segments {
+    // segment.output: UTF-8 range in report.output
+    // segment.source: template and UTF-8 range (nil when unknown)
+    // segment.includeStack: partial call sites, root first
+    // segment.inputs: .none, .value(collections.posts[1].title), .derived, .unknown or .unrecorded
+}
+```
+
+Recording is opt-in. Without it, `origins` is nil, and the engine takes the same
+paths as before, with the same output and cost. With it, rendering runs on the
+general path, and the output stays byte-identical; the test suite checks this for
+every golden and compatibility fixture.
+
+Segments are sorted, gapless and cover the output exactly. Input paths are
+resolved: `for`, `tablerow` and `cycle` name the element index in the original
+collection, through `offset`, `limit`, `reversed`, filters in the loop tag, `assign`, `capture`, `include`, `render`
+and the structural filters `sort`, `sort_natural`, `reverse`, `where`, `reject`,
+`find`, `first`, `last`, `uniq`, `compact`, `concat`, `slice` and `map`. When
+identical elements cannot be told apart, every candidate is named, and later
+steps such as `.title` continue on each. Markup the engine writes, such as
+`tablerow` rows and cells, reports its tag and no input. A filter that
+changes its value reports `.derived` with all its inputs in first-use order; it
+makes no claim about which characters came from which input. Template text reports
+its source range and no input; text trimmed by `{%-` or `-%}` reports the bytes that
+remain.
+
+Custom filters report `.unknown` unless they declare their origin, either with
+`LiquidFilter(_:origin:body:)` (`.passthrough` or `.derivedFromArguments`) or with
+`LiquidFilter.resolving(_:body:)`, whose body returns a `LiquidFilterResult` with a
+`LiquidValueOrigin`. A lookup filter that returns another collection's entry
+declares `.path(collections.authors[0])`, and reads from the result continue that
+path.
+
+Recording is bounded by `maxSegments` and `maxInputsPerSegment`. Past the segment
+limit, the rest of the output is one `.unrecorded` segment and `isTruncated` is
+true; a cut input list is marked incomplete. Origins are tracked while rendering;
+the output is never compared with input text afterwards. Where the engine cannot
+establish an origin, for example after a recovered error that rolls back partial
+output, it reports `.unknown` or a nil source.

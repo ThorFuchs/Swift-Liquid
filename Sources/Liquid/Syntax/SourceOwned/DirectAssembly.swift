@@ -73,8 +73,9 @@ private final class SODirectConditionalState {
     enum Kind { case conditional, unless }
     let kind: Kind
     let condition: LiquidExpression
-    var branches: [(LiquidExpression, [ASTNode])] = []
+    var branches: [(LiquidExpression, [ASTNode], SourceSpan)] = []
     var activeCondition: LiquidExpression?
+    var activeSpan = SourceSpan.unknown
     var activeNodes: [ASTNode] = []
     var elseNodes: [ASTNode]?
     var discarded = false
@@ -86,7 +87,7 @@ private final class SODirectConditionalState {
 
     func finishBranch() {
         if let condition = activeCondition {
-            branches.append((condition, activeNodes))
+            branches.append((condition, activeNodes, activeSpan))
             activeCondition = nil
             activeNodes = []
         }
@@ -100,6 +101,7 @@ private final class SODirectCaseState {
     let value: LiquidExpression
     var phase: Phase = .prefix
     var branches: [CaseBranch] = []
+    var whenSpan = SourceSpan.unknown
 
     init(value: LiquidExpression) { self.value = value }
 
@@ -126,7 +128,7 @@ private final class SODirectCaseState {
                     try budget.step(.validation, by: amount)
                     remaining -= amount
                 }
-                branches.append(.when(value, body))
+                branches.append(.when(value, body, whenSpan))
             }
         case .otherwise:
             try budget.step(.validation)
@@ -164,6 +166,7 @@ private struct SODirectBlock {
 
     let content: Content
     let opening: Int
+    var openingSpan = SourceSpan.unknown
     let liquidParent: Int?
     var bodyStart: Int
     var lastEnd: Int
@@ -209,11 +212,11 @@ private struct SODirectBlock {
             }
             let initial: LiquidExpression = state.kind == .unless ? .unary(op: .not, expr: state.condition) : state.condition
             return .if(condition: initial, then: body, elsif: state.branches, else: state.elseNodes, location: location)
-        case .capture(let name): return .capture(variable: name, body: body)
+        case .capture(let name): return .capture(variable: name, body: body, span: openingSpan)
         case .ifchanged: return .ifchanged(body)
         case .caseBlock(let state):
             try state.finish(body: body, budget: &budget)
-            return .case(value: state.value, branches: state.branches)
+            return .case(value: state.value, branches: state.branches, span: openingSpan)
         case .loop(let state):
             var params = state.params
             params.bodyUsesLoopObject = nodesReferenceVariable(named: "forloop", body)
@@ -356,7 +359,7 @@ enum SONativeASTValidation {
             case .if(let condition, let body, let branches, let fallback, _):
                 try pushNodes(body)
                 try pushExpression(condition)
-                for (condition, body) in branches {
+                for (condition, body, _) in branches {
                     try budget.step(.validation)
                     try pushNodes(body)
                     try pushExpression(condition)
@@ -366,12 +369,12 @@ enum SONativeASTValidation {
                 try pushNodes(body)
                 if let fallback { try pushNodes(fallback) }
                 try pushExpression(condition)
-            case .case(let value, let branches):
+            case .case(let value, let branches, _):
                 try pushExpression(value)
                 for branch in branches {
                     try budget.step(.validation)
                     switch branch {
-                    case .when(let expression, let body):
+                    case .when(let expression, let body, _):
                         try pushNodes(body)
                         try pushExpression(expression)
                     case .otherwise(let body):
@@ -393,7 +396,7 @@ enum SONativeASTValidation {
             case .cycle(let group, let values, _):
                 for value in values { try pushExpression(value) }
                 if let group { try pushExpression(group) }
-            case .capture(_, let body):
+            case .capture(_, let body, _):
                 try pushNodes(body)
             case .include(_, let reference, let bindings, _, _, _):
                 try pushExpression(reference)
@@ -535,19 +538,21 @@ private struct SODirectAssembly: SPAssemblyContext {
             let opening = frame.complete.lowerBound
             switch part.role {
             case .text:
-                try append(.text(source.value(try tape.effectiveText(part: part, source: source)?.range ?? body)))
+                let range = try tape.effectiveText(part: part, source: source)?.range ?? body
+                try append(.text(source.value(range), SourceSpan(range)))
             case .raw:
                 if let literal = try tape.liquidRawLiteral(part: part, source: source, budget: &budget) {
-                    try append(.raw(literal))
+                    try append(.raw(literal, SourceSpan(body)))
                 } else {
-                    try append(.raw(source.value(try tape.effectiveText(part: part, source: source)?.range ?? body)))
+                    let range = try tape.effectiveText(part: part, source: source)?.range ?? body
+                    try append(.raw(source.value(range), SourceSpan(range)))
                 }
             case .opaque:
                 if liquidParent == nil { try append(.comment) }
             case .output:
                 let payload = try tape.ownedPayload(frame: part.frame, source: source, conditionalGrant: conditionalTailGrant)
                 try append(.output(try directExpression(payload, allowEmpty: true,
-                                                       lexicalOwner: .output(frame)), location: location(opening)))
+                                                       lexicalOwner: .output(frame)), location: location(opening, end: frame.complete.upperBound)))
             case .tag, .statement:
                 if let diagnostic = try tape.liquidNumericDiagnostic(part: part, source: source, budget: &budget) {
                     throw diagnostic
@@ -585,12 +590,14 @@ private struct SODirectAssembly: SPAssemblyContext {
                     case .caseBlock:
                         content = .caseBlock(SODirectCaseState(value: try directCaseValue(header)))
                     case .loop:
-                        content = .loop(try directForHeader(header, opening: opening))
+                        content = .loop(try directForHeader(header, opening: opening, span: tagSpan(frame.complete)))
                     case .table:
-                        let (variable, collection, params) = try directTableHeader(header)
+                        var (variable, collection, params) = try directTableHeader(header)
+                        params.span = tagSpan(frame.complete)
                         content = .table(variable, collection, params)
                     }
-                    blocks.append(SODirectBlock(content: content, opening: opening, liquidParent: liquidParent,
+                    blocks.append(SODirectBlock(content: content, opening: opening, openingSpan: tagSpan(frame.complete),
+                                                liquidParent: liquidParent,
                                                 bodyStart: frame.complete.upperBound, lastEnd: frame.complete.upperBound))
                 case .elsif, .otherwise, .when:
                     // The current typed block alone grants branch authority.
@@ -620,6 +627,7 @@ private struct SODirectAssembly: SPAssemblyContext {
                         } else {
                             state.finishBranch()
                             state.activeCondition = try directCondition(payload.child(parts.rest, source: source))
+                            state.activeSpan = tagSpan(frame.complete)
                         }
                     case .caseBlock(let state):
                         if dispatchName == "elsif" {
@@ -630,6 +638,7 @@ private struct SODirectAssembly: SPAssemblyContext {
                         let header = try payload.child(parts.rest, source: source)
                         if dispatchName == "when" {
                             state.phase = .matches(try directWhenHeader(header))
+                            state.whenSpan = tagSpan(frame.complete)
                         } else {
                             try directHeaderEnd(header)
                             state.phase = .otherwise
@@ -682,7 +691,7 @@ private struct SODirectAssembly: SPAssemblyContext {
                     if let enclosing = blocks.indices.last, blocks[enclosing].liquidParent == liquidParent {
                         blocks[enclosing].lastEnd = frame.complete.upperBound
                     }
-                    let blockLocation = location(block.opening, suppressErrorText: true)
+                    let blockLocation = location(block.opening, span: block.openingSpan, suppressErrorText: true)
                     let completed = try block.completed(location: blockLocation, budget: &budget)
                     try append(completed)
                 case .ordinary:
@@ -1179,8 +1188,8 @@ private struct SODirectAssembly: SPAssemblyContext {
         return invalidAnd ? [] : values
     }
 
-    private mutating func directForHeader(_ payload: SOOwnedPayload, opening: Int) throws -> SODirectLoopState {
-        let blockLocation = location(opening, suppressErrorText: true)
+    private mutating func directForHeader(_ payload: SOOwnedPayload, opening: Int, span: SourceSpan) throws -> SODirectLoopState {
+        let blockLocation = location(opening, span: span, suppressErrorText: true)
         var reader = try SOExpressionReader(source: source, payload: payload, mode: mode,
                                             extensionProfile: extensionProfile,
                                             depthLimit: limits.nestingDepth, budget: budget)
@@ -1513,7 +1522,8 @@ private struct SODirectAssembly: SPAssemblyContext {
             return .assign(variable: name, value: try directExpression(header.child(rhs, source: source), assignmentRHS: true,
                                                                        lexicalOwner: lexicalOwner),
                            location: RenderLocation(line: source.line(at: position), suppressErrorText: true,
-                                                    hasOriginalSource: frame.role != .statement))
+                                                    hasOriginalSource: frame.role != .statement,
+                                                    span: tagSpan(frame.complete)))
         case "echo":
             // Empty echo is an empty string (not an empty output null).
             // Preserve the retained location-free empty echo AST. Nonempty
@@ -1526,12 +1536,15 @@ private struct SODirectAssembly: SPAssemblyContext {
             }
             return .echo(expression: try directExpression(owner.child(parts.rest, source: source), lexicalOwner: lexicalOwner),
                          location: RenderLocation(line: source.line(at: position),
-                                                  suppressErrorText: false, hasOriginalSource: frame.role != .statement))
+                                                  suppressErrorText: false, hasOriginalSource: frame.role != .statement,
+                                                  span: tagSpan(frame.complete)))
         case "increment", "decrement", "break", "continue", "cycle":
-            return try directLeafStatement(parts.name, payload: owner.child(parts.rest, source: source))
+            return try directLeafStatement(parts.name, payload: owner.child(parts.rest, source: source),
+                                           span: tagSpan(frame.complete))
         case "include", "render":
             return try directPartialStatement(isRender: parts.name == "render",
-                                              payload: owner.child(parts.rest, source: source), opening: position)
+                                              payload: owner.child(parts.rest, source: source), opening: position,
+                                              span: tagSpan(frame.complete))
         case "empty":
             // The retained for grammar uses else, not an empty tag.
             // This reserved token has no ordinary-statement authority.
@@ -1579,8 +1592,9 @@ private struct SODirectAssembly: SPAssemblyContext {
     // resolution, evaluation order, partial preparation and scope belong to
     // the existing runtime. The two tags differ in name and for grammar,
     // not in source ownership or the representation of their bindings.
-    private mutating func directPartialStatement(isRender: Bool, payload: SOOwnedPayload, opening: Int) throws -> ASTNode {
-        let renderLocation = location(opening)
+    private mutating func directPartialStatement(isRender: Bool, payload: SOOwnedPayload, opening: Int,
+                                                 span: SourceSpan = .unknown) throws -> ASTNode {
+        let renderLocation = location(opening, span: span)
         var reader = try SOExpressionReader(source: source, payload: payload, mode: mode,
                                             extensionProfile: extensionProfile,
                                             depthLimit: limits.nestingDepth, budget: budget)
@@ -1659,7 +1673,7 @@ private struct SODirectAssembly: SPAssemblyContext {
                         as: alias, isRender: isRender, location: renderLocation)
     }
 
-    private mutating func directLeafStatement(_ name: String, payload: SOOwnedPayload) throws -> ASTNode {
+    private mutating func directLeafStatement(_ name: String, payload: SOOwnedPayload, span: SourceSpan) throws -> ASTNode {
         var reader = try SOExpressionReader(source: source, payload: payload, mode: mode,
                                             extensionProfile: extensionProfile,
                                             depthLimit: limits.nestingDepth, budget: budget)
@@ -1669,7 +1683,7 @@ private struct SODirectAssembly: SPAssemblyContext {
             let counter = try reader.headerIdentifier(allowEmpty: mode != .strict2)
             try reader.requireHeaderEnd()
             try Task.checkCancellation()
-            return name == "increment" ? .increment(name: counter) : .decrement(name: counter)
+            return name == "increment" ? .increment(name: counter, span: span) : .decrement(name: counter, span: span)
         case "break", "continue":
             try reader.requireHeaderEnd()
             try Task.checkCancellation()
@@ -1696,7 +1710,7 @@ private struct SODirectAssembly: SPAssemblyContext {
             }
             try reader.requireHeaderEnd()
             try Task.checkCancellation()
-            return .cycle(group: group, items: items, site: CycleSiteIdentity())
+            return .cycle(group: group, items: items, site: CycleSiteIdentity(span: span))
         default:
             throw SPFailure.invalidOwnership
         }

@@ -13,6 +13,11 @@ extension Renderer {
     // MARK: - Node Rendering
 
     internal func renderNode(_ node: ASTNode) async throws -> String {
+        if let recorder = origins { return try await renderObservedNode(node, recorder) } // sync:
+        return try await renderNodeBody(node)
+    }
+
+    internal func renderNodeBody(_ node: ASTNode) async throws -> String {
         try budget.enter()
         defer { budget.activeDepth -= 1 }
         do {
@@ -42,6 +47,7 @@ extension Renderer {
                 location = node.renderLocation
                 diagnosticName = diagnosticTemplateNameStack.last ?? currentTemplatePath
             }
+            origins?.recoveredFailure = true // sync:
             let message = error.message
             diagnostics.append(.init(message: message, line: location?.line, templateName: diagnosticName))
             if reportMode { reportIssues.append(reportIssue(error, location: location, name: diagnosticName, sourceKnown: true)) }
@@ -66,16 +72,18 @@ extension Renderer {
         case .template(let nodes):
             return try await renderTemplate(nodes)
 
-        case .text(let content):
+        case .text(let content, _):
             return content.string
 
         case .output(let expression, _):
+            if let recorder = origins { return try await renderObservedOutput(expression, node: node, recorder) } // sync:
             return try await renderExpression(expression)
 
         case .assign(let variable, let value, _):
             return try await renderAssign(variable: variable, value: value)
 
         case .echo(let expression, _):
+            if let recorder = origins { return try await renderObservedOutput(expression, node: node, recorder) } // sync:
             return try await renderExpression(expression)
 
 
@@ -93,7 +101,7 @@ extension Renderer {
         case .unless(let condition, let thenNodes, let elseNodes, _):
             return try await renderUnless(condition: condition, then: thenNodes, else: elseNodes)
 
-        case .case(let value, let branches):
+        case .case(let value, let branches, _):
             return try await renderCase(value: value, branches: branches)
 
         case .for(let variable, let collection, let body, let empty, let params):
@@ -102,13 +110,13 @@ extension Renderer {
         case .tablerow(let variable, let collection, let body, let params):
             return try await renderTableRow(variable: variable, collection: collection, body: body, params: params)
 
-        case .capture(let variable, let body):
+        case .capture(let variable, let body, _):
             return try await renderCapture(variable: variable, body: body)
 
-        case .increment(let name):
+        case .increment(let name, _):
             return try await renderIncrement(name: name)
 
-        case .decrement(let name):
+        case .decrement(let name, _):
             return try await renderDecrement(name: name)
 
         case .break:
@@ -120,7 +128,7 @@ extension Renderer {
         case .cycle(let group, let items, let site):
             return try await renderCycle(group: group, items: items, site: site)
 
-        case .raw(let content):
+        case .raw(let content, _):
             return content.string
 
         case .liquid(let nodes):
@@ -187,7 +195,7 @@ extension Renderer {
     }
 
     internal func renderSimpleNodeListFast(_ nodes: [ASTNode], staticCapacityHint: Int) async throws -> String {
-        if recoveryEnabled { return try await renderTemplate(nodes, staticCapacityHint: staticCapacityHint) }
+        if recoveryEnabled || observing { return try await renderTemplate(nodes, staticCapacityHint: staticCapacityHint) }
 
 
         switch nodes.count {
@@ -195,7 +203,7 @@ extension Renderer {
             return ""
         case 1:
             switch nodes[0] {
-            case .text(let content), .raw(let content):
+            case .text(let content, _), .raw(let content, _):
                 return content.string
             case .output(let expression, let location), .echo(let expression, let location):
                 do { return try await renderExpressionFast(expression) }
@@ -234,7 +242,7 @@ extension Renderer {
     }
 
     internal func appendRenderedSimpleNodeListFast(_ nodes: [ASTNode], to output: inout String) async throws {
-        if recoveryEnabled { output.append(try await renderTemplate(nodes)); return }
+        if recoveryEnabled || observing { output.append(try await renderTemplate(nodes)); return }
 
 
         switch nodes.count {
@@ -261,9 +269,9 @@ extension Renderer {
 
     @inline(__always)
     internal func appendRenderedSimpleNodeFast(_ node: ASTNode, to output: inout String) async throws {
-        if recoveryEnabled { output.append(try await renderNode(node)); return }
+        if recoveryEnabled || observing { output.append(try await renderNode(node)); return }
         switch node {
-        case .text(let content), .raw(let content):
+        case .text(let content, _), .raw(let content, _):
             output.append(content.string)
         case .output(let expression, let location), .echo(let expression, let location):
             try await appendLocatedExpressionFast(expression, location: location, to: &output)
@@ -284,26 +292,26 @@ extension Renderer {
             return
         }
         switch (first, second) {
-        case (.text(let leading), .text(let trailing)),
-             (.text(let leading), .raw(let trailing)),
-             (.raw(let leading), .text(let trailing)),
-             (.raw(let leading), .raw(let trailing)):
+        case (.text(let leading, _), .text(let trailing, _)),
+             (.text(let leading, _), .raw(let trailing, _)),
+             (.raw(let leading, _), .text(let trailing, _)),
+             (.raw(let leading, _), .raw(let trailing, _)):
             output.append(leading.string)
             output.append(trailing.string)
             return
 
-        case (.text(let leading), .output(let expression, _)),
-             (.text(let leading), .echo(let expression, _)),
-             (.raw(let leading), .output(let expression, _)),
-             (.raw(let leading), .echo(let expression, _)):
+        case (.text(let leading, _), .output(let expression, _)),
+             (.text(let leading, _), .echo(let expression, _)),
+             (.raw(let leading, _), .output(let expression, _)),
+             (.raw(let leading, _), .echo(let expression, _)):
             output.append(leading.string)
             try await appendRenderedExpressionFast(expression, to: &output)
             return
 
-        case (.output(let expression, _), .text(let trailing)),
-             (.output(let expression, _), .raw(let trailing)),
-             (.echo(let expression, _), .text(let trailing)),
-             (.echo(let expression, _), .raw(let trailing)):
+        case (.output(let expression, _), .text(let trailing, _)),
+             (.output(let expression, _), .raw(let trailing, _)),
+             (.echo(let expression, _), .text(let trailing, _)),
+             (.echo(let expression, _), .raw(let trailing, _)):
             try await appendRenderedExpressionFast(expression, to: &output)
             output.append(trailing.string)
             return
@@ -330,14 +338,14 @@ extension Renderer {
             return
         }
         switch (first, second, third) {
-        case (.text(let leading), .output(let expression, _), .text(let trailing)),
-             (.text(let leading), .output(let expression, _), .raw(let trailing)),
-             (.text(let leading), .echo(let expression, _), .text(let trailing)),
-             (.text(let leading), .echo(let expression, _), .raw(let trailing)),
-             (.raw(let leading), .output(let expression, _), .text(let trailing)),
-             (.raw(let leading), .output(let expression, _), .raw(let trailing)),
-             (.raw(let leading), .echo(let expression, _), .text(let trailing)),
-             (.raw(let leading), .echo(let expression, _), .raw(let trailing)):
+        case (.text(let leading, _), .output(let expression, _), .text(let trailing, _)),
+             (.text(let leading, _), .output(let expression, _), .raw(let trailing, _)),
+             (.text(let leading, _), .echo(let expression, _), .text(let trailing, _)),
+             (.text(let leading, _), .echo(let expression, _), .raw(let trailing, _)),
+             (.raw(let leading, _), .output(let expression, _), .text(let trailing, _)),
+             (.raw(let leading, _), .output(let expression, _), .raw(let trailing, _)),
+             (.raw(let leading, _), .echo(let expression, _), .text(let trailing, _)),
+             (.raw(let leading, _), .echo(let expression, _), .raw(let trailing, _)):
             output.append(leading.string)
             try await appendRenderedExpressionFast(expression, to: &output)
             output.append(trailing.string)
@@ -499,7 +507,7 @@ extension Renderer {
         var total = 0
         for node in nodes {
             switch node {
-            case .text(let content), .raw(let content):
+            case .text(let content, _), .raw(let content, _):
                 total += content.utf8Count
             default:
                 continue
@@ -607,6 +615,7 @@ extension Renderer {
 
 
     internal func renderAssign(variable: InlineString, value: LiquidExpression) async throws -> String {
+        if let recorder = origins { return try await renderObservedAssign(variable: variable, value: value, recorder) } // sync:
         let evaluatedValue = try await evaluateExpression(value)
         // Shopify Liquid: assign always sets at root scope so variables persist after loops/blocks
         context.setRootVariable(variable.string, value: evaluatedValue)
@@ -620,6 +629,10 @@ extension Renderer {
 
 extension Renderer {
     internal func renderNode(_ node: ASTNode) throws -> String {
+        return try renderNodeBody(node)
+    }
+
+    internal func renderNodeBody(_ node: ASTNode) throws -> String {
         try budget.enter()
         defer { budget.activeDepth -= 1 }
         do {
@@ -673,7 +686,7 @@ extension Renderer {
         case .template(let nodes):
             return try renderTemplate(nodes)
 
-        case .text(let content):
+        case .text(let content, _):
             return content.string
 
         case .output(let expression, _):
@@ -700,7 +713,7 @@ extension Renderer {
         case .unless(let condition, let thenNodes, let elseNodes, _):
             return try renderUnless(condition: condition, then: thenNodes, else: elseNodes)
 
-        case .case(let value, let branches):
+        case .case(let value, let branches, _):
             return try renderCase(value: value, branches: branches)
 
         case .for(let variable, let collection, let body, let empty, let params):
@@ -709,13 +722,13 @@ extension Renderer {
         case .tablerow(let variable, let collection, let body, let params):
             return try renderTableRow(variable: variable, collection: collection, body: body, params: params)
 
-        case .capture(let variable, let body):
+        case .capture(let variable, let body, _):
             return try renderCapture(variable: variable, body: body)
 
-        case .increment(let name):
+        case .increment(let name, _):
             return try renderIncrement(name: name)
 
-        case .decrement(let name):
+        case .decrement(let name, _):
             return try renderDecrement(name: name)
 
         case .break:
@@ -727,7 +740,7 @@ extension Renderer {
         case .cycle(let group, let items, let site):
             return try renderCycle(group: group, items: items, site: site)
 
-        case .raw(let content):
+        case .raw(let content, _):
             return content.string
 
         case .liquid(let nodes):
@@ -794,7 +807,7 @@ extension Renderer {
     }
 
     internal func renderSimpleNodeListFast(_ nodes: [ASTNode], staticCapacityHint: Int) throws -> String {
-        if recoveryEnabled { return try renderTemplate(nodes, staticCapacityHint: staticCapacityHint) }
+        if recoveryEnabled || observing { return try renderTemplate(nodes, staticCapacityHint: staticCapacityHint) }
 
 
         switch nodes.count {
@@ -802,7 +815,7 @@ extension Renderer {
             return ""
         case 1:
             switch nodes[0] {
-            case .text(let content), .raw(let content):
+            case .text(let content, _), .raw(let content, _):
                 return content.string
             case .output(let expression, let location), .echo(let expression, let location):
                 do { return try renderExpressionFast(expression) }
@@ -841,7 +854,7 @@ extension Renderer {
     }
 
     internal func appendRenderedSimpleNodeListFast(_ nodes: [ASTNode], to output: inout String) throws {
-        if recoveryEnabled { output.append(try renderTemplate(nodes)); return }
+        if recoveryEnabled || observing { output.append(try renderTemplate(nodes)); return }
 
 
         switch nodes.count {
@@ -868,9 +881,9 @@ extension Renderer {
 
     @inline(__always)
     internal func appendRenderedSimpleNodeFast(_ node: ASTNode, to output: inout String) throws {
-        if recoveryEnabled { output.append(try renderNode(node)); return }
+        if recoveryEnabled || observing { output.append(try renderNode(node)); return }
         switch node {
-        case .text(let content), .raw(let content):
+        case .text(let content, _), .raw(let content, _):
             output.append(content.string)
         case .output(let expression, let location), .echo(let expression, let location):
             try appendLocatedExpressionFast(expression, location: location, to: &output)
@@ -891,26 +904,26 @@ extension Renderer {
             return
         }
         switch (first, second) {
-        case (.text(let leading), .text(let trailing)),
-             (.text(let leading), .raw(let trailing)),
-             (.raw(let leading), .text(let trailing)),
-             (.raw(let leading), .raw(let trailing)):
+        case (.text(let leading, _), .text(let trailing, _)),
+             (.text(let leading, _), .raw(let trailing, _)),
+             (.raw(let leading, _), .text(let trailing, _)),
+             (.raw(let leading, _), .raw(let trailing, _)):
             output.append(leading.string)
             output.append(trailing.string)
             return
 
-        case (.text(let leading), .output(let expression, _)),
-             (.text(let leading), .echo(let expression, _)),
-             (.raw(let leading), .output(let expression, _)),
-             (.raw(let leading), .echo(let expression, _)):
+        case (.text(let leading, _), .output(let expression, _)),
+             (.text(let leading, _), .echo(let expression, _)),
+             (.raw(let leading, _), .output(let expression, _)),
+             (.raw(let leading, _), .echo(let expression, _)):
             output.append(leading.string)
             try appendRenderedExpressionFast(expression, to: &output)
             return
 
-        case (.output(let expression, _), .text(let trailing)),
-             (.output(let expression, _), .raw(let trailing)),
-             (.echo(let expression, _), .text(let trailing)),
-             (.echo(let expression, _), .raw(let trailing)):
+        case (.output(let expression, _), .text(let trailing, _)),
+             (.output(let expression, _), .raw(let trailing, _)),
+             (.echo(let expression, _), .text(let trailing, _)),
+             (.echo(let expression, _), .raw(let trailing, _)):
             try appendRenderedExpressionFast(expression, to: &output)
             output.append(trailing.string)
             return
@@ -937,14 +950,14 @@ extension Renderer {
             return
         }
         switch (first, second, third) {
-        case (.text(let leading), .output(let expression, _), .text(let trailing)),
-             (.text(let leading), .output(let expression, _), .raw(let trailing)),
-             (.text(let leading), .echo(let expression, _), .text(let trailing)),
-             (.text(let leading), .echo(let expression, _), .raw(let trailing)),
-             (.raw(let leading), .output(let expression, _), .text(let trailing)),
-             (.raw(let leading), .output(let expression, _), .raw(let trailing)),
-             (.raw(let leading), .echo(let expression, _), .text(let trailing)),
-             (.raw(let leading), .echo(let expression, _), .raw(let trailing)):
+        case (.text(let leading, _), .output(let expression, _), .text(let trailing, _)),
+             (.text(let leading, _), .output(let expression, _), .raw(let trailing, _)),
+             (.text(let leading, _), .echo(let expression, _), .text(let trailing, _)),
+             (.text(let leading, _), .echo(let expression, _), .raw(let trailing, _)),
+             (.raw(let leading, _), .output(let expression, _), .text(let trailing, _)),
+             (.raw(let leading, _), .output(let expression, _), .raw(let trailing, _)),
+             (.raw(let leading, _), .echo(let expression, _), .text(let trailing, _)),
+             (.raw(let leading, _), .echo(let expression, _), .raw(let trailing, _)):
             output.append(leading.string)
             try appendRenderedExpressionFast(expression, to: &output)
             output.append(trailing.string)

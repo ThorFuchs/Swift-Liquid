@@ -30,6 +30,8 @@ public struct LiquidReportOptions: Sendable {
     public let policy: LiquidExecutionPolicy
     /// Whether successful execution returns metrics.
     public let collectMetrics: Bool
+    /// Output-origin recording, when requested; nil renders exactly as before.
+    public let recordOrigins: LiquidOriginRecording?
     /// Creates a report request using one partial policy.
     /// - Parameters:
     ///   - composition: Explicit partial inputs and preparation policy.
@@ -42,6 +44,24 @@ public struct LiquidReportOptions: Sendable {
                 collectMetrics: Bool = false) {
         self.composition = composition; self.hostObjects = hostObjects
         self.policy = policy; self.collectMetrics = collectMetrics
+        self.recordOrigins = nil
+    }
+
+    /// Creates a report request that also records output origins.
+    /// - Parameters:
+    ///   - composition: Explicit partial inputs and preparation policy.
+    ///   - hostObjects: Registered host roots; exact registries reject nonempty roots.
+    ///   - policy: Throw or explicitly recover eligible runtime failures.
+    ///   - collectMetrics: Collect successful invocation observations when true.
+    ///   - recordOrigins: Origin-recording bounds; the report then carries ``LiquidRenderReport/origins``.
+    public init(composition: LiquidComposition = .none,
+                hostObjects: [LiquidHostObject] = [],
+                policy: LiquidExecutionPolicy = .fail,
+                collectMetrics: Bool = false,
+                recordOrigins: LiquidOriginRecording) {
+        self.composition = composition; self.hostObjects = hostObjects
+        self.policy = policy; self.collectMetrics = collectMetrics
+        self.recordOrigins = recordOrigins
     }
 }
 
@@ -163,6 +183,8 @@ public struct LiquidRenderReport: Sendable {
     public let diagnostics: [LiquidIssue]
     /// Measurements when explicitly requested; absent otherwise.
     public let metrics: LiquidRenderMetrics?
+    /// Output origins when ``LiquidReportOptions/recordOrigins`` was set; absent otherwise.
+    public let origins: LiquidOriginMap?
     /// True when at least one error was recovered.
     public var hasErrors: Bool { !diagnostics.isEmpty }
 }
