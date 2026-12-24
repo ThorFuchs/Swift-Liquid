@@ -64,16 +64,29 @@
     {
       "name": "include/param-variable",
       "template": "{% include greet.html name=page.title %}",
+      "page": {
+        "title": "Page"
+      },
       "output": "Hello Page!"
     },
     {
       "name": "include/params-object",
       "template": "{% include params.html a=\"1\" b=page.n c=page.list %}",
+      "page": {
+        "n": 3,
+        "list": [
+          1,
+          2
+        ]
+      },
       "output": "a=&quot;1&quot;;b=3;c=[1, 2];"
     },
     {
       "name": "include/dynamic-name",
       "template": "{% include {{ page.which }} name=\"dyn\" %}",
+      "page": {
+        "which": "greet.html"
+      },
       "output": "Hello dyn!"
     },
     {
@@ -89,6 +102,9 @@
     {
       "name": "include/page-access",
       "template": "{% include page.html x=\"1\" %}",
+      "page": {
+        "title": "T"
+      },
       "output": "T|1"
     },
     {
@@ -125,11 +141,17 @@
     {
       "name": "include_relative/sibling",
       "template": "{% include_relative snippet.html %}",
+      "page": {
+        "path": "docs/guide.md"
+      },
       "output": "snippet in docs: none"
     },
     {
       "name": "include_relative/params",
       "template": "{% include_relative snippet.html word=\"hi\" %}",
+      "page": {
+        "path": "docs/guide.md"
+      },
       "output": "snippet in docs: hi"
     },
     {
@@ -140,6 +162,9 @@
     {
       "name": "include_relative/missing",
       "template": "{% include_relative nope.html %}",
+      "page": {
+        "path": "docs/guide.md"
+      },
       "error": {
         "class": "IOError",
         "message": "Could not locate the included file 'nope.html' in any of [\"<site>/docs\"]. Ensure it exists in one of those directories and is not a symlink as those are not allowed in safe mode."
@@ -239,6 +264,9 @@
     {
       "name": "highlight/liquid-inside",
       "template": "{% highlight liquid %}\n{{ page.title }}\n{% endhighlight %}",
+      "page": {
+        "title": "T"
+      },
       "output": "<figure class=\"highlight\"><pre><code class=\"language-liquid\" data-lang=\"liquid\">T</code></pre></figure>"
     },
     {
@@ -249,101 +277,161 @@
     {
       "name": "markdownify/headings",
       "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "# Hello World\n\n## 1. Intro & more\n\n## Hello World\n\n## Ünïcödé Straße!\n\n## Hello *World*\n\n###\n"
+      },
       "output": "<h1 id=\"hello-world\">Hello World</h1>\n<h2 id=\"intro-amp-more\">1. Intro &amp; more</h2>\n<h2 id=\"hello-world-1\">Hello World</h2>\n<h2 id=\"ncd-strae\">Ünïcödé Straße!</h2>\n<h2 id=\"hello-emworldem\">Hello <em>World</em></h2>\n<h3 id=\"section\"></h3>\n"
     },
     {
       "name": "markdownify/table",
       "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "| a | b |\n|:--|--:|\n| 1 | 2 |\n"
+      },
       "output": "<table>\n<thead>\n<tr>\n<th align=\"left\">a</th>\n<th align=\"right\">b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td align=\"left\">1</td>\n<td align=\"right\">2</td>\n</tr>\n</tbody>\n</table>\n"
     },
     {
       "name": "markdownify/tasklist",
       "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "- [ ] open\n- [x] done\n"
+      },
       "output": "<ul>\n<li>[ ] open</li>\n<li>[x] done</li>\n</ul>\n"
     },
     {
       "name": "markdownify/strikethrough",
       "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "~~gone~~ and ~one~\n"
+      },
       "output": "<p><del>gone</del> and <del>one</del></p>\n"
     },
     {
       "name": "markdownify/autolink",
       "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "Visit www.example.com or https://example.com/a?b=c.\n"
+      },
       "output": "<p>Visit <a href=\"http://www.example.com\">www.example.com</a> or <a href=\"https://example.com/a?b=c\">https://example.com/a?b=c</a>.</p>\n"
     },
     {
       "name": "markdownify/footnote",
       "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "Text[^1].\n\n[^1]: Note.\n"
+      },
       "output": "<p>Text<sup class=\"footnote-ref\"><a href=\"#fn1\" id=\"fnref1\">1</a></sup>.</p>\n<section class=\"footnotes\">\n<ol>\n<li id=\"fn1\">\n<p>Note. <a href=\"#fnref1\" class=\"footnote-backref\">↩</a></p>\n</li>\n</ol>\n</section>\n"
     },
     {
       "name": "markdownify/fenced-ruby",
       "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "```ruby\ndef foo(x) = \"a#{x}\" # hi\n```\n"
+      },
       "output": "<div class=\"language-ruby highlighter-rouge\"><div class=\"highlight\"><pre class=\"highlight\"><code><span class=\"k\">def</span> <span class=\"nf\">foo</span><span class=\"p\">(</span><span class=\"n\">x</span><span class=\"p\">)</span> <span class=\"o\">=</span> <span class=\"s2\">\"a</span><span class=\"si\">#{</span><span class=\"n\">x</span><span class=\"si\">}</span><span class=\"s2\">\"</span> <span class=\"c1\"># hi</span>\n</code></pre></div></div>\n"
     },
     {
       "name": "markdownify/fenced-unknown",
       "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "```nolang\n<x>\n```\n\n```nolang\ny\n```\n"
+      },
       "output": "<pre><code class=\"language-nolang\">&lt;x&gt;\n</code></pre><pre><code class=\"language-nolang\">y\n</code></pre>"
     },
     {
       "name": "markdownify/fenced-no-info",
       "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "```\nplain <b>\n```\n"
+      },
       "output": "<pre><code>plain &lt;b&gt;\n</code></pre>"
     },
     {
       "name": "markdownify/fenced-info-extra",
       "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "```ruby linenos\nputs 1\n```\n"
+      },
       "output": "<div class=\"language-ruby highlighter-rouge\"><div class=\"highlight\"><pre class=\"highlight\"><code><span class=\"nb\">puts</span> <span class=\"mi\">1</span>\n</code></pre></div></div>\n"
     },
     {
       "name": "markdownify/indented",
       "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "    indented <code>\n"
+      },
       "output": "<pre><code>indented &lt;code&gt;\n</code></pre>"
     },
     {
       "name": "markdownify/raw-html",
       "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "<div class=\"x\">raw</div>\n\n<script>alert(1)</script>\n\n<title>t</title>\n"
+      },
       "output": "<div class=\"x\">raw</div>\n&lt;script>alert(1)</script>\n&lt;title>t</title>\n"
     },
     {
       "name": "markdownify/inline",
       "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "*em* **strong** `code` [link](/a \"t\") ![img](/i.png)\n"
+      },
       "output": "<p><em>em</em> <strong>strong</strong> <code>code</code> <a href=\"/a\" title=\"t\">link</a> <img src=\"/i.png\" alt=\"img\" /></p>\n"
     },
     {
       "name": "markdownify/hard-break",
       "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "line one  \nline two\nline three\n"
+      },
       "output": "<p>line one<br />\nline two\nline three</p>\n"
     },
     {
       "name": "markdownify/entities",
       "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "&copy; &amp; &#35; &nbsp;\n"
+      },
       "output": "<p>© &amp; #  </p>\n"
     },
     {
       "name": "markdownify/smart-quotes",
       "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "\"Quotes\" -- and --- ...\n"
+      },
       "output": "<p>&quot;Quotes&quot; -- and --- ...</p>\n"
     },
     {
       "name": "markdownify/lists",
       "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "1. one\n2. two\n   - nested\n\n- a\n\n- b\n"
+      },
       "output": "<ol>\n<li>one</li>\n<li>two\n<ul>\n<li>nested</li>\n</ul>\n</li>\n</ol>\n<ul>\n<li>\n<p>a</p>\n</li>\n<li>\n<p>b</p>\n</li>\n</ul>\n"
     },
     {
       "name": "markdownify/blockquote",
       "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "> quote\n> > nested\n"
+      },
       "output": "<blockquote>\n<p>quote</p>\n<blockquote>\n<p>nested</p>\n</blockquote>\n</blockquote>\n"
     },
     {
       "name": "markdownify/setext",
       "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": "Title\n=====\n\nSub\n---\n"
+      },
       "output": "<h1 id=\"title\">Title</h1>\n<h2 id=\"sub\">Sub</h2>\n"
     },
     {
       "name": "markdownify/empty",
       "template": "{{ page.md | markdownify }}",
+      "page": {
+        "md": ""
+      },
       "output": ""
     },
     {
@@ -359,6 +447,17 @@
     {
       "name": "jsonify/hash",
       "template": "{{ page.h | jsonify }}",
+      "page": {
+        "h": {
+          "a": 1,
+          "b": [
+            true,
+            null,
+            "x\"<"
+          ],
+          "c": 1.5
+        }
+      },
       "output": "{\"a\":1,\"b\":[true,null,\"x\\\"<\"],\"c\":1.5}"
     },
     {
@@ -499,26 +598,54 @@
     {
       "name": "array_to_sentence_string/0",
       "template": "{{ page.a | array_to_sentence_string }}",
+      "page": {
+        "a": []
+      },
       "output": ""
     },
     {
       "name": "array_to_sentence_string/1",
       "template": "{{ page.a | array_to_sentence_string }}",
+      "page": {
+        "a": [
+          "a"
+        ]
+      },
       "output": "a"
     },
     {
       "name": "array_to_sentence_string/2",
       "template": "{{ page.a | array_to_sentence_string }}",
+      "page": {
+        "a": [
+          "a",
+          "b"
+        ]
+      },
       "output": "a and b"
     },
     {
       "name": "array_to_sentence_string/3",
       "template": "{{ page.a | array_to_sentence_string }}",
+      "page": {
+        "a": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
       "output": "a, b, and c"
     },
     {
       "name": "array_to_sentence_string/connector",
       "template": "{{ page.a | array_to_sentence_string: \"or\" }}",
+      "page": {
+        "a": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
       "output": "a, b, or c"
     },
     {
@@ -544,6 +671,16 @@
     {
       "name": "where/hash-input",
       "template": "{{ page.h | where: \"k\", \"v\" | size }}",
+      "page": {
+        "h": {
+          "x": {
+            "k": "v"
+          },
+          "y": {
+            "k": "w"
+          }
+        }
+      },
       "output": "1"
     },
     {
@@ -622,6 +759,15 @@
     {
       "name": "sort/plain",
       "template": "{{ page.a | sort | join: \",\" }}",
+      "page": {
+        "a": [
+          "b",
+          "C",
+          "a",
+          10,
+          2
+        ]
+      },
       "error": {
         "class": "Liquid::ArgumentError",
         "message": "Liquid error (line 1): comparison of String with 2 failed"
@@ -630,6 +776,14 @@
     {
       "name": "sort/numbers",
       "template": "{{ page.a | sort | join: \",\" }}",
+      "page": {
+        "a": [
+          10,
+          2,
+          33,
+          1.5
+        ]
+      },
       "output": "1.5,2,10,33"
     },
     {
@@ -643,31 +797,71 @@
     {
       "name": "push/basic",
       "template": "{{ page.a | push: \"x\" | jsonify }}",
+      "page": {
+        "a": [
+          1,
+          2
+        ]
+      },
       "output": "[1,2,\"x\"]"
     },
     {
       "name": "pop/basic",
       "template": "{{ page.a | pop | jsonify }}",
+      "page": {
+        "a": [
+          1,
+          2,
+          3
+        ]
+      },
       "output": "[1,2]"
     },
     {
       "name": "pop/count",
       "template": "{{ page.a | pop: 2 | jsonify }}",
+      "page": {
+        "a": [
+          1,
+          2,
+          3
+        ]
+      },
       "output": "[1]"
     },
     {
       "name": "shift/basic",
       "template": "{{ page.a | shift | jsonify }}",
+      "page": {
+        "a": [
+          1,
+          2,
+          3
+        ]
+      },
       "output": "[2,3]"
     },
     {
       "name": "shift/count",
       "template": "{{ page.a | shift: 2 | jsonify }}",
+      "page": {
+        "a": [
+          1,
+          2,
+          3
+        ]
+      },
       "output": "[3]"
     },
     {
       "name": "unshift/basic",
       "template": "{{ page.a | unshift: \"x\" | jsonify }}",
+      "page": {
+        "a": [
+          1,
+          2
+        ]
+      },
       "output": "[\"x\",1,2]"
     },
     {
@@ -678,11 +872,31 @@
     {
       "name": "pop/original-unchanged",
       "template": "{% assign b = page.a | pop %}{{ page.a | jsonify }}",
+      "page": {
+        "a": [
+          1,
+          2,
+          3
+        ]
+      },
       "output": "[1,2,3]"
     },
     {
       "name": "inspect/values",
       "template": "{{ page.h | inspect }}",
+      "page": {
+        "h": {
+          "s": "x",
+          "n": 1,
+          "f": 1.5,
+          "t": true,
+          "z": null,
+          "a": [
+            1,
+            "b"
+          ]
+        }
+      },
       "output": "{&quot;s&quot;=&gt;&quot;x&quot;, &quot;n&quot;=&gt;1, &quot;f&quot;=&gt;1.5, &quot;t&quot;=&gt;true, &quot;z&quot;=&gt;nil, &quot;a&quot;=&gt;[1, &quot;b&quot;]}"
     },
     {
@@ -946,6 +1160,9 @@
     {
       "name": "relative_url/page-url",
       "template": "{{ page.url | relative_url }}",
+      "page": {
+        "url": "/x/y.html"
+      },
       "output": "/blog/x/y.html"
     }
   ]

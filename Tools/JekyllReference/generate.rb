@@ -64,6 +64,8 @@ results = catalog.fetch("cases").each_with_index.map do |entry, index|
   assigns = payload.to_h.merge("page" => page).merge(entry.fetch("data", {}))
   registers = { site: site, page: page }
   result = { "name" => entry.fetch("name"), "template" => entry.fetch("template") }
+  result["page"] = entry["page"] if entry.key?("page")
+  result["data"] = entry["data"] if entry.key?("data")
   begin
     template = site.liquid_renderer.file("case-#{index}.html").parse(entry.fetch("template"))
     result["output"] = template.render!(assigns, registers: registers, strict_filters: false)

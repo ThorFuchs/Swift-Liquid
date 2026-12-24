@@ -4,7 +4,7 @@
   "catalogSHA256": "2b800f7b51def6a57a2903fec216153c479cf1473cf45cdd4bec7acb2f90ee93",
   "fixtures": {
     "jekyll-4.4.1.json": {
-      "sha256": "26e09dd8a56d94a93d52bea0e932616eb88f44d9e4d3d5db718fecc647110972",
+      "sha256": "c9b6ddb12bbf530d0ddc99102fcb343ad9b6781f72d8b32e72f23bfa4d1b57f3",
       "environment": {
         "name": "jekyll-4.4.1",
         "ruby": "3.3.6",
@@ -32,7 +32,7 @@
       ]
     },
     "github-pages-233.json": {
-      "sha256": "c3e128acf4fe00fff5d5dbc174bc2f51a8d1b585ba0b641f10fd22ba0cbe269c",
+      "sha256": "2533b9cce89b3c8c11fdb28c0875036fc57722e3218ef780a8a0e83c3dd37ed8",
       "environment": {
         "name": "github-pages-233",
         "ruby": "3.3.6",
