@@ -18,6 +18,11 @@ public struct LiquidFieldPath: Sendable, Hashable, CustomStringConvertible {
         /// A bracket whose key is an expression, such as `[key]`; not resolved.
         case dynamic
 
+        /// Compares exact UTF-8 spellings, without Unicode canonical-equivalence folding.
+        /// - Parameters:
+        ///   - lhs: Left value.
+        ///   - rhs: Right value.
+        /// - Returns: Whether both values are spelled and structured the same.
         public static func == (lhs: Step, rhs: Step) -> Bool {
             switch (lhs, rhs) {
             case (.key(let left), .key(let right)): return left.utf8.elementsEqual(right.utf8)
@@ -27,6 +32,8 @@ public struct LiquidFieldPath: Sendable, Hashable, CustomStringConvertible {
             }
         }
 
+        /// Hashes the exact UTF-8 spelling, consistent with `==`.
+        /// - Parameter hasher: The hasher to feed.
         public func hash(into hasher: inout Hasher) {
             switch self {
             case .key(let key):
@@ -47,6 +54,9 @@ public struct LiquidFieldPath: Sendable, Hashable, CustomStringConvertible {
     public let steps: [Step]
 
     /// Creates a path from a root and its steps.
+    /// - Parameters:
+    ///   - root: The root name, such as `collections`.
+    ///   - steps: The steps after the root, in order.
     public init(_ root: String, steps: [Step] = []) {
         self.root = root
         self.steps = steps
@@ -54,11 +64,16 @@ public struct LiquidFieldPath: Sendable, Hashable, CustomStringConvertible {
 
     /// Creates a path from a root and its steps:
     /// `LiquidFieldPath("collections", .key("posts"), .index(1))`.
+    /// - Parameters:
+    ///   - root: The root name, such as `collections`.
+    ///   - steps: The steps after the root, in order.
     public init(_ root: String, _ steps: Step...) {
         self.init(root, steps: steps)
     }
 
     /// The path with one more step.
+    /// - Parameter step: The step to append.
+    /// - Returns: A new path; this one is unchanged.
     public func appending(_ step: Step) -> LiquidFieldPath {
         LiquidFieldPath(root, steps: steps + [step])
     }
@@ -82,10 +97,17 @@ public struct LiquidFieldPath: Sendable, Hashable, CustomStringConvertible {
         return text
     }
 
+    /// Compares exact UTF-8 spellings, without Unicode canonical-equivalence folding.
+    /// - Parameters:
+    ///   - lhs: Left value.
+    ///   - rhs: Right value.
+    /// - Returns: Whether both values are spelled and structured the same.
     public static func == (lhs: LiquidFieldPath, rhs: LiquidFieldPath) -> Bool {
         lhs.root.utf8.elementsEqual(rhs.root.utf8) && lhs.steps == rhs.steps
     }
 
+    /// Hashes the exact UTF-8 spelling, consistent with `==`.
+    /// - Parameter hasher: The hasher to feed.
     public func hash(into hasher: inout Hasher) {
         for byte in root.utf8 { hasher.combine(byte) }
         hasher.combine(root.utf8.count)
@@ -108,6 +130,9 @@ public struct LiquidSourceRange: Sendable, Hashable {
     public let utf8: Range<Int>
 
     /// Creates a source range.
+    /// - Parameters:
+    ///   - template: The template the range belongs to.
+    ///   - utf8: UTF-8 byte offsets into that template's source.
     public init(template: LiquidSourceID, utf8: Range<Int>) {
         self.template = template
         self.utf8 = utf8
@@ -115,6 +140,11 @@ public struct LiquidSourceRange: Sendable, Hashable {
 }
 
 extension LiquidSourceID: Hashable {
+    /// Compares exact UTF-8 spellings, without Unicode canonical-equivalence folding.
+    /// - Parameters:
+    ///   - lhs: Left value.
+    ///   - rhs: Right value.
+    /// - Returns: Whether both values are spelled and structured the same.
     public static func == (lhs: LiquidSourceID, rhs: LiquidSourceID) -> Bool {
         switch (lhs, rhs) {
         case (.root, .root): return true
@@ -123,6 +153,8 @@ extension LiquidSourceID: Hashable {
         }
     }
 
+    /// Hashes the exact UTF-8 spelling, consistent with `==`.
+    /// - Parameter hasher: The hasher to feed.
     public func hash(into hasher: inout Hasher) {
         switch self {
         case .root: hasher.combine(0 as UInt8)

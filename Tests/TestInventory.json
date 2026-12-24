@@ -538,6 +538,18 @@
     "LiquidTests.FieldReadInspectionTests/elsifAfterElseDoesNotShiftLaterConditions()": null,
     "LiquidTests.FieldReadInspectionTests/discardedContentClaimsNoSpelling()": null,
     "LiquidTests.FieldReadInspectionTests/bindingsAndCallsInDiscardedContentDoNotShift()": null,
+    "LiquidTests.OriginRecordingTests/duplicateTitlesNameTheirOwnEntry()": null,
+    "LiquidTests.OriginRecordingTests/structuralFiltersAndLoopSlicesKeepElementPaths()": null,
+    "LiquidTests.OriginRecordingTests/rejectFindFirstAndLastAreElementPrecise()": null,
+    "LiquidTests.OriginRecordingTests/identicalEntriesNameAllCandidates()": null,
+    "LiquidTests.OriginRecordingTests/includedTemplateNamesItselfAndTheEntry()": null,
+    "LiquidTests.OriginRecordingTests/includeSharesScopeAndForIterates()": null,
+    "LiquidTests.OriginRecordingTests/fixedTextHasSourceButNoInput()": null,
+    "LiquidTests.OriginRecordingTests/lookupFilterContinuesTheDeclaredPath()": null,
+    "LiquidTests.OriginRecordingTests/changingFiltersNameAllInputsAndUndeclaredFiltersAreUnknown()": null,
+    "LiquidTests.OriginRecordingTests/capturedTextKeepsItsOwnOrigins()": null,
+    "LiquidTests.OriginRecordingTests/blankSuppressionAndRecoveredErrorsStayConsistent()": null,
+    "LiquidTests.OriginRecordingTests/segmentLimitTruncatesHonestly()": null,
     "LiquidTests.goldenFieldReadsAreLocated()": null
   },
   "quotedReviewedFunctions": [

@@ -52,6 +52,11 @@ public struct LiquidOutputSegment: Sendable {
     public let inputs: LiquidSegmentInputs
 
     /// Creates a segment.
+    /// - Parameters:
+    ///   - output: UTF-8 byte range in the rendered output.
+    ///   - source: Where the bytes come from in a template; nil when unknown.
+    ///   - includeStack: Partial call sites from the root template inward.
+    ///   - inputs: The input values the bytes came from.
     public init(output: Range<Int>, source: LiquidSourceRange?, includeStack: [LiquidSourceRange] = [],
                 inputs: LiquidSegmentInputs) {
         self.output = output
@@ -69,18 +74,25 @@ public struct LiquidOriginMap: Sendable {
     public let isTruncated: Bool
 
     /// Creates a map from gapless, sorted segments.
+    /// - Parameters:
+    ///   - segments: Segments sorted by output offset, covering the output exactly.
+    ///   - isTruncated: Whether the segment limit was reached.
     public init(segments: [LiquidOutputSegment], isTruncated: Bool) {
         self.segments = segments
         self.isTruncated = isTruncated
     }
 
     /// The segment containing an output byte offset.
+    /// - Parameter utf8Offset: A UTF-8 byte offset into the output.
+    /// - Returns: The segment, or nil past the end.
     public func segment(at utf8Offset: Int) -> LiquidOutputSegment? {
         guard let index = firstIndex(endingAfter: utf8Offset), segments[index].output.contains(utf8Offset) else { return nil }
         return segments[index]
     }
 
     /// Segments that share at least one byte with a range of the output.
+    /// - Parameter range: A UTF-8 byte range of the output.
+    /// - Returns: The overlapping segments in output order.
     public func segments(overlapping range: Range<Int>) -> ArraySlice<LiquidOutputSegment> {
         guard !range.isEmpty, let start = firstIndex(endingAfter: range.lowerBound) else { return [] }
         var end = start

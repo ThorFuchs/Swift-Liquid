@@ -43,13 +43,17 @@ public struct LiquidFilter: Sendable {
     /// lookup filter returning an entry of another input collection.
     /// - Parameters:
     ///   - name: One filter identifier; standard names and aliases are protected.
-    ///   - resolving: Input, positional arguments, and named arguments in source
+    ///   - body: Input, positional arguments, and named arguments in source
     ///     order; returns the value and its origin. Throw `LiquidFilterFailure`
     ///     for an explicitly recoverable filter failure.
-    public init(_ name: String,
-                resolving: @escaping @Sendable (LiquidValue, [LiquidValue], LiquidObject) async throws -> LiquidFilterResult) {
+    public static func resolving(_ name: String,
+                                 body: @escaping @Sendable (LiquidValue, [LiquidValue], LiquidObject) async throws -> LiquidFilterResult) -> LiquidFilter {
+        LiquidFilter(name: name, resolve: body)
+    }
+
+    private init(name: String, resolve: @escaping @Sendable (LiquidValue, [LiquidValue], LiquidObject) async throws -> LiquidFilterResult) {
         self.name = name
-        self.resolve = resolving
+        self.resolve = resolve
         self.originBehavior = .unknown
         self.declaresOrigins = true
     }

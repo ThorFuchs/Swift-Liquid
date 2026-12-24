@@ -34,8 +34,26 @@ public struct LiquidFieldRead: Sendable, Hashable {
 
     /// The syntactic position of the read.
     public enum Role: Sendable, Hashable {
-        case output, condition, filterArgument, loopCollection, loopBound,
-             assignedValue, partialName, partialArgument, dynamicKey, other
+        /// Printed by `{{ }}` or `echo`, including the output's filter input.
+        case output
+        /// An `if`, `elsif`, `unless`, `case` or `when` condition.
+        case condition
+        /// A filter argument, such as `page.suffix` in `append: page.suffix`.
+        case filterArgument
+        /// The collection a `for` or `tablerow` loop iterates.
+        case loopCollection
+        /// A loop's `limit`, `offset`, `cols` or range bound.
+        case loopBound
+        /// The value of an `assign`.
+        case assignedValue
+        /// The expression naming a dynamic partial.
+        case partialName
+        /// A value passed to a partial with `with`, `for` or `name: value`.
+        case partialArgument
+        /// A bracket key expression, such as `key` in `post[key]`.
+        case dynamicKey
+        /// Any other position, such as `cycle` values.
+        case other
     }
 
     /// The path as written; bracket expressions are ``LiquidFieldPath/Step/dynamic``.
@@ -62,8 +80,14 @@ public enum LiquidValueSource: Sendable, Equatable {
 
 /// A named filter argument.
 public struct LiquidNamedArgument: Sendable, Equatable {
+    /// The argument name.
     public let name: String
+    /// Where the argument value comes from.
     public let value: LiquidValueSource
+    /// Creates a named argument.
+    /// - Parameters:
+    ///   - name: The argument name.
+    ///   - value: Where the argument value comes from.
     public init(name: String, value: LiquidValueSource) { self.name = name; self.value = value }
 }
 
@@ -75,6 +99,11 @@ public struct LiquidFilterStep: Sendable, Equatable {
     public let positional: [LiquidValueSource]
     /// Named arguments in source order.
     public let named: [LiquidNamedArgument]
+    /// Creates a filter step.
+    /// - Parameters:
+    ///   - name: The filter name.
+    ///   - positional: Positional arguments in order.
+    ///   - named: Named arguments in source order.
     public init(name: String, positional: [LiquidValueSource] = [], named: [LiquidNamedArgument] = []) {
         self.name = name; self.positional = positional; self.named = named
     }
@@ -82,9 +111,22 @@ public struct LiquidFilterStep: Sendable, Equatable {
 
 /// A local name defined by the template.
 public struct LiquidLocalBinding: Sendable, Equatable {
-    public enum Kind: Sendable, Hashable { case assign, capture, forLoop, tablerow, counter }
+    /// The tag that binds the name.
+    public enum Kind: Sendable, Hashable {
+        /// `assign`.
+        case assign
+        /// `capture`.
+        case capture
+        /// A `for` loop variable.
+        case forLoop
+        /// A `tablerow` loop variable.
+        case tablerow
+        /// An `increment` or `decrement` counter.
+        case counter
+    }
     /// The name being defined.
     public let name: String
+    /// The tag that binds the name.
     public let kind: Kind
     /// The defining tag; nil when it could not be located.
     public let range: LiquidSourceRange?
@@ -103,11 +145,19 @@ public struct LiquidLocalBinding: Sendable, Equatable {
 public struct LiquidPartialArgument: Sendable, Equatable {
     /// The name under which the value is visible inside the partial.
     public let name: String
+    /// Where the passed value comes from, before filters.
     public let value: LiquidValueSource
+    /// Filters applied to the value, in order.
     public let filters: [LiquidFilterStep]
     /// Index in ``LiquidFieldReadInspection/reads`` of the read of ``value``
     /// when it is a path; nil otherwise.
     public let valueRead: Int?
+    /// Creates a partial argument.
+    /// - Parameters:
+    ///   - name: The parameter name inside the partial.
+    ///   - value: Where the passed value comes from, before filters.
+    ///   - filters: Filters applied to the value, in order.
+    ///   - valueRead: Index into ``LiquidFieldReadInspection/reads`` of the value's read, if any.
     public init(name: String, value: LiquidValueSource, filters: [LiquidFilterStep] = [], valueRead: Int? = nil) {
         self.name = name; self.value = value; self.filters = filters; self.valueRead = valueRead
     }
@@ -115,9 +165,23 @@ public struct LiquidPartialArgument: Sendable, Equatable {
 
 /// One `render` or `include` call.
 public struct LiquidPartialCall: Sendable, Equatable {
-    public enum Kind: Sendable, Hashable { case render, include }
-    public enum Name: Sendable, Equatable { case literal(String), dynamic(LiquidValueSource) }
+    /// The tag that calls the partial.
+    public enum Kind: Sendable, Hashable {
+        /// `render`: isolated scope.
+        case render
+        /// `include`: shares the caller's scope.
+        case include
+    }
+    /// How the partial is named.
+    public enum Name: Sendable, Equatable {
+        /// A quoted name, such as `'card'`.
+        case literal(String)
+        /// A name computed by an expression.
+        case dynamic(LiquidValueSource)
+    }
+    /// The tag that calls the partial.
     public let kind: Kind
+    /// How the partial is named.
     public let name: Name
     /// The call tag; nil when it could not be located.
     public let range: LiquidSourceRange?
@@ -132,6 +196,8 @@ public struct LiquidPartialCall: Sendable, Equatable {
 extension LiquidEngine {
     /// Reports every field read of a parsed template with its path, UTF-8 source
     /// range and binding, without rendering. The template keeps its parser mode.
+    /// - Parameter template: A parsed template.
+    /// - Returns: Reads in source order, local bindings and partial calls.
     public func inspectFieldReads(_ template: LiquidTemplate) throws -> LiquidFieldReadInspection {
         try limits.validate()
         guard template.source.utf8.count <= limits.sourceBytes else { throw LiquidError.limitExceeded("sourceBytes") }
@@ -140,6 +206,10 @@ extension LiquidEngine {
     }
 
     /// Parses a source with the given mode and reports its field reads.
+    /// - Parameters:
+    ///   - template: Template source.
+    ///   - syntaxMode: Parser mode; `.lax` by default.
+    /// - Returns: Reads in source order, local bindings and partial calls.
     public func inspectFieldReads(template: String, syntaxMode: LiquidSyntaxMode = .lax) throws -> LiquidFieldReadInspection {
         try inspectFieldReads(LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits))
     }
