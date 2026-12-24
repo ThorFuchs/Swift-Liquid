@@ -521,7 +521,16 @@
     "LiquidTests.unusedApplicationFilterLeavesOutputUnchanged()": null,
     "LiquidTests.parsedTemplatesRecordApplicationFilterNames()": null,
     "LiquidTests.reservedHeaderKeywordsKeepExactSpellings()": null,
-    "LiquidTests.parseTimeFilterClassificationMatchesLists()": null
+    "LiquidTests.parseTimeFilterClassificationMatchesLists()": null,
+    "LiquidTests.FieldReadInspectionTests/pathsRangesAndDynamicSteps()": null,
+    "LiquidTests.FieldReadInspectionTests/rangesAreUTF8BytesAfterMultibyteText()": null,
+    "LiquidTests.FieldReadInspectionTests/localsLoopVariablesAndLoopObjects()": null,
+    "LiquidTests.FieldReadInspectionTests/filterChainsKeepFixedArgumentsInOrder()": null,
+    "LiquidTests.FieldReadInspectionTests/assignmentsInOneBranchAreMaybeLocal()": null,
+    "LiquidTests.FieldReadInspectionTests/partialCallsMapParametersToPaths()": null,
+    "LiquidTests.FieldReadInspectionTests/rawCommentsAndLiquidTagsAreHandled()": null,
+    "LiquidTests.FieldReadInspectionTests/everySyntaxModeLocatesReads()": null,
+    "LiquidTests.goldenFieldReadsAreLocated()": null
   },
   "quotedReviewedFunctions": [
     "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()",

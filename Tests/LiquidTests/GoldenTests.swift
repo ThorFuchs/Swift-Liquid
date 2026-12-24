@@ -167,3 +167,30 @@ private func renderGoldenFixture(_ fixture: GoldenCase) async throws {
         else { Issue.record("Fixture has no expected output") }
     }
 }
+
+@Test("Field reads are located in every golden template")
+func goldenFieldReadsAreLocated() throws {
+    var total = 0
+    var unlocated: [String] = []
+    for index in GoldenFixtures.caseIndices {
+        let fixture = try GoldenFixtures.fixture(at: index)
+        guard fixture.object["invalid"] != .bool(true), let source = fixture.string("template") else { continue }
+        let syntaxMode: LiquidSyntaxMode
+        if case .array(let tags) = fixture.object["tags"], tags.contains("strict2") { syntaxMode = .strict2 }
+        else if case .array(let tags) = fixture.object["tags"], tags.contains("strict") { syntaxMode = .strict }
+        else { syntaxMode = .lax }
+        guard let result = try? LiquidEngine().inspectFieldReads(template: source, syntaxMode: syntaxMode) else { continue }
+        let bytes = Array(source.utf8)
+        for read in result.reads {
+            total += 1
+            guard let range = read.range else {
+                unlocated.append("\(fixture.testDescription): \(read.path)")
+                continue
+            }
+            let spelled = String(decoding: bytes[range.utf8], as: UTF8.self)
+            #expect(spelled.hasPrefix(read.path.root), "\(fixture.testDescription): \(spelled) vs \(read.path)")
+        }
+    }
+    #expect(total > 900)
+    #expect(unlocated.isEmpty, "\(unlocated.count) of \(total) reads unlocated: \(unlocated.prefix(30))")
+}
