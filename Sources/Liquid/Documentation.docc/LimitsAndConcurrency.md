@@ -9,6 +9,10 @@ Sendable. A parsed template can be shared by concurrent tasks. Each invocation
 creates separate variables, scopes, loop counters, temporary output, and budget
 state. There is no implicit global cache or mutable template registry.
 
+The render entry points are `@concurrent`: awaited from the main actor or any other
+actor, a render and the application callbacks it starts run on the global concurrent
+executor and leave the caller's actor free.
+
 ## Host performance
 
 Most of the cost a host controls is outside the template language:

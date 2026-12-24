@@ -51,6 +51,11 @@
   gains a blog index rendered into a layout and a welcome e-mail (subject, plain text and HTML)
   built from Encodable models; the Limits and concurrency guide gains a Host performance section
   (parse once, keep the engine, parse off the main actor, share constant context, opt-in costs).
+- `render` is explicitly `@concurrent` (#91, source compatible): every public `render`,
+  `renderWithDiagnostics`, `renderWithMetrics`, `renderWithDiagnosticsAndMetrics`,
+  `renderLocatingFailures` and `renderReport` entry point runs on the global concurrent executor,
+  as it already did because the package does not enable `NonisolatedNonsendingByDefault`. The
+  attribute keeps that behaviour when the feature becomes the default; callback types change in 5.0.
 
 ## 4.0.3 (unreleased; prepared on `d18b879`)
 

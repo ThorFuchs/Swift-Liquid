@@ -198,6 +198,7 @@
     "LiquidTests.FilterArgumentAccessorTests/positional()": null,
     "LiquidTests.FilterArgumentAccessorTests/named()": null,
     "LiquidTests.FilterArgumentAccessorTests/failureInsideFilter()": null,
+    "LiquidTests.ConcurrentRenderTests/actorCaller()": null,
     "LiquidTests.FilterContextTests/conditions()": null,
     "LiquidTests.FilterContextTests/valueExpressions()": null,
     "LiquidTests.FilterContextTests/pathReads()": null,

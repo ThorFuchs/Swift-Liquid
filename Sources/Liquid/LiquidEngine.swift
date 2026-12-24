@@ -116,7 +116,7 @@ public struct LiquidEngine: Sendable {
     ///   - syntaxMode: Shopify parsing mode applied to the root and all partials.
     /// - Returns: The complete rendered output.
     /// - Throws: Syntax, runtime, or cancellation errors.
-    public func render(template: String, context: LiquidObject = [:], templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> String {
+    @concurrent public func render(template: String, context: LiquidObject = [:], templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> String {
         let sourceBytes = try checkSources(template, partials: templates.values)
         let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root)
         return try await perform(root.ast, context: context, syntaxMode: syntaxMode,
@@ -133,7 +133,7 @@ public struct LiquidEngine: Sendable {
     ///   - syntaxMode: Parser mode applied to the root and its partials.
     /// - Returns: The complete rendered output.
     /// - Throws: Invalid bindings, callback, syntax, runtime, quota or cancellation errors.
-    public func render(template: String, context: LiquidObject = [:], hostObjects: [LiquidHostObject],
+    @concurrent public func render(template: String, context: LiquidObject = [:], hostObjects: [LiquidHostObject],
                        templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> String {
         let sourceBytes = try checkSources(template, partials: templates.values)
         let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root)
@@ -150,7 +150,7 @@ public struct LiquidEngine: Sendable {
     ///   - templates: Explicit parsed partials.
     /// - Returns: The complete rendered output.
     /// - Throws: Invalid bindings, callback, runtime, quota or cancellation errors.
-    public func render(_ template: LiquidTemplate, context: LiquidObject = [:], hostObjects: [LiquidHostObject],
+    @concurrent public func render(_ template: LiquidTemplate, context: LiquidObject = [:], hostObjects: [LiquidHostObject],
                        templates: [String: LiquidTemplate] = [:]) async throws -> String {
         try Task.checkCancellation()
         try limits.validate()
@@ -169,7 +169,7 @@ public struct LiquidEngine: Sendable {
     ///   - templates: Parsed partials addressed by `include` and `render`.
     /// - Returns: The complete rendered output.
     /// - Throws: Runtime or cancellation errors.
-    public func render(_ template: LiquidTemplate, context: LiquidObject = [:], templates: [String: LiquidTemplate] = [:]) async throws -> String {
+    @concurrent public func render(_ template: LiquidTemplate, context: LiquidObject = [:], templates: [String: LiquidTemplate] = [:]) async throws -> String {
         try await perform(template, context: context, templates: templates, recovering: false).result.output
     }
 
@@ -181,7 +181,7 @@ public struct LiquidEngine: Sendable {
     ///   - resolver: Optional host policy mapping requested names to supplied sources.
     /// - Returns: The complete rendered output.
     /// - Throws: Syntax, runtime, admission, limit, host or cancellation errors.
-    public func render(_ template: LiquidTemplate, context: LiquidObject = [:],
+    @concurrent public func render(_ template: LiquidTemplate, context: LiquidObject = [:],
                        partialSources: [String: String], resolver: LiquidTemplateNameResolver? = nil) async throws -> String {
         try await performSources(template, context: context, sources: partialSources, resolver: resolver, recovering: false, locateFailures: false).result.output
     }
@@ -195,7 +195,7 @@ public struct LiquidEngine: Sendable {
     ///   - templates: Parsed partial templates addressed by name.
     /// - Returns: The complete output when rendering succeeds.
     /// - Throws: A located Liquid failure, or an unchanged terminal error.
-    public func renderLocatingFailures(_ template: LiquidTemplate, context: LiquidObject = [:],
+    @concurrent public func renderLocatingFailures(_ template: LiquidTemplate, context: LiquidObject = [:],
                                        templates: [String: LiquidTemplate] = [:]) async throws -> String {
         try await perform(template, context: context, templates: templates, recovering: false, locateFailures: true).result.output
     }
@@ -208,7 +208,7 @@ public struct LiquidEngine: Sendable {
     ///   - resolver: Optional host policy mapping requested names to supplied sources.
     /// - Returns: Complete output.
     /// - Throws: A located Liquid failure or a terminal syntax, limit, host or cancellation error.
-    public func renderLocatingFailures(_ template: LiquidTemplate, context: LiquidObject = [:],
+    @concurrent public func renderLocatingFailures(_ template: LiquidTemplate, context: LiquidObject = [:],
                                        partialSources: [String: String], resolver: LiquidTemplateNameResolver? = nil) async throws -> String {
         try await performSources(template, context: context, sources: partialSources, resolver: resolver, recovering: false, locateFailures: true).result.output
     }
@@ -223,7 +223,7 @@ public struct LiquidEngine: Sendable {
     /// - Returns: Complete output, recovered diagnostics.
     /// - Throws: Syntax, runtime, invalid-value, quota or cancellation errors.
     ///   Only explicitly recoverable Liquid failures become diagnostics; other host errors propagate.
-    public func renderWithDiagnostics(template: String, context: LiquidObject = [:], templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidRenderResult {
+    @concurrent public func renderWithDiagnostics(template: String, context: LiquidObject = [:], templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidRenderResult {
         let sourceBytes = try checkSources(template, partials: templates.values)
         let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root)
         return try await perform(root.ast, context: context, syntaxMode: syntaxMode,
@@ -240,7 +240,7 @@ public struct LiquidEngine: Sendable {
     ///   - syntaxMode: Parser mode applied to the root and its partials.
     /// - Returns: Complete output and recovered diagnostics.
     /// - Throws: Syntax, unexpected host, invalid-value, quota or cancellation errors.
-    public func renderWithDiagnostics(template: String, context: LiquidObject = [:], hostObjects: [LiquidHostObject],
+    @concurrent public func renderWithDiagnostics(template: String, context: LiquidObject = [:], hostObjects: [LiquidHostObject],
                                       templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidRenderResult {
         let sourceBytes = try checkSources(template, partials: templates.values)
         let root = try LiquidTemplate(template, syntaxMode: syntaxMode, limits: limits, compilationSourceID: .root)
@@ -257,7 +257,7 @@ public struct LiquidEngine: Sendable {
     ///   - templates: Explicit parsed partials.
     /// - Returns: Complete output and recovered diagnostics.
     /// - Throws: Unexpected host, invalid-value, quota or cancellation errors.
-    public func renderWithDiagnostics(_ template: LiquidTemplate, context: LiquidObject = [:], hostObjects: [LiquidHostObject],
+    @concurrent public func renderWithDiagnostics(_ template: LiquidTemplate, context: LiquidObject = [:], hostObjects: [LiquidHostObject],
                                       templates: [String: LiquidTemplate] = [:]) async throws -> LiquidRenderResult {
         try Task.checkCancellation()
         try limits.validate()
@@ -276,7 +276,7 @@ public struct LiquidEngine: Sendable {
     /// - Returns: Complete output, recovered diagnostics.
     /// - Throws: runtime, invalid-value, quota or cancellation errors.
     ///   Only explicitly recoverable Liquid failures become diagnostics; other host errors propagate.
-    public func renderWithDiagnostics(_ template: LiquidTemplate, context: LiquidObject = [:], templates: [String: LiquidTemplate] = [:]) async throws -> LiquidRenderResult {
+    @concurrent public func renderWithDiagnostics(_ template: LiquidTemplate, context: LiquidObject = [:], templates: [String: LiquidTemplate] = [:]) async throws -> LiquidRenderResult {
         try await perform(template, context: context, templates: templates, recovering: true).result
     }
 
@@ -288,7 +288,7 @@ public struct LiquidEngine: Sendable {
     ///   - resolver: Optional host policy mapping requested names to supplied sources.
     /// - Returns: Complete output and recovered diagnostics.
     /// - Throws: Syntax, admission, limit, host or cancellation errors.
-    public func renderWithDiagnostics(_ template: LiquidTemplate, context: LiquidObject = [:],
+    @concurrent public func renderWithDiagnostics(_ template: LiquidTemplate, context: LiquidObject = [:],
                                       partialSources: [String: String], resolver: LiquidTemplateNameResolver? = nil) async throws -> LiquidRenderResult {
         try await performSources(template, context: context, sources: partialSources, resolver: resolver, recovering: true).result
     }
@@ -302,7 +302,7 @@ public struct LiquidEngine: Sendable {
     ///   - resolver: Optional policy for resolving supplied partial names.
     /// - Returns: Complete output and recovered diagnostics.
     /// - Throws: Syntax, admission, limit, unexpected host or cancellation errors.
-    public func renderWithDiagnostics(_ template: LiquidTemplate, context: LiquidObject = [:], hostObjects: [LiquidHostObject],
+    @concurrent public func renderWithDiagnostics(_ template: LiquidTemplate, context: LiquidObject = [:], hostObjects: [LiquidHostObject],
                                       partialSources: [String: String], resolver: LiquidTemplateNameResolver? = nil) async throws -> LiquidRenderResult {
         try await performSources(template, context: context, sources: partialSources, resolver: resolver,
                                  recovering: true, hostObjects: hostObjects).result
@@ -317,7 +317,7 @@ public struct LiquidEngine: Sendable {
     ///   - syntaxMode: Parser mode applied to the root and every supplied partial.
     /// - Returns: Complete output and timing/budget observations.
     /// - Throws: Syntax, runtime, invalid-value, quota or cancellation errors.
-    public func renderWithMetrics(template: String, context: LiquidObject = [:], templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult {
+    @concurrent public func renderWithMetrics(template: String, context: LiquidObject = [:], templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult {
         try await measureSource(template, context: context, templates: templates, syntaxMode: syntaxMode, recovering: false)
     }
 
@@ -328,7 +328,7 @@ public struct LiquidEngine: Sendable {
     ///   - templates: Explicit parsed partials; each retains its original parser mode.
     /// - Returns: Complete output and timing/budget observations.
     /// - Throws: runtime, invalid-value, quota or cancellation errors.
-    public func renderWithMetrics(_ template: LiquidTemplate, context: LiquidObject = [:], templates: [String: LiquidTemplate] = [:]) async throws -> LiquidMeasuredRenderResult {
+    @concurrent public func renderWithMetrics(_ template: LiquidTemplate, context: LiquidObject = [:], templates: [String: LiquidTemplate] = [:]) async throws -> LiquidMeasuredRenderResult {
         try await measure(template, context: context, templates: templates, recovering: false,
                           measurement: .init(start: ContinuousClock().now, parseDuration: nil))
     }
@@ -343,7 +343,7 @@ public struct LiquidEngine: Sendable {
     /// - Returns: Complete output, recovered diagnostics and timing/budget observations.
     /// - Throws: Syntax, runtime, invalid-value, quota or cancellation errors.
     ///   Only explicitly recoverable Liquid failures become diagnostics; other host errors propagate.
-    public func renderWithDiagnosticsAndMetrics(template: String, context: LiquidObject = [:], templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult {
+    @concurrent public func renderWithDiagnosticsAndMetrics(template: String, context: LiquidObject = [:], templates: [String: String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult {
         try await measureSource(template, context: context, templates: templates, syntaxMode: syntaxMode, recovering: true)
     }
 
@@ -355,7 +355,7 @@ public struct LiquidEngine: Sendable {
     /// - Returns: Complete output, recovered diagnostics and timing/budget observations.
     /// - Throws: runtime, invalid-value, quota or cancellation errors.
     ///   Only explicitly recoverable Liquid failures become diagnostics; other host errors propagate.
-    public func renderWithDiagnosticsAndMetrics(_ template: LiquidTemplate, context: LiquidObject = [:], templates: [String: LiquidTemplate] = [:]) async throws -> LiquidMeasuredRenderResult {
+    @concurrent public func renderWithDiagnosticsAndMetrics(_ template: LiquidTemplate, context: LiquidObject = [:], templates: [String: LiquidTemplate] = [:]) async throws -> LiquidMeasuredRenderResult {
         try await measure(template, context: context, templates: templates, recovering: true,
                           measurement: .init(start: ContinuousClock().now, parseDuration: nil))
     }
@@ -370,7 +370,7 @@ public struct LiquidEngine: Sendable {
     ///   - syntaxMode: Parser mode for raw content only, including raw registry entries.
     /// - Returns: Complete output.
     /// - Throws: Syntax, admission, runtime, quota, cancellation or original host errors.
-    public func render(template: String, context: LiquidObject = [:],
+    @concurrent public func render(template: String, context: LiquidObject = [:],
                        registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax) async throws -> String {
         let execution = try await performExact(.raw(template), context: context, registry: registry,
             syntaxMode: syntaxMode, recovering: false, measuring: false)
@@ -387,7 +387,7 @@ public struct LiquidEngine: Sendable {
     ///   - syntaxMode: Parser mode for raw content only, including raw registry entries.
     /// - Returns: Complete output.
     /// - Throws: Syntax, admission, runtime, quota, cancellation or original host errors.
-    public func render(_ template: LiquidTemplate, context: LiquidObject = [:],
+    @concurrent public func render(_ template: LiquidTemplate, context: LiquidObject = [:],
                        registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax) async throws -> String {
         let execution = try await performExact(.parsed(template), context: context, registry: registry,
             syntaxMode: syntaxMode, recovering: false, measuring: false)
@@ -404,7 +404,7 @@ public struct LiquidEngine: Sendable {
     ///   - syntaxMode: Parser mode for raw content only, including raw registry entries.
     /// - Returns: Complete output and recovered diagnostics.
     /// - Throws: Syntax, admission, runtime, quota, cancellation or original host errors.
-    public func renderWithDiagnostics(template: String, context: LiquidObject = [:],
+    @concurrent public func renderWithDiagnostics(template: String, context: LiquidObject = [:],
                        registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidRenderResult {
         let execution = try await performExact(.raw(template), context: context, registry: registry,
             syntaxMode: syntaxMode, recovering: true, measuring: false)
@@ -421,7 +421,7 @@ public struct LiquidEngine: Sendable {
     ///   - syntaxMode: Parser mode for raw content only, including raw registry entries.
     /// - Returns: Complete output and recovered diagnostics.
     /// - Throws: Syntax, admission, runtime, quota, cancellation or original host errors.
-    public func renderWithDiagnostics(_ template: LiquidTemplate, context: LiquidObject = [:],
+    @concurrent public func renderWithDiagnostics(_ template: LiquidTemplate, context: LiquidObject = [:],
                        registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidRenderResult {
         let execution = try await performExact(.parsed(template), context: context, registry: registry,
             syntaxMode: syntaxMode, recovering: true, measuring: false)
@@ -438,7 +438,7 @@ public struct LiquidEngine: Sendable {
     ///   - syntaxMode: Parser mode for raw content only, including raw registry entries.
     /// - Returns: Complete output and successful metrics.
     /// - Throws: Syntax, admission, runtime, quota, cancellation or original host errors.
-    public func renderWithMetrics(template: String, context: LiquidObject = [:],
+    @concurrent public func renderWithMetrics(template: String, context: LiquidObject = [:],
                        registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult {
         let execution = try await performExact(.raw(template), context: context, registry: registry,
             syntaxMode: syntaxMode, recovering: false, measuring: true)
@@ -455,7 +455,7 @@ public struct LiquidEngine: Sendable {
     ///   - syntaxMode: Parser mode for raw content only, including raw registry entries.
     /// - Returns: Complete output and successful metrics.
     /// - Throws: Syntax, admission, runtime, quota, cancellation or original host errors.
-    public func renderWithMetrics(_ template: LiquidTemplate, context: LiquidObject = [:],
+    @concurrent public func renderWithMetrics(_ template: LiquidTemplate, context: LiquidObject = [:],
                        registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult {
         let execution = try await performExact(.parsed(template), context: context, registry: registry,
             syntaxMode: syntaxMode, recovering: false, measuring: true)
@@ -472,7 +472,7 @@ public struct LiquidEngine: Sendable {
     ///   - syntaxMode: Parser mode for raw content only, including raw registry entries.
     /// - Returns: Complete output, diagnostics and successful metrics.
     /// - Throws: Syntax, admission, runtime, quota, cancellation or original host errors.
-    public func renderWithDiagnosticsAndMetrics(template: String, context: LiquidObject = [:],
+    @concurrent public func renderWithDiagnosticsAndMetrics(template: String, context: LiquidObject = [:],
                        registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult {
         let execution = try await performExact(.raw(template), context: context, registry: registry,
             syntaxMode: syntaxMode, recovering: true, measuring: true)
@@ -489,7 +489,7 @@ public struct LiquidEngine: Sendable {
     ///   - syntaxMode: Parser mode for raw content only, including raw registry entries.
     /// - Returns: Complete output, diagnostics and successful metrics.
     /// - Throws: Syntax, admission, runtime, quota, cancellation or original host errors.
-    public func renderWithDiagnosticsAndMetrics(_ template: LiquidTemplate, context: LiquidObject = [:],
+    @concurrent public func renderWithDiagnosticsAndMetrics(_ template: LiquidTemplate, context: LiquidObject = [:],
                        registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult {
         let execution = try await performExact(.parsed(template), context: context, registry: registry,
             syntaxMode: syntaxMode, recovering: true, measuring: true)
@@ -744,7 +744,7 @@ public struct LiquidEngine: Sendable {
     ///   - registry: Explicit exact-name partials with matching profiles.
     /// - Returns: Complete rendered output.
     /// - Throws: Profile, availability, runtime, quota or cancellation errors.
-    public func render(_ template: LiquidTemplate, environment: LiquidSystemEnvironment,
+    @concurrent public func render(_ template: LiquidTemplate, environment: LiquidSystemEnvironment,
                        registry: LiquidTemplateRegistry) async throws -> String {
         try Task.checkCancellation()
         guard template.extensionProfile.isClosedSystem else { throw LiquidSystemError.incompatibleProfile }
@@ -969,7 +969,7 @@ extension LiquidEngine {
     ///   - options: Composition, host roots, recovery policy and optional metrics.
     /// - Returns: Complete output, recovered diagnostics and requested metrics.
     /// - Throws: A structured Liquid failure, unchanged application error or cancellation.
-    public func renderReport(_ template: LiquidTemplate, context: LiquidObject = [:],
+    @concurrent public func renderReport(_ template: LiquidTemplate, context: LiquidObject = [:],
                              options: LiquidReportOptions = .init()) async throws -> LiquidRenderReport {
         try await renderReport(template, context: context, options: options,
                                observers: RenderObservers(origins: options.recordOrigins, reads: options.recordReads).active)
@@ -987,7 +987,7 @@ extension LiquidEngine {
     ///   counts the bytes written; diagnostics, metrics and origins as usual.
     /// - Throws: A structured Liquid failure with ``LiquidOperationFailure/bytesWritten``,
     ///   an unchanged application or sink error, or cancellation.
-    public func renderReport(_ template: LiquidTemplate, context: LiquidObject = [:],
+    @concurrent public func renderReport(_ template: LiquidTemplate, context: LiquidObject = [:],
                              options: LiquidReportOptions = .init(),
                              into sink: some LiquidOutputSink) async throws -> LiquidRenderReport {
         try await renderReport(template, context: context, options: options,
