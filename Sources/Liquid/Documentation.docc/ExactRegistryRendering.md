@@ -1,7 +1,8 @@
 # Render exact named content
 
-Use the required `registry:` argument with the four render families, accepting
-either a source root or a parsed ``LiquidTemplate``. All use the existing evaluator,
+Use the `.exactRegistry` composition of ``LiquidReportOptions``, or the plain
+`render(_:context:registry:syntaxMode:)` shortcut, with a parsed ``LiquidTemplate``.
+The older source-root and diagnostic/metrics registry methods are deprecated since 4.1. All use the existing evaluator,
 one runtime budget and immutable ``LiquidTemplateRegistry`` entry indexes.
 
 ```swift
@@ -11,9 +12,10 @@ let registry = try LiquidTemplateRegistry([
     .init("é", .raw("first")),
     .init("e\u{301}", .parsed(try LiquidTemplate("second")))
 ])
-let result = try await LiquidEngine().renderWithMetrics(
-    template: "{% include 'é' %}|{% render 'e\u{301}' %}", registry: registry)
-// result.output is "first|second".
+let root = try LiquidTemplate("{% include 'é' %}|{% render 'e\u{301}' %}")
+let report = try await LiquidEngine().renderReport(
+    root, options: .init(composition: .exactRegistry(registry), collectMetrics: true))
+// report.output is "first|second".
 ```
 
 ## Preparation before evaluation

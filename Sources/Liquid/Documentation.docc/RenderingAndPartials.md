@@ -43,8 +43,8 @@ render's cumulative budget. Host inputs are admitted once for the invocation. Sy
 errors, missing partials, invalid operations, and exhausted budgets throw.
 An operation returns one complete String after successful rendering.
 
-Hosts can provide ``LiquidTemplateNameResolver`` to the parsed-root
-`partialSources:` diagnostic APIs. The resolver maps a requested name to an
+Hosts can provide ``LiquidTemplateNameResolver`` with the `.lazySources`
+composition of ``LiquidReportOptions``. The resolver maps a requested name to an
 already supplied source name and defines the missing-name message. It cannot
 fetch sources or bypass admission. Applications remain responsible for any
 filesystem access, path policy and safe error presentation.

@@ -10,7 +10,7 @@ import shutil
 from pathlib import Path
 import subprocess
 import sys
-from ci import ROOT, environment, swift, source_snapshot, source_revision
+from ci import ROOT, KEEP_DEPRECATIONS_WARNINGS, environment, swift, source_snapshot, source_revision
 from safe_preparation_evidence import check as check_preparation
 
 PINS = {'spec': '84bf25e0edbca5f7e530574788b0f875ab331f50', 'ruby': '8e5f12483b86a01ec763041c7b240588e64c5058'}
@@ -51,7 +51,7 @@ def main():
                 raise RuntimeError('Wrong or dirty upstream ' + key)
         receipt['swift'] = run(swift() + ['--version'], 'swift-version').stdout.strip()
         receipt['ruby'] = run([ruby, '--version'], 'ruby-version').stdout.strip()
-        run(swift() + ['build', '-c', 'release', '--package-path', 'Tools/LiquidSpecAdapter', '-Xswiftc', '-warnings-as-errors'], 'adapter-build')
+        run(swift() + ['build', '-c', 'release', '--package-path', 'Tools/LiquidSpecAdapter', '-Xswiftc', '-warnings-as-errors', *KEEP_DEPRECATIONS_WARNINGS], 'adapter-build')
         binary_dir = run(swift() + ['build', '-c', 'release', '--package-path', 'Tools/LiquidSpecAdapter', '--show-bin-path'], 'adapter-location').stdout.strip().splitlines()[-1]
         binary = str(Path(binary_dir) / 'LiquidSpecJSONRPC')
         receipt['binarySHA256'] = hashlib.sha256(Path(binary).read_bytes()).hexdigest()

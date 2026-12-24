@@ -184,10 +184,9 @@ import Liquid
 let product = LiquidHostObject("product", properties: [
     LiquidHostProperty("title") { "A Swift guide" }
 ])
-let output = try await LiquidEngine().render(
-    template: "{{ product.title | escape }}", hostObjects: [product]
-)
-print(output) // A Swift guide
+let page = try LiquidTemplate("{{ product.title | escape }}")
+let report = try await LiquidEngine().renderReport(page, options: .init(hostObjects: [product]))
+print(report.output) // A Swift guide
 ```
 
 See [host properties](Documentation/HostObjects.md) for the supported operations,
@@ -247,16 +246,17 @@ Read the [inspection](Documentation/Inspection.md) and [dependency](Documentatio
 ```swift
 import Liquid
 
-let measured = try await LiquidEngine().renderWithMetrics(
-    template: "Hello, {{ name }}!", context: ["name": "Swift"]
+let greeting = try LiquidTemplate("Hello, {{ name }}!")
+let measured = try await LiquidEngine().renderReport(
+    greeting, context: ["name": "Swift"], options: .init(collectMetrics: true)
 )
 print(measured.output) // Hello, Swift!
-print(measured.metrics.outputBytes) // 13
+print(measured.metrics?.outputBytes ?? 0) // 13
 ```
 
 Metrics report monotonic elapsed durations and charged operation counts. Parsed
-calls omit parse duration. Ordinary rendering collects no timing; the measured
-APIs share its execution and error behavior. Logical quotas are not process-memory
+calls omit parse duration. Ordinary rendering collects no timing; a report with
+`collectMetrics` shares its execution and error behavior. Logical quotas are not process-memory
 or wall-clock guarantees. See [metrics](Documentation/Metrics.md) and
 [errors and recovery](Documentation/Errors.md).
 

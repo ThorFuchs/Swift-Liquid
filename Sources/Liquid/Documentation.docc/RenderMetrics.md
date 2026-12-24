@@ -4,21 +4,23 @@ Measure one invocation without changing its rendering or failure policy.
 
 ## Overview
 
-The 1.2 API ``LiquidEngine`` provides `renderWithMetrics` and
-`renderWithDiagnosticsAndMetrics`, each accepting source or parsed templates.
-Both return ``LiquidMeasuredRenderResult`` with output, diagnostics and immutable
-``LiquidRenderMetrics``. The diagnostic method alone recovers eligible failures;
-syntax, invalid values, quotas, cancellation and unexpected host errors still throw.
-Failed invocations return no metrics.
+Pass `collectMetrics: true` in ``LiquidReportOptions`` to
+``LiquidEngine/renderReport(_:context:options:)``. The report then carries immutable
+``LiquidRenderMetrics``; with the `.recover` policy it also recovers eligible failures,
+while syntax, invalid values, quotas, cancellation and unexpected host errors still
+throw. Failed invocations return no metrics.
 
 ```swift
-let engine = LiquidEngine()
-let result = try await engine.renderWithMetrics(
-    template: "Hello, {{ name }}!", context: ["name": "Swift"]
+let greeting = try LiquidTemplate("Hello, {{ name }}!")
+let report = try await LiquidEngine().renderReport(
+    greeting, context: ["name": "Swift"], options: .init(collectMetrics: true)
 )
-print(result.output)
-print(result.metrics.totalDuration)
+print(report.output)
+print(report.metrics?.totalDuration as Any)
 ```
+
+The 1.2 methods `renderWithMetrics` and `renderWithDiagnosticsAndMetrics`, which
+return ``LiquidMeasuredRenderResult``, are deprecated since 4.1 and removed in 5.0.
 
 Total duration uses a monotonic clock through final output admission and includes
 host suspension. Source-map calls report parsing time for the root; selected

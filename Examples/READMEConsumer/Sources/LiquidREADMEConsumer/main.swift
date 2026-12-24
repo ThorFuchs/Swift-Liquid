@@ -45,10 +45,9 @@ struct LiquidREADMEConsumer {
             let product = LiquidHostObject("product", properties: [
                 LiquidHostProperty("title") { "A Swift guide" }
             ])
-            let output = try await LiquidEngine().render(
-                template: "{{ product.title | escape }}", hostObjects: [product]
-            )
-            print(output) // A Swift guide
+            let page = try LiquidTemplate("{{ product.title | escape }}")
+            let report = try await LiquidEngine().renderReport(page, options: .init(hostObjects: [product]))
+            print(report.output) // A Swift guide
         }
 
         do {
@@ -80,11 +79,12 @@ struct LiquidREADMEConsumer {
         }
 
         do {
-            let measured = try await LiquidEngine().renderWithMetrics(
-                template: "Hello, {{ name }}!", context: ["name": "Swift"]
+            let greeting = try LiquidTemplate("Hello, {{ name }}!")
+            let measured = try await LiquidEngine().renderReport(
+                greeting, context: ["name": "Swift"], options: .init(collectMetrics: true)
             )
             print(measured.output) // Hello, Swift!
-            print(measured.metrics.outputBytes) // 13
+            print(measured.metrics?.outputBytes ?? 0) // 13
         }
     }
 }

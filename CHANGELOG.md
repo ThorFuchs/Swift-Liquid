@@ -56,6 +56,18 @@
   `renderLocatingFailures` and `renderReport` entry point runs on the global concurrent executor,
   as it already did because the package does not enable `NonisolatedNonsendingByDefault`. The
   attribute keeps that behaviour when the feature becomes the default; callback types change in 5.0.
+- One complete render entry point (#90, deprecations only): `renderReport(_:context:options:)`
+  with `LiquidReportOptions` covers every combination of partials (`.parsed`, `.lazySources`,
+  `.exactRegistry`), host objects, recovery (`policy: .recover`), metrics (`collectMetrics`),
+  output origins and read sets. Three plain shortcuts that return a `String` stay:
+  `render(template:context:templates:syntaxMode:)`, `render(_:context:templates:)` and
+  `render(_:context:registry:syntaxMode:)`, plus the closed-system `render(_:environment:registry:)`.
+  The other 22 overloads (`renderWithDiagnostics`, `renderWithMetrics`,
+  `renderWithDiagnosticsAndMetrics`, `renderLocatingFailures`, the host-object and
+  source-resolver `render` variants and the source-root registry `render`) are deprecated with a
+  message naming the `renderReport` options to use; they keep working and are removed in 5.0.
+  Migration: a report's diagnostics are `LiquidIssue` values and a known terminal failure is a
+  `LiquidOperationFailure`; source roots are parsed first with `LiquidTemplate(_:syntaxMode:)`.
 
 ## 4.0.3 (unreleased; prepared on `d18b879`)
 
