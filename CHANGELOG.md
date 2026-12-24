@@ -12,6 +12,14 @@
   `boolValue`, `arrayValue`, `objectValue` and `isNull`. Accessors never coerce between
   Liquid types; a missing or mistyped argument throws `LiquidFilterFailure`, so diagnostic
   rendering recovers it like any other filter failure.
+- Public, composable extension profiles (#106, additive): `LiquidExtensionProfile(name:filters:replacingStandardFilters:)`,
+  `combining(_:)`, `contains(_:)`, `componentNames`, `filterNames` and `replacedStandardFilters`. Profile
+  filters apply only to templates parsed with the profile; collisions fail when combining or when a
+  render starts, never silently. `closedSystemV1` is a combinable component, and closed-system
+  rendering requires `contains(.closedSystemV1)`.
+- Replacing standard filters by name (#87, additive): `LiquidEngine(filters:replacingStandardFilters:...)`
+  and the profile parameter of the same name. Unlisted standard names stay rejected; only the written
+  spelling is replaced, so `h` stays standard when `escape` is replaced.
 
 ## 4.0.3 (unreleased; prepared on `d18b879`)
 

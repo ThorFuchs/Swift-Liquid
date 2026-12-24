@@ -442,7 +442,7 @@ extension SPAssemblyContext {
                 pending.append(left)
                 pending.append(right)
             case .systemAccess(let value, _):
-                guard extensionProfile == .closedSystemV1 else { throw SPFailure.invalidOwnership }
+                guard extensionProfile.isClosedSystem else { throw SPFailure.invalidOwnership }
                 pending.append(value)
             case .literal, .variable:
                 break

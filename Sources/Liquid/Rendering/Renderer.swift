@@ -105,6 +105,8 @@ internal final class Renderer {
     internal let autoEscapeEnabled: Bool
 
     internal let customFilters: [ScalarKey: LiquidFilter]
+    /// Standard filter spellings that a filter in `customFilters` replaces (ADR 0004).
+    internal let replacedStandardFilters: Set<ScalarKey>
     internal let systemContextEnabled: Bool
     internal let hostContextEnabled: Bool
     internal var boxedStringContextEnabled = false
@@ -133,6 +135,7 @@ internal final class Renderer {
 
     internal init(configuration: RendererConfiguration = .default, limits: LiquidLimits = .default,
                   recoveryEnabled: Bool = false, locateFailures: Bool = false, referenceTime: Date = Date(), filters: [ScalarKey: LiquidFilter] = [:],
+                  replacedStandardFilters: Set<ScalarKey> = [],
                   systemContextEnabled: Bool = false, hostContextEnabled: Bool = false, reportMode: Bool = false) {
         self.referenceTime = referenceTime
         self.recoveryEnabled = recoveryEnabled
@@ -143,6 +146,7 @@ internal final class Renderer {
         self.configuration = configuration
         self.autoEscapeEnabled = configuration.autoEscape
         self.customFilters = filters
+        self.replacedStandardFilters = replacedStandardFilters
         self.systemContextEnabled = systemContextEnabled
         self.hostContextEnabled = hostContextEnabled
         self.templateLoader = nil
