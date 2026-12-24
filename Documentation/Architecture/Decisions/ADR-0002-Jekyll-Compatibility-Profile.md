@@ -12,6 +12,52 @@
 - Changes the contributor invariants "one public library product" and the
   dependency allow-list of ADR 0001.
 
+## Amendments
+
+**2026-12-23 (maintainer decisions), recorded on 2026-12-24.**
+
+- **Package trait.** `LiquidJekyll` stays in this repository and is gated by a package
+  trait, `Jekyll`, that is off by default. The Swift-GFM and Swift-Highlight package
+  dependencies and the `LiquidJekyll` target's product dependencies use
+  `condition: .when(traits: ["Jekyll"])`. A consumer of `Liquid` alone does not resolve
+  Swift-GFM or Swift-Highlight, so its `Package.resolved` and its Swift-JSON major
+  (1 or 2) are unchanged. This replaces the "consumers never compile" guarantee of
+  decision 2 with the stronger "consumers never resolve".
+- **Public extension API.** Decision 1 is amended by [ADR 0004](ADR-0004-Public-Extension-API.md):
+  `LiquidJekyll` uses the public 4.1 extension API, not `package` hooks. The profile ships
+  in 4.2.
+- **Shared building blocks live upstream.** The header-ID rule is Swift-GFM's
+  `MarkdownHeadingIDStyle.commonMarkGhPages` and the scope → Rouge class table is
+  Swift-Highlight's `HighlightClassScheme.rouge`, so Markdown consumers can use them
+  without Liquid. `LiquidJekyll` exposes neither as its own API; it pins the Jekyll
+  reference with fixtures. This needs Swift-GFM and Swift-Highlight releases that contain
+  them. Swift-Highlight 1.15.1 already admits Swift-JSON 2.
+
+**2026-12-24: reference lane facts (WP10).** The lane in `Tools/JekyllReference`
+(`Scripts/ci.py --lane jekyll-reference`) renders 172 cases in two locked Ruby
+environments; the fixtures are in `Tests/LiquidJekyllTests/Fixtures`:
+
+| Environment | Jekyll | Liquid | Rouge | Markdown |
+| --- | --- | --- | --- | --- |
+| `jekyll-4.4.1` (tags and filters) | 4.4.1 | 4.0.4 | 4.7.0 | kramdown 2.6.1 |
+| `github-pages-233` (`markdownify`, GitHub Pages delta) | 3.10.0 | 4.0.4 | 3.30.0 | commonmarker 0.23.12 |
+
+- jekyll-commonmark-ghpages 0.5.1 requires Jekyll 3, so the `markdownify` reference of
+  decision 5 comes from the `github-pages-233` environment with the configuration pages-gem
+  applies for `markdown: GFM`: extensions `table`, `strikethrough`, `autolink`,
+  `tagfilter` and options `unsafe`, `footnotes`.
+- commonmarker 0.23.12 wraps cmark-gfm, but `CommonMarkGhPages` writes HTML with
+  commonmarker's Ruby `HtmlRenderer`, not cmark-gfm's C renderer. `LiquidJekyll` therefore
+  writes HTML from the Swift-GFM syntax tree and matches that renderer, including its
+  quirks: header IDs come from the rendered inner HTML (`&amp;` gives `amp`), and a code
+  block without a known Rouge lexer has no newline after `</pre>`.
+- Under `CommonMarkGhPages`, `{% highlight %}` output has its newlines replaced by
+  `<br data-jekyll-commonmark-ghpages>`, which only a later Markdown conversion turns back
+  into newlines. The profile follows Jekyll 4.4.1 here; the fixtures record the delta.
+- Jekyll 3.10 lacks `find`, `find_exp` and the `number_of_words` modes, and its
+  `where_exp` does not accept `and`/`or`. These are recorded in the manifest's
+  `githubPagesDelta`, not counted as profile failures.
+
 ## Context
 
 Jekyll sites, including GitHub Pages, use Liquid with tags and filters that Jekyll
