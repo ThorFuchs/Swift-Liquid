@@ -123,6 +123,12 @@ internal final class Renderer {
     internal var templatePathStack: [String]
     internal var diagnosticTemplateNameStack: [String] = []
     internal var parsedPartialSources: [String: ASTNode] = [:]
+    /// Syntax mode and profile of the rendered template, reported to filters
+    /// through `LiquidFilterContext` and used for the expressions they prepare.
+    internal var filterSyntaxMode: LiquidSyntaxMode = .lax
+    internal var filterProfile: LiquidExtensionProfile = .standard
+    /// Expressions prepared by context filters during this render, by kind and source.
+    internal var preparedFilterExpressions: [String: LiquidExpression] = [:]
     /// Records output origins for a report; nil on every other render. Its
     /// hooks live on the async path only (`// sync:` lines drop them).
     internal var origins: OriginRecorder?

@@ -57,6 +57,7 @@ internal indirect enum ASTNode: Sendable {
     case `break`
     case `continue`
     case ifchanged([ASTNode])
+    case customTag(CustomTagNode)
 
     var children: [ASTNode] {
         switch self {
@@ -66,6 +67,7 @@ internal indirect enum ASTNode: Sendable {
         case .case(_, let branches, _): return branches.flatMap(\.body)
         case .for(_, _, let body, let fallback, _): return body + (fallback ?? [])
         case .tablerow(_, _, let body, _), .capture(_, let body, _): return body
+        case .customTag(let tag): return tag.body ?? []
         default: return []
         }
     }
@@ -81,6 +83,7 @@ internal indirect enum ASTNode: Sendable {
         case .cycle(let group, let values, _): return values + (group.map { [$0] } ?? [])
         case .include(_, let reference, let values, _, _, _):
             return [reference] + (values.map { Array($0.storage.values) + [$0.withExpression, $0.forExpression].compactMap { $0 } } ?? [])
+        case .customTag(let tag): return tag.expressions
         default: return []
         }
     }
@@ -291,7 +294,42 @@ extension ASTNode {
         switch self {
         case .output(_, let location), .echo(_, let location), .assign(_, _, let location), .if(_, _, _, _, let location), .unless(_, _, _, let location): return location
         case .for(_, _, _, _, let params): return params.renderLocation
+        case .customTag(let tag): return tag.location
         default: return nil
         }
+    }
+}
+
+/// A parsed application tag (ADR 0004). Immutable; the definition carries the callback.
+internal final class CustomTagNode: Sendable {
+    let definition: LiquidTagDefinition
+    let markup: String
+    let arguments: [LiquidExpression]
+    let namedArguments: [(name: String, value: LiquidExpression)]
+    /// The partial reference of `.partialReference` markup.
+    let partial: LiquidExpression?
+    /// A partial reference with `{{ }}` interpolation, as text and output nodes.
+    let partialTemplate: [ASTNode]?
+    let body: [ASTNode]?
+    let rawBody: String?
+    let location: RenderLocation?
+
+    init(definition: LiquidTagDefinition, markup: String, arguments: [LiquidExpression] = [],
+         namedArguments: [(name: String, value: LiquidExpression)] = [], partial: LiquidExpression? = nil,
+         partialTemplate: [ASTNode]? = nil, body: [ASTNode]? = nil, rawBody: String? = nil, location: RenderLocation? = nil) {
+        self.definition = definition
+        self.markup = markup
+        self.arguments = arguments
+        self.namedArguments = namedArguments
+        self.partial = partial
+        self.partialTemplate = partialTemplate
+        self.body = body
+        self.rawBody = rawBody
+        self.location = location
+    }
+
+    var expressions: [LiquidExpression] {
+        arguments + namedArguments.map(\.value) + (partial.map { [$0] } ?? [])
+            + (partialTemplate ?? []).flatMap(\.expressions)
     }
 }

@@ -465,6 +465,7 @@ struct SOFrameTape {
     // The source-owned structural scan is the sole tape-minting authority.
     static func nativeFraming(admission: SONativeSourceAdmission, name: String,
                               diagnosticIdentity: DiagnosticSourceIdentity = .anonymous, limits: LiquidLimits,
+                              interpolatingTags: Set<String> = [],
                               budget: inout SPBudget) throws -> SOFrameTape {
         var cursor = try SONativeCursor(admission, name: name, diagnosticIdentity: diagnosticIdentity,
                                         limits: limits, budget: &budget)
@@ -1580,6 +1581,9 @@ struct SOFrameTape {
                 var bodyEnd: Int?
                 var rightTrim = false
                 let isLiquid = tag?.word == "liquid"
+                // Application tags with a partial reference (ADR 0004) may hold one
+                // `{{ … }}` interpolation, as Jekyll's include does.
+                let interpolates = !isOutput && !interpolatingTags.isEmpty && tag.map { interpolatingTags.contains($0.word) } == true
                 var inlineLine = false, atLineStart = false, liquidComments = 0
                 var previousClosedQuote = false
                 var possibleTerminalStrayQuote = false
@@ -1701,6 +1705,19 @@ struct SOFrameTape {
                             if byte == 39 || byte == 34 {
                                 possibleTerminalStrayQuote = isOutput && previousClosedQuote
                                 quote = (position, byte)
+                            } else if interpolates && pair(position, 123, 123) {
+                                try cursor.advance(); try cursor.advance()
+                                while cursor.current != nil, !pair(cursor.position, 125, 125) {
+                                    if pair(cursor.position, 37, 125) || pair(cursor.position, 123, 123) {
+                                        throw SPFailure.syntax("Unterminated interpolation in tag markup", position)
+                                    }
+                                    try cursor.advance()
+                                }
+                                guard cursor.current != nil else {
+                                    throw SPFailure.syntax("Unterminated interpolation in tag markup", position)
+                                }
+                                try cursor.advance(); try cursor.advance()
+                                continue
                             } else if pair(position, 123, 123) || pair(position, 123, 37) {
                                 throw SPFailure.syntax("Ambiguous nested opener", position)
                             }

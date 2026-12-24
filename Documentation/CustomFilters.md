@@ -123,6 +123,62 @@ relate to the input: `.passthrough` (the input unchanged) or
 Declarations have no effect on rendering. See
 [report rendering](ReportRendering.md#output-origins).
 
+## Filter context
+
+A filter created with `LiquidFilter(contextual:origin:body:)` receives typed arguments and
+a `LiquidFilterContext` for the call. The context reads the template scope, names the
+template being rendered and evaluates Liquid expressions given as strings, such as the
+condition of a `where_exp`-style filter:
+
+```swift
+let whereExp = LiquidFilter(contextual: "where_exp") { input, arguments, context in
+    let name = try arguments.string(0)
+    let condition = try context.prepareCondition(try arguments.string(1))
+    var kept: [LiquidValue] = []
+    for item in input.arrayValue ?? [] {
+        if try await context.evaluate(condition, binding: [name: item]) == .bool(true) {
+            kept.append(item)
+        }
+    }
+    return .array(kept)
+}
+// {{ books | where_exp: "book", "book.year >= minimum and book.tags contains 'swift'" }}
+```
+
+- `value(at:)` reads a `LiquidFieldPath` (or a root name plus keys) as `{{ path }}` would,
+  through the same value bridge and budget as arguments. A missing value is `.null`; a
+  path with a dynamic step is refused.
+- `prepareExpression(_:)` takes what would appear inside `{{ }}`, filters included;
+  `prepareCondition(_:)` takes what would appear in `{% if %}` and evaluates to `.bool`.
+  Both parse with the template's syntax mode and profile, once per render for each
+  source text. Anything that is not exactly one expression or condition, including text
+  that would close the wrapping tag, throws `LiquidFilterFailure`.
+- `evaluate(_:binding:)` evaluates with the bindings shadowing scope variables for that
+  evaluation only. Evaluation shares the render budget and cancellation and cannot
+  change the scope. Inspection does not see these expressions.
+- `templateName` is the current partial, or the root's name when it has one;
+  `referenceTime`, `limits`, `syntaxMode` and `extensionProfile` describe the render.
+- `isRecordingOrigins`, `inputOrigin` and `argumentOrigins` (positional then named) expose
+  recorded origins; `LiquidFilter.resolving(contextual:body:)` returns a
+  `LiquidFilterResult` with a declared origin.
+
+The context is not `Sendable` and is valid only during the call: using it afterwards
+throws. Filters without context keep the plain initializers and pay nothing for it.
+
+## Opt-in JSON filter
+
+`json` is not a standard filter. `LiquidFilter.json(named:indentation:)` provides one
+shared implementation built on Swift-JSON, so consumers do not each write their own:
+
+```swift
+let engine = try LiquidEngine(filters: [.json(named: "jsonify")])
+// {{ page | jsonify }}  ->  {"title":"Hello","tags":["a","b"]}
+```
+
+Objects keep their key order, integers are written as integers and decimals in their
+shortest form (ADR-0003), and `indentation` (0 through 8 spaces) writes indented JSON.
+The filter takes no arguments.
+
 ## Failures and cancellation
 
 Throw `LiquidFilterFailure(message)` for an application filter failure that may

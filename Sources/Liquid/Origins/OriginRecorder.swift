@@ -57,6 +57,18 @@ internal indirect enum ValueOrigin {
         return .candidates(origins)
     }
 
+    /// This origin as a filter sees it; inexact origins become `.unknown`.
+    var declared: LiquidValueOrigin {
+        switch self {
+        case .none: return .none
+        case .path(let path): return .path(path)
+        case .derived(let paths, let complete): return complete ? .derived(paths) : .unknown
+        case .elements(let elements): return .elements(elements.map(\.declared))
+        case .candidates: return .derived(paths)
+        case .captured, .unknown: return .unknown
+        }
+    }
+
     init(_ declared: LiquidValueOrigin) {
         switch declared {
         case .none: self = .none
@@ -178,6 +190,8 @@ internal final class OriginRecorder {
     var recoveredFailure = false
     /// Set by a resolving custom filter for the result just returned.
     var customFilterOrigin: LiquidValueOrigin?
+    /// The origin of the value entering the filter about to run in a tracked chain.
+    var filterInputOrigin: ValueOrigin?
     /// Partial call sites from the root inward.
     var callSites: [LiquidSourceRange] = []
     private var loops: [Loop] = []
@@ -511,11 +525,23 @@ extension Renderer {
         var origin = pureOrigin(base)
         for filter in filters {
             recorder.customFilterOrigin = nil
+            recorder.filterInputOrigin = origin
             let result = try await applyFilterFast(filter, to: value)
+            recorder.filterInputOrigin = nil
             origin = filterOrigin(filter, input: value, inputOrigin: origin, output: result, recorder)
             value = result
         }
         return (value, origin)
+    }
+
+    /// Origins handed to a context filter: its input (unknown outside a tracked
+    /// chain) and its arguments, positional then named. Nil while not recording.
+    func filterContextOrigins(_ filter: Filter) -> (input: LiquidValueOrigin, arguments: [LiquidValueOrigin])? {
+        guard let recorder = origins else { return nil }
+        let input = recorder.filterInputOrigin?.declared ?? .unknown
+        recorder.filterInputOrigin = nil
+        let arguments = filter.arguments.map { pureOrigin($0).declared } + filter.namedArguments.map { pureOrigin($0.value).declared }
+        return (input, arguments)
     }
 
     // MARK: Origins of expressions
