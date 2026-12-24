@@ -1,6 +1,19 @@
 # Changelog
 
-## Unreleased
+## Unreleased (4.1)
+
+- Record [ADR 0004](Documentation/Architecture/Decisions/ADR-0004-Public-Extension-API.md),
+  the public extension API for 4.1: composable extension profiles, filter context, typed
+  filter arguments, explicit replacement of standard filters and custom tags (#85 to #88, #106).
+- Typed filter arguments (#88, additive): `LiquidFilterArguments` wraps the positional and
+  named arguments a filter receives and reads them with `string(_:)`, `int(_:)`,
+  `double(_:)`, `bool(_:)`, their `default:` variants, named variants and
+  `rejectUnknownNamed(_:)`. `LiquidValue` gains `stringValue`, `int64Value`, `doubleValue`,
+  `boolValue`, `arrayValue`, `objectValue` and `isNull`. Accessors never coerce between
+  Liquid types; a missing or mistyped argument throws `LiquidFilterFailure`, so diagnostic
+  rendering recovers it like any other filter failure.
+
+## 4.0.3 (unreleased; prepared on `d18b879`)
 
 - New: `LiquidEngine.inspectFieldReads` reports every read expression of a
   template with its path, UTF-8 source range, role and binding (input, local,

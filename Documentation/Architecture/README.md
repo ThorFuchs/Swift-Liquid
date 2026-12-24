@@ -7,7 +7,9 @@ dependency. [ADR 0002](Decisions/ADR-0002-Jekyll-Compatibility-Profile.md) adds 
 `LiquidJekyll` library product with Swift-GFM and Swift-Highlight in 4.1 (decision D10). The
 [4.0 work packages](Decisions/Swift-Liquid-4.0-Work-Packages.md) plan both, together with
 WebAssembly qualification under [ADR 0003](Decisions/ADR-0003-Platform-Independent-Integer-Domain.md)
-(a 64-bit integer domain on every platform). The adaptation starts from
+(a 64-bit integer domain on every platform).
+[ADR 0004](Decisions/ADR-0004-Public-Extension-API.md) defines the public extension API of 4.1:
+composable extension profiles, filter context, typed filter arguments and custom tags. The adaptation starts from
 RhoeLiquid commit `9e52492671bc31741932811fe689a86fed76be69`; the extraction
 manifest records source paths and original file hashes.
 
