@@ -27,9 +27,24 @@ public struct LiquidRenderResult: Sendable {
     /// Recovered runtime failures. A nonempty collection is not an error-free render.
     public let diagnostics: [LiquidDiagnostic]
     internal let reportIssues: [LiquidIssue]
-    internal let origins: LiquidOriginMap?
+    /// Set only when a report render had observers; boxed so plain renders
+    /// carry one nil reference instead of the observer results.
+    internal let observed: ObservedRender?
+    internal var origins: LiquidOriginMap? { observed?.origins }
+    internal var reads: LiquidReadSet? { observed?.reads }
+    internal var outputByteCount: Int { observed?.outputByteCount ?? output.utf8.count }
     internal init(output: String, diagnostics: [LiquidDiagnostic], reportIssues: [LiquidIssue] = [],
-                  origins: LiquidOriginMap? = nil) {
-        self.output = output; self.diagnostics = diagnostics; self.reportIssues = reportIssues; self.origins = origins
+                  observed: ObservedRender? = nil) {
+        self.output = output; self.diagnostics = diagnostics; self.reportIssues = reportIssues; self.observed = observed
+    }
+}
+
+/// What observers of one report render produced.
+internal final class ObservedRender: Sendable {
+    let origins: LiquidOriginMap?
+    let reads: LiquidReadSet?
+    let outputByteCount: Int
+    init(origins: LiquidOriginMap?, reads: LiquidReadSet?, outputByteCount: Int) {
+        self.origins = origins; self.reads = reads; self.outputByteCount = outputByteCount
     }
 }

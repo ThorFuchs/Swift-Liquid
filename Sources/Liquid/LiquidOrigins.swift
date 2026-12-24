@@ -150,3 +150,72 @@ public struct LiquidFilterResult: Sendable {
         self.origin = origin
     }
 }
+
+// MARK: - Read sets
+
+/// Requests a read set for one report render: what the render looked at, for
+/// incremental builds that re-render only pages whose inputs changed.
+public struct LiquidReadRecording: Sendable {
+    /// Paths kept across all sets; past it the read set is marked truncated.
+    public let maxPaths: Int
+
+    /// Creates a read-set request.
+    /// - Parameter maxPaths: Paths kept across all sets, at least 1.
+    public init(maxPaths: Int = 100_000) {
+        self.maxPaths = max(1, maxPaths)
+    }
+}
+
+/// An input the engine could not see into.
+public enum LiquidOpaqueRead: Sendable, Hashable {
+    /// A custom filter that declared no origin; its own reads are unknown.
+    case filter(String)
+    /// A host object, read at or below this root.
+    case hostValue(LiquidFieldPath)
+}
+
+/// What a render read. Paths are resolved like output origins: `post.title`
+/// inside a loop is `collections.posts[1].title`.
+///
+/// A host re-renders when a value at or under a path in ``values`` changes,
+/// when the members or order of a collection in ``enumerations`` change, when a
+/// path in ``missing`` appears, when a listed partial or layout changes, when
+/// the reference time matters, or when ``opaque`` is nonempty or the set is
+/// truncated. Filters that look at every element (`sort`, `where`, `map`)
+/// record the whole collection as a value.
+public struct LiquidReadSet: Sendable, Equatable {
+    /// Paths whose whole value was used: output, conditions, filter inputs.
+    public let values: Set<LiquidFieldPath>
+    /// Collections whose length, order or keys were used (`for`, `tablerow`, `size`).
+    public let enumerations: Set<LiquidFieldPath>
+    /// Paths that were looked up and did not exist.
+    public let missing: Set<LiquidFieldPath>
+    /// Stored names of the partials the render loaded.
+    public let partials: Set<String>
+    /// Layouts the render used; filled by profiles with layouts, empty otherwise.
+    public let layouts: Set<String>
+    /// Whether the render read the reference time (`"now"` or `"today"` with `date`).
+    public let readsReferenceTime: Bool
+    /// Inputs the engine could not see into.
+    public let opaque: Set<LiquidOpaqueRead>
+    /// True when ``LiquidReadRecording/maxPaths`` was reached.
+    public let isTruncated: Bool
+
+    /// Creates a read set.
+    /// - Parameters:
+    ///   - values: Paths whose whole value was used.
+    ///   - enumerations: Collections whose length, order or keys were used.
+    ///   - missing: Paths looked up that did not exist.
+    ///   - partials: Stored names of loaded partials.
+    ///   - layouts: Layouts used.
+    ///   - readsReferenceTime: Whether the reference time was read.
+    ///   - opaque: Inputs the engine could not see into.
+    ///   - isTruncated: Whether the path limit was reached.
+    public init(values: Set<LiquidFieldPath> = [], enumerations: Set<LiquidFieldPath> = [],
+                missing: Set<LiquidFieldPath> = [], partials: Set<String> = [], layouts: Set<String> = [],
+                readsReferenceTime: Bool = false, opaque: Set<LiquidOpaqueRead> = [], isTruncated: Bool = false) {
+        self.values = values; self.enumerations = enumerations; self.missing = missing
+        self.partials = partials; self.layouts = layouts; self.readsReferenceTime = readsReferenceTime
+        self.opaque = opaque; self.isTruncated = isTruncated
+    }
+}
