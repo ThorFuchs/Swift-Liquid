@@ -112,6 +112,17 @@ without a check for filters that apply their own coercion. `LiquidValue` offers 
 case checks as `stringValue`, `int64Value`, `doubleValue`, `boolValue`, `arrayValue`,
 `objectValue` and `isNull`.
 
+## Output origins
+
+When a report records output origins, a filter created with `LiquidFilter(_:body:)`
+reports its result as unknown. `LiquidFilter(_:origin:body:)` declares how results
+relate to the input: `.passthrough` (the input unchanged) or
+`.derivedFromArguments` (computed from the input and every argument).
+`LiquidFilter.resolving(_:body:)` returns a `LiquidFilterResult` whose
+`LiquidValueOrigin` names the exact source, such as the entry a lookup filter found.
+Declarations have no effect on rendering. See
+[report rendering](ReportRendering.md#output-origins).
+
 ## Failures and cancellation
 
 Throw `LiquidFilterFailure(message)` for an application filter failure that may

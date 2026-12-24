@@ -157,6 +157,8 @@ private func renderGoldenFixture(_ fixture: GoldenCase) async throws {
             }
             guard case .rendering? = failure else { Issue.record("Expected a runtime failure from the raising API"); return }
         }
+        try await expectOriginRecordingKeepsOutput(source, context: context, templates: templates, syntaxMode: syntaxMode,
+                                                   fixture: fixture.testDescription)
         if let expected = fixture.string("result") { #expect(actual.utf8.elementsEqual(expected.utf8), "Actual: \(actual.debugDescription); expected: \(expected.debugDescription)") }
         else if case .array(let results) = fixture.object["results"] {
             #expect(results.contains { value in
@@ -166,4 +168,59 @@ private func renderGoldenFixture(_ fixture: GoldenCase) async throws {
         }
         else { Issue.record("Fixture has no expected output") }
     }
+}
+
+@Test("Field reads are located in every golden template")
+func goldenFieldReadsAreLocated() throws {
+    var total = 0
+    var unlocated: [String] = []
+    for index in GoldenFixtures.caseIndices {
+        let fixture = try GoldenFixtures.fixture(at: index)
+        guard fixture.object["invalid"] != .bool(true), let source = fixture.string("template") else { continue }
+        let syntaxMode: LiquidSyntaxMode
+        if case .array(let tags) = fixture.object["tags"], tags.contains("strict2") { syntaxMode = .strict2 }
+        else if case .array(let tags) = fixture.object["tags"], tags.contains("strict") { syntaxMode = .strict }
+        else { syntaxMode = .lax }
+        guard let result = try? LiquidEngine().inspectFieldReads(template: source, syntaxMode: syntaxMode) else { continue }
+        let bytes = Array(source.utf8)
+        for read in result.reads {
+            total += 1
+            guard let range = read.range else {
+                unlocated.append("\(fixture.testDescription): \(read.path)")
+                continue
+            }
+            let spelled = String(decoding: bytes[range.utf8], as: UTF8.self)
+            #expect(spelled.hasPrefix(read.path.root), "\(fixture.testDescription): \(spelled) vs \(read.path)")
+        }
+    }
+    #expect(total > 900)
+    #expect(unlocated.isEmpty, "\(unlocated.count) of \(total) reads unlocated: \(unlocated.prefix(30))")
+}
+
+/// Recording output origins must not change a single output byte, and its map
+/// must cover the output exactly.
+private func expectOriginRecordingKeepsOutput(_ source: String, context: LiquidObject, templates: [String: String],
+                                              syntaxMode: LiquidSyntaxMode, fixture: String) async throws {
+    let template = try LiquidTemplate(source, syntaxMode: syntaxMode)
+    let composition: LiquidComposition = templates.isEmpty ? .none : .lazySources(templates, resolver: nil)
+    let plain: String?
+    do {
+        plain = try await LiquidEngine().renderReport(template, context: context,
+                                                      options: .init(composition: composition, policy: .recover)).output
+    } catch is CancellationError { throw CancellationError() } catch { plain = nil }
+    let recorded: LiquidRenderReport?
+    do {
+        recorded = try await LiquidEngine().renderReport(template, context: context,
+            options: .init(composition: composition, policy: .recover, recordOrigins: LiquidOriginRecording()))
+    } catch is CancellationError { throw CancellationError() } catch { recorded = nil }
+    #expect((plain == nil) == (recorded == nil), "\(fixture): recording changed whether the report succeeds")
+    guard let plain, let recorded else { return }
+    #expect(recorded.output.utf8.elementsEqual(plain.utf8), "\(fixture): recording changed the output")
+    let map = try #require(recorded.origins)
+    var offset = 0
+    for segment in map.segments {
+        #expect(segment.output.lowerBound == offset && !segment.output.isEmpty, "\(fixture): segments must be gapless")
+        offset = segment.output.upperBound
+    }
+    #expect(offset == recorded.output.utf8.count, "\(fixture): segments must cover the output")
 }

@@ -8,7 +8,11 @@
 public struct LiquidFilter: Sendable {
     /// The exact, case-sensitive name used in a template's filter pipeline.
     public let name: String
-    internal let body: @Sendable (LiquidValue, [LiquidValue], LiquidObject) async throws -> LiquidValue
+    internal let resolve: @Sendable (LiquidValue, [LiquidValue], LiquidObject) async throws -> LiquidFilterResult
+    /// How the result relates to its inputs when the filter itself declares nothing.
+    internal let originBehavior: LiquidFilterOriginBehavior
+    /// True when `resolve` declares an origin with each result.
+    internal let declaresOrigins: Bool
 
     /// Creates a filter. Names and collisions are validated by the engine initializer.
     /// - Parameters:
@@ -17,8 +21,41 @@ public struct LiquidFilter: Sendable {
     ///     Throw `LiquidFilterFailure` for an explicitly recoverable filter failure.
     public init(_ name: String,
                 body: @escaping @Sendable (LiquidValue, [LiquidValue], LiquidObject) async throws -> LiquidValue) {
+        self.init(name, origin: .unknown, body: body)
+    }
+
+    /// Creates a filter whose results relate to its input in a declared way.
+    /// - Parameters:
+    ///   - name: One filter identifier; standard names and aliases are protected.
+    ///   - origin: How results relate to the input and arguments when output
+    ///     origins are recorded.
+    ///   - body: Input, positional arguments, and named arguments in source order.
+    ///     Throw `LiquidFilterFailure` for an explicitly recoverable filter failure.
+    public init(_ name: String, origin: LiquidFilterOriginBehavior,
+                body: @escaping @Sendable (LiquidValue, [LiquidValue], LiquidObject) async throws -> LiquidValue) {
         self.name = name
-        self.body = body
+        self.resolve = { LiquidFilterResult(try await body($0, $1, $2)) }
+        self.originBehavior = origin
+        self.declaresOrigins = false
+    }
+
+    /// Creates a filter that declares where each result came from, such as a
+    /// lookup filter returning an entry of another input collection.
+    /// - Parameters:
+    ///   - name: One filter identifier; standard names and aliases are protected.
+    ///   - body: Input, positional arguments, and named arguments in source
+    ///     order; returns the value and its origin. Throw `LiquidFilterFailure`
+    ///     for an explicitly recoverable filter failure.
+    public static func resolving(_ name: String,
+                                 body: @escaping @Sendable (LiquidValue, [LiquidValue], LiquidObject) async throws -> LiquidFilterResult) -> LiquidFilter {
+        LiquidFilter(name: name, resolve: body)
+    }
+
+    private init(name: String, resolve: @escaping @Sendable (LiquidValue, [LiquidValue], LiquidObject) async throws -> LiquidFilterResult) {
+        self.name = name
+        self.resolve = resolve
+        self.originBehavior = .unknown
+        self.declaresOrigins = true
     }
 
     internal static func validated(_ filters: [LiquidFilter]) throws -> [ScalarKey: LiquidFilter] {

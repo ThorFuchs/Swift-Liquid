@@ -7,7 +7,7 @@ private enum ImmediateLeaf: Sendable {
 
     init?(_ node: ASTNode) {
         switch node {
-        case .text(let text), .raw(let text): self = .text(text)
+        case .text(let text, _), .raw(let text, _): self = .text(text)
         case .output(.variable(let name), _), .echo(.variable(let name), _): self = .variable(name)
         default: return nil
         }
