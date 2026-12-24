@@ -11,16 +11,16 @@ package index to that same documentation site.
 ## Verify a public installation
 
 Use Swift tools/compiler 6.4 or later, in Swift language mode 6. To build the
-published 4.0.2 CLI from a clean directory:
+published 4.0.3 CLI from a clean directory:
 
 ```sh
-git clone --branch 4.0.2 --depth 1 https://github.com/ThorFuchs/Swift-Liquid.git
+git clone --branch 4.0.3 --depth 1 https://github.com/ThorFuchs/Swift-Liquid.git
 cd Swift-Liquid
 swift build -c release --product liquid
 swift run -c release liquid --version
 ```
 
-Expected version output: `Swift-Liquid 4.0.2`.
+Expected version output: `Swift-Liquid 4.0.3`.
 
 Select the supported Xcode using `DEVELOPER_DIR` if your default compiler is older.
 For a library target, use the repository URL and `Liquid` product shown in the
