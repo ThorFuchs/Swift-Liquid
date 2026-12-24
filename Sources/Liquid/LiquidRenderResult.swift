@@ -27,7 +27,9 @@ public struct LiquidRenderResult: Sendable {
     /// Recovered runtime failures. A nonempty collection is not an error-free render.
     public let diagnostics: [LiquidDiagnostic]
     internal let reportIssues: [LiquidIssue]
-    internal init(output: String, diagnostics: [LiquidDiagnostic], reportIssues: [LiquidIssue] = []) {
-        self.output = output; self.diagnostics = diagnostics; self.reportIssues = reportIssues
+    internal let origins: LiquidOriginMap?
+    internal init(output: String, diagnostics: [LiquidDiagnostic], reportIssues: [LiquidIssue] = [],
+                  origins: LiquidOriginMap? = nil) {
+        self.output = output; self.diagnostics = diagnostics; self.reportIssues = reportIssues; self.origins = origins
     }
 }

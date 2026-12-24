@@ -70,6 +70,39 @@ Cancellation is checked at entry and throughout traversal and remains
 `CancellationError`. Syntax, invalid-limit and source/depth errors retain their
 normal `LiquidError` cases. No partial summary is returned on failure.
 
+## Field reads
+
+Swift-Liquid 4.1 API. `inspectFieldReads` reports every read expression with its
+path and UTF-8 source range, without rendering:
+
+```swift
+let engine = LiquidEngine()
+let reads = try engine.inspectFieldReads(template: """
+{% for post in collections.posts %}{{ post.author.name }}{% endfor %}
+""")
+// reads.reads[0].path == collections.posts, role .loopCollection, binding .input
+// reads.reads[1].path == post.author.name, role .output, binding .loopVariable(bindingIndex: 0)
+// reads.bindings[0]: name "post", kind .forLoop, sources [collections.posts]
+```
+
+Each `LiquidFieldRead` carries the path as written (a bracket whose key is an
+expression is a `.dynamic` step and is not resolved), the range of the whole read
+and of its root name, its syntactic role, and where the root comes from:
+`.input` (a context value or host object), `.local` (assigned before on every
+path), `.maybeLocal` (assigned on some paths only), `.loopVariable` (with the
+binding that names the iterated expression) or `.loopObject` (`forloop`,
+`tablerowloop`).
+
+`bindings` lists `assign`, `capture`, loop and counter bindings in source order,
+with their value source, filter chain, the paths they read and `valueRead`, an
+index into `reads`. `partialCalls` lists `render` and `include` calls with each
+parameter mapped to its value source and filter chain.
+
+Source ranges are recorded by the parser. Content the parser discards, such as an
+`elsif` after `else` or text before the first `when`, claims no range. When a read
+cannot be placed unambiguously its range is nil; inspection never guesses a
+location.
+
 ## CLI and JSON schema
 
 ```sh

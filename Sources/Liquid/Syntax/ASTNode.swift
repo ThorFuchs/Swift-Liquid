@@ -3,25 +3,55 @@
 // Modified for Swift-Liquid: standard syntax only; authoring and legacy nodes removed.
 
 // An immutable parsed-site identity. Counters live in RenderingContext, never here.
-internal final class CycleSiteIdentity: Sendable {}
+internal final class CycleSiteIdentity: Sendable {
+    let span: SourceSpan
+    init(span: SourceSpan = .unknown) { self.span = span }
+}
+
+/// Half-open UTF-8 byte range of a construct in its own template source.
+/// Positional metadata only: rendering reads it solely when a report records
+/// output origins, so it never changes output.
+internal struct SourceSpan: Sendable, Equatable {
+    let lowerBound: UInt32
+    let upperBound: UInt32
+
+    static let unknown = SourceSpan(lowerBound: .max, upperBound: .max)
+
+    private init(lowerBound: UInt32, upperBound: UInt32) {
+        self.lowerBound = lowerBound
+        self.upperBound = upperBound
+    }
+
+    init(_ range: Range<Int>) {
+        // UInt32(exactly:) keeps this valid where Int is 32 bits wide (WASI).
+        guard let lower = UInt32(exactly: range.lowerBound), let upper = UInt32(exactly: range.upperBound),
+              upper < .max else { self = .unknown; return }
+        self.init(lowerBound: lower, upperBound: upper)
+    }
+
+    var range: Range<Int>? {
+        guard lowerBound != .max, let lower = Int(exactly: lowerBound), let upper = Int(exactly: upperBound) else { return nil }
+        return lower..<upper
+    }
+}
 
 internal indirect enum ASTNode: Sendable {
     case template([ASTNode])
-    case text(InlineString)
+    case text(InlineString, SourceSpan = .unknown)
     case output(LiquidExpression, location: RenderLocation? = nil)
-    case `if`(condition: LiquidExpression, then: [ASTNode], elsif: [(LiquidExpression, [ASTNode])], else: [ASTNode]?, location: RenderLocation? = nil)
+    case `if`(condition: LiquidExpression, then: [ASTNode], elsif: [(LiquidExpression, [ASTNode], SourceSpan)], else: [ASTNode]?, location: RenderLocation? = nil)
     case unless(condition: LiquidExpression, then: [ASTNode], else: [ASTNode]?, location: RenderLocation? = nil)
-    case `case`(value: LiquidExpression, branches: [CaseBranch])
+    case `case`(value: LiquidExpression, branches: [CaseBranch], span: SourceSpan = .unknown)
     case `for`(variable: InlineString, in: LiquidExpression, body: [ASTNode], empty: [ASTNode]?, params: ForParams)
     case tablerow(variable: InlineString, in: LiquidExpression, body: [ASTNode], params: TableRowParams)
     case cycle(group: LiquidExpression?, items: [LiquidExpression], site: CycleSiteIdentity)
     case assign(variable: InlineString, value: LiquidExpression, location: RenderLocation? = nil)
-    case capture(variable: InlineString, body: [ASTNode])
-    case increment(name: InlineString)
-    case decrement(name: InlineString)
+    case capture(variable: InlineString, body: [ASTNode], span: SourceSpan = .unknown)
+    case increment(name: InlineString, span: SourceSpan = .unknown)
+    case decrement(name: InlineString, span: SourceSpan = .unknown)
     case include(template: InlineString, reference: LiquidExpression, with: PartialBindings?, as: InlineString?, isRender: Bool = false, location: RenderLocation? = nil)
     case comment
-    case raw(InlineString)
+    case raw(InlineString, SourceSpan = .unknown)
     case liquid(body: [ASTNode])
     case echo(expression: LiquidExpression, location: RenderLocation? = nil)
     case `break`
@@ -33,9 +63,9 @@ internal indirect enum ASTNode: Sendable {
         case .template(let nodes), .liquid(let nodes), .ifchanged(let nodes): return nodes
         case .if(_, let body, let branches, let fallback, _): return body + branches.flatMap { $0.1 } + (fallback ?? [])
         case .unless(_, let body, let fallback, _): return body + (fallback ?? [])
-        case .case(_, let branches): return branches.flatMap(\.body)
+        case .case(_, let branches, _): return branches.flatMap(\.body)
         case .for(_, _, let body, let fallback, _): return body + (fallback ?? [])
-        case .tablerow(_, _, let body, _), .capture(_, let body): return body
+        case .tablerow(_, _, let body, _), .capture(_, let body, _): return body
         default: return []
         }
     }
@@ -45,7 +75,7 @@ internal indirect enum ASTNode: Sendable {
         case .output(let value, _), .echo(let value, _), .assign(_, let value, _): return [value]
         case .if(let condition, _, let branches, _, _): return [condition] + branches.map { $0.0 }
         case .unless(let condition, _, _, _): return [condition]
-        case .case(let value, let branches): return [value] + branches.compactMap(\.expression)
+        case .case(let value, let branches, _): return [value] + branches.compactMap(\.expression)
         case .for(_, let value, _, _, let params): return [value] + [params.limitExpression, params.offsetExpression].compactMap { $0 }
         case .tablerow(_, let value, _, let params): return [value] + [params.cols, params.limit, params.offset].compactMap { $0 }
         case .cycle(let group, let values, _): return values + (group.map { [$0] } ?? [])
@@ -86,17 +116,17 @@ internal struct PartialBindings: Sendable, ExpressibleByDictionaryLiteral {
 
 // Control-flow identity cannot collide with any legal when expression value.
 internal enum CaseBranch: Sendable {
-    case when(LiquidExpression, [ASTNode])
+    case when(LiquidExpression, [ASTNode], SourceSpan = .unknown)
     case otherwise([ASTNode])
 
     var body: [ASTNode] {
         switch self {
-        case .when(_, let nodes), .otherwise(let nodes): return nodes
+        case .when(_, let nodes, _), .otherwise(let nodes): return nodes
         }
     }
 
     var expression: LiquidExpression? {
-        if case .when(let expression, _) = self { return expression }
+        if case .when(let expression, _, _) = self { return expression }
         return nil
     }
 }
@@ -190,6 +220,8 @@ internal struct TableRowParams: Sendable, Equatable {
 
     /// Whether the body reads `tablerowloop`, recorded once the body is parsed.
     internal var bodyUsesLoopObject: Bool?
+    /// The opening tag's bytes.
+    internal var span: SourceSpan = .unknown
 
     internal init(cols: LiquidExpression? = nil, limit: LiquidExpression? = nil, offset: LiquidExpression? = nil) {
         self.cols = cols
@@ -243,11 +275,14 @@ internal struct RenderLocation: Sendable, Equatable {
     let line: Int
     let suppressErrorText: Bool
     let hasOriginalSource: Bool
+    /// The construct's bytes in its own source (the tag, or a whole block).
+    let span: SourceSpan
 
-    init(line: Int, suppressErrorText: Bool, hasOriginalSource: Bool) {
+    init(line: Int, suppressErrorText: Bool, hasOriginalSource: Bool, span: SourceSpan = .unknown) {
         self.line = line
         self.suppressErrorText = suppressErrorText
         self.hasOriginalSource = hasOriginalSource
+        self.span = span
     }
 }
 
