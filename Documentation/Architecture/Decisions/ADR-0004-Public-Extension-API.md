@@ -97,7 +97,10 @@ Custom tags must be known at parse time, so they cannot belong to the engine.
   swift-syntax. A clean release build of a macro package took 5 min 35 s with Swift 6.4.2
   on Linux, because prebuilt swift-syntax was not used. Behind a package trait with
   `condition: .when(traits:)`, a consumer without the trait does not resolve swift-syntax.
-  Macros need a separate maintainer decision on the dependency and the release.
+  Maintainer decision (2026-12-24): macros ship in 4.2 behind a package trait `Macros`
+  that is off by default, after the hand-written API of 4.1 has settled. swift-syntax
+  joins the dependency allow-list only under that trait. `LiquidJekyll` does not use
+  the macros (#112). `#liquid` belongs to typed templates in 4.3.
 
 ## Order
 
