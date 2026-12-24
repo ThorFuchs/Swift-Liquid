@@ -1,0 +1,119 @@
+# ADR 0004: Public extension API
+
+- Status: accepted by the maintainer on 2026-12-24. Target: 4.1. Every part is additive.
+- Amends: [ADR 0002](ADR-0002-Jekyll-Compatibility-Profile.md), decision 1. The core gains a
+  public extension API instead of `package`-access hooks only, and `LiquidJekyll` is built
+  on that public API.
+- Issues: #85 (filter context), #86 (custom tags), #87 (replacing standard filters),
+  #88 (typed filter arguments), #106 (public, composable profiles). Related: #107 (output
+  sink), #108 (read-set hook), #109 (shared JSON filter).
+- This record is the explicit scope decision that AGENTS.md requires for extensions.
+
+## Context
+
+Checked against 4.0.3 (`d18b879`):
+
+- `LiquidExtensionProfile` is a struct with a private initializer and two values,
+  `.standard` and `.closedSystemV1`. The parser compares the profile with `==` in two places.
+- Templates are parsed in `LiquidTemplate.init(_:syntaxMode:extensionProfile:limits:)`,
+  without an engine. Filters belong to the engine.
+- `LiquidFilter` is a name plus a closure over input, positional and named arguments.
+  The engine rejects invalid names, standard names and aliases, and duplicates.
+- Custom filter input and output cross `FilterValueBridge`, which charges the shared value
+  and byte budgets. `LiquidFilterFailure` is the only recoverable callback error.
+- Tags are a fixed `switch`. Unknown names fail; `macro`, `extends`, `debug` and `load` are
+  rejected explicitly.
+- `LiquidTemplateInspection` has an internal memberwise initializer, so fields can be added.
+
+Custom tags must be known at parse time, so they cannot belong to the engine.
+
+## Decision
+
+1. **Profiles are composable components.** `LiquidExtensionProfile` gains a public
+   throwing initializer `init(name:tags:filters:replacingStandardTags:replacingStandardFilters:)`
+   and `combining(_:)`.
+   - Names are lowercase identifiers with dots (`jekyll`, `com.example.shop`);
+     `standard` and `closedSystemV1` are reserved. A changed meaning needs a new name.
+   - Combining is commutative, `standard` is neutral, and every collision (component name,
+     tag name, filter name, replaced standard name) is an error when combining. Nothing
+     overrides silently.
+   - Equality compares the sorted component names.
+   - Profile filters apply only to templates parsed with that profile; engine filters
+     apply to all templates. The same name on both is an error when a render starts.
+   - `closedSystemV1` becomes an ordinary component; system rendering requires
+     `contains(.closedSystemV1)`.
+2. **Filters get context and typed arguments.**
+   - `LiquidFilterArguments` (positional and named values with typed accessors) and
+     `LiquidValue.stringValue`, `int64Value`, `doubleValue`, `boolValue`, `arrayValue`,
+     `objectValue`. Accessors never coerce between types; a wrong or missing argument
+     throws `LiquidFilterFailure` and stays recoverable.
+   - A second `LiquidFilter` initializer receives `LiquidFilterContext`: `value(at:)` reads
+     the template scope through the same bridge and budget, plus the reference time, limits,
+     syntax mode and profile. Filters cannot write the scope. The context is valid only
+     during the call.
+   - Paths use `LiquidFieldPath` (root plus `.key`, `.index` and `.dynamic` steps), shared
+     with template analysis and render provenance; `value(at: [String])` stays as a
+     convenience.
+   - Provenance: the context exposes `inputOrigin`, `argumentOrigins` and
+     `isRecordingOrigins`; a filter may return `LiquidFilterResult(value, origin:)` and
+     declare `origin: LiquidFilterOriginBehavior` (`.unknown` by default,
+     `.derivedFromArguments`, `.passthrough`). This ships with the context initializer.
+3. **Standard filters are replaced only by name.** `replacingStandardFilters` on a
+   profile or on `LiquidEngine` lists each replaced name. Every listed name must be a
+   standard name supplied in `filters`; an unlisted standard name stays an error. Only the
+   written spelling is replaced, not its aliases. The conformance lanes keep using
+   `.standard` without replacements.
+4. **Custom tags.** `LiquidTag.inline` and `LiquidTag.block` create `LiquidTagDefinition`s.
+   - The core parses the markup with a grammar the tag selects: `.none`, `.arguments`,
+     `.partialReference` (a path, then arguments, as in Jekyll's `include`) or `.raw`.
+     Block bodies are `.liquid` (parsed with the same profile) or `.raw`.
+   - Closures receive evaluated arguments, the filter context, and `renderBody()` or
+     `renderPartial(_:assigning:as:)`, which run through the same renderer, limits,
+     cancellation and template source or registry.
+   - Standard tags cannot be replaced, except `include` with `replacingStandardTags`.
+     The rejected platform tags stay rejected unless a profile defines the name.
+   - Tags cannot write the outer scope in 4.1. Intermediate tags (`else`-like) are not
+     supported in 4.1.
+   - `LiquidTagFailure` is recoverable like `LiquidFilterFailure`.
+
+## Guarantees
+
+- Inspection reports variables and filters from tag markup, literal partial references in
+  `literalPartialNames`, and interpolated ones through `hasDynamicPartials`. New fields:
+  `customTagNames` and `hasOpaqueTags` (a tag with `.raw` markup).
+- Arguments, context reads, results and tag output are charged to the shared budget.
+  Bodies and partials count toward nesting and partial depth. Cancellation is checked
+  before every callback and after every suspension and never becomes a recovered error.
+- Context reads, tag markup variables and `renderPartial` report to the read-set hook;
+  tag output reaches the output sink only through the core.
+- Templates with `.standard` render exactly as before.
+
+## Swift language features
+
+- Parameter packs allow a typed closure initializer without a new dependency, for
+  positional arguments only.
+- Callbacks become explicitly `@concurrent` (#91).
+- Macros (`@LiquidFilter`, `@LiquidTag`, `@LiquidExtension`, later `#liquid`) need
+  swift-syntax. A clean release build of a macro package took 5 min 35 s with Swift 6.4.2
+  on Linux, because prebuilt swift-syntax was not used. Behind a package trait with
+  `condition: .when(traits:)`, a consumer without the trait does not resolve swift-syntax.
+  Macros need a separate maintainer decision on the dependency and the release.
+
+## Order
+
+1. #88 typed arguments and `LiquidValue` accessors.
+2. #85 filter context, with provenance and `LiquidFieldPath`.
+3. #106 public, composable profiles with filters, together with #87.
+4. #86 custom tags, `include` replacement and the new inspection fields.
+5. #109 the shared JSON filter as the first ready-made component.
+
+#90 (options struct) should land before or with step 3, so renders do not gain overloads twice.
+
+## Consequences
+
+- AGENTS.md "Extensions require an explicit scope decision" is satisfied for this API.
+- The public API check gains a 4.1 baseline that admits only additions to
+  `Documentation/PublicAPI-4.0.0.json`.
+- Each step needs public consumer tests, collision and replacement regressions,
+  inspection and dependency tests with custom tags, limit and cancellation tests, and a
+  measurement that templates without extensions do not get slower.
