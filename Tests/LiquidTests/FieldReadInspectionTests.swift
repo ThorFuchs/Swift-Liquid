@@ -204,4 +204,15 @@ struct FieldReadInspectionTests {
         #expect(arguments[0].valueRead.map { text(source, result.reads[$0].range) } == "post.author")
         #expect(arguments[1].valueRead == nil)
     }
+
+    @Test func elsifAfterElseDoesNotShiftLaterConditions() throws {
+        // The parser drops the first block's elsif after else; the second
+        // block's elsif must still be located in its own tag.
+        let source = "{% if a %}{% else %}{% elsif b %}{% endif %}\n{% if c %}{% elsif b %}{{ b }}{% endif %}"
+        let reads = try LiquidEngine().inspectFieldReads(template: source).reads.filter { $0.path.root == "b" }
+        #expect(reads.map(\.role) == [.condition, .output])
+        #expect(reads.map { line(source, $0.range) } == [2, 2])
+        let second = source.utf8.count - "b %}{{ b }}{% endif %}".utf8.count
+        #expect(reads.first?.range?.utf8 == second..<(second + 1))
+    }
 }

@@ -535,6 +535,7 @@
     "LiquidTests.FieldReadInspectionTests/loopBoundsAndKeywordsStayInTheirTag()": null,
     "LiquidTests.FieldReadInspectionTests/ambiguousSpellingsInOneTagStayUnlocated()": null,
     "LiquidTests.FieldReadInspectionTests/bindingsAndArgumentsPointAtTheirValueRead()": null,
+    "LiquidTests.FieldReadInspectionTests/elsifAfterElseDoesNotShiftLaterConditions()": null,
     "LiquidTests.goldenFieldReadsAreLocated()": null
   },
   "quotedReviewedFunctions": [

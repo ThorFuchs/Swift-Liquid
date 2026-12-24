@@ -684,6 +684,7 @@ internal struct FieldReadLexer {
     private(set) var chains: [Chain] = []
     private(set) var tags: [Tag] = []
     private var currentTag = -1
+    private var blocks: [(name: String, sawElse: Bool)] = []
 
     func scan() -> (chains: [Chain], tags: [Tag]) {
         var lexer = self
@@ -788,7 +789,20 @@ internal struct FieldReadLexer {
         let first = skipSpace(start, end)
         let firstEnd = identifierEnd(first, end)
         let identifier = firstEnd > first ? String(decoding: bytes[first..<firstEnd], as: UTF8.self) : nil
-        let canonical = name == "elseif" || name == "else_if" ? "elsif" : name
+        var canonical = name == "elseif" || name == "else_if" ? "elsif" : name
+        switch canonical {
+        case "if", "unless", "case", "for", "tablerow", "capture", "ifchanged":
+            blocks.append((canonical, false))
+        case "else":
+            if !blocks.isEmpty { blocks[blocks.count - 1].sawElse = true }
+        case "elsif":
+            // The parser drops an elsif after else; so must the ordinal count.
+            if let block = blocks.last, block.sawElse, block.name == "if" || block.name == "unless" {
+                canonical = "elsif (discarded)"
+            }
+        default:
+            if canonical.hasPrefix("end"), blocks.last?.name == String(canonical.dropFirst(3)) { blocks.removeLast() }
+        }
         tags.append(Tag(name: canonical, range: range, firstIdentifier: identifier))
         currentTag = tags.count - 1
         switch name {
