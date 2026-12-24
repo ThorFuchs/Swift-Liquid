@@ -12,7 +12,7 @@ import Foundation
 extension Renderer {
     // MARK: - Control Flow Rendering
 
-    internal func renderIf(condition: LiquidExpression, then thenNodes: [ASTNode], elsif elsifBranches: [(LiquidExpression, [ASTNode])], else elseNodes: [ASTNode]?) async throws -> String {
+    internal func renderIf(condition: LiquidExpression, then thenNodes: [ASTNode], elsif elsifBranches: [(LiquidExpression, [ASTNode], SourceSpan)], else elseNodes: [ASTNode]?) async throws -> String {
         if elsifBranches.isEmpty {
             let conditionValue = try await evaluateExpression(condition)
             if isTruthy(conditionValue) {
@@ -48,7 +48,7 @@ extension Renderer {
         }
 
         // Check elsif branches
-        for (elsifCondition, elsifNodes) in elsifBranches {
+        for (elsifCondition, elsifNodes, _) in elsifBranches {
             let elsifValue = try await evaluateExpression(elsifCondition)
             if isTruthy(elsifValue) {
                 let result = try await renderNodeListFast(elsifNodes)
@@ -250,6 +250,8 @@ extension Renderer {
         if params.reversed {
             items = items.reversed()
         }
+        origins?.beginLoop(collection, value: collectionValue, offset: offset, count: items.count, reversed: params.reversed, in: self) // sync:
+        defer { origins?.endLoop() } // sync:
 
         // Check if collection is empty and render empty clause if present
         if items.isEmpty {
@@ -272,7 +274,7 @@ extension Renderer {
         let lastIndex = itemCount - 1
         let itemCountInt = itemCount
 
-        if let staticBodySegment = params.staticBodySegment {
+        if !observing, let staticBodySegment = params.staticBodySegment {
             let segment = staticBodySegment.string
             guard !segment.isEmpty else {
                 return ""
@@ -290,7 +292,7 @@ extension Renderer {
             return output
         }
 
-        if !recoveryEnabled, let renderPlan = params.renderPlan {
+        if !recoveryEnabled, !observing, let renderPlan = params.renderPlan {
             var output = String()
             let staticPlanCapacity = renderPlan.staticUTF8Count
             if staticPlanCapacity > 0 {
@@ -365,6 +367,7 @@ extension Renderer {
                 try budget.iterate()
                 try budget.output(output)
             try budget.checkpoint()
+            origins?.stageLoopItem(index, in: context) // sync:
             context.setVariable(variableName, value: item)
 
             if needsForloopObject {
@@ -462,7 +465,7 @@ extension Renderer {
         let itemCount = items.count
         let lastIndex = itemCount - 1
 
-        if let staticBodySegment = params.staticBodySegment {
+        if !observing, let staticBodySegment = params.staticBodySegment {
             let segment = staticBodySegment.string
             var output = String()
             output.reserveCapacity(try budget.capacity((staticBodySegment.utf8Count + 32), count: itemCount))
@@ -487,7 +490,7 @@ extension Renderer {
             return output
         }
 
-        if !recoveryEnabled, let renderPlan = params.renderPlan {
+        if !recoveryEnabled, !observing, let renderPlan = params.renderPlan {
             var output = String()
             output.reserveCapacity(try budget.capacity((renderPlan.staticUTF8Count + 32), count: itemCount))
 
@@ -623,7 +626,9 @@ extension Renderer {
     }
 
     internal func renderCapture(variable: InlineString, body: [ASTNode]) async throws -> String {
+        let captureMark = origins?.mark // sync:
         let capturedOutput = try await renderNodeListFast(body)
+        origins?.endCapture(from: captureMark, byteCount: capturedOutput.utf8.count, in: context) // sync:
         context.setRootVariable(variable.string, value: .string(capturedOutput))
         return "" // Capture produces no output
     }
@@ -814,6 +819,7 @@ extension Renderer {
         if let value = bindings.withValue {
             let alias = asVar?.string ?? defaultTemplateAlias(for: templateName)
             evaluatedVariables[alias] = value
+            origins?.stageWithAlias(alias) // sync:
         }
 
         // Handle {% render "template" for collection %} — iterate and render for each item
@@ -837,6 +843,7 @@ extension Renderer {
                 isolatedRenderDepth += 1
                 defer { isolatedRenderDepth -= 1; (liquidBaseScopeDepth, liquidLocalScopeDepth) = savedLiquidScope }
                 let savedState = context.saveState()
+                origins?.stagePartialItem(alias, expression: forExpr, collection: collection, index: nil, in: self) // sync:
                 context.isolateScope(with: itemVars)
                 templatePathStack.append(resolvedPath)
                 diagnosticTemplateNameStack.append(diagnosticName)
@@ -877,6 +884,7 @@ extension Renderer {
                 isolatedRenderDepth += 1
                 defer { isolatedRenderDepth -= 1; (liquidBaseScopeDepth, liquidLocalScopeDepth) = savedLiquidScope }
                 let savedState = context.saveState()
+                origins?.stagePartialItem(alias, expression: forExpr, collection: collection, index: index, in: self) // sync:
                 context.isolateScope(with: itemVars)
                 templatePathStack.append(resolvedPath)
                 diagnosticTemplateNameStack.append(diagnosticName)
@@ -907,6 +915,7 @@ extension Renderer {
             let collection = systemPrimary(suppliedCollection)
             let array = collection.arrayValue
             let items = array ?? [suppliedCollection]
+            origins?.stageBindingsScope(in: context) // sync:
             if !evaluatedVariables.isEmpty {
                 context.pushScope(evaluatedVariables)
             }
@@ -918,6 +927,7 @@ extension Renderer {
                 if array != nil { try budget.iterate() }
                 try budget.output(output)
                 let snapshots = context.snapshotVariables(named: [alias])
+                origins?.stageIncludeItem(expression: forExpr, collection: collection, isArray: array != nil, in: self) // sync:
                 context.setVariable(alias, value: item)
                 templatePathStack.append(resolvedPath)
                 diagnosticTemplateNameStack.append(diagnosticName)
@@ -943,6 +953,7 @@ extension Renderer {
             isolatedRenderDepth += 1
             defer { isolatedRenderDepth -= 1; (liquidBaseScopeDepth, liquidLocalScopeDepth) = savedLiquidScope }
             let savedState = context.saveState()
+            origins?.stageBindingsScope(in: context) // sync:
             context.isolateScope(with: evaluatedVariables)
             templatePathStack.append(resolvedPath)
             diagnosticTemplateNameStack.append(diagnosticName)
@@ -964,6 +975,7 @@ extension Renderer {
             defer { liquidLocalScopeDepth -= 1 }
             // Push keyword args in a scope so they're protected from assigns
             // (assigns use setRootVariable which writes to root, keyword args shadow them)
+            origins?.stageBindingsScope(in: context) // sync:
             if !evaluatedVariables.isEmpty {
                 context.pushScope(evaluatedVariables)
             }
@@ -1012,12 +1024,14 @@ extension Renderer {
         if shopify {
             let withValue: RuntimeValue? = if let expression = withVars.withExpression { try await evaluatePartialWithBinding(expression, allowHost: allowHostWithBinding) } else { nil }
             let forValue: RuntimeValue? = if let expression = withVars.forExpression { try await evaluateExpression(expression) } else { nil }
+            origins?.beginBindings(with: withVars.withExpression, for: withVars.forExpression, in: self) // sync:
             if shareBindings { context.pushScope() }
             defer { if shareBindings { context.popScope() } }
             for key in withVars.order {
                 guard let expression = withVars[key] else { continue }
                 let value = try await evaluateExpression(expression)
                 evaluatedVariables[key] = value
+                origins?.stageBinding(key, expression, share: shareBindings, in: self) // sync:
                 if shareBindings { context.setVariable(key, value: value) }
             }
             return (evaluatedVariables, withValue, forValue)
@@ -1073,7 +1087,7 @@ extension Renderer {
             switch branch {
             case .otherwise(let nodes):
                 if !anyPrecedingWhenMatched { output += try await renderNodeListFast(nodes) }
-            case .when(let expression, let nodes):
+            case .when(let expression, let nodes, _):
                 // Ruby Condition evaluates left then right for each comparison;
                 // earlier branch bodies may have changed either expression.
                 let caseValue = try await evaluateExpression(value)
@@ -1107,7 +1121,7 @@ extension Renderer {
 // above. Do not edit by hand: change the async original and rerun the script.
 
 extension Renderer {
-    internal func renderIf(condition: LiquidExpression, then thenNodes: [ASTNode], elsif elsifBranches: [(LiquidExpression, [ASTNode])], else elseNodes: [ASTNode]?) throws -> String {
+    internal func renderIf(condition: LiquidExpression, then thenNodes: [ASTNode], elsif elsifBranches: [(LiquidExpression, [ASTNode], SourceSpan)], else elseNodes: [ASTNode]?) throws -> String {
         if elsifBranches.isEmpty {
             let conditionValue = try evaluateExpression(condition)
             if isTruthy(conditionValue) {
@@ -1143,7 +1157,7 @@ extension Renderer {
         }
 
         // Check elsif branches
-        for (elsifCondition, elsifNodes) in elsifBranches {
+        for (elsifCondition, elsifNodes, _) in elsifBranches {
             let elsifValue = try evaluateExpression(elsifCondition)
             if isTruthy(elsifValue) {
                 let result = try renderNodeListFast(elsifNodes)
@@ -1289,7 +1303,7 @@ extension Renderer {
         let lastIndex = itemCount - 1
         let itemCountInt = itemCount
 
-        if let staticBodySegment = params.staticBodySegment {
+        if !observing, let staticBodySegment = params.staticBodySegment {
             let segment = staticBodySegment.string
             guard !segment.isEmpty else {
                 return ""
@@ -1307,7 +1321,7 @@ extension Renderer {
             return output
         }
 
-        if !recoveryEnabled, let renderPlan = params.renderPlan {
+        if !recoveryEnabled, !observing, let renderPlan = params.renderPlan {
             var output = String()
             let staticPlanCapacity = renderPlan.staticUTF8Count
             if staticPlanCapacity > 0 {
@@ -1479,7 +1493,7 @@ extension Renderer {
         let itemCount = items.count
         let lastIndex = itemCount - 1
 
-        if let staticBodySegment = params.staticBodySegment {
+        if !observing, let staticBodySegment = params.staticBodySegment {
             let segment = staticBodySegment.string
             var output = String()
             output.reserveCapacity(try budget.capacity((staticBodySegment.utf8Count + 32), count: itemCount))
@@ -1504,7 +1518,7 @@ extension Renderer {
             return output
         }
 
-        if !recoveryEnabled, let renderPlan = params.renderPlan {
+        if !recoveryEnabled, !observing, let renderPlan = params.renderPlan {
             var output = String()
             output.reserveCapacity(try budget.capacity((renderPlan.staticUTF8Count + 32), count: itemCount))
 
@@ -2067,7 +2081,7 @@ extension Renderer {
             switch branch {
             case .otherwise(let nodes):
                 if !anyPrecedingWhenMatched { output += try renderNodeListFast(nodes) }
-            case .when(let expression, let nodes):
+            case .when(let expression, let nodes, _):
                 // Ruby Condition evaluates left then right for each comparison;
                 // earlier branch bodies may have changed either expression.
                 let caseValue = try evaluateExpression(value)

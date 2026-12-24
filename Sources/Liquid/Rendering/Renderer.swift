@@ -121,6 +121,18 @@ internal final class Renderer {
     internal var templatePathStack: [String]
     internal var diagnosticTemplateNameStack: [String] = []
     internal var parsedPartialSources: [String: ASTNode] = [:]
+    /// Records output origins for a report; nil on every other render. Its
+    /// hooks live on the async path only (`// sync:` lines drop them).
+    internal var origins: OriginRecorder?
+    /// True while origins are recorded: every node then renders through
+    /// `renderNode`, so fast paths that bypass it step aside.
+    internal private(set) var observing = false
+
+    internal func recordOrigins(_ recorder: OriginRecorder) {
+        origins = recorder
+        observing = true
+        context.tracksOrigins = true
+    }
 
 
 
@@ -182,7 +194,7 @@ internal final class Renderer {
         context.setVariables(variables)
         resetTemplatePathStack()
         do {
-            if !hostContextEnabled, let output = try renderImmediateTemplate(node) { return output }
+            if !hostContextEnabled, !observing, let output = try renderImmediateTemplate(node) { return output }
             return try await renderNode(node)
         }
         catch let signal as LoopControlSignal {
@@ -206,6 +218,9 @@ internal final class RuntimeSelfScope {
     // increment/decrement values are Liquid integers; loop and cycle positions are
     // stored in the same namespace and narrowed where they are used.
     var counters: [String: Int64] = [:]
+    // Origins of the values above, kept in lockstep only while a report
+    // records output origins (RenderingContext.tracksOrigins).
+    var origins = OriginFrames()
 
     func lookup(_ name: String) -> RuntimeValue? {
         if let value = currentScope?[name] { return value }
@@ -232,6 +247,53 @@ internal final class RenderingContext {
         let storedValue: RuntimeValue?
         let existed: Bool
         let usedLocalScope: Bool
+        var origin: ValueOrigin? = nil
+    }
+
+    // MARK: Origin tracking (only while a report records output origins)
+
+    /// True while a report records output origins. Every write below then also
+    /// records the written value's origin in the parallel frames.
+    var tracksOrigins = false
+    /// The origin of the next value written by `setVariable`/`setRootVariable`.
+    var pendingOrigin: ValueOrigin?
+    /// Origins of the entries of the next nonempty pushed or isolated scope.
+    var pendingScopeOrigins: [String: ValueOrigin]?
+
+    private static func defaultOrigin(_ name: String) -> ValueOrigin {
+        // Loop records and engine flags are engine values, not inputs.
+        name == "forloop" || name == "tablerowloop" || name.hasPrefix("__") ? .none : .unknown([])
+    }
+
+    private func takeOrigin(_ name: String) -> ValueOrigin {
+        if let origin = pendingOrigin { pendingOrigin = nil; return origin }
+        return Self.defaultOrigin(name)
+    }
+
+    private func takeScopeOrigins(_ scope: RuntimeVariables) -> [String: ValueOrigin] {
+        let staged = pendingScopeOrigins ?? [:]
+        pendingScopeOrigins = nil
+        var frame: [String: ValueOrigin] = [:]
+        for entry in scope { frame[entry.key] = staged[entry.key] ?? Self.defaultOrigin(entry.key) }
+        return frame
+    }
+
+    /// The origin of a variable's current value, following `lookup`'s order.
+    func origin(ofVariable name: String) -> ValueOrigin {
+        let scope = selfScope
+        if scope.currentScope?[name] != nil { return scope.origins.current?[name] ?? .unknown([]) }
+        var index = scope.scopes.count - 1
+        while index >= 0 {
+            if scope.scopes[index][name] != nil {
+                return index < scope.origins.scopes.count ? scope.origins.scopes[index][name] ?? .unknown([]) : .unknown([])
+            }
+            index -= 1
+        }
+        if scope.variables[name] != nil { return scope.origins.variables[name] ?? .unknown([]) }
+        if scope.counters[name] != nil { return .none }
+        if let value = scope.hostInputs[name], !(name == "self" && value.isNull) { return .path(LiquidFieldPath(name)) }
+        if name == "self" { return .unknown([]) }
+        return .path(LiquidFieldPath(name))
     }
 
     private enum PathComponent {
@@ -267,6 +329,7 @@ internal final class RenderingContext {
     ) {
         hostInputs = vars
         variables = [:]
+        if tracksOrigins { selfScope.origins = OriginFrames() }
         if !scopes.isEmpty {
             scopes.removeAll(keepingCapacity: true)
         }
@@ -316,14 +379,17 @@ internal final class RenderingContext {
         assertLiquidIntegerDomain(value, name)
         if currentScope != nil {
             currentScope?[name] = value
+            if tracksOrigins { selfScope.origins.current?[name] = takeOrigin(name) }
         } else {
             variables[name] = value
+            if tracksOrigins { selfScope.origins.variables[name] = takeOrigin(name) }
         }
 
     }
 
     func setRootVariable(_ name: String, value: RuntimeValue) {
         variables[name] = value
+        if tracksOrigins { selfScope.origins.variables[name] = takeOrigin(name) }
     }
 
     func getCounter(_ name: String) -> Int64? {
@@ -344,6 +410,10 @@ internal final class RenderingContext {
 
 
     func pushScope(_ scope: RuntimeVariables = [:]) {
+        if tracksOrigins {
+            if currentScope != nil { selfScope.origins.scopes.append(selfScope.origins.current ?? [:]) }
+            selfScope.origins.current = scope.isEmpty ? [:] : takeScopeOrigins(scope)
+        }
         if let currentScope {
             scopes.append(currentScope)
         }
@@ -351,6 +421,9 @@ internal final class RenderingContext {
     }
 
     func popScope() {
+        if tracksOrigins {
+            selfScope.origins.current = scopes.isEmpty ? nil : (selfScope.origins.scopes.popLast() ?? [:])
+        }
         currentScope = scopes.popLast()
     }
 
@@ -378,7 +451,8 @@ internal final class RenderingContext {
                     name: name,
                     storedValue: storedValue,
                     existed: storedValue != nil,
-                    usedLocalScope: true
+                    usedLocalScope: true,
+                    origin: tracksOrigins ? selfScope.origins.current?[name] : nil
                 )
             }
 
@@ -387,7 +461,8 @@ internal final class RenderingContext {
                 name: name,
                 storedValue: storedValue,
                 existed: storedValue != nil,
-                usedLocalScope: false
+                usedLocalScope: false,
+                origin: tracksOrigins ? selfScope.origins.variables[name] : nil
             )
         }
     }
@@ -400,10 +475,13 @@ internal final class RenderingContext {
                 } else {
                     currentScope?.removeValue(forKey: snapshot.name)
                 }
+                if tracksOrigins { selfScope.origins.current?[snapshot.name] = snapshot.existed ? snapshot.origin ?? .unknown([]) : nil }
             } else if snapshot.existed {
                 variables[snapshot.name] = snapshot.storedValue
+                if tracksOrigins { selfScope.origins.variables[snapshot.name] = snapshot.origin ?? .unknown([]) }
             } else {
                 variables.removeValue(forKey: snapshot.name)
+                if tracksOrigins { selfScope.origins.variables[snapshot.name] = nil }
             }
         }
     }
@@ -413,20 +491,20 @@ internal final class RenderingContext {
     static func isStaticallyBlankBlock(_ nodes: [ASTNode]) -> Bool {
         for node in nodes {
             switch node {
-            case .text(let text):
+            case .text(let text, _):
                 if !text.string.allSatisfy(\.isWhitespace) { return false }
             case .assign, .comment, .increment, .decrement, .capture:
                 continue
             case .if(_, let thenNodes, let elsifBranches, let elseNodes, _):
                 if !isStaticallyBlankBlock(thenNodes) { return false }
-                for (_, branchNodes) in elsifBranches {
+                for (_, branchNodes, _) in elsifBranches {
                     if !isStaticallyBlankBlock(branchNodes) { return false }
                 }
                 if let elseNodes, !isStaticallyBlankBlock(elseNodes) { return false }
             case .unless(_, let thenNodes, let elseNodes, _):
                 if !isStaticallyBlankBlock(thenNodes) { return false }
                 if let elseNodes, !isStaticallyBlankBlock(elseNodes) { return false }
-            case .case(_, let branches):
+            case .case(_, let branches, _):
                 for branch in branches { if !isStaticallyBlankBlock(branch.body) { return false } }
             case .for(_, _, let body, let empty, _):
                 if !isStaticallyBlankBlock(body) { return false }
@@ -466,6 +544,7 @@ internal final class RenderingContext {
         let next = RuntimeSelfScope()
         next.hostInputs = hostInputs
         next.variables = bindings
+        if tracksOrigins { next.origins.variables = takeScopeOrigins(bindings) }
         selfScope = next
         loopDepth = 0
         cycleCounters.removeAll(keepingCapacity: true)
@@ -758,7 +837,7 @@ extension Renderer {
         context.setVariables(variables)
         resetTemplatePathStack()
         do {
-            if !hostContextEnabled, let output = try renderImmediateTemplate(node) { return output }
+            if !hostContextEnabled, !observing, let output = try renderImmediateTemplate(node) { return output }
             return try renderNode(node)
         }
         catch let signal as LoopControlSignal {

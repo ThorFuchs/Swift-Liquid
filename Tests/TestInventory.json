@@ -536,6 +536,8 @@
     "LiquidTests.FieldReadInspectionTests/ambiguousSpellingsInOneTagStayUnlocated()": null,
     "LiquidTests.FieldReadInspectionTests/bindingsAndArgumentsPointAtTheirValueRead()": null,
     "LiquidTests.FieldReadInspectionTests/elsifAfterElseDoesNotShiftLaterConditions()": null,
+    "LiquidTests.FieldReadInspectionTests/discardedContentClaimsNoSpelling()": null,
+    "LiquidTests.FieldReadInspectionTests/bindingsAndCallsInDiscardedContentDoNotShift()": null,
     "LiquidTests.goldenFieldReadsAreLocated()": null
   },
   "quotedReviewedFunctions": [

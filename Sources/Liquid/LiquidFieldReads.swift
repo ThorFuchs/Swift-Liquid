@@ -152,22 +152,18 @@ internal struct FieldReadAnalysis {
     let sourceID: LiquidSourceID
     let limits: LiquidLimits
 
-    private struct TagRef: Hashable {
-        let name: String
-        let ordinal: Int
-    }
-
     private struct PendingRead {
         let path: LiquidFieldPath
         let binding: LiquidFieldRead.Binding
         let role: LiquidFieldRead.Role
-        let tag: TagRef?
+        /// The bytes of the tag the read belongs to, recorded by the parser.
+        let tag: Range<Int>?
     }
 
     private struct PendingBinding {
         let name: String
         let kind: LiquidLocalBinding.Kind
-        let tagName: String
+        let range: Range<Int>?
         let value: LiquidValueSource?
         let filters: [LiquidFilterStep]
         let sources: [LiquidFieldPath]
@@ -185,6 +181,7 @@ internal struct FieldReadAnalysis {
     }
 
     private struct PendingCall {
+        let range: Range<Int>?
         let kind: LiquidPartialCall.Kind
         let name: LiquidPartialCall.Name
         let arguments: [PendingArgument]
@@ -206,8 +203,7 @@ internal struct FieldReadAnalysis {
     private var tableDepth = 0
     private var collecting: [[LiquidFieldPath]] = []
     private var probing = false
-    private var currentTag: TagRef?
-    private var tagCounts: [String: Int] = [:]
+    private var currentTag: Range<Int>?
 
     init(source: String, sourceID: LiquidSourceID, limits: LiquidLimits) {
         self.source = source
@@ -218,23 +214,27 @@ internal struct FieldReadAnalysis {
     mutating func run(_ ast: ASTNode) throws -> LiquidFieldReadInspection {
         try walk(ast, depth: 0)
         let lexed = FieldReadLexer(source: source).scan()
-        // Reads: the walk names the tag of each read by kind and ordinal (the
-        // k-th `elsif`, the k-th output). Matching stays inside that tag; a path
-        // that occurs a different number of times there than it is read stays
-        // unlocated rather than guessed.
-        var tagsByName: [String: [Int]] = [:]
-        for (index, tag) in lexed.tags.enumerated() { tagsByName[tag.name, default: []].append(index) }
-        var chainsByTag: [Int: [Int]] = [:]
-        for (index, chain) in lexed.chains.enumerated() { chainsByTag[chain.tag, default: []].append(index) }
-        var readsByTag: [Int: [Int]] = [:]
+        // Reads: the parser recorded the bytes of the tag that holds each
+        // read, so a read is matched only to spellings inside that tag.
+        // Content the parser discards has no node and claims nothing. A path
+        // spelled a different number of times in the tag than it is read
+        // stays unlocated rather than guessed.
+        let starts = lexed.chains.map(\.range.lowerBound)
+        var readsByTag: [Range<Int>: [Int]] = [:]
         for (position, read) in reads.enumerated() {
-            guard let tag = read.tag, let indices = tagsByName[tag.name], tag.ordinal < indices.count else { continue }
-            readsByTag[indices[tag.ordinal], default: []].append(position)
+            if let tag = read.tag { readsByTag[tag, default: []].append(position) }
         }
         var matched = [Int?](repeating: nil, count: reads.count)
         for (tag, positions) in readsByTag {
             try Task.checkCancellation()
-            let candidates = chainsByTag[tag] ?? []
+            var low = 0, high = starts.count
+            while low < high { let middle = (low + high) / 2; if starts[middle] < tag.lowerBound { low = middle + 1 } else { high = middle } }
+            var candidates: [Int] = []
+            var index = low
+            while index < starts.count, starts[index] < tag.upperBound {
+                if lexed.chains[index].range.upperBound <= tag.upperBound { candidates.append(index) }
+                index += 1
+            }
             var byPath: [LiquidFieldPath: [Int]] = [:]
             for position in positions { byPath[reads[position].path, default: []].append(position) }
             for (path, group) in byPath {
@@ -263,34 +263,15 @@ internal struct FieldReadAnalysis {
         for (index, entry) in sortedOrder.enumerated() { finalIndex[entry.1] = index }
         let index: (Int?) -> Int? = { $0.map { finalIndex[$0] } }
 
-        // Tags: the k-th AST definition of a kind is matched to the next tag of
-        // that name whose header names the same variable.
-        var tagCursor: [String: Int] = [:]
-        func locateTag(_ name: String, variable: String?) -> LiquidSourceRange? {
-            let candidates = lexed.tags
-            var index = tagCursor[name] ?? 0
-            while index < candidates.count {
-                let tag = candidates[index]
-                if tag.name == name, variable == nil || tag.firstIdentifier == variable {
-                    tagCursor[name] = index + 1
-                    return range(tag.range)
-                }
-                index += 1
-            }
-            return nil
-        }
         let localBindings = bindings.map { binding in
-            LiquidLocalBinding(name: binding.name, kind: binding.kind,
-                               range: locateTag(binding.tagName, variable: binding.name),
+            LiquidLocalBinding(name: binding.name, kind: binding.kind, range: range(binding.range),
                                value: binding.value, filters: binding.filters, sources: binding.sources,
                                valueRead: index(binding.valueRead))
         }
-        var partialCalls: [LiquidPartialCall] = []
-        for call in calls {
-            partialCalls.append(LiquidPartialCall(kind: call.kind, name: call.name,
-                range: locateTag(call.kind == .render ? "render" : "include", variable: nil),
-                arguments: call.arguments.map { $0.resolved(index) }, with: call.with?.resolved(index),
-                for: call.forArgument?.resolved(index)))
+        let partialCalls = calls.map { call in
+            LiquidPartialCall(kind: call.kind, name: call.name, range: range(call.range),
+                              arguments: call.arguments.map { $0.resolved(index) }, with: call.with?.resolved(index),
+                              for: call.forArgument?.resolved(index))
         }
         try Task.checkCancellation()
         return LiquidFieldReadInspection(reads: sortedReads, bindings: localBindings, partialCalls: partialCalls)
@@ -315,66 +296,59 @@ internal struct FieldReadAnalysis {
             try walk(nodes, depth: next)
         case .text, .comment, .raw, .break, .continue:
             break
-        case .output(let expression, _):
-            beginTag("{{")
+        case .output(let expression, let location), .echo(let expression, let location):
+            beginTag(location?.span)
             try read(expression, role: .output)
-        case .echo(let expression, _):
-            beginTag("echo")
-            try read(expression, role: .output)
-        case .assign(let variable, let value, _):
-            beginTag("assign")
+        case .assign(let variable, let value, let location):
+            beginTag(location?.span)
             let first = reads.count
             let sources = try collect { try $0.read(value, role: .assignedValue) }
-            define(variable.string, kind: .assign, tagName: "assign", expression: value, sources: sources,
+            define(variable.string, kind: .assign, range: location?.span, expression: value, sources: sources,
                    valueRead: valueRead(value, from: first))
-        case .capture(let variable, let body):
-            beginTag("capture")
+        case .capture(let variable, let body, let span):
+            beginTag(span)
             try walk(body, depth: next)
-            define(variable.string, kind: .capture, tagName: "capture", expression: nil, sources: [])
-        case .increment(let name):
-            beginTag("increment")
-            define(name.string, kind: .counter, tagName: "increment", expression: nil, sources: [])
-        case .decrement(let name):
-            beginTag("decrement")
-            define(name.string, kind: .counter, tagName: "decrement", expression: nil, sources: [])
-        case .if(let condition, let then, let elsif, let fallback, _):
+            define(variable.string, kind: .capture, range: span, expression: nil, sources: [])
+        case .increment(let name, let span), .decrement(let name, let span):
+            beginTag(span)
+            define(name.string, kind: .counter, range: span, expression: nil, sources: [])
+        case .if(let condition, let then, let elsif, let fallback, let location):
             // `unless` with `elsif` arrives as `if not condition`.
+            beginTag(location?.span)
             if case .unary(.not, let inner) = condition {
-                beginTag("unless")
                 try read(inner, role: .condition)
             } else {
-                beginTag("if")
                 try read(condition, role: .condition)
             }
             // Walk in source order. Each elsif condition runs only when earlier
             // branches did not; reads in it see the state before the whole if.
             var branches: [Branch] = [Branch(header: nil, body: then)]
-            for (expression, body) in elsif {
+            for (expression, body, span) in elsif {
                 branches.append(Branch(header: { analysis in
-                    analysis.beginTag("elsif")
+                    analysis.beginTag(span)
                     try analysis.read(expression, role: .condition)
                 }, body: body))
             }
             if let fallback { branches.append(Branch(header: nil, body: fallback)) }
             try walkBranches(branches, exhaustive: fallback != nil, depth: next)
-        case .unless(let condition, let then, let fallback, _):
-            beginTag("unless")
+        case .unless(let condition, let then, let fallback, let location):
+            beginTag(location?.span)
             try read(condition, role: .condition)
             let branches = [Branch(header: nil, body: then)] + (fallback.map { [Branch(header: nil, body: $0)] } ?? [])
             try walkBranches(branches, exhaustive: fallback != nil, depth: next)
-        case .case(let value, let branches):
-            beginTag("case")
+        case .case(let value, let branches, let span):
+            beginTag(span)
             try read(value, role: .condition)
             // `when a, b` arrives as one branch per value sharing one body.
-            var groups: [(values: [LiquidExpression], body: [ASTNode])] = []
+            var groups: [(values: [LiquidExpression], body: [ASTNode], span: SourceSpan)] = []
             var fallback: [ASTNode]?
             for branch in branches {
                 switch branch {
-                case .when(let expression, let body):
-                    if let last = groups.last, Self.sameStorage(last.body, body) {
+                case .when(let expression, let body, let span):
+                    if let last = groups.last, last.span == span, Self.sameStorage(last.body, body) {
                         groups[groups.count - 1].values.append(expression)
                     } else {
-                        groups.append(([expression], body))
+                        groups.append(([expression], body, span))
                     }
                 case .otherwise(let body):
                     fallback = body
@@ -382,25 +356,26 @@ internal struct FieldReadAnalysis {
             }
             var walked: [Branch] = groups.map { group in
                 Branch(header: { analysis in
-                    analysis.beginTag("when")
+                    analysis.beginTag(group.span)
                     for expression in group.values { try analysis.read(expression, role: .condition) }
                 }, body: group.body)
             }
             if let fallback { walked.append(Branch(header: nil, body: fallback)) }
             try walkBranches(walked, exhaustive: fallback != nil, depth: next)
         case .for(let variable, let collection, let body, let empty, let params):
-            beginTag("for")
+            beginTag(params.renderLocation?.span)
             let first = reads.count
             let sources = try collect { analysis in
                 try analysis.read(collection, role: .loopCollection)
                 if let limit = params.limitExpression { try analysis.read(limit, role: .loopBound) }
                 if let offset = params.offsetExpression { try analysis.read(offset, role: .loopBound) }
             }
-            let index = define(variable.string, kind: .forLoop, tagName: "for", expression: collection, sources: sources,
+            let index = define(variable.string, kind: .forLoop, range: params.renderLocation?.span, expression: collection,
+                               sources: sources,
                                bindsScope: false, valueRead: valueRead(collection, from: first))
             try walkLoop(variable: variable.string, index: index, body: body, empty: empty, isTable: false, depth: next)
         case .tablerow(let variable, let collection, let body, let params):
-            beginTag("tablerow")
+            beginTag(params.span)
             let first = reads.count
             let sources = try collect { analysis in
                 try analysis.read(collection, role: .loopCollection)
@@ -408,17 +383,17 @@ internal struct FieldReadAnalysis {
                     try analysis.read(bound, role: .loopBound)
                 }
             }
-            let index = define(variable.string, kind: .tablerow, tagName: "tablerow", expression: collection,
+            let index = define(variable.string, kind: .tablerow, range: params.span, expression: collection,
                                sources: sources, bindsScope: false, valueRead: valueRead(collection, from: first))
             try walkLoop(variable: variable.string, index: index, body: body, empty: nil, isTable: true, depth: next)
-        case .cycle(let group, let items, _):
-            beginTag("cycle")
+        case .cycle(let group, let items, let site):
+            beginTag(site.span)
             if let group { try read(group, role: .other) }
             for item in items { try read(item, role: .other) }
-        case .include(let template, let reference, let bindings, let alias, let isRender, _):
-            beginTag(isRender ? "render" : "include")
+        case .include(let template, let reference, let bindings, let alias, let isRender, let location):
+            beginTag(location?.span)
             try partialCall(template: template.string, reference: reference, bindings: bindings,
-                            alias: alias?.string, isRender: isRender)
+                            alias: alias?.string, isRender: isRender, range: location?.span.range)
         }
     }
 
@@ -483,11 +458,11 @@ internal struct FieldReadAnalysis {
     }
 
     @discardableResult
-    private mutating func define(_ name: String, kind: LiquidLocalBinding.Kind, tagName: String,
+    private mutating func define(_ name: String, kind: LiquidLocalBinding.Kind, range: SourceSpan?,
                                  expression: LiquidExpression?, sources: [LiquidFieldPath], bindsScope: Bool = true,
                                  valueRead: Int? = nil) -> Int {
         let (value, filters) = expression.map(Self.valueAndFilters) ?? (nil, [])
-        bindings.append(PendingBinding(name: name, kind: kind, tagName: tagName, value: value, filters: filters,
+        bindings.append(PendingBinding(name: name, kind: kind, range: range?.range, value: value, filters: filters,
                                        sources: sources, valueRead: valueRead))
         let index = bindings.count - 1
         if bindsScope {
@@ -498,7 +473,7 @@ internal struct FieldReadAnalysis {
     }
 
     private mutating func partialCall(template: String, reference: LiquidExpression, bindings: PartialBindings?,
-                                      alias: String?, isRender: Bool) throws {
+                                      alias: String?, isRender: Bool, range: Range<Int>?) throws {
         let name: LiquidPartialCall.Name
         if case .literal(.string(let literal)) = reference {
             name = .literal(literal.string)
@@ -531,14 +506,12 @@ internal struct FieldReadAnalysis {
                 arguments.append(try argument(key, expression))
             }
         }
-        calls.append(PendingCall(kind: isRender ? .render : .include, name: name, arguments: arguments,
+        calls.append(PendingCall(range: range, kind: isRender ? .render : .include, name: name, arguments: arguments,
                                  with: with, forArgument: forArgument))
     }
 
-    private mutating func beginTag(_ name: String) {
-        let ordinal = tagCounts[name, default: 0]
-        tagCounts[name] = ordinal + 1
-        currentTag = TagRef(name: name, ordinal: ordinal)
+    private mutating func beginTag(_ span: SourceSpan?) {
+        currentTag = span?.range
     }
 
     /// The pending read of an expression's base path, recorded from `first` on.
@@ -684,7 +657,6 @@ internal struct FieldReadLexer {
     private(set) var chains: [Chain] = []
     private(set) var tags: [Tag] = []
     private var currentTag = -1
-    private var blocks: [(name: String, sawElse: Bool)] = []
 
     func scan() -> (chains: [Chain], tags: [Tag]) {
         var lexer = self
@@ -789,20 +761,7 @@ internal struct FieldReadLexer {
         let first = skipSpace(start, end)
         let firstEnd = identifierEnd(first, end)
         let identifier = firstEnd > first ? String(decoding: bytes[first..<firstEnd], as: UTF8.self) : nil
-        var canonical = name == "elseif" || name == "else_if" ? "elsif" : name
-        switch canonical {
-        case "if", "unless", "case", "for", "tablerow", "capture", "ifchanged":
-            blocks.append((canonical, false))
-        case "else":
-            if !blocks.isEmpty { blocks[blocks.count - 1].sawElse = true }
-        case "elsif":
-            // The parser drops an elsif after else; so must the ordinal count.
-            if let block = blocks.last, block.sawElse, block.name == "if" || block.name == "unless" {
-                canonical = "elsif (discarded)"
-            }
-        default:
-            if canonical.hasPrefix("end"), blocks.last?.name == String(canonical.dropFirst(3)) { blocks.removeLast() }
-        }
+        let canonical = name == "elseif" || name == "else_if" ? "elsif" : name
         tags.append(Tag(name: canonical, range: range, firstIdentifier: identifier))
         currentTag = tags.count - 1
         switch name {

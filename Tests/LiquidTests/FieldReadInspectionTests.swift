@@ -215,4 +215,35 @@ struct FieldReadInspectionTests {
         let second = source.utf8.count - "b %}{{ b }}{% endif %}".utf8.count
         #expect(reads.first?.range?.utf8 == second..<(second + 1))
     }
+
+    @Test func discardedContentClaimsNoSpelling() throws {
+        // Content the parser drops (an elsif or second else after else, text
+        // before the first when) has no node, so it must not take the read of
+        // the next line.
+        let sources = [
+            "{% if a %}1{% else %}2{% elsif c %}{{ q }}{% endif %}\n{{ q }}",
+            "{% if a %}1{% else %}2{% else %}{{ q }}{% endif %}\n{{ q }}",
+            "{% case a %}{{ q }}{% when 1 %}1{% endcase %}\n{{ q }}",
+        ]
+        for source in sources {
+            let reads = try LiquidEngine().inspectFieldReads(template: source).reads.filter { $0.path.root == "q" }
+            #expect(reads.count == 1)
+            #expect(reads.map { line(source, $0.range) } == [2])
+        }
+    }
+
+    @Test func bindingsAndCallsInDiscardedContentDoNotShift() throws {
+        let source = """
+        {% if a %}{% else %}{% else %}{% assign t = x %}{% render 'a' %}{% endif %}
+        {% assign t = y %}{% render 'b' %}{% capture c %}{% endcapture %}{% increment n %}
+        """
+        let result = try LiquidEngine().inspectFieldReads(template: source)
+        #expect(result.bindings.map(\.name) == ["t", "c", "n"])
+        #expect(result.bindings.map { text(source, $0.range) } == [
+            "{% assign t = y %}", "{% capture c %}", "{% increment n %}",
+        ])
+        #expect(result.partialCalls.map { text(source, $0.range) } == ["{% render 'b' %}"])
+        #expect(result.reads.map(\.path.description) == ["a", "y"])
+        #expect(result.reads.map { line(source, $0.range) } == [1, 2])
+    }
 }

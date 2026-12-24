@@ -18,7 +18,9 @@ extension Renderer {
         try budget.step()
         let result: LiquidValue
         do {
-            result = try await filter.body(value, arguments, LiquidObject(named)) // sync: result = try synchronousPathReachedSuspension(filter, value, arguments, named)
+            let resolved = try await filter.resolve(value, arguments, LiquidObject(named)) // sync: let resolved: LiquidFilterResult = try synchronousPathReachedSuspension(filter, value, arguments, named)
+            result = resolved.value
+            origins?.customFilterOrigin = filter.declaresOrigins ? resolved.origin : nil // sync:
         } catch {
             try Task.checkCancellation()
             if let failure = error as? LiquidFilterFailure {
@@ -169,7 +171,8 @@ extension Renderer {
         try budget.step()
         let result: LiquidValue
         do {
-            result = try synchronousPathReachedSuspension(filter, value, arguments, named)
+            let resolved: LiquidFilterResult = try synchronousPathReachedSuspension(filter, value, arguments, named)
+            result = resolved.value
         } catch {
             try Task.checkCancellation()
             if let failure = error as? LiquidFilterFailure {
