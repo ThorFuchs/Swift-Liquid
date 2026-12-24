@@ -28,8 +28,12 @@ public struct LiquidRenderResult: Sendable {
     public let diagnostics: [LiquidDiagnostic]
     internal let reportIssues: [LiquidIssue]
     internal let origins: LiquidOriginMap?
+    internal let outputByteCount: Int
+    internal let reads: LiquidReadSet?
     internal init(output: String, diagnostics: [LiquidDiagnostic], reportIssues: [LiquidIssue] = [],
-                  origins: LiquidOriginMap? = nil) {
+                  origins: LiquidOriginMap? = nil, outputByteCount: Int? = nil, reads: LiquidReadSet? = nil) {
         self.output = output; self.diagnostics = diagnostics; self.reportIssues = reportIssues; self.origins = origins
+        self.reads = reads
+        self.outputByteCount = outputByteCount ?? output.utf8.count
     }
 }

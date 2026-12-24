@@ -82,3 +82,58 @@ true; a cut input list is marked incomplete. Origins are tracked while rendering
 the output is never compared with input text afterwards. Where the engine cannot
 establish an origin, for example after a recovered error that rolls back partial
 output, it reports `.unknown` or a nil source.
+
+## Output sinks
+
+Swift-Liquid 4.1 API. `renderReport(_:context:options:into:)` writes the output to
+a `LiquidOutputSink` instead of returning it. The sink receives consecutive pieces
+of valid UTF-8 that together are exactly the bytes the same render returns. The
+report's `output` is then empty and `outputByteCount` counts the bytes written;
+diagnostics, metrics, origins and read sets work as usual. `LiquidStringSink`
+collects the output in memory.
+
+```swift
+let sink = LiquidStringSink()
+let report = try await engine.renderReport(template, context: context, into: sink)
+let html = await sink.output
+```
+
+**When a render fails after writing.** The sink may already hold the start of the
+output; the engine does not take bytes back. A `LiquidOperationFailure` reports in
+`bytesWritten` how many bytes reached the sink. Cancellation and errors thrown by
+application callbacks or by the sink itself propagate unchanged. A host that
+forwards bytes directly to a client must be able to abandon a response that has
+already started, for example by closing the connection, or should buffer until the
+render returns. With `.recover`, recoverable errors write their error text and
+rendering continues, as without a sink.
+
+In 4.1 the engine writes once per top-level node of the root template and the rest
+when rendering ends. Finer streaming from inside loops and partials can follow
+without changing this contract. Rendering into a sink uses the general render path.
+
+## Read sets
+
+Swift-Liquid 4.1 API. `LiquidReportOptions(recordReads: LiquidReadRecording())`
+returns a `LiquidReadSet` in `report.reads`: what the render looked at, for
+incremental builds that re-render only pages whose inputs changed.
+
+| Field | Meaning | Re-render when |
+| --- | --- | --- |
+| `values` | Paths whose whole value was used: output, conditions, filter inputs | a value at or under the path changes |
+| `enumerations` | Collections whose length, order or keys were used (`for`, `tablerow`, `size`) | members are added, removed or reordered |
+| `missing` | Paths looked up that did not exist | the path appears |
+| `partials` | Stored names of loaded partials | a partial changes |
+| `layouts` | Layouts used by profiles that have them; empty otherwise | a layout changes |
+| `readsReferenceTime` | `"now"` or `"today"` was passed to `date` | always, or on a schedule |
+| `opaque` | Custom filters that declare no origin, and host objects | the host decides |
+| `isTruncated` | `maxPaths` was reached | always |
+
+Paths are resolved like output origins: `post.title` inside a loop is
+`collections.posts[1].title`. A value that is only handed on (assigned, passed to a
+partial or iterated) is not read itself; what the receiver reads from it is
+recorded. Filters that look at every element (`sort`, `where`, `map`) record the
+whole collection as a value. Only branches that run and partials that load add
+reads. Custom filters that declare an origin with `LiquidFilter(_:origin:body:)` or
+`LiquidFilter.resolving(_:body:)` are not opaque; a declared `.path` origin is
+recorded where its result is read. Recording is bounded and runs on the general
+render path; output is unchanged.

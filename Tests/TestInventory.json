@@ -559,6 +559,17 @@
     "LiquidTests.OriginRecordingTests/cycleNamesTheChosenItem()": null,
     "LiquidTests.OriginRecordingTests/objectLoopKeysDeriveFromTheObject()": null,
     "LiquidTests.OriginRecordingTests/candidatesKeepFurtherStepsAndCollapseWhenSame()": null,
+    "LiquidTests.OutputSinkTests/writesTopLevelPiecesInOrder()": null,
+    "LiquidTests.OutputSinkTests/failureAfterWritingReportsBytesWritten()": null,
+    "LiquidTests.OutputSinkTests/sinkErrorsPropagateUnchanged()": null,
+    "LiquidTests.OutputSinkTests/partialsAndOriginsWorkWithASink()": null,
+    "LiquidTests.ReadSetTests/loopsRecordTheEnumerationAndEachReadField()": null,
+    "LiquidTests.ReadSetTests/elementFiltersReadTheWholeCollection()": null,
+    "LiquidTests.ReadSetTests/missingKeysAndRootsAreRecorded()": null,
+    "LiquidTests.ReadSetTests/assignAndPartialArgumentsAreReadWhereUsed()": null,
+    "LiquidTests.ReadSetTests/untakenBranchesAndUnusedPartialsAddNothing()": null,
+    "LiquidTests.ReadSetTests/referenceTimeAndOpaqueFiltersAreFlagged()": null,
+    "LiquidTests.ReadSetTests/limitMarksTheSetTruncated()": null,
     "LiquidTests.goldenFieldReadsAreLocated()": null
   },
   "quotedReviewedFunctions": [

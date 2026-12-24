@@ -471,7 +471,7 @@ public struct LiquidEngine: Sendable {
     private func perform(_ template: LiquidTemplate, context: LiquidObject, templates: [String: LiquidTemplate],
                          recovering: Bool, measurement: Measurement? = nil, locateFailures: Bool = false,
                          hostObjects: [LiquidHostObject] = [], reportMode: Bool = false,
-                         origins: LiquidOriginRecording? = nil) async throws -> (result: LiquidRenderResult, metrics: LiquidRenderMetrics?) {
+                         observers: RenderObservers = RenderObservers()) async throws -> (result: LiquidRenderResult, metrics: LiquidRenderMetrics?) {
         try Task.checkCancellation()
         try limits.validate()
         let sourceBytes = try checkSources(template.source, partials: templates.values.lazy.map(\.source))
@@ -485,7 +485,7 @@ public struct LiquidEngine: Sendable {
         return try await perform(template.ast, context: context,
             loader: TemplateLoader(templates: templates), sourceBytes: sourceBytes,
             recovering: recovering, measurement: measurement, locateFailures: locateFailures,
-            hostObjects: hostObjects, reportMode: reportMode, origins: origins,
+            hostObjects: hostObjects, reportMode: reportMode, observers: observers,
             mayCallFilter: !filters.isEmpty && hostObjects.isEmpty
                 && (template.callsAny(of: filters) || templates.values.contains { $0.callsAny(of: filters) }))
     }
@@ -493,7 +493,7 @@ public struct LiquidEngine: Sendable {
     private func performSources(_ template: LiquidTemplate, context: LiquidObject, sources: [String: String], resolver: LiquidTemplateNameResolver?,
                                 recovering: Bool, locateFailures: Bool = false, hostObjects: [LiquidHostObject] = [],
                                 measurement: Measurement? = nil, reportMode: Bool = false,
-                                origins: LiquidOriginRecording? = nil) async throws -> (result: LiquidRenderResult, metrics: LiquidRenderMetrics?) {
+                                observers: RenderObservers = RenderObservers()) async throws -> (result: LiquidRenderResult, metrics: LiquidRenderMetrics?) {
         try Task.checkCancellation()
         let sourceBytes = try checkSources(template.source, partials: sources.values)
         if reportMode { try validateTemplate(template.ast, limits: limits) }
@@ -501,29 +501,33 @@ public struct LiquidEngine: Sendable {
             loader: .sources(.init(sources: sources, syntaxMode: template.syntaxMode,
                                    extensionProfile: template.extensionProfile, limits: limits, resolver: resolver)),
             sourceBytes: sourceBytes, recovering: recovering, measurement: measurement, locateFailures: locateFailures,
-            hostObjects: hostObjects, reportMode: reportMode, origins: origins)
+            hostObjects: hostObjects, reportMode: reportMode, observers: observers)
     }
 
     // Both legacy and exact preparation converge here: one context, budget,
     // evaluator, recovery collection, output admission and metrics snapshot.
     private func perform(_ ast: ASTNode, context: LiquidObject, loader: TemplateLoader,
                          sourceBytes: Int, recovering: Bool, measurement: Measurement?, locateFailures: Bool = false,
-                         hostObjects: [LiquidHostObject] = [], reportMode: Bool = false, origins: LiquidOriginRecording? = nil,
+                         hostObjects: [LiquidHostObject] = [], reportMode: Bool = false, observers: RenderObservers = RenderObservers(),
                          mayCallFilter: Bool? = nil) async throws -> (result: LiquidRenderResult, metrics: LiquidRenderMetrics?) {
         // Only application filters and host objects can suspend. A render that
         // reaches neither takes the generated synchronous path, which produces
         // the same output without the per-call task frames of the async renderer.
         // Origin recording runs on the async path only (its hooks are not in
         // the generated synchronous copy).
-        let synchronous = origins == nil && hostObjects.isEmpty && !(mayCallFilter ?? (!filters.isEmpty
+        let synchronous = observers.isEmpty && hostObjects.isEmpty && !(mayCallFilter ?? (!filters.isEmpty
             && (calledFilterNames(ast).contains { filters[$0] != nil } || loader.mayCallFilter(in: filters))))
         let renderer = Renderer(configuration: .init(strictMode: strictFilters), limits: limits,
             recoveryEnabled: recovering, locateFailures: locateFailures, referenceTime: referenceTime ?? Date(), filters: filters,
             hostContextEnabled: !hostObjects.isEmpty, reportMode: reportMode)
         try admit(context, budget: renderer.budget)
         renderer.setTemplateLoader(loader)
-        let recorder = origins.map(OriginRecorder.init)
+        // Read sets reuse origin tracking to resolve loop variables to entries.
+        let recorder = (observers.origins ?? observers.reads.map { _ in LiquidOriginRecording() })
+            .map { OriginRecorder($0, reads: observers.reads) }
         if let recorder { renderer.recordOrigins(recorder) }
+        let sinkWriter = observers.sink.map(SinkWriter.init)
+        renderer.sinkWriter = sinkWriter
         var roots = context.entries.map { ($0.key, $0.value.runtimeValue) }
         if !hostObjects.isEmpty {
             var names = Set(context.entries.map { ScalarKey($0.key) })
@@ -603,6 +607,7 @@ public struct LiquidEngine: Sendable {
                 ? try renderer.renderSynchronously(ast, with: values)
                 : try await renderer.render(ast, with: values)
             try renderer.budget.output(output)
+            try await sinkWriter?.finish(output)
             let metrics = measurement.map {
                 LiquidRenderMetrics(totalDuration: $0.start.duration(to: ContinuousClock().now),
                     parseDuration: $0.parseDuration, sourceBytes: sourceBytes, outputBytes: output.utf8.count,
@@ -611,15 +616,19 @@ public struct LiquidEngine: Sendable {
                     admittedValues: limits.contextValues - renderer.budget.remainingValues)
             }
             try Task.checkCancellation()
-            return (LiquidRenderResult(output: output, diagnostics: renderer.diagnostics, reportIssues: renderer.reportIssues,
-                                       origins: recorder?.finish(output: output)), metrics)
+            return (LiquidRenderResult(output: sinkWriter == nil ? output : "", diagnostics: renderer.diagnostics,
+                                       reportIssues: renderer.reportIssues,
+                                       origins: observers.origins == nil ? nil : recorder?.finish(output: output),
+                                       outputByteCount: output.utf8.count, reads: recorder?.readSet), metrics)
         } catch {
             if reportMode {
+                let written = sinkWriter?.written ?? 0
                 if error is ForeignCallbackFailure || error is CancellationError { throw error }
                 if let renderError = error as? RenderError {
-                    throw LiquidOperationFailure(issue: renderer.firstReportIssue ?? renderer.reportIssue(renderError, location: nil, name: nil))
+                    throw LiquidOperationFailure(issue: renderer.firstReportIssue ?? renderer.reportIssue(renderError, location: nil, name: nil),
+                                                 bytesWritten: written)
                 }
-                if let issue = reportKnownIssue(error, phase: .rendering) { throw LiquidOperationFailure(issue: issue) }
+                if let issue = reportKnownIssue(error, phase: .rendering) { throw LiquidOperationFailure(issue: issue, bytesWritten: written) }
                 throw error
             }
             if locateFailures, error is RenderError, let diagnostic = renderer.firstFailure {
@@ -633,7 +642,7 @@ public struct LiquidEngine: Sendable {
                               registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode,
                               recovering: Bool, measuring: Bool, reportMode: Bool = false,
                               measurementStart: ContinuousClock.Instant? = nil,
-                              origins: LiquidOriginRecording? = nil) async throws -> (result: LiquidRenderResult, metrics: LiquidRenderMetrics?) {
+                              observers: RenderObservers = RenderObservers()) async throws -> (result: LiquidRenderResult, metrics: LiquidRenderMetrics?) {
         let start = measuring ? (measurementStart ?? ContinuousClock().now) : nil
         let prepared = try prepareExact(root, registry: registry, syntaxMode: syntaxMode, measuring: measuring,
                                         captureReportSource: reportMode)
@@ -641,7 +650,7 @@ public struct LiquidEngine: Sendable {
         return try await perform(prepared.root, context: context,
             loader: .exact(prepared.templates), sourceBytes: prepared.sourceBytes,
             recovering: recovering, measurement: measurement, locateFailures: reportMode && !recovering, reportMode: reportMode,
-            origins: origins)
+            observers: observers)
     }
 
     /// Renders a parsed extended template with an admitted resident environment.
@@ -878,6 +887,31 @@ extension LiquidEngine {
     /// - Throws: A structured Liquid failure, unchanged application error or cancellation.
     public func renderReport(_ template: LiquidTemplate, context: LiquidObject = [:],
                              options: LiquidReportOptions = .init()) async throws -> LiquidRenderReport {
+        try await renderReport(template, context: context, options: options,
+                               observers: RenderObservers(origins: options.recordOrigins, reads: options.recordReads))
+    }
+
+    /// Renders like ``renderReport(_:context:options:)`` and writes the output
+    /// to a sink instead of returning it. See ``LiquidOutputSink`` for what the
+    /// sink holds when a render fails after writing.
+    /// - Parameters:
+    ///   - template: Reusable root template using the standard extension profile.
+    ///   - context: Explicit typed values admitted for this invocation.
+    ///   - options: Composition, host roots, recovery policy and optional metrics.
+    ///   - sink: Receives the output in order.
+    /// - Returns: A report whose `output` is empty and whose `outputByteCount`
+    ///   counts the bytes written; diagnostics, metrics and origins as usual.
+    /// - Throws: A structured Liquid failure with ``LiquidOperationFailure/bytesWritten``,
+    ///   an unchanged application or sink error, or cancellation.
+    public func renderReport(_ template: LiquidTemplate, context: LiquidObject = [:],
+                             options: LiquidReportOptions = .init(),
+                             into sink: some LiquidOutputSink) async throws -> LiquidRenderReport {
+        try await renderReport(template, context: context, options: options,
+                               observers: RenderObservers(origins: options.recordOrigins, sink: sink, reads: options.recordReads))
+    }
+
+    private func renderReport(_ template: LiquidTemplate, context: LiquidObject,
+                              options: LiquidReportOptions, observers: RenderObservers) async throws -> LiquidRenderReport {
         try Task.checkCancellation()
         guard template.extensionProfile == .standard else {
             throw LiquidOperationFailure(issue: .init(code: .invalidConfiguration, phase: .admission,
@@ -901,7 +935,7 @@ extension LiquidEngine {
             case .none:
                 execution = try await perform(template, context: context, templates: [:], recovering: recovering,
                     measurement: measurement, locateFailures: !recovering, hostObjects: options.hostObjects, reportMode: true,
-                    origins: options.recordOrigins)
+                    observers: observers)
             case .parsed(let partials):
                 for partial in partials.values {
                     try Task.checkCancellation()
@@ -912,11 +946,11 @@ extension LiquidEngine {
                 }
                 execution = try await perform(template, context: context, templates: partials, recovering: recovering,
                     measurement: measurement, locateFailures: !recovering, hostObjects: options.hostObjects, reportMode: true,
-                    origins: options.recordOrigins)
+                    observers: observers)
             case .lazySources(let sources, let resolver):
                 execution = try await performSources(template, context: context, sources: sources, resolver: resolver,
                     recovering: recovering, locateFailures: !recovering, hostObjects: options.hostObjects,
-                    measurement: measurement, reportMode: true, origins: options.recordOrigins)
+                    measurement: measurement, reportMode: true, observers: observers)
             case .exactRegistry(let registry, let syntaxMode):
                 for entry in registry.entries {
                     try Task.checkCancellation()
@@ -927,11 +961,12 @@ extension LiquidEngine {
                 }
                 execution = try await performExact(.parsed(template), context: context, registry: registry,
                     syntaxMode: syntaxMode, recovering: recovering, measuring: options.collectMetrics,
-                    reportMode: true, measurementStart: measurement?.start, origins: options.recordOrigins)
+                    reportMode: true, measurementStart: measurement?.start, observers: observers)
             }
             try Task.checkCancellation()
             return LiquidRenderReport(output: execution.result.output, diagnostics: execution.result.reportIssues,
-                                      metrics: execution.metrics, origins: execution.result.origins)
+                                      metrics: execution.metrics, origins: execution.result.origins,
+                                      outputByteCount: execution.result.outputByteCount, reads: execution.result.reads)
         } catch let parsing as ReportPartialSyntaxFailure {
             guard let issue = parsing.projectedIssue else { throw parsing.error }
             throw LiquidOperationFailure(issue: issue)

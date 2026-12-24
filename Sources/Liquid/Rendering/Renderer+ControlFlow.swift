@@ -861,6 +861,7 @@ extension Renderer {
                 context.isolateScope(with: itemVars)
                 templatePathStack.append(resolvedPath)
                 diagnosticTemplateNameStack.append(diagnosticName)
+                origins?.reads?.partial(diagnosticName) // sync:
                 defer {
                     _ = diagnosticTemplateNameStack.popLast()
                     _ = templatePathStack.popLast()
@@ -902,6 +903,7 @@ extension Renderer {
                 context.isolateScope(with: itemVars)
                 templatePathStack.append(resolvedPath)
                 diagnosticTemplateNameStack.append(diagnosticName)
+                origins?.reads?.partial(diagnosticName) // sync:
                 defer {
                     _ = diagnosticTemplateNameStack.popLast()
                     _ = templatePathStack.popLast()
@@ -945,6 +947,7 @@ extension Renderer {
                 context.setVariable(alias, value: item)
                 templatePathStack.append(resolvedPath)
                 diagnosticTemplateNameStack.append(diagnosticName)
+                origins?.reads?.partial(diagnosticName) // sync:
                 defer {
                     _ = diagnosticTemplateNameStack.popLast()
                     _ = templatePathStack.popLast()
@@ -971,6 +974,7 @@ extension Renderer {
             context.isolateScope(with: evaluatedVariables)
             templatePathStack.append(resolvedPath)
             diagnosticTemplateNameStack.append(diagnosticName)
+            origins?.reads?.partial(diagnosticName) // sync:
             defer {
                 _ = diagnosticTemplateNameStack.popLast()
                 _ = templatePathStack.popLast()
@@ -996,6 +1000,7 @@ extension Renderer {
 
             templatePathStack.append(resolvedPath)
             diagnosticTemplateNameStack.append(diagnosticName)
+            origins?.reads?.partial(diagnosticName) // sync:
             defer {
                 _ = diagnosticTemplateNameStack.popLast()
                 _ = templatePathStack.popLast()

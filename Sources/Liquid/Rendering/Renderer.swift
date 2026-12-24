@@ -127,6 +127,8 @@ internal final class Renderer {
     /// True while origins are recorded: every node then renders through
     /// `renderNode`, so fast paths that bypass it step aside.
     internal private(set) var observing = false
+    /// Receives root-level output pieces when a report renders into a sink.
+    internal var sinkWriter: SinkWriter?
 
     internal func recordOrigins(_ recorder: OriginRecorder) {
         origins = recorder
@@ -193,8 +195,9 @@ internal final class Renderer {
     internal func render(_ node: borrowing ASTNode, with variables: RuntimeVariables = [:]) async throws -> String {
         context.setVariables(variables)
         resetTemplatePathStack()
+        if sinkWriter != nil, case .template = copy node { sinkWriter?.rootArmed = true } // sync:
         do {
-            if !hostContextEnabled, !observing, let output = try renderImmediateTemplate(node) { return output }
+            if !hostContextEnabled, !observing, sinkWriter == nil, let output = try renderImmediateTemplate(node) { return output } // sync: if !hostContextEnabled, !observing, let output = try renderImmediateTemplate(node) { return output }
             return try await renderNode(node)
         }
         catch let signal as LoopControlSignal {

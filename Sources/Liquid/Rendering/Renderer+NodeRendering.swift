@@ -165,6 +165,9 @@ extension Renderer {
     }
 
     internal func renderTemplate(_ nodes: [ASTNode], staticCapacityHint: Int? = nil) async throws -> String {
+        // Only the root template's own node list writes to a sink.
+        let rootSink = sinkWriter.flatMap { $0.rootArmed ? $0 : nil } // sync:
+        rootSink?.rootArmed = false // sync:
         switch nodes.count {
         case 0:
             return ""
@@ -182,7 +185,11 @@ extension Renderer {
 
         for node in nodes {
             try budget.checkpoint()
-            do { output.append(try await renderNode(node)) }
+            do {
+                let piece = try await renderNode(node)
+                output.append(piece)
+                try await rootSink?.write(piece) // sync:
+            }
             catch let signal as LoopControlSignal {
                 output.append(signal.partialOutput)
                 // The root renderer or an isolated render boundary consumes
@@ -777,6 +784,7 @@ extension Renderer {
     }
 
     internal func renderTemplate(_ nodes: [ASTNode], staticCapacityHint: Int? = nil) throws -> String {
+        // Only the root template's own node list writes to a sink.
         switch nodes.count {
         case 0:
             return ""
@@ -794,7 +802,10 @@ extension Renderer {
 
         for node in nodes {
             try budget.checkpoint()
-            do { output.append(try renderNode(node)) }
+            do {
+                let piece = try renderNode(node)
+                output.append(piece)
+            }
             catch let signal as LoopControlSignal {
                 output.append(signal.partialOutput)
                 // The root renderer or an isolated render boundary consumes

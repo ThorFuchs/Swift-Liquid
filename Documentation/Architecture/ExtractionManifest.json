@@ -4109,6 +4109,26 @@
         "Tests/LiquidTests/OriginRecordingTests.swift",
         "Tests/LiquidTests/GoldenTests.swift"
       ]
+    },
+    {
+      "area": "Output sinks and read sets (4.1, issues #107 and #108)",
+      "scopeDecision": "Thorsten, 2026-12-24: output sink and read-set hook ship in 4.1 with the extension API; additive, without them output and render cost stay unchanged. Contract choices (prefix stays in the sink with bytesWritten; element filters read the whole collection) were made for 4.1 and can change before its release.",
+      "changes": [
+        "Add LiquidOutputSink, LiquidStringSink, renderReport(_:context:options:into:), LiquidRenderReport.outputByteCount and LiquidOperationFailure.bytesWritten; the asynchronous renderer writes the root template's top-level pieces, the engine writes the rest at the end.",
+        "Add LiquidReadRecording, LiquidReadSet, LiquidOpaqueRead, LiquidReportOptions.recordReads and LiquidRenderReport.reads, recorded per rendered node on top of origin tracking.",
+        "Golden harness: rendering into a sink and recording reads keep every fixture's output byte-identical."
+      ],
+      "files": [
+        "Sources/Liquid/LiquidOutputSink.swift",
+        "Sources/Liquid/LiquidOrigins.swift",
+        "Sources/Liquid/Origins/OriginRecorder.swift",
+        "Sources/Liquid/LiquidEngine.swift",
+        "Sources/Liquid/LiquidReport.swift",
+        "Sources/Liquid/Rendering",
+        "Tests/LiquidTests/OutputSinkTests.swift",
+        "Tests/LiquidTests/ReadSetTests.swift",
+        "Tests/LiquidTests/GoldenTests.swift"
+      ]
     }
   ]
 }
