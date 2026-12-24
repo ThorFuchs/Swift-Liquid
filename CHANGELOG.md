@@ -36,6 +36,9 @@
   `include`) scope. `include` can be replaced. Inspection adds `customTagNames` and
   `hasOpaqueTags`. `LiquidTagFailure` recovers like `LiquidFilterFailure`. See
   [Custom tags](Documentation/CustomTags.md).
+- Opt-in JSON filter (#109, additive): `LiquidFilter.json(named:indentation:)` writes its input
+  as JSON in key order, for consumers such as Jekyll's `jsonify` or a `to_json`. `json` stays
+  a non-standard name.
 
 ## 4.0.3 (unreleased; prepared on `d18b879`)
 

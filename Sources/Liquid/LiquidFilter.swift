@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import JSON
 
 /// An application-defined filter supplied explicitly to an engine.
 ///
@@ -143,4 +144,26 @@ public struct LiquidFilterFailure: Error, Sendable, Equatable, CustomStringConve
     public init(_ message: String) { self.message = message }
     /// The filter's explanation.
     public var description: String { message }
+}
+
+extension LiquidFilter {
+    /// An opt-in filter that writes its input as JSON, for consumers that would otherwise
+    /// each define their own (such as Jekyll's `jsonify` or a `to_json`).
+    ///
+    /// Objects keep their key order; integers and decimals follow the ADR-0003 number
+    /// rule. The filter takes no arguments. Register it under the name templates use.
+    /// - Parameters:
+    ///   - name: The filter name, `json` by default. `json` is not a standard filter.
+    ///   - indentation: Spaces per nesting level, 0 through 8; nil writes compact JSON.
+    /// - Returns: The filter.
+    public static func json(named name: String = "json", indentation: Int? = nil) -> LiquidFilter {
+        LiquidFilter(name, origin: .derivedFromArguments) { input, positional, named in
+            try LiquidFilterArguments(positional, named: named).rejectExtraPositional(beyond: 0)
+            try LiquidFilterArguments(positional, named: named).rejectUnknownNamed([])
+            let json: JSON
+            do { json = try JSON(input) } catch { throw LiquidFilterFailure("cannot write the value as JSON: \(error)") }
+            let writer = JSONWriter(options: .init(indentation: indentation, keyOrder: .insertion, numberStyle: .preserved))
+            return .string(try writer.writeString(json))
+        }
+    }
 }

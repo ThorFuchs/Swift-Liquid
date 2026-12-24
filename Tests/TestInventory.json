@@ -192,6 +192,8 @@
     "LiquidTests.CustomTagTests/callContext()": null,
     "LiquidTests.ExtensionAPIJekyllShapeTests/includeCases()": null,
     "LiquidTests.ExtensionAPIJekyllShapeTests/expressionCases()": null,
+    "LiquidTests.JSONFilterTests/compact()": null,
+    "LiquidTests.JSONFilterTests/options()": null,
     "LiquidTests.FilterArgumentAccessorTests/valueAccessors()": null,
     "LiquidTests.FilterArgumentAccessorTests/positional()": null,
     "LiquidTests.FilterArgumentAccessorTests/named()": null,

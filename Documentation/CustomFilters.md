@@ -165,6 +165,20 @@ let whereExp = LiquidFilter(contextual: "where_exp") { input, arguments, context
 The context is not `Sendable` and is valid only during the call: using it afterwards
 throws. Filters without context keep the plain initializers and pay nothing for it.
 
+## Opt-in JSON filter
+
+`json` is not a standard filter. `LiquidFilter.json(named:indentation:)` provides one
+shared implementation built on Swift-JSON, so consumers do not each write their own:
+
+```swift
+let engine = try LiquidEngine(filters: [.json(named: "jsonify")])
+// {{ page | jsonify }}  ->  {"title":"Hello","tags":["a","b"]}
+```
+
+Objects keep their key order, integers are written as integers and decimals in their
+shortest form (ADR-0003), and `indentation` (0 through 8 spaces) writes indented JSON.
+The filter takes no arguments.
+
 ## Failures and cancellation
 
 Throw `LiquidFilterFailure(message)` for an application filter failure that may
