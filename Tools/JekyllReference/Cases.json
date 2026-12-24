@@ -1,0 +1,910 @@
+{
+ "description": "Jekyll profile reference cases (ADR-0002). Templates run with the site in Tools/JekyllReference/site; `page` entries merge into the page, `data` entries become top-level variables.",
+ "cases": [
+  {
+   "name": "include/static",
+   "template": "{% include greet.html %}"
+  },
+  {
+   "name": "include/param-string",
+   "template": "{% include greet.html name=\"World\" %}"
+  },
+  {
+   "name": "include/param-single-quote",
+   "template": "{% include greet.html name='World' %}"
+  },
+  {
+   "name": "include/param-variable",
+   "template": "{% include greet.html name=page.title %}",
+   "page": {
+    "title": "Page"
+   }
+  },
+  {
+   "name": "include/params-object",
+   "template": "{% include params.html a=\"1\" b=page.n c=page.list %}",
+   "page": {
+    "n": 3,
+    "list": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "name": "include/dynamic-name",
+   "template": "{% include {{ page.which }} name=\"dyn\" %}",
+   "page": {
+    "which": "greet.html"
+   }
+  },
+  {
+   "name": "include/dynamic-name-concat",
+   "template": "{% assign f = \"greet\" %}{% include {{ f }}.html %}"
+  },
+  {
+   "name": "include/nested",
+   "template": "{% include nested.html who=\"Nested\" %}"
+  },
+  {
+   "name": "include/page-access",
+   "template": "{% include page.html x=\"1\" %}",
+   "page": {
+    "title": "T"
+   }
+  },
+  {
+   "name": "include/assign-leaks",
+   "template": "{% include assign.html %}|outer:{{ leaked }}"
+  },
+  {
+   "name": "include/include-scope-reset",
+   "template": "{% include greet.html name=\"A\" %}{% include greet.html %}"
+  },
+  {
+   "name": "include/missing",
+   "template": "{% include missing.html %}"
+  },
+  {
+   "name": "include/path-traversal",
+   "template": "{% include ../about.md %}"
+  },
+  {
+   "name": "include/whitespace-control",
+   "template": "a {%- include greet.html name=\"x\" -%} b"
+  },
+  {
+   "name": "include_relative/sibling",
+   "template": "{% include_relative snippet.html %}",
+   "page": {
+    "path": "docs/guide.md"
+   }
+  },
+  {
+   "name": "include_relative/params",
+   "template": "{% include_relative snippet.html word=\"hi\" %}",
+   "page": {
+    "path": "docs/guide.md"
+   }
+  },
+  {
+   "name": "include_relative/from-root",
+   "template": "{% include_relative docs/snippet.html %}"
+  },
+  {
+   "name": "include_relative/missing",
+   "template": "{% include_relative nope.html %}",
+   "page": {
+    "path": "docs/guide.md"
+   }
+  },
+  {
+   "name": "link/page",
+   "template": "{% link about.md %}"
+  },
+  {
+   "name": "link/nested-page",
+   "template": "{% link docs/guide.md %}"
+  },
+  {
+   "name": "link/post",
+   "template": "{% link _posts/2026-01-02-first.md %}"
+  },
+  {
+   "name": "link/missing",
+   "template": "{% link nope.md %}"
+  },
+  {
+   "name": "link/with-relative-url",
+   "template": "{{ site.baseurl }}{% link about.md %}"
+  },
+  {
+   "name": "post_url/basic",
+   "template": "{% post_url 2026-01-02-first %}"
+  },
+  {
+   "name": "post_url/second",
+   "template": "{% post_url 2026-03-04-second-post %}"
+  },
+  {
+   "name": "post_url/missing",
+   "template": "{% post_url 2026-01-01-nope %}"
+  },
+  {
+   "name": "highlight/ruby",
+   "template": "{% highlight ruby %}\ndef foo(x) = \"a#{x}\" # hi\n{% endhighlight %}"
+  },
+  {
+   "name": "highlight/linenos",
+   "template": "{% highlight ruby linenos %}\ndef foo\n  1\nend\n{% endhighlight %}"
+  },
+  {
+   "name": "highlight/linenos-table",
+   "template": "{% highlight python linenos=table %}\nx = 1\n{% endhighlight %}"
+  },
+  {
+   "name": "highlight/unknown-language",
+   "template": "{% highlight nolang %}\n<x> & y\n{% endhighlight %}"
+  },
+  {
+   "name": "highlight/plaintext",
+   "template": "{% highlight text %}\n<x>\n{% endhighlight %}"
+  },
+  {
+   "name": "highlight/html-escape",
+   "template": "{% highlight html %}\n<a href=\"x\">&amp;</a>\n{% endhighlight %}"
+  },
+  {
+   "name": "highlight/javascript",
+   "template": "{% highlight javascript %}\nconst a = [1, 'two'];\n{% endhighlight %}"
+  },
+  {
+   "name": "highlight/swift",
+   "template": "{% highlight swift %}\nlet n: Int = 42\n{% endhighlight %}"
+  },
+  {
+   "name": "highlight/mark-lines",
+   "template": "{% highlight ruby mark_lines=\"2\" %}\na = 1\nb = 2\n{% endhighlight %}"
+  },
+  {
+   "name": "highlight/liquid-inside",
+   "template": "{% highlight liquid %}\n{{ page.title }}\n{% endhighlight %}",
+   "page": {
+    "title": "T"
+   }
+  },
+  {
+   "name": "highlight/no-trailing-newline",
+   "template": "{% highlight ruby %}puts 1{% endhighlight %}"
+  },
+  {
+   "name": "markdownify/headings",
+   "template": "{{ page.md | markdownify }}",
+   "page": {
+    "md": "# Hello World\n\n## 1. Intro & more\n\n## Hello World\n\n## Ünïcödé Straße!\n\n## Hello *World*\n\n###\n"
+   }
+  },
+  {
+   "name": "markdownify/table",
+   "template": "{{ page.md | markdownify }}",
+   "page": {
+    "md": "| a | b |\n|:--|--:|\n| 1 | 2 |\n"
+   }
+  },
+  {
+   "name": "markdownify/tasklist",
+   "template": "{{ page.md | markdownify }}",
+   "page": {
+    "md": "- [ ] open\n- [x] done\n"
+   }
+  },
+  {
+   "name": "markdownify/strikethrough",
+   "template": "{{ page.md | markdownify }}",
+   "page": {
+    "md": "~~gone~~ and ~one~\n"
+   }
+  },
+  {
+   "name": "markdownify/autolink",
+   "template": "{{ page.md | markdownify }}",
+   "page": {
+    "md": "Visit www.example.com or https://example.com/a?b=c.\n"
+   }
+  },
+  {
+   "name": "markdownify/footnote",
+   "template": "{{ page.md | markdownify }}",
+   "page": {
+    "md": "Text[^1].\n\n[^1]: Note.\n"
+   }
+  },
+  {
+   "name": "markdownify/fenced-ruby",
+   "template": "{{ page.md | markdownify }}",
+   "page": {
+    "md": "```ruby\ndef foo(x) = \"a#{x}\" # hi\n```\n"
+   }
+  },
+  {
+   "name": "markdownify/fenced-unknown",
+   "template": "{{ page.md | markdownify }}",
+   "page": {
+    "md": "```nolang\n<x>\n```\n\n```nolang\ny\n```\n"
+   }
+  },
+  {
+   "name": "markdownify/fenced-no-info",
+   "template": "{{ page.md | markdownify }}",
+   "page": {
+    "md": "```\nplain <b>\n```\n"
+   }
+  },
+  {
+   "name": "markdownify/fenced-info-extra",
+   "template": "{{ page.md | markdownify }}",
+   "page": {
+    "md": "```ruby linenos\nputs 1\n```\n"
+   }
+  },
+  {
+   "name": "markdownify/indented",
+   "template": "{{ page.md | markdownify }}",
+   "page": {
+    "md": "    indented <code>\n"
+   }
+  },
+  {
+   "name": "markdownify/raw-html",
+   "template": "{{ page.md | markdownify }}",
+   "page": {
+    "md": "<div class=\"x\">raw</div>\n\n<script>alert(1)</script>\n\n<title>t</title>\n"
+   }
+  },
+  {
+   "name": "markdownify/inline",
+   "template": "{{ page.md | markdownify }}",
+   "page": {
+    "md": "*em* **strong** `code` [link](/a \"t\") ![img](/i.png)\n"
+   }
+  },
+  {
+   "name": "markdownify/hard-break",
+   "template": "{{ page.md | markdownify }}",
+   "page": {
+    "md": "line one  \nline two\nline three\n"
+   }
+  },
+  {
+   "name": "markdownify/entities",
+   "template": "{{ page.md | markdownify }}",
+   "page": {
+    "md": "&copy; &amp; &#35; &nbsp;\n"
+   }
+  },
+  {
+   "name": "markdownify/smart-quotes",
+   "template": "{{ page.md | markdownify }}",
+   "page": {
+    "md": "\"Quotes\" -- and --- ...\n"
+   }
+  },
+  {
+   "name": "markdownify/lists",
+   "template": "{{ page.md | markdownify }}",
+   "page": {
+    "md": "1. one\n2. two\n   - nested\n\n- a\n\n- b\n"
+   }
+  },
+  {
+   "name": "markdownify/blockquote",
+   "template": "{{ page.md | markdownify }}",
+   "page": {
+    "md": "> quote\n> > nested\n"
+   }
+  },
+  {
+   "name": "markdownify/setext",
+   "template": "{{ page.md | markdownify }}",
+   "page": {
+    "md": "Title\n=====\n\nSub\n---\n"
+   }
+  },
+  {
+   "name": "markdownify/empty",
+   "template": "{{ page.md | markdownify }}",
+   "page": {
+    "md": ""
+   }
+  },
+  {
+   "name": "markdownify/number",
+   "template": "{{ 42 | markdownify }}"
+  },
+  {
+   "name": "markdownify/nil",
+   "template": "{{ page.none | markdownify }}"
+  },
+  {
+   "name": "jsonify/hash",
+   "template": "{{ page.h | jsonify }}",
+   "page": {
+    "h": {
+     "a": 1,
+     "b": [
+      true,
+      null,
+      "x\"<"
+     ],
+     "c": 1.5
+    }
+   }
+  },
+  {
+   "name": "jsonify/string",
+   "template": "{{ \"aé\\n\" | jsonify }}"
+  },
+  {
+   "name": "jsonify/nil",
+   "template": "{{ page.none | jsonify }}"
+  },
+  {
+   "name": "jsonify/data",
+   "template": "{{ site.data.people | jsonify }}"
+  },
+  {
+   "name": "xml_escape/mixed",
+   "template": "{{ \"a b&c<d>\\\"e'/?é#%\" | xml_escape }}"
+  },
+  {
+   "name": "cgi_escape/mixed",
+   "template": "{{ \"a b&c<d>\\\"e'/?é#%\" | cgi_escape }}"
+  },
+  {
+   "name": "uri_escape/mixed",
+   "template": "{{ \"a b&c<d>\\\"e'/?é#%\" | uri_escape }}"
+  },
+  {
+   "name": "xml_escape/nil",
+   "template": "{{ page.none | xml_escape }}"
+  },
+  {
+   "name": "uri_escape/reserved",
+   "template": "{{ \"/a b/?q=1&r[]=x#frag\" | uri_escape }}"
+  },
+  {
+   "name": "slugify/implicit",
+   "template": "{{ \"  The _Quick_ Brown Fox: Ünïcödé Straße, café! 2.0 \" | slugify }}"
+  },
+  {
+   "name": "slugify/raw",
+   "template": "{{ \"  The _Quick_ Brown Fox: Ünïcödé Straße, café! 2.0 \" | slugify: \"raw\" }}"
+  },
+  {
+   "name": "slugify/default",
+   "template": "{{ \"  The _Quick_ Brown Fox: Ünïcödé Straße, café! 2.0 \" | slugify: \"default\" }}"
+  },
+  {
+   "name": "slugify/pretty",
+   "template": "{{ \"  The _Quick_ Brown Fox: Ünïcödé Straße, café! 2.0 \" | slugify: \"pretty\" }}"
+  },
+  {
+   "name": "slugify/ascii",
+   "template": "{{ \"  The _Quick_ Brown Fox: Ünïcödé Straße, café! 2.0 \" | slugify: \"ascii\" }}"
+  },
+  {
+   "name": "slugify/latin",
+   "template": "{{ \"  The _Quick_ Brown Fox: Ünïcödé Straße, café! 2.0 \" | slugify: \"latin\" }}"
+  },
+  {
+   "name": "slugify/cased",
+   "template": "{{ \"  The _Quick_ Brown Fox: Ünïcödé Straße, café! 2.0 \" | slugify: \"cased\" }}"
+  },
+  {
+   "name": "slugify/none",
+   "template": "{{ \"  The _Quick_ Brown Fox: Ünïcödé Straße, café! 2.0 \" | slugify: \"none\" }}"
+  },
+  {
+   "name": "slugify/latin-cased",
+   "template": "{{ \"Ærøskøbing Ñandú\" | slugify: \"latin\", true }}"
+  },
+  {
+   "name": "slugify/nil",
+   "template": "{{ page.none | slugify }}"
+  },
+  {
+   "name": "slugify/number",
+   "template": "{{ 42 | slugify }}"
+  },
+  {
+   "name": "normalize_whitespace/basic",
+   "template": "{{ \"  a\\n\\t b   c  \" | normalize_whitespace }}"
+  },
+  {
+   "name": "number_of_words/basic",
+   "template": "{{ \"Hello world, this is  me.\" | number_of_words }}"
+  },
+  {
+   "name": "number_of_words/cjk",
+   "template": "{{ \"Hello 日本語の文章 world\" | number_of_words: \"cjk\" }}"
+  },
+  {
+   "name": "number_of_words/auto",
+   "template": "{{ \"Hello 日本語の文章 world\" | number_of_words: \"auto\" }}"
+  },
+  {
+   "name": "number_of_words/auto-latin",
+   "template": "{{ \"Hello world\" | number_of_words: \"auto\" }}"
+  },
+  {
+   "name": "array_to_sentence_string/0",
+   "template": "{{ page.a | array_to_sentence_string }}",
+   "page": {
+    "a": []
+   }
+  },
+  {
+   "name": "array_to_sentence_string/1",
+   "template": "{{ page.a | array_to_sentence_string }}",
+   "page": {
+    "a": [
+     "a"
+    ]
+   }
+  },
+  {
+   "name": "array_to_sentence_string/2",
+   "template": "{{ page.a | array_to_sentence_string }}",
+   "page": {
+    "a": [
+     "a",
+     "b"
+    ]
+   }
+  },
+  {
+   "name": "array_to_sentence_string/3",
+   "template": "{{ page.a | array_to_sentence_string }}",
+   "page": {
+    "a": [
+     "a",
+     "b",
+     "c"
+    ]
+   }
+  },
+  {
+   "name": "array_to_sentence_string/connector",
+   "template": "{{ page.a | array_to_sentence_string: \"or\" }}",
+   "page": {
+    "a": [
+     "a",
+     "b",
+     "c"
+    ]
+   }
+  },
+  {
+   "name": "where/string",
+   "template": "{{ site.data.people | where: \"role\", \"admin\" | map: \"name\" | join: \",\" }}"
+  },
+  {
+   "name": "where/integer-vs-string",
+   "template": "{{ site.data.people | where: \"age\", \"36\" | map: \"name\" | join: \",\" }}"
+  },
+  {
+   "name": "where/missing-property",
+   "template": "{{ site.data.people | where: \"role\", nil | map: \"name\" | join: \",\" }}"
+  },
+  {
+   "name": "where/array-property",
+   "template": "{{ site.posts | where: \"categories\", \"news\" | map: \"title\" | join: \",\" }}"
+  },
+  {
+   "name": "where/hash-input",
+   "template": "{{ page.h | where: \"k\", \"v\" | size }}",
+   "page": {
+    "h": {
+     "x": {
+      "k": "v"
+     },
+     "y": {
+      "k": "w"
+     }
+    }
+   }
+  },
+  {
+   "name": "where/nil-input",
+   "template": "{{ page.none | where: \"a\", \"b\" | size }}"
+  },
+  {
+   "name": "where_exp/comparison",
+   "template": "{{ site.data.people | where_exp: \"p\", \"p.age > 30\" | map: \"name\" | join: \",\" }}"
+  },
+  {
+   "name": "where_exp/and-or",
+   "template": "{{ site.data.people | where_exp: \"p\", \"p.role == 'admin' and p.age < 40 or p.name == 'Bob'\" | map: \"name\" | join: \",\" }}"
+  },
+  {
+   "name": "where_exp/contains",
+   "template": "{{ site.data.people | where_exp: \"p\", \"p.name contains 'a'\" | map: \"name\" | join: \",\" }}"
+  },
+  {
+   "name": "where_exp/outer-variable",
+   "template": "{% assign min = 40 %}{{ site.data.people | where_exp: \"p\", \"p.age >= min\" | map: \"name\" | join: \",\" }}"
+  },
+  {
+   "name": "where_exp/truthy",
+   "template": "{{ site.data.people | where_exp: \"p\", \"p.role\" | map: \"name\" | join: \",\" }}"
+  },
+  {
+   "name": "find/match",
+   "template": "{{ site.data.people | find: \"role\", \"dev\" | map: \"name\" }}"
+  },
+  {
+   "name": "find/none",
+   "template": "{{ site.data.people | find: \"role\", \"ceo\" | inspect }}"
+  },
+  {
+   "name": "find_exp/match",
+   "template": "{{ site.data.people | find_exp: \"p\", \"p.age < 30\" | jsonify }}"
+  },
+  {
+   "name": "group_by/role",
+   "template": "{{ site.data.people | group_by: \"role\" | jsonify }}"
+  },
+  {
+   "name": "group_by_exp/decade",
+   "template": "{{ site.data.people | group_by_exp: \"p\", \"p.age | divided_by: 10 | times: 10\" | jsonify }}"
+  },
+  {
+   "name": "sort/property",
+   "template": "{{ site.data.people | sort: \"age\" | map: \"name\" | join: \",\" }}"
+  },
+  {
+   "name": "sort/property-nils-first",
+   "template": "{{ site.data.people | sort: \"role\", \"first\" | map: \"name\" | join: \",\" }}"
+  },
+  {
+   "name": "sort/property-nils-last",
+   "template": "{{ site.data.people | sort: \"role\", \"last\" | map: \"name\" | join: \",\" }}"
+  },
+  {
+   "name": "sort/plain",
+   "template": "{{ page.a | sort | join: \",\" }}",
+   "page": {
+    "a": [
+     "b",
+     "C",
+     "a",
+     10,
+     2
+    ]
+   }
+  },
+  {
+   "name": "sort/numbers",
+   "template": "{{ page.a | sort | join: \",\" }}",
+   "page": {
+    "a": [
+     10,
+     2,
+     33,
+     1.5
+    ]
+   }
+  },
+  {
+   "name": "sort/nil-input",
+   "template": "{{ page.none | sort }}"
+  },
+  {
+   "name": "push/basic",
+   "template": "{{ page.a | push: \"x\" | jsonify }}",
+   "page": {
+    "a": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "name": "pop/basic",
+   "template": "{{ page.a | pop | jsonify }}",
+   "page": {
+    "a": [
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "name": "pop/count",
+   "template": "{{ page.a | pop: 2 | jsonify }}",
+   "page": {
+    "a": [
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "name": "shift/basic",
+   "template": "{{ page.a | shift | jsonify }}",
+   "page": {
+    "a": [
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "name": "shift/count",
+   "template": "{{ page.a | shift: 2 | jsonify }}",
+   "page": {
+    "a": [
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "name": "unshift/basic",
+   "template": "{{ page.a | unshift: \"x\" | jsonify }}",
+   "page": {
+    "a": [
+     1,
+     2
+    ]
+   }
+  },
+  {
+   "name": "push/non-array",
+   "template": "{{ \"s\" | push: \"x\" | jsonify }}"
+  },
+  {
+   "name": "pop/original-unchanged",
+   "template": "{% assign b = page.a | pop %}{{ page.a | jsonify }}",
+   "page": {
+    "a": [
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  {
+   "name": "inspect/values",
+   "template": "{{ page.h | inspect }}",
+   "page": {
+    "h": {
+     "s": "x",
+     "n": 1,
+     "f": 1.5,
+     "t": true,
+     "z": null,
+     "a": [
+      1,
+      "b"
+     ]
+    }
+   }
+  },
+  {
+   "name": "inspect/string",
+   "template": "{{ \"a\\\"<b>\" | inspect }}"
+  },
+  {
+   "name": "to_integer/string",
+   "template": "{{ \"42\" | to_integer | plus: 1 }}"
+  },
+  {
+   "name": "to_integer/float",
+   "template": "{{ 4.7 | to_integer }}"
+  },
+  {
+   "name": "to_integer/bool",
+   "template": "{{ true | to_integer }}"
+  },
+  {
+   "name": "to_integer/invalid",
+   "template": "{{ \"abc\" | to_integer }}"
+  },
+  {
+   "name": "date_to_string/date",
+   "template": "{{ \"2026-01-02\" | date_to_string }}"
+  },
+  {
+   "name": "date_to_string/time",
+   "template": "{{ \"2026-03-04T05:06:07+02:00\" | date_to_string }}"
+  },
+  {
+   "name": "date_to_long_string/date",
+   "template": "{{ \"2026-01-02\" | date_to_long_string }}"
+  },
+  {
+   "name": "date_to_long_string/time",
+   "template": "{{ \"2026-03-04T05:06:07+02:00\" | date_to_long_string }}"
+  },
+  {
+   "name": "date_to_xmlschema/date",
+   "template": "{{ \"2026-01-02\" | date_to_xmlschema }}"
+  },
+  {
+   "name": "date_to_xmlschema/time",
+   "template": "{{ \"2026-03-04T05:06:07+02:00\" | date_to_xmlschema }}"
+  },
+  {
+   "name": "date_to_rfc822/date",
+   "template": "{{ \"2026-01-02\" | date_to_rfc822 }}"
+  },
+  {
+   "name": "date_to_rfc822/time",
+   "template": "{{ \"2026-03-04T05:06:07+02:00\" | date_to_rfc822 }}"
+  },
+  {
+   "name": "date_to_string/ordinal-us-01",
+   "template": "{{ \"2026-01-01\" | date_to_string: \"ordinal\", \"US\" }}"
+  },
+  {
+   "name": "date_to_string/ordinal-us-02",
+   "template": "{{ \"2026-01-02\" | date_to_string: \"ordinal\", \"US\" }}"
+  },
+  {
+   "name": "date_to_string/ordinal-us-03",
+   "template": "{{ \"2026-01-03\" | date_to_string: \"ordinal\", \"US\" }}"
+  },
+  {
+   "name": "date_to_string/ordinal-us-11",
+   "template": "{{ \"2026-01-11\" | date_to_string: \"ordinal\", \"US\" }}"
+  },
+  {
+   "name": "date_to_string/ordinal-us-22",
+   "template": "{{ \"2026-01-22\" | date_to_string: \"ordinal\", \"US\" }}"
+  },
+  {
+   "name": "date_to_string/ordinal-us-31",
+   "template": "{{ \"2026-01-31\" | date_to_string: \"ordinal\", \"US\" }}"
+  },
+  {
+   "name": "date_to_string/ordinal",
+   "template": "{{ \"2026-01-21\" | date_to_string: \"ordinal\" }}"
+  },
+  {
+   "name": "date_to_long_string/ordinal-us-01",
+   "template": "{{ \"2026-01-01\" | date_to_long_string: \"ordinal\", \"US\" }}"
+  },
+  {
+   "name": "date_to_long_string/ordinal-us-02",
+   "template": "{{ \"2026-01-02\" | date_to_long_string: \"ordinal\", \"US\" }}"
+  },
+  {
+   "name": "date_to_long_string/ordinal-us-03",
+   "template": "{{ \"2026-01-03\" | date_to_long_string: \"ordinal\", \"US\" }}"
+  },
+  {
+   "name": "date_to_long_string/ordinal-us-11",
+   "template": "{{ \"2026-01-11\" | date_to_long_string: \"ordinal\", \"US\" }}"
+  },
+  {
+   "name": "date_to_long_string/ordinal-us-22",
+   "template": "{{ \"2026-01-22\" | date_to_long_string: \"ordinal\", \"US\" }}"
+  },
+  {
+   "name": "date_to_long_string/ordinal-us-31",
+   "template": "{{ \"2026-01-31\" | date_to_long_string: \"ordinal\", \"US\" }}"
+  },
+  {
+   "name": "date_to_long_string/ordinal",
+   "template": "{{ \"2026-01-21\" | date_to_long_string: \"ordinal\" }}"
+  },
+  {
+   "name": "date_to_string/post-date",
+   "template": "{{ site.posts.last.date | date_to_string }}"
+  },
+  {
+   "name": "date_to_string/invalid",
+   "template": "{{ \"not a date\" | date_to_string }}"
+  },
+  {
+   "name": "date_to_string/nil",
+   "template": "{{ page.none | date_to_string }}"
+  },
+  {
+   "name": "date_to_xmlschema/epoch",
+   "template": "{{ 0 | date_to_xmlschema }}"
+  },
+  {
+   "name": "relative_url/\"/a b\"",
+   "template": "{{ \"/a b\" | relative_url }}"
+  },
+  {
+   "name": "absolute_url/\"/a b\"",
+   "template": "{{ \"/a b\" | absolute_url }}"
+  },
+  {
+   "name": "relative_url/\"a\"",
+   "template": "{{ \"a\" | relative_url }}"
+  },
+  {
+   "name": "absolute_url/\"a\"",
+   "template": "{{ \"a\" | absolute_url }}"
+  },
+  {
+   "name": "relative_url/\"/\"",
+   "template": "{{ \"/\" | relative_url }}"
+  },
+  {
+   "name": "absolute_url/\"/\"",
+   "template": "{{ \"/\" | absolute_url }}"
+  },
+  {
+   "name": "relative_url/\"\"",
+   "template": "{{ \"\" | relative_url }}"
+  },
+  {
+   "name": "absolute_url/\"\"",
+   "template": "{{ \"\" | absolute_url }}"
+  },
+  {
+   "name": "relative_url/\"https://other.example/x\"",
+   "template": "{{ \"https://other.example/x\" | relative_url }}"
+  },
+  {
+   "name": "absolute_url/\"https://other.example/x\"",
+   "template": "{{ \"https://other.example/x\" | absolute_url }}"
+  },
+  {
+   "name": "relative_url/\"//cdn.example/x\"",
+   "template": "{{ \"//cdn.example/x\" | relative_url }}"
+  },
+  {
+   "name": "absolute_url/\"//cdn.example/x\"",
+   "template": "{{ \"//cdn.example/x\" | absolute_url }}"
+  },
+  {
+   "name": "relative_url/\"/a/../b\"",
+   "template": "{{ \"/a/../b\" | relative_url }}"
+  },
+  {
+   "name": "absolute_url/\"/a/../b\"",
+   "template": "{{ \"/a/../b\" | absolute_url }}"
+  },
+  {
+   "name": "relative_url/page.none",
+   "template": "{{ page.none | relative_url }}"
+  },
+  {
+   "name": "absolute_url/page.none",
+   "template": "{{ page.none | absolute_url }}"
+  },
+  {
+   "name": "relative_url/\"#top\"",
+   "template": "{{ \"#top\" | relative_url }}"
+  },
+  {
+   "name": "absolute_url/\"#top\"",
+   "template": "{{ \"#top\" | absolute_url }}"
+  },
+  {
+   "name": "relative_url/\"?q=1\"",
+   "template": "{{ \"?q=1\" | relative_url }}"
+  },
+  {
+   "name": "absolute_url/\"?q=1\"",
+   "template": "{{ \"?q=1\" | absolute_url }}"
+  },
+  {
+   "name": "relative_url/page-url",
+   "template": "{{ page.url | relative_url }}",
+   "page": {
+    "url": "/x/y.html"
+   }
+  }
+ ]
+}

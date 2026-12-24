@@ -1,0 +1,5 @@
+# GitHub Pages (pages-gem 233: Jekyll 3.10.0, commonmarker 0.23.x, Rouge 3.30.0):
+# the markdownify reference (CommonMarkGhPages) and the GitHub Pages delta.
+source "https://rubygems.org"
+gem "github-pages", "233"
+gem "bigdecimal"

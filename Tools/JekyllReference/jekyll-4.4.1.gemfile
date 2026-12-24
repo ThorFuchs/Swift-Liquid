@@ -1,0 +1,4 @@
+# Jekyll 4.4.1: behavioral reference for tags and filters (ADR-0002 decision 3).
+source "https://rubygems.org"
+gem "jekyll", "4.4.1"
+gem "bigdecimal"
