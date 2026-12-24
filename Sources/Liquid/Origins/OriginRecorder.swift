@@ -555,7 +555,8 @@ extension Renderer {
                     guard resolved >= 0, resolved < Int64(array.count) else { return .none }
                     return baseOrigin.child(index: Int(resolved))
                 }
-                return index >= 0 ? baseOrigin.child(index: Int(index)) : baseOrigin.derived
+                if index >= 0, let position = Int(exactly: index) { return baseOrigin.child(index: position) }
+                return baseOrigin.derived
             }
             guard let name = keyValue.stringValue ?? keyValue.safeHTMLValue?.value else { return .none }
             if let baseValue, dictValue(baseValue, forKey: name) == nil, let array = baseValue.arrayValue {

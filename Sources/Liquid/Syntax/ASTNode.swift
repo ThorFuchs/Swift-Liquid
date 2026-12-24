@@ -23,12 +23,15 @@ internal struct SourceSpan: Sendable, Equatable {
     }
 
     init(_ range: Range<Int>) {
-        guard range.lowerBound >= 0, range.upperBound < Int(UInt32.max) else { self = .unknown; return }
-        self.init(lowerBound: UInt32(range.lowerBound), upperBound: UInt32(range.upperBound))
+        // UInt32(exactly:) keeps this valid where Int is 32 bits wide (WASI).
+        guard let lower = UInt32(exactly: range.lowerBound), let upper = UInt32(exactly: range.upperBound),
+              upper < .max else { self = .unknown; return }
+        self.init(lowerBound: lower, upperBound: upper)
     }
 
     var range: Range<Int>? {
-        lowerBound == .max ? nil : Int(lowerBound)..<Int(upperBound)
+        guard lowerBound != .max, let lower = Int(exactly: lowerBound), let upper = Int(exactly: upperBound) else { return nil }
+        return lower..<upper
     }
 }
 
