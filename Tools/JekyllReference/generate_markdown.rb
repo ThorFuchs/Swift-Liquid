@@ -57,7 +57,7 @@ cases = SOURCES.flat_map do |source|
   end
 end
 
-lexers = Rouge::Lexer.all.flat_map { |lexer| [lexer.tag, *lexer.aliases] }.map(&:downcase).uniq.sort
+lexers = Rouge::Lexer.all.flat_map { |lexer| [lexer.tag, *lexer.aliases] }.uniq.sort
 
 document = {
   "generator" => "Tools/JekyllReference/generate_markdown.rb",

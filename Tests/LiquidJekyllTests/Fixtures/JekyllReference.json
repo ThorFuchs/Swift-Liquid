@@ -84,7 +84,7 @@
   },
   "markdownify": {
     "file": "markdownify-github-pages-233.json",
-    "sha256": "48b754bb7cd5951c9d8913416ac33f72a56beba88787ca693da11ae611f8e210",
+    "sha256": "1e175a8ce6e450eb7c07dee271873081c838ff7b71b187d96cb73adcb490d7fd",
     "environment": {
       "name": "github-pages-233",
       "ruby": "3.3.6",
@@ -115,7 +115,7 @@
       "Tools/JekyllReference/markdown/extensions.txt": "a2a45e98be9fca95f564f927265a0f63beea6cae5369d1cf4bde44caa51b2a3a"
     },
     "cases": 702,
-    "rougeLexerNames": 364
+    "rougeLexerNames": 372
   },
   "githubPagesDelta": {
     "description": "Cases whose outcome differs between jekyll-4.4.1 and github-pages-233.",
