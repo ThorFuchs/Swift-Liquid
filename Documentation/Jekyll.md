@@ -12,7 +12,7 @@ The product is behind the `Jekyll` package trait, so a package that uses only `L
 never resolves Swift-GFM or Swift-Highlight:
 
 ```swift
-.package(url: "https://github.com/ThorFuchs/Swift-Liquid.git", from: "4.2.0", traits: ["Jekyll"])
+.package(url: "https://github.com/ThorFuchs/Swift-Liquid.git", from: "4.1.0", traits: ["Jekyll"])
 ```
 
 ```swift
