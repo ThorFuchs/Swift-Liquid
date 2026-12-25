@@ -69,6 +69,13 @@ sources or manifest. It is not part of `Repository correctness`: a red downstrea
 job blocks the release checklist, not the pull request. Move a pin forward in its
 own change once that consumer's main is green.
 
+The separate `Release graph` workflow checks that `Package.swift` accepts the newest
+releases of the other platform packages. It runs one action from
+[ThorFuchs/github](https://github.com/ThorFuchs/github), pinned by commit like every
+other action, on pull requests that touch the manifest or the release notes. The action
+reads the manifest as text and public tags, runs no package code and receives no token.
+It is not part of `Repository correctness`.
+
 Timing runs only through a separately commissioned manual benchmark request.
 Its exact clean dispatch commit must match the explicit full SHA; both canonical
 lanes execute serially on one hosted job against immutable 1.3.0. Dispatch and
