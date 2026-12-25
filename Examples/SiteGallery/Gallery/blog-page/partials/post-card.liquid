@@ -1,0 +1,5 @@
+<article>
+  <h2><a href="{{ site.url }}/{{ post.slug }}/">{{ post.title | escape }}</a></h2>
+  <p class="meta">{{ post.date | date: "%-d %B %Y" }}{% if post.tags.size > 0 %} · {{ post.tags | join: ", " }}{% endif %}</p>
+  <p>{{ post.body | strip_html | truncatewords: 12 }}</p>
+</article>

@@ -1,0 +1,13 @@
+Hi {{ user.first_name }},
+
+your {{ plan.name }} plan is active{% if plan.trial_days > 0 %} with a {{ plan.trial_days }}-day trial{% endif %}.
+{%- if user.teams.size > 0 %}
+You were added to: {{ user.teams | join: ", " }}.
+{%- endif %}
+
+Monthly price after the trial: {{ plan.monthly_price | round: 2 }} {{ plan.currency }}
+{%- unless user.company %}
+Tip: add your company name in the settings to get invoices with it.
+{%- endunless %}
+
+-- The {{ product.name }} team
