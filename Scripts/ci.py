@@ -33,6 +33,11 @@ def environment():
     env['TZ'] = 'UTC'
     return env
 
+# Internal harnesses deliberately exercise the deprecated 4.0 render overloads until 5.0
+# removes them (#90); their warnings-as-errors builds, and the test builds of the jekyll lane, keep those warnings as warnings.
+KEEP_DEPRECATIONS_WARNINGS = ['-Xswiftc', '-Wwarning', '-Xswiftc', 'DeprecatedDeclaration']
+
+
 def swift():
     return ['xcrun', 'swift'] if sys.platform == 'darwin' else ['swift']
 
@@ -160,7 +165,7 @@ def main():
         elif args.lane == 'jekyll':
             # ADR-0002: LiquidJekyll and its Swift-GFM and Swift-Highlight graph build only with
             # the Jekyll trait; its tests compare against the Jekyll reference fixtures.
-            run(swift() + ['build', '--traits', 'Jekyll', '--build-tests', '-Xswiftc', '-warnings-as-errors'], 'jekyll-build')
+            run(swift() + ['build', '--traits', 'Jekyll', '--build-tests', '-Xswiftc', '-warnings-as-errors', *KEEP_DEPRECATIONS_WARNINGS], 'jekyll-build')
             run_tests(['--traits', 'Jekyll', '--skip-build', '--filter', 'LiquidJekyllTests'], 'jekyll-tests', profile='jekyll')
         elif args.lane == 'safety':
             # The inventory is Swift Testing. On Linux the empty XCTest runner
@@ -233,7 +238,7 @@ def main():
                     raise RuntimeError('Wrong pinned ' + label)
                 if run(['git', '-C', str(path), 'status', '--porcelain'], label + '-clean').strip():
                     raise RuntimeError('Dirty pinned ' + label)
-            run(swift() + ['build', '-c', 'release', '--package-path', 'Tools/LiquidSpecAdapter', '-Xswiftc', '-warnings-as-errors'], 'adapter-build')
+            run(swift() + ['build', '-c', 'release', '--package-path', 'Tools/LiquidSpecAdapter', '-Xswiftc', '-warnings-as-errors', *KEEP_DEPRECATIONS_WARNINGS], 'adapter-build')
             binary_dir = run(swift() + ['build', '-c', 'release', '--package-path', 'Tools/LiquidSpecAdapter', '--show-bin-path'], 'adapter-location').strip().splitlines()[-1]
             binary = str(Path(binary_dir) / 'LiquidSpecJSONRPC')
             receipt['binarySHA256'] = hashlib.sha256(Path(binary).read_bytes()).hexdigest()
@@ -296,7 +301,7 @@ def main():
         else:
             run(swift() + ['run', '-c', 'release', '--package-path', 'Tools/Benchmarks', 'LiquidBenchmarks', str(output / 'benchmarks.json')], 'benchmarks')
             run(swift() + ['run', '-c', 'release', '--package-path', 'Tools/DependencyBenchmarks', 'LiquidDependencyBenchmarks', str(output / 'dependencies.json')], 'dependency-benchmarks')
-            run(swift() + ['run', '-c', 'release', '-Xswiftc', '-warnings-as-errors', '--package-path', 'Tools/MaintenanceBenchmarks', 'LiquidMaintenanceBenchmarks', str(output / 'maintenance.json')], 'maintenance-benchmarks')
+            run(swift() + ['run', '-c', 'release', '-Xswiftc', '-warnings-as-errors', *KEEP_DEPRECATIONS_WARNINGS, '--package-path', 'Tools/MaintenanceBenchmarks', 'LiquidMaintenanceBenchmarks', str(output / 'maintenance.json')], 'maintenance-benchmarks')
             run([sys.executable, '-B', 'Scripts/maintenance_evidence.py', str(output / 'maintenance.json')], 'maintenance-admission')
         receipt['status'] = 'passed'
     except (RuntimeError, OSError) as error:

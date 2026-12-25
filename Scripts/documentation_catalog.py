@@ -19,6 +19,7 @@ BASELINE_SHA256 = '5612a5de5887e4edae1ca216c8427522294e22b70e69b3c7dd25e9e8a15a0
 HISTORICAL_BASELINE = Path('Documentation/PublicAPI-3.0.0.json')
 HISTORICAL_BASELINE_SHA256 = 'a8acf722f76203ed022e11e75b13705e24112dcb3f1c4399ef140d4f0275e580'
 API_DIFF = Path('Documentation/Releases/4.0-API-Diff.md')
+LATER_DEPRECATION = 'Removed in 5.0.'
 # Reviewed 4.0 breaks of the 3.0.0 API. Every 3.0.0 declaration that 4.0 removes or
 # changes needs an entry naming its exact 3.0.0 declaration, its exact 4.0 replacement
 # and the approving decision. A missing, stale or mismatched entry fails the docs lane.
@@ -108,9 +109,14 @@ def declaration_text(symbol):
 
 
 def same_declaration(identifier, published, current):
-    """Exact equality, except that Swift 6.4's symbol graph prints the stored
-    `LiquidLimits.nestingDepth` (which has observers) with explicit accessors."""
+    """Exact equality, with two reviewed exceptions. Swift 6.4's symbol graph prints the
+    stored `LiquidLimits.nestingDepth` (which has observers) with explicit accessors.
+    4.1 marks the async render entry points `@concurrent` (#91): without
+    `NonisolatedNonsendingByDefault` they already ran on the concurrent executor, so the
+    attribute keeps source and behavior unchanged and only fixes it for the future default."""
     if published == current:
+        return True
+    if current.startswith('@concurrent ') and ' async ' in current + ' ' and current[len('@concurrent '):] == published:
         return True
     stored, accessors = 'var nestingDepth: Int', 'var nestingDepth: Int { get set }'
     return identifier == 's:6Liquid0A6LimitsV12nestingDepthSivp' and {published, current} == {stored, accessors}
@@ -215,13 +221,17 @@ def api_diff(symbols, historical, reviewed=REVIEWED_BREAKS):
                        'decision': entry['decision']})
     additions = [{'path': '.'.join(s['pathComponents']), 'declaration': declaration_text(s)}
                  for i, s in current.items() if i not in published and i not in replacements]
-    deprecations = [{'path': '.'.join(s['pathComponents']), 'declaration': declaration_text(s),
-                     'renamed': next((a.get('renamed') for a in s.get('availability', []) if a.get('renamed')), None)}
-                    for s in symbols if is_deprecated(s)]
+    # The 4.0 record is frozen. Deprecations made after 4.0.0 carry the 5.0 removal note in
+    # their message (#90) and are reported separately as laterDeprecations.
+    later = lambda s: any(LATER_DEPRECATION in (a.get('message') or '') for a in s.get('availability', []))
+    entry = lambda s: {'path': '.'.join(s['pathComponents']), 'declaration': declaration_text(s),
+                       'renamed': next((a.get('renamed') for a in s.get('availability', []) if a.get('renamed')), None)}
+    deprecations = [entry(s) for s in symbols if is_deprecated(s) and not later(s)]
+    later_deprecations = [entry(s) for s in symbols if is_deprecated(s) and later(s)]
     key = lambda item: (item['path'], item['declaration' if 'declaration' in item else 'from'])
     return {'from': historical['release'], 'breaks': sorted(breaks, key=key),
             'additions': sorted(additions, key=key), 'deprecations': sorted(deprecations, key=key),
-            'errors': errors}
+            'laterDeprecations': sorted(later_deprecations, key=key), 'errors': errors}
 
 
 def api_diff_markdown(diff):

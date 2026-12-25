@@ -10,10 +10,9 @@ import Liquid
 let product = LiquidHostObject("product", properties: [
     LiquidHostProperty("title") { "A Swift guide" }
 ])
-let output = try await LiquidEngine().render(
-    template: "{{ product.title | escape }}", hostObjects: [product]
-)
-// A Swift guide
+let page = try LiquidTemplate("{{ product.title | escape }}")
+let report = try await LiquidEngine().renderReport(page, options: .init(hostObjects: [product]))
+// report.output is "A Swift guide"
 ```
 
 The example is also present in the executable README consumer. The host chooses

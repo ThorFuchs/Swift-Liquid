@@ -57,29 +57,59 @@
   gains a blog index rendered into a layout and a welcome e-mail (subject, plain text and HTML)
   built from Encodable models; the Limits and concurrency guide gains a Host performance section
   (parse once, keep the engine, parse off the main actor, share constant context, opt-in costs).
-
-## 4.0.3 (unreleased; prepared on `d18b879`)
-
-- New: `LiquidEngine.inspectFieldReads` reports every read expression of a
+- `render` is explicitly `@concurrent` (#91, source compatible): every public `render`,
+  `renderWithDiagnostics`, `renderWithMetrics`, `renderWithDiagnosticsAndMetrics`,
+  `renderLocatingFailures` and `renderReport` entry point runs on the global concurrent executor,
+  as it already did because the package does not enable `NonisolatedNonsendingByDefault`. The
+  attribute keeps that behaviour when the feature becomes the default; callback types change in 5.0.
+- One complete render entry point (#90, deprecations only): `renderReport(_:context:options:)`
+  with `LiquidReportOptions` covers every combination of partials (`.parsed`, `.lazySources`,
+  `.exactRegistry`), host objects, recovery (`policy: .recover`), metrics (`collectMetrics`),
+  output origins and read sets. Three plain shortcuts that return a `String` stay:
+  `render(template:context:templates:syntaxMode:)`, `render(_:context:templates:)` and
+  `render(_:context:registry:syntaxMode:)`, plus the closed-system `render(_:environment:registry:)`.
+  The other 22 overloads (`renderWithDiagnostics`, `renderWithMetrics`,
+  `renderWithDiagnosticsAndMetrics`, `renderLocatingFailures`, the host-object and
+  source-resolver `render` variants and the source-root registry `render`) are deprecated with a
+  message naming the `renderReport` options to use; they keep working and are removed in 5.0.
+  Migration: a report's diagnostics are `LiquidIssue` values and a known terminal failure is a
+  `LiquidOperationFailure`; source roots are parsed first with `LiquidTemplate(_:syntaxMode:)`.
+- Template sources and a template cache (#89, additive): `LiquidTemplateSource` supplies template
+  text by name (`async`), `LiquidMemoryTemplateSource` wraps a dictionary, and the
+  `LiquidTemplateCache` actor parses templates on first use and keeps them.
+  `registry(for:)` loads a root's literal partial references ahead of the render and returns an
+  exact `LiquidTemplateRegistry`, so renders keep the exact-registry guarantees and never call the
+  source mid-render. Concurrent requests share one load; failures are not cached;
+  `invalidate(named:)` and `invalidateAll()` drop entries.
+  `LiquidDirectorySource` (not on WASI) is an opt-in source for `.liquid` files below one directory,
+  with the rules both web adapters use: relative names with `/`, no hidden components, no `..`, no
+  symbolic links, a file size bound and checked UTF-8. It is the library's only file access and runs
+  only when a host creates it (maintainer decision 2026-12-25).
+- `LiquidEngine.inspectFieldReads` reports every read expression of a
   template with its path, UTF-8 source range, role and binding (input, local,
   maybe local, loop variable), plus local bindings and partial calls with their
   parameter mappings. Parser nodes now keep their source spans for this.
   See [Template inspection](Documentation/Inspection.md#field-reads).
-- New: opt-in output origins. `LiquidReportOptions(recordOrigins:)` returns a
+- Opt-in output origins. `LiquidReportOptions(recordOrigins:)` returns a
   `LiquidOriginMap` naming the template range and input paths
   (`collections.posts[1].title`) of every output range, through loops, assign,
   capture, filters and partials. Without it, output and render paths are
   unchanged. Custom filters declare origins with `LiquidFilter(_:origin:body:)` or
   `LiquidFilter.resolving(_:body:)`; undeclared ones report unknown. See
   [Report rendering](Documentation/ReportRendering.md#output-origins).
-- New: output sinks. `renderReport(_:context:options:into:)` writes the output to a
+- Output sinks. `renderReport(_:context:options:into:)` writes the output to a
   `LiquidOutputSink` (`LiquidStringSink` included). If a render fails after writing,
   the sink keeps what it received and `LiquidOperationFailure.bytesWritten` says
   how much. See [Output sinks](Documentation/ReportRendering.md#output-sinks).
-- New: read sets. `LiquidReportOptions(recordReads:)` returns a `LiquidReadSet` with
+- Read sets. `LiquidReportOptions(recordReads:)` returns a `LiquidReadSet` with
   the values, enumerations, missing paths, partials and reference time a render
   read, plus opaque custom filters and host objects, for incremental builds. See
   [Read sets](Documentation/ReportRendering.md#read-sets).
+- Release notes draft and trial run (#117): see
+  [4.1.0 release notes](Documentation/Releases/4.1.0.md).
+
+## 4.0.3 (unreleased; prepared on `d18b879`)
+
 - Reference moves to Ruby Liquid 5.14.1 (`Shopify/liquid@8e5f124`). Behavior change
   in strict2 only: a recovered error inside a blank tag (`assign`, or an `if`,
   `unless` or `for` whose body renders nothing) no longer writes its

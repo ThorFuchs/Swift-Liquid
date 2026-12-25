@@ -60,6 +60,7 @@ diff = api_diff([s for s in authored if s['identifier']['precise'] in released],
 compatibility['additionsSince4_0_0'] = sorted('.'.join(s['pathComponents']) + ': ' + declaration_text(s)
                                              for s in authored if s['identifier']['precise'] not in released)
 compatibility['apiDiff'] = {key: diff[key] for key in ('from', 'breaks', 'deprecations', 'errors')}
+compatibility['deprecationsSince4_0_0'] = diff['laterDeprecations']
 compatibility['apiDiff']['additions'] = len(diff['additions'])
 if (ROOT / API_DIFF).read_text() != api_diff_markdown(diff):
     diff['errors'].append(str(API_DIFF) + ' is stale; run Scripts/documentation_catalog.py --write-api-baseline')
