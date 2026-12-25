@@ -34,7 +34,7 @@ def environment():
     return env
 
 # Internal harnesses deliberately exercise the deprecated 4.0 render overloads until 5.0
-# removes them (#90); their warnings-as-errors builds keep those warnings as warnings.
+# removes them (#90); their warnings-as-errors builds, and the test builds of the jekyll lane, keep those warnings as warnings.
 KEEP_DEPRECATIONS_WARNINGS = ['-Xswiftc', '-Wwarning', '-Xswiftc', 'DeprecatedDeclaration']
 
 
@@ -165,7 +165,7 @@ def main():
         elif args.lane == 'jekyll':
             # ADR-0002: LiquidJekyll and its Swift-GFM and Swift-Highlight graph build only with
             # the Jekyll trait; its tests compare against the Jekyll reference fixtures.
-            run(swift() + ['build', '--traits', 'Jekyll', '--build-tests', '-Xswiftc', '-warnings-as-errors'], 'jekyll-build')
+            run(swift() + ['build', '--traits', 'Jekyll', '--build-tests', '-Xswiftc', '-warnings-as-errors', *KEEP_DEPRECATIONS_WARNINGS], 'jekyll-build')
             run_tests(['--traits', 'Jekyll', '--skip-build', '--filter', 'LiquidJekyllTests'], 'jekyll-tests', profile='jekyll')
         elif args.lane == 'safety':
             # The inventory is Swift Testing. On Linux the empty XCTest runner
