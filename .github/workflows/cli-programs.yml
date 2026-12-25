@@ -1,0 +1,133 @@
+# Builds the liquid program for people without Swift, installs it on fresh systems and
+# keeps the archives as workflow artifacts. It never publishes and is not part of
+# Repository correctness; attaching the archives to a release is a maintainer action
+# (RELEASING.md).
+name: CLI programs
+on:
+  pull_request:
+    paths:
+      - .github/workflows/cli-programs.yml
+      - Scripts/package_cli.py
+      - Scripts/test_cli_program.sh
+      - Package.swift
+      - Package.resolved
+      - Sources/LiquidCLI/**
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: liquid-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  linux-x86-64:
+    name: Program / linux-x86_64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Require GitHub-hosted isolation
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          test "$RUNNER_ENVIRONMENT" = "github-hosted"
+          echo "LIQUID_RUNNER_ENVIRONMENT=$RUNNER_ENVIRONMENT" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Official Swift 6.4.2 image for RHEL 9. Its glibc 2.34 is the oldest of the supported
+      # systems, and a program runs on the glibc it was built with and newer ones.
+      - name: Build and pack
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work -e PYTHONDONTWRITEBYTECODE \
+            swift@sha256:5408ce10d07548a13a8ac8c7485d10ed3bd2f7740cc01f5e9c0fd3dd38f06705 \
+            python3 -B Scripts/package_cli.py
+      # Fresh images without Swift, the network or this checkout's build products.
+      - name: Install on Ubuntu 22.04, Debian 12 and AlmaLinux 9
+        run: |
+          for image in \
+            ubuntu@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f \
+            debian@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c \
+            almalinux@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047; do
+            docker run --rm --network none \
+              -v "$PWD/Scripts/test_cli_program.sh:/test.sh:ro" -v "$PWD/Artifacts/cli-programs:/programs:ro" \
+              "$image" sh -c 'sh /test.sh /programs/swift-liquid-*.tar.gz'
+          done
+      - name: Retain the program
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: liquid-program-linux-x86_64
+          path: Artifacts/cli-programs/
+          if-no-files-found: error
+          retention-days: 30
+  linux-arm64:
+    name: Program / linux-arm64
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Require GitHub-hosted isolation
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          test "$RUNNER_ENVIRONMENT" = "github-hosted"
+          echo "LIQUID_RUNNER_ENVIRONMENT=$RUNNER_ENVIRONMENT" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Official Swift 6.4.2 image for RHEL 9. Its glibc 2.34 is the oldest of the supported
+      # systems, and a program runs on the glibc it was built with and newer ones.
+      - name: Build and pack
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work -e PYTHONDONTWRITEBYTECODE \
+            swift@sha256:5408ce10d07548a13a8ac8c7485d10ed3bd2f7740cc01f5e9c0fd3dd38f06705 \
+            python3 -B Scripts/package_cli.py
+      # Fresh images without Swift, the network or this checkout's build products.
+      - name: Install on Ubuntu 22.04, Debian 12 and AlmaLinux 9
+        run: |
+          for image in \
+            ubuntu@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f \
+            debian@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c \
+            almalinux@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047; do
+            docker run --rm --network none \
+              -v "$PWD/Scripts/test_cli_program.sh:/test.sh:ro" -v "$PWD/Artifacts/cli-programs:/programs:ro" \
+              "$image" sh -c 'sh /test.sh /programs/swift-liquid-*.tar.gz'
+          done
+      - name: Retain the program
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: liquid-program-linux-arm64
+          path: Artifacts/cli-programs/
+          if-no-files-found: error
+          retention-days: 30
+  macos-arm64:
+    name: Program / macos-arm64
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Require GitHub-hosted isolation
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          test "$RUNNER_ENVIRONMENT" = "github-hosted"
+          echo "LIQUID_RUNNER_ENVIRONMENT=$RUNNER_ENVIRONMENT" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and pack
+        run: python3 -B Scripts/package_cli.py
+      - name: Install into an empty directory
+        run: |
+          rm -rf .build/cli-program-build
+          sh Scripts/test_cli_program.sh Artifacts/cli-programs/swift-liquid-*.tar.gz
+      - name: Retain the program
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: liquid-program-macos-arm64
+          path: Artifacts/cli-programs/
+          if-no-files-found: error
+          retention-days: 30

@@ -58,6 +58,19 @@ With `--diagnostics json`, stderr receives one schema-1 `liquid.diagnostics` JSO
 
 Signal termination remains an operating-system signal event. The CLI has no recovery or fail-on-finding switch. See [the CLI migration guide](CLI-Migration-3.0.md), [inspection](Inspection.md) and [metrics](Metrics.md).
 
+## Finished programs
+
+Releases can carry the program for people without Swift, as
+`swift-liquid-VERSION-SYSTEM.tar.gz` with a `.sha256` file. Unpack it and run
+`bin/liquid`, or link that file into a directory on your path.
+
+- macOS 15 or later on Apple silicon. Signed with a Developer ID and notarized by Apple.
+- Linux on arm64 and x86_64 with glibc 2.34 or later, such as Ubuntu 22.04, Debian 12 and
+  RHEL 9. The Swift runtime is linked in.
+
+`python3 Scripts/package_cli.py` builds the archive for the current machine. The
+`CLI programs` workflow builds all three and runs each on systems without Swift.
+
 ## Release identity
 
 The checked-in `Sources/LiquidCLI/CLIReleaseIdentity.swift` contains the build's release identity. A nil value produces `development` without consulting Git, the network or environment variables at runtime. Release preparation can run `Scripts/cli_release_identity.py prepare --version VERSION --notes Documentation/Releases/VERSION.md` in its release source, then build from that exact source. The tool requires the supplied version to appear in the release-notes heading. After building, `Scripts/cli_release_identity.py verify --version VERSION --notes Documentation/Releases/VERSION.md --binary PATH` checks the source, notes and executable together. The prepared source must be retained with the release evidence; running the tool does not tag or publish a release.

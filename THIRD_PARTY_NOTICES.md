@@ -10,6 +10,9 @@ not replace applicable licenses on qualification inputs.
 | Shopify/liquid | Reference implementation only, `8e5f12483b86a01ec763041c7b240588e64c5058`, version 5.14.1. No Ruby implementation is included in the distributed runtime. |
 
 The `Liquid` library and the `liquid` executable have no third-party dependencies.
+The finished Linux programs additionally contain ICU 76, linked in with Swift's Foundation;
+its license is in [Licenses/ICU](Licenses/ICU) and in those archives. No source package
+contains ICU. The finished programs also carry Swift-JSON's license and notices.
 The `LiquidJekyll` library, built only with the `Jekyll` package trait, depends on the
 first-party Swift-GFM and Swift-Highlight packages, which carry their own notices
 (cmark-gfm, highlight.js, HighlightKit). Reference clones and build

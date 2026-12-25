@@ -4150,6 +4150,21 @@
         "Scripts/ci.py",
         "Scripts/test_evidence.py"
       ]
+    },
+    {
+      "area": "Finished CLI programs",
+      "scopeDecision": "Pack the unchanged liquid executable for people without Swift. No change to the library, the program or the release gates.",
+      "changes": [
+        "Adapt Swift-JSON's packaging, installation test and notarization scripts to the liquid program, which needs no resource bundle and has no completions.",
+        "Admit one read-only workflow with digest-pinned images to the workflow policy."
+      ],
+      "files": [
+        "Scripts/package_cli.py",
+        "Scripts/test_cli_program.sh",
+        "Scripts/notarize_cli.py",
+        ".github/workflows/cli-programs.yml"
+      ],
+      "qualification": "Install each archive on systems without Swift; the workflow is not part of Repository correctness."
     }
   ]
 }

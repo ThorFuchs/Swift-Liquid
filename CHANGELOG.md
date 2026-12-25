@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Finished `liquid` programs for macOS arm64 and Linux arm64 and x86_64 (tooling only):
+  `Scripts/package_cli.py` packs them and the `CLI programs` workflow installs them on
+  fresh systems. `Scripts/notarize_cli.py` signs and notarizes the macOS program on the
+  maintainer's Mac. No change to the library or the program itself; see
+  [Finished programs](Documentation/CLI.md#finished-programs).
+
 ## [4.1.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.1.0) — 2026-12-25
 
 - LiquidJekyll (ADR 0002): a second library product behind the `Jekyll`
