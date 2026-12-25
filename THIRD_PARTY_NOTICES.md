@@ -9,7 +9,10 @@ not replace applicable licenses on qualification inputs.
 | jg-rp/golden-liquid | All 1,098 fixture cases from `65c2f76ea64ef20647c295b000df5fcd9fc471cd`; MIT. Original license and README accompany the corpus. |
 | Shopify/liquid | Reference implementation only, `8e5f12483b86a01ec763041c7b240588e64c5058`, version 5.14.1. No Ruby implementation is included in the distributed runtime. |
 
-The root package has no third-party dependencies. Reference clones and build
+The `Liquid` library and the `liquid` executable have no third-party dependencies.
+The `LiquidJekyll` library, built only with the `Jekyll` package trait, depends on the
+first-party Swift-GFM and Swift-Highlight packages, which carry their own notices
+(cmark-gfm, highlight.js, HighlightKit). Reference clones and build
 outputs are not distributed. File-level source adaptations and hashes are
 recorded in Documentation/Architecture/ExtractionManifest.json.
 
@@ -33,6 +36,25 @@ line, original expectation, and year-completion metadata. The grammar tests
 check the fields consumed by Time.parse; the public date-filter corpus checks
 rendering and supported-year failures separately. These inputs carry the
 upstream BSD-2-Clause terms. They are never evaluated as Ruby test code.
+
+## LiquidJekyll
+
+`Sources/LiquidJekyll` ports behavior, not code, from Ruby projects under MIT; the
+licenses are retained in [Licenses/Jekyll](Licenses/Jekyll):
+
+- Jekyll 4.4.1 (Copyright (c) 2008-present Tom Preston-Werner and Jekyll contributors):
+  the semantics of its tags and filters.
+- commonmarker 0.23.12 (Copyright (c) 2015 Garen J. Torikian): the HTML that its Ruby
+  `HtmlRenderer` writes, which GitHub Pages' `markdownify` uses.
+- Rouge 4.7.0 (Copyright (c) 2012 Jeanine Adkisson): the markup of its HTML, table and
+  line-highlighter formatters.
+- i18n 1.15.2 (Copyright (c) 2008 The Ruby I18n team): the default transliteration
+  table, copied as data into `LatinTransliteration.swift` for `slugify: "latin"`.
+
+The fixtures in `Tests/LiquidJekyllTests/Fixtures` are outputs of these projects for the
+cases in `Tools/JekyllReference`; the cmark-gfm spec examples there are under
+CC BY-SA 4.0 (see `Tools/JekyllReference/markdown/LICENSE`). No Ruby interpreter is linked or
+invoked by the distributed library.
 
 ## Independent liquid-spec development tooling
 

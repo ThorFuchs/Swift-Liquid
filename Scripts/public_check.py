@@ -6,7 +6,7 @@ import json
 import re
 import subprocess
 from workflow_policy import audit, load_yaml
-from package_boundary import check_manifest_source
+from package_boundary import JEKYLL_PACKAGES, check_manifest_source
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,9 +36,12 @@ assert 'Redistribution and use' in (ROOT / 'Licenses/RubyDate/BSDL').read_text()
 assert 'MIT License' in (fixture.parent / 'LICENSE').read_text(), 'Missing corpus license'
 manifest = (ROOT / 'Package.swift').read_text()
 boundary = check_manifest_source(manifest)
-assert not boundary, 'Root dependency boundary (ADR-0001): ' + '; '.join(boundary)
+assert not boundary, 'Root dependency boundary (ADR-0001, ADR-0002): ' + '; '.join(boundary)
 assert (ROOT / 'Package.resolved').is_file(), 'Package.resolved must be committed (decision D2)'
-root_pins = json.loads((ROOT / 'Package.resolved').read_text())['pins']
+# The root file also pins the Jekyll-trait packages; a path consumer of Liquid resolves
+# only the core pins (ADR-0002 amendment: consumers of Liquid alone never resolve them).
+root_pins = [pin for pin in json.loads((ROOT / 'Package.resolved').read_text())['pins']
+             if pin['identity'] not in JEKYLL_PACKAGES]
 path_consumers = [manifest_path for manifest_path in sorted([*(ROOT / 'Examples').glob('*/Package.swift'),
                                                              *(ROOT / 'Tools').glob('*/Package.swift')])
                   if 'path: "../.."' in manifest_path.read_text()]
@@ -47,6 +50,9 @@ for example in path_consumers:
     assert pinned.is_file() and json.loads(pinned.read_text())['pins'] == root_pins, \
         f'Path-consumer pins must be committed and match the root Package.resolved: {pinned.parent.name}'
 assert '.library(name: "Liquid"' in manifest and '.executable(name: "liquid"' in manifest
+products = re.findall(r'\.(library|executable)\(name: "([^"]+)"', manifest)
+assert products == [('library', 'Liquid'), ('library', 'LiquidJekyll'), ('executable', 'liquid')], \
+    f'Products must be exactly Liquid, LiquidJekyll and liquid (ADR-0002): {products}'
 for path in (ROOT / 'Sources').rglob('*.swift'):
     source = path.read_text()
     assert '@unchecked' not in source, f'Unchecked concurrency: {path}'

@@ -2,6 +2,12 @@
 
 ## Unreleased (4.1)
 
+- LiquidJekyll (planned for 4.2, ADR 0002): a second library product behind the `Jekyll`
+  package trait with Jekyll 4.4.1's tags (`include`, `include_relative`, `link`,
+  `post_url`, `highlight`) and filters, and GitHub Pages' `markdownify`, built on the
+  public extension API with Swift-GFM 1.4.0 and Swift-Highlight 1.16.0. A package that
+  uses only `Liquid` resolves neither. New CI lane `jekyll`; see
+  [LiquidJekyll](Documentation/Jekyll.md).
 - Report rendering admits application extension profiles (additive): `renderReport` used to
   require the standard profile, so templates with custom tags or profile filters could not
   use output sinks, read sets or output origins. The closed system profile stays rejected.

@@ -44,7 +44,7 @@ HOST_GUARD = {
 MAIN_DISPATCH = "github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'"
 # Platform-independent lanes run on Linux; xcode-27 keeps only Apple-host lanes.
 MACOS_LANES = ['platforms']
-LINUX_LANES = ['native', 'safety', 'installation', 'swift-json-2', 'release-docs']
+LINUX_LANES = ['native', 'safety', 'installation', 'swift-json-2', 'jekyll', 'release-docs']
 LANES = MACOS_LANES + ['docs', 'reference'] + LINUX_LANES
 CI_JOBS = ['qualify', 'docs', 'archive', 'linux', 'reference', 'wasi']
 # Known consumers built against this checkout (Scripts/check_downstream.py); not a correctness gate.

@@ -49,7 +49,7 @@ try:
                 (copy / name).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(source, copy / name)
         run(swift() + ['package', 'update', 'swift-json'], 'resolve')
-        problems, pin = check_pins(json.loads((copy / 'Package.resolved').read_text()))
+        problems, pin = check_pins(json.loads((copy / "Package.resolved").read_text()), allow_jekyll=True)
         version = (pin or {}).get('state', {}).get('version') or ''
         receipt['resolvedSwiftJSON'] = (pin or {}).get('state')
         if problems or version.split('.')[0] != EXPECTED_MAJOR:

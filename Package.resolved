@@ -1,6 +1,24 @@
 {
-  "originHash" : "20c9d5f984cb25f6de813cedcb51eb8f27d4021364e91ab1fe6d3ecde6d62c87",
+  "originHash" : "ece4630bb6e0f45412903590ca6f159dd4564742f991797e5884900acc822d2a",
   "pins" : [
+    {
+      "identity" : "swift-gfm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ThorFuchs/Swift-GFM.git",
+      "state" : {
+        "revision" : "272810f16af6f53f5851d0f32e5062a05f27cf02",
+        "version" : "1.4.0"
+      }
+    },
+    {
+      "identity" : "swift-highlight",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ThorFuchs/Swift-Highlight.git",
+      "state" : {
+        "revision" : "39c4d8b5fea126e2f71f4a99ba25149f45f7811c",
+        "version" : "1.16.0"
+      }
+    },
     {
       "identity" : "swift-json",
       "kind" : "remoteSourceControl",
