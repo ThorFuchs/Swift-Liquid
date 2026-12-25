@@ -1,0 +1,11 @@
+<p>Hi {{ user.first_name | escape }},</p>
+<p>Your <strong>{{ plan.name | escape }}</strong> plan is active
+{%- if plan.trial_days > 0 %} with a {{ plan.trial_days }}-day trial{% endif %}.</p>
+{%- if user.teams.size > 0 %}
+<ul>
+{%- for team in user.teams %}
+  <li>{{ team | escape }}</li>
+{%- endfor %}
+</ul>
+{%- endif %}
+<p><a href="{{ product.url }}/start?user={{ user.id | url_encode }}">Open {{ product.name | escape }}</a></p>

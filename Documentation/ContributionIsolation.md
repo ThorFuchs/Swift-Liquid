@@ -61,6 +61,14 @@ be accepted by its program. The exact emitted check context must be observed on
 an actual hosted run before branch protection requires it. Local semantic tests
 are evidence about the policy; they do not install repository protection.
 
+The separate `Downstream packages` workflow builds and tests the known consumers
+(Swift-Content-Collections, Swift-Liquid-Vapor and Swift-Liquid-Hummingbird) at
+reviewed commits against this checkout, in the same pinned Linux image, through
+`Scripts/check_downstream.py`. It runs on main and on pull requests that touch the
+sources or manifest. It is not part of `Repository correctness`: a red downstream
+job blocks the release checklist, not the pull request. Move a pin forward in its
+own change once that consumer's main is green.
+
 Timing runs only through a separately commissioned manual benchmark request.
 Its exact clean dispatch commit must match the explicit full SHA; both canonical
 lanes execute serially on one hosted job against immutable 1.3.0. Dispatch and
