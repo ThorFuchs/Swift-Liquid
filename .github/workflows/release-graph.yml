@@ -1,0 +1,32 @@
+# The newest release of every platform package has to fit this one. Rules: https://github.com/ThorFuchs/github
+name: Release graph
+on:
+  pull_request:
+    paths:
+      - Package.swift
+      - Documentation/Releases/*.md
+      - .github/workflows/release-graph.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: liquid-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  # Reads Package.swift as text and the public tags of the other packages. It runs no
+  # package code and is not part of Repository correctness.
+  release-graph:
+    name: Newest platform releases fit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require GitHub-hosted isolation
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          test "$RUNNER_ENVIRONMENT" = "github-hosted"
+          echo "LIQUID_RUNNER_ENVIRONMENT=$RUNNER_ENVIRONMENT" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ThorFuchs/github/release-graph@cb11f9985284b86d1bbab031e85d08fd8e7da6ad

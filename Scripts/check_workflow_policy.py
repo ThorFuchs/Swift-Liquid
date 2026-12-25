@@ -33,7 +33,8 @@ class WorkflowPolicyTests(unittest.TestCase):
     def test_reviewed_workflow_passes(self):
         self.assertEqual(validate(self.document)['runnerLabels'], ['xcode-27', 'ubuntu-latest', 'ubuntu-24.04'])
         self.assertEqual(set(audit(ROOT / '.github/workflows/ci.yml')),
-                         {'ci.yml', 'benchmarks.yml', 'documentation.yml', 'ruby-comparison.yml', 'downstream.yml'})
+                         {'ci.yml', 'benchmarks.yml', 'documentation.yml', 'ruby-comparison.yml', 'downstream.yml',
+                          'release-graph.yml'})
 
     def test_shared_or_dynamic_runner_selection_is_rejected(self):
         for runner in [['self-hosted', 'macOS'], 'macos-latest', '${{ inputs.runner }}']:
@@ -205,6 +206,29 @@ class WorkflowPolicyTests(unittest.TestCase):
             else: job['steps'][3]['env'] = {'GH_TOKEN': '${{ github.token }}'}
             with self.subTest(change=change), self.assertRaises(RuntimeError): validate(d, 'downstream')
 
+    def test_release_graph_runs_one_pinned_action_without_credentials(self):
+        original = load_yaml((ROOT / '.github/workflows/release-graph.yml').read_text())
+        self.assertEqual(validate(original, 'release-graph')['runnerLabels'], ['ubuntu-24.04'])
+        for change in ['branch-pin', 'other-pin', 'other-action', 'reusable', 'extra-step', 'token', 'persist', 'runner',
+                       'target', 'push', 'paths', 'write', 'job-permissions', 'environment', 'condition']:
+            d = copy.deepcopy(original); job = d['jobs']['release-graph']
+            if change == 'branch-pin': job['steps'][2]['uses'] = 'ThorFuchs/github/release-graph@main'
+            elif change == 'other-pin': job['steps'][2]['uses'] = 'ThorFuchs/github/release-graph@' + 'a' * 40
+            elif change == 'other-action': job['steps'][2]['uses'] = 'ThorFuchs/github/other@' + 'a' * 40
+            elif change == 'reusable': job['uses'] = 'ThorFuchs/github/.github/workflows/release-graph.yml@main'
+            elif change == 'extra-step': job['steps'].append({'run': 'swift build'})
+            elif change == 'token': job['steps'][2]['env'] = {'GH_TOKEN': '${{ github.token }}'}
+            elif change == 'persist': job['steps'][1]['with']['persist-credentials'] = True
+            elif change == 'runner': job['runs-on'] = 'xcode-27'
+            elif change == 'target': d['on']['pull_request_target'] = None
+            elif change == 'push': d['on']['push'] = {'branches': ['main']}
+            elif change == 'paths': d['on']['pull_request']['paths'].remove('Package.swift')
+            elif change == 'write': d['permissions'] = {'contents': 'write'}
+            elif change == 'job-permissions': job['permissions'] = {'contents': 'write'}
+            elif change == 'environment': job['environment'] = 'github-pages'
+            else: job['if'] = 'false'
+            with self.subTest(change=change), self.assertRaises(RuntimeError): validate(d, 'release-graph')
+
     def test_unpinned_actions_and_reduced_gates_are_rejected(self):
         changed = copy.deepcopy(self.document); changed['jobs']['archive']['steps'][1]['uses'] = 'actions/checkout@v6'
         with self.assertRaises(RuntimeError): validate(changed)
@@ -238,7 +262,8 @@ class WorkflowPolicyTests(unittest.TestCase):
 
     def test_inserted_allowed_action_cache_and_execution_substitutions_fail(self):
         for filename, kind in [('ci.yml', 'ci'), ('benchmarks.yml', 'benchmarks'), ('documentation.yml', 'documentation'),
-                               ('ruby-comparison.yml', 'ruby-comparison'), ('downstream.yml', 'downstream')]:
+                               ('ruby-comparison.yml', 'ruby-comparison'), ('downstream.yml', 'downstream'),
+                               ('release-graph.yml', 'release-graph')]:
             document = load_yaml((ROOT / '.github/workflows' / filename).read_text())
             for job_name in document['jobs']:
                 d = copy.deepcopy(document)
