@@ -68,6 +68,17 @@
   message naming the `renderReport` options to use; they keep working and are removed in 5.0.
   Migration: a report's diagnostics are `LiquidIssue` values and a known terminal failure is a
   `LiquidOperationFailure`; source roots are parsed first with `LiquidTemplate(_:syntaxMode:)`.
+- Template sources and a template cache (#89, additive): `LiquidTemplateSource` supplies template
+  text by name (`async`), `LiquidMemoryTemplateSource` wraps a dictionary, and the
+  `LiquidTemplateCache` actor parses templates on first use and keeps them.
+  `registry(for:)` loads a root's literal partial references ahead of the render and returns an
+  exact `LiquidTemplateRegistry`, so renders keep the exact-registry guarantees and never call the
+  source mid-render. Concurrent requests share one load; failures are not cached;
+  `invalidate(named:)` and `invalidateAll()` drop entries.
+  `LiquidDirectorySource` (not on WASI) is an opt-in source for `.liquid` files below one directory,
+  with the rules both web adapters use: relative names with `/`, no hidden components, no `..`, no
+  symbolic links, a file size bound and checked UTF-8. It is the library's only file access and runs
+  only when a host creates it (maintainer decision 2026-12-25).
 
 ## 4.0.3 (unreleased; prepared on `d18b879`)
 

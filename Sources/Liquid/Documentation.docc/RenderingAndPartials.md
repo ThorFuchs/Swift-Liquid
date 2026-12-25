@@ -49,6 +49,29 @@ already supplied source name and defines the missing-name message. It cannot
 fetch sources or bypass admission. Applications remain responsible for any
 filesystem access, path policy and safe error presentation.
 
+## Load templates on demand
+
+When templates live in a database or a bundle, implement ``LiquidTemplateSource``;
+for `.liquid` files below one directory, create a ``LiquidDirectorySource`` (not on
+WASI). Keep one ``LiquidTemplateCache`` for the process. The cache parses each template once. Before a render,
+``LiquidTemplateCache/registry(for:)`` loads every partial that the root reaches by
+a literal name and returns an exact registry, so the source is never called during
+the render and every partial is prepared before any callback runs:
+
+```swift
+let cache = LiquidTemplateCache(source: LiquidMemoryTemplateSource([
+    "home": "<h1>{{ title }}</h1>{% render 'footer' %}",
+    "footer.liquid": "<footer>Field Notes</footer>",
+]))
+let home = try await cache.template(named: "home")
+let html = try await LiquidEngine().render(home, context: ["title": "Hi"],
+                                           registry: try await cache.registry(for: home))
+```
+
+A partial name computed at runtime is not loaded ahead: it renders only when the
+cache already holds it. Call ``LiquidTemplateCache/invalidate(named:)`` when a
+template's source changes.
+
 ## Retain an application bundle
 
 Keep parsed roots and partial maps as immutable application values. Convert your

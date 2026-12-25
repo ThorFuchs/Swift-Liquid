@@ -47,7 +47,8 @@ the exact version; documentation on a later branch is not part of an older tag.
   `Sendable` conformance. Variables, counters, diagnostics and budgets belong to
   one invocation.
 - **Explicit composition.** Pass partials by name and configure typed custom
-  filters on an immutable engine. The library performs no implicit file or network I/O.
+  filters on an immutable engine. The library performs no implicit file or network I/O;
+  the opt-in `LiquidDirectorySource` reads `.liquid` files only when a host creates it.
 - **Useful inspection.** Analyze the actual AST, then inspect an explicit partial
   bundle for literal dependencies, missing references, dynamic includes and cycles.
 - **Finite, observable work.** Cumulative quotas and cooperative cancellation are

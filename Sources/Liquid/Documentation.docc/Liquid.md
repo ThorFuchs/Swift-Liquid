@@ -17,7 +17,9 @@ let output = try await LiquidEngine().render(
 ```
 
 The library performs no implicit filesystem or network access. Supply partial
-templates explicitly. Output follows Liquid's escaping behavior: use `escape`
+templates explicitly, or through a ``LiquidTemplateCache``; its opt-in
+``LiquidDirectorySource`` is the only code that reads files, and only when a host
+creates it. Output follows Liquid's escaping behavior: use `escape`
 or `escape_once` when inserting text into HTML.
 
 ## Topics
@@ -85,6 +87,12 @@ or `escape_once` when inserting text into HTML.
 - <doc:ExactRegistryRendering>
 - <doc:ExactRegistryDependencies>
 - ``LiquidTemplateRegistry``
+- ``LiquidTemplateSource``
+- ``LiquidMemoryTemplateSource``
+- ``LiquidDirectorySource``
+- ``LiquidTemplateCache``
+- ``LiquidTemplateCacheError``
+- ``LiquidTemplateSourceError``
 
 ### Partial dependencies
 
