@@ -2,6 +2,9 @@
 
 ## Unreleased (4.1)
 
+- Report rendering admits application extension profiles (additive): `renderReport` used to
+  require the standard profile, so templates with custom tags or profile filters could not
+  use output sinks, read sets or output origins. The closed system profile stays rejected.
 - Record [ADR 0004](Documentation/Architecture/Decisions/ADR-0004-Public-Extension-API.md),
   the public extension API for 4.1: composable extension profiles, filter context, typed
   filter arguments, explicit replacement of standard filters and custom tags (#85 to #88, #106).

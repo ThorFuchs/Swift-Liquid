@@ -13,7 +13,7 @@ let report = try await engine.renderReport(
 // report.hasErrors == false
 ```
 
-A composition is exactly one of no partials, parsed dictionary, lazy sources, or exact registry. Lazy sources are admitted with the root and parsed on selection; an invalid unused source is not parsed. They inherit the root's syntax mode. Exact registries prepare all entries before rendering, including unused entries, and have a separate syntax mode for raw entries. Parsed inputs must use the standard extension profile. Exact registries reject nonempty host roots before callbacks; other routes permit registered host roots. The closed system environment remains a separate API.
+A composition is exactly one of no partials, parsed dictionary, lazy sources, or exact registry. Lazy sources are admitted with the root and parsed on selection; an invalid unused source is not parsed. They inherit the root's syntax mode. Exact registries prepare all entries before rendering, including unused entries, and have a separate syntax mode for raw entries. Parsed inputs may use application extension profiles (custom filters and tags); parsed partials must share the root's profile when either carries filters, as in plain rendering. The closed system profile is rejected. Exact registries reject nonempty host roots before callbacks; other routes permit registered host roots. The closed system environment remains a separate API.
 
 The report method throws `LiquidOperationFailure` for known engine failures. `CancellationError` and unexpected callback errors, including callback-thrown `LiquidError` values, propagate unchanged. `LiquidFilterFailure` and `LiquidHostFailure` are explicitly recoverable under `.recover` and produce `LiquidIssue` diagnostics; an error-free output has an empty diagnostics array. Error text is included or suppressed according to existing Liquid recovery behavior. Compatibility methods retain their existing errors and results.
 
@@ -138,6 +138,5 @@ reads. Custom filters that declare an origin with `LiquidFilter(_:origin:body:)`
 recorded where its result is read. What a contextual filter reads through its
 `LiquidFilterContext` (`value(at:)`, `evaluate(_:binding:)`) is recorded like a
 template read; names it binds for one evaluation are not inputs. Arguments of
-application tags count as values. Report rendering admits only the standard
-extension profile, so tags reach read sets once that changes. Recording is bounded and runs on the general
+application tags count as values. Recording is bounded and runs on the general
 render path; output is unchanged.
