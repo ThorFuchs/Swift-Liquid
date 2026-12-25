@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased (4.1)
+## Unreleased
+
+## [4.1.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.1.0) — 2026-12-25
 
 - LiquidJekyll (ADR 0002): a second library product behind the `Jekyll`
   package trait with Jekyll 4.4.1's tags (`include`, `include_relative`, `link`,
@@ -108,7 +110,7 @@
 - Release notes draft and trial run (#117): see
   [4.1.0 release notes](Documentation/Releases/4.1.0.md).
 
-## 4.0.3 (unreleased; prepared on `d18b879`)
+## [4.0.3](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.0.3) — 2026-12-25
 
 - Reference moves to Ruby Liquid 5.14.1 (`Shopify/liquid@8e5f124`). Behavior change
   in strict2 only: a recovered error inside a blank tag (`assign`, or an `if`,
@@ -121,7 +123,8 @@
 - `liquid-spec-reviewed` (pin 84bf25e): 4,735 matches and eight reviewed conflicts.
   The four strict2 blank-tag conflicts now match; seven liquid-spec cases still
   expect the 5.14.0 strict2 error text and fail on Ruby Liquid 5.14.1 the same
-  way. The Ruby comparison in the README was measured again against 5.14.1.
+  way. The Ruby comparison in the README was measured again against 5.14.1. See the
+  [4.0.3 release notes](Documentation/Releases/4.0.3.md); released from `release/4.0.x`.
 
 ## [4.0.2](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.0.2) — 2026-12-21
 

@@ -23,13 +23,16 @@ state. Explicit host capabilities expose only what the application registers.
 
 [Read the documentation →](https://thorfuchs.github.io/Swift-Liquid/)
 
-**Current stable release: [4.0.2](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.0.2)** (21 December 2026).
+**Current stable release: [4.1.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.1.0)** (25 December 2026).
 Maintained by [Thorsten Fuchs](https://github.com/ThorFuchs).
 4.0 reads JSON through [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON), makes
 Liquid integers `Int64` on every platform, runs on WebAssembly (WASI) and renders
 about two to five times faster than 3.0. The [4.0.0 release notes](Documentation/Releases/4.0.0.md)
-summarize the release, [4.0.1](Documentation/Releases/4.0.1.md) parses small templates faster, [4.0.2](Documentation/Releases/4.0.2.md) admits Swift-JSON 2, and the [4.0 migration guide](Documentation/Releases/4.0-Migration.md)
+summarize the release, [4.0.1](Documentation/Releases/4.0.1.md) parses small templates faster, [4.0.2](Documentation/Releases/4.0.2.md) admits Swift-JSON 2, [4.0.3](Documentation/Releases/4.0.3.md) follows Ruby Liquid 5.14.1, and the [4.0 migration guide](Documentation/Releases/4.0-Migration.md)
 lists what to change when you upgrade from 3.0.
+[4.1.0](Documentation/Releases/4.1.0.md) adds the public extension API (custom tags,
+contextual filters, extension profiles), report rendering with output sinks, read sets
+and output origins, a template cache, and the optional `LiquidJekyll` profile.
 The [documentation site](https://thorfuchs.github.io/Swift-Liquid/) documents the latest stable release, built
 and admitted from a qualified `main` run. Release assets include
 source, compiled DocC, qualification evidence and SHA-256 checksums bound to
@@ -80,7 +83,7 @@ and nothing else (3.0.x acquired no package dependencies).
 Add the published package to your SwiftPM manifest's dependencies:
 
 ```swift
-.package(url: "https://github.com/ThorFuchs/Swift-Liquid.git", from: "4.0.2")
+.package(url: "https://github.com/ThorFuchs/Swift-Liquid.git", from: "4.1.0")
 ```
 
 Then add the library product to your target:
