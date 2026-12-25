@@ -4129,6 +4129,27 @@
         "Tests/LiquidTests/ReadSetTests.swift",
         "Tests/LiquidTests/GoldenTests.swift"
       ]
+    },
+    {
+      "area": "LiquidJekyll profile (4.2, ADR-0002 WP11 and WP12, issues #93 and #94)",
+      "scopeDecision": "Thorsten, 2026-12-13 (ADR-0002), amended 2026-12-23: LiquidJekyll stays in this repository behind the Jekyll package trait, built on the public 4.1 extension API, with Swift-GFM 1.4.0 (heading IDs) and Swift-Highlight 1.16.0 (Rouge class scheme); ships in 4.2.",
+      "changes": [
+        "Port the semantics of Jekyll 4.4.1's filters (markdownify, jsonify, xml_escape, cgi_escape, uri_escape, slugify, normalize_whitespace, number_of_words, array_to_sentence_string, where, where_exp, find, find_exp, group_by, group_by_exp, sort, push, pop, shift, unshift, inspect, to_integer, date_to_string, date_to_long_string, date_to_xmlschema, date_to_rfc822, relative_url, absolute_url) and tags (include, include_relative, link, post_url, highlight). Jekyll is MIT; no Ruby source is copied.",
+        "markdownify writes HTML from the Swift-GFM syntax tree following commonmarker 0.23.12's Ruby HtmlRenderer and jekyll-commonmark-ghpages 0.5.1 (MIT), as GitHub Pages does for markdown: GFM.",
+        "Highlighted code follows the markup of Rouge 4.7.0's HTML, HTMLTable and HTMLLineHighlighter formatters (MIT); token classes come from Swift-Highlight's HighlightClassScheme.rouge.",
+        "slugify latin copies the i18n 1.15.2 default transliteration table (MIT) as data.",
+        "Reference fixtures from Tools/JekyllReference; 168 of 172 catalog cases match Jekyll 4.4.1, four are listed exclusions (Liquid 4 lax parsing), and all 702 cmark-gfm examples match GitHub Pages."
+      ],
+      "files": [
+        "Package.swift",
+        "Package.resolved",
+        "Sources/LiquidJekyll",
+        "Tests/LiquidJekyllTests",
+        "Licenses/Jekyll",
+        "Scripts/package_boundary.py",
+        "Scripts/ci.py",
+        "Scripts/test_evidence.py"
+      ]
     }
   ]
 }

@@ -72,6 +72,17 @@ class TestEvidenceTests(unittest.TestCase):
             with self.subTest(kind=kind, payload=payload):
                 self.assertEqual(self.check(rows)['status'], 'failed')
 
+    def test_empty_runs_of_other_test_bundles_are_ignored(self):
+        before = self.check([event('runStarted'), event('runEnded')] + complete())
+        after = self.check(complete() + [event('runStarted'), event('runEnded')])
+        for report in [before, after]:
+            self.assertEqual(report['status'], 'passed')
+            self.assertEqual(report['emptyRuns'], 1)
+        self.assertEqual(self.check([event('runStarted'), event('runEnded')] * 2)['status'], 'failed')
+        self.assertEqual(self.check(complete() + complete()[1:])['status'], 'failed')
+        rows = complete() + [event('runStarted'), event('testStarted', testID=TEST), event('runEnded')]
+        self.assertEqual(self.check(rows)['status'], 'failed')
+
     def test_truncated_unknown_and_reversed_streams_fail_closed(self):
         self.assertEqual(self.check(complete(), terminated=False)['status'], 'failed')
         for mutation in ['version', 'kind', 'adapter', 'reversed', 'empty', 'duplicate', 'malformed']:
