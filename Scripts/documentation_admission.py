@@ -33,7 +33,7 @@ REPOSITORY = 'ThorFuchs/Swift-Liquid'
 REPOSITORY_ID = 1419107517
 # Mirrors the correctness jobs in .github/workflows/ci.yml (see workflow_policy.py).
 CHECKS = ({'Swift 6.4 / ' + lane for lane in ['docs', 'platforms', 'reference', 'WASI']}
-          | {'Swift 6.4 / Linux ' + lane for lane in ['native', 'safety', 'installation', 'swift-json-2', 'release-docs']}
+          | {'Swift 6.4 / Linux ' + lane for lane in ['native', 'safety', 'installation', 'swift-json-2', 'jekyll', 'release-docs']}
           | {'Qualify clean source archive', 'Repository correctness'})
 ARTIFACT = 'liquid-linux-release-docs'
 SITE_JOB = 'Swift 6.4 / Linux release-docs'

@@ -699,5 +699,16 @@
     "LiquidTests.SuccessfulFixtureCacheTests/cancellationBeforePublicationDoesNotPoisonCache()",
     "LiquidTests.SuccessfulFixtureCacheTests/cancellationOnWarmHitRetainsPublishedSuccess()",
     "LiquidTests.JSONNumberBoundaryTests/cancellationStopsParsing()"
-  ]
+  ],
+  "jekyllFunctions": {
+    "LiquidJekyllTests.JekyllCatalogTests/catalogMatchesReference()": null,
+    "LiquidJekyllTests.JekyllFilterTests/escapesMatchJekyll()": null,
+    "LiquidJekyllTests.JekyllFilterTests/rubyFloatAndInspectForms()": null,
+    "LiquidJekyllTests.JekyllFilterTests/slugModes()": null,
+    "LiquidJekyllTests.JekyllMarkdownTests/cmarkExamplesMatchGitHubPages()": null,
+    "LiquidJekyllTests.JekyllMarkdownTests/catalogMarkdownCasesMatchGitHubPages()": null,
+    "LiquidJekyllTests.JekyllMarkdownTests/highlightedFenceUsesRougeClasses()": null,
+    "LiquidJekyllTests.JekyllMarkdownTests/languageRougeKnowsButSwiftHighlightDoesNotKeepsTheWrapper()": null,
+    "LiquidJekyllTests.JekyllMarkdownTests/languageNamesAreCaseSensitiveLikeRouge()": null
+  }
 }

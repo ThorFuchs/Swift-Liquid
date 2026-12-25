@@ -2,6 +2,12 @@
 
 ## Unreleased (4.1)
 
+- LiquidJekyll (planned for 4.2, ADR 0002): a second library product behind the `Jekyll`
+  package trait with Jekyll 4.4.1's tags (`include`, `include_relative`, `link`,
+  `post_url`, `highlight`) and filters, and GitHub Pages' `markdownify`, built on the
+  public extension API with Swift-GFM 1.4.0 and Swift-Highlight 1.16.0. A package that
+  uses only `Liquid` resolves neither. New CI lane `jekyll`; see
+  [LiquidJekyll](Documentation/Jekyll.md).
 - Record [ADR 0004](Documentation/Architecture/Decisions/ADR-0004-Public-Extension-API.md),
   the public extension API for 4.1: composable extension profiles, filter context, typed
   filter arguments, explicit replacement of standard filters and custom tags (#85 to #88, #106).

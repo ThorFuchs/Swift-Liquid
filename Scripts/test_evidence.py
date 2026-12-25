@@ -69,6 +69,20 @@ def analyze(path, expected, exit_code=0):
             elif kind in ['testCancelled', 'testCaseCancelled']:
                 report['cancellations'] += 1
                 report['cancelledTests'].append(payload.get('testID'))
+        # SwiftPM runs each test target's bundle separately; a target whose tests are all
+        # filtered out or compiled out (LiquidJekyllTests without the Jekyll trait) adds a run
+        # with no declarations and no events. Such an empty run proves nothing and hides
+        # nothing, so it is dropped as long as another run remains; that run must then be the
+        # only one, as before.
+        boundaries = [index for index, record in enumerate(records) if isinstance(record, dict)
+                      and record.get('kind') == 'event' and isinstance(record.get('payload'), dict)
+                      and record['payload'].get('kind') in ['runStarted', 'runEnded']]
+        empty = [index for index in boundaries[:-1] if records[index]['payload']['kind'] == 'runStarted'
+                 and index + 1 in boundaries and records[index + 1]['payload']['kind'] == 'runEnded']
+        if empty and len(boundaries) > 2 * len(empty):
+            dropped = {index for start in empty for index in (start, start + 1)}
+            records = [record for index, record in enumerate(records) if index not in dropped]
+            report['emptyRuns'] = len(empty)
         declarations, functions, cases = {}, {}, {}
         started, ended = Counter(), Counter()
         case_started, case_ended = Counter(), Counter()
@@ -201,6 +215,11 @@ def qualify(path, inventory_path, profile, exit_code=0):
             if not isinstance(selected, list) or not selected or len(set(selected)) != len(selected):
                 raise ValueError('Invalid selected-function inventory')
             expected = {key: expected[key] for key in selected}
+        elif profile == 'jekyll':
+            # LiquidJekyllTests compile only with the Jekyll trait, so they have their own inventory.
+            expected = inventory['jekyllFunctions']
+            if not isinstance(expected, dict) or not expected:
+                raise ValueError('Invalid Jekyll function inventory')
         elif profile != 'full':
             raise ValueError('Unknown test evidence profile')
     except (OSError, ValueError, KeyError, TypeError) as error:
