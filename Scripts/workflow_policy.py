@@ -51,6 +51,8 @@ CI_JOBS = ['qualify', 'docs', 'archive', 'linux', 'reference', 'wasi']
 DOWNSTREAM_PACKAGES = ['content-collections', 'liquid-vapor', 'liquid-hummingbird']
 DOWNSTREAM_PATHS = ['Sources/**', 'Package.swift', 'Package.resolved', 'Scripts/check_downstream.py',
                     '.github/workflows/downstream.yml']
+# Reads the manifest as text against public tags; not a correctness gate.
+RELEASE_GRAPH_PATHS = ['Package.swift', 'Documentation/Releases/*.md', '.github/workflows/release-graph.yml']
 # The privileged Pages job's only command: fresh read-only observations of main and the
 # release tag right before deployment. It reads the API only; no source, no artifact.
 PAGES_RECHECK = '''set -euo pipefail
@@ -71,6 +73,7 @@ PINS = {
     'actions/configure-pages': '45bfe0192ca1faeb007ade9deae92b16b8254a0d',
     'actions/deploy-pages': '368f82528645a54fb793d4d04e342629a3f51346',
     'ruby/setup-ruby': 'd04e0ade5751d863a3a446549819cebffb0a6973',
+    'ThorFuchs/github/release-graph': 'cb11f9985284b86d1bbab031e85d08fd8e7da6ad',
 }
 LINUX_IMAGE = 'swift:6.4.2-noble@sha256:97b9d09f1e922ee794067ea8eec4874083c97d2d5027a6a409e398d82ebca016'
 LINUX_TOOLS = '''apt-get update
@@ -172,7 +175,7 @@ def validate(document, kind='ci'):
     jobs = document.get('jobs', {})
     membership = {'ci': set(CI_JOBS) | {'correctness'}, 'benchmarks': {'benchmarks'},
                   'documentation': {'admit', 'deploy'}, 'ruby-comparison': {'compare'},
-                  'downstream': {'downstream'}}
+                  'downstream': {'downstream'}, 'release-graph': {'release-graph'}}
     demand(kind in membership and set(jobs) == membership[kind], 'Review changed workflow/job membership')
     for name, job in jobs.items():
         allowed = {'name', 'runs-on', 'timeout-minutes', 'steps'}
@@ -184,7 +187,7 @@ def validate(document, kind='ci'):
             allowed |= {'env'}
         elif kind == 'downstream':
             allowed |= {'strategy', 'container', 'env'}
-        else:
+        elif kind == 'documentation':
             allowed |= {'if', 'permissions'}
             if name == 'deploy': allowed |= {'needs', 'environment'}
             if name == 'admit': allowed |= {'outputs'}
@@ -195,7 +198,7 @@ def validate(document, kind='ci'):
         if 'env' in allowed: demand(job['env'] == expected_env, 'Review compiler/tool/environment substitution')
         privileged = kind == 'documentation' and name == 'deploy'
         expected_runner = 'xcode-27' if kind == 'benchmarks' or (kind == 'ci' and name not in ['correctness', 'linux', 'wasi']) else 'ubuntu-latest'
-        if (kind == 'ci' and name in ['docs', 'archive', 'linux', 'reference', 'wasi']) or kind in ['ruby-comparison', 'downstream']: expected_runner = 'ubuntu-24.04'
+        if (kind == 'ci' and name in ['docs', 'archive', 'linux', 'reference', 'wasi']) or kind in ['ruby-comparison', 'downstream', 'release-graph']: expected_runner = 'ubuntu-24.04'
         if job.get('runs-on') != expected_runner:
             raise RuntimeError('Only the reviewed GitHub-hosted image labels are permitted')
         steps(job, 'privileged' if privileged else 'read-only')
@@ -348,6 +351,20 @@ def validate(document, kind='ci'):
         demand(document['concurrency'] == {'group': 'liquid-${{ github.workflow }}-${{ github.ref }}', 'cancel-in-progress': True},
                'Downstream cancellation policy changed')
         demand(not any(word in serialized for word in ['deploy-pages', 'github.token']), 'Downstream cannot publish or receive an API token')
+    elif kind == 'release-graph':
+        # Compares the manifest with the newest public tags; it never gates Repository correctness.
+        demand(set(triggers) == {'pull_request', 'workflow_dispatch'}
+               and triggers['pull_request'] == {'paths': RELEASE_GRAPH_PATHS} and triggers['workflow_dispatch'] is None,
+               'Release graph triggers changed')
+        j = jobs['release-graph']
+        demand(j.get('name') == 'Newest platform releases fit', 'Release graph job identity changed')
+        demand(j['steps'] == [HOST_GUARD,
+            {'uses': 'actions/checkout@' + PINS['actions/checkout'], 'with': {'persist-credentials': False}},
+            {'uses': 'ThorFuchs/github/release-graph@' + PINS['ThorFuchs/github/release-graph']}],
+            'Release graph runs one pinned action and nothing else')
+        demand(document['concurrency'] == {'group': 'liquid-${{ github.workflow }}-${{ github.ref }}', 'cancel-in-progress': True},
+               'Release graph cancellation policy changed')
+        demand('github.token' not in serialized, 'Release graph cannot receive an API token')
     elif kind == 'ruby-comparison':
         # Manual, read-only comparison on one hosted Linux VM; it never gates correctness.
         manual_inputs(triggers, ['machine_label'])
@@ -408,7 +425,8 @@ def validate(document, kind='ci'):
 def audit(path):
     root = Path(path).parent
     expected = {'ci.yml': 'ci', 'benchmarks.yml': 'benchmarks', 'documentation.yml': 'documentation',
-                'ruby-comparison.yml': 'ruby-comparison', 'downstream.yml': 'downstream'}
+                'ruby-comparison.yml': 'ruby-comparison', 'downstream.yml': 'downstream',
+                'release-graph.yml': 'release-graph'}
     demand({p.name for p in root.iterdir() if p.is_file()} == set(expected), 'Review the complete workflow closure')
     demand(not any(p.is_symlink() or not p.is_file() for p in root.iterdir()), 'Only declared regular workflow files permitted')
     return {name: validate(load_yaml((root / name).read_text()), kind) for name, kind in expected.items()}
