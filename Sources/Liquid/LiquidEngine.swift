@@ -997,9 +997,16 @@ extension LiquidEngine {
     private func renderReport(_ template: LiquidTemplate, context: LiquidObject,
                               options: LiquidReportOptions, observers: RenderObservers?) async throws -> LiquidRenderReport {
         try Task.checkCancellation()
-        guard template.extensionProfile == .standard else {
+        let profile = template.extensionProfile
+        // Application profiles are admitted; the closed system profile needs a
+        // resident environment, which the report route does not take.
+        guard !profile.contains(.closedSystemV1) else {
             throw LiquidOperationFailure(issue: .init(code: .invalidConfiguration, phase: .admission,
-                message: "The report route requires the standard extension profile", source: nil, resource: nil))
+                message: "The report route does not admit the closed system extension profile", source: nil, resource: nil))
+        }
+        // Same rule as plain rendering: one render resolves filters once.
+        func compatible(_ partial: LiquidExtensionProfile) -> Bool {
+            partial == profile || (!partial.hasFilters && !profile.hasFilters && !partial.contains(.closedSystemV1))
         }
         if case .exactRegistry = options.composition, !options.hostObjects.isEmpty {
             throw LiquidOperationFailure(issue: .init(code: .invalidConfiguration, phase: .admission,
@@ -1023,7 +1030,7 @@ extension LiquidEngine {
             case .parsed(let partials):
                 for partial in partials.values {
                     try Task.checkCancellation()
-                    guard partial.extensionProfile == .standard else {
+                    guard compatible(partial.extensionProfile) else {
                         throw LiquidOperationFailure(issue: .init(code: .invalidConfiguration, phase: .admission,
                             message: "A parsed partial has an incompatible extension profile", source: nil, resource: nil))
                     }
@@ -1038,7 +1045,7 @@ extension LiquidEngine {
             case .exactRegistry(let registry, let syntaxMode):
                 for entry in registry.entries {
                     try Task.checkCancellation()
-                    if case .parsed(let partial) = entry.content, partial.extensionProfile != .standard {
+                    if case .parsed(let partial) = entry.content, !compatible(partial.extensionProfile) {
                         throw LiquidOperationFailure(issue: .init(code: .invalidConfiguration, phase: .admission,
                             message: "A registry partial has an incompatible extension profile", source: nil, resource: nil))
                     }
