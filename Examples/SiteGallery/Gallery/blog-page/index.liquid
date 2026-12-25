@@ -1,0 +1,6 @@
+<h1>Latest posts</h1>
+{%- assign published = posts | where: "draft", false | sort: "date" | reverse %}
+{%- for post in published limit: site.posts_per_page %}
+{%- render "post-card", post: post, site: site %}
+{%- endfor %}
+<p>{{ published.size }} of {{ posts.size }} posts are published.</p>

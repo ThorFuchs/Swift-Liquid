@@ -1,0 +1,43 @@
+{
+  "site": {
+    "title": "Field Notes",
+    "url": "https://example.com/blog",
+    "language": "en",
+    "author": "Ada & Grace",
+    "posts_per_page": 2
+  },
+  "posts": [
+    {
+      "title": "Parsing once, rendering often",
+      "slug": "parse-once",
+      "date": "2026-11-02",
+      "draft": false,
+      "tags": ["performance", "swift"],
+      "body": "<p>A parsed <code>LiquidTemplate</code> is immutable and Sendable, so a server keeps it for the lifetime of the process and renders it from many tasks at once.</p>"
+    },
+    {
+      "title": "Templates <b>without</b> surprises",
+      "slug": "no-surprises",
+      "date": "2026-12-01",
+      "draft": false,
+      "tags": [],
+      "body": "<p>Every render is bounded by limits on output, loops and steps, and a template never reads files or the network on its own.</p>"
+    },
+    {
+      "title": "Notes for next year",
+      "slug": "next-year",
+      "date": "2026-12-20",
+      "draft": true,
+      "tags": ["draft"],
+      "body": "<p>Not ready yet.</p>"
+    },
+    {
+      "title": "Hello, world",
+      "slug": "hello",
+      "date": "2026-10-01",
+      "draft": false,
+      "tags": ["meta"],
+      "body": "<p>The first post of this blog.</p>"
+    }
+  ]
+}

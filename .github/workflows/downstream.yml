@@ -1,0 +1,64 @@
+name: Downstream packages
+on:
+  push:
+    branches: [main]
+    paths:
+      - Sources/**
+      - Package.swift
+      - Package.resolved
+      - Scripts/check_downstream.py
+      - .github/workflows/downstream.yml
+  pull_request:
+    paths:
+      - Sources/**
+      - Package.swift
+      - Package.resolved
+      - Scripts/check_downstream.py
+      - .github/workflows/downstream.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: liquid-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  # Known consumers at reviewed commits, built against this checkout. A failure blocks
+  # the release checklist, not the pull request: it is not part of Repository correctness.
+  downstream:
+    name: Downstream / ${{ matrix.package }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [content-collections, liquid-vapor, liquid-hummingbird]
+    container:
+      image: swift:6.4.2-noble@sha256:97b9d09f1e922ee794067ea8eec4874083c97d2d5027a6a409e398d82ebca016
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      LIQUID_SWIFTPM_FLAGS: --jobs 2
+    steps:
+      - name: Require GitHub-hosted isolation
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          test "$RUNNER_ENVIRONMENT" = "github-hosted"
+          echo "LIQUID_RUNNER_ENVIRONMENT=$RUNNER_ENVIRONMENT" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Linux qualification tools
+        run: |
+          apt-get update
+          apt-get install --yes --no-install-recommends python3 ruby
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Build and test the downstream package
+        run: python3 -B Scripts/check_downstream.py '${{ matrix.package }}'
+      - name: Retain downstream evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: liquid-downstream-${{ matrix.package }}
+          path: Artifacts/downstream-${{ matrix.package }}/
+          if-no-files-found: error
+          retention-days: 30

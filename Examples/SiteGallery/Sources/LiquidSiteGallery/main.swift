@@ -124,6 +124,65 @@ case "limits-and-metrics":
     }
     // site:end limits-and-metrics
 
+case "blog-page":
+    // site:begin blog-page
+    // A server parses its templates once at startup and keeps them; LiquidTemplate is Sendable.
+    let engine = LiquidEngine()
+    let layout = try LiquidTemplate(read("layout.liquid"))
+    let index = try LiquidTemplate(read("index.liquid"))
+    let cards = try partials(in: "partials")
+    let data = try context("site.json")
+
+    // Render the page body, then hand it to the layout as `content`.
+    let body = try await engine.render(index, context: data, templates: cards)
+    let page = try await engine.render(layout, context: LiquidObject(data.entries + [
+        .init("page_title", "Latest posts"),
+        .init("content", .string(body)),
+    ]))
+    print(page)
+    // site:end blog-page
+
+case "welcome-email":
+    // site:begin welcome-email
+    // Application models become the context through Encodable; no dictionaries by hand.
+    struct User: Encodable {
+        let id: String
+        let firstName: String
+        let company: String?   // nil is left out, so `unless user.company` is true
+        let teams: [String]
+        enum CodingKeys: String, CodingKey { case id, firstName = "first_name", company, teams }
+    }
+    struct Plan: Encodable {
+        let name: String
+        let trialDays: Int
+        let monthlyPrice: Double
+        let currency: String
+        enum CodingKeys: String, CodingKey {
+            case name, trialDays = "trial_days", monthlyPrice = "monthly_price", currency
+        }
+    }
+
+    let engine = LiquidEngine()
+    let subject = try LiquidTemplate(read("subject.liquid"))
+    let text = try LiquidTemplate(read("text.liquid"))
+    let html = try LiquidTemplate(read("html.liquid"))
+
+    let user = User(id: "u 42", firstName: "Grace", company: nil, teams: ["Docs", "R&D"])
+    let plan = Plan(name: "Team", trialDays: 14, monthlyPrice: 29.0, currency: "EUR")
+    let message: LiquidObject = [
+        "user": try LiquidValue(encoding: user),
+        "plan": try LiquidValue(encoding: plan),
+        "product": ["name": "Inkwell", "url": "https://example.com"],
+    ]
+
+    // One context, three parts of the same message: subject line, plain text and HTML.
+    print("Subject:", try await engine.render(subject, context: message), terminator: "")
+    print("--- text/plain")
+    print(try await engine.render(text, context: message), terminator: "")
+    print("--- text/html")
+    print(try await engine.render(html, context: message), terminator: "")
+    // site:end welcome-email
+
 default:
     FileHandle.standardError.write(Data("Unknown example \(example)\n".utf8))
     exit(64)
