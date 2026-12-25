@@ -15,7 +15,7 @@ reference; the site documents the latest stable release.
 | Render and reuse templates | [Application reuse](Reuse.md) · [Rendering and partials](../Sources/Liquid/Documentation.docc/RenderingAndPartials.md) |
 | Work with typed inputs | [Values and JSON](../Sources/Liquid/Documentation.docc/ValuesAndJSON.md) |
 | Choose error handling, composition and metrics | [Report rendering](ReportRendering.md) · [Errors](Errors.md) · [Metrics](Metrics.md) |
-| Expose application functionality | [Custom filters](CustomFilters.md) · [Custom tags](CustomTags.md) · [Host properties and capabilities](HostObjects.md) |
+| Expose application functionality | [Custom filters](CustomFilters.md) · [Custom tags](CustomTags.md) · [Jekyll profile](Jekyll.md) · [Host properties and capabilities](HostObjects.md) |
 | Inspect a template or dependency graph | [Inspection](Inspection.md) · [Dependencies](Dependencies.md) |
 | Preserve byte-exact partial names | [Registry](ExactTemplateRegistry.md) · [Rendering](ExactRegistryRendering.md) · [Dependency graphs](ExactRegistryDependencies.md) |
 | Use the CLI or migrate scripts | [CLI](CLI.md) · [3.0 migration](CLI-Migration-3.0.md) |

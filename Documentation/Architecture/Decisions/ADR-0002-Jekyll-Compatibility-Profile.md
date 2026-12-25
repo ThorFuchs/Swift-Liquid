@@ -26,6 +26,10 @@
 - **Public extension API.** Decision 1 is amended by [ADR 0004](ADR-0004-Public-Extension-API.md):
   `LiquidJekyll` uses the public 4.1 extension API, not `package` hooks. The profile ships
   in 4.2.
+
+**2026-12-25 (maintainer decision).** The profile was ready before the 4.1.0 tag, so it
+ships in 4.1 after all, together with the extension API it builds on. Read "4.1" where
+the amendments above or the work packages say "4.2" for `LiquidJekyll`.
 - **Shared building blocks live upstream.** The header-ID rule is Swift-GFM's
   `MarkdownHeadingIDStyle.commonMarkGhPages` and the scope → Rouge class table is
   Swift-Highlight's `HighlightClassScheme.rouge`, so Markdown consumers can use them
