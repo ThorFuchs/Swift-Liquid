@@ -53,6 +53,28 @@ DOWNSTREAM_PATHS = ['Sources/**', 'Package.swift', 'Package.resolved', 'Scripts/
                     '.github/workflows/downstream.yml']
 # Reads the manifest as text against public tags; not a correctness gate.
 RELEASE_GRAPH_PATHS = ['Package.swift', 'Documentation/Releases/*.md', '.github/workflows/release-graph.yml']
+# Packs the liquid program for people without Swift; it never publishes and gates nothing.
+CLI_PROGRAM_PATHS = ['.github/workflows/cli-programs.yml', 'Scripts/package_cli.py', 'Scripts/test_cli_program.sh',
+                     'Package.swift', 'Package.resolved', 'Sources/LiquidCLI/**']
+CLI_PROGRAM_RUNNERS = {'linux-x86-64': ('linux-x86_64', 'ubuntu-24.04'), 'linux-arm64': ('linux-arm64', 'ubuntu-24.04-arm'),
+                       'macos-arm64': ('macos-arm64', 'xcode-27')}
+# Official Swift 6.4.2 RHEL UBI 9 multi-architecture index: glibc 2.34, the oldest supported.
+CLI_PROGRAM_BUILD = '''docker run --rm -v "$PWD:/work" -w /work -e PYTHONDONTWRITEBYTECODE \\
+  swift@sha256:5408ce10d07548a13a8ac8c7485d10ed3bd2f7740cc01f5e9c0fd3dd38f06705 \\
+  python3 -B Scripts/package_cli.py
+'''
+CLI_PROGRAM_INSTALL = '''for image in \\
+  ubuntu@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f \\
+  debian@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c \\
+  almalinux@sha256:02df05719ef287ebd0df0a1eedb9172a00bd70703aed7b25660e426b8e0d6047; do
+  docker run --rm --network none \\
+    -v "$PWD/Scripts/test_cli_program.sh:/test.sh:ro" -v "$PWD/Artifacts/cli-programs:/programs:ro" \\
+    "$image" sh -c 'sh /test.sh /programs/swift-liquid-*.tar.gz'
+done
+'''
+CLI_PROGRAM_INSTALL_MACOS = '''rm -rf .build/cli-program-build
+sh Scripts/test_cli_program.sh Artifacts/cli-programs/swift-liquid-*.tar.gz
+'''
 # The privileged Pages job's only command: fresh read-only observations of main and the
 # release tag right before deployment. It reads the API only; no source, no artifact.
 PAGES_RECHECK = '''set -euo pipefail
@@ -175,7 +197,8 @@ def validate(document, kind='ci'):
     jobs = document.get('jobs', {})
     membership = {'ci': set(CI_JOBS) | {'correctness'}, 'benchmarks': {'benchmarks'},
                   'documentation': {'admit', 'deploy'}, 'ruby-comparison': {'compare'},
-                  'downstream': {'downstream'}, 'release-graph': {'release-graph'}}
+                  'downstream': {'downstream'}, 'release-graph': {'release-graph'},
+                  'cli-programs': set(CLI_PROGRAM_RUNNERS)}
     demand(kind in membership and set(jobs) == membership[kind], 'Review changed workflow/job membership')
     for name, job in jobs.items():
         allowed = {'name', 'runs-on', 'timeout-minutes', 'steps'}
@@ -183,7 +206,7 @@ def validate(document, kind='ci'):
             allowed |= {'qualify': {'strategy', 'env'}, 'archive': {'needs', 'container', 'env'},
                         'docs': {'container', 'env'}, 'linux': {'strategy', 'container', 'env'}, 'reference': {'env'},
                         'wasi': {'container', 'env'}, 'correctness': {'needs', 'if'}}[name]
-        elif kind in ['benchmarks', 'ruby-comparison']:
+        elif kind in ['benchmarks', 'ruby-comparison', 'cli-programs']:
             allowed |= {'env'}
         elif kind == 'downstream':
             allowed |= {'strategy', 'container', 'env'}
@@ -194,11 +217,12 @@ def validate(document, kind='ci'):
         demand(set(job) == allowed, 'Review job defaults, environment, container or execution substitution')
         expected_env = {'DEVELOPER_DIR': '/Applications/Xcode_27.2.app/Contents/Developer', 'PYTHONDONTWRITEBYTECODE': '1'}
         if (kind == 'ci' and name in ['archive', 'linux', 'wasi']) or kind == 'downstream': expected_env = {'PYTHONDONTWRITEBYTECODE': '1', 'LIQUID_SWIFTPM_FLAGS': '--jobs 2'}
-        if (kind == 'ci' and name in ['docs', 'reference']) or kind == 'ruby-comparison': expected_env = {'PYTHONDONTWRITEBYTECODE': '1'}
+        if (kind == 'ci' and name in ['docs', 'reference']) or kind == 'ruby-comparison' or (kind == 'cli-programs' and name != 'macos-arm64'): expected_env = {'PYTHONDONTWRITEBYTECODE': '1'}
         if 'env' in allowed: demand(job['env'] == expected_env, 'Review compiler/tool/environment substitution')
         privileged = kind == 'documentation' and name == 'deploy'
         expected_runner = 'xcode-27' if kind == 'benchmarks' or (kind == 'ci' and name not in ['correctness', 'linux', 'wasi']) else 'ubuntu-latest'
         if (kind == 'ci' and name in ['docs', 'archive', 'linux', 'reference', 'wasi']) or kind in ['ruby-comparison', 'downstream', 'release-graph']: expected_runner = 'ubuntu-24.04'
+        if kind == 'cli-programs': expected_runner = CLI_PROGRAM_RUNNERS[name][1]
         if job.get('runs-on') != expected_runner:
             raise RuntimeError('Only the reviewed GitHub-hosted image labels are permitted')
         steps(job, 'privileged' if privileged else 'read-only')
@@ -365,6 +389,27 @@ def validate(document, kind='ci'):
         demand(document['concurrency'] == {'group': 'liquid-${{ github.workflow }}-${{ github.ref }}', 'cancel-in-progress': True},
                'Release graph cancellation policy changed')
         demand('github.token' not in serialized, 'Release graph cannot receive an API token')
+    elif kind == 'cli-programs':
+        # Builds with the default read-only token; publishing stays a maintainer action.
+        demand(set(triggers) == {'pull_request', 'workflow_dispatch'}
+               and triggers['pull_request'] == {'paths': CLI_PROGRAM_PATHS} and triggers['workflow_dispatch'] is None,
+               'CLI program triggers changed')
+        for name, (system, _) in CLI_PROGRAM_RUNNERS.items():
+            j = jobs[name]
+            demand(j.get('name') == 'Program / ' + system, 'CLI program job identity changed')
+            work = [{'name': 'Build and pack', 'run': 'python3 -B Scripts/package_cli.py'},
+                    {'name': 'Install into an empty directory', 'run': CLI_PROGRAM_INSTALL_MACOS}] if name == 'macos-arm64' else [
+                    {'name': 'Build and pack', 'run': CLI_PROGRAM_BUILD},
+                    {'name': 'Install on Ubuntu 22.04, Debian 12 and AlmaLinux 9', 'run': CLI_PROGRAM_INSTALL}]
+            demand(j['steps'] == [HOST_GUARD,
+                {'uses': 'actions/checkout@' + PINS['actions/checkout'], 'with': {'persist-credentials': False}}, *work,
+                {'name': 'Retain the program', 'uses': 'actions/upload-artifact@' + PINS['actions/upload-artifact'],
+                 'with': {'name': 'liquid-program-' + system, 'path': 'Artifacts/cli-programs/',
+                          'if-no-files-found': 'error', 'retention-days': 30}}],
+                'CLI programs have a closed uncached action/command/image/evidence graph')
+        demand(document['concurrency'] == {'group': 'liquid-${{ github.workflow }}-${{ github.ref }}', 'cancel-in-progress': True},
+               'CLI program cancellation policy changed')
+        demand('github.token' not in serialized, 'CLI programs cannot receive an API token')
     elif kind == 'ruby-comparison':
         # Manual, read-only comparison on one hosted Linux VM; it never gates correctness.
         manual_inputs(triggers, ['machine_label'])
@@ -426,7 +471,7 @@ def audit(path):
     root = Path(path).parent
     expected = {'ci.yml': 'ci', 'benchmarks.yml': 'benchmarks', 'documentation.yml': 'documentation',
                 'ruby-comparison.yml': 'ruby-comparison', 'downstream.yml': 'downstream',
-                'release-graph.yml': 'release-graph'}
+                'release-graph.yml': 'release-graph', 'cli-programs.yml': 'cli-programs'}
     demand({p.name for p in root.iterdir() if p.is_file()} == set(expected), 'Review the complete workflow closure')
     demand(not any(p.is_symlink() or not p.is_file() for p in root.iterdir()), 'Only declared regular workflow files permitted')
     return {name: validate(load_yaml((root / name).read_text()), kind) for name, kind in expected.items()}

@@ -34,7 +34,7 @@ class WorkflowPolicyTests(unittest.TestCase):
         self.assertEqual(validate(self.document)['runnerLabels'], ['xcode-27', 'ubuntu-latest', 'ubuntu-24.04'])
         self.assertEqual(set(audit(ROOT / '.github/workflows/ci.yml')),
                          {'ci.yml', 'benchmarks.yml', 'documentation.yml', 'ruby-comparison.yml', 'downstream.yml',
-                          'release-graph.yml'})
+                          'release-graph.yml', 'cli-programs.yml'})
 
     def test_shared_or_dynamic_runner_selection_is_rejected(self):
         for runner in [['self-hosted', 'macOS'], 'macos-latest', '${{ inputs.runner }}']:
@@ -229,6 +229,31 @@ class WorkflowPolicyTests(unittest.TestCase):
             else: job['if'] = 'false'
             with self.subTest(change=change), self.assertRaises(RuntimeError): validate(d, 'release-graph')
 
+    def test_cli_programs_stay_pinned_read_only_and_unpublished(self):
+        original = load_yaml((ROOT / '.github/workflows/cli-programs.yml').read_text())
+        self.assertEqual(validate(original, 'cli-programs')['runnerLabels'], ['xcode-27', 'ubuntu-24.04-arm', 'ubuntu-24.04'])
+        for change in ['image', 'network', 'install', 'omit', 'extra-step', 'token', 'persist', 'runner', 'target', 'push',
+                       'paths', 'write', 'attest', 'environment', 'condition', 'artifact', 'env']:
+            d = copy.deepcopy(original); job = d['jobs']['linux-x86-64']
+            if change == 'image': job['steps'][2]['run'] = 'docker run --rm swift:latest python3 -B Scripts/package_cli.py'
+            elif change == 'network': job['steps'][3]['run'] = job['steps'][3]['run'].replace(' --network none', '')
+            elif change == 'install': del job['steps'][3]
+            elif change == 'omit': del d['jobs']['linux-arm64']
+            elif change == 'extra-step': job['steps'].append({'run': 'gh release upload 4.1.0 Artifacts/cli-programs/*'})
+            elif change == 'token': job['steps'][2]['env'] = {'GH_TOKEN': '${{ github.token }}'}
+            elif change == 'persist': job['steps'][1]['with']['persist-credentials'] = True
+            elif change == 'runner': job['runs-on'] = 'self-hosted'
+            elif change == 'target': d['on']['pull_request_target'] = None
+            elif change == 'push': d['on']['push'] = {'branches': ['main']}
+            elif change == 'paths': d['on']['pull_request']['paths'].remove('Package.resolved')
+            elif change == 'write': d['permissions'] = {'contents': 'write'}
+            elif change == 'attest': job['permissions'] = {'contents': 'read', 'id-token': 'write'}
+            elif change == 'environment': job['environment'] = 'github-pages'
+            elif change == 'condition': job['if'] = 'false'
+            elif change == 'artifact': job['steps'][-1]['with']['path'] = '.'
+            else: d['jobs']['macos-arm64']['env']['DEVELOPER_DIR'] = '/Applications/Xcode.app/Contents/Developer'
+            with self.subTest(change=change), self.assertRaises(RuntimeError): validate(d, 'cli-programs')
+
     def test_unpinned_actions_and_reduced_gates_are_rejected(self):
         changed = copy.deepcopy(self.document); changed['jobs']['archive']['steps'][1]['uses'] = 'actions/checkout@v6'
         with self.assertRaises(RuntimeError): validate(changed)
@@ -263,7 +288,7 @@ class WorkflowPolicyTests(unittest.TestCase):
     def test_inserted_allowed_action_cache_and_execution_substitutions_fail(self):
         for filename, kind in [('ci.yml', 'ci'), ('benchmarks.yml', 'benchmarks'), ('documentation.yml', 'documentation'),
                                ('ruby-comparison.yml', 'ruby-comparison'), ('downstream.yml', 'downstream'),
-                               ('release-graph.yml', 'release-graph')]:
+                               ('release-graph.yml', 'release-graph'), ('cli-programs.yml', 'cli-programs')]:
             document = load_yaml((ROOT / '.github/workflows' / filename).read_text())
             for job_name in document['jobs']:
                 d = copy.deepcopy(document)

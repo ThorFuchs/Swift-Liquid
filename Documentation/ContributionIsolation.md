@@ -76,6 +76,14 @@ other action, on pull requests that touch the manifest or the release notes. The
 reads the manifest as text and public tags, runs no package code and receives no token.
 It is not part of `Repository correctness`.
 
+The separate `CLI programs` workflow packs the `liquid` program for macOS and Linux and
+runs each archive on systems without Swift. It runs by hand and on pull requests that
+touch the program, the manifest or the packaging scripts. The Linux jobs use the hosted
+x86_64 and arm64 images and start containers pinned by digest; the install containers have
+no network. The jobs have the read-only default token, sign nothing and publish nothing.
+Signing and notarization happen on the maintainer's Mac. It is not part of
+`Repository correctness`.
+
 Timing runs only through a separately commissioned manual benchmark request.
 Its exact clean dispatch commit must match the explicit full SHA; both canonical
 lanes execute serially on one hosted job against immutable 1.3.0. Dispatch and

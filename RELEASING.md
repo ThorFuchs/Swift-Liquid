@@ -59,3 +59,18 @@ or the maintainer's publication request. The nine-receipt packaging validator an
 all released obligations remain unchanged. Manual benchmark and documentation
 workflows grant no release authority. Retain each actual workflow/run identity;
 a routine correctness run alone does not certify nine release lanes.
+
+## Finished programs
+
+Optional, and no release gate. Dispatch the `CLI programs` workflow on the release commit
+and download its archives with `gh run download RUN --pattern 'liquid-program-*'`. On a Mac
+with a "Developer ID Application" certificate and a stored notary login, sign and notarize
+the macOS archive:
+
+```sh
+python3 Scripts/notarize_cli.py swift-liquid-VERSION-macos-arm64.tar.gz --output DIRECTORY
+```
+
+Attach the archive it writes, not the one from the workflow, together with the two Linux
+archives and the `.sha256` files. Certificate and login stay in the Mac's keychain. Then
+update the formula in [homebrew-tap](https://github.com/ThorFuchs/homebrew-tap).
