@@ -79,29 +79,31 @@
   with the rules both web adapters use: relative names with `/`, no hidden components, no `..`, no
   symbolic links, a file size bound and checked UTF-8. It is the library's only file access and runs
   only when a host creates it (maintainer decision 2026-12-25).
-
-## 4.0.3 (unreleased; prepared on `d18b879`)
-
-- New: `LiquidEngine.inspectFieldReads` reports every read expression of a
+- `LiquidEngine.inspectFieldReads` reports every read expression of a
   template with its path, UTF-8 source range, role and binding (input, local,
   maybe local, loop variable), plus local bindings and partial calls with their
   parameter mappings. Parser nodes now keep their source spans for this.
   See [Template inspection](Documentation/Inspection.md#field-reads).
-- New: opt-in output origins. `LiquidReportOptions(recordOrigins:)` returns a
+- Opt-in output origins. `LiquidReportOptions(recordOrigins:)` returns a
   `LiquidOriginMap` naming the template range and input paths
   (`collections.posts[1].title`) of every output range, through loops, assign,
   capture, filters and partials. Without it, output and render paths are
   unchanged. Custom filters declare origins with `LiquidFilter(_:origin:body:)` or
   `LiquidFilter.resolving(_:body:)`; undeclared ones report unknown. See
   [Report rendering](Documentation/ReportRendering.md#output-origins).
-- New: output sinks. `renderReport(_:context:options:into:)` writes the output to a
+- Output sinks. `renderReport(_:context:options:into:)` writes the output to a
   `LiquidOutputSink` (`LiquidStringSink` included). If a render fails after writing,
   the sink keeps what it received and `LiquidOperationFailure.bytesWritten` says
   how much. See [Output sinks](Documentation/ReportRendering.md#output-sinks).
-- New: read sets. `LiquidReportOptions(recordReads:)` returns a `LiquidReadSet` with
+- Read sets. `LiquidReportOptions(recordReads:)` returns a `LiquidReadSet` with
   the values, enumerations, missing paths, partials and reference time a render
   read, plus opaque custom filters and host objects, for incremental builds. See
   [Read sets](Documentation/ReportRendering.md#read-sets).
+- Release notes draft and trial run (#117): see
+  [4.1.0 release notes](Documentation/Releases/4.1.0.md).
+
+## 4.0.3 (unreleased; prepared on `d18b879`)
+
 - Reference moves to Ruby Liquid 5.14.1 (`Shopify/liquid@8e5f124`). Behavior change
   in strict2 only: a recovered error inside a blank tag (`assign`, or an `if`,
   `unless` or `for` whose body renders nothing) no longer writes its
