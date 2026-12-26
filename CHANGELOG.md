@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Layouts and slots (ADR 0005, #102, additive): the opt-in profile
+  `LiquidExtensionProfile.layouts` adds `{% layout %}`, `{% block %}` with
+  `{{ block.super }}`, and `{% embed %}` for slots. Shared syntax matches LiquidJS.
+  Inspection gains `layoutName` and `blockNames`; layout and embed names count as
+  partial references. The profile name `layouts` is now reserved. Templates without the
+  profile are unchanged. See [Layouts and slots](Documentation/Layouts.md).
+
 - Typed templates, additive part (#110): `{% doc %}` blocks become a checkable input
   contract. `LiquidEngine.inspectContract` reads Shopify LiquidDoc `@param` declarations
   (plus `[name=default]` and `@slot`), `LiquidEngine.checkContract` checks the template

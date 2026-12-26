@@ -333,6 +333,9 @@ enum SONativeCompiler {
             diagnosticIdentity: diagnosticIdentity, limits: limits,
             interpolatingTags: extensionProfile.interpolatingTagNames)
         let template = try invocation.finish(mode: mode, extensionProfile: extensionProfile).template
+        if extensionProfile.hasLayouts {
+            return (try LayoutAssembly.assemble(template.ast, limits: limits), template.calledFilters)
+        }
         return (template.ast, template.calledFilters)
     }
 }

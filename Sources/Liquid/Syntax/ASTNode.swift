@@ -318,15 +318,30 @@ internal final class CustomTagNode: Sendable {
          namedArguments: [(name: String, value: LiquidExpression)] = [], partial: LiquidExpression? = nil,
          partialTemplate: [ASTNode]? = nil, body: [ASTNode]? = nil, rawBody: String? = nil, location: RenderLocation? = nil) {
         self.definition = definition
-        self.markup = markup
-        self.arguments = arguments
-        self.namedArguments = namedArguments
-        self.partial = partial
         self.partialTemplate = partialTemplate
         self.body = body
         self.rawBody = rawBody
         self.location = location
+        if let kind = definition.builtin {
+            // Core layout tags keep their name in `markup` (blocks) or `partial`
+            // (layouts, embeds); `LayoutAssembly` reports `layoutError`.
+            let normalized = LayoutAssembly.normalize(kind, arguments: arguments, named: namedArguments)
+            self.markup = normalized.name ?? markup
+            self.arguments = []
+            self.namedArguments = normalized.named
+            self.partial = normalized.partial
+            self.layoutError = normalized.error
+        } else {
+            self.markup = markup
+            self.arguments = arguments
+            self.namedArguments = namedArguments
+            self.partial = partial
+            self.layoutError = nil
+        }
     }
+
+    /// A markup error of a core layout tag, thrown after assembly.
+    let layoutError: String?
 
     var expressions: [LiquidExpression] {
         arguments + namedArguments.map(\.value) + (partial.map { [$0] } ?? [])

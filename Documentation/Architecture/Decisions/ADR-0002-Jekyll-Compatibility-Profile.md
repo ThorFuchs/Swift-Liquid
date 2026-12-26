@@ -147,7 +147,9 @@ Three first-party packages were evaluated:
    - Rouge knows about 200 lexers and Swift-Highlight 75. For languages Swift-Highlight
      does not know, the output falls back to plain `<pre><code class="language-X">`,
      exactly like `CommonMarkGhPages` without a lexer.
-7. **No Jekyll runtime.** Front matter, layouts, collections, the site build,
+7. **No Jekyll runtime.** (Template-level layouts and slots exist since ADR 0005 as the
+   separate `layouts` profile, which combines with `jekyll`; front-matter layouts stay
+   out of scope.) Front matter, layouts, collections, the site build,
    permalinks and plugins are out of scope. The host supplies `site`, `page` and
    similar data as the JSON context of ADR 0001, and supplies include sources and a
    site index through the template registry and resolver.
