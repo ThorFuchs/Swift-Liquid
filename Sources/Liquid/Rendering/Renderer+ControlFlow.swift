@@ -640,6 +640,8 @@ extension Renderer {
 
     internal func renderCapture(variable: InlineString, body: [ASTNode]) async throws -> String {
         let captureMark = origins?.mark // sync:
+        partBarrier += 1
+        defer { partBarrier -= 1 }
         let capturedOutput = try await renderNodeListFast(body)
         origins?.endCapture(from: captureMark, byteCount: capturedOutput.utf8.count, in: context) // sync:
         context.setRootVariable(variable.string, value: .string(capturedOutput))
@@ -1676,6 +1678,8 @@ extension Renderer {
     }
 
     internal func renderCapture(variable: InlineString, body: [ASTNode]) throws -> String {
+        partBarrier += 1
+        defer { partBarrier -= 1 }
         let capturedOutput = try renderNodeListFast(body)
         context.setRootVariable(variable.string, value: .string(capturedOutput))
         return "" // Capture produces no output

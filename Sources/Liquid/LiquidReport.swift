@@ -34,6 +34,8 @@ public struct LiquidReportOptions: Sendable {
     public let recordOrigins: LiquidOriginRecording?
     /// Read-set recording, when requested; nil renders exactly as before.
     public let recordReads: LiquidReadRecording?
+    /// Part recording (`parts` profile), when requested; nil renders exactly as before.
+    public let recordParts: LiquidPartRecording?
     /// Creates a report request using one partial policy.
     /// - Parameters:
     ///   - composition: Explicit partial inputs and preparation policy.
@@ -48,6 +50,7 @@ public struct LiquidReportOptions: Sendable {
         self.policy = policy; self.collectMetrics = collectMetrics
         self.recordOrigins = nil
         self.recordReads = nil
+        self.recordParts = nil
     }
 
     /// Creates a report request that also records output origins, and
@@ -69,6 +72,7 @@ public struct LiquidReportOptions: Sendable {
         self.policy = policy; self.collectMetrics = collectMetrics
         self.recordOrigins = recordOrigins
         self.recordReads = recordReads
+        self.recordParts = nil
     }
 
     /// Creates a report request that records a read set.
@@ -85,6 +89,30 @@ public struct LiquidReportOptions: Sendable {
                 recordReads: LiquidReadRecording) {
         self.init(composition: composition, hostObjects: hostObjects, policy: policy, collectMetrics: collectMetrics,
                   recordOrigins: nil, recordReads: recordReads)
+    }
+
+    /// Creates a report request that records the parts of the output, and
+    /// optionally origins and a read set.
+    /// - Parameters:
+    ///   - composition: Explicit partial inputs and preparation policy.
+    ///   - hostObjects: Registered host roots; exact registries reject nonempty roots.
+    ///   - policy: Throw or explicitly recover eligible runtime failures.
+    ///   - collectMetrics: Collect successful invocation observations when true.
+    ///   - recordOrigins: Origin-recording bounds; the report then carries ``LiquidRenderReport/origins``.
+    ///   - recordReads: Read-set bounds; the report then carries ``LiquidRenderReport/reads``.
+    ///   - recordParts: Part-recording bounds; the report then carries ``LiquidRenderReport/parts``.
+    public init(composition: LiquidComposition = .none,
+                hostObjects: [LiquidHostObject] = [],
+                policy: LiquidExecutionPolicy = .fail,
+                collectMetrics: Bool = false,
+                recordOrigins: LiquidOriginRecording? = nil,
+                recordReads: LiquidReadRecording? = nil,
+                recordParts: LiquidPartRecording) {
+        self.composition = composition; self.hostObjects = hostObjects
+        self.policy = policy; self.collectMetrics = collectMetrics
+        self.recordOrigins = recordOrigins
+        self.recordReads = recordReads
+        self.recordParts = recordParts
     }
 }
 
@@ -216,6 +244,9 @@ public struct LiquidRenderReport: Sendable {
     public let outputByteCount: Int
     /// What the render read when ``LiquidReportOptions/recordReads`` was set; absent otherwise.
     public let reads: LiquidReadSet?
+    /// The parts of the output, in output order, when ``LiquidReportOptions/recordParts``
+    /// was set; absent otherwise. See ``LiquidExtensionProfile/parts``.
+    public let parts: [LiquidPart]?
     /// True when at least one error was recovered.
     public var hasErrors: Bool { !diagnostics.isEmpty }
 }

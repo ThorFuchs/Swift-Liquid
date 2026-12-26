@@ -113,3 +113,22 @@ extension LiquidRenderMetrics {
         }
     }
 }
+
+extension LiquidPart {
+    /// The part as a JSON object: `name`, `attributes`, `text` and, for a nested part,
+    /// `parent` (the index of the enclosing part). Texts stay strings, so a host can
+    /// pass `.array(try parts.map { try $0.json })` on unchanged. Source locations are
+    /// not included.
+    ///
+    /// - Throws: ``LiquidJSONError`` for an attribute that has no JSON form, or
+    ///   `JSONFailure` when the object exceeds Swift-JSON's balanced limits.
+    public var json: JSON {
+        get throws {
+            var members: [(String, JSON)] = [("attributes", try JSON(LiquidValue.object(attributes))),
+                                             ("name", .string(name))]
+            if let parent { members.append(("parent", .number(try LiquidJSONConversion.integerNumber(parent)))) }
+            members.append(("text", .string(text)))
+            return try object(members)
+        }
+    }
+}

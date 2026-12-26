@@ -3,11 +3,13 @@
 // The opt-in `layouts` profile: layout inheritance and slots (issue #102,
 // ADR 0005). The tags are parsed like application tags but rendered by the core.
 
-/// The three core tags of the `layouts` profile.
-internal enum LayoutTagKind: Sendable, Hashable {
+/// Core tags that the renderer runs itself: the three tags of the `layouts`
+/// profile and the `part` tag of the `parts` profile.
+internal enum CoreTagKind: Sendable, Hashable {
     case layout
     case block
     case embed
+    case part
 }
 
 extension LiquidExtensionProfile {
@@ -29,7 +31,7 @@ extension LiquidExtensionProfile {
     /// Templates and the layouts and partials they use must all be parsed with a
     /// profile that contains it. See Documentation/Layouts.md.
     public static let layouts: LiquidExtensionProfile = {
-        func tag(_ name: String, _ kind: LayoutTagKind, body: LiquidTagBody?) -> LiquidTagDefinition {
+        func tag(_ name: String, _ kind: CoreTagKind, body: LiquidTagBody?) -> LiquidTagDefinition {
             var definition = LiquidTagDefinition(name: name, markup: .arguments, body: body) { _ in "" }
             definition.builtin = kind
             return definition
@@ -52,7 +54,7 @@ internal enum LayoutAssembly {
         var error: String?
     }
 
-    static func normalize(_ kind: LayoutTagKind, arguments: [LiquidExpression],
+    static func normalize(_ kind: CoreTagKind, arguments: [LiquidExpression],
                           named: [(name: String, value: LiquidExpression)]) -> Normalized {
         switch kind {
         case .block:
@@ -73,6 +75,8 @@ internal enum LayoutAssembly {
             default:
                 return Normalized(name: "", named: [], error: "'block' takes only a block name")
             }
+        case .part:
+            return Normalized(name: nil, named: named)
         case .layout, .embed:
             let tag = kind == .layout ? "layout" : "embed"
             guard arguments.count == 1 else {
@@ -172,7 +176,7 @@ internal enum LayoutAssembly {
                     var slotFills: Set<String>? = []
                     try walk(tag.body ?? [], fills: &slotFills, fillContext: "the embed body", inControl: false,
                              depth: depth + 1)
-                case nil:
+                case .part?, nil:
                     try walk(tag.body ?? [], fills: &fills, fillContext: fillContext, inControl: true, depth: depth + 1)
                 }
             }
