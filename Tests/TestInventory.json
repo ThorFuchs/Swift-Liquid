@@ -628,7 +628,9 @@
     "LiquidTests.TemplateContractTests/schemaExport()": null,
     "LiquidTests.CLIContractTests/parsesCheckAndInspectContract()": null,
     "LiquidTests.CLIContractTests/readsTheConfigurationRelativeToItsFile()": null,
-    "LiquidTests.CLIContractTests/findingsUseCompilerStyleLocations()": null
+    "LiquidTests.CLIContractTests/findingsUseCompilerStyleLocations()": null,
+    "LiquidTests.TemplateContractTests/namedSchemasValidateDefaultsAndLiteralArguments()": null,
+    "LiquidTests.TemplateContractTests/invalidSchemasAreReported()": null
   },
   "quotedReviewedFunctions": [
     "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()",

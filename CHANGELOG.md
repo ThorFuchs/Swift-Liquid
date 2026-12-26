@@ -8,7 +8,9 @@
   and its `render` calls against contracts and host JSON Schemas for named types,
   `LiquidTemplateContract.jsonSchema` exports the inputs. New commands
   `liquid check` (exit 9 on contract errors) and `liquid inspect contract`, and the
-  build-tool plugin `LiquidContractCheck`. No change to parsing or rendering; see
+  build-tool plugin `LiquidContractCheck`. Schemas are compiled and validated with
+  Swift-JSON's `JSONSchema` product, now a dependency of the `Liquid` target (ADR-0001
+  amendment). No change to parsing or rendering; see
   [typed templates](Documentation/TypedTemplates.md).
 
 - Finished `liquid` programs for macOS arm64 and Linux arm64 and x86_64 (tooling only):

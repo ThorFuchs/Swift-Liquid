@@ -126,6 +126,24 @@ struct TemplateContractTests {
         #expect(findings.map(\.severity) == [.warning, .warning])
     }
 
+    @Test func namedSchemasValidateDefaultsAndLiteralArguments() throws {
+        let status = try JSON.parse(#"{"enum": ["draft", "published"]}"#)
+        let badge = "{% doc %}@param {status} [state=\"archived\"]\n@param {status} [other=\"draft\"]{% enddoc %}{{ state }}{{ other }}"
+        let own = try check(badge, .init(namedTypes: ["status": status]))
+        #expect(rules(own) == ["contract.invalid_default"])
+        #expect(own[0].message == "The default of 'state' is not valid for schema 'status'.")
+        let caller = "{% render 'badge', state: 'gone' %}{% render 'badge', state: 'published' %}"
+        let calls = try check(caller, .init(namedTypes: ["status": status], partials: ["badge": badge]))
+        #expect(calls.map(\.message) == ["Argument 'state' of 'badge' is not valid for schema 'status'."])
+    }
+
+    @Test func invalidSchemasAreReported() throws {
+        let broken = try JSON.parse(#"{"type": 12}"#)
+        let findings = try check("{% doc %}@param {post} p{% enddoc %}{{ p.anything }}", .init(namedTypes: ["post": broken]))
+        #expect(rules(findings) == ["contract.invalid_type"])
+        #expect(findings[0].severity == .error)
+    }
+
     @Test func loopsOverScalarsAreMisuse() throws {
         let findings = try check("{% doc %}@param {string} s\n@param {object} o{% enddoc %}{% for c in s %}{% endfor %}{% for x in o %}{% endfor %}{{ s.size }}")
         #expect(rules(findings) == ["contract.type_misuse"])

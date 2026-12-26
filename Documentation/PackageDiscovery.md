@@ -25,7 +25,7 @@ Expected version output: `Swift-Liquid 4.1.0`.
 Select the supported Xcode using `DEVELOPER_DIR` if your default compiler is older.
 For a library target, use the repository URL and `Liquid` product shown in the
 [README](../README.md#installation). From 4.0 the root package depends only on
-[Swift-JSON](https://github.com/ThorFuchs/Swift-JSON)'s `JSON` product (1.14.0 up to but excluding 3.0.0 since 4.0.2);
+[Swift-JSON](https://github.com/ThorFuchs/Swift-JSON)'s `JSON` product, from 4.3 also its `JSONSchema` product (1.14.0 up to but excluding 3.0.0 since 4.0.2);
 through 3.0.x it had no package dependencies. Foundation and Swift Testing are supplied by the SDK/toolchain.
 
 ```sh

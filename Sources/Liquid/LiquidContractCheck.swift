@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import JSON
+import JSONSchema
 
 /// What the host contributes to a contract check.
 public struct LiquidContractEnvironment: Sendable {
@@ -130,10 +131,25 @@ internal struct ContractChecker {
     private(set) var findings: [LiquidContractFinding] = []
     private var partialContracts: [String: LiquidTemplateContract?] = [:]
     private var reportedTypes: Set<String> = []
+    /// Named-type schemas compiled once per check by Swift-JSON's JSON Schema compiler.
+    private let compiled: [String: CompiledJSONSchema]
+    private let invalidSchemas: Set<String>
 
     init(contract: LiquidTemplateContract?, reads: LiquidFieldReadInspection, environment: LiquidContractEnvironment,
          source: [UInt8]) {
         self.contract = contract; self.inspection = reads; self.environment = environment; self.source = source
+        var compiled: [String: CompiledJSONSchema] = [:], invalid: Set<String> = []
+        for (name, schema) in environment.namedTypes {
+            if let schema = try? JSONSchemaCompiler().compileRaw(schema) { compiled[name] = schema } else { invalid.insert(name) }
+        }
+        self.compiled = compiled; self.invalidSchemas = invalid
+    }
+
+    /// Whether a value is valid against the named type's schema; nil when there is none.
+    private func validate(_ value: LiquidValue, against type: LiquidContractType) -> Bool? {
+        guard case .named(let name) = type, let schema = compiled[name], let json = try? JSON(value),
+              let result = try? schema.validate(json) else { return nil }
+        return result.isValid
     }
 
     /// Argument names spelled more than once in a call tag. The parser keeps only
@@ -175,7 +191,12 @@ internal struct ContractChecker {
     mutating func run() throws {
         if let contract {
             findings += contract.problems
-            for parameter in contract.parameters { checkNamedTypes(parameter.type, at: parameter.range) }
+            for parameter in contract.parameters {
+                checkNamedTypes(parameter.type, at: parameter.range)
+                if let value = parameter.defaultValue, let type = parameter.type, validate(value, against: type) == false {
+                    report(.invalidDefault, .error, "The default of '\(parameter.name)' is not valid for schema '\(type)'.", parameter.range)
+                }
+            }
             try checkReads(contract)
         }
         try checkCalls()
@@ -187,9 +208,13 @@ internal struct ContractChecker {
         guard let type else { return }
         switch type {
         case .array(let element): checkNamedTypes(element, at: range)
-        case .named(let name) where environment.namedTypes[name] == nil && !reportedTypes.contains(name):
+        case .named(let name) where compiled[name] == nil && !reportedTypes.contains(name):
             reportedTypes.insert(name)
-            report(.invalidType, .warning, "Type '\(name)' has no schema; its fields are not checked.", range)
+            if invalidSchemas.contains(name) {
+                report(.invalidType, .error, "The schema for type '\(name)' is not a valid JSON Schema.", range)
+            } else {
+                report(.invalidType, .warning, "Type '\(name)' has no schema; its fields are not checked.", range)
+            }
         default: break
         }
     }
@@ -203,8 +228,8 @@ internal struct ContractChecker {
         case .object: return .kinds([.object])
         case .array(let element): return .array(shape(of: element))
         case .named(let name):
-            guard let schema = environment.namedTypes[name] else { return .any }
-            return .schema(SchemaNode(schema, root: schema), name: name)
+            guard let schema = compiled[name], let root = SchemaNode(schema) else { return .any }
+            return .schema(root, name: name)
         }
     }
 
@@ -322,6 +347,11 @@ internal struct ContractChecker {
                 switch argument.value {
                 case .literal(let value):
                     guard argument.filters.isEmpty else { continue }
+                    if !each, validate(value, against: expected) == false {
+                        report(.argumentType, .error,
+                               "Argument '\(argument.name)' of '\(name)' is not valid for schema '\(expected)'.", call.range)
+                        continue
+                    }
                     actual = ContractShape.of(value)
                 case .path:
                     guard argument.filters.isEmpty, let index = argument.valueRead else { continue }
@@ -370,22 +400,47 @@ internal enum ContractTyping {
     }
 }
 
-/// A JSON Schema subtree with the document its `$ref`s resolve in.
+/// A subschema of a compiled JSON Schema, addressed by its document pointer.
+/// `$ref` is followed through the targets Swift-JSON's compiler resolved.
 internal struct SchemaNode {
+    let schema: CompiledJSONSchema
+    let pointer: JSONPointer
     let value: JSON
-    let root: JSON
-    init(_ value: JSON, root: JSON) { self.value = value; self.root = root }
 
-    /// Follows local `$ref` (`#`, `#/$defs/x`, `#/definitions/x`, any JSON Pointer) up to a bound.
+    init?(_ schema: CompiledJSONSchema) {
+        guard let root = try? JSONPointer(parsing: "") else { return nil }
+        self.schema = schema; self.pointer = root; self.value = schema.document.raw
+    }
+    private init(_ schema: CompiledJSONSchema, pointer: JSONPointer, value: JSON) {
+        self.schema = schema; self.pointer = pointer; self.value = value
+    }
+
+    /// The subschema below this one at the given keyword path, such as `properties`, `title`.
+    func child(_ tokens: String...) -> SchemaNode? {
+        var value = self.value
+        var pointer = self.pointer
+        for token in tokens {
+            if let object = value.objectValue, let next = object[token] { value = next }
+            else if let array = value.arrayValue, let index = Int(token), array.indices.contains(index) { value = array[index] }
+            else { return nil }
+            guard let appended = try? pointer.appending(key: token) else { return nil }
+            pointer = appended
+        }
+        guard value.objectValue != nil || value.booleanValue != nil else { return nil }
+        return SchemaNode(schema, pointer: pointer, value: value)
+    }
+
+    /// Follows `$ref` within the schema's root resource, up to a bound.
     func resolved() -> SchemaNode {
         var node = self
+        let root = try? schema.node().resourceURI
         for _ in 0..<32 {
-            guard let object = node.value.objectValue, let reference = object["$ref"]?.stringValue,
-                  reference.hasPrefix("#") else { return node }
-            let pointer = String(reference.dropFirst())
-            if pointer.isEmpty { node = SchemaNode(root, root: root); continue }
-            guard let target = try? root.value(at: JSONPointer(parsing: pointer)) else { return node }
-            node = SchemaNode(target, root: root)
+            guard node.value.objectValue?["$ref"] != nil,
+                  let view = try? schema.node(at: node.pointer),
+                  let target = view.referenceTargets?.first(where: { $0.keyword.string == "$ref" }),
+                  target.resourceURI == root,
+                  let raw = try? schema.node(at: target.pointer).raw else { return node }
+            node = SchemaNode(schema, pointer: target.pointer, value: raw)
         }
         return node
     }
@@ -404,8 +459,9 @@ internal struct SchemaNode {
         if node["items"] != nil { return [.array] }
         if let branches = node["anyOf"]?.arrayValue ?? node["oneOf"]?.arrayValue {
             var union: Set<ContractKind> = []
-            for branch in branches {
-                guard let kinds = SchemaNode(branch, root: root).kinds else { return nil }
+            let keyword = node["anyOf"] != nil ? "anyOf" : "oneOf"
+            for index in branches.indices {
+                guard let kinds = node.child(keyword, String(index))?.kinds else { return nil }
                 union.formUnion(kinds)
             }
             return union
@@ -478,7 +534,7 @@ internal indirect enum ContractShape {
         case .array(let element): return element
         case .schema(let node, _):
             let resolved = node.resolved()
-            if let items = resolved["items"], items.objectValue != nil { return .schema(SchemaNode(items, root: node.root), name: nil) }
+            if let items = resolved.child("items") { return .schema(items, name: nil) }
             return .any
         default: return .any
         }
@@ -530,19 +586,19 @@ internal indirect enum ContractShape {
         case .dynamic:
             return .found(.any)
         case .index:
-            if let items = node["items"], items.objectValue != nil { return .found(.schema(SchemaNode(items, root: node.root), name: nil)) }
+            if let items = node.child("items") { return .found(.schema(items, name: nil)) }
             return .found(.any)
         case .key(let key):
             if (key == "first" || key == "last"), node.kinds?.contains(.array) == true { return .found(ContractShape.schema(node, name: name).element) }
-            if let property = node["properties"]?.objectValue?[key] {
-                return .found(.schema(SchemaNode(property, root: node.root), name: nil))
-            }
+            if let property = node.child("properties", key) { return .found(.schema(property, name: nil)) }
+            if node["properties"]?.objectValue?[key] != nil { return .found(.any) }
             // Combinators: a branch that declares the key wins.
             var sawOpen = false
             for keyword in ["allOf", "anyOf", "oneOf"] {
                 guard let branches = node[keyword]?.arrayValue else { continue }
-                for branch in branches {
-                    switch schemaStep(SchemaNode(branch, root: node.root).resolved(), step, name: nil, depth: depth + 1) {
+                for index in branches.indices {
+                    guard let branch = node.child(keyword, String(index)) else { continue }
+                    switch schemaStep(branch.resolved(), step, name: nil, depth: depth + 1) {
                     case .found(let shape): return .found(shape)
                     case .missing(let closed, _): if !closed { sawOpen = true }
                     case .misuse: break
@@ -553,12 +609,13 @@ internal indirect enum ContractShape {
                 return .misuse(kinds.sorted().first { $0 != .null } ?? .null)
             }
             if node["patternProperties"] != nil { return .found(.any) }
-            let additional = node["additionalProperties"] ?? node["unevaluatedProperties"]
+            let additionalKey = node["additionalProperties"] != nil ? "additionalProperties" : "unevaluatedProperties"
+            let additional = node[additionalKey]
             switch additional {
             case .some(.boolean(false)):
                 return .missing(closed: !sawOpen, typeName: name)
             case .some(let schema) where schema.objectValue != nil:
-                return .found(.schema(SchemaNode(schema, root: node.root), name: nil))
+                return node.child(additionalKey).map { .found(.schema($0, name: nil)) } ?? .found(.any)
             case .some:
                 return .found(.any)
             case .none:

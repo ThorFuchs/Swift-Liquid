@@ -16,7 +16,8 @@ it as a Draft 2020-12 schema.
 and its `render` calls against the contracts of the partials in the
 ``LiquidContractEnvironment``. Named types such as `{post}` are mapped to JSON Schemas
 by the host, so a field read like `entry.titel` is reported when the schema has no
-such field. Each ``LiquidContractFinding`` names its rule, severity and source range.
+such field. Schemas are compiled and validated with Swift-JSON's `JSONSchema` product,
+which also checks named-type defaults and literal `render` arguments. Each ``LiquidContractFinding`` names its rule, severity and source range.
 
 The check is syntactic and opt-in: parsing and rendering never read the contract.
 The `liquid check` command and the `LiquidContractCheck` build-tool plugin run the

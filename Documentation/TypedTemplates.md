@@ -73,10 +73,12 @@ let findings = try engine.checkContract(template, in: LiquidContractEnvironment(
 Types flow through loops, plain `assign` and `render` arguments: in
 `{% for p in posts %}{% render 'card', entry: p %}` the element type of `posts`
 is checked against `entry`. Dynamic keys, values with filters, `include` calls and
-partials with computed names are skipped rather than guessed. Schemas are read with
-a small navigator (`type`, `properties`, `required`, `items`, `additionalProperties`,
-local `$ref`, `allOf`/`anyOf`/`oneOf`); anything else counts as unknown and is not
-reported.
+partials with computed names are skipped rather than guessed. Schemas are compiled
+and validated with Swift-JSON's `JSONSchema` product: an invalid schema is reported as
+`contract.invalid_type`, defaults of named types and literal `render` arguments are
+validated against their schema, and field reads follow `properties`, `required`,
+`items`, `additionalProperties`, `$ref` and `allOf`/`anyOf`/`oneOf`. Anything the
+checker cannot follow counts as unknown and is not reported.
 
 ## CLI
 

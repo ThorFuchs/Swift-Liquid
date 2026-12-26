@@ -26,7 +26,12 @@ let package = Package(
         .package(url: "https://github.com/ThorFuchs/Swift-Highlight.git", from: "1.16.0")
     ],
     targets: [
-        .target(name: "Liquid", dependencies: [.product(name: "JSON", package: "swift-json")]),
+        .target(name: "Liquid", dependencies: [
+            .product(name: "JSON", package: "swift-json"),
+            // Typed templates (#110, maintainer decision 2026-12-26): named-type schemas are
+            // compiled, navigated and validated with Swift-JSON's JSON Schema product.
+            .product(name: "JSONSchema", package: "swift-json")
+        ]),
         .executableTarget(name: "LiquidCLI", dependencies: [
             "Liquid", .product(name: "JSON", package: "swift-json")
         ]),
