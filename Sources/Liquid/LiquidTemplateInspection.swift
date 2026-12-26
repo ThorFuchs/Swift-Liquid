@@ -18,6 +18,26 @@ public struct LiquidTemplateInspection: Sendable, Equatable {
     public let customTagNames: [String]
     /// Whether any application tag takes `.raw` markup, which inspection cannot read.
     public let hasOpaqueTags: Bool
+    /// The literal layout name of a `{% layout %}` tag (`layouts` profile), if any. A
+    /// nonliteral name sets ``hasDynamicPartials`` instead. Layout and embed names
+    /// are also listed in ``literalPartialNames``.
+    public let layoutName: String?
+    /// Names of the blocks the template defines or fills (`layouts` profile); the
+    /// anonymous block is not listed.
+    public let blockNames: [String]
+
+    internal init(variableRoots: [String], filterNames: [String], literalPartialNames: [String],
+                  hasDynamicPartials: Bool, customTagNames: [String], hasOpaqueTags: Bool,
+                  layoutName: String? = nil, blockNames: [String] = []) {
+        self.variableRoots = variableRoots
+        self.filterNames = filterNames
+        self.literalPartialNames = literalPartialNames
+        self.hasDynamicPartials = hasDynamicPartials
+        self.customTagNames = customTagNames
+        self.hasOpaqueTags = hasOpaqueTags
+        self.layoutName = layoutName
+        self.blockNames = blockNames
+    }
 
     /// Compares exact spellings, without Unicode canonical-equivalence folding.
     /// - Parameters:
@@ -34,6 +54,8 @@ public struct LiquidTemplateInspection: Sendable, Equatable {
             && lhs.hasDynamicPartials == rhs.hasDynamicPartials
             && equal(lhs.customTagNames, rhs.customTagNames)
             && lhs.hasOpaqueTags == rhs.hasOpaqueTags
+            && lhs.layoutName.map { Array($0.utf8) } == rhs.layoutName.map { Array($0.utf8) }
+            && equal(lhs.blockNames, rhs.blockNames)
     }
 }
 
@@ -44,6 +66,8 @@ internal func inspectTemplate(_ ast: ASTNode, limits: LiquidLimits) throws -> Li
     var dynamic = false
     var tags: Set<ScalarKey> = []
     var opaque = false
+    var layout: String?
+    var blocks: Set<ScalarKey> = []
     var nodes = [(ast, 0)]
     var expressions: [(LiquidExpression, Int)] = []
     while let (node, depth) = nodes.popLast() {
@@ -53,7 +77,15 @@ internal func inspectTemplate(_ ast: ASTNode, limits: LiquidLimits) throws -> Li
             if case .literal(.string(let name)) = reference { partials.insert(ScalarKey(name.string)) }
             else { dynamic = true }
         }
-        if case .customTag(let tag) = node {
+        if case .customTag(let tag) = node, let kind = tag.definition.builtin {
+            if kind == .block, !tag.markup.isEmpty { blocks.insert(ScalarKey(tag.markup)) }
+            if let reference = tag.partial {
+                if case .literal(.string(let name)) = reference {
+                    partials.insert(ScalarKey(name.string))
+                    if kind == .layout { layout = name.string }
+                } else { dynamic = true }
+            }
+        } else if case .customTag(let tag) = node {
             tags.insert(ScalarKey(tag.definition.name))
             if tag.definition.markup == .raw { opaque = true }
             if let reference = tag.partial {
@@ -95,7 +127,7 @@ internal func inspectTemplate(_ ast: ASTNode, limits: LiquidLimits) throws -> Li
     try Task.checkCancellation()
     let result = LiquidTemplateInspection(variableRoots: sorted(variables), filterNames: sorted(filters),
         literalPartialNames: sorted(partials), hasDynamicPartials: dynamic,
-        customTagNames: sorted(tags), hasOpaqueTags: opaque)
+        customTagNames: sorted(tags), hasOpaqueTags: opaque, layoutName: layout, blockNames: sorted(blocks))
     try Task.checkCancellation()
     return result
 }

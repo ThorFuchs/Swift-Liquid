@@ -614,7 +614,20 @@
     "LiquidTests.ReadSetTests/untakenBranchesAndUnusedPartialsAddNothing()": null,
     "LiquidTests.ReadSetTests/referenceTimeAndOpaqueFiltersAreFlagged()": null,
     "LiquidTests.ReadSetTests/limitMarksTheSetTruncated()": null,
-    "LiquidTests.goldenFieldReadsAreLocated()": null
+    "LiquidTests.goldenFieldReadsAreLocated()": null,
+    "LiquidTests.LayoutTests/layoutBlocks()": null,
+    "LiquidTests.LayoutTests/liquidJSParity(page:expected:)": 4,
+    "LiquidTests.LayoutTests/layoutChain()": null,
+    "LiquidTests.LayoutTests/blocksWithoutLayout()": null,
+    "LiquidTests.LayoutTests/embedSlots()": null,
+    "LiquidTests.LayoutTests/embedInsideLayout()": null,
+    "LiquidTests.LayoutTests/syntaxRules()": null,
+    "LiquidTests.LayoutTests/profile()": null,
+    "LiquidTests.LayoutTests/combinedRendering()": null,
+    "LiquidTests.LayoutTests/inspection()": null,
+    "LiquidTests.LayoutTests/reportRendering()": null,
+    "LiquidTests.LayoutTests/layoutCycle()": null,
+    "LiquidTests.LayoutTests/cancellationDuringLayouts()": null
   },
   "quotedReviewedFunctions": [
     "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()",
@@ -712,7 +725,8 @@
     "LiquidTests.SuccessfulFixtureCacheTests/cancellationBeforeLoadingDoesNotPoisonCache()",
     "LiquidTests.SuccessfulFixtureCacheTests/cancellationBeforePublicationDoesNotPoisonCache()",
     "LiquidTests.SuccessfulFixtureCacheTests/cancellationOnWarmHitRetainsPublishedSuccess()",
-    "LiquidTests.JSONNumberBoundaryTests/cancellationStopsParsing()"
+    "LiquidTests.JSONNumberBoundaryTests/cancellationStopsParsing()",
+    "LiquidTests.LayoutTests/cancellationDuringLayouts()"
   ],
   "jekyllFunctions": {
     "LiquidJekyllTests.JekyllCatalogTests/catalogMatchesReference()": null,

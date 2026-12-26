@@ -32,6 +32,10 @@ public struct LiquidExtensionProfile: Sendable, Hashable, CustomStringConvertibl
         self.components = name == "standard" ? [] : [Component(name: name, filters: [:], replacedStandardFilters: [])]
     }
 
+    internal init(builtInComponent component: Component) {
+        self.init(components: [component])
+    }
+
     private init(components: [Component]) {
         self.components = components.sorted { $0.name.utf8.lexicographicallyPrecedes($1.name.utf8) }
         self.name = self.components.isEmpty ? "standard" : self.components.map(\.name).joined(separator: "+")
@@ -44,7 +48,7 @@ public struct LiquidExtensionProfile: Sendable, Hashable, CustomStringConvertibl
     /// - Parameters:
     ///   - name: Lowercase identifier segments separated by dots, such as `jekyll` or
     ///     `com.example.shop`; segments use `a-z`, digits, `_` and `-` and start with a
-    ///     letter. `standard` and `closedSystemV1` are reserved.
+    ///     letter. `standard`, `closedSystemV1` and `layouts` are reserved.
     ///   - filters: Application filters of this component.
     ///   - replacingStandardFilters: Standard filter names that `filters` replace. Each
     ///     must be a standard name supplied in `filters`; only that spelling is replaced.
@@ -160,6 +164,12 @@ public struct LiquidExtensionProfile: Sendable, Hashable, CustomStringConvertibl
     internal var isClosedSystem: Bool { components.contains { $0.name == "closedSystemV1" } }
     internal var hasFilters: Bool { components.contains { !$0.filters.isEmpty } }
     internal var hasTags: Bool { components.contains { !$0.tags.isEmpty } }
+    /// Whether any tag runs an application callback (core `layouts` tags do not), which
+    /// forces the asynchronous render path.
+    internal var hasCallbackTags: Bool {
+        components.contains { $0.tags.values.contains { $0.builtin == nil } }
+    }
+    internal var hasLayouts: Bool { components.contains { $0.name == LiquidExtensionProfile.layoutsName } }
     /// Tags whose markup may hold a `{{ }}` interpolation: those with a partial reference.
     internal var interpolatingTagNames: Set<String> {
         guard hasTags else { return [] }
@@ -189,7 +199,7 @@ public struct LiquidExtensionProfile: Sendable, Hashable, CustomStringConvertibl
     }
 
     private static func admitsComponentName(_ name: String) -> Bool {
-        guard name != "standard", name != "closedSystemV1", !name.isEmpty, name.utf8.count <= 128 else { return false }
+        guard name != "standard", name != "closedSystemV1", name != layoutsName, !name.isEmpty, name.utf8.count <= 128 else { return false }
         return name.split(separator: ".", omittingEmptySubsequences: false).allSatisfy { segment in
             guard let first = segment.utf8.first, (97...122).contains(first) else { return false }
             return segment.utf8.allSatisfy { (97...122).contains($0) || (48...57).contains($0) || $0 == 95 || $0 == 45 }

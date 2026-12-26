@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Layouts and slots (ADR 0005, #102, additive): the opt-in profile
+  `LiquidExtensionProfile.layouts` adds `{% layout %}`, `{% block %}` with
+  `{{ block.super }}`, and `{% embed %}` for slots. Shared syntax matches LiquidJS.
+  Inspection gains `layoutName` and `blockNames`; layout and embed names count as
+  partial references. The profile name `layouts` is now reserved. Templates without the
+  profile are unchanged. See [Layouts and slots](Documentation/Layouts.md).
+
 - Finished `liquid` programs for macOS arm64 and Linux arm64 and x86_64 (tooling only):
   `Scripts/package_cli.py` packs them and the `CLI programs` workflow installs them on
   fresh systems. `Scripts/notarize_cli.py` signs and notarizes the macOS program on the

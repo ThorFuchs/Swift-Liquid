@@ -93,6 +93,7 @@ extension Renderer {
             lastIfChanged = output
             return output
         case .customTag(let tag):
+            if tag.definition.builtin != nil { return try await renderLayoutTag(tag) }
             return try await renderCustomTag(tag) // sync: return try synchronousPathReachedSuspension(tag)
         case .comment:
             return ""
@@ -714,6 +715,7 @@ extension Renderer {
             lastIfChanged = output
             return output
         case .customTag(let tag):
+            if tag.definition.builtin != nil { return try renderLayoutTag(tag) }
             return try synchronousPathReachedSuspension(tag)
         case .comment:
             return ""

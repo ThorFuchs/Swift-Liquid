@@ -44,6 +44,8 @@ public struct LiquidTagDefinition: Sendable {
     /// The body treatment for a block tag; nil for an inline tag.
     public let body: LiquidTagBody?
     internal let render: @Sendable (LiquidTagCall) async throws -> String
+    /// Set for the core tags of the `layouts` profile, which the renderer runs itself.
+    internal var builtin: LayoutTagKind? = nil
 }
 
 /// Creates custom tag definitions for ``LiquidExtensionProfile``.

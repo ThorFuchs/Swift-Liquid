@@ -370,8 +370,10 @@ See the [conformance record](Documentation/Conformance.md) and
 [G4 admission in PR #46](https://github.com/ThorFuchs/Swift-Liquid/pull/46).
 This is a scoped result, not complete Shopify conformance.
 Storefront objects, theme-only tags,
-inheritance, macros, platform data loaders, document rendering and hosting services
+macros, platform data loaders, document rendering and hosting services
 remain outside this package's [language contract](Documentation/Language.md).
+Layout inheritance and slots are available as the opt-in
+[`layouts` profile](Documentation/Layouts.md) (ADR 0005); the Shopify core stays without them.
 
 The [local conformance console](Documentation/ConformanceConsole.md) runs the
 unmodified pinned JSON-RPC track and retains original case verdicts. The separate

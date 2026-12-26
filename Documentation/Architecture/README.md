@@ -9,7 +9,9 @@ dependency. [ADR 0002](Decisions/ADR-0002-Jekyll-Compatibility-Profile.md) adds 
 WebAssembly qualification under [ADR 0003](Decisions/ADR-0003-Platform-Independent-Integer-Domain.md)
 (a 64-bit integer domain on every platform).
 [ADR 0004](Decisions/ADR-0004-Public-Extension-API.md) defines the public extension API of 4.1:
-composable extension profiles, filter context, typed filter arguments and custom tags. The adaptation starts from
+composable extension profiles, filter context, typed filter arguments and custom tags.
+[ADR 0005](Decisions/ADR-0005-Layouts-And-Slots-Profile.md) adds the opt-in `layouts` profile
+(layout inheritance and slots). The adaptation starts from
 RhoeLiquid commit `9e52492671bc31741932811fe689a86fed76be69`; the extraction
 manifest records source paths and original file hashes.
 
