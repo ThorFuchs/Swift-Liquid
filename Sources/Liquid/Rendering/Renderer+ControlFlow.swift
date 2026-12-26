@@ -106,9 +106,10 @@ extension Renderer {
     internal func buildForloopObject(
         index: Int, lastIndex: Int, itemCount: Int,
         name: String, parentForloop: RuntimeValue?
-    ) -> [String: RuntimeValue] {
+    ) -> RuntimeRecord {
         // Loop positions are native counts; the record exposes them as Liquid integers.
-        var forloop: [String: RuntimeValue] = [
+        // updateForloopObject rewrites these fields by position: keep the order.
+        var forloop: RuntimeRecord = [
             "index": .integer((index + 1).liquidInteger),
             "index0": .integer(index.liquidInteger),
             "first": .bool(index == 0),
@@ -130,7 +131,7 @@ extension Renderer {
     /// of allocating a new dictionary. A record the template kept (for example
     /// through `assign`) still shares the old storage and is copied on write.
     internal func updateForloopObject(
-        _ record: inout [String: RuntimeValue], index: Int, lastIndex: Int, itemCount: Int,
+        _ record: inout RuntimeRecord, index: Int, lastIndex: Int, itemCount: Int,
         name: String, parentForloop: RuntimeValue?
     ) {
         if record.isEmpty {
@@ -138,12 +139,13 @@ extension Renderer {
                                         name: name, parentForloop: parentForloop)
         } else {
             context.setVariable("forloop", value: .null)
-            record["index"] = .integer((index + 1).liquidInteger)
-            record["index0"] = .integer(index.liquidInteger)
-            record["first"] = .bool(index == 0)
-            record["last"] = .bool(index == lastIndex)
-            record["rindex"] = .integer((itemCount - index).liquidInteger)
-            record["rindex0"] = .integer((lastIndex - index).liquidInteger)
+            // Fields sit where buildForloopObject stored them; no key lookups.
+            record.setValue(.integer((index + 1).liquidInteger), at: 0)
+            record.setValue(.integer(index.liquidInteger), at: 1)
+            record.setValue(.bool(index == 0), at: 2)
+            record.setValue(.bool(index == lastIndex), at: 3)
+            record.setValue(.integer((itemCount - index).liquidInteger), at: 5)
+            record.setValue(.integer((lastIndex - index).liquidInteger), at: 6)
         }
         context.setVariable("forloop", value: .record(record))
     }
@@ -159,7 +161,7 @@ extension Renderer {
     internal func buildTablerowloopObject(
         index: Int, lastIndex: Int, itemCount: Int,
         colIndex: Int, columnCount: Int, rowIndex: Int
-    ) -> [String: RuntimeValue] {
+    ) -> RuntimeRecord {
         [
             "col": .integer((colIndex + 1).liquidInteger),
             "col0": .integer(colIndex.liquidInteger),
@@ -314,7 +316,7 @@ extension Renderer {
                 context.leaveLoop()
             }
 
-            var forloopRecord: [String: RuntimeValue] = [:]
+            var forloopRecord: RuntimeRecord = [:]
             forLoop: for (index, item) in items.enumerated() {
                 try budget.iterate()
                 try budget.output(output)
@@ -362,7 +364,7 @@ extension Renderer {
             context.leaveLoop()
         }
 
-        var forloopRecord: [String: RuntimeValue] = [:]
+        var forloopRecord: RuntimeRecord = [:]
         forLoop: for (index, item) in items.enumerated() {
                 try budget.iterate()
                 try budget.output(output)
@@ -1363,7 +1365,7 @@ extension Renderer {
                 context.leaveLoop()
             }
 
-            var forloopRecord: [String: RuntimeValue] = [:]
+            var forloopRecord: RuntimeRecord = [:]
             forLoop: for (index, item) in items.enumerated() {
                 try budget.iterate()
                 try budget.output(output)
@@ -1411,7 +1413,7 @@ extension Renderer {
             context.leaveLoop()
         }
 
-        var forloopRecord: [String: RuntimeValue] = [:]
+        var forloopRecord: RuntimeRecord = [:]
         forLoop: for (index, item) in items.enumerated() {
                 try budget.iterate()
                 try budget.output(output)
