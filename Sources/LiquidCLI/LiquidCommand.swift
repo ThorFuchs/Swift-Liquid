@@ -32,9 +32,19 @@ struct LiquidCommand {
             try CLICommandModel.validateDiagnosticSelectors(arguments)
             if let help = try CLICommandModel.requestedHelp(arguments) { print(help); return }
         }
-        let command = try CLICommandModel.parse(arguments)
+        var command = try CLICommandModel.parse(arguments)
+        var configuration: CLIContractConfiguration?
+        if let configPath = command.options["--contract-config"] {
+            stage = .input
+            configuration = try CLIContractConfiguration(path: configPath)
+            if command.operation == .check, command.options["--partials"] == nil, let partials = configuration?.partials {
+                command.options["--partials"] = partials
+                command.optionPositions["--partials"] = -1
+            }
+        }
         let path = command.path, options = command.options, mode = command.syntaxMode
         var inputs = path == "-" ? [] : [URL(fileURLWithPath: path)]
+        if let configPath = options["--contract-config"] { inputs.append(URL(fileURLWithPath: configPath)) }
         if let dataPath = options["--data"], dataPath != "-" { inputs.append(URL(fileURLWithPath: dataPath)) }
         var files: [PartialFile] = []
         var destinations: [String] = []
@@ -83,6 +93,27 @@ struct LiquidCommand {
         do { template = try LiquidTemplate(source, syntaxMode: mode, compilationSourceID: .root) }
         catch let error as LiquidError { throw CLIParsingFailure(underlying: error, partialName: nil) }
         if command.operation == .validate { stage = .output; print("Valid Liquid template."); return }
+        if command.operation == .inspectContract {
+            stage = .inspection
+            let contract = try LiquidEngine().inspectContract(template)
+            let schemas = try configuration?.schemas() ?? [:]
+            stage = .output
+            try writeContract(contract, format: command.format, namedTypes: schemas)
+            return
+        }
+        if command.operation == .check {
+            stage = .input
+            let configuration = configuration ?? CLIContractConfiguration()
+            let environment = LiquidContractEnvironment(namedTypes: try configuration.schemas(), globals: configuration.globals,
+                partials: Dictionary(partialSources, uniquingKeysWith: { first, _ in first }),
+                strict: command.strict || configuration.strict)
+            stage = .inspection
+            let findings = try LiquidEngine().checkContract(template, in: environment)
+            stage = .output
+            try writeFindings(findings, path: path, sources: [.root: (path, source)], format: command.format,
+                              report: options["--output"].map { URL(fileURLWithPath: $0) })
+            return
+        }
         if command.operation == .inspectTemplate {
             stage = .inspection
             let result = try LiquidEngine().inspect(template)
