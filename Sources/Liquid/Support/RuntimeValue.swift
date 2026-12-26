@@ -16,7 +16,7 @@ internal enum RuntimeValue {
     case object(RuntimeObject)
     /// An engine record (forloop, tablerowloop, literal hashes): no implicit
     /// size command and sorted-key inspection.
-    case record([String: RuntimeValue])
+    case record(RuntimeRecord)
     case range(RuntimeRange)
     case special(LiquidSpecialValue)
     case safeHTML(SafeHTML)
@@ -54,7 +54,7 @@ extension RuntimeValue {
     @inline(__always) var stringValue: String? { if case .string(let value) = self { return value }; return nil }
     @inline(__always) var arrayValue: [RuntimeValue]? { if case .array(let value) = self { return value }; return nil }
     @inline(__always) var objectValue: RuntimeObject? { if case .object(let value) = self { return value }; return nil }
-    @inline(__always) var recordValue: [String: RuntimeValue]? { if case .record(let value) = self { return value }; return nil }
+    @inline(__always) var recordValue: RuntimeRecord? { if case .record(let value) = self { return value }; return nil }
     @inline(__always) var rangeValue: RuntimeRange? { if case .range(let value) = self { return value }; return nil }
     @inline(__always) var specialValue: LiquidSpecialValue? { if case .special(let value) = self { return value }; return nil }
     @inline(__always) var safeHTMLValue: SafeHTML? { if case .safeHTML(let value) = self { return value }; return nil }
@@ -170,7 +170,7 @@ extension Optional where Wrapped == RuntimeValue {
     @inline(__always) var stringValue: String? { self?.stringValue }
     @inline(__always) var arrayValue: [RuntimeValue]? { self?.arrayValue }
     @inline(__always) var objectValue: RuntimeObject? { self?.objectValue }
-    @inline(__always) var recordValue: [String: RuntimeValue]? { self?.recordValue }
+    @inline(__always) var recordValue: RuntimeRecord? { self?.recordValue }
     @inline(__always) var rangeValue: RuntimeRange? { self?.rangeValue }
     @inline(__always) var specialValue: LiquidSpecialValue? { self?.specialValue }
     @inline(__always) var safeHTMLValue: SafeHTML? { self?.safeHTMLValue }

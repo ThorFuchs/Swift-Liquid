@@ -185,7 +185,7 @@ extension Renderer {
         case .array(let values):
             return try .array(values.map { try evaluateValue($0) })
         case .dictionary(let dict):
-            var result: [String: RuntimeValue] = [:]
+            var result = RuntimeRecord()
             for (key, val) in dict {
                 result[key] = try evaluateValue(val)
             }
