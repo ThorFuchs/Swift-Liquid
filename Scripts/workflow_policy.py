@@ -203,11 +203,13 @@ def validate(document, kind='ci'):
     for name, job in jobs.items():
         allowed = {'name', 'runs-on', 'timeout-minutes', 'steps'}
         if kind == 'ci':
-            allowed |= {'qualify': {'strategy', 'env'}, 'archive': {'needs', 'container', 'env'},
+            allowed |= {'qualify': {'strategy', 'env', 'needs'}, 'archive': {'needs', 'container', 'env'},
                         'docs': {'container', 'env'}, 'linux': {'strategy', 'container', 'env'}, 'reference': {'env'},
                         'wasi': {'container', 'env'}, 'correctness': {'needs', 'if'}}[name]
         elif kind in ['benchmarks', 'ruby-comparison', 'cli-programs']:
             allowed |= {'env'}
+            if kind == 'cli-programs' and name == 'macos-arm64':
+                allowed.add('needs')
         elif kind == 'downstream':
             allowed |= {'strategy', 'container', 'env'}
         elif kind == 'documentation':
@@ -254,7 +256,8 @@ def validate(document, kind='ci'):
         # Apple-host lanes on xcode-27.
         demand(q.get('strategy') == {'fail-fast': False, 'matrix': {'lane': MACOS_LANES}}, 'Apple-host lanes changed')
         demand(q.get('name') == 'Swift 6.4 / ${{ matrix.lane }}', 'Apple-host job identity changed')
-        demand('if' not in q and 'needs' not in q, 'Correctness lanes cannot be conditionally skipped or depend on timing')
+        demand('if' not in q and q['needs'] == ['linux', 'docs', 'archive', 'reference', 'wasi'],
+               'Apple correctness requires all portable checks')
         demand(q['steps'] == [HOST_GUARD, checkout,
             {'name': 'Qualify', 'run': "env LIQUID_SWIFTPM_FLAGS='--jobs 2' python3 -B Scripts/ci.py --lane '${{ matrix.lane }}'"},
             evidence('Retain qualification evidence', 'liquid-${{ matrix.lane }}', 'Artifacts/${{ matrix.lane }}/')],
@@ -319,8 +322,10 @@ def validate(document, kind='ci'):
         step = run_step(c, 'Admit every required result', AGGREGATE_RUN)
         demand(step.get('env') == {'NEEDS_JSON': '${{ toJSON(needs) }}'}, 'Aggregate must use actual dependency results')
         demand(set(c['steps'][1]) == {'name', 'env', 'run'}, 'Aggregate execution boundary changed')
-        demand(document['concurrency'] == {'group': 'liquid-${{ github.workflow }}-${{ github.ref }}', 'cancel-in-progress': True},
-               'Correctness cancellation policy changed')
+        demand(document['concurrency'] == {
+            'group': "${{ github.workflow }}-${{ github.event_name }}-${{ (github.event_name == 'push' || github.event_name == 'pull_request') && github.ref || github.run_id }}",
+            'cancel-in-progress': "${{ github.event_name == 'pull_request' }}"},
+            'Correctness cancellation policy changed')
         demand(not any(word in serialized for word in ['performance', 'deploy-pages', 'configure-pages', 'upload-pages-artifact', 'github.token']),
                'Routine correctness cannot run timing, publish or receive an API token')
     elif kind == 'benchmarks':
@@ -394,6 +399,8 @@ def validate(document, kind='ci'):
         demand(set(triggers) == {'pull_request', 'workflow_dispatch'}
                and triggers['pull_request'] == {'paths': CLI_PROGRAM_PATHS} and triggers['workflow_dispatch'] is None,
                'CLI program triggers changed')
+        demand(jobs['macos-arm64']['needs'] == ['linux-x86-64', 'linux-arm64'],
+               'The Mac program requires both Linux programs')
         for name, (system, _) in CLI_PROGRAM_RUNNERS.items():
             j = jobs[name]
             demand(j.get('name') == 'Program / ' + system, 'CLI program job identity changed')
@@ -407,8 +414,10 @@ def validate(document, kind='ci'):
                  'with': {'name': 'liquid-program-' + system, 'path': 'Artifacts/cli-programs/',
                           'if-no-files-found': 'error', 'retention-days': 30}}],
                 'CLI programs have a closed uncached action/command/image/evidence graph')
-        demand(document['concurrency'] == {'group': 'liquid-${{ github.workflow }}-${{ github.ref }}', 'cancel-in-progress': True},
-               'CLI program cancellation policy changed')
+        demand(document['concurrency'] == {
+            'group': "${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}",
+            'cancel-in-progress': "${{ github.event_name == 'pull_request' }}"},
+            'CLI program cancellation policy changed')
         demand('github.token' not in serialized, 'CLI programs cannot receive an API token')
     elif kind == 'ruby-comparison':
         # Manual, read-only comparison on one hosted Linux VM; it never gates correctness.
