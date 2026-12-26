@@ -81,6 +81,14 @@ or `escape_once` when inserting text into HTML.
 - <doc:TemplateInspection>
 - ``LiquidTemplateInspection``
 
+### Typed templates
+
+- <doc:TypedTemplates>
+- ``LiquidTemplateContract``
+- ``LiquidContractType``
+- ``LiquidContractEnvironment``
+- ``LiquidContractFinding``
+
 ### Exact-name registry
 
 - <doc:ExactTemplateRegistry>

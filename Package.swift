@@ -8,7 +8,9 @@ let package = Package(
     products: [
         .library(name: "Liquid", targets: ["Liquid"]),
         .library(name: "LiquidJekyll", targets: ["LiquidJekyll"]),
-        .executable(name: "liquid", targets: ["LiquidCLI"])
+        .executable(name: "liquid", targets: ["LiquidCLI"]),
+        // Typed templates (#110): `liquid check` on every template of a target at build time.
+        .plugin(name: "LiquidContractCheck", targets: ["LiquidContractCheck"])
     ],
     traits: [
         // ADR-0002 amendment: the Jekyll profile and its Swift-GFM and Swift-Highlight
@@ -28,6 +30,7 @@ let package = Package(
         .executableTarget(name: "LiquidCLI", dependencies: [
             "Liquid", .product(name: "JSON", package: "swift-json")
         ]),
+        .plugin(name: "LiquidContractCheck", capability: .buildTool(), dependencies: ["LiquidCLI"]),
         .target(name: "LiquidJekyll", dependencies: [
             "Liquid",
             .product(name: "SwiftGFM", package: "swift-gfm", condition: .when(traits: ["Jekyll"])),

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Typed templates, additive part (#110): `{% doc %}` blocks become a checkable input
+  contract. `LiquidEngine.inspectContract` reads Shopify LiquidDoc `@param` declarations
+  (plus `[name=default]` and `@slot`), `LiquidEngine.checkContract` checks the template
+  and its `render` calls against contracts and host JSON Schemas for named types,
+  `LiquidTemplateContract.jsonSchema` exports the inputs. New commands
+  `liquid check` (exit 9 on contract errors) and `liquid inspect contract`, and the
+  build-tool plugin `LiquidContractCheck`. No change to parsing or rendering; see
+  [typed templates](Documentation/TypedTemplates.md).
+
 - Finished `liquid` programs for macOS arm64 and Linux arm64 and x86_64 (tooling only):
   `Scripts/package_cli.py` packs them and the `CLI programs` workflow installs them on
   fresh systems. `Scripts/notarize_cli.py` signs and notarizes the macOS program on the
