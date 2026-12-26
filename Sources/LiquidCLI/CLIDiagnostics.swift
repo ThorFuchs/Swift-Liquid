@@ -59,6 +59,7 @@ struct CLIDiagnostics {
         }
         if let e = error as? CLIError { return (2, item(e.code, "arguments", e.description)) }
         if let e = error as? CLIInputError { return (3, item("cli.input.invalid", "input", e.description)) }
+        if let e = error as? CLIContractFailure { return (9, item("cli.contract.failed", "inspection", e.description)) }
         if error is CancellationError { return (8, item("cli.cancelled", stage.rawValue, "Operation cancelled")) }
         if let failure = error as? LiquidOperationFailure {
             let issue = failure.issue

@@ -20,6 +20,8 @@ Help is available at the root and on each canonical command.
 | `liquid validate TEMPLATE` | Parse the template without rendering |
 | `liquid inspect template TEMPLATE` | Inspect the template AST |
 | `liquid inspect dependencies TEMPLATE` | Inspect an explicit partial bundle |
+| `liquid inspect contract TEMPLATE` | Show the `{% doc %}` contract as text, JSON or JSON Schema |
+| `liquid check TEMPLATE` | Check a template and its `render` calls against `{% doc %}` contracts |
 | `liquid analyze TEMPLATE [--dependencies]` | Compatibility forms of the inspection commands |
 
 A template path of `-` reads stdin. At most one input role may read stdin. Use `--` before a positional filename beginning with `-`.
@@ -34,7 +36,7 @@ liquid inspect template greeting.liquid --format json
 liquid inspect dependencies greeting.liquid --partials ./partials --format json
 ```
 
-All commands accept `--syntax-mode lax|strict|strict2` and `--diagnostics text|json`; defaults are lax and text. Render also accepts `--data PATH`, `--data-pointer POINTER`, `--partials DIR`, `--output PATH`, `--metrics PATH` and `--strict-filters`. Inspection accepts `--format text|json`, defaulting to text; dependency inspection also accepts `--partials DIR`. The `analyze` forms preserve the existing schema-1 output. Missing, dynamic and cyclic dependencies are findings and exit successfully.
+All commands accept `--syntax-mode lax|strict|strict2` and `--diagnostics text|json`; defaults are lax and text. Render also accepts `--data PATH`, `--data-pointer POINTER`, `--partials DIR`, `--output PATH`, `--metrics PATH` and `--strict-filters`. Inspection accepts `--format text|json`, defaulting to text; dependency inspection also accepts `--partials DIR`. The `analyze` forms preserve the existing schema-1 output. Missing, dynamic and cyclic dependencies are findings and exit successfully. `check` and `inspect contract` are described in [typed templates](TypedTemplates.md).
 
 `--data` must hold a JSON object of at most 8 MiB, read with Swift-JSON's balanced limits. Integers must fit `Int64`; decimals become the nearest finite `Double`. `--data-pointer` selects the context object inside it by JSON Pointer (RFC 6901), for example `--data-pointer /site`; it requires `--data`. Input errors name the file (`<stdin>` for `-`) and give the byte, line and column, or the JSON Pointer of the offending value. JSON documents on stdout and in metrics files are indented by two spaces in Swift-JSON's style (`"key": value`, `{}`); compact JSON is unchanged from 3.0.
 
@@ -54,6 +56,7 @@ With `--diagnostics json`, stderr receives one schema-1 `liquid.diagnostics` JSO
 | 6 | Resource exhaustion |
 | 7 | Output or auxiliary filesystem failure |
 | 8 | Application-observed cancellation |
+| 9 | `liquid check` found contract errors |
 | 70 | Internal or unexpected failure |
 
 Signal termination remains an operating-system signal event. The CLI has no recovery or fail-on-finding switch. See [the CLI migration guide](CLI-Migration-3.0.md), [inspection](Inspection.md) and [metrics](Metrics.md).

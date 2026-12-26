@@ -3,6 +3,8 @@
 """The root dependency allow-list (ADR-0001, ADR-0002), shared by the public and installation gates.
 
 Swift-JSON at its canonical URL, with only its `JSON` product, is the core dependency.
+Since 4.3, the `Liquid` target may also use Swift-JSON's `JSONSchema` product, which
+checks typed-template contracts against host schemas (ADR-0001 amendment 2026-12-26).
 Since 4.1, Swift-GFM (`SwiftGFM`) and Swift-Highlight (`SwiftHighlight`) may also appear,
 used only by the `LiquidJekyll` target and only under the `Jekyll` trait, so a consumer of
 `Liquid` alone never resolves them. Anything else needs a new decision record.
@@ -12,6 +14,9 @@ import re
 ALLOWED_IDENTITY = 'swift-json'
 ALLOWED_URL = 'https://github.com/ThorFuchs/Swift-JSON.git'
 ALLOWED_PRODUCTS = {'JSON'}
+# ADR-0001 amendment 2026-12-26: typed templates validate with Swift-JSON's JSONSchema.
+SCHEMA_PRODUCT = 'JSONSchema'
+SCHEMA_TARGET = 'Liquid'
 OWN_IDENTITY = 'swift-liquid'
 # ADR-0002: identity -> (URL, products), for the LiquidJekyll target behind the Jekyll trait.
 JEKYLL_PACKAGES = {
@@ -38,7 +43,7 @@ def check_manifest_source(text):
                         f'found {declared} package(s): {urls}')
     for name, package, _, trait in _PRODUCT.findall(text):
         identity = package.lower()
-        if identity == ALLOWED_IDENTITY and name in ALLOWED_PRODUCTS and not trait:
+        if identity == ALLOWED_IDENTITY and name in ALLOWED_PRODUCTS | {SCHEMA_PRODUCT} and not trait:
             continue
         if identity in JEKYLL_PACKAGES and name in JEKYLL_PACKAGES[identity][1] and trait == JEKYLL_TRAIT:
             continue
@@ -91,6 +96,9 @@ def check_dumped_manifest(manifest, require_dependency):
             traits = (product[3] or {}).get('traits') if len(product) > 3 else None
             if identity == ALLOWED_IDENTITY and name in ALLOWED_PRODUCTS and not traits:
                 continue
+            if (identity == ALLOWED_IDENTITY and name == SCHEMA_PRODUCT and not traits
+                    and target.get('name') == SCHEMA_TARGET):
+                continue
             if (identity in JEKYLL_PACKAGES and name in JEKYLL_PACKAGES[identity][1]
                     and target.get('name') == JEKYLL_TARGET and traits == [JEKYLL_TRAIT]):
                 continue
@@ -125,9 +133,12 @@ def _self_test():
     assert check_manifest_source(good) == []
     second_package = good.replace('],\n', ', .package(url: "https://example.com/Other.git", from: "1.0.0")],\n', 1)
     assert check_manifest_source(second_package), 'A planted second package must fail'
+    schema = good.replace('package: "swift-json")', 'package: "swift-json"), '
+                          '.product(name: "JSONSchema", package: "swift-json")')
+    assert check_manifest_source(schema) == []
     second_product = good.replace('package: "swift-json")', 'package: "swift-json"), '
-                                  '.product(name: "JSONSchema", package: "swift-json")')
-    assert check_manifest_source(second_product), 'A planted second Swift-JSON product must fail'
+                                  '.product(name: "JSONPatch", package: "swift-json")')
+    assert check_manifest_source(second_product), 'A planted other Swift-JSON product must fail'
     assert check_manifest_source('dependencies: [],'), 'An empty graph must fail for the 4.x root'
     dumped = {'dependencies': [{'sourceControl': [{'identity': 'swift-json',
               'location': {'remote': [{'urlString': ALLOWED_URL}]}}]}],
@@ -137,7 +148,10 @@ def _self_test():
     assert check_dumped_manifest({'dependencies': [], 'targets': []}, True)
     extra = {**dumped, 'targets': dumped['targets'] + [
         {'name': 'LiquidCLI', 'dependencies': [{'product': ['JSONSchema', 'swift-json', None, None]}]}]}
-    assert check_dumped_manifest(extra, True), 'A dumped second product must fail'
+    assert check_dumped_manifest(extra, True), 'JSONSchema outside the Liquid target must fail'
+    with_schema = {**dumped, 'targets': [{'name': 'Liquid', 'dependencies': [
+        {'product': ['JSON', 'swift-json', None, None]}, {'product': ['JSONSchema', 'swift-json', None, None]}]}]}
+    assert check_dumped_manifest(with_schema, True) == []
     other = {'pins': [{'identity': 'swift-collections', 'location': 'https://example.com/x.git', 'state': {}}]}
     assert check_pins(other)[0], 'A resolved second package must fail'
     jekyll = ('dependencies: [.package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.14.0"),\n'

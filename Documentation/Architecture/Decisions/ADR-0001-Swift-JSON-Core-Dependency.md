@@ -148,6 +148,15 @@ The maintainer resolved the remaining questions on 2026-12-13:
   a rounded `Double`. The 4.0 migration guide documents the change, and the
   deprecation names the replacement.
 
+## Amendment 2026-12-26: JSONSchema for typed templates
+
+The maintainer decided that typed templates (#110, 4.3) evaluate and validate host
+JSON Schemas with Swift-JSON's `JSONSchema` product instead of a schema reader of
+their own. The `Liquid` target may therefore depend on `JSONSchema` as well as
+`JSON`; no other target and no other Swift-JSON product is admitted. The product
+exists with the same API in 1.14 and 2.x, so the version range is unchanged.
+`Scripts/package_boundary.py` enforces the rule.
+
 ## Implementation plan
 
 The work packages for 4.0 are in [Swift-Liquid-4.0-Work-Packages.md](Swift-Liquid-4.0-Work-Packages.md).
