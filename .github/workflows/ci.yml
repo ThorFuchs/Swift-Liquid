@@ -7,11 +7,12 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: liquid-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ (github.event_name == 'push' || github.event_name == 'pull_request') && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   # Only macOS and iOS platform builds need an Apple SDK.
   qualify:
+    needs: [linux, docs, archive, reference, wasi]
     name: Swift 6.4 / ${{ matrix.lane }}
     runs-on: xcode-27
     timeout-minutes: 45

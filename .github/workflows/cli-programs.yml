@@ -16,8 +16,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: liquid-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   linux-x86-64:
     name: Program / linux-x86_64
@@ -102,6 +102,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
   macos-arm64:
+    needs: [linux-x86-64, linux-arm64]
     name: Program / macos-arm64
     runs-on: xcode-27
     timeout-minutes: 45
