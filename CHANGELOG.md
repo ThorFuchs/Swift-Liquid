@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [4.2.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.2.0) — 2026-12-27
 
 - Layouts and slots (ADR 0005, #102, additive): the opt-in profile
   `LiquidExtensionProfile.layouts` adds `{% layout %}`, `{% block %}` with
@@ -26,7 +26,17 @@
   maintainer's Mac. No change to the library or the program itself; see
   [Finished programs](Documentation/CLI.md#finished-programs).
 
-## [4.1.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.1.0) — 2026-12-25
+- Faster rendering of already parsed templates (#95, internal): variable scopes with up
+  to eight names and engine records (`forloop`, `tablerowloop`, layout `block`, hash
+  literals) no longer hash on every access; `forloop` fields are rewritten by position.
+  Loops render about 6 % and tables about 5 % faster. Output is unchanged.
+
+- Less fixed work per parse for small templates (#96, internal): text runs are framed in
+  one pass, AST validation needs no stack for leaf nodes and the line index is no longer
+  copied. Parsing plain text takes about 15 % less time, other small templates 2 % to
+  6 % less. Output, diagnostics and limit charges are unchanged.
+
+## [4.1.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.1.0) — 2026-12-26
 
 - LiquidJekyll (ADR 0002): a second library product behind the `Jekyll`
   package trait with Jekyll 4.4.1's tags (`include`, `include_relative`, `link`,

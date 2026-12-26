@@ -2,7 +2,7 @@
 
 Swift-Liquid 1.1 adds engine-scoped custom filters. The 1.0.0 tag keeps its
 original API. The root package exports only the `Liquid` library and `liquid`
-executable; from 4.0 its only package dependency is Swift-JSON (the `JSON` product, and from 4.3
+executable; from 4.0 its only package dependency is Swift-JSON (the `JSON` product, and from 4.2
 also `JSONSchema`).
 
 ## Configuration

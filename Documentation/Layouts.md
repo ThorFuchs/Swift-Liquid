@@ -7,7 +7,7 @@ has no such tags; the syntax follows [LiquidJS](https://liquidjs.com/tags/layout
 (`layout`, `block`, `block.super`) and Twig (`embed`).
 
 ```swift
-let profile = try LiquidExtensionProfile.combining([.layouts, .jekyll]) // or just .layouts
+let profile = try LiquidExtensionProfile.combining([.layouts, LiquidJekyll.makeProfile()]) // or just .layouts
 let base = try LiquidTemplate(baseSource, extensionProfile: profile)
 let page = try LiquidTemplate(pageSource, extensionProfile: profile)
 let html = try await LiquidEngine().render(page, context: context, templates: ["base": base])

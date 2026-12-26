@@ -6,7 +6,7 @@ against it, exports it as JSON Schema and can run the check at build time.
 Everything here is opt-in and syntactic: parsing and rendering never read the
 contract, and a check never renders.
 
-Status: additive part of typed templates for 4.3 (#110). New diagnostic codes and
+Status: additive part of typed templates, new in 4.2 (#110). New diagnostic codes and
 report integration follow in 5.0 (#103).
 
 ## Declaring a contract

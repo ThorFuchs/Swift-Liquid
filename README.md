@@ -23,7 +23,7 @@ state. Explicit host capabilities expose only what the application registers.
 
 [Read the documentation →](https://thorfuchs.github.io/Swift-Liquid/)
 
-**Current stable release: [4.1.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.1.0)** (25 December 2026).
+**Current stable release: [4.2.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.2.0)** (27 December 2026).
 Maintained by [Thorsten Fuchs](https://github.com/ThorFuchs).
 4.0 reads JSON through [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON), makes
 Liquid integers `Int64` on every platform, runs on WebAssembly (WASI) and renders
@@ -33,6 +33,9 @@ lists what to change when you upgrade from 3.0.
 [4.1.0](Documentation/Releases/4.1.0.md) adds the public extension API (custom tags,
 contextual filters, extension profiles), report rendering with output sinks, read sets
 and output origins, a template cache, and the optional `LiquidJekyll` profile.
+[4.2.0](Documentation/Releases/4.2.0.md) adds layouts and slots as an opt-in profile,
+typed templates (checkable `{% doc %}` contracts, JSON Schema export, a build plugin)
+and faster parsing and rendering of small templates.
 The [documentation site](https://thorfuchs.github.io/Swift-Liquid/) documents the latest stable release, built
 and admitted from a qualified `main` run. Release assets include
 source, compiled DocC, qualification evidence and SHA-256 checksums bound to
@@ -68,7 +71,7 @@ the exact version; documentation on a later branch is not part of an older tag.
 | Declared Apple minimums | macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2 (3.0.x: macOS 14, iOS 17, tvOS 17, watchOS 10, visionOS 1) |
 | Correctness qualification | macOS ARM64, Ubuntu 24.04.5 LTS on x86_64 and ARM64, using Swift 6.4.2; four Apple simulator SDK compilation gates |
 | Package products | `Liquid` library and `liquid` executable; from 4.1 also the [`LiquidJekyll`](Documentation/Jekyll.md) library behind the `Jekyll` package trait |
-| Root package dependencies | [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON)'s `JSON` product (from 4.3 also `JSONSchema`, for typed templates), 1.14.0 up to but excluding 3.0.0 (4.0.0–4.0.1: 1.x; 3.0.x: none). Foundation comes from the platform SDK. With the `Jekyll` trait (4.1), `LiquidJekyll` adds Swift-GFM and Swift-Highlight |
+| Root package dependencies | [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON)'s `JSON` product (from 4.2 also `JSONSchema`, for typed templates), 1.14.0 up to but excluding 3.0.0 (4.0.0–4.0.1: 1.x; 3.0.x: none). Foundation comes from the platform SDK. With the `Jekyll` trait (4.1), `LiquidJekyll` adds Swift-GFM and Swift-Highlight |
 | WebAssembly | `wasm32-unknown-wasip1` with the Swift 6.4.2 WASM SDK; library tests and the `liquid` CLI run under wasmtime in the required `Swift 6.4 / WASI` CI job (new in 4.0) |
 | License | Apache-2.0 original code, with retained upstream notices |
 
@@ -83,7 +86,7 @@ and nothing else (3.0.x acquired no package dependencies).
 Add the published package to your SwiftPM manifest's dependencies:
 
 ```swift
-.package(url: "https://github.com/ThorFuchs/Swift-Liquid.git", from: "4.1.0")
+.package(url: "https://github.com/ThorFuchs/Swift-Liquid.git", from: "4.2.0")
 ```
 
 Then add the library product to your target:
