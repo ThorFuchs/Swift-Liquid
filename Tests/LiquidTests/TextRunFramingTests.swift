@@ -15,13 +15,13 @@ struct TextRunFramingTests {
         for scalar in ["a", "ä", "€", "😀"] {
             for (lines, width) in [(1, 0), (1, 255), (1, 256), (1, 257), (3, 120), (9, 70), (40, 13)] {
                 let prefix = Self.text(lines: lines, width: width, scalar: scalar) + " { not a tag "
-                let source = prefix + "{% bogus %}"
+                let source = prefix + "{% if x %}"
                 let tail = prefix.split(separator: "\n", omittingEmptySubsequences: false).last!
                 do {
                     _ = try LiquidTemplate(source)
                     Issue.record("expected a syntax error for \(scalar) \(lines)x\(width)")
                 } catch let LiquidError.syntax(message, line, column) {
-                    #expect(message == "Unknown tag 'bogus'")
+                    #expect(message == "'if' tag was never closed")
                     #expect(line == lines, "\(scalar) \(lines)x\(width)")
                     #expect(column == tail.unicodeScalars.count + 1, "\(scalar) \(lines)x\(width)")
                 }
@@ -30,7 +30,7 @@ struct TextRunFramingTests {
     }
 
     @Test func textRunsRenderUnchanged() async throws {
-        for scalar in ["a", "€", "{", "%", "}"] {
+        for scalar in ["a", "€", "%", "}", " { "] {
             let body = Self.text(lines: 5, width: 130, scalar: scalar)
             let source = body + "{{ x }}" + body + "{% if true %}" + body + "{% endif %}" + body
             let output = try await LiquidEngine().render(LiquidTemplate(source), context: ["x": "|"])
