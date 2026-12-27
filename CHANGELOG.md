@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased (4.3)
+
+- Extension macros (#112, additive, ADR 0004 amendment): the new `LiquidMacros` library
+  adds `@LiquidFilter`, `@LiquidTag` and `@LiquidExtension`, which turn a function's
+  signature into a filter or tag definition and collect them into an extension profile.
+  Wrong argument types, invalid or standard names and duplicates are compile-time errors.
+  The macros need the `Macros` package trait, which is off by default: without it,
+  swift-syntax is neither resolved nor built. See [Extension macros](Documentation/Macros.md).
+
 ## [4.2.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.2.0) — 2026-12-27
 
 - Structured rendering with parts (ADR 0006, #104, additive): the opt-in profile
