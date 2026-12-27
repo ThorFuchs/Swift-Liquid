@@ -33,9 +33,9 @@ lists what to change when you upgrade from 3.0.
 [4.1.0](Documentation/Releases/4.1.0.md) adds the public extension API (custom tags,
 contextual filters, extension profiles), report rendering with output sinks, read sets
 and output origins, a template cache, and the optional `LiquidJekyll` profile.
-[4.2.0](Documentation/Releases/4.2.0.md) adds layouts and slots as an opt-in profile,
-typed templates (checkable `{% doc %}` contracts, JSON Schema export, a build plugin)
-and faster parsing and rendering of small templates.
+[4.2.0](Documentation/Releases/4.2.0.md) adds layouts and slots, typed templates
+(checkable `{% doc %}` contracts, JSON Schema export, a build plugin), structured
+rendering with named parts, and faster parsing and rendering of small templates.
 The [documentation site](https://thorfuchs.github.io/Swift-Liquid/) documents the latest stable release, built
 and admitted from a qualified `main` run. Release assets include
 source, compiled DocC, qualification evidence and SHA-256 checksums bound to
