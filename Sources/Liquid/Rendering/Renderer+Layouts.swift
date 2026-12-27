@@ -196,8 +196,7 @@ extension Renderer {
         // `{{ block.super }}` is the next fill, or the replaced block's own content,
         // rendered where that content was written.
         var superText: String?
-        var superOrigins: [OriginRecorder.Entry]?
-        _ = superOrigins
+        var superOrigins: [OriginRecorder.Entry]? // sync:
         if nodesReferenceVariable(named: "block", nodes) {
             // block.super is a value that may be output any number of times, or not
             // at all, so parts inside it are refused.
@@ -370,8 +369,6 @@ extension Renderer {
         // `{{ block.super }}` is the next fill, or the replaced block's own content,
         // rendered where that content was written.
         var superText: String?
-        var superOrigins: [OriginRecorder.Entry]?
-        _ = superOrigins
         if nodesReferenceVariable(named: "block", nodes) {
             // block.super is a value that may be output any number of times, or not
             // at all, so parts inside it are refused.
