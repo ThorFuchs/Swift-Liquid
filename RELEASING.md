@@ -40,6 +40,12 @@ Before packaging, add `benchmark-review.json` to the evidence directory. Record
 explaining the distributions, flags and material limitations. Unresolved material
 regressions cannot be accepted by setting a status field.
 
+Recorded exception: 4.2.1 was packaged without the two timing lanes by the
+maintainer's decision for that patch release only (`--benchmark-waiver`, listed in
+`BENCHMARK_WAIVERS` in `Scripts/prepare_release.py`; its release notes and
+qualification archive say so). This is not a rule for patch releases: every other
+release runs both timing lanes and the benchmark review above.
+
 The script verifies all nine receipts against the current source inventory,
 compares every source-archive file, recomputes all 26 common and 24 metrics
 comparisons, validates retained samples, four graph benchmark records and complete larger-workload/

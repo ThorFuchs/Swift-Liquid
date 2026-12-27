@@ -660,7 +660,12 @@
     "LiquidTests.CLIContractTests/readsTheConfigurationRelativeToItsFile()": null,
     "LiquidTests.CLIContractTests/findingsUseCompilerStyleLocations()": null,
     "LiquidTests.TemplateContractTests/namedSchemasValidateDefaultsAndLiteralArguments()": null,
-    "LiquidTests.TemplateContractTests/invalidSchemasAreReported()": null
+    "LiquidTests.TemplateContractTests/invalidSchemasAreReported()": null,
+    "LiquidTests.LayoutOriginTests/layoutSegments()": null,
+    "LiquidTests.LayoutOriginTests/embedSegments()": null,
+    "LiquidTests.LayoutOriginTests/superSegments()": null,
+    "LiquidTests.LayoutOriginTests/readSet()": null,
+    "LiquidTests.LayoutOriginTests/exactRegistryArguments()": null
   },
   "quotedReviewedFunctions": [
     "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()",
