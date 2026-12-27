@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "release": "5.0.0",
   "baseline": "4.0.0",
-  "policy": "Each entry names a 4.0.0 declaration that 5.0 removes after review. The documentation lane fails when an entry is stale, does not match the published declaration, or when any other published declaration disappears. deprecatedIn records the release that deprecated the declaration.",
+  "policy": "Each entry names a 4.0.0 declaration that 5.0 removes after review. The documentation lane fails when an entry is stale, does not match the published declaration, or when any other published declaration disappears. deprecatedIn records the release that deprecated the declaration. An entry whose deprecatedIn is null was replaced in 5.0 by the declaration named in replacement.",
   "removals": [
     {
       "identifier": "s:6Liquid0A10DiagnosticV",
@@ -395,6 +395,66 @@
       "issue": "#97",
       "replacement": "renderReport(_:context:options:)",
       "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A11HostIndexerVyAcA0A5ValueOSgAA0aB8IndexKeyOYaYbKccfc",
+      "path": [
+        "LiquidHostIndexer",
+        "init(_:)"
+      ],
+      "declaration": "init(_ body: @escaping @Sendable (LiquidHostIndexKey) async throws -> LiquidValue?)",
+      "issue": "#101",
+      "replacement": "init(_ body: nonisolated(nonsending))",
+      "deprecatedIn": null,
+      "reason": "The callback parameter is nonisolated(nonsending), which changes the declaration."
+    },
+    {
+      "identifier": "s:6Liquid0A12HostPropertyV_4bodyACSS_AA0A5ValueOyYaYbKctcfc",
+      "path": [
+        "LiquidHostProperty",
+        "init(_:body:)"
+      ],
+      "declaration": "init(_ name: String, body: @escaping @Sendable () async throws -> LiquidValue)",
+      "issue": "#101",
+      "replacement": "init(_ name: String, body: nonisolated(nonsending))",
+      "deprecatedIn": null,
+      "reason": "The callback parameter is nonisolated(nonsending), which changes the declaration."
+    },
+    {
+      "identifier": "s:6Liquid0A16HostNodePropertyVyACSS_AA0abC6ResultOyYaYbKctcfc",
+      "path": [
+        "LiquidHostNodeProperty",
+        "init(_:_:)"
+      ],
+      "declaration": "init(_ name: String, _ body: @escaping @Sendable () async throws -> LiquidHostNodeResult)",
+      "issue": "#101",
+      "replacement": "init(_ name: String, _ body: nonisolated(nonsending))",
+      "deprecatedIn": null,
+      "reason": "The callback parameter is nonisolated(nonsending), which changes the declaration."
+    },
+    {
+      "identifier": "s:6Liquid0A19HostDynamicPropertyV6prefix4bodyACSS_AA0A5ValueOSgSSYaYbKctcfc",
+      "path": [
+        "LiquidHostDynamicProperty",
+        "init(prefix:body:)"
+      ],
+      "declaration": "init(prefix: String, body: @escaping @Sendable (String) async throws -> LiquidValue?)",
+      "issue": "#101",
+      "replacement": "init(prefix: String, body: nonisolated(nonsending))",
+      "deprecatedIn": null,
+      "reason": "The callback parameter is nonisolated(nonsending), which changes the declaration."
+    },
+    {
+      "identifier": "s:6Liquid0A6FilterV_4bodyACSS_AA0A5ValueOAF_SayAFGAA0A6ObjectVtYaYbKctcfc",
+      "path": [
+        "LiquidFilter",
+        "init(_:body:)"
+      ],
+      "declaration": "init(_ name: String, body: @escaping @Sendable (LiquidValue, [LiquidValue], LiquidObject) async throws -> LiquidValue)",
+      "issue": "#101",
+      "replacement": "init(_ name: String, body: nonisolated(nonsending))",
+      "deprecatedIn": null,
+      "reason": "The callback parameter is nonisolated(nonsending), which changes the declaration."
     }
   ]
 }

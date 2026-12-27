@@ -23,7 +23,7 @@ public protocol LiquidOutputSink: Sendable {
     /// Appends the next piece of output.
     /// - Parameter chunk: Consecutive, nonempty, valid UTF-8 output.
     /// - Throws: Any error, which stops the render and propagates unchanged.
-    func write(_ chunk: Substring) async throws
+    nonisolated(nonsending) func write(_ chunk: Substring) async throws
 }
 
 /// A sink that collects the output in memory, for tests and as a reference.
