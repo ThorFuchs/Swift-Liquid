@@ -2,7 +2,7 @@
 import Foundation
 
 /// A failure exposed by the Liquid library. Cancellation remains `CancellationError`.
-public enum LiquidError: Error, Sendable, CustomStringConvertible {
+@nonexhaustive public enum LiquidError: Error, Sendable, CustomStringConvertible {
     /// Invalid template syntax with an available source location.
     case syntax(message: String, line: Int?, column: Int?)
     /// A completed parse encountered an invalid runtime operation.

@@ -23,7 +23,7 @@ public struct LiquidOriginRecording: Sendable {
 }
 
 /// Where the bytes of one output range came from.
-public enum LiquidSegmentInputs: Sendable, Hashable {
+@nonexhaustive public enum LiquidSegmentInputs: Sendable, Hashable {
     /// Template text or engine values (counters, loop positions): no input.
     case none
     /// The unchanged value at one input path.
@@ -111,7 +111,7 @@ public struct LiquidOriginMap: Sendable {
 }
 
 /// The origin a resolving filter declares for its result.
-public indirect enum LiquidValueOrigin: Sendable, Hashable {
+@nonexhaustive public indirect enum LiquidValueOrigin: Sendable, Hashable {
     /// No input: a constant or a computed engine value.
     case none
     /// The unchanged value at an input path, such as a looked-up entry.
@@ -125,7 +125,7 @@ public indirect enum LiquidValueOrigin: Sendable, Hashable {
 }
 
 /// How a custom filter's result relates to its input and arguments.
-public enum LiquidFilterOriginBehavior: Sendable, Hashable {
+@nonexhaustive public enum LiquidFilterOriginBehavior: Sendable, Hashable {
     /// The result's origin is not established.
     case unknown
     /// The result is computed from the input and every argument.
@@ -167,7 +167,7 @@ public struct LiquidReadRecording: Sendable {
 }
 
 /// An input the engine could not see into.
-public enum LiquidOpaqueRead: Sendable, Hashable {
+@nonexhaustive public enum LiquidOpaqueRead: Sendable, Hashable {
     /// A custom filter that declared no origin; its own reads are unknown.
     case filter(String)
     /// A host object, read at or below this root.

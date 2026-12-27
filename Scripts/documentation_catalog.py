@@ -112,7 +112,7 @@ def declaration_text(symbol):
 
 
 def same_declaration(identifier, published, current):
-    """Exact equality, with two reviewed exceptions. Swift 6.4's symbol graph prints the
+    """Exact equality, with three reviewed exceptions. Swift 6.4's symbol graph prints the
     stored `LiquidLimits.nestingDepth` (which has observers) with explicit accessors.
     4.1 marks the async render entry points `@concurrent` (#91): without
     `NonisolatedNonsendingByDefault` they already ran on the concurrent executor, so the
@@ -121,6 +121,11 @@ def same_declaration(identifier, published, current):
         return True
     if current.startswith('@concurrent ') and ' async ' in current + ' ' and current[len('@concurrent '):] == published:
         return True
+    # 5.0 opens public enums with SE-0487 `@nonexhaustive` (#98): clients outside the package
+    # need `@unknown default`, which is the reviewed 5.0 break; the cases are unchanged.
+    for attribute in ('@nonexhaustive ', '@nonexhaustive(warn) '):
+        if current.startswith(attribute) and current[len(attribute):] == published and ' enum ' in ' ' + published:
+            return True
     stored, accessors = 'var nestingDepth: Int', 'var nestingDepth: Int { get set }'
     return identifier == 's:6Liquid0A6LimitsV12nestingDepthSivp' and {published, current} == {stored, accessors}
 
