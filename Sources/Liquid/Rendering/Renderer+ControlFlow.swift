@@ -1061,8 +1061,14 @@ extension Renderer {
             return (evaluatedVariables, withValue, forValue)
         }
 
+        // Exact registries bind arguments before loading; origins and read sets
+        // follow the arguments as on the other routes.
+        origins?.beginBindings(with: withVars.withExpression ?? withVars["_with"], for: nil, in: self) // sync:
         for (key, expression) in withVars.storage {
-            if key != "_with" && key != "_for" { evaluatedVariables[key] = try await evaluateExpression(expression) }
+            if key != "_with" && key != "_for" {
+                evaluatedVariables[key] = try await evaluateExpression(expression)
+                origins?.stageBinding(key, expression, share: false, in: self) // sync:
+            }
         }
 
         let withValue: RuntimeValue?
@@ -2081,8 +2087,12 @@ extension Renderer {
             return (evaluatedVariables, withValue, forValue)
         }
 
+        // Exact registries bind arguments before loading; origins and read sets
+        // follow the arguments as on the other routes.
         for (key, expression) in withVars.storage {
-            if key != "_with" && key != "_for" { evaluatedVariables[key] = try evaluateExpression(expression) }
+            if key != "_with" && key != "_for" {
+                evaluatedVariables[key] = try evaluateExpression(expression)
+            }
         }
 
         let withValue: RuntimeValue?

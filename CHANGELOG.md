@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased (4.3)
+
+- Report rendering for closed system templates (#129, additive):
+  `LiquidEngine.renderReport(_:environment:registry:options:)` and its `into:` sink
+  variant render a `closedSystemV1` template with a resident environment and an exact
+  registry, with the report options of the other routes: diagnostics and recovery,
+  metrics, output origins, read sets, parts and output sinks. The registry is the
+  composition; other compositions and host objects are refused. See
+  [Report rendering](Documentation/ReportRendering.md#closed-system-templates).
+
+- Fixed: with an exact registry composition, read sets and output origins lost the
+  paths of `render` and `include` arguments, so reads inside such partials were
+  missing and their output reported an unknown origin. The other compositions were
+  not affected.
+
 ## [4.2.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.2.0) — 2026-12-27
 
 - Structured rendering with parts (ADR 0006, #104, additive): the opt-in profile

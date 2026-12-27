@@ -589,7 +589,8 @@ public struct LiquidEngine: Sendable {
                          sourceBytes: Int, recovering: Bool, measurement: Measurement?, locateFailures: Bool = false,
                          hostObjects: [LiquidHostObject] = [], reportMode: Bool = false,
                          profile: LiquidExtensionProfile = .standard, observers: RenderObservers? = nil,
-                         mayCallFilter: Bool? = nil) async throws -> (result: LiquidRenderResult, metrics: LiquidRenderMetrics?) {
+                         mayCallFilter: Bool? = nil,
+                         environment: LiquidSystemEnvironment? = nil) async throws -> (result: LiquidRenderResult, metrics: LiquidRenderMetrics?) {
         let (filters, replaced) = try renderFilters(for: profile)
         // Only application filters and host objects can suspend. A render that
         // reaches neither takes the generated synchronous path, which produces
@@ -598,11 +599,14 @@ public struct LiquidEngine: Sendable {
         // replaces standard filters always takes the asynchronous path. Origin recording,
         // read sets and sinks run on the async path only (their hooks are not in the
         // generated synchronous copy).
-        let synchronous = observers == nil && hostObjects.isEmpty && replaced.isEmpty && !profile.hasCallbackTags && !(mayCallFilter ?? (!filters.isEmpty
+        // A closed system environment keeps its own rule: any application filter
+        // means the asynchronous path, as in render(_:environment:registry:).
+        let synchronous = observers == nil && hostObjects.isEmpty && replaced.isEmpty && !profile.hasCallbackTags
+            && !(environment != nil && !filters.isEmpty) && !(mayCallFilter ?? (!filters.isEmpty
             && (calledFilterNames(ast).contains { filters[$0] != nil } || loader.mayCallFilter(in: filters))))
         let renderer = Renderer(configuration: .init(strictMode: strictFilters), limits: limits,
             recoveryEnabled: recovering, locateFailures: locateFailures, referenceTime: referenceTime ?? Date(), filters: filters,
-            replacedStandardFilters: replaced,
+            replacedStandardFilters: replaced, systemContextEnabled: environment != nil,
             hostContextEnabled: !hostObjects.isEmpty, reportMode: reportMode)
         try admit(context, budget: renderer.budget)
         renderer.setTemplateLoader(loader)
@@ -618,6 +622,18 @@ public struct LiquidEngine: Sendable {
         let sinkWriter = observers?.sink.map(SinkWriter.init)
         if let sinkWriter { renderer.sinkWriter = sinkWriter }
         var roots = context.entries.map { ($0.key, $0.value.runtimeValue) }
+        if let environment {
+            // Same admission as render(_:environment:registry:): every root is
+            // one context value, and its tree is charged while it is bridged.
+            guard environment.entries.count <= renderer.budget.remainingValues else {
+                throw LiquidError.limitExceeded("contextValues")
+            }
+            roots.reserveCapacity(roots.count + environment.entries.count)
+            for entry in environment.entries {
+                try renderer.budget.step()
+                roots.append((entry.name, try renderer.systemRuntime(entry.value)))
+            }
+        }
         if !hostObjects.isEmpty {
             var names = Set(context.entries.map { ScalarKey($0.key) })
             for object in hostObjects {
@@ -1030,7 +1046,7 @@ extension LiquidEngine {
         // resident environment, which the report route does not take.
         guard !profile.contains(.closedSystemV1) else {
             throw LiquidOperationFailure(issue: .init(code: .invalidConfiguration, phase: .admission,
-                message: "The report route does not admit the closed system extension profile", source: nil, resource: nil))
+                message: "Closed system templates use renderReport(_:environment:registry:options:)", source: nil, resource: nil))
         }
         // Same rule as plain rendering: one render resolves filters once.
         func compatible(_ partial: LiquidExtensionProfile) -> Bool {
@@ -1087,18 +1103,115 @@ extension LiquidEngine {
                                       metrics: execution.metrics, origins: execution.result.origins,
                                       outputByteCount: execution.result.outputByteCount, reads: execution.result.reads,
                                       parts: execution.result.parts)
-        } catch let parsing as ReportPartialSyntaxFailure {
-            guard let issue = parsing.projectedIssue else { throw parsing.error }
-            throw LiquidOperationFailure(issue: issue)
-        } catch let foreign as ForeignCallbackFailure {
-            throw foreign.underlying
-        } catch is CancellationError {
-            throw CancellationError()
-        } catch let failure as LiquidOperationFailure {
-            throw failure
         } catch {
-            if let issue = reportKnownIssue(error, phase: .admission) { throw LiquidOperationFailure(issue: issue) }
+            throw reportError(error)
+        }
+    }
+
+    /// The public error of a failed report render.
+    private func reportError(_ error: any Error) -> any Error {
+        switch error {
+        case let parsing as ReportPartialSyntaxFailure:
+            guard let issue = parsing.projectedIssue else { return parsing.error }
+            return LiquidOperationFailure(issue: issue)
+        case let foreign as ForeignCallbackFailure: return foreign.underlying
+        case is CancellationError: return CancellationError()
+        case let failure as LiquidOperationFailure: return failure
+        default:
+            if let issue = reportKnownIssue(error, phase: .admission) { return LiquidOperationFailure(issue: issue) }
+            return error
+        }
+    }
+}
+
+extension LiquidEngine {
+    /// Renders a closed system template with a report: the same options as
+    /// ``renderReport(_:context:options:)``, with the partials taken from the
+    /// exact registry and the values from a resident environment.
+    ///
+    /// The root must use the closed system extension profile; registry entries
+    /// follow the rules of ``render(_:environment:registry:)``. Origins, read
+    /// sets, parts, metrics and the recovery policy work as on the other report
+    /// routes; paths start at the environment's root names.
+    /// - Parameters:
+    ///   - template: Parsed root with the closed system profile.
+    ///   - environment: Admitted resident values for this invocation.
+    ///   - registry: Explicit exact-name partials with matching profiles.
+    ///   - options: Recovery policy, metrics and recording. The composition must
+    ///     be `.none` and host objects must be empty.
+    /// - Returns: Complete output, recovered diagnostics and requested records.
+    /// - Throws: ``LiquidSystemError`` for profile and availability failures, as
+    ///   in ``render(_:environment:registry:)``; otherwise like
+    ///   ``renderReport(_:context:options:)``.
+    @concurrent public func renderReport(_ template: LiquidTemplate, environment: LiquidSystemEnvironment,
+                                         registry: LiquidTemplateRegistry,
+                                         options: LiquidReportOptions = .init()) async throws -> LiquidRenderReport {
+        try await renderSystemReport(template, environment: environment, registry: registry, options: options,
+                                     observers: RenderObservers(origins: options.recordOrigins, reads: options.recordReads,
+                                                                parts: options.recordParts).active)
+    }
+
+    /// Renders like ``renderReport(_:environment:registry:options:)`` and writes
+    /// the output to a sink instead of returning it. See ``LiquidOutputSink`` for
+    /// what the sink holds when a render fails after writing.
+    /// - Parameters:
+    ///   - template: Parsed root with the closed system profile.
+    ///   - environment: Admitted resident values for this invocation.
+    ///   - registry: Explicit exact-name partials with matching profiles.
+    ///   - options: Recovery policy, metrics and recording. The composition must
+    ///     be `.none` and host objects must be empty.
+    ///   - sink: Receives the output in order.
+    /// - Returns: A report whose `output` is empty and whose `outputByteCount`
+    ///   counts the bytes written.
+    /// - Throws: Like ``renderReport(_:environment:registry:options:)``; a
+    ///   ``LiquidOperationFailure`` carries ``LiquidOperationFailure/bytesWritten``.
+    @concurrent public func renderReport(_ template: LiquidTemplate, environment: LiquidSystemEnvironment,
+                                         registry: LiquidTemplateRegistry, options: LiquidReportOptions = .init(),
+                                         into sink: some LiquidOutputSink) async throws -> LiquidRenderReport {
+        try await renderSystemReport(template, environment: environment, registry: registry, options: options,
+                                     observers: RenderObservers(origins: options.recordOrigins, sink: sink, reads: options.recordReads,
+                                                                parts: options.recordParts).active)
+    }
+
+    private func renderSystemReport(_ template: LiquidTemplate, environment: LiquidSystemEnvironment,
+                                    registry: LiquidTemplateRegistry, options: LiquidReportOptions,
+                                    observers: RenderObservers?) async throws -> LiquidRenderReport {
+        try Task.checkCancellation()
+        guard template.extensionProfile.isClosedSystem else { throw LiquidSystemError.incompatibleProfile }
+        guard case .none = options.composition else {
+            throw LiquidOperationFailure(issue: .init(code: .invalidConfiguration, phase: .admission,
+                message: "Closed system report rendering takes its partials from the registry", source: nil, resource: nil))
+        }
+        guard options.hostObjects.isEmpty else {
+            throw LiquidOperationFailure(issue: .init(code: .invalidConfiguration, phase: .admission,
+                message: "Closed system report rendering does not admit host objects", source: nil, resource: nil))
+        }
+        do { try limits.validate() }
+        catch let LiquidError.invalidValue(message) {
+            throw LiquidOperationFailure(issue: .init(code: .invalidConfiguration, phase: .admission,
+                message: message, source: nil, resource: nil))
+        }
+        let recovering: Bool
+        switch options.policy { case .fail: recovering = false; case .recover: recovering = true }
+        let start = options.collectMetrics ? ContinuousClock().now : nil
+        do {
+            let prepared = try prepareExact(.parsed(template), registry: registry, syntaxMode: template.syntaxMode,
+                                            measuring: options.collectMetrics, extensionProfile: template.extensionProfile,
+                                            captureReportSource: true)
+            let execution = try await perform(prepared.root, context: [:], syntaxMode: template.syntaxMode,
+                loader: .exact(prepared.templates), sourceBytes: prepared.sourceBytes, recovering: recovering,
+                measurement: start.map { Measurement(start: $0, parseDuration: prepared.parseDuration) },
+                locateFailures: !recovering, reportMode: true, profile: template.extensionProfile,
+                observers: observers, environment: environment)
+            try Task.checkCancellation()
+            return LiquidRenderReport(output: execution.result.output, diagnostics: execution.result.reportIssues,
+                                      metrics: execution.metrics, origins: execution.result.origins,
+                                      outputByteCount: execution.result.outputByteCount, reads: execution.result.reads,
+                                      parts: execution.result.parts)
+        } catch let error as LiquidSystemError {
             throw error
+        } catch {
+            throw reportError(error)
         }
     }
 }

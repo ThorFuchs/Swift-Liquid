@@ -13,7 +13,7 @@ let report = try await engine.renderReport(
 // report.hasErrors == false
 ```
 
-A composition is exactly one of no partials, parsed dictionary, lazy sources, or exact registry. Lazy sources are admitted with the root and parsed on selection; an invalid unused source is not parsed. They inherit the root's syntax mode. Exact registries prepare all entries before rendering, including unused entries, and have a separate syntax mode for raw entries. Parsed inputs may use application extension profiles (custom filters and tags); parsed partials must share the root's profile when either carries filters, as in plain rendering. The closed system profile is rejected. Exact registries reject nonempty host roots before callbacks; other routes permit registered host roots. The closed system environment remains a separate API.
+A composition is exactly one of no partials, parsed dictionary, lazy sources, or exact registry. Lazy sources are admitted with the root and parsed on selection; an invalid unused source is not parsed. They inherit the root's syntax mode. Exact registries prepare all entries before rendering, including unused entries, and have a separate syntax mode for raw entries. Parsed inputs may use application extension profiles (custom filters and tags); parsed partials must share the root's profile when either carries filters, as in plain rendering. The closed system profile is rejected here; closed system templates have their own report route (see below). Exact registries reject nonempty host roots before callbacks; other routes permit registered host roots.
 
 The report method throws `LiquidOperationFailure` for known engine failures. `CancellationError` and unexpected callback errors, including callback-thrown `LiquidError` values, propagate unchanged. `LiquidFilterFailure` and `LiquidHostFailure` are explicitly recoverable under `.recover` and produce `LiquidIssue` diagnostics; an error-free output has an empty diagnostics array. Error text is included or suppressed according to existing Liquid recovery behavior. Compatibility methods retain their existing errors and results.
 
@@ -140,3 +140,29 @@ recorded where its result is read. What a contextual filter reads through its
 template read; names it binds for one evaluation are not inputs. Arguments of
 application tags count as values. Recording is bounded and runs on the general
 render path; output is unchanged.
+
+## Closed system templates
+
+Swift-Liquid 4.3 API. Templates with the closed system profile render with a
+resident `LiquidSystemEnvironment` and an exact `LiquidTemplateRegistry`, not with a
+`LiquidObject` context. `renderReport(_:environment:registry:options:)` and its
+`into:` sink variant give them the same report as the other routes:
+
+```swift
+let root = try LiquidTemplate(source, syntaxMode: .strict2, extensionProfile: .closedSystemV1)
+let report = try await engine.renderReport(
+    root, environment: environment, registry: registry,
+    options: .init(recordReads: LiquidReadRecording())
+)
+// report.reads!.values: paths from the environment's root names
+```
+
+The output is the output of `render(_:environment:registry:)`. The registry is the
+composition, so `options.composition` must be `.none`, and host objects are refused;
+both fail with `.invalidConfiguration` before rendering. Policy, metrics, origins,
+read sets, parts and sinks work as described above. Admission is the same as for
+`render(_:environment:registry:)`: the root and parsed entries must share the
+profiles, and every entry is prepared before rendering. Profile and availability
+failures (`LiquidSystemError`) propagate unchanged under both policies. Reading a
+system property such as `.$descriptor` reports its base path with an unknown origin;
+the property itself is not a field path.
