@@ -220,6 +220,11 @@ def qualify(path, inventory_path, profile, exit_code=0):
             expected = inventory['jekyllFunctions']
             if not isinstance(expected, dict) or not expected:
                 raise ValueError('Invalid Jekyll function inventory')
+        elif profile == 'macros':
+            # LiquidMacroTests compile only with the Macros trait (#112), so they have their own inventory.
+            expected = inventory['macroFunctions']
+            if not isinstance(expected, dict) or not expected:
+                raise ValueError('Invalid macro function inventory')
         elif profile != 'full':
             raise ValueError('Unknown test evidence profile')
     except (OSError, ValueError, KeyError, TypeError) as error:

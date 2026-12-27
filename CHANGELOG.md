@@ -16,6 +16,25 @@
   removal is recorded in `Documentation/PublicAPI-5.0-Removals.json`, which the
   documentation lane checks against the 4.0.0 baseline.
 
+## Unreleased (4.3)
+
+- Extension macros (#112, additive, ADR 0004 amendment): the new `LiquidMacros` library
+  adds `@LiquidFilter`, `@LiquidTag` and `@LiquidExtension`, which turn a function's
+  signature into a filter or tag definition and collect them into an extension profile.
+  Wrong argument types, invalid or standard names and duplicates are compile-time errors.
+  The macros need the `Macros` package trait, which is off by default: without it,
+  swift-syntax is neither resolved nor built. See [Extension macros](Documentation/Macros.md).
+
+- Preparing for 5.0 (additive): `Error.liquidIssue` reads every Liquid error type
+  as one `LiquidIssue`, which gains `jsonPointer` and `bytesWritten`. The open public
+  enums (`LiquidError`, `LiquidSystemError`, `LiquidDiagnosticCode`, `LiquidSyntaxMode`,
+  `LiquidOperationPhase`, `LiquidResource`, `LiquidSourceID`, `LiquidSourceExtent`,
+  `LiquidComposition`, `LiquidExecutionPolicy`) are marked `@nonexhaustive(warn)`
+  (SE-0487): an exhaustive `switch` in a client package now warns; add
+  `@unknown default:`. Builds that treat warnings as errors see this as an error.
+  A new CI lane compares the public API with 4.2.0. See
+  [Migrating to 5.0](Documentation/Migrating-to-5.0.md).
+
 ## [4.2.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.2.0) — 2026-12-27
 
 - Structured rendering with parts (ADR 0006, #104, additive): the opt-in profile

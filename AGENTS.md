@@ -6,12 +6,14 @@ relevant contract in Documentation before changing behavior.
 - Keep one public library product, Liquid, and one executable, liquid, through 4.0; from
   4.1 the library products are exactly Liquid and LiquidJekyll, the latter behind the
   `Jekyll` package trait (ADR-0002 and its amendments); from 4.2 the package also exports
-  the `LiquidContractCheck` build-tool plugin.
+  the `LiquidContractCheck` build-tool plugin, and from 4.3 the `LiquidMacros` library,
+  empty unless the `Macros` package trait is enabled (ADR-0004 amendment).
 - Keep the root dependency graph empty until 4.0; from 4.0 it holds only Swift-JSON's
   `JSON` product, from 4.1 also Swift-GFM's `SwiftGFM` and Swift-Highlight's
   `SwiftHighlight` for LiquidJekyll only, and from 4.2 Swift-JSON's `JSONSchema` for the
-  `Liquid` target's typed-template checks (Documentation/Architecture/Decisions/ADR-0001,
-  ADR-0002).
+  `Liquid` target's typed-template checks, and from 4.3 swift-syntax for the macro plugin
+  and its tests only, behind the `Macros` trait (Documentation/Architecture/Decisions/ADR-0001,
+  ADR-0002, ADR-0004).
   Keep mutable render state invocation-owned.
 - Public inputs, engines, and parsed templates must have checked Sendable conformance.
 - Target open-source Shopify Liquid core. Extensions require an explicit scope decision.
