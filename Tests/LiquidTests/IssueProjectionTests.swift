@@ -73,7 +73,7 @@ struct IssueProjectionTests {
         #expect(LiquidTemplateCacheError.capacityExceeded("maximumTemplates").liquidIssue?.code == .limitExceeded)
     }
 
-    @Test func cancellationAndForeignErrorsAreNotIssues() {
+    @Test func foreignAndCancelledErrorsAreNotIssues() {
         struct Foreign: Error {}
         #expect(CancellationError().liquidIssue == nil)
         #expect(Foreign().liquidIssue == nil)

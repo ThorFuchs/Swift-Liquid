@@ -666,7 +666,7 @@
     "LiquidTests.IssueProjectionTests/locatedRenderFailureKeepsLineAndPartial()": null,
     "LiquidTests.IssueProjectionTests/jsonInputErrorCarriesItsPointer()": null,
     "LiquidTests.IssueProjectionTests/callbackAndSystemFailuresMap()": null,
-    "LiquidTests.IssueProjectionTests/cancellationAndForeignErrorsAreNotIssues()": null
+    "LiquidTests.IssueProjectionTests/foreignAndCancelledErrorsAreNotIssues()": null
   },
   "quotedReviewedFunctions": [
     "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()",
