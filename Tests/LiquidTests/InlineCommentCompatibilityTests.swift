@@ -23,7 +23,7 @@ struct InlineCommentCompatibilityTests {
                         default: _ = try engine.inspect(template: source, syntaxMode: mode)
                         }
                         Issue.record("Expected invalid comment: \(source)")
-                    } catch LiquidError.syntax(let message, let line, _) {
+                    } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line;
                         #expect(message == reason, "\(source)")
                         #expect(line == expectedLine, "\(source)")
                     }
@@ -42,7 +42,7 @@ struct InlineCommentCompatibilityTests {
             #expect(try await engine.render(template: "A{% # comment -%}\n X", syntaxMode: mode) == "AX")
         }
         do { _ = try LiquidTemplate("{% # é\n # 😀 %}\n{{ x & }}", syntaxMode: .strict2); Issue.record("Expected invalid output") }
-        catch LiquidError.syntax(_, let line, _) { #expect(line == 3) }
+        catch let liquidError as LiquidError where liquidError.code == .syntax { let line = liquidError.line; #expect(line == 3) }
         let task = Task { () async throws -> String in
             withUnsafeCurrentTask { $0?.cancel() }
             return try await engine.render(template: "{% # ok %}")

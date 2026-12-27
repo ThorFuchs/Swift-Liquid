@@ -40,7 +40,7 @@ struct WhenDiagnosticTests {
                     default: _ = try engine.inspect(template: control.source, syntaxMode: mode)
                     }
                     Issue.record("Existing rejection was lost: \(control.name), entry \(entry)")
-                } catch LiquidError.syntax(let message, let line, let column) {
+                } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                     #expect(message.utf8.elementsEqual(control.expectedMessage.utf8), "\(control.name)")
                     #expect(line == control.expectedSwiftLine && column == control.expectedSwiftColumn)
                     #expect(line == control.referenceLine)
@@ -77,7 +77,7 @@ struct WhenDiagnosticTests {
         let failure = #expect(throws: LiquidError.self) {
             try LiquidTemplate(source, syntaxMode: mode, limits: .init(sourceBytes: source.utf8.count - 1))
         }
-        if case .limitExceeded("sourceBytes")? = failure {} else { Issue.record("Admission must precede diagnostic formatting") }
+        if case let liquidError? = failure, liquidError.code == .limitExceeded, liquidError.message == "sourceBytes" {} else { Issue.record("Admission must precede diagnostic formatting") }
         let engine = LiquidEngine()
         for recovering in [false, true] {
             do {
@@ -87,7 +87,7 @@ struct WhenDiagnosticTests {
                     _ = try await engine.render(template: "root\n\n{% render 'p' %}", templates: ["p": source], syntaxMode: mode)
                 }
                 Issue.record("Invalid partial became a successful render")
-            } catch LiquidError.syntax(let message, let line, let column) {
+            } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                 #expect(message == "Unexpected character &")
                 #expect(line == 2 && column == 21)
             }

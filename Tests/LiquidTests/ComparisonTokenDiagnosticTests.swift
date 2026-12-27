@@ -51,7 +51,7 @@ struct ComparisonTokenDiagnosticTests {
                     default: _ = try engine.inspect(template: source, syntaxMode: .strict2)
                     }
                     Issue.record("Expected rejection: \(source)")
-                } catch LiquidError.syntax(let message, let line, let column) {
+                } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                     #expect(message == expected, "\(source), entry \(entry)")
                     #expect(line == 1 && column != nil, "\(source), entry \(entry)")
                 }
@@ -63,7 +63,7 @@ struct ComparisonTokenDiagnosticTests {
         let engine = LiquidEngine()
         for source in ["{% unless x === y %}{% endunless %}", "{% if x === y %}{% endif %}"] {
             do { _ = try LiquidTemplate(source, syntaxMode: .strict2); Issue.record("Expected rejection") }
-            catch LiquidError.syntax(let message, let line, let column) {
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                 #expect(message == "Unexpected character =")
                 #expect(line == 1 && column != nil)
             }
@@ -72,25 +72,25 @@ struct ComparisonTokenDiagnosticTests {
         #expect(try await engine.render(template: "{{ '==' }}", syntaxMode: .strict2) == "==")
         for source in ["{{ = }}", "{{ === }}"] {
             do { _ = try LiquidTemplate(source, syntaxMode: .strict2); Issue.record("Expected rejection") }
-            catch LiquidError.syntax(let message, _, _) { #expect(message == "Unexpected token: ==") }
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message; #expect(message == "Unexpected token: ==") }
         }
         // Header errors use their own block-specific reason.
         for (source, expected) in [("{% raw == %}{% endraw %}", "Syntax Error in 'raw'"),
                                    ("{% doc == %}{% enddoc %}", "Syntax Error in 'doc'")] {
             do { _ = try LiquidTemplate(source, syntaxMode: .strict2); Issue.record("Expected rejection") }
-            catch LiquidError.syntax(let message, _, _) { #expect(message.contains(expected)) }
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message; #expect(message.contains(expected)) }
         }
         for mode in [LiquidSyntaxMode.lax, .strict] {
             do { _ = try LiquidTemplate("{{ == }}", syntaxMode: mode); Issue.record("Expected rejection") }
-            catch LiquidError.syntax(let message, _, _) { #expect(message == "Unexpected token: ==") }
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message; #expect(message == "Unexpected token: ==") }
         }
         do { _ = try LiquidTemplate("é 🫧\n{{ == }}", syntaxMode: .strict2); Issue.record("Expected rejection") }
-        catch LiquidError.syntax(let message, let line, _) {
+        catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line;
             #expect(message == "[:comparison, \"==\"] is not a valid expression")
             #expect(line == 2)
         }
         // Rewritten liquid bodies do not have original-byte token provenance.
         do { _ = try LiquidTemplate("{% liquid\n echo ==\n%}", syntaxMode: .strict2); Issue.record("Expected rejection") }
-        catch LiquidError.syntax(let message, _, _) { #expect(message == "Unexpected token: ==") }
+        catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message; #expect(message == "Unexpected token: ==") }
     }
 }

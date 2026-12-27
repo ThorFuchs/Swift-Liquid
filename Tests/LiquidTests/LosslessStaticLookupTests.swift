@@ -103,7 +103,7 @@ struct LosslessStaticLookupTests {
         do {
             _ = try await LiquidEngine(limits: .init(renderSteps: steps - 1)).render(template, context: context)
             Issue.record("Lookup succeeded after render-step exhaustion")
-        } catch LiquidError.limitExceeded(let name) {
+        } catch let liquidError as LiquidError where liquidError.code == .limitExceeded { let name = liquidError.message;
             #expect(name == "renderSteps")
         }
     }

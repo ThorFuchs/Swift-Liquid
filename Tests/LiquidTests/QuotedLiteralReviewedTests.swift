@@ -111,14 +111,14 @@ struct QuotedLiteralReviewedTests {
             let parsed: LiquidTemplate
             do {
                 parsed = try LiquidTemplate(source, syntaxMode: mode)
-            } catch LiquidError.syntax(let message, let line, let column) {
+            } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                 if let reviewed {
                     #expect(reviewed.disposition == "DEFERRED_RECOVERY")
                     #expect(message == reviewed.swift.message && line == reviewed.swift.line && column == reviewed.swift.column, "changed syntax \(profile)/\(id)")
                     do { _ = try engine.inspect(template: source, syntaxMode: mode); Issue.record("inspect accepted deferred \(id)") }
-                    catch LiquidError.syntax { } catch { Issue.record("inspect operational error \(id): \(error)") }
+                    catch let liquidError as LiquidError where liquidError.code == .syntax { } catch { Issue.record("inspect operational error \(id): \(error)") }
                     do { _ = try engine.inspectDependencies(template: source, templates: ["p": "P"], syntaxMode: mode); Issue.record("dependencies accepted deferred \(id)") }
-                    catch LiquidError.syntax { } catch { Issue.record("dependency operational error \(id): \(error)") }
+                    catch let liquidError as LiquidError where liquidError.code == .syntax { } catch { Issue.record("dependency operational error \(id): \(error)") }
                 } else {
                     #expect(item.phase == "parse" && item.outcome == "parse-error", "unexpected parse error \(profile)/\(id)")
                 }

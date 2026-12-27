@@ -76,6 +76,26 @@ separately and checked by both runtimes. Reference receipts count recovered
 errors separately from successful renders; no fixture is excluded or rewritten
 to disguise the error.
 
+## One error type (5.0)
+
+Since 5.0 `LiquidError` is a struct with the fields of `LiquidIssue`: `code`,
+`phase`, `message`, `source`, `resource`, `jsonPointer` and `bytesWritten`, plus
+the parser's `line` and `column`. `issue` returns the same failure as a
+`LiquidIssue`. The 4.x cases remain as constructors (`LiquidError.syntax(message:line:column:)`,
+`.rendering(_:)`, `.limitExceeded(_:)`, `.invalidValue(_:)`), so throwing code and
+equality checks keep compiling. A `catch` that matched a case reads the code instead:
+
+```swift
+do {
+    _ = try await engine.render(template, context: context)
+} catch let error as LiquidError where error.code == .syntax {
+    print(error.message, error.line ?? 0, error.column ?? 0)
+}
+```
+
+`line` and `column` come from the parser and do not say which template they
+belong to. `source` is set only when that template is verified.
+
 ## Reading any Liquid error as an issue
 
 `error.liquidIssue` reads every Liquid error type as one `LiquidIssue`: report

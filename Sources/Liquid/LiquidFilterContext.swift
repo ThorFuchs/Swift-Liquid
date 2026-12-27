@@ -161,7 +161,7 @@ extension Renderer {
             template = try LiquidTemplate(wrapped, syntaxMode: filterSyntaxMode, extensionProfile: filterProfile,
                                           limits: budget.limits)
         } catch let error as LiquidError {
-            if case .syntax(let message, _, _) = error { throw LiquidFilterFailure("invalid \(kind) '\(source)': \(message)") }
+            if error.code == .syntax { throw LiquidFilterFailure("invalid \(kind) '\(source)': \(error.message)") }
             throw error
         }
         // The source must stay one expression: anything that closes the

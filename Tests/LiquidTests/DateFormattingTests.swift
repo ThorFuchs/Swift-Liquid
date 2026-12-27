@@ -38,7 +38,7 @@ struct DateFormattingTests {
             try renderStrftime(fixture.format, date: date,
                 budget: RuntimeBudget(.init(outputBytes: capacity - 1)))
         }
-        guard case .limitExceeded("outputBytes")? = failure else {
+        guard case let liquidError? = failure, liquidError.code == .limitExceeded, liquidError.message == "outputBytes" else {
             Issue.record("Date formatting exceeded its exact UTF-8 capacity"); return
         }
         let worker = Task {

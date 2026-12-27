@@ -455,6 +455,71 @@
       "replacement": "init(_ name: String, body: nonisolated(nonsending))",
       "deprecatedIn": null,
       "reason": "The callback parameter is nonisolated(nonsending), which changes the declaration."
+    },
+    {
+      "identifier": "s:6Liquid0A5ErrorO",
+      "path": [
+        "LiquidError"
+      ],
+      "declaration": "enum LiquidError",
+      "issue": "#99",
+      "replacement": "struct LiquidError",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A5ErrorO11descriptionSSvp",
+      "path": [
+        "LiquidError",
+        "description"
+      ],
+      "declaration": "var description: String { get }",
+      "issue": "#99",
+      "replacement": "var description: String { get } (on the struct)",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A5ErrorO12invalidValueyACSScACmF",
+      "path": [
+        "LiquidError",
+        "invalidValue(_:)"
+      ],
+      "declaration": "case invalidValue(String)",
+      "issue": "#99",
+      "replacement": "static func invalidValue(_ message: String) -> LiquidError",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A5ErrorO13limitExceededyACSScACmF",
+      "path": [
+        "LiquidError",
+        "limitExceeded(_:)"
+      ],
+      "declaration": "case limitExceeded(String)",
+      "issue": "#99",
+      "replacement": "static func limitExceeded(_ name: String) -> LiquidError",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A5ErrorO6syntaxyACSS_SiSgAEtcACmF",
+      "path": [
+        "LiquidError",
+        "syntax(message:line:column:)"
+      ],
+      "declaration": "case syntax(message: String, line: Int?, column: Int?)",
+      "issue": "#99",
+      "replacement": "static func syntax(message: String, line: Int?, column: Int?) -> LiquidError",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A5ErrorO9renderingyACSScACmF",
+      "path": [
+        "LiquidError",
+        "rendering(_:)"
+      ],
+      "declaration": "case rendering(String)",
+      "issue": "#99",
+      "replacement": "static func rendering(_ message: String) -> LiquidError",
+      "deprecatedIn": null
     }
   ]
 }

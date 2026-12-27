@@ -42,7 +42,7 @@ struct CancellationMaintenanceTests {
         try healthy.output(""); try healthy.output("x")
         do { try healthy.output("xx"); Issue.record("Oversized output was admitted") }
         catch {
-            guard case LiquidError.limitExceeded(let name) = error else { throw error }
+            guard case let liquidError as LiquidError = error, liquidError.code == .limitExceeded, case let name = liquidError.message else { throw error }
             #expect(name == "outputBytes")
         }
         #expect(healthy.remainingSteps == steps)

@@ -104,7 +104,7 @@ struct AdversarialTests {
         for source in ["{{", "{% if true %}", "{% raw %}", "{% comment %}", "{% unsupported_tag %}"] {
             for mode in [LiquidSyntaxMode.lax, .strict, .strict2] {
                 let error = #expect(throws: LiquidError.self) { try LiquidTemplate(source, syntaxMode: mode) }
-                if case .syntax? = error { } else { Issue.record("Expected syntax error for \(source), mode=\(mode)") }
+                if case let liquidError? = error, liquidError.code == .syntax { } else { Issue.record("Expected syntax error for \(source), mode=\(mode)") }
             }
         }
     }
@@ -124,7 +124,7 @@ struct AdversarialTests {
             let error = await #expect(throws: LiquidError.self) {
                 try await bounded.renderWithDiagnosticsAndMetrics(parsed, context: context)
             }
-            if case .limitExceeded("outputBytes")? = error { } else { Issue.record("Expected outputBytes, seed=\(seed)") }
+            if case let liquidError? = error, liquidError.code == .limitExceeded, liquidError.message == "outputBytes" { } else { Issue.record("Expected outputBytes, seed=\(seed)") }
             // Unused supplied partials still consume the cumulative source capacity.
             let total = source.utf8.count + text.utf8.count
             let admitted = LiquidEngine(limits: .init(sourceBytes: total))
@@ -133,7 +133,7 @@ struct AdversarialTests {
             let sourceError = await #expect(throws: LiquidError.self) {
                 try await rejected.renderWithDiagnostics(template: source, context: context, templates: ["unused": text])
             }
-            if case .limitExceeded("sourceBytes")? = sourceError { } else { Issue.record("Expected sourceBytes, seed=\(seed)") }
+            if case let liquidError? = sourceError, liquidError.code == .limitExceeded, liquidError.message == "sourceBytes" { } else { Issue.record("Expected sourceBytes, seed=\(seed)") }
         }
     }
 }

@@ -97,7 +97,7 @@ struct CustomFilterTests {
             let error = #expect(throws: LiquidError.self) {
                 try LiquidEngine(filters: [LiquidFilter(name) { value, _, _ in value }])
             }
-            guard case .invalidValue? = error else { Issue.record("Expected invalidValue for \(name)"); continue }
+            guard case let liquidError? = error, liquidError.code == .invalidValue else { Issue.record("Expected invalidValue for \(name)"); continue }
         }
         #expect(throws: LiquidError.self) { try LiquidEngine(filters: [hostFilters()[0], hostFilters()[0]]) }
         _ = try LiquidEngine(filters: [])
@@ -154,7 +154,7 @@ struct CustomFilterTests {
         let engine = try LiquidEngine(filters: [LiquidFilter("fail") { _, _, _ in throw LiquidFilterFailure("bad input") }])
         let source = "A\n{% assign value = 'kept' %}{% assign value = '' | fail %}B{{ value }}"
         let failure = await #expect(throws: LiquidError.self) { try await engine.render(template: source) }
-        guard case .rendering(let message)? = failure else { Issue.record("Expected rendering failure"); return }
+        guard case let liquidError? = failure, liquidError.code == .runtime, case let message = liquidError.message else { Issue.record("Expected rendering failure"); return }
         #expect(message == "Filter 'fail' failed: bad input")
         let recovered = try await engine.renderWithDiagnostics(template: source)
         #expect(recovered.output == "A\nBkept")
@@ -180,23 +180,23 @@ struct CustomFilterTests {
         }
         let operational = try LiquidEngine(filters: [LiquidFilter("operational") { _, _, _ in throw LiquidError.limitExceeded("host") }])
         let error = await #expect(throws: LiquidError.self) { try await operational.renderWithDiagnostics(template: "{{ '' | operational }}") }
-        guard case .limitExceeded("host")? = error else { Issue.record("Host quota error changed meaning"); return }
+        guard case let liquidError? = error, liquidError.code == .limitExceeded, liquidError.message == "host" else { Issue.record("Host quota error changed meaning"); return }
     }
 
     @Test func returnedValuesMustPassAdmissionBeforeFurtherFilters() async throws {
         for value in [LiquidValue.number(.infinity), .array([.number(.nan)])] {
             let engine = try LiquidEngine(filters: [LiquidFilter("invalid") { _, _, _ in value }])
             let error = await #expect(throws: LiquidError.self) { try await engine.renderWithDiagnostics(template: "{% assign x = '' | invalid %}") }
-            guard case .invalidValue? = error else { Issue.record("Expected invalidValue"); continue }
+            guard case let liquidError? = error, liquidError.code == .invalidValue else { Issue.record("Expected invalidValue"); continue }
         }
         for value in [LiquidValue.string("12345"), .array(["abc", "def"]), .object(["longkey": 1])] {
             let engine = try LiquidEngine(filters: [LiquidFilter("oversize") { _, _, _ in value }], limits: .init(outputBytes: 4))
             let error = await #expect(throws: LiquidError.self) { try await engine.renderWithDiagnostics(template: "{{ '' | oversize | size }}") }
-            guard case .limitExceeded("outputBytes")? = error else { Issue.record("Expected outputBytes"); continue }
+            guard case let liquidError? = error, liquidError.code == .limitExceeded, liquidError.message == "outputBytes" else { Issue.record("Expected outputBytes"); continue }
         }
         let deep = try LiquidEngine(filters: [LiquidFilter("deep") { _, _, _ in [[[[1]]]] }], limits: .init(nestingDepth: 3))
         let error = await #expect(throws: LiquidError.self) { try await deep.renderWithDiagnostics(template: "{{ '' | deep }}") }
-        guard case .limitExceeded("nestingDepth")? = error else { Issue.record("Expected nestingDepth"); return }
+        guard case let liquidError? = error, liquidError.code == .limitExceeded, liquidError.message == "nestingDepth" else { Issue.record("Expected nestingDepth"); return }
     }
 
     @Test func boundariesShareCumulativeValuesAndEvaluatorSteps() async throws {
@@ -206,22 +206,22 @@ struct CustomFilterTests {
         let error = await #expect(throws: LiquidError.self) {
             try await engine.render(template: "{{ x | host_echo | host_echo | host_echo }}", context: ["x": 1])
         }
-        guard case .limitExceeded("contextValues")? = error else { Issue.record("Expected cumulative values limit"); return }
+        guard case let liquidError? = error, liquidError.code == .limitExceeded, liquidError.message == "contextValues" else { Issue.record("Expected cumulative values limit"); return }
         #expect(try await engine.render(template: "{{ x | host_echo | host_echo }}", context: ["x": "é"]) == "é")
         let stringError = await #expect(throws: LiquidError.self) {
             try await engine.render(template: "{{ x | host_echo | host_echo | host_echo }}", context: ["x": "é"])
         }
-        guard case .limitExceeded("contextValues")? = stringError else { Issue.record("Strings bypassed cumulative values"); return }
+        guard case let liquidError? = stringError, liquidError.code == .limitExceeded, liquidError.message == "contextValues" else { Issue.record("Strings bypassed cumulative values"); return }
         let partial = await #expect(throws: LiquidError.self) {
             try await engine.render(template: "{{ x | host_echo }}{% render 'part', x: x %}", context: ["x": 1], templates: ["part": "{{ x | host_echo | host_echo }}"])
         }
-        guard case .limitExceeded("contextValues")? = partial else { Issue.record("Partials reset the value budget"); return }
+        guard case let liquidError? = partial, liquidError.code == .limitExceeded, liquidError.message == "contextValues" else { Issue.record("Partials reset the value budget"); return }
         let steps = try LiquidEngine(filters: [identity], limits: .init(renderSteps: 6))
         let stepError = await #expect(throws: LiquidError.self) { try await steps.renderWithDiagnostics(template: "{{ '' | host_echo }}") }
-        guard case .limitExceeded("renderSteps")? = stepError else { Issue.record("Expected renderSteps"); return }
+        guard case let liquidError? = stepError, liquidError.code == .limitExceeded, liquidError.message == "renderSteps" else { Issue.record("Expected renderSteps"); return }
         let many = try LiquidEngine(filters: [LiquidFilter("many") { _, _, _ in .array(Array(repeating: 1, count: 10)) }], limits: .init(contextValues: 5))
         let manyError = await #expect(throws: LiquidError.self) { try await many.renderWithDiagnostics(template: "{{ '' | many | size }}") }
-        guard case .limitExceeded("contextValues")? = manyError else { Issue.record("Expected returned-value capacity"); return }
+        guard case let liquidError? = manyError, liquidError.code == .limitExceeded, liquidError.message == "contextValues" else { Issue.record("Expected returned-value capacity"); return }
     }
 
     @Test func unsupportedComparisonLiteralsAndOversizedInputsFailBeforeCallback() async throws {
@@ -230,11 +230,11 @@ struct CustomFilterTests {
         }], limits: .init(outputBytes: 4))
         for source in ["{{ blank | untouched }}", "{{ empty | untouched }}"] {
             let error = await #expect(throws: LiquidError.self) { try await engine.renderWithDiagnostics(template: source) }
-            guard case .invalidValue? = error else { Issue.record("Expected comparison literal rejection"); continue }
+            guard case let liquidError? = error, liquidError.code == .invalidValue else { Issue.record("Expected comparison literal rejection"); continue }
         }
         for text in ["12345", "ééé"] {
             let error = await #expect(throws: LiquidError.self) { try await engine.renderWithDiagnostics(template: "{{ x | untouched }}", context: ["x": .string(text)]) }
-            guard case .limitExceeded("outputBytes")? = error else { Issue.record("Expected input admission error"); continue }
+            guard case let liquidError? = error, liquidError.code == .limitExceeded, liquidError.message == "outputBytes" else { Issue.record("Expected input admission error"); continue }
         }
     }
 

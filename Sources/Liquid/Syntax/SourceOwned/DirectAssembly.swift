@@ -1906,8 +1906,8 @@ extension SODirectAssembly {
     private func syntheticTemplate(_ text: String, tag: String, opening: Int) throws -> LiquidTemplate {
         do {
             return try LiquidTemplate(text, syntaxMode: mode, limits: limits)
-        } catch LiquidError.syntax(let message, _, _) {
-            throw SPFailure.syntax("Invalid markup for tag '\(tag)': \(message)", opening)
+        } catch let error as LiquidError where error.code == .syntax {
+            throw SPFailure.syntax("Invalid markup for tag '\(tag)': \(error.message)", opening)
         }
     }
 

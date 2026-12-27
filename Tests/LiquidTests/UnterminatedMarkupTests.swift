@@ -20,7 +20,7 @@ struct UnterminatedMarkupTests {
                         default: _ = try engine.inspect(template: source, syntaxMode: mode)
                         }
                         Issue.record("Expected malformed outer delimiter")
-                    } catch LiquidError.syntax(let message, let line, let column) {
+                    } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                         #expect(message.contains(reason), "\(source)")
                         #expect(line == expectedLine && column == 1, "\(source)")
                     }

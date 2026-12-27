@@ -1019,9 +1019,9 @@ extension LiquidEngine {
                 message: "Exact registry rendering does not admit host objects", source: nil, resource: nil))
         }
         do { try limits.validate() }
-        catch let LiquidError.invalidValue(message) {
+        catch let error as LiquidError where error.code == .invalidValue {
             throw LiquidOperationFailure(issue: .init(code: .invalidConfiguration, phase: .admission,
-                message: message, source: nil, resource: nil))
+                message: error.message, source: nil, resource: nil))
         }
         let recovering: Bool
         switch options.policy { case .fail: recovering = false; case .recover: recovering = true }

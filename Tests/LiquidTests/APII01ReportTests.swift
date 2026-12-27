@@ -68,7 +68,7 @@ private actor APII01Trace {
             do {
                 _ = try await engine.renderReport(root, options: .init(policy: policy))
                 Issue.record("Expected original callback error")
-            } catch LiquidError.invalidValue(let message) {
+            } catch let liquidError as LiquidError where liquidError.code == .invalidValue { let message = liquidError.message;
                 #expect(message == "from callback")
             } catch { Issue.record("Foreign callback error changed: \(error)") }
         }
@@ -164,7 +164,7 @@ extension APII01ReportTests {
         let foreign = LiquidHostObject("object", properties: [LiquidHostProperty("value") { throw LiquidError.limitExceeded("callback-owned") }])
         do { _ = try await LiquidEngine().renderReport(root, options: .init(hostObjects: [foreign], policy: .recover))
             Issue.record("Expected original callback error")
-        } catch LiquidError.limitExceeded(let name) { #expect(name == "callback-owned") }
+        } catch let liquidError as LiquidError where liquidError.code == .limitExceeded { let name = liquidError.message; #expect(name == "callback-owned") }
         catch { Issue.record("Wrong callback error: \(error)") }
     }
 }
@@ -214,7 +214,7 @@ extension APII01ReportTests {
     @Test func compileUsesEngineSourceLimits() throws {
         let engine = LiquidEngine(limits: LiquidLimits(sourceBytes: 1))
         do { _ = try engine.compile("too long"); Issue.record("Expected source limit") }
-        catch LiquidError.limitExceeded(let name) { #expect(name == "sourceBytes") }
+        catch let liquidError as LiquidError where liquidError.code == .limitExceeded { let name = liquidError.message; #expect(name == "sourceBytes") }
     }
 }
 
@@ -239,7 +239,7 @@ extension APII01ReportTests {
         }])
         let root = try LiquidTemplate("{{ 'x' | foreign }}")
         do { _ = try await syntax.renderReport(root, options: .init(policy: .recover)); Issue.record("Expected callback syntax error") }
-        catch LiquidError.syntax(let message, let line, let column) {
+        catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
             #expect(message == "callback syntax")
             #expect(line == 7)
             #expect(column == 8)

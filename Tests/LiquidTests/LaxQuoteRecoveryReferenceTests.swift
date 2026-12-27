@@ -31,7 +31,7 @@ struct LaxQuoteRecoveryReferenceTests {
             let parsed: LiquidTemplate
             do {
                 parsed = try LiquidTemplate(source, syntaxMode: mode)
-            } catch LiquidError.syntax(let message, let line, let column) {
+            } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                 print("RECOVERY \(mode.rawValue) \(item.name) parse-error line=\(String(describing: line)) column=\(String(describing: column)) message=\(message)")
                 #expect(item.outcome == "parse-error", "\(item.name): unexpected syntax error")
                 continue
@@ -50,7 +50,7 @@ struct LaxQuoteRecoveryReferenceTests {
                 print("RECOVERY \(mode.rawValue) \(item.name) output=\(bytes)")
                 #expect(item.outcome == "output", "\(item.name): expected a language render error")
                 #expect(bytes == item.outputBytes, "\(item.name): output bytes differ")
-            } catch LiquidError.rendering(let message) {
+            } catch let liquidError as LiquidError where liquidError.code == .runtime { let message = liquidError.message;
                 print("RECOVERY \(mode.rawValue) \(item.name) render-error=\(message)")
                 #expect(item.outcome == "render-error", "\(item.name): unexpected language render error")
             } catch {

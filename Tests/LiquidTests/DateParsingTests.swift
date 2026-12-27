@@ -71,7 +71,7 @@ private func publicDateParsing(_ fixtureIndex: Int) async throws {
     let source = try #require(fixture.string("template"))
     if fixture.object["outsideYearDomain"] == true {
         let error = await #expect(throws: LiquidError.self) { try await engine.render(template: source, context: data, syntaxMode: .strict) }
-        guard case .invalidValue? = error else { Issue.record("Expected an explicit supported-year failure"); return }
+        guard case let liquidError? = error, liquidError.code == .invalidValue else { Issue.record("Expected an explicit supported-year failure"); return }
     } else {
         let result = try await engine.renderWithDiagnostics(template: source, context: data, syntaxMode: .strict)
         #expect(result.diagnostics.isEmpty)

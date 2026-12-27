@@ -12,7 +12,7 @@ struct RecursionOperationalEvidenceTests {
                     if recover { _ = try await engine.renderWithDiagnostics(template: source, templates: ["p": source], syntaxMode: .strict2) }
                     else { _ = try await engine.render(template: source, templates: ["p": source], syntaxMode: .strict2) }
                     Issue.record("Expected caller's nestingDepth limit")
-                } catch LiquidError.limitExceeded(let limit) {
+                } catch let liquidError as LiquidError where liquidError.code == .limitExceeded { let limit = liquidError.message;
                     #expect(limit == "nestingDepth")
                 }
             }
@@ -43,7 +43,7 @@ struct RecursionOperationalEvidenceTests {
             do {
                 _ = try await engine.render(template: call, context: ["n": 1], templates: ["p": recursive], syntaxMode: .strict2)
                 Issue.record("Expected Shopify recursion error")
-            } catch LiquidError.rendering(let message) {
+            } catch let liquidError as LiquidError where liquidError.code == .runtime { let message = liquidError.message;
                 #expect(message.contains("Nesting too deep"))
             }
         }
@@ -64,7 +64,7 @@ struct RecursionOperationalEvidenceTests {
         do {
             _ = try await LiquidEngine().render(template: "ok", context: ["deep": nested])
             Issue.record("Expected input depth rejection")
-        } catch LiquidError.limitExceeded(let name) { #expect(name == "nestingDepth") }
+        } catch let liquidError as LiquidError where liquidError.code == .limitExceeded { let name = liquidError.message; #expect(name == "nestingDepth") }
         var invalid = standard
         invalid.renderingDepth = 385
         await #expect(throws: LiquidError.self) { try await LiquidEngine(limits: invalid).render(template: "ok") }
@@ -72,12 +72,12 @@ struct RecursionOperationalEvidenceTests {
         do {
             _ = try LiquidTemplate(deep)
             Issue.record("Expected syntax depth rejection")
-        } catch LiquidError.limitExceeded(let name) { #expect(name == "nestingDepth") }
+        } catch let liquidError as LiquidError where liquidError.code == .limitExceeded { let name = liquidError.message; #expect(name == "nestingDepth") }
         let nestedPartial = String(repeating: "{% if true %}", count: 40) + "{% render 'p' %}" + String(repeating: "{% endif %}", count: 40)
         do {
             _ = try await LiquidEngine().render(template: "{% render 'p' %}", templates: ["p": nestedPartial])
             Issue.record("Expected active rendering depth rejection")
-        } catch LiquidError.limitExceeded(let name) { #expect(name == "nestingDepth") }
+        } catch let liquidError as LiquidError where liquidError.code == .limitExceeded { let name = liquidError.message; #expect(name == "nestingDepth") }
     }
 
 }

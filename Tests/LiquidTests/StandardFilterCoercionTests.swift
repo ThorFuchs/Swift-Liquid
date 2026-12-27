@@ -11,7 +11,7 @@ struct StandardFilterCoercionTests {
                 do {
                     _ = try await engine.render(template: source, syntaxMode: mode)
                     Issue.record("Expected an invalid integer error")
-                } catch LiquidError.rendering(let message) {
+                } catch let liquidError as LiquidError where liquidError.code == .runtime { let message = liquidError.message;
                     #expect(message == "invalid integer")
                 }
                 let result = try await engine.renderWithDiagnostics(template: source, syntaxMode: mode)

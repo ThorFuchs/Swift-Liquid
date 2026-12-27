@@ -16,7 +16,7 @@ struct RecoveredDiagnosticTests {
                     default: _ = try engine.inspect(template: source, syntaxMode: .strict2)
                     }
                     Issue.record("Expected rejection: \(source)")
-                } catch LiquidError.syntax(let message, let line, let column) {
+                } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                     #expect(message == expected, "\(source), entry \(entry)")
                     #expect(line == 1 && column != nil, "\(source), entry \(entry)")
                 }
@@ -31,7 +31,7 @@ struct RecoveredDiagnosticTests {
                          "{% if x and x x == [0] %}{% endif %}", "{{ x extra }}"],
                         message: "Expected end_of_string but found id")
         do { _ = try LiquidTemplate("{{ x extra }}", syntaxMode: .strict); Issue.record("Expected rejection") }
-        catch LiquidError.syntax(let message, _, _) { #expect(message == "Unexpected token: identifier(extra)") }
+        catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message; #expect(message == "Unexpected token: identifier(extra)") }
         #expect(try await LiquidEngine().render(template: "{{ x extra }}", context: ["x": "value"], syntaxMode: .lax) == "value")
     }
 
@@ -52,7 +52,7 @@ struct RecoveredDiagnosticTests {
                         message: "[:end_of_string] is not a valid expression")
         for mode in [LiquidSyntaxMode.lax, .strict] {
             do { _ = try LiquidTemplate("{% if x == %}{% endif %}", syntaxMode: mode); Issue.record("Expected rejection") }
-            catch LiquidError.syntax(let message, _, _) { #expect(message == "Unexpected token: %}") }
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message; #expect(message == "Unexpected token: %}") }
         }
     }
     @Test func missingIdentifierRetainsExistingRejection() async throws {
@@ -64,7 +64,7 @@ struct RecoveredDiagnosticTests {
             "{{ x | x: x. }}", "{{ x | }}"], message: "Expected id but found end_of_string")
         for mode in [LiquidSyntaxMode.lax, .strict, .strict2] {
             do { _ = try LiquidTemplate("{{ x. }}", syntaxMode: mode); Issue.record("Expected rejection") }
-            catch LiquidError.syntax(let message, _, _) {
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message;
                 #expect(message == (mode == .strict2 ? "Expected id but found end_of_string" : "Unexpected token: }}"))
             }
         }
@@ -84,7 +84,7 @@ struct RecoveredDiagnosticTests {
                     default: _ = try engine.inspect(template: source, syntaxMode: .strict2)
                     }
                     Issue.record("Expected rejection: \(source)")
-                } catch LiquidError.syntax(let message, let line, let column) {
+                } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                     #expect(message.contains("Unexpected character"))
                     #expect(line == 1 && column != nil)
                 }
@@ -92,7 +92,7 @@ struct RecoveredDiagnosticTests {
         }
         for mode in [LiquidSyntaxMode.lax, .strict, .strict2] {
             do { _ = try LiquidTemplate("{{ 'unterminated }}", syntaxMode: mode); Issue.record("Expected rejection") }
-            catch LiquidError.syntax(let message, let line, let column) {
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                 if mode == .strict2 {
                     #expect(message == "Unexpected character ' in \"{{ 'unterminated }}\"")
                     #expect(line == 1 && column == 1)

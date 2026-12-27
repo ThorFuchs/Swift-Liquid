@@ -20,9 +20,9 @@ struct AssignmentAndEmptyOutputTests {
                         (" == ", "Unexpected character =")]
         for (mark, expected) in examples {
             do { _ = try LiquidTemplate("{% assign x" + mark + "= x %}", syntaxMode: .strict2); Issue.record("Expected rejection") }
-            catch LiquidError.syntax(let message, let line, _) { #expect(message == expected); #expect(line == 1) }
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line; #expect(message == expected); #expect(line == 1) }
         }
         do { _ = try LiquidTemplate("{% assign x = = %}", syntaxMode: .strict2); Issue.record("Expected rejection") }
-        catch LiquidError.syntax(let message, let line, _) { #expect(message == "Unexpected character ="); #expect(line == 1) }
+        catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line; #expect(message == "Unexpected character ="); #expect(line == 1) }
     }
 }
