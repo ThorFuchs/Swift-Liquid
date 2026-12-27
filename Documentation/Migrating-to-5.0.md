@@ -1,0 +1,23 @@
+# Migrating to 5.0 (draft)
+
+Swift-Liquid 5.0 removes deprecated API and opens types that grew in 4.x. Most
+changes can be made while still on 4.3: code that follows this guide builds with
+4.3 and 5.0. This guide is a draft and changes until 5.0.0 is released.
+
+| 4.x | 5.0 | Possible on 4.3 |
+| --- | --- | --- |
+| `renderWithDiagnostics`, `renderWithMetrics`, `renderLocatingFailures`, `renderWithDiagnosticsAndMetrics` and the deprecated `render` overloads | `renderReport(_:context:options:)`; each deprecation message names the options | yes |
+| `LiquidJSON(json:)` | `LiquidJSON(parsing:)` | yes |
+| `LiquidRenderResult`, `LiquidMeasuredRenderResult`, `LiquidDiagnostic` | `LiquidRenderReport`, with `diagnostics: [LiquidIssue]` and `metrics` | yes |
+| An exhaustive `switch` over a Liquid enum | add `@unknown default:`; 4.3 warns at each such switch | yes |
+| `catch LiquidError.syntax(let message, let line, let column)` and the other error types | read `error.liquidIssue` (code, phase, message, source, resource) | yes |
+| `throw LiquidFilterFailure(...)`, `throw LiquidHostFailure(...)` | unchanged; one new name for both, the old names stay as deprecated aliases | not needed |
+| A callback stored with an explicit closure type whose parameter is not `Sendable`, such as `@Sendable (LiquidTagCall) async throws -> String` | drop the type annotation | yes |
+| A filter or tag that passes `LiquidFilterContext` or `LiquidTagCall` to its own `async` function | mark that function `nonisolated(nonsending)`, or enable `NonisolatedNonsendingByDefault` | yes |
+| Swift-JSON 1.x in the same package graph | Swift-JSON 2 | yes |
+
+Packages that declare `.package(url: ..., from: "4.x")` never resolve 5.0 by
+themselves; they need a release that admits `"5.0.0"`.
+
+The breaking changes are tracked in the
+[5.0 milestone](https://github.com/ThorFuchs/Swift-Liquid/milestone/5).
