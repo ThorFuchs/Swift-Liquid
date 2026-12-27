@@ -16,6 +16,35 @@ from ci import ROOT, source_snapshot
 from maintenance_evidence import validate as validate_maintenance
 from compare_benchmarks import BASELINE, BASELINE_VERSION, COMMON_RECORD_COUNT, HARNESS_SHA256, MANIFEST_SHA256, index_records, comparisons
 
+# Releases the maintainer decided to publish without the two controlled timing lanes.
+# Each entry is a single, recorded decision for exactly one version; it is not a policy
+# for patch releases. Another version needs its own reviewed change here.
+BENCHMARK_WAIVERS = {
+    '4.2.1': 'Thorsten Fuchs, 2026-12-27: patch release of the layouts output-origins fix (#142) '
+             'published without controlled timing runs',
+}
+TIMING_LANES = ['performance', 'matched-performance']
+WAIVER_NOTE = ('\nNo controlled timing lanes ran for this release (maintainer decision recorded in '
+               '`benchmark-waiver.json`); the qualification archive contains no performance measurements '
+               'or benchmark review for it.\n')
+
+
+def benchmark_waiver(version, requested, evidence):
+    """Return the recorded waiver for `version`, or None when the release is timed as usual."""
+    if not requested:
+        return None
+    decision = BENCHMARK_WAIVERS.get(version)
+    if decision is None:
+        raise RuntimeError(f'No recorded benchmark waiver for {version}; run both timing lanes')
+    stale = [name for name in ['liquid-performance', 'liquid-matched-performance', 'benchmark-review.json',
+                               'benchmark-request.json', 'benchmark-github-run.json', 'confirmatory-benchmark']
+             if (evidence / name).exists()]
+    if stale:
+        raise RuntimeError('A waived release must not carry timing evidence: ' + ', '.join(stale))
+    record = {'version': version, 'timingLanes': 'not-run', 'decision': decision}
+    (evidence / 'benchmark-waiver.json').write_text(json.dumps(record, indent=2) + '\n')
+    return record
+
 
 def validate_dependency_benchmarks(result):
     if result.get('schemaVersion') != 1 or result.get('operation') != 'dependency-inspection':
@@ -40,55 +69,7 @@ def validate_dependency_benchmarks(result):
             raise RuntimeError('Dependency benchmark summary differs from samples')
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--version', required=True)
-    parser.add_argument('--evidence', type=Path, required=True)
-    parser.add_argument('--run-url', required=True)
-    args = parser.parse_args()
-    if not re.fullmatch(r'\d+\.\d+\.\d+', args.version):
-        raise RuntimeError('Expected a stable semantic version')
-    if not re.fullmatch(r'https://github.com/ThorFuchs/Swift-Liquid/actions/runs/\d+', args.run_url):
-        raise RuntimeError('Expected this repository\'s qualification run URL')
-    if subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT).strip():
-        raise RuntimeError('Release packaging requires a clean candidate')
-    commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
-    tree = subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], cwd=ROOT, text=True).strip()
-    evidence = args.evidence.resolve()
-    run = json.loads((evidence / 'github-run.json').read_text())
-    if run['status'] != 'completed' or run['conclusion'] != 'success' or run['headSha'] != commit or run['url'] != args.run_url:
-        raise RuntimeError('GitHub run does not qualify this candidate commit')
-    expected_sources = source_snapshot()
-    lanes = ['native', 'safety', 'reference', 'platforms', 'docs', 'performance', 'matched-performance', 'archive', 'installation']
-    for lane in lanes:
-        receipt = json.loads((evidence / ('liquid-' + lane) / 'receipt.json').read_text())
-        if receipt['status'] != 'passed' or receipt['sources'] != expected_sources:
-            raise RuntimeError(f'{lane} is failed or does not match the candidate source inventory')
-    validate_dependency_benchmarks(json.loads((evidence / 'liquid-performance/dependencies.json').read_text()))
-    validate_maintenance(json.loads((evidence / 'liquid-performance/maintenance.json').read_text()))
-    archive_root = evidence / 'liquid-archive'
-    archive_receipt = json.loads((archive_root / 'archive.json').read_text())
-    if not archive_receipt['byteIdenticalRepeatedSourceArchives'] or archive_receipt['cleanNativeQualification'] != 'passed':
-        raise RuntimeError('Source archive was not reproducible and cleanly rebuilt')
-    inventory = subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT).split(b'\0')
-    if sorted(archive_receipt['inventory']) != sorted(p.decode() for p in inventory if p):
-        raise RuntimeError('Source archive inventory differs from the candidate')
-    if set(archive_receipt['assets']) != {'Swift-Liquid-source.tar.gz', 'Liquid.doccarchive.tar.gz'}:
-        raise RuntimeError('Unexpected release asset inventory')
-    for name, digest in archive_receipt['assets'].items():
-        if hashlib.sha256((archive_root / name).read_bytes()).hexdigest() != digest:
-            raise RuntimeError(f'Asset checksum mismatch: {name}')
-    with tarfile.open(archive_root / 'Swift-Liquid-source.tar.gz') as archive:
-        seen = set()
-        for member in archive.getmembers():
-            if member.issym() or member.islnk() or Path(member.name).is_absolute() or '..' in Path(member.name).parts:
-                raise RuntimeError('Unsafe source archive entry')
-            if member.isfile():
-                if member.name in seen or archive.extractfile(member).read() != (ROOT / member.name).read_bytes():
-                    raise RuntimeError(f'Source archive differs: {member.name}')
-                seen.add(member.name)
-        if seen != set(archive_receipt['inventory']):
-            raise RuntimeError('Missing source archive files')
+def validate_timing(evidence, archive_receipt):
     matched_root = evidence / 'liquid-matched-performance'
     comparison_bytes = (matched_root / 'comparison.json').read_bytes()
     matched = json.loads(comparison_bytes)
@@ -129,6 +110,66 @@ def main():
             or sorted(review['reviewedCompatibilityVarianceFlags']) != sorted(matched['varianceReviewRequired'])
             or sorted(review['reviewedMetricsVarianceFlags']) != sorted(metrics['varianceReviewRequired'])):
         raise RuntimeError('Benchmark review is missing, incomplete or belongs to different measurements')
+    return matched, metrics
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--version', required=True)
+    parser.add_argument('--evidence', type=Path, required=True)
+    parser.add_argument('--run-url', required=True)
+    parser.add_argument('--benchmark-waiver', action='store_true',
+                        help='package a release listed in BENCHMARK_WAIVERS without timing evidence')
+    args = parser.parse_args()
+    if not re.fullmatch(r'\d+\.\d+\.\d+', args.version):
+        raise RuntimeError('Expected a stable semantic version')
+    if not re.fullmatch(r'https://github.com/ThorFuchs/Swift-Liquid/actions/runs/\d+', args.run_url):
+        raise RuntimeError('Expected this repository\'s qualification run URL')
+    if subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT).strip():
+        raise RuntimeError('Release packaging requires a clean candidate')
+    commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+    tree = subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], cwd=ROOT, text=True).strip()
+    evidence = args.evidence.resolve()
+    run = json.loads((evidence / 'github-run.json').read_text())
+    if run['status'] != 'completed' or run['conclusion'] != 'success' or run['headSha'] != commit or run['url'] != args.run_url:
+        raise RuntimeError('GitHub run does not qualify this candidate commit')
+    expected_sources = source_snapshot()
+    waiver = benchmark_waiver(args.version, args.benchmark_waiver, evidence)
+    lanes = ['native', 'safety', 'reference', 'platforms', 'docs', 'performance', 'matched-performance', 'archive', 'installation']
+    if waiver:
+        lanes = [lane for lane in lanes if lane not in TIMING_LANES]
+    for lane in lanes:
+        receipt = json.loads((evidence / ('liquid-' + lane) / 'receipt.json').read_text())
+        if receipt['status'] != 'passed' or receipt['sources'] != expected_sources:
+            raise RuntimeError(f'{lane} is failed or does not match the candidate source inventory')
+    if not waiver:
+        validate_dependency_benchmarks(json.loads((evidence / 'liquid-performance/dependencies.json').read_text()))
+        validate_maintenance(json.loads((evidence / 'liquid-performance/maintenance.json').read_text()))
+    archive_root = evidence / 'liquid-archive'
+    archive_receipt = json.loads((archive_root / 'archive.json').read_text())
+    if not archive_receipt['byteIdenticalRepeatedSourceArchives'] or archive_receipt['cleanNativeQualification'] != 'passed':
+        raise RuntimeError('Source archive was not reproducible and cleanly rebuilt')
+    inventory = subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT).split(b'\0')
+    if sorted(archive_receipt['inventory']) != sorted(p.decode() for p in inventory if p):
+        raise RuntimeError('Source archive inventory differs from the candidate')
+    if set(archive_receipt['assets']) != {'Swift-Liquid-source.tar.gz', 'Liquid.doccarchive.tar.gz'}:
+        raise RuntimeError('Unexpected release asset inventory')
+    for name, digest in archive_receipt['assets'].items():
+        if hashlib.sha256((archive_root / name).read_bytes()).hexdigest() != digest:
+            raise RuntimeError(f'Asset checksum mismatch: {name}')
+    with tarfile.open(archive_root / 'Swift-Liquid-source.tar.gz') as archive:
+        seen = set()
+        for member in archive.getmembers():
+            if member.issym() or member.islnk() or Path(member.name).is_absolute() or '..' in Path(member.name).parts:
+                raise RuntimeError('Unsafe source archive entry')
+            if member.isfile():
+                if member.name in seen or archive.extractfile(member).read() != (ROOT / member.name).read_bytes():
+                    raise RuntimeError(f'Source archive differs: {member.name}')
+                seen.add(member.name)
+        if seen != set(archive_receipt['inventory']):
+            raise RuntimeError('Missing source archive files')
+    if not waiver:
+        matched, metrics = validate_timing(evidence, archive_receipt)
     output = ROOT / 'Artifacts/release' / args.version
     output.mkdir(parents=True, exist_ok=True)
     assets = {}
@@ -152,12 +193,18 @@ def main():
     (output / 'SHA256SUMS').write_text(''.join(f'{digest}  {name}\n' for name, digest in sorted(assets.items())))
     notes = (ROOT / 'Documentation/Releases' / (args.version + '.md')).read_text()
     notes = re.sub(r'\]\((\.\./[^)]+)\)', lambda match: '](https://github.com/ThorFuchs/Swift-Liquid/blob/' + commit + '/' + posixpath.normpath('Documentation/Releases/' + match.group(1)) + ')', notes)
+    if waiver:
+        notes += WAIVER_NOTE
     notes += f'\nQualification: candidate `{commit}`, source tree `{tree}`, tested as `{archive_receipt["candidateCommit"]}`. [Exact-source CI evidence]({args.run_url}).\n'
     (output / 'release-notes.md').write_text(notes)
     manifest = {'version': args.version, 'status': 'prepared-unpublished', 'candidateCommit': commit,
                 'qualifiedCommit': archive_receipt['candidateCommit'], 'sourceTree': tree, 'runURL': args.run_url,
-                'passedLanes': lanes, 'benchmarkReviewStatus': 'reviewed',
-                'benchmarkReviewRequired': matched['reviewRequired'], 'metricsReviewRequired': metrics['reviewRequired'], 'assets': assets}
+                'passedLanes': lanes, 'assets': assets}
+    if waiver:
+        manifest |= {'benchmarkReviewStatus': 'waived', 'timingLanes': 'not-run', 'benchmarkWaiver': waiver['decision']}
+    else:
+        manifest |= {'benchmarkReviewStatus': 'reviewed', 'benchmarkReviewRequired': matched['reviewRequired'],
+                     'metricsReviewRequired': metrics['reviewRequired']}
     (output / 'release.json').write_text(json.dumps(manifest, indent=2) + '\n')
     print(json.dumps(manifest, indent=2))
 

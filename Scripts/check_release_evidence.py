@@ -4,7 +4,10 @@
 import copy
 import unittest
 from compare_benchmarks import index_records, comparisons, distribution
-from prepare_release import validate_dependency_benchmarks
+from prepare_release import validate_dependency_benchmarks, benchmark_waiver, BENCHMARK_WAIVERS
+import json
+import tempfile
+from pathlib import Path
 from maintenance_evidence import validate as validate_maintenance, SOURCES, OUTPUTS, UNITS, PARTIAL, POLICIES, checksum
 
 
@@ -170,6 +173,27 @@ class MaintenanceEvidenceTests(unittest.TestCase):
             elif change == 'interval': records[1]['releaseToCompletionNanoseconds'] = [100] * 25
             else: records[0]['cancelToCompletionNanoseconds'][0] = 0
             with self.subTest(change=change), self.assertRaises(RuntimeError): validate_maintenance(result)
+
+
+class BenchmarkWaiverTests(unittest.TestCase):
+    def test_waiver_needs_request_recorded_version_and_no_timing_evidence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = Path(directory)
+            self.assertIsNone(benchmark_waiver('4.2.1', False, evidence))
+            self.assertFalse((evidence / 'benchmark-waiver.json').exists())
+            for version in ['4.2.2', '4.3.0', '5.0.0']:
+                with self.subTest(version=version), self.assertRaises(RuntimeError):
+                    benchmark_waiver(version, True, evidence)
+            for stale in ['liquid-performance', 'liquid-matched-performance', 'benchmark-review.json']:
+                path = evidence / stale
+                path.mkdir() if stale.startswith('liquid-') else path.write_text('{}')
+                with self.subTest(stale=stale), self.assertRaises(RuntimeError):
+                    benchmark_waiver('4.2.1', True, evidence)
+                path.rmdir() if stale.startswith('liquid-') else path.unlink()
+            record = benchmark_waiver('4.2.1', True, evidence)
+            self.assertEqual(record['timingLanes'], 'not-run')
+            self.assertEqual(json.loads((evidence / 'benchmark-waiver.json').read_text())['decision'], BENCHMARK_WAIVERS['4.2.1'])
+            self.assertEqual(set(BENCHMARK_WAIVERS), {'4.2.1'})
 
 
 if __name__ == '__main__':
