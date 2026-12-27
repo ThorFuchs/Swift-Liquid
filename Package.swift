@@ -30,18 +30,18 @@ let package = Package(
             // Typed templates (#110, maintainer decision 2026-12-26): named-type schemas are
             // compiled, navigated and validated with Swift-JSON's JSON Schema product.
             .product(name: "JSONSchema", package: "swift-json")
-        ]),
+        ], swiftSettings: [.enableUpcomingFeature("NonisolatedNonsendingByDefault")]),
         .executableTarget(name: "LiquidCLI", dependencies: [
             "Liquid", .product(name: "JSON", package: "swift-json")
-        ]),
+        ], swiftSettings: [.enableUpcomingFeature("NonisolatedNonsendingByDefault")]),
         .plugin(name: "LiquidContractCheck", capability: .buildTool(), dependencies: ["LiquidCLI"]),
         .target(name: "LiquidJekyll", dependencies: [
             "Liquid",
             .product(name: "SwiftGFM", package: "swift-gfm", condition: .when(traits: ["Jekyll"])),
             .product(name: "SwiftHighlight", package: "swift-highlight", condition: .when(traits: ["Jekyll"]))
-        ]),
-        .testTarget(name: "LiquidJekyllTests", dependencies: ["LiquidJekyll"], resources: [.copy("Fixtures")]),
-        .testTarget(name: "LiquidTests", dependencies: ["Liquid", "LiquidCLI", .product(name: "JSON", package: "swift-json")], resources: [.copy("Fixtures")])
+        ], swiftSettings: [.enableUpcomingFeature("NonisolatedNonsendingByDefault")]),
+        .testTarget(name: "LiquidJekyllTests", dependencies: ["LiquidJekyll"], resources: [.copy("Fixtures")], swiftSettings: [.enableUpcomingFeature("NonisolatedNonsendingByDefault")]),
+        .testTarget(name: "LiquidTests", dependencies: ["Liquid", "LiquidCLI", .product(name: "JSON", package: "swift-json")], resources: [.copy("Fixtures")], swiftSettings: [.enableUpcomingFeature("NonisolatedNonsendingByDefault")])
     ],
     swiftLanguageModes: [.v6]
 )

@@ -2,6 +2,15 @@
 
 ## Unreleased (5.0)
 
+- Breaking (#101): filter, tag, host and template-source callbacks are
+  `nonisolated(nonsending)` (SE-0461), and the Swift-Liquid targets build with
+  `NonisolatedNonsendingByDefault`. Callbacks no longer hop to the global executor.
+  Closures and `@concurrent` functions still convert; a stored `@Sendable` closure
+  whose parameter is not Sendable, or a client helper that receives the filter context,
+  needs `nonisolated(nonsending)`. See [Custom filters](Documentation/CustomFilters.md).
+  The five changed 4.0.0 initializers are recorded in
+  `Documentation/PublicAPI-5.0-Removals.json`.
+
 - Breaking (#98): 26 public enums that will gain cases are marked with SE-0487
   `@nonexhaustive`, among them `LiquidDiagnosticCode`, `LiquidSyntaxMode`,
   `LiquidResource`, `LiquidOperationPhase`, `LiquidSourceID`, `LiquidComposition`,

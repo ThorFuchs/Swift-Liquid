@@ -69,7 +69,7 @@ public final class LiquidFilterContext {
     /// - Returns: The value, or `.null` when nothing is there.
     /// - Throws: `LiquidFilterFailure` for a dynamic step; limit and
     ///   cancellation errors.
-    public func value(at path: LiquidFieldPath) async throws -> LiquidValue {
+    nonisolated(nonsending) public func value(at path: LiquidFieldPath) async throws -> LiquidValue {
         let renderer = try activeRenderer()
         var expression = LiquidExpression.variable(InlineString(path.root))
         for step in path.steps {
@@ -86,7 +86,7 @@ public final class LiquidFilterContext {
     /// - Parameter path: The root name followed by object keys.
     /// - Returns: The value, or `.null` when nothing is there.
     /// - Throws: `LiquidFilterFailure` for an empty path; limit and cancellation errors.
-    public func value(at path: [String]) async throws -> LiquidValue {
+    nonisolated(nonsending) public func value(at path: [String]) async throws -> LiquidValue {
         guard let root = path.first else { throw LiquidFilterFailure("cannot read an empty path") }
         return try await value(at: LiquidFieldPath(root, steps: path.dropFirst().map { .key($0) }))
     }
@@ -119,7 +119,7 @@ public final class LiquidFilterContext {
     ///   - binding: Extra variables, such as the current item.
     /// - Returns: The value; `.bool` for a condition.
     /// - Throws: Rendering, limit and cancellation errors.
-    public func evaluate(_ expression: LiquidPreparedExpression, binding: LiquidObject = [:]) async throws -> LiquidValue {
+    nonisolated(nonsending) public func evaluate(_ expression: LiquidPreparedExpression, binding: LiquidObject = [:]) async throws -> LiquidValue {
         let renderer = try activeRenderer()
         return try await renderer.evaluateForFilterContext(expression.expression, binding: binding,
                                                             condition: expression.isCondition)

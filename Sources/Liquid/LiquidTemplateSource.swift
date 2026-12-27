@@ -13,7 +13,7 @@ public protocol LiquidTemplateSource: Sendable {
     /// - Parameter name: The exact requested name, such as `"home"` or `"partials/card.liquid"`.
     /// - Returns: The source text, or nil when the source has no template with this name.
     /// - Throws: Any host error; the cache passes it on unchanged and caches nothing.
-    func source(named name: String) async throws -> String?
+    nonisolated(nonsending) func source(named name: String) async throws -> String?
 }
 
 /// A template source backed by a dictionary, for tests, previews and bundled templates.

@@ -10,7 +10,7 @@ public struct LiquidFilter: Sendable {
     /// The exact, case-sensitive name used in a template's filter pipeline.
     public let name: String
     /// The callback; the context is nil unless `usesContext` is true.
-    internal let resolve: @Sendable (LiquidValue, [LiquidValue], LiquidObject, LiquidFilterContext?) async throws -> LiquidFilterResult
+    internal let resolve: nonisolated(nonsending) @Sendable (LiquidValue, [LiquidValue], LiquidObject, LiquidFilterContext?) async throws -> LiquidFilterResult
     /// True for filters created with a context callback; only they get one.
     internal let usesContext: Bool
     /// How the result relates to its inputs when the filter itself declares nothing.
@@ -24,7 +24,7 @@ public struct LiquidFilter: Sendable {
     ///   - body: Input, positional arguments, and named arguments in source order.
     ///     Throw `LiquidFilterFailure` for an explicitly recoverable filter failure.
     public init(_ name: String,
-                body: @escaping @Sendable (LiquidValue, [LiquidValue], LiquidObject) async throws -> LiquidValue) {
+                body: nonisolated(nonsending) @escaping @Sendable (LiquidValue, [LiquidValue], LiquidObject) async throws -> LiquidValue) {
         self.init(name, origin: .unknown, body: body)
     }
 
@@ -36,7 +36,7 @@ public struct LiquidFilter: Sendable {
     ///   - body: Input, positional arguments, and named arguments in source order.
     ///     Throw `LiquidFilterFailure` for an explicitly recoverable filter failure.
     public init(_ name: String, origin: LiquidFilterOriginBehavior,
-                body: @escaping @Sendable (LiquidValue, [LiquidValue], LiquidObject) async throws -> LiquidValue) {
+                body: nonisolated(nonsending) @escaping @Sendable (LiquidValue, [LiquidValue], LiquidObject) async throws -> LiquidValue) {
         self.name = name
         self.resolve = { input, positional, named, _ in LiquidFilterResult(try await body(input, positional, named)) }
         self.usesContext = false
@@ -56,7 +56,7 @@ public struct LiquidFilter: Sendable {
     ///   - body: Input, typed arguments and the context of this call.
     ///     Throw `LiquidFilterFailure` for an explicitly recoverable filter failure.
     public init(contextual name: String, origin: LiquidFilterOriginBehavior = .unknown,
-                body: @escaping @Sendable (LiquidValue, LiquidFilterArguments, LiquidFilterContext) async throws -> LiquidValue) {
+                body: nonisolated(nonsending) @escaping @Sendable (LiquidValue, LiquidFilterArguments, LiquidFilterContext) async throws -> LiquidValue) {
         self.name = name
         self.resolve = { input, positional, named, context in
             guard let context else { throw LiquidError.rendering("Internal error: filter context missing") }
@@ -75,7 +75,7 @@ public struct LiquidFilter: Sendable {
     ///     order; returns the value and its origin. Throw `LiquidFilterFailure`
     ///     for an explicitly recoverable filter failure.
     public static func resolving(_ name: String,
-                                 body: @escaping @Sendable (LiquidValue, [LiquidValue], LiquidObject) async throws -> LiquidFilterResult) -> LiquidFilter {
+                                 body: nonisolated(nonsending) @escaping @Sendable (LiquidValue, [LiquidValue], LiquidObject) async throws -> LiquidFilterResult) -> LiquidFilter {
         LiquidFilter(name: name, usesContext: false) { input, positional, named, _ in try await body(input, positional, named) }
     }
 
@@ -87,7 +87,7 @@ public struct LiquidFilter: Sendable {
     ///     the value and its origin. Throw `LiquidFilterFailure` for an
     ///     explicitly recoverable filter failure.
     public static func resolving(contextual name: String,
-                                 body: @escaping @Sendable (LiquidValue, LiquidFilterArguments, LiquidFilterContext) async throws -> LiquidFilterResult) -> LiquidFilter {
+                                 body: nonisolated(nonsending) @escaping @Sendable (LiquidValue, LiquidFilterArguments, LiquidFilterContext) async throws -> LiquidFilterResult) -> LiquidFilter {
         LiquidFilter(name: name, usesContext: true) { input, positional, named, context in
             guard let context else { throw LiquidError.rendering("Internal error: filter context missing") }
             return try await body(input, LiquidFilterArguments(positional, named: named), context)
@@ -95,7 +95,7 @@ public struct LiquidFilter: Sendable {
     }
 
     private init(name: String, usesContext: Bool,
-                 resolve: @escaping @Sendable (LiquidValue, [LiquidValue], LiquidObject, LiquidFilterContext?) async throws -> LiquidFilterResult) {
+                 resolve: nonisolated(nonsending) @escaping @Sendable (LiquidValue, [LiquidValue], LiquidObject, LiquidFilterContext?) async throws -> LiquidFilterResult) {
         self.name = name
         self.resolve = resolve
         self.usesContext = usesContext

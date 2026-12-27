@@ -7,13 +7,13 @@
 public struct LiquidHostProperty: Sendable {
     /// The exact Unicode-scalar spelling of the property name.
     public let name: String
-    internal let body: @Sendable () async throws -> LiquidValue
+    internal let body: nonisolated(nonsending) @Sendable () async throws -> LiquidValue
 
     /// Creates a property. Duplicate names are rejected when rendering begins.
     /// - Parameters:
     ///   - name: An explicitly exposed property name.
     ///   - body: Computes one admitted Liquid value for this access.
-    public init(_ name: String, body: @escaping @Sendable () async throws -> LiquidValue) {
+    public init(_ name: String, body: nonisolated(nonsending) @escaping @Sendable () async throws -> LiquidValue) {
         self.name = name
         self.body = body
     }
@@ -27,13 +27,13 @@ public struct LiquidHostProperty: Sendable {
 public struct LiquidHostDynamicProperty: Sendable {
     /// Nonempty exact UTF-8 prefix of the exposed property family.
     public let prefix: String
-    internal let body: @Sendable (String) async throws -> LiquidValue?
+    internal let body: nonisolated(nonsending) @Sendable (String) async throws -> LiquidValue?
 
     /// Creates a dynamic property family. Duplicate or empty prefixes fail admission.
     /// - Parameters:
     ///   - prefix: Exact nonempty prefix admitted by the host.
     ///   - body: Computes a value for one matching property key.
-    public init(prefix: String, body: @escaping @Sendable (String) async throws -> LiquidValue?) {
+    public init(prefix: String, body: nonisolated(nonsending) @escaping @Sendable (String) async throws -> LiquidValue?) {
         self.prefix = prefix
         self.body = body
     }
@@ -54,11 +54,11 @@ public enum LiquidHostIndexKey: Sendable, Equatable {
 /// The handler is trusted application code and must enforce its own exposure
 /// policy. All string and integer keys, and the `other` category, can reach it.
 public struct LiquidHostIndexer: Sendable {
-    internal let body: @Sendable (LiquidHostIndexKey) async throws -> LiquidValue?
+    internal let body: nonisolated(nonsending) @Sendable (LiquidHostIndexKey) async throws -> LiquidValue?
 
     /// Creates an indexer. Return nil for a missing value or `.null` for Liquid null.
     /// - Parameter body: Computes one admitted value for the typed key.
-    public init(_ body: @escaping @Sendable (LiquidHostIndexKey) async throws -> LiquidValue?) {
+    public init(_ body: nonisolated(nonsending) @escaping @Sendable (LiquidHostIndexKey) async throws -> LiquidValue?) {
         self.body = body
     }
 }
@@ -81,13 +81,13 @@ public struct LiquidHostFailure: Error, Sendable, Equatable, CustomStringConvert
 public struct LiquidHostNodeProperty: Sendable {
     /// The exact property name; validated when the node is admitted.
     public let name: String
-    internal let body: @Sendable () async throws -> LiquidHostNodeResult
+    internal let body: nonisolated(nonsending) @Sendable () async throws -> LiquidHostNodeResult
 
     /// Creates an asynchronous operation returning a value, node, self or missing.
     /// - Parameters:
     ///   - name: Exact property name, checked when the node is admitted.
     ///   - body: Trusted asynchronous operation invoked for that name.
-    public init(_ name: String, _ body: @escaping @Sendable () async throws -> LiquidHostNodeResult) {
+    public init(_ name: String, _ body: nonisolated(nonsending) @escaping @Sendable () async throws -> LiquidHostNodeResult) {
         self.name = name
         self.body = body
     }

@@ -180,6 +180,21 @@ Objects keep their key order, integers are written as integers and decimals in t
 shortest form (ADR-0003), and `indentation` (0 through 8 spaces) writes indented JSON.
 The filter takes no arguments.
 
+## Callback isolation (5.0)
+
+Since 5.0, filter, tag, host and template-source callbacks are
+`nonisolated(nonsending)` (SE-0461): they run on the caller's executor instead of
+hopping to the global concurrent executor. Closures written in place and
+`@concurrent` functions still convert. Two client patterns need a change:
+
+- A stored closure of type `@Sendable (LiquidFilterContext) async throws -> …`
+  (or another callback type with a non-Sendable parameter) no longer converts.
+  Declare the stored type as `nonisolated(nonsending) @Sendable (…) async throws -> …`.
+- Passing `LiquidFilterContext` or `LiquidTagCall` into your own plain `async`
+  helper reports "sending risks causing data races". Mark the helper
+  `nonisolated(nonsending)`, or enable the upcoming feature
+  `NonisolatedNonsendingByDefault` in your target, as Swift-Liquid does.
+
 ## Failures and cancellation
 
 Throw `LiquidFilterFailure(message)` for an application filter failure that may
