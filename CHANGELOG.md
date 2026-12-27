@@ -2,6 +2,10 @@
 
 ## Unreleased (5.0)
 
+- Breaking (#100): Swift-Liquid requires Swift-JSON 2 (`from: "2.0.0"`). The 4.x range
+  `1.14.0..<3.0.0` and its compatibility shims are gone, and so is the separate
+  `swift-json-2` CI lane, because every lane now resolves Swift-JSON 2.
+
 - Breaking (#97): the 22 render overloads deprecated in 4.1 are removed from the public
   API: `renderWithDiagnostics`, `renderWithMetrics`, `renderWithDiagnosticsAndMetrics`,
   `renderLocatingFailures`, and the `render` overloads taking `hostObjects:`,

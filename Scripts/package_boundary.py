@@ -128,7 +128,7 @@ def check_pins(resolved, own_revision=None, own_version=None, allow_jekyll=False
 
 
 def _self_test():
-    good = ('dependencies: [.package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.14.0")],\n'
+    good = ('dependencies: [.package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "2.0.0")],\n'
             '.target(name: "Liquid", dependencies: [.product(name: "JSON", package: "swift-json")])')
     assert check_manifest_source(good) == []
     second_package = good.replace('],\n', ', .package(url: "https://example.com/Other.git", from: "1.0.0")],\n', 1)
@@ -154,7 +154,7 @@ def _self_test():
     assert check_dumped_manifest(with_schema, True) == []
     other = {'pins': [{'identity': 'swift-collections', 'location': 'https://example.com/x.git', 'state': {}}]}
     assert check_pins(other)[0], 'A resolved second package must fail'
-    jekyll = ('dependencies: [.package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "1.14.0"),\n'
+    jekyll = ('dependencies: [.package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "2.0.0"),\n'
               '.package(url: "https://github.com/ThorFuchs/Swift-GFM.git", from: "1.4.0"),\n'
               '.package(url: "https://github.com/ThorFuchs/Swift-Highlight.git", from: "1.16.0")],\n'
               '.target(name: "Liquid", dependencies: [.product(name: "JSON", package: "swift-json")]),\n'

@@ -18,9 +18,8 @@ let package = Package(
         .trait(name: "Jekyll", description: "The LiquidJekyll profile with markdownify and highlighting.")
     ],
     dependencies: [
-        // ADR-0001: the only permitted package. 1.13.0 was the WP0 release (decision D1); 4.0.0 requires 1.14.0 with the parser performance work.
-        // 4.0.2 also admits Swift-JSON 2.x (maintainer decision 2026-12-20); CI tests both majors.
-        .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", "1.14.0"..<"3.0.0"),
+        // ADR-0001: the only core package. 4.0.2 admitted 1.14.0..<3.0.0; 5.0 requires Swift-JSON 2 (#100).
+        .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "2.0.0"),
         // ADR-0002: used by LiquidJekyll only, behind the Jekyll trait.
         .package(url: "https://github.com/ThorFuchs/Swift-GFM.git", from: "1.4.0"),
         .package(url: "https://github.com/ThorFuchs/Swift-Highlight.git", from: "1.16.0")
