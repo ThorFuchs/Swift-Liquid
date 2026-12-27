@@ -122,6 +122,8 @@ Custom tags must be known at parse time, so they cannot belong to the engine.
   that is off by default, after the hand-written API of 4.1 has settled. swift-syntax
   joins the dependency allow-list only under that trait. `LiquidJekyll` does not use
   the macros (#112). `#liquid` belongs to typed templates in 4.3.
+  Update 2026-12-26: 4.2 ships layouts and typed templates without the macros; the
+  `Macros` trait and `#liquid` follow in a later 4.x minor release.
 
 ## Order
 
