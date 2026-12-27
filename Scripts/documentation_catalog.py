@@ -116,8 +116,12 @@ def same_declaration(identifier, published, current):
     stored `LiquidLimits.nestingDepth` (which has observers) with explicit accessors.
     4.1 marks the async render entry points `@concurrent` (#91): without
     `NonisolatedNonsendingByDefault` they already ran on the concurrent executor, so the
-    attribute keeps source and behavior unchanged and only fixes it for the future default."""
+    attribute keeps source and behavior unchanged and only fixes it for the future default.
+    4.3 marks the open public enums `@nonexhaustive(warn)` (SE-0487, the 5.0 migration step
+    approved 2026-12-27): it only adds a warning to exhaustive switches in client packages."""
     if published == current:
+        return True
+    if current.startswith('@nonexhaustive(warn) ') and current[len('@nonexhaustive(warn) '):] == published:
         return True
     if current.startswith('@concurrent ') and ' async ' in current + ' ' and current[len('@concurrent '):] == published:
         return True

@@ -218,6 +218,12 @@ public struct LiquidIssue: Sendable {
     public let source: LiquidSourceLocation?
     /// Established resource identity, when applicable.
     public let resource: LiquidResource?
+    /// The RFC 6901 JSON Pointer of a rejected JSON input value, when known.
+    /// Set only by ``Swift/Error/liquidIssue`` for a JSON input error.
+    public internal(set) var jsonPointer: String? = nil
+    /// Bytes an output sink had received before a terminal failure; 0 otherwise.
+    /// Set only by ``Swift/Error/liquidIssue`` for a report failure.
+    public internal(set) var bytesWritten: Int = 0
 }
 
 /// A known terminal failure from the report API.
