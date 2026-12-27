@@ -104,25 +104,24 @@ struct SPBudget {
 }
 
 struct SPSourceBuffer: Sendable {
-    private struct Line: Sendable {
-        let offset: Int
-        let scalars: Int
-    }
-
     // Immutable shared storage: a buffer is copied into every reader, span
     // owner and assembly; one reference keeps each copy to a single retain.
     private final class Storage: Sendable {
         let identity: SPSourceIdentity
         let text: String
         let bytes: [UInt8]
-        let lines: [Line]
+        // Start offset and scalars before it, for each line, in order.
+        let lineOffsets: [Int]
+        let lineScalars: [Int]
         let blockScalars: [Int]
 
-        init(identity: SPSourceIdentity, text: String, bytes: [UInt8], lines: [Line], blockScalars: [Int]) {
+        init(identity: SPSourceIdentity, text: String, bytes: [UInt8],
+             lineOffsets: [Int], lineScalars: [Int], blockScalars: [Int]) {
             self.identity = identity
             self.text = text
             self.bytes = bytes
-            self.lines = lines
+            self.lineOffsets = lineOffsets
+            self.lineScalars = lineScalars
             self.blockScalars = blockScalars
         }
     }
@@ -131,7 +130,6 @@ struct SPSourceBuffer: Sendable {
     var identity: SPSourceIdentity { storage.identity }
     var text: String { storage.text }
     var bytes: [UInt8] { storage.bytes }
-    private var lines: [Line] { storage.lines }
     private var blockScalars: [Int] { storage.blockScalars }
 
     init(_ text: String, name: String, budget: inout SPBudget) throws {
@@ -139,7 +137,8 @@ struct SPSourceBuffer: Sendable {
         let byteCount = text.utf8.count
         var bytes: [UInt8] = []
         bytes.reserveCapacity(byteCount)
-        var lines = [Line(offset: 0, scalars: 0)]
+        var lineOffsets = [0]
+        var lineScalars = [0]
         var blocks = [0]
         var scalars = 0
         var charged = 0
@@ -152,10 +151,11 @@ struct SPSourceBuffer: Sendable {
             charged -= 1
             bytes.append(byte)
             if (byte & 0xC0) != 0x80 { scalars += 1 }
-            if byte == 10 { lines.append(Line(offset: bytes.count, scalars: scalars)) }
+            if byte == 10 { lineOffsets.append(bytes.count); lineScalars.append(scalars) }
             if bytes.count % 256 == 0 { blocks.append(scalars) }
         }
-        storage = Storage(identity: identity, text: text, bytes: bytes, lines: lines, blockScalars: blocks)
+        storage = Storage(identity: identity, text: text, bytes: bytes,
+                          lineOffsets: lineOffsets, lineScalars: lineScalars, blockScalars: blocks)
     }
 
     // Constructed only from the same-file original-source cursor's indexed result.
@@ -164,21 +164,21 @@ struct SPSourceBuffer: Sendable {
                      budget: inout SPBudget) throws {
         guard lineOffsets.count == lineScalars.count, !lineOffsets.isEmpty,
               lineOffsets[0] == 0, lineScalars[0] == 0 else { throw SPFailure.invalidOwnership }
-        var indexedLines: [Line] = []
-        indexedLines.reserveCapacity(lineOffsets.count)
-        for index in lineOffsets.indices {
-            try budget.step(.validation)
-            indexedLines.append(Line(offset: lineOffsets[index], scalars: lineScalars[index]))
-        }
-        storage = Storage(identity: identity, text: fusedText, bytes: bytes, lines: indexedLines,
-                          blockScalars: blockScalars)
+        // Each indexed line is still charged; the arrays are shared, not copied.
+        for _ in lineOffsets.indices { try budget.step(.validation) }
+        storage = Storage(identity: identity, text: fusedText, bytes: bytes, lineOffsets: lineOffsets,
+                          lineScalars: lineScalars, blockScalars: blockScalars)
     }
 
     func span(_ lower: Int, _ upper: Int) -> SPSourceSpan? {
-        guard lower >= 0, upper >= lower, upper <= bytes.count,
-              boundary(lower), boundary(upper) else { return nil }
+        guard isSpan(lower, upper) else { return nil }
         return SPSourceSpan(start: SPSourceIndex(identity: identity, offset: lower),
                             end: SPSourceIndex(identity: identity, offset: upper))
+    }
+
+    // Whether span(lower, upper) exists, without building it.
+    func isSpan(_ lower: Int, _ upper: Int) -> Bool {
+        lower >= 0 && upper >= lower && upper <= bytes.count && boundary(lower) && boundary(upper)
     }
 
     private func boundary(_ offset: Int) -> Bool {
@@ -192,10 +192,11 @@ struct SPSourceBuffer: Sendable {
 
     func line(at offset: Int) -> Int {
         var lower = 0
-        var upper = lines.count
+        let lineOffsets = storage.lineOffsets
+        var upper = lineOffsets.count
         while lower < upper {
             let middle = lower + (upper - lower) / 2
-            if lines[middle].offset <= offset { lower = middle + 1 } else { upper = middle }
+            if lineOffsets[middle] <= offset { lower = middle + 1 } else { upper = middle }
         }
         return lower
     }
@@ -205,7 +206,7 @@ struct SPSourceBuffer: Sendable {
         let count = bytes[(block * 256)..<offset].reduce(blockScalars[block]) { count, byte in
             count + ((byte & 0xC0) == 0x80 ? 0 : 1)
         }
-        return 1 + count - lines[line(at: offset) - 1].scalars
+        return 1 + count - storage.lineScalars[line(at: offset) - 1]
     }
 
     func value(_ range: Range<Int>) -> InlineString {
@@ -304,22 +305,41 @@ struct SONativeCursor {
     }
 
     // Called after the initial marker charge for a known ordinary byte.
-    // Each byte and following marker test keeps the original charge order.
     mutating func advanceOrdinaryRun() throws {
         guard position < bytes.count else { throw SPFailure.invalidOwnership }
-        while true {
+        // Find the run's end first: the next `{{` or `{%` opener, or the end
+        // of the source. The run always takes at least its first byte.
+        let count = bytes.count
+        var end = position + 1
+        while end < count {
+            if bytes[end] == 123 && end + 1 < count {
+                let next = bytes[end + 1]
+                if next == 123 || next == 37 { break }
+            }
+            end += 1
+        }
+        // The same work as charging byte by byte: one framing unit per byte
+        // and one marker test per byte that has a successor. Charged in
+        // bounded chunks: the run fails on the limit exactly when the
+        // byte-by-byte charges would have, with the same error.
+        let length = end - position
+        try charge(.framing, length)
+        try charge(.markers, end < count ? length : length - 1)
+        while position < end {
             let byte = bytes[position]
-            try budget.step(.framing)
             position += 1
             if (byte & 0xC0) != 0x80 { scalars += 1 }
             if byte == 10 { lineOffsets.append(position); lineScalars.append(scalars) }
             if position.isMultiple(of: 256) { blockScalars.append(scalars) }
-            guard position < bytes.count else { return }
-            try budget.step(.markers)
-            if bytes[position] == 123 && position + 1 < bytes.count {
-                let next = bytes[position + 1]
-                if next == 123 || next == 37 { return }
-            }
+        }
+    }
+
+    private mutating func charge(_ phase: SPPhase, _ amount: Int) throws {
+        var left = amount
+        while left > 0 {
+            let chunk = min(256, left)
+            try budget.step(phase, by: chunk)
+            left -= chunk
         }
     }
 

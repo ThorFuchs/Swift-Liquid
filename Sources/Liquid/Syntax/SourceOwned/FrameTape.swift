@@ -1911,26 +1911,31 @@ struct SOFrameTape {
         }
         let source = try cursor.finish()
         // Indexed by parent frame + 1 (slot 0 is the root); same check as a
-        // dictionary keyed by parent with default 0, without hashing.
-        var siblingEnds = [Int](repeating: 0, count: events.count + 1)
-        for (index, event) in events.enumerated() {
-            try cursor.budget.step(.validation)
-            guard let full = source.span(event.complete.lowerBound, event.complete.upperBound) else {
-                throw SPFailure.invalidOwnership
+        // dictionary keyed by parent with default 0, without hashing. Small
+        // tapes keep it on the stack.
+        try withUnsafeTemporaryAllocation(of: Int.self, capacity: events.count + 1) { siblingEnds in
+            siblingEnds.initialize(repeating: 0)
+            for (index, event) in events.enumerated() {
+                try cursor.budget.step(.validation)
+                // Both extents lie on scalar boundaries of this source and
+                // the body lies within the complete frame.
+                guard source.isSpan(event.complete.lowerBound, event.complete.upperBound),
+                      source.isSpan(event.body.lowerBound, event.body.upperBound),
+                      event.complete.lowerBound <= event.body.lowerBound,
+                      event.body.upperBound <= event.complete.upperBound else {
+                    throw SPFailure.invalidOwnership
+                }
+                let parent = event.parent ?? -1
+                guard parent >= -1 else { throw SPFailure.invalidOwnership }
+                if parent >= 0 {
+                    guard parent < index else { throw SPFailure.invalidOwnership }
+                    let owner = events[parent].body
+                    guard owner.lowerBound <= event.complete.lowerBound,
+                          event.complete.upperBound <= owner.upperBound else { throw SPFailure.invalidOwnership }
+                }
+                guard siblingEnds[parent + 1] <= event.complete.lowerBound else { throw SPFailure.invalidOwnership }
+                siblingEnds[parent + 1] = event.complete.upperBound
             }
-            guard let body = source.span(event.body.lowerBound, event.body.upperBound), full.contains(body) else {
-                throw SPFailure.invalidOwnership
-            }
-            let parent = event.parent ?? -1
-            guard parent >= -1 else { throw SPFailure.invalidOwnership }
-            if parent >= 0 {
-                guard parent < index else { throw SPFailure.invalidOwnership }
-                let owner = events[parent].body
-                guard owner.lowerBound <= event.complete.lowerBound,
-                      event.complete.upperBound <= owner.upperBound else { throw SPFailure.invalidOwnership }
-            }
-            guard siblingEnds[parent + 1] <= event.complete.lowerBound else { throw SPFailure.invalidOwnership }
-            siblingEnds[parent + 1] = event.complete.upperBound
         }
         if let candidate = terminalQuoteCandidate {
             try cursor.budget.step(.validation)

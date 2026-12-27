@@ -349,20 +349,29 @@ enum SONativeASTValidation {
         var calledFilters: Set<ScalarKey> = []
         var nodes: [(ASTNode, Int)] = []
         var expressions: [(LiquidExpression, Int)] = []
-        // One allocation each for small templates; large ones grow as before.
-        nodes.reserveCapacity(16)
-        expressions.reserveCapacity(16)
-        nodes.append((ast, 0))
+        // The root is visited first without a stack entry. Each stack gets
+        // one allocation on its first entry for small templates (large ones
+        // grow as before); text-only templates never allocate either.
+        var root: (ASTNode, Int)? = (ast, 0)
         // Cancellation is polled every 64 items (and once at the end), as on
         // the synchronous render path, instead of per node and expression.
         var visited = 0
-        while let (node, depth) = nodes.popLast() {
+        while let (node, depth) = root.take() ?? nodes.popLast() {
             if visited & 63 == 0 { try Task.checkCancellation() }
             visited &+= 1
             guard depth < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
             try budget.step(.validation)
             func pushNode(_ child: ASTNode) throws {
                 try budget.step(.validation)
+                if depth + 1 < limits.nestingDepth, Self.isLeaf(child) {
+                    // A leaf has nothing to visit: charge its visit now, as
+                    // popping it would, instead of storing it on the stack.
+                    if visited & 63 == 0 { try Task.checkCancellation() }
+                    visited &+= 1
+                    try budget.step(.validation)
+                    return
+                }
+                if nodes.capacity == 0 { nodes.reserveCapacity(16) }
                 nodes.append((child, depth + 1))
             }
             func pushNodes(_ children: [ASTNode]) throws {
@@ -370,6 +379,7 @@ enum SONativeASTValidation {
             }
             func pushExpression(_ expression: LiquidExpression) throws {
                 try budget.step(.validation)
+                if expressions.capacity == 0 { expressions.reserveCapacity(16) }
                 expressions.append((expression, 0))
             }
 
@@ -473,6 +483,14 @@ enum SONativeASTValidation {
         }
         try Task.checkCancellation()
         return calledFilters
+    }
+
+    // Nodes without children or expressions: the walk only counts them.
+    private static func isLeaf(_ node: ASTNode) -> Bool {
+        switch node {
+        case .text, .increment, .decrement, .comment, .raw, .break, .continue: return true
+        default: return false
+        }
     }
 }
 
