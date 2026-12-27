@@ -130,8 +130,10 @@ Custom tags must be known at parse time, so they cannot belong to the engine.
 - Product `LiquidMacros` with `@LiquidFilter`, `@LiquidTag` and `@LiquidExtension`. The
   module and its compiler plugin `LiquidMacroPlugin` are empty without the `Macros` trait;
   every swift-syntax product carries `condition: .when(traits: ["Macros"])`. Checked with
-  SwiftPM 6.4.2 on Linux: without the trait neither the package nor a consumer that
-  imports `LiquidMacros` resolves swift-syntax. The allow-list (`Scripts/package_boundary.py`)
+  SwiftPM 6.4.2 on Linux and macOS: a consumer without the trait, even one that imports
+  `LiquidMacros`, does not resolve swift-syntax. The repository itself pins swift-syntax in
+  its `Package.resolved` like the Jekyll packages, so a clone checks it out, but builds it
+  only with the trait. The allow-list (`Scripts/package_boundary.py`)
   admits `SwiftSyntaxMacros` and `SwiftCompilerPlugin` for the plugin and
   `SwiftSyntaxMacrosGenericTestSupport` for `LiquidMacroTests`, under that trait only.
 - A function's signature is the definition: the first unlabeled parameter of a filter is
