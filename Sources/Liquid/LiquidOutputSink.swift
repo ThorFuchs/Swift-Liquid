@@ -46,8 +46,9 @@ internal struct RenderObservers {
     var origins: LiquidOriginRecording?
     var sink: (any LiquidOutputSink)?
     var reads: LiquidReadRecording?
+    var parts: LiquidPartRecording? = nil
 
-    var isEmpty: Bool { origins == nil && sink == nil && reads == nil }
+    var isEmpty: Bool { origins == nil && sink == nil && reads == nil && parts == nil }
     /// nil when nothing observes, so plain report renders keep the fast path.
     var active: RenderObservers? { isEmpty ? nil : self }
 }

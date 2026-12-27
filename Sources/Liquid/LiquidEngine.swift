@@ -608,10 +608,13 @@ public struct LiquidEngine: Sendable {
         renderer.setTemplateLoader(loader)
         renderer.filterSyntaxMode = syntaxMode
         renderer.filterProfile = profile
-        // Read sets reuse origin tracking to resolve loop variables to entries.
-        let recorder = (observers?.origins ?? observers?.reads.map { _ in LiquidOriginRecording() })
+        // Read sets reuse origin tracking to resolve loop variables to entries;
+        // parts reuse its partial call sites for their include stacks.
+        let recorder = (observers?.origins ?? (observers?.reads != nil || observers?.parts != nil ? LiquidOriginRecording() : nil))
             .map { OriginRecorder($0, reads: observers?.reads) }
         if let recorder { renderer.recordOrigins(recorder) }
+        let partRecorder = observers?.parts.map(PartRecorder.init)
+        renderer.partRecorder = partRecorder
         let sinkWriter = observers?.sink.map(SinkWriter.init)
         if let sinkWriter { renderer.sinkWriter = sinkWriter }
         var roots = context.entries.map { ($0.key, $0.value.runtimeValue) }
@@ -707,7 +710,8 @@ public struct LiquidEngine: Sendable {
                                            reportIssues: renderer.reportIssues), metrics)
             }
             let observed = ObservedRender(origins: observers.origins == nil ? nil : recorder?.finish(output: output),
-                                          reads: recorder?.readSet, outputByteCount: output.utf8.count)
+                                          reads: recorder?.readSet, parts: partRecorder?.parts,
+                                          outputByteCount: output.utf8.count)
             return (LiquidRenderResult(output: sinkWriter == nil ? output : "", diagnostics: renderer.diagnostics,
                                        reportIssues: renderer.reportIssues, observed: observed), metrics)
         } catch {
@@ -994,7 +998,8 @@ extension LiquidEngine {
     @concurrent public func renderReport(_ template: LiquidTemplate, context: LiquidObject = [:],
                              options: LiquidReportOptions = .init()) async throws -> LiquidRenderReport {
         try await renderReport(template, context: context, options: options,
-                               observers: RenderObservers(origins: options.recordOrigins, reads: options.recordReads).active)
+                               observers: RenderObservers(origins: options.recordOrigins, reads: options.recordReads,
+                                                          parts: options.recordParts).active)
     }
 
     /// Renders like ``renderReport(_:context:options:)`` and writes the output
@@ -1013,7 +1018,8 @@ extension LiquidEngine {
                              options: LiquidReportOptions = .init(),
                              into sink: some LiquidOutputSink) async throws -> LiquidRenderReport {
         try await renderReport(template, context: context, options: options,
-                               observers: RenderObservers(origins: options.recordOrigins, sink: sink, reads: options.recordReads).active)
+                               observers: RenderObservers(origins: options.recordOrigins, sink: sink, reads: options.recordReads,
+                                                          parts: options.recordParts).active)
     }
 
     private func renderReport(_ template: LiquidTemplate, context: LiquidObject,
@@ -1079,7 +1085,8 @@ extension LiquidEngine {
             try Task.checkCancellation()
             return LiquidRenderReport(output: execution.result.output, diagnostics: execution.result.reportIssues,
                                       metrics: execution.metrics, origins: execution.result.origins,
-                                      outputByteCount: execution.result.outputByteCount, reads: execution.result.reads)
+                                      outputByteCount: execution.result.outputByteCount, reads: execution.result.reads,
+                                      parts: execution.result.parts)
         } catch let parsing as ReportPartialSyntaxFailure {
             guard let issue = parsing.projectedIssue else { throw parsing.error }
             throw LiquidOperationFailure(issue: issue)

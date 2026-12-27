@@ -27,6 +27,8 @@ extension Renderer {
             }
             partialName = name
         } else if let nodes = tag.partialTemplate {
+            partBarrier += 1
+            defer { partBarrier -= 1 }
             partialName = try await renderNodeListFast(nodes)
         }
         let context = LiquidFilterContext(renderer: self, origins: nil)
@@ -57,6 +59,8 @@ extension Renderer {
 
     func renderCustomTagBody(_ body: [ASTNode]) async throws -> String {
         try budget.step()
+        partBarrier += 1
+        defer { partBarrier -= 1 }
         return try await renderNodeListFast(body)
     }
 
@@ -68,6 +72,8 @@ extension Renderer {
             try outgoing.key(entry.key)
             bindings[entry.key] = try outgoing.write(entry.value)
         }
+        partBarrier += 1
+        defer { partBarrier -= 1 }
         return try await renderInclude(template: InlineString(name), with: nil, as: nil, isRender: scope == .isolated,
                                        allowContextFallback: false, presetBindings: bindings)
     }

@@ -20,7 +20,8 @@ Standard surface:
 
 Opt-in profiles add syntax outside this surface: application filters and tags
 ([custom tags](CustomTags.md)), the [Jekyll profile](Jekyll.md), and
-[layouts and slots](Layouts.md) (`layout`, `block`, `embed`).
+[layouts and slots](Layouts.md) (`layout`, `block`, `embed`), and
+[structured rendering](Parts.md) (`part`).
 
 `tablerow` evaluates its `cols`, `offset` and `limit` expressions at render
 time. Like Shopify's table-row tag, it coerces string attributes through their
