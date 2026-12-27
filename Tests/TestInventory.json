@@ -269,6 +269,8 @@
     "LiquidTests.IdentifierStringDiagnosticTests/otherModesAndValidLookupsRemainUnchanged()": null,
     "LiquidTests.RangeExpectedTokenTests/pinnedRangeErrorsUseValidatedExpectedTokens()": null,
     "LiquidTests.RangeExpectedTokenTests/sourceOriginsModesAndValidRangesRemainBounded()": null,
+    "LiquidTests.TextRunFramingTests/diagnosticsAfterLongTextRunsKeepTheirPosition()": null,
+    "LiquidTests.TextRunFramingTests/textRunsRenderUnchanged()": null,
     "LiquidTests.TrailingTokenDiagnosticTests/pinnedTrailingTokensRetainTypedReason()": null,
     "LiquidTests.TrailingTokenDiagnosticTests/validRangeAccessAndOtherModesKeepTheirBehavior()": null,
     "LiquidTests.Strict2PunctuationTests/originalEarlierCommaRejectionsRetainPriority()": null,
