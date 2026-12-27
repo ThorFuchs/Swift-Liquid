@@ -2,6 +2,16 @@
 
 ## Unreleased (5.0)
 
+- Breaking (#98): 26 public enums that will gain cases are marked with SE-0487
+  `@nonexhaustive`, among them `LiquidDiagnosticCode`, `LiquidSyntaxMode`,
+  `LiquidResource`, `LiquidOperationPhase`, `LiquidSourceID`, `LiquidComposition`,
+  `LiquidExecutionPolicy`, `LiquidError`, `LiquidSystemError`, the tag and origin enums
+  and the kinds in field-read inspection. A `switch` over them outside Swift-Liquid
+  needs `@unknown default`; new cases then no longer break clients. Data enums whose
+  completeness clients rely on stay exhaustive: `LiquidValue`, `LiquidSystemValue`,
+  `LiquidHostIndexKey`, `LiquidHostNodeResult`, `LiquidHostArrayElement`,
+  `LiquidFieldPath.Step` and `LiquidContractCheck.Severity`.
+
 - Breaking (#100): Swift-Liquid requires Swift-JSON 2 (`from: "2.0.0"`). The 4.x range
   `1.14.0..<3.0.0` and its compatibility shims are gone, and so is the separate
   `swift-json-2` CI lane, because every lane now resolves Swift-JSON 2.

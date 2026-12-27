@@ -209,7 +209,7 @@ public struct LiquidExtensionProfile: Sendable, Hashable, CustomStringConvertibl
 }
 
 /// The closed system-property vocabulary for the first extension profile.
-public enum LiquidSystemProperty: String, Sendable, CaseIterable {
+@nonexhaustive public enum LiquidSystemProperty: String, Sendable, CaseIterable {
     /// Ordinary recursive primary projection with all decorations removed.
     case value
     /// Admitted closed descriptor view.

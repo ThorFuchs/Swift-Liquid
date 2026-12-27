@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// Selects exactly one partial preparation and name-resolution policy.
-public enum LiquidComposition: Sendable {
+@nonexhaustive public enum LiquidComposition: Sendable {
     /// No partials are supplied.
     case none
     /// Immutable parsed partials using the existing dictionary lookup policy.
@@ -13,7 +13,7 @@ public enum LiquidComposition: Sendable {
 }
 
 /// Determines whether eligible Liquid runtime failures are recovered.
-public enum LiquidExecutionPolicy: Sendable {
+@nonexhaustive public enum LiquidExecutionPolicy: Sendable {
     /// Stop at the first Liquid failure.
     case fail
     /// Recover eligible failures and return explicit diagnostics.
@@ -117,7 +117,7 @@ public struct LiquidReportOptions: Sendable {
 }
 
 /// Stable identifiers for Liquid report failures and recovered diagnostics.
-public enum LiquidDiagnosticCode: String, Sendable {
+@nonexhaustive public enum LiquidDiagnosticCode: String, Sendable {
     /// Source does not satisfy the selected syntax policy.
     case syntax = "liquid.syntax"
     /// A Liquid runtime operation failed.
@@ -133,7 +133,7 @@ public enum LiquidDiagnosticCode: String, Sendable {
 }
 
 /// The operation stage in which a known failure occurred.
-public enum LiquidOperationPhase: String, Sendable {
+@nonexhaustive public enum LiquidOperationPhase: String, Sendable {
     /// Inputs or configuration were being admitted.
     case admission
     /// Source was being parsed or validated.
@@ -145,7 +145,7 @@ public enum LiquidOperationPhase: String, Sendable {
 }
 
 /// The verified relationship of an issue to original UTF-8 source bytes.
-public enum LiquidSourceExtent: Sendable {
+@nonexhaustive public enum LiquidSourceExtent: Sendable {
     /// The exact offending half-open byte range.
     case exact(startUTF8: Int, endUTF8: Int)
     /// A containing construct's half-open byte range.
@@ -157,7 +157,7 @@ public enum LiquidSourceExtent: Sendable {
 }
 
 /// An invocation-scoped original source identity.
-public enum LiquidSourceID: Sendable {
+@nonexhaustive public enum LiquidSourceID: Sendable {
     /// The root template.
     case root
     /// The selected partial, retaining its exact UTF-8 spelling.
@@ -177,7 +177,7 @@ public struct LiquidSourceLocation: Sendable {
 }
 
 /// A logical resource whose capacity may be reported by an operation.
-public enum LiquidResource: Sendable {
+@nonexhaustive public enum LiquidResource: Sendable {
     /// Source UTF-8 bytes.
     case sourceBytes
     /// Output UTF-8 bytes.

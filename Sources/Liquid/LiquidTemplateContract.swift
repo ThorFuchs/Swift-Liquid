@@ -72,7 +72,7 @@ public struct LiquidTemplateContract: Sendable, Equatable {
 }
 
 /// A declared parameter type.
-public indirect enum LiquidContractType: Sendable, Hashable, CustomStringConvertible {
+@nonexhaustive public indirect enum LiquidContractType: Sendable, Hashable, CustomStringConvertible {
     /// `string`.
     case string
     /// `number`: an integer or a decimal.

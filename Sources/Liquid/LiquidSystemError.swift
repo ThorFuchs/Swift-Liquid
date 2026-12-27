@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// A terminal failure of the closed system-value extension.
-public enum LiquidSystemError: Error, Sendable, Equatable {
+@nonexhaustive public enum LiquidSystemError: Error, Sendable, Equatable {
     /// The property was known, but its resident product was not available.
     case unavailable(property: LiquidSystemProperty, state: Availability)
     /// Parsed and requested syntax profiles were incompatible.

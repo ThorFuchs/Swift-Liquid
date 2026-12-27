@@ -27,7 +27,7 @@ public struct LiquidDependencyLimits: Sendable, Equatable {
 }
 
 /// An identity that keeps the root distinct from every possible supplied partial key.
-public enum LiquidDependencyNodeID: Sendable, Hashable {
+@nonexhaustive public enum LiquidDependencyNodeID: Sendable, Hashable {
     /// The explicitly supplied root template.
     case root
     /// The actual key retained in the supplied partial dictionary.
