@@ -1,6 +1,6 @@
 # ADR 0006: Structured rendering with parts
 
-- Status: accepted by the maintainer on 2026-12-26. Target: 4.3. Additive.
+- Status: accepted by the maintainer on 2026-12-26. Target: 4.3; released in 4.2. Additive.
 - Issue: #104 (lighthouse B of 5.0). Related: #119 (JSON output), #110 (typed templates),
   ADR 0004, ADR 0005, the 4.1 report observers (output origins, read sets, output sink).
 - This record is the explicit scope decision that AGENTS.md requires for extensions.

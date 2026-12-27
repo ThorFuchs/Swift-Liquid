@@ -3,7 +3,7 @@
 """The root dependency allow-list (ADR-0001, ADR-0002), shared by the public and installation gates.
 
 Swift-JSON at its canonical URL, with only its `JSON` product, is the core dependency.
-Since 4.3, the `Liquid` target may also use Swift-JSON's `JSONSchema` product, which
+Since 4.2, the `Liquid` target may also use Swift-JSON's `JSONSchema` product, which
 checks typed-template contracts against host schemas (ADR-0001 amendment 2026-12-26).
 Since 4.1, Swift-GFM (`SwiftGFM`) and Swift-Highlight (`SwiftHighlight`) may also appear,
 used only by the `LiquidJekyll` target and only under the `Jekyll` trait, so a consumer of
