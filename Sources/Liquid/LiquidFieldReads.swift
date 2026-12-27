@@ -13,6 +13,9 @@ public struct LiquidFieldReadInspection: Sendable, Equatable {
     public let bindings: [LiquidLocalBinding]
     /// `render` and `include` calls, in source order.
     public let partialCalls: [LiquidPartialCall]
+    /// `layout` and `embed` calls of the `layouts` profile, in source order;
+    /// empty for templates without that profile.
+    public let layoutCalls: [LiquidLayoutCall]
 }
 
 /// One place where an expression takes a value from a name.
@@ -193,6 +196,29 @@ public struct LiquidPartialCall: Sendable, Equatable {
     public let `for`: LiquidPartialArgument?
 }
 
+/// One `layout` or `embed` call of the `layouts` profile.
+public struct LiquidLayoutCall: Sendable, Equatable {
+    /// The tag that calls the template.
+    public enum Kind: Sendable, Hashable {
+        /// `layout`: the layout also sees the page's variables.
+        case layout
+        /// `embed`: isolated scope, like `render`.
+        case embed
+    }
+    /// The tag that calls the template.
+    public let kind: Kind
+    /// How the template is named.
+    public let name: LiquidPartialCall.Name
+    /// The call tag; nil when it could not be located.
+    public let range: LiquidSourceRange?
+    /// Named arguments (`title: page.title`) in source order.
+    public let arguments: [LiquidPartialArgument]
+    /// Names of the blocks the call fills, in source order: the page's top-level
+    /// blocks for `layout`, the embed body's top-level blocks for `embed`.
+    /// Content outside named blocks is not listed.
+    public let filledSlots: [String]
+}
+
 extension LiquidEngine {
     /// Reports every field read of a parsed template with its path, UTF-8 source
     /// range and binding, without rendering. The template keeps its parser mode.
@@ -259,6 +285,14 @@ internal struct FieldReadAnalysis {
         let forArgument: PendingArgument?
     }
 
+    private struct PendingLayoutCall {
+        let range: Range<Int>?
+        let kind: LiquidLayoutCall.Kind
+        let name: LiquidPartialCall.Name
+        let arguments: [PendingArgument]
+        let filledSlots: [String]
+    }
+
     private struct State {
         var definite: [String: [Int]] = [:]
         var possible: [String: [Int]] = [:]
@@ -267,6 +301,7 @@ internal struct FieldReadAnalysis {
     private var reads: [PendingRead] = []
     private var bindings: [PendingBinding] = []
     private var calls: [PendingCall] = []
+    private var layoutCalls: [PendingLayoutCall] = []
     private var state = State()
     private var loopVariables: [(String, Int)] = []
     private var forDepth = 0
@@ -343,8 +378,13 @@ internal struct FieldReadAnalysis {
                               arguments: call.arguments.map { $0.resolved(index) }, with: call.with?.resolved(index),
                               for: call.forArgument?.resolved(index))
         }
+        let layouts = layoutCalls.map { call in
+            LiquidLayoutCall(kind: call.kind, name: call.name, range: range(call.range),
+                             arguments: call.arguments.map { $0.resolved(index) }, filledSlots: call.filledSlots)
+        }
         try Task.checkCancellation()
-        return LiquidFieldReadInspection(reads: sortedReads, bindings: localBindings, partialCalls: partialCalls)
+        return LiquidFieldReadInspection(reads: sortedReads, bindings: localBindings, partialCalls: partialCalls,
+                                         layoutCalls: layouts)
     }
 
     private func range(_ utf8: Range<Int>?) -> LiquidSourceRange? {
@@ -468,7 +508,11 @@ internal struct FieldReadAnalysis {
             // Application tags: markup expressions are read; the body may run any
             // number of times and is walked once, as written.
             beginTag(tag.location?.span)
-            for expression in tag.expressions { try read(expression, role: .other) }
+            if let kind = tag.definition.builtin, kind == .layout || kind == .embed, let reference = tag.partial {
+                try layoutCall(tag, kind: kind == .layout ? .layout : .embed, reference: reference)
+            } else {
+                for expression in tag.expressions { try read(expression, role: .other) }
+            }
             if let body = tag.body { try walk(body, depth: next) }
         }
     }
@@ -584,6 +628,35 @@ internal struct FieldReadAnalysis {
         }
         calls.append(PendingCall(range: range, kind: isRender ? .render : .include, name: name, arguments: arguments,
                                  with: with, forArgument: forArgument))
+    }
+
+    private mutating func layoutCall(_ tag: CustomTagNode, kind: LiquidLayoutCall.Kind,
+                                     reference: LiquidExpression) throws {
+        let name: LiquidPartialCall.Name
+        if case .literal(.string(let literal)) = reference {
+            name = .literal(literal.string)
+        } else {
+            try read(reference, role: .partialName)
+            name = .dynamic(Self.valueSource(reference))
+        }
+        var arguments: [PendingArgument] = []
+        for (key, expression) in tag.namedArguments {
+            let first = reads.count
+            try read(expression, role: .partialArgument)
+            let (value, filters) = Self.valueAndFilters(expression)
+            arguments.append(PendingArgument(name: key, value: value, filters: filters,
+                                             valueRead: valueRead(expression, from: first)))
+        }
+        // Only top-level blocks fill; the assembler already rejects the rest.
+        var filled: [String] = []
+        for node in tag.body ?? [] {
+            if case .customTag(let block) = node, block.definition.builtin == .block, !block.markup.isEmpty,
+               !filled.contains(block.markup) {
+                filled.append(block.markup)
+            }
+        }
+        layoutCalls.append(PendingLayoutCall(range: tag.location?.span.range, kind: kind, name: name,
+                                             arguments: arguments, filledSlots: filled))
     }
 
     private mutating func beginTag(_ span: SourceSpan?) {

@@ -169,6 +169,71 @@ struct TemplateContractTests {
         #expect(findings[4].message == "Argument 'entry' of 'card' must be post, not string.")
     }
 
+    @Test func layoutAndEmbedCallsAreCheckedLikeRender() throws {
+        let base = """
+        {% doc %}
+          @param {string} title - Page title
+          @param {number} [width]
+          @slot header
+          @slot default
+        {% enddoc %}<h1>{{ title }}</h1>{% block header %}{% endblock %}{% block %}{% endblock %}{{ width }}
+        """
+        let profile = try LiquidExtensionProfile.combining([.layouts, .parts])
+        let page = """
+        {% layout 'base', width: 'wide', heading: 'x' %}{% block header %}H{% endblock %}{% block sidebar %}S{% endblock %}
+        """
+        let environment = LiquidContractEnvironment(partials: ["base": base])
+        let findings = try LiquidEngine().checkContract(LiquidTemplate(page, extensionProfile: profile), in: environment)
+        // A layout sees the page's variables, so the missing title is not reported.
+        #expect(rules(findings) == ["contract.argument_type", "contract.unrecognized_argument", "contract.unknown_slot"])
+        #expect(findings[0].message == "Argument 'width' of 'base' must be number, not string.")
+        #expect(findings[2].message == "'base' declares no slot 'sidebar'.")
+        #expect(text(page, findings[2].range)?.hasPrefix("{% layout 'base'") == true)
+
+        let embed = """
+        {% embed 'base', width: 3 %}{% block header %}H{% endblock %}{% block footer %}F{% endblock %}{% endembed %}
+        {% embed 'base', title: 'T' %}{% endembed %}{% embed 'other', x: 1 %}{% endembed %}
+        """
+        let embedded = try LiquidEngine().checkContract(LiquidTemplate(embed, extensionProfile: profile), in: environment)
+        #expect(rules(embedded) == ["contract.missing_argument", "contract.unknown_slot"])
+        #expect(embedded[0].message == "'base' requires the argument 'title'.")
+        #expect(embedded[1].message == "'base' declares no slot 'footer'.")
+
+        let reads = try LiquidEngine().inspectFieldReads(LiquidTemplate(page, extensionProfile: profile))
+        #expect(reads.partialCalls.isEmpty)
+        let call = try #require(reads.layoutCalls.first)
+        #expect(call.kind == .layout && call.name == .literal("base"))
+        #expect(call.arguments.map(\.name) == ["width", "heading"])
+        #expect(call.filledSlots == ["header", "sidebar"])
+    }
+
+    @Test func partsAreDeclaredInTheContract() throws {
+        let profile = try LiquidExtensionProfile.combining([.layouts, .parts])
+        let source = """
+        {% doc %}
+          @part hero - Opening section
+          @part body
+          @part faq
+        {% enddoc %}{% part 'hero' %}H{% endpart %}{% part 'body' %}B{% endpart %}{% part 'extra' %}E{% endpart %}
+        """
+        let template = try LiquidTemplate(source, extensionProfile: profile)
+        let contract = try #require(try LiquidEngine().inspectContract(template))
+        #expect(contract.parts.map(\.name) == ["hero", "body", "faq"])
+        #expect(contract.parts[0].summary == "Opening section")
+        #expect(contract.annotations.isEmpty)
+        let findings = try LiquidEngine().checkContract(template)
+        #expect(rules(findings) == ["contract.unused_part", "contract.undeclared_part"])
+        #expect(findings[0].message == "Part 'faq' is declared but never produced.")
+        #expect(text(source, findings[1].range)?.hasPrefix("{% part 'extra' %}") == true)
+
+        // A render call may produce the part, so it is not reported as unused.
+        let delegated = try LiquidTemplate(source + "{% render 'faq' %}", extensionProfile: profile)
+        #expect(rules(try LiquidEngine().checkContract(delegated)) == ["contract.undeclared_part"])
+        // Without @part lines, parts are not checked.
+        let open = try LiquidTemplate("{% doc %}Page{% enddoc %}{% part 'x' %}X{% endpart %}", extensionProfile: profile)
+        #expect(try LiquidEngine().checkContract(open).isEmpty)
+    }
+
     @Test func schemaExport() throws {
         let contract = try #require(try LiquidEngine().inspectContract(template: card))
         let schema = try contract.jsonSchema(namedTypes: ["post": postSchema])

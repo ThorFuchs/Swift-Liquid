@@ -27,6 +27,16 @@
   composition; other compositions and host objects are refused. See
   [Report rendering](Documentation/ReportRendering.md#closed-system-templates).
 
+- Typed-template contracts know layouts and parts (#110 follow-up, additive):
+  `checkContract` checks `layout` and `embed` arguments like `render` arguments
+  (an `embed` also reports missing required arguments), reports blocks a call fills
+  that the called template does not declare with `@slot` (`contract.unknown_slot`), and
+  reads `@part name - text` into `LiquidTemplateContract.parts` with the rules
+  `contract.undeclared_part` and `contract.unused_part`. Field-read inspection gains
+  `layoutCalls` (`LiquidLayoutCall`: kind, name, arguments, filled slots);
+  `partialCalls` is unchanged. `liquid inspect contract` lists parts. `@part` lines
+  were plain annotations before.
+
 - Fixed: with an exact registry composition, read sets and output origins lost the
   paths of `render` and `include` arguments, so reads inside such partials were
   missing and their output reported an unknown origin. The other compositions were
