@@ -11,7 +11,7 @@ import subprocess
 import sys
 from ci import ROOT, environment, swift
 from documentation_catalog import (API_DIFF, api_diff, api_diff_markdown, declaration_text, extension_graphs,
-                                   historical_baseline,
+                                   historical_baseline, reviewed_removals,
                                    public_symbols, published_baseline, verify_comments, verify_public_baseline)
 from build_documentation_site import build_site, prepare_navigation_index
 from documentation_transport import ARCHIVE, DESCRIPTOR, pack_site
@@ -51,12 +51,14 @@ symbols = json.loads(graph.read_text())['symbols']
 authored = public_symbols(graph)
 coverage = verify_comments(authored)
 baseline = published_baseline()
-compatibility = verify_public_baseline(authored, baseline)
+removals = reviewed_removals()
+compatibility = verify_public_baseline(authored, baseline, removals)
 # The 4.0 API diff is the reviewed 3.0.0 -> 4.0.0 record. Later minor releases add
 # declarations compatibly; those are listed against the 4.0.0 baseline instead, so
 # the frozen 4.0 record does not change with every addition.
 released = {entry['identifier'] for entry in baseline['declarations']}
-diff = api_diff([s for s in authored if s['identifier']['precise'] in released], historical_baseline())
+diff = api_diff([s for s in authored if s['identifier']['precise'] in released], historical_baseline(),
+               removed=removals)
 compatibility['additionsSince4_0_0'] = sorted('.'.join(s['pathComponents']) + ': ' + declaration_text(s)
                                              for s in authored if s['identifier']['precise'] not in released)
 compatibility['apiDiff'] = {key: diff[key] for key in ('from', 'breaks', 'deprecations', 'errors')}

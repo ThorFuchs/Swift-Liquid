@@ -1,0 +1,400 @@
+{
+  "schemaVersion": 1,
+  "release": "5.0.0",
+  "baseline": "4.0.0",
+  "policy": "Each entry names a 4.0.0 declaration that 5.0 removes after review. The documentation lane fails when an entry is stale, does not match the published declaration, or when any other published declaration disappears. deprecatedIn records the release that deprecated the declaration.",
+  "removals": [
+    {
+      "identifier": "s:6Liquid0A10DiagnosticV",
+      "path": [
+        "LiquidDiagnostic"
+      ],
+      "declaration": "struct LiquidDiagnostic",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A10DiagnosticV12templateNameSSSgvp",
+      "path": [
+        "LiquidDiagnostic",
+        "templateName"
+      ],
+      "declaration": "let templateName: String?",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A10DiagnosticV4lineSiSgvp",
+      "path": [
+        "LiquidDiagnostic",
+        "line"
+      ],
+      "declaration": "let line: Int?",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A10DiagnosticV7messageSSvp",
+      "path": [
+        "LiquidDiagnostic",
+        "message"
+      ],
+      "declaration": "let message: String",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A12RenderResultV",
+      "path": [
+        "LiquidRenderResult"
+      ],
+      "declaration": "struct LiquidRenderResult",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A12RenderResultV11diagnosticsSayAA0A10DiagnosticVGvp",
+      "path": [
+        "LiquidRenderResult",
+        "diagnostics"
+      ],
+      "declaration": "let diagnostics: [LiquidDiagnostic]",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A12RenderResultV6outputSSvp",
+      "path": [
+        "LiquidRenderResult",
+        "output"
+      ],
+      "declaration": "let output: String",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A13RenderFailureV",
+      "path": [
+        "LiquidRenderFailure"
+      ],
+      "declaration": "struct LiquidRenderFailure",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A13RenderFailureV10diagnosticAA0A10DiagnosticVvp",
+      "path": [
+        "LiquidRenderFailure",
+        "diagnostic"
+      ],
+      "declaration": "let diagnostic: LiquidDiagnostic",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A20MeasuredRenderResultV",
+      "path": [
+        "LiquidMeasuredRenderResult"
+      ],
+      "declaration": "struct LiquidMeasuredRenderResult",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A20MeasuredRenderResultV11diagnosticsSayAA0A10DiagnosticVGvp",
+      "path": [
+        "LiquidMeasuredRenderResult",
+        "diagnostics"
+      ],
+      "declaration": "let diagnostics: [LiquidDiagnostic]",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A20MeasuredRenderResultV6outputSSvp",
+      "path": [
+        "LiquidMeasuredRenderResult",
+        "output"
+      ],
+      "declaration": "let output: String",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A20MeasuredRenderResultV7metricsAA0aC7MetricsVvp",
+      "path": [
+        "LiquidMeasuredRenderResult",
+        "metrics"
+      ],
+      "declaration": "let metrics: LiquidRenderMetrics",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A5ValueO4jsonACSS_tKcfc",
+      "path": [
+        "LiquidValue",
+        "init(json:)"
+      ],
+      "declaration": "init(json: String) throws",
+      "issue": "#97",
+      "replacement": "init(parsing:)",
+      "deprecatedIn": "4.0"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV17renderWithMetrics8template7context8registry10syntaxModeAA0A20MeasuredRenderResultVSS_AA0A6ObjectVAA0A16TemplateRegistryVAA0a6SyntaxJ0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithMetrics(template:context:registry:syntaxMode:)"
+      ],
+      "declaration": "func renderWithMetrics(template: String, context: LiquidObject = [:], registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV17renderWithMetrics8template7context9templates10syntaxModeAA0A20MeasuredRenderResultVSS_AA0A6ObjectVSDyS2SGAA0a6SyntaxJ0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithMetrics(template:context:templates:syntaxMode:)"
+      ],
+      "declaration": "func renderWithMetrics(template: String, context: LiquidObject = [:], templates: [String : String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV17renderWithMetrics_7context8registry10syntaxModeAA0A20MeasuredRenderResultVAA0A8TemplateV_AA0A6ObjectVAA0aM8RegistryVAA0a6SyntaxI0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithMetrics(_:context:registry:syntaxMode:)"
+      ],
+      "declaration": "func renderWithMetrics(_ template: LiquidTemplate, context: LiquidObject = [:], registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV17renderWithMetrics_7context9templatesAA0A20MeasuredRenderResultVAA0A8TemplateV_AA0A6ObjectVSDySSAJGtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithMetrics(_:context:templates:)"
+      ],
+      "declaration": "func renderWithMetrics(_ template: LiquidTemplate, context: LiquidObject = [:], templates: [String : LiquidTemplate] = [:]) async throws -> LiquidMeasuredRenderResult",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV21renderWithDiagnostics8template7context11hostObjects9templates10syntaxModeAA0A12RenderResultVSS_AA0A6ObjectVSayAA0a4HostO0VGSDyS2SGAA0a6SyntaxL0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithDiagnostics(template:context:hostObjects:templates:syntaxMode:)"
+      ],
+      "declaration": "func renderWithDiagnostics(template: String, context: LiquidObject = [:], hostObjects: [LiquidHostObject], templates: [String : String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidRenderResult",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV21renderWithDiagnostics8template7context8registry10syntaxModeAA0A12RenderResultVSS_AA0A6ObjectVAA0A16TemplateRegistryVAA0a6SyntaxJ0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithDiagnostics(template:context:registry:syntaxMode:)"
+      ],
+      "declaration": "func renderWithDiagnostics(template: String, context: LiquidObject = [:], registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidRenderResult",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV21renderWithDiagnostics8template7context9templates10syntaxModeAA0A12RenderResultVSS_AA0A6ObjectVSDyS2SGAA0a6SyntaxJ0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithDiagnostics(template:context:templates:syntaxMode:)"
+      ],
+      "declaration": "func renderWithDiagnostics(template: String, context: LiquidObject = [:], templates: [String : String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidRenderResult",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV21renderWithDiagnostics_7context11hostObjects14partialSources8resolverAA0A12RenderResultVAA0A8TemplateV_AA0A6ObjectVSayAA0a4HostO0VGSDyS2SGAA0aN12NameResolverVSgtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithDiagnostics(_:context:hostObjects:partialSources:resolver:)"
+      ],
+      "declaration": "func renderWithDiagnostics(_ template: LiquidTemplate, context: LiquidObject = [:], hostObjects: [LiquidHostObject], partialSources: [String : String], resolver: LiquidTemplateNameResolver? = nil) async throws -> LiquidRenderResult",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV21renderWithDiagnostics_7context11hostObjects9templatesAA0A12RenderResultVAA0A8TemplateV_AA0A6ObjectVSayAA0a4HostM0VGSDySSAKGtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithDiagnostics(_:context:hostObjects:templates:)"
+      ],
+      "declaration": "func renderWithDiagnostics(_ template: LiquidTemplate, context: LiquidObject = [:], hostObjects: [LiquidHostObject], templates: [String : LiquidTemplate] = [:]) async throws -> LiquidRenderResult",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV21renderWithDiagnostics_7context14partialSources8resolverAA0A12RenderResultVAA0A8TemplateV_AA0A6ObjectVSDyS2SGAA0aL12NameResolverVSgtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithDiagnostics(_:context:partialSources:resolver:)"
+      ],
+      "declaration": "func renderWithDiagnostics(_ template: LiquidTemplate, context: LiquidObject = [:], partialSources: [String : String], resolver: LiquidTemplateNameResolver? = nil) async throws -> LiquidRenderResult",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV21renderWithDiagnostics_7context8registry10syntaxModeAA0A12RenderResultVAA0A8TemplateV_AA0A6ObjectVAA0aL8RegistryVAA0a6SyntaxI0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithDiagnostics(_:context:registry:syntaxMode:)"
+      ],
+      "declaration": "func renderWithDiagnostics(_ template: LiquidTemplate, context: LiquidObject = [:], registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidRenderResult",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV21renderWithDiagnostics_7context9templatesAA0A12RenderResultVAA0A8TemplateV_AA0A6ObjectVSDySSAJGtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithDiagnostics(_:context:templates:)"
+      ],
+      "declaration": "func renderWithDiagnostics(_ template: LiquidTemplate, context: LiquidObject = [:], templates: [String : LiquidTemplate] = [:]) async throws -> LiquidRenderResult",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV22renderLocatingFailures_7context14partialSources8resolverSSAA0A8TemplateV_AA0A6ObjectVSDyS2SGAA0aJ12NameResolverVSgtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderLocatingFailures(_:context:partialSources:resolver:)"
+      ],
+      "declaration": "func renderLocatingFailures(_ template: LiquidTemplate, context: LiquidObject = [:], partialSources: [String : String], resolver: LiquidTemplateNameResolver? = nil) async throws -> String",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV22renderLocatingFailures_7context9templatesSSAA0A8TemplateV_AA0A6ObjectVSDySSAHGtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderLocatingFailures(_:context:templates:)"
+      ],
+      "declaration": "func renderLocatingFailures(_ template: LiquidTemplate, context: LiquidObject = [:], templates: [String : LiquidTemplate] = [:]) async throws -> String",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV31renderWithDiagnosticsAndMetrics8template7context8registry10syntaxModeAA0A20MeasuredRenderResultVSS_AA0A6ObjectVAA0A16TemplateRegistryVAA0a6SyntaxL0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithDiagnosticsAndMetrics(template:context:registry:syntaxMode:)"
+      ],
+      "declaration": "func renderWithDiagnosticsAndMetrics(template: String, context: LiquidObject = [:], registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV31renderWithDiagnosticsAndMetrics8template7context9templates10syntaxModeAA0A20MeasuredRenderResultVSS_AA0A6ObjectVSDyS2SGAA0a6SyntaxL0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithDiagnosticsAndMetrics(template:context:templates:syntaxMode:)"
+      ],
+      "declaration": "func renderWithDiagnosticsAndMetrics(template: String, context: LiquidObject = [:], templates: [String : String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV31renderWithDiagnosticsAndMetrics_7context8registry10syntaxModeAA0A20MeasuredRenderResultVAA0A8TemplateV_AA0A6ObjectVAA0aO8RegistryVAA0a6SyntaxK0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithDiagnosticsAndMetrics(_:context:registry:syntaxMode:)"
+      ],
+      "declaration": "func renderWithDiagnosticsAndMetrics(_ template: LiquidTemplate, context: LiquidObject = [:], registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax) async throws -> LiquidMeasuredRenderResult",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV31renderWithDiagnosticsAndMetrics_7context9templatesAA0A20MeasuredRenderResultVAA0A8TemplateV_AA0A6ObjectVSDySSAJGtYaKF",
+      "path": [
+        "LiquidEngine",
+        "renderWithDiagnosticsAndMetrics(_:context:templates:)"
+      ],
+      "declaration": "func renderWithDiagnosticsAndMetrics(_ template: LiquidTemplate, context: LiquidObject = [:], templates: [String : LiquidTemplate] = [:]) async throws -> LiquidMeasuredRenderResult",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV6render8template7context11hostObjects9templates10syntaxModeS2S_AA0A6ObjectVSayAA0a4HostK0VGSDyS2SGAA0a6SyntaxJ0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "render(template:context:hostObjects:templates:syntaxMode:)"
+      ],
+      "declaration": "func render(template: String, context: LiquidObject = [:], hostObjects: [LiquidHostObject], templates: [String : String] = [:], syntaxMode: LiquidSyntaxMode = .lax) async throws -> String",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV6render8template7context8registry10syntaxModeS2S_AA0A6ObjectVAA0A16TemplateRegistryVAA0a6SyntaxH0OtYaKF",
+      "path": [
+        "LiquidEngine",
+        "render(template:context:registry:syntaxMode:)"
+      ],
+      "declaration": "func render(template: String, context: LiquidObject = [:], registry: LiquidTemplateRegistry, syntaxMode: LiquidSyntaxMode = .lax) async throws -> String",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV6render_7context11hostObjects9templatesSSAA0A8TemplateV_AA0A6ObjectVSayAA0a4HostI0VGSDySSAIGtYaKF",
+      "path": [
+        "LiquidEngine",
+        "render(_:context:hostObjects:templates:)"
+      ],
+      "declaration": "func render(_ template: LiquidTemplate, context: LiquidObject = [:], hostObjects: [LiquidHostObject], templates: [String : LiquidTemplate] = [:]) async throws -> String",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A6EngineV6render_7context14partialSources8resolverSSAA0A8TemplateV_AA0A6ObjectVSDyS2SGAA0aH12NameResolverVSgtYaKF",
+      "path": [
+        "LiquidEngine",
+        "render(_:context:partialSources:resolver:)"
+      ],
+      "declaration": "func render(_ template: LiquidTemplate, context: LiquidObject = [:], partialSources: [String : String], resolver: LiquidTemplateNameResolver? = nil) async throws -> String",
+      "issue": "#97",
+      "replacement": "renderReport(_:context:options:)",
+      "deprecatedIn": "4.1"
+    }
+  ]
+}

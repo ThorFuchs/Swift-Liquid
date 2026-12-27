@@ -12,11 +12,10 @@ let product = LiquidHostObject("product", properties: [
     LiquidHostProperty("title") { "A Swift guide" },
     LiquidHostProperty("price") { 42 }
 ])
-let output = try await LiquidEngine().render(
-    template: "{{ product.title | escape }}: {{ product.price }}",
-    hostObjects: [product]
-)
-// A Swift guide: 42
+let engine = LiquidEngine()
+let page = try engine.compile("{{ product.title | escape }}: {{ product.price }}")
+let report = try await engine.renderReport(page, options: .init(hostObjects: [product]))
+// report.output == "A Swift guide: 42"
 ```
 
 Root and property names use exact Unicode-scalar spelling. Duplicate root names,
@@ -54,10 +53,10 @@ let dynamic = LiquidHostObject("example", dynamicProperties: [
         .string("Hello, " + key.dropFirst("greet_".count))
     }
 ])
-let rendered = try await LiquidEngine().render(
-    template: "{{ example.greet_Ada }}", hostObjects: [dynamic]
+let rendered = try await engine.renderReport(
+    engine.compile("{{ example.greet_Ada }}"), options: .init(hostObjects: [dynamic])
 )
-// Hello, Ada
+// rendered.output == "Hello, Ada"
 ```
 
 An indexed object can opt into a direct `render ... with` binding with
@@ -145,11 +144,11 @@ let node = LiquidHostNode(integerValue: 3, properties: [
         .node(LiquidHostNode(integerValue: 9))
     }
 ])
-let result = try await LiquidEngine().render(
-    template: "{{ item.nested.square }}",
-    hostObjects: [LiquidHostObject("item", node: node)]
+let result = try await engine.renderReport(
+    engine.compile("{{ item.nested.square }}"),
+    options: .init(hostObjects: [LiquidHostObject("item", node: node)])
 )
-// 9
+// result.output == "9"
 ```
 
 `.current` returns the same node with its properties intact; `.node` returns an
@@ -176,9 +175,9 @@ Sendable; the host must synchronize any state shared between concurrent renders.
 The engine checks cancellation around each callback and charges the invocation's
 existing work and value budgets. A callback that does not cooperate cannot be
 preempted. A callback may explicitly throw `LiquidHostFailure` to produce a recoverable
-Liquid runtime failure. Throwing render APIs surface it as `LiquidError.rendering`;
-`renderWithDiagnostics` overloads accepting `hostObjects` retain its message and
-source location as a diagnostic. This applies to exact properties, dynamic
+Liquid runtime failure. A report with the default `.fail` policy throws it as
+`LiquidOperationFailure`; with `.recover` it keeps its message and source
+location as a diagnostic. This applies to exact properties, dynamic
 families, indexers and node properties. Cancellation takes precedence, and
 quota errors and unexpected callback errors still propagate unchanged.
 These limits are logical capacities, not a process-memory or wall-clock guarantee.

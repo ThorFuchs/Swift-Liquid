@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased (5.0)
+
+- Breaking (#97): the 22 render overloads deprecated in 4.1 are removed from the public
+  API: `renderWithDiagnostics`, `renderWithMetrics`, `renderWithDiagnosticsAndMetrics`,
+  `renderLocatingFailures`, and the `render` overloads taking `hostObjects:`,
+  `partialSources:` or a raw root with `registry:`. Their result types
+  `LiquidRenderResult`, `LiquidMeasuredRenderResult`, `LiquidRenderFailure` and
+  `LiquidDiagnostic` are removed with them. Use `renderReport(_:context:options:)`:
+  `.recover` for diagnostics, `collectMetrics: true` for metrics, `hostObjects:` and
+  `composition:` for host roots and partials. `LiquidValue(json:)`, deprecated since 4.0,
+  is removed; use `LiquidValue(parsing:)`. The three render shortcuts stay. Each
+  removal is recorded in `Documentation/PublicAPI-5.0-Removals.json`, which the
+  documentation lane checks against the 4.0.0 baseline.
+
 ## [4.2.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.2.0) — 2026-12-27
 
 - Structured rendering with parts (ADR 0006, #104, additive): the opt-in profile

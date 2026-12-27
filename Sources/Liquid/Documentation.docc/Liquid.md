@@ -37,8 +37,6 @@ or `escape_once` when inserting text into HTML.
 - <doc:RenderingAndPartials>
 - <doc:Dates>
 - <doc:ErrorRecovery>
-- ``LiquidRenderResult``
-- ``LiquidDiagnostic``
 
 ### Typed reports and diagnostics
 
@@ -115,7 +113,6 @@ or `escape_once` when inserting text into HTML.
 
 - <doc:RenderMetrics>
 - ``LiquidRenderMetrics``
-- ``LiquidMeasuredRenderResult``
 
 ### Input values
 

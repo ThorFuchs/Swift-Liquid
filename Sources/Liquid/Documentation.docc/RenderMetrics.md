@@ -19,8 +19,8 @@ print(report.output)
 print(report.metrics?.totalDuration as Any)
 ```
 
-The 1.2 methods `renderWithMetrics` and `renderWithDiagnosticsAndMetrics`, which
-return ``LiquidMeasuredRenderResult``, are deprecated since 4.1 and removed in 5.0.
+The 1.2 methods `renderWithMetrics` and `renderWithDiagnosticsAndMetrics` were
+deprecated in 4.1 and removed in 5.0.
 
 Total duration uses a monotonic clock through final output admission and includes
 host suspension. Source-map calls report parsing time for the root; selected

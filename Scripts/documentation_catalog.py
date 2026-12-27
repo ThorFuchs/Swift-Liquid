@@ -20,6 +20,9 @@ HISTORICAL_BASELINE = Path('Documentation/PublicAPI-3.0.0.json')
 HISTORICAL_BASELINE_SHA256 = 'a8acf722f76203ed022e11e75b13705e24112dcb3f1c4399ef140d4f0275e580'
 API_DIFF = Path('Documentation/Releases/4.0-API-Diff.md')
 LATER_DEPRECATION = 'Removed in 5.0.'
+# Reviewed 5.0 removals of 4.0.0 declarations (#97). Each entry names the exact 4.0.0
+# declaration that 5.0 removes. Everything else published in 4.0.0 must stay unchanged.
+REMOVALS = Path('Documentation/PublicAPI-5.0-Removals.json')
 # Reviewed 4.0 breaks of the 3.0.0 API. Every 3.0.0 declaration that 4.0 removes or
 # changes needs an entry naming its exact 3.0.0 declaration, its exact 4.0 replacement
 # and the approving decision. A missing, stale or mismatched entry fails the docs lane.
@@ -174,26 +177,41 @@ def verify_comments(symbols):
             'policy': 'Summaries and named parameters on every authored public declaration; synthesis and extension containers excluded.'}
 
 
-def verify_public_baseline(symbols, baseline):
-    """Published declarations must stay unchanged; compatible additions are allowed."""
+def verify_public_baseline(symbols, baseline, removals=None):
+    """Published declarations must stay unchanged; compatible additions are allowed.
+    A declaration may disappear only when `removals` names its exact published text."""
     declarations = baseline.get('declarations', [])
     if not declarations or len({s['identifier'] for s in declarations}) != len(declarations):
         raise ValueError('Empty or duplicate published public API baseline')
+    removals = removals or {}
     current = {s['identifier']['precise']: declaration_text(s) for s in symbols}
-    errors = []
+    published = {s['identifier']: s for s in declarations}
+    errors, removed = [], []
+    for identifier, entry in removals.items():
+        if identifier not in published or published[identifier]['declaration'] != entry['declaration']:
+            errors.append(identifier + ': reviewed removal does not name a published declaration')
+        elif identifier in current:
+            errors.append('.'.join(published[identifier]['path']) + ': reviewed removal is stale')
     for symbol in declarations:
         label = '.'.join(symbol['path'])
         if symbol['identifier'] not in current:
-            errors.append(label + ': published declaration removed')
+            if symbol['identifier'] in removals:
+                removed.append(label + ': ' + symbol['declaration'])
+            else:
+                errors.append(label + ': published declaration removed')
         elif not same_declaration(symbol['identifier'], symbol['declaration'], current[symbol['identifier']]):
             errors.append(label + ': published declaration changed')
     return {'baselineRelease': baseline['release'], 'baselineCommit': baseline['commit'],
             'baselineDeclarations': len(declarations), 'currentDeclarations': len(symbols),
-            'errors': errors}
+            'reviewedRemovals': sorted(removed), 'errors': errors}
 
 
-def api_diff(symbols, historical, reviewed=REVIEWED_BREAKS):
-    """The 4.0 API relative to 3.0.0: additions, deprecations and reviewed breaks."""
+def api_diff(symbols, historical, reviewed=REVIEWED_BREAKS, removed=None):
+    """The 4.0 API relative to 3.0.0: additions, deprecations and reviewed breaks.
+    `removed` holds the reviewed removals of a later major release; the frozen 4.0 record
+    skips them instead of reporting them as unreviewed 4.0 breaks, and keeps listing a
+    removed declaration that 4.0 itself deprecated (`deprecatedIn: 4.0`)."""
+    removed = removed or {}
     current = {s['identifier']['precise']: s for s in symbols}
     published = {s['identifier']: s for s in historical['declarations']}
     errors, breaks = [], []
@@ -204,6 +222,8 @@ def api_diff(symbols, historical, reviewed=REVIEWED_BREAKS):
     for identifier, symbol in published.items():
         label = '.'.join(symbol['path'])
         now = current.get(identifier)
+        if not now and identifier in removed and identifier not in reviewed:
+            continue
         if now and same_declaration(identifier, symbol['declaration'], declaration_text(now)):
             if identifier in reviewed:
                 errors.append(label + ': reviewed break is stale')
@@ -227,6 +247,8 @@ def api_diff(symbols, historical, reviewed=REVIEWED_BREAKS):
     entry = lambda s: {'path': '.'.join(s['pathComponents']), 'declaration': declaration_text(s),
                        'renamed': next((a.get('renamed') for a in s.get('availability', []) if a.get('renamed')), None)}
     deprecations = [entry(s) for s in symbols if is_deprecated(s) and not later(s)]
+    deprecations += [{'path': '.'.join(r['path']), 'declaration': r['declaration'], 'renamed': r.get('replacement')}
+                     for i, r in removed.items() if r.get('deprecatedIn') == '4.0' and i not in current]
     later_deprecations = [entry(s) for s in symbols if is_deprecated(s) and later(s)]
     key = lambda item: (item['path'], item['declaration' if 'declaration' in item else 'from'])
     return {'from': historical['release'], 'breaks': sorted(breaks, key=key),
@@ -273,6 +295,18 @@ def pinned(path, digest, label):
 
 def published_baseline():
     return pinned(BASELINE, BASELINE_SHA256, '4.0.0')
+
+
+def reviewed_removals():
+    """The reviewed 5.0 removals, keyed by precise identifier."""
+    data = json.loads((ROOT / REMOVALS).read_text())
+    entries = data.get('removals', [])
+    if len({e['identifier'] for e in entries}) != len(entries):
+        raise ValueError('Duplicate reviewed removal')
+    for entry in entries:
+        if not entry.get('issue', '').strip():
+            raise ValueError(entry['identifier'] + ': reviewed removal needs an issue')
+    return {e['identifier']: e for e in entries}
 
 
 def historical_baseline():

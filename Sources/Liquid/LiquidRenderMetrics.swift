@@ -29,13 +29,13 @@ public struct LiquidRenderMetrics: Sendable, Equatable {
 }
 
 /// Complete output, explicit recovered diagnostics and metrics from one invocation.
-public struct LiquidMeasuredRenderResult: Sendable {
+package struct LiquidMeasuredRenderResult: Sendable {
     /// Complete rendered output, including any explicitly recovered error text.
-    public let output: String
+    package let output: String
     /// Recovered errors in encounter order; empty for throwing renders.
-    public let diagnostics: [LiquidDiagnostic]
+    package let diagnostics: [LiquidDiagnostic]
     /// Durations and logical budget consumption of this completed invocation.
-    public let metrics: LiquidRenderMetrics
+    package let metrics: LiquidRenderMetrics
 
     internal init(result: LiquidRenderResult, metrics: LiquidRenderMetrics) {
         self.output = result.output; self.diagnostics = result.diagnostics; self.metrics = metrics
