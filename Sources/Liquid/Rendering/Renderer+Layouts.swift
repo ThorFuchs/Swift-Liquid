@@ -10,6 +10,8 @@ internal struct LayoutFillOrigin {
     let diagnosticNames: [String]
     let frames: [LayoutFrame]
     let scope: LayoutCallerScope?
+    /// Output-origin call sites (`includeStack`) where the fill was written.
+    let callSites: [LiquidSourceRange]
 }
 
 /// The caller's scope, restored while slot content renders.
@@ -25,8 +27,9 @@ internal struct LayoutCallerScope {
 internal struct LayoutFill {
     enum Content {
         case nodes([ASTNode])
-        /// Rendered default-slot content and the parts recorded while it rendered.
-        case rendered(String, parts: [PartRecorder.Entry])
+        /// Rendered default-slot content and the parts and output origins recorded
+        /// while it rendered.
+        case rendered(String, parts: [PartRecorder.Entry], origins: [OriginRecorder.Entry])
     }
     let content: Content
     let origin: LayoutFillOrigin?
@@ -84,7 +87,7 @@ extension Renderer {
 
     private func currentFillOrigin(scope: LayoutCallerScope?) -> LayoutFillOrigin {
         LayoutFillOrigin(templatePaths: templatePathStack, diagnosticNames: diagnosticTemplateNameStack,
-                         frames: layoutFrames, scope: scope)
+                         frames: layoutFrames, scope: scope, callSites: origins?.callSites ?? [])
     }
 
     /// The frame that applies to blocks of the template rendering now.
@@ -103,6 +106,7 @@ extension Renderer {
         var fills: [String: [LayoutFill]] = [:]
         var loose = ""
         let partMark = partRecorder?.mark // sync:
+        let originMark = origins?.mark // sync:
         for node in tag.body ?? [] {
             if case .customTag(let block) = node, block.definition.builtin == .block, !block.markup.isEmpty {
                 fills[block.markup] = [LayoutFill(content: .nodes(block.body ?? []), origin: origin)]
@@ -112,6 +116,7 @@ extension Renderer {
             try budget.output(loose)
         }
         let looseParts = partRecorder?.detach(from: partMark) ?? [] // sync: let looseParts: [PartRecorder.Entry] = []
+        let looseOrigins = origins?.detach(from: originMark) ?? [] // sync: let looseOrigins: [OriginRecorder.Entry] = []
         // When this page is itself the layout of another template, that template's
         // fills come first. Its default slot was already consumed by the page's own
         // anonymous block, which is part of `loose`.
@@ -120,9 +125,12 @@ extension Renderer {
                 fills[blockName] = chain + (fills[blockName] ?? [])
             }
         }
-        fills[""] = [LayoutFill(content: .rendered(loose, parts: looseParts), origin: nil)]
+        fills[""] = [LayoutFill(content: .rendered(loose, parts: looseParts, origins: looseOrigins), origin: nil)]
         layoutFrames.append(LayoutFrame(depth: templatePathStack.count + 1, fills: fills))
         defer { layoutFrames.removeLast() }
+        enterObservedLayoutCall(tag) // sync:
+        origins?.reads?.expectsLayout = true // sync:
+        defer { leaveObservedLayoutCall() } // sync:
         return try await renderInclude(template: InlineString(name), with: nil, as: nil, isRender: false,
                                        allowContextFallback: false, presetBindings: bindings)
     }
@@ -144,6 +152,7 @@ extension Renderer {
         layoutFrames = []
         defer { layoutFrames = savedFrames }
         let partMark = partRecorder?.mark // sync:
+        let originMark = origins?.mark // sync:
         for node in tag.body ?? [] {
             if case .customTag(let block) = node, block.definition.builtin == .block, !block.markup.isEmpty {
                 fills[block.markup] = [LayoutFill(content: .nodes(block.body ?? []), origin: origin)]
@@ -153,8 +162,11 @@ extension Renderer {
             try budget.output(loose)
         }
         let looseParts = partRecorder?.detach(from: partMark) ?? [] // sync: let looseParts: [PartRecorder.Entry] = []
-        fills[""] = [LayoutFill(content: .rendered(loose, parts: looseParts), origin: nil)]
+        let looseOrigins = origins?.detach(from: originMark) ?? [] // sync: let looseOrigins: [OriginRecorder.Entry] = []
+        fills[""] = [LayoutFill(content: .rendered(loose, parts: looseParts, origins: looseOrigins), origin: nil)]
         layoutFrames = savedFrames + [LayoutFrame(depth: templatePathStack.count + 1, fills: fills)]
+        enterObservedLayoutCall(tag) // sync:
+        defer { leaveObservedLayoutCall() } // sync:
         return try await renderInclude(template: InlineString(name), with: nil, as: nil, isRender: true,
                                        allowContextFallback: false, presetBindings: bindings)
     }
@@ -174,30 +186,37 @@ extension Renderer {
         let fill = chain[index]
         let nodes: [ASTNode]
         switch fill.content {
-        case .rendered(let text, let parts):
-            _ = parts
+        case .rendered(let text, let parts, let entries):
+            _ = (parts, entries)
             try partRecorder?.splice(parts) // sync:
+            origins?.splice(entries, byteCount: text.utf8.count, in: self) // sync:
             return text
         case .nodes(let content): nodes = content
         }
         // `{{ block.super }}` is the next fill, or the replaced block's own content,
         // rendered where that content was written.
         var superText: String?
+        var superOrigins: [OriginRecorder.Entry]?
+        _ = superOrigins
         if nodesReferenceVariable(named: "block", nodes) {
             // block.super is a value that may be output any number of times, or not
             // at all, so parts inside it are refused.
             partBarrier += 1
             defer { partBarrier -= 1 }
+            let superMark = origins?.mark // sync:
             superText = index + 1 < chain.count
                 ? try await renderLayoutFill(chain, at: index + 1, own: own)
                 : try await renderNodeListFast(own)
+            superOrigins = origins?.detach(from: superMark) // sync:
         }
         let savedPaths = templatePathStack
         let savedNames = diagnosticTemplateNameStack
         let savedFrames = layoutFrames
         let savedState = context.saveState()
         let savedDepths = (liquidBaseScopeDepth, liquidLocalScopeDepth, isolatedRenderDepth)
+        let savedCallSites = origins?.callSites // sync:
         if let origin = fill.origin {
+            origins?.callSites = origin.callSites // sync:
             templatePathStack = origin.templatePaths
             diagnosticTemplateNameStack = origin.diagnosticNames
             layoutFrames = origin.frames
@@ -209,6 +228,7 @@ extension Renderer {
             }
         }
         defer {
+            if let savedCallSites { origins?.callSites = savedCallSites } // sync:
             templatePathStack = savedPaths
             diagnosticTemplateNameStack = savedNames
             layoutFrames = savedFrames
@@ -218,6 +238,7 @@ extension Renderer {
             }
         }
         guard let superText else { return try await renderNodeListFast(nodes) }
+        if let superOrigins { context.pendingScopeOrigins = ["block": .captured(superOrigins)] } // sync:
         context.pushScope(["block": .record(["super": .string(superText)])])
         defer { context.popScope() }
         return try await renderNodeListFast(nodes)
@@ -282,6 +303,7 @@ extension Renderer {
             try budget.output(loose)
         }
         let looseParts: [PartRecorder.Entry] = []
+        let looseOrigins: [OriginRecorder.Entry] = []
         // When this page is itself the layout of another template, that template's
         // fills come first. Its default slot was already consumed by the page's own
         // anonymous block, which is part of `loose`.
@@ -290,7 +312,7 @@ extension Renderer {
                 fills[blockName] = chain + (fills[blockName] ?? [])
             }
         }
-        fills[""] = [LayoutFill(content: .rendered(loose, parts: looseParts), origin: nil)]
+        fills[""] = [LayoutFill(content: .rendered(loose, parts: looseParts, origins: looseOrigins), origin: nil)]
         layoutFrames.append(LayoutFrame(depth: templatePathStack.count + 1, fills: fills))
         defer { layoutFrames.removeLast() }
         return try renderInclude(template: InlineString(name), with: nil, as: nil, isRender: false,
@@ -319,7 +341,8 @@ extension Renderer {
             try budget.output(loose)
         }
         let looseParts: [PartRecorder.Entry] = []
-        fills[""] = [LayoutFill(content: .rendered(loose, parts: looseParts), origin: nil)]
+        let looseOrigins: [OriginRecorder.Entry] = []
+        fills[""] = [LayoutFill(content: .rendered(loose, parts: looseParts, origins: looseOrigins), origin: nil)]
         layoutFrames = savedFrames + [LayoutFrame(depth: templatePathStack.count + 1, fills: fills)]
         return try renderInclude(template: InlineString(name), with: nil, as: nil, isRender: true,
                                        allowContextFallback: false, presetBindings: bindings)
@@ -339,14 +362,16 @@ extension Renderer {
         let fill = chain[index]
         let nodes: [ASTNode]
         switch fill.content {
-        case .rendered(let text, let parts):
-            _ = parts
+        case .rendered(let text, let parts, let entries):
+            _ = (parts, entries)
             return text
         case .nodes(let content): nodes = content
         }
         // `{{ block.super }}` is the next fill, or the replaced block's own content,
         // rendered where that content was written.
         var superText: String?
+        var superOrigins: [OriginRecorder.Entry]?
+        _ = superOrigins
         if nodesReferenceVariable(named: "block", nodes) {
             // block.super is a value that may be output any number of times, or not
             // at all, so parts inside it are refused.
