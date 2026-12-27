@@ -665,6 +665,8 @@
     "LiquidTests.TemplateContractTests/renderCallsAreCheckedAgainstThePartialContract()": null,
     "LiquidTests.TemplateContractTests/layoutAndEmbedCallsAreCheckedLikeRender()": null,
     "LiquidTests.TemplateContractTests/partsAreDeclaredInTheContract()": null,
+    "LiquidTests.CLIProfileTests/parsesProfilesAndParts()": null,
+    "LiquidTests.CLIProfileTests/rendersLayoutsAndPrintsParts()": null,
     "LiquidTests.TemplateContractTests/schemaExport()": null,
     "LiquidTests.CLIContractTests/parsesCheckAndInspectContract()": null,
     "LiquidTests.CLIContractTests/readsTheConfigurationRelativeToItsFile()": null,

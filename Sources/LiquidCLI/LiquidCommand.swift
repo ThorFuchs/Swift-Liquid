@@ -43,6 +43,7 @@ struct LiquidCommand {
             }
         }
         let path = command.path, options = command.options, mode = command.syntaxMode
+        let profile = try command.extensionProfile()
         var inputs = path == "-" ? [] : [URL(fileURLWithPath: path)]
         if let configPath = options["--contract-config"] { inputs.append(URL(fileURLWithPath: configPath)) }
         if let dataPath = options["--data"], dataPath != "-" { inputs.append(URL(fileURLWithPath: dataPath)) }
@@ -90,7 +91,7 @@ struct LiquidCommand {
         let partialSources = try readPartialSources(files, rootSourceBytes: source.utf8.count)
         stage = .compilation
         let template: LiquidTemplate
-        do { template = try LiquidTemplate(source, syntaxMode: mode, compilationSourceID: .root) }
+        do { template = try LiquidTemplate(source, syntaxMode: mode, extensionProfile: profile, compilationSourceID: .root) }
         catch let error as LiquidError { throw CLIParsingFailure(underlying: error, partialName: nil) }
         if command.operation == .validate { stage = .output; print("Valid Liquid template."); return }
         if command.operation == .inspectContract {
@@ -123,15 +124,21 @@ struct LiquidCommand {
         }
         var partials: [String: LiquidTemplate] = [:]
         for (name, partialSource) in partialSources {
-            do { partials[name] = try LiquidTemplate(partialSource, syntaxMode: mode, compilationSourceID: .partial(name)) }
+            do { partials[name] = try LiquidTemplate(partialSource, syntaxMode: mode, extensionProfile: profile,
+                                                      compilationSourceID: .partial(name)) }
             catch let error as LiquidError { throw CLIParsingFailure(underlying: error, partialName: name) }
         }
         let engine = LiquidEngine(strictFilters: command.strictFilters)
         stage = .rendering
         let report = try await engine.renderReport(template, context: context,
-            options: .init(composition: .parsed(partials), collectMetrics: metricsFile != nil))
-        let output = report.output, metrics = report.metrics
+            options: command.parts
+                ? .init(composition: .parsed(partials), collectMetrics: metricsFile != nil, recordParts: LiquidPartRecording())
+                : .init(composition: .parsed(partials), collectMetrics: metricsFile != nil))
+        let metrics = report.metrics
         stage = .output
+        let output = command.parts
+            ? String(decoding: try CLIJSON.pretty(.array(try (report.parts ?? []).map { try $0.json })), as: UTF8.self) + "\n"
+            : report.output
         try CLIFileSafety.validate(destinations: destinations, inputs: inputs)
         let bytes = Data(output.utf8)
         if let destination = options["--output"] { try CLIFileSafety.write(bytes, to: URL(fileURLWithPath: destination)) }
