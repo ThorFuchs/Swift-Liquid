@@ -779,5 +779,18 @@
     "LiquidJekyllTests.JekyllMarkdownTests/highlightedFenceUsesRougeClasses()": null,
     "LiquidJekyllTests.JekyllMarkdownTests/languageRougeKnowsButSwiftHighlightDoesNotKeepsTheWrapper()": null,
     "LiquidJekyllTests.JekyllMarkdownTests/languageNamesAreCaseSensitiveLikeRouge()": null
+  },
+  "macroFunctions": {
+    "LiquidMacroTests.MacroRenderTests/filters()": null,
+    "LiquidMacroTests.MacroRenderTests/tags()": null,
+    "LiquidMacroTests.MacroRenderTests/argumentFailures()": null,
+    "LiquidMacroTests.MacroRenderTests/members()": null,
+    "LiquidMacroTests.MacroRenderTests/engineFilters()": null,
+    "LiquidMacroTests.MacroDiagnosticTests/filterExpansion()": null,
+    "LiquidMacroTests.MacroDiagnosticTests/signatures()": null,
+    "LiquidMacroTests.MacroDiagnosticTests/names()": null,
+    "LiquidMacroTests.MacroDiagnosticTests/replacements()": null,
+    "LiquidMacroTests.MacroDiagnosticTests/snakeCase()": null,
+    "LiquidMacroTests.MacroDiagnosticTests/tablesMatchCore()": null
   }
 }

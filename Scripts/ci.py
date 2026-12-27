@@ -59,7 +59,7 @@ def source_revision(archive_provenance=None):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--lane', choices=['native', 'safety', 'docs', 'release-docs', 'performance', 'reference', 'jekyll-reference', 'development', 'platforms', 'archive', 'matched-performance', 'installation', 'swift-json-2', 'jekyll', 'wasi', 'liquid-spec', 'liquid-spec-reviewed', 'conformance-console', 'fixture-inventory', 'quoted-literal-reviewed', 'quoted-literal-raw', 'method-drop', 'index-drop', 'boolean-drop', 'number-drop', 'string-drop', 'sequence-drop', 'nested-drop', 'nil-drop', 'opaque-drop', 'error-drop', 'error-drop-inline'], default='native')
+    parser.add_argument('--lane', choices=['native', 'safety', 'docs', 'release-docs', 'performance', 'reference', 'jekyll-reference', 'development', 'platforms', 'archive', 'matched-performance', 'installation', 'swift-json-2', 'jekyll', 'macros', 'wasi', 'liquid-spec', 'liquid-spec-reviewed', 'conformance-console', 'fixture-inventory', 'quoted-literal-reviewed', 'quoted-literal-raw', 'method-drop', 'index-drop', 'boolean-drop', 'number-drop', 'string-drop', 'sequence-drop', 'nested-drop', 'nil-drop', 'opaque-drop', 'error-drop', 'error-drop-inline'], default='native')
     parser.add_argument('--output-root', type=Path,
                         help='External artifacts root for isolated liquid-spec or conformance-console runs')
     parser.add_argument('--bundle-path', type=Path, help='Bundler install directory outside the repository (jekyll-reference lane)')
@@ -167,6 +167,11 @@ def main():
             # the Jekyll trait; its tests compare against the Jekyll reference fixtures.
             run(swift() + ['build', '--traits', 'Jekyll', '--build-tests', '-Xswiftc', '-warnings-as-errors', *KEEP_DEPRECATIONS_WARNINGS], 'jekyll-build')
             run_tests(['--traits', 'Jekyll', '--skip-build', '--filter', 'LiquidJekyllTests'], 'jekyll-tests', profile='jekyll')
+        elif args.lane == 'macros':
+            # ADR-0004 amendment (#112): the extension macros and swift-syntax build only with the
+            # Macros trait; the tests cover expansions, compile-time errors and rendering.
+            run(swift() + ['build', '--traits', 'Macros', '--build-tests', '-Xswiftc', '-warnings-as-errors', *KEEP_DEPRECATIONS_WARNINGS], 'macros-build')
+            run_tests(['--traits', 'Macros', '--skip-build', '--filter', 'LiquidMacroTests'], 'macros-tests', profile='macros')
         elif args.lane == 'safety':
             # The inventory is Swift Testing. On Linux the empty XCTest runner
             # independently reports leaks even with zero tests. Keep all
