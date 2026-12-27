@@ -2,6 +2,15 @@
 
 ## [4.2.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.2.0) — 2026-12-27
 
+- Structured rendering with parts (ADR 0006, #104, additive): the opt-in profile
+  `LiquidExtensionProfile.parts` adds `{% part name, key: value %}…{% endpart %}`. The
+  output does not change; `LiquidReportOptions(recordParts:)` makes
+  `LiquidRenderReport.parts` list the named parts in output order, across partials,
+  layouts and embeds, with attributes, text and parent. `LiquidPart.json` projects a part
+  to JSON. Parts are refused inside `capture`, `ifchanged`, application tags and
+  `block.super` content. Inspection gains `partNames` and `hasDynamicPartNames`. The
+  profile name `parts` is now reserved. See [Structured rendering](Documentation/Parts.md).
+
 - Layouts and slots (ADR 0005, #102, additive): the opt-in profile
   `LiquidExtensionProfile.layouts` adds `{% layout %}`, `{% block %}` with
   `{{ block.super }}`, and `{% embed %}` for slots. Shared syntax matches LiquidJS.

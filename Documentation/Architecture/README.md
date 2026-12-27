@@ -11,7 +11,9 @@ WebAssembly qualification under [ADR 0003](Decisions/ADR-0003-Platform-Independe
 [ADR 0004](Decisions/ADR-0004-Public-Extension-API.md) defines the public extension API of 4.1:
 composable extension profiles, filter context, typed filter arguments and custom tags.
 [ADR 0005](Decisions/ADR-0005-Layouts-And-Slots-Profile.md) adds the opt-in `layouts` profile
-(layout inheritance and slots). The adaptation starts from
+(layout inheritance and slots).
+[ADR 0006](Decisions/ADR-0006-Structured-Rendering-Parts.md) adds the opt-in `parts` profile
+(structured rendering). The adaptation starts from
 RhoeLiquid commit `9e52492671bc31741932811fe689a86fed76be69`; the extraction
 manifest records source paths and original file hashes.
 

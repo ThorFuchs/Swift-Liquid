@@ -322,7 +322,14 @@ internal final class CustomTagNode: Sendable {
         self.body = body
         self.rawBody = rawBody
         self.location = location
-        if let kind = definition.builtin {
+        if definition.builtin == .part {
+            // `part` keeps its name expression as the only positional argument.
+            self.markup = markup
+            self.arguments = arguments
+            self.namedArguments = namedArguments
+            self.partial = nil
+            self.layoutError = PartAssembly.normalizationError(arguments: arguments)
+        } else if let kind = definition.builtin {
             // Core layout tags keep their name in `markup` (blocks) or `partial`
             // (layouts, embeds); `LayoutAssembly` reports `layoutError`.
             let normalized = LayoutAssembly.normalize(kind, arguments: arguments, named: namedArguments)

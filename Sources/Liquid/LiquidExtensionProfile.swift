@@ -48,7 +48,7 @@ public struct LiquidExtensionProfile: Sendable, Hashable, CustomStringConvertibl
     /// - Parameters:
     ///   - name: Lowercase identifier segments separated by dots, such as `jekyll` or
     ///     `com.example.shop`; segments use `a-z`, digits, `_` and `-` and start with a
-    ///     letter. `standard`, `closedSystemV1` and `layouts` are reserved.
+    ///     letter. `standard`, `closedSystemV1`, `layouts` and `parts` are reserved.
     ///   - filters: Application filters of this component.
     ///   - replacingStandardFilters: Standard filter names that `filters` replace. Each
     ///     must be a standard name supplied in `filters`; only that spelling is replaced.
@@ -170,6 +170,7 @@ public struct LiquidExtensionProfile: Sendable, Hashable, CustomStringConvertibl
         components.contains { $0.tags.values.contains { $0.builtin == nil } }
     }
     internal var hasLayouts: Bool { components.contains { $0.name == LiquidExtensionProfile.layoutsName } }
+    internal var hasParts: Bool { components.contains { $0.name == LiquidExtensionProfile.partsName } }
     /// Tags whose markup may hold a `{{ }}` interpolation: those with a partial reference.
     internal var interpolatingTagNames: Set<String> {
         guard hasTags else { return [] }
@@ -199,7 +200,7 @@ public struct LiquidExtensionProfile: Sendable, Hashable, CustomStringConvertibl
     }
 
     private static func admitsComponentName(_ name: String) -> Bool {
-        guard name != "standard", name != "closedSystemV1", name != layoutsName, !name.isEmpty, name.utf8.count <= 128 else { return false }
+        guard name != "standard", name != "closedSystemV1", name != layoutsName, name != partsName, !name.isEmpty, name.utf8.count <= 128 else { return false }
         return name.split(separator: ".", omittingEmptySubsequences: false).allSatisfy { segment in
             guard let first = segment.utf8.first, (97...122).contains(first) else { return false }
             return segment.utf8.allSatisfy { (97...122).contains($0) || (48...57).contains($0) || $0 == 95 || $0 == 45 }
