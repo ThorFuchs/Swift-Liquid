@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// Selects exactly one partial preparation and name-resolution policy.
+@nonexhaustive(warn)
 public enum LiquidComposition: Sendable {
     /// No partials are supplied.
     case none
@@ -13,6 +14,7 @@ public enum LiquidComposition: Sendable {
 }
 
 /// Determines whether eligible Liquid runtime failures are recovered.
+@nonexhaustive(warn)
 public enum LiquidExecutionPolicy: Sendable {
     /// Stop at the first Liquid failure.
     case fail
@@ -117,6 +119,7 @@ public struct LiquidReportOptions: Sendable {
 }
 
 /// Stable identifiers for Liquid report failures and recovered diagnostics.
+@nonexhaustive(warn)
 public enum LiquidDiagnosticCode: String, Sendable {
     /// Source does not satisfy the selected syntax policy.
     case syntax = "liquid.syntax"
@@ -133,6 +136,7 @@ public enum LiquidDiagnosticCode: String, Sendable {
 }
 
 /// The operation stage in which a known failure occurred.
+@nonexhaustive(warn)
 public enum LiquidOperationPhase: String, Sendable {
     /// Inputs or configuration were being admitted.
     case admission
@@ -145,6 +149,7 @@ public enum LiquidOperationPhase: String, Sendable {
 }
 
 /// The verified relationship of an issue to original UTF-8 source bytes.
+@nonexhaustive(warn)
 public enum LiquidSourceExtent: Sendable {
     /// The exact offending half-open byte range.
     case exact(startUTF8: Int, endUTF8: Int)
@@ -157,6 +162,7 @@ public enum LiquidSourceExtent: Sendable {
 }
 
 /// An invocation-scoped original source identity.
+@nonexhaustive(warn)
 public enum LiquidSourceID: Sendable {
     /// The root template.
     case root
@@ -177,6 +183,7 @@ public struct LiquidSourceLocation: Sendable {
 }
 
 /// A logical resource whose capacity may be reported by an operation.
+@nonexhaustive(warn)
 public enum LiquidResource: Sendable {
     /// Source UTF-8 bytes.
     case sourceBytes
@@ -218,6 +225,12 @@ public struct LiquidIssue: Sendable {
     public let source: LiquidSourceLocation?
     /// Established resource identity, when applicable.
     public let resource: LiquidResource?
+    /// The RFC 6901 JSON Pointer of a rejected JSON input value, when known.
+    /// Set only by ``Swift/Error/liquidIssue`` for a JSON input error.
+    public internal(set) var jsonPointer: String? = nil
+    /// Bytes an output sink had received before a terminal failure; 0 otherwise.
+    /// Set only by ``Swift/Error/liquidIssue`` for a report failure.
+    public internal(set) var bytesWritten: Int = 0
 }
 
 /// A known terminal failure from the report API.

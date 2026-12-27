@@ -73,3 +73,24 @@ both its empty output and its recorded error. Its sidecar annotation is pinned
 separately and checked by both runtimes. Reference receipts count recovered
 errors separately from successful renders; no fixture is excluded or rewritten
 to disguise the error.
+
+## Reading any Liquid error as an issue
+
+`error.liquidIssue` reads every Liquid error type as one `LiquidIssue`: report
+failures, the `LiquidError` cases, `LiquidRenderFailure`, `LiquidJSONError`,
+`LiquidSystemError`, template source and cache errors, registry admission errors,
+and the recoverable `LiquidFilterFailure` and `LiquidHostFailure`. It is `nil` for
+cancellation and for errors Liquid does not define.
+
+```swift
+do {
+    _ = try await engine.renderReport(template, context: context)
+} catch let error where error.liquidIssue?.code == .limitExceeded {
+    // error.liquidIssue?.resource names the exhausted budget when it is known.
+}
+```
+
+A source location, JSON Pointer (`jsonPointer`) or sink byte count
+(`bytesWritten`) is set only when the error established it. Code that reads
+errors this way keeps working when Swift-Liquid 5.0 joins these types into one
+error type; see [Migrating to 5.0](Migrating-to-5.0.md).
