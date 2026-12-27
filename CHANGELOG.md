@@ -10,7 +10,9 @@
   `LiquidDiagnostic` are removed with them. Use `renderReport(_:context:options:)`:
   `.recover` for diagnostics, `collectMetrics: true` for metrics, `hostObjects:` and
   `composition:` for host roots and partials. `LiquidValue(json:)`, deprecated since 4.0,
-  is removed; use `LiquidValue(parsing:)`. The three render shortcuts stay. Each
+  is removed; use `LiquidValue(parsing:)`. The three render shortcuts stay. The removed
+  overloads remain as `@_spi(LiquidTools)` for the repository's own tests, conformance
+  adapter and benchmarks; they are not public API and not documented. Each
   removal is recorded in `Documentation/PublicAPI-5.0-Removals.json`, which the
   documentation lane checks against the 4.0.0 baseline.
 

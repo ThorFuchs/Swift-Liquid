@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
 import Testing
-@testable import Liquid
+@_spi(LiquidTools) @testable import Liquid
 
 private struct ScalarFormatCase: Sendable {
     let format: String

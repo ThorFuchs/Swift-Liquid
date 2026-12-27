@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import Liquid
+@_spi(LiquidTools) import Liquid
 import Testing
 
 /// Each deprecated 4.0 overload (#90) names the `renderReport` options that replace it.

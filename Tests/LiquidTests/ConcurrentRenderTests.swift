@@ -2,7 +2,7 @@
 #if canImport(Dispatch)
 import Dispatch
 #endif
-import Liquid
+@_spi(LiquidTools) import Liquid
 import Testing
 
 /// `render` and its variants are marked `@concurrent` (#91): called from an actor, the

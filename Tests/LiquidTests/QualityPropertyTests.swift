@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import Liquid
+@_spi(LiquidTools) import Liquid
 import Testing
 
 /// Small deterministic inputs keep every seed reproducible under parallel Swift Testing.

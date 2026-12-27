@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import Liquid
+@_spi(LiquidTools) import Liquid
 import Testing
 
 @Suite("Strict2 first-token unclosed quotes")

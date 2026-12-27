@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import Testing
-import Liquid
+@_spi(LiquidTools) import Liquid
 
 @Suite struct APII02ProvenanceTests {
     @Test func partialSyntaxProjectionPreservesStoredIdentityAndLegacyErrors() async throws {
