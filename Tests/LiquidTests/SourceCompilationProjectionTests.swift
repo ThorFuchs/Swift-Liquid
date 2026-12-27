@@ -2,7 +2,7 @@
 // D2B2: projection seams before the source-owned production parser cutover.
 import Foundation
 import Testing
-@testable import Liquid
+@_spi(LiquidTools) @testable import Liquid
 @testable import LiquidCLI
 
 @Suite struct SourceCompilationProjectionTests {

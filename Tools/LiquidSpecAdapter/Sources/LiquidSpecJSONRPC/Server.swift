@@ -5,7 +5,7 @@ import Darwin
 #elseif canImport(Glibc)
 import Glibc
 #endif
-import Liquid
+@_spi(LiquidTools) import Liquid
 
 private let requestBytes = 1_048_576
 private let sourceBytes = 262_144

@@ -1,31 +1,31 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// A runtime failure recovered by an explicitly diagnostic render operation.
-package struct LiquidDiagnostic: Sendable, Equatable {
+@_spi(LiquidTools) public struct LiquidDiagnostic: Sendable, Equatable {
     /// The underlying runtime error without rendered decoration.
-    package let message: String
+    public let message: String
     /// The template line when available.
-    package let line: Int?
+    public let line: Int?
     /// The partial name when the failure occurred in a supplied partial.
-    package let templateName: String?
+    public let templateName: String?
     internal init(message: String, line: Int?, templateName: String? = nil) {
         self.message = message; self.line = line; self.templateName = templateName
     }
 }
 
 /// A Liquid runtime failure reported by an explicitly source-aware raising render.
-package struct LiquidRenderFailure: Error, Sendable {
+@_spi(LiquidTools) public struct LiquidRenderFailure: Error, Sendable {
     /// The first failing operation and its source location when available.
-    package let diagnostic: LiquidDiagnostic
+    public let diagnostic: LiquidDiagnostic
     internal init(diagnostic: LiquidDiagnostic) { self.diagnostic = diagnostic }
 }
 
 /// Rendered output and all recovered errors, in encounter order.
-package struct LiquidRenderResult: Sendable {
+@_spi(LiquidTools) public struct LiquidRenderResult: Sendable {
     /// Complete output, including error text where the language emits it.
-    package let output: String
+    public let output: String
     /// Recovered runtime failures. A nonempty collection is not an error-free render.
-    package let diagnostics: [LiquidDiagnostic]
+    public let diagnostics: [LiquidDiagnostic]
     internal let reportIssues: [LiquidIssue]
     /// Set only when a report render had observers; boxed so plain renders
     /// carry one nil reference instead of the observer results.

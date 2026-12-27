@@ -1,5 +1,5 @@
 import Testing
-import Liquid
+@_spi(LiquidTools) import Liquid
 
 private actor APII01Trace {
     private var values: [String] = []

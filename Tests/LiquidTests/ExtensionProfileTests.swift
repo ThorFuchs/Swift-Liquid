@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import Liquid
+@_spi(LiquidTools) import Liquid
 import Testing
 
 /// `LiquidExtensionProfile` is an extensible value type (ADR 0002): later profiles are

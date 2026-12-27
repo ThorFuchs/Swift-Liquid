@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
 import Testing
-import Liquid
+@_spi(LiquidTools) import Liquid
 
 @Test func countersShadowHostInputsButRemainRenderLocal() async throws {
     let engine = LiquidEngine()

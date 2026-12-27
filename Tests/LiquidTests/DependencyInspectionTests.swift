@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-@testable import Liquid
+@_spi(LiquidTools) @testable import Liquid
 import Testing
 
 @Suite("Bounded partial-dependency inspection", .liquidTimeLimit(.minutes(1)))

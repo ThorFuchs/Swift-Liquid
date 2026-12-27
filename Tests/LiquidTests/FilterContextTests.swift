@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
-import Liquid
+@_spi(LiquidTools) import Liquid
 import Testing
 
 /// Keeps values a filter saw, for assertions after the render.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
 import Dispatch
-import Liquid
+@_spi(LiquidTools) import Liquid
 
 private struct MaintenanceFailure: Error { let message: String }
 private enum Policy: String, CaseIterable, Sendable {

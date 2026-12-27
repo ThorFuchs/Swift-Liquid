@@ -2,7 +2,7 @@
 // Upstream date inputs and their source are BSD-2-Clause; see Licenses/RubyDate.
 import Foundation
 import Testing
-@testable import Liquid
+@_spi(LiquidTools) @testable import Liquid
 
 private struct DateCase: Sendable, CustomTestStringConvertible {
     let object: LiquidObject
