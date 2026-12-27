@@ -125,6 +125,11 @@ internal final class Renderer {
     internal var parsedPartialSources: [String: ASTNode] = [:]
     /// Block fills of the layouts and embeds being rendered (ADR 0005).
     internal var layoutFrames: [LayoutFrame] = []
+    /// Records parts for a report (ADR 0006); nil on every other render.
+    internal var partRecorder: PartRecorder?
+    /// Above zero while rendering output that is not passed on unchanged
+    /// (capture, ifchanged, application tags, block.super), where parts are refused.
+    internal var partBarrier: Int = 0
     /// Syntax mode and profile of the rendered template, reported to filters
     /// through `LiquidFilterContext` and used for the expressions they prepare.
     internal var filterSyntaxMode: LiquidSyntaxMode = .lax

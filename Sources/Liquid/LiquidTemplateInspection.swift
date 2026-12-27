@@ -25,10 +25,16 @@ public struct LiquidTemplateInspection: Sendable, Equatable {
     /// Names of the blocks the template defines or fills (`layouts` profile); the
     /// anonymous block is not listed.
     public let blockNames: [String]
+    /// Literal names of the parts the template marks (`parts` profile). A part with a
+    /// nonliteral name sets ``hasDynamicPartNames``.
+    public let partNames: [String]
+    /// Whether a `part` tag's name is an expression other than a string literal.
+    public let hasDynamicPartNames: Bool
 
     internal init(variableRoots: [String], filterNames: [String], literalPartialNames: [String],
                   hasDynamicPartials: Bool, customTagNames: [String], hasOpaqueTags: Bool,
-                  layoutName: String? = nil, blockNames: [String] = []) {
+                  layoutName: String? = nil, blockNames: [String] = [],
+                  partNames: [String] = [], hasDynamicPartNames: Bool = false) {
         self.variableRoots = variableRoots
         self.filterNames = filterNames
         self.literalPartialNames = literalPartialNames
@@ -37,6 +43,8 @@ public struct LiquidTemplateInspection: Sendable, Equatable {
         self.hasOpaqueTags = hasOpaqueTags
         self.layoutName = layoutName
         self.blockNames = blockNames
+        self.partNames = partNames
+        self.hasDynamicPartNames = hasDynamicPartNames
     }
 
     /// Compares exact spellings, without Unicode canonical-equivalence folding.
@@ -56,6 +64,8 @@ public struct LiquidTemplateInspection: Sendable, Equatable {
             && lhs.hasOpaqueTags == rhs.hasOpaqueTags
             && lhs.layoutName.map { Array($0.utf8) } == rhs.layoutName.map { Array($0.utf8) }
             && equal(lhs.blockNames, rhs.blockNames)
+            && equal(lhs.partNames, rhs.partNames)
+            && lhs.hasDynamicPartNames == rhs.hasDynamicPartNames
     }
 }
 
@@ -68,6 +78,8 @@ internal func inspectTemplate(_ ast: ASTNode, limits: LiquidLimits) throws -> Li
     var opaque = false
     var layout: String?
     var blocks: Set<ScalarKey> = []
+    var parts: Set<ScalarKey> = []
+    var dynamicParts = false
     var nodes = [(ast, 0)]
     var expressions: [(LiquidExpression, Int)] = []
     while let (node, depth) = nodes.popLast() {
@@ -79,6 +91,10 @@ internal func inspectTemplate(_ ast: ASTNode, limits: LiquidLimits) throws -> Li
         }
         if case .customTag(let tag) = node, let kind = tag.definition.builtin {
             if kind == .block, !tag.markup.isEmpty { blocks.insert(ScalarKey(tag.markup)) }
+            if kind == .part, let name = tag.arguments.first {
+                if case .literal(.string(let literal)) = name { parts.insert(ScalarKey(literal.string)) }
+                else { dynamicParts = true }
+            }
             if let reference = tag.partial {
                 if case .literal(.string(let name)) = reference {
                     partials.insert(ScalarKey(name.string))
@@ -127,7 +143,8 @@ internal func inspectTemplate(_ ast: ASTNode, limits: LiquidLimits) throws -> Li
     try Task.checkCancellation()
     let result = LiquidTemplateInspection(variableRoots: sorted(variables), filterNames: sorted(filters),
         literalPartialNames: sorted(partials), hasDynamicPartials: dynamic,
-        customTagNames: sorted(tags), hasOpaqueTags: opaque, layoutName: layout, blockNames: sorted(blocks))
+        customTagNames: sorted(tags), hasOpaqueTags: opaque, layoutName: layout, blockNames: sorted(blocks),
+        partNames: sorted(parts), hasDynamicPartNames: dynamicParts)
     try Task.checkCancellation()
     return result
 }

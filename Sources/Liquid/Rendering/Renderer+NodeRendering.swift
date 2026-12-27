@@ -88,6 +88,8 @@ extension Renderer {
 
 
         case .ifchanged(let nodes):
+            partBarrier += 1
+            defer { partBarrier -= 1 }
             let output = try await renderTemplate(nodes)
             if output == lastIfChanged { return "" }
             lastIfChanged = output
@@ -710,6 +712,8 @@ extension Renderer {
 
 
         case .ifchanged(let nodes):
+            partBarrier += 1
+            defer { partBarrier -= 1 }
             let output = try renderTemplate(nodes)
             if output == lastIfChanged { return "" }
             lastIfChanged = output

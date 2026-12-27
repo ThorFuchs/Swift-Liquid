@@ -32,6 +32,7 @@ public struct LiquidRenderResult: Sendable {
     internal let observed: ObservedRender?
     internal var origins: LiquidOriginMap? { observed?.origins }
     internal var reads: LiquidReadSet? { observed?.reads }
+    internal var parts: [LiquidPart]? { observed?.parts }
     internal var outputByteCount: Int { observed?.outputByteCount ?? output.utf8.count }
     internal init(output: String, diagnostics: [LiquidDiagnostic], reportIssues: [LiquidIssue] = [],
                   observed: ObservedRender? = nil) {
@@ -43,8 +44,9 @@ public struct LiquidRenderResult: Sendable {
 internal final class ObservedRender: Sendable {
     let origins: LiquidOriginMap?
     let reads: LiquidReadSet?
+    let parts: [LiquidPart]?
     let outputByteCount: Int
-    init(origins: LiquidOriginMap?, reads: LiquidReadSet?, outputByteCount: Int) {
-        self.origins = origins; self.reads = reads; self.outputByteCount = outputByteCount
+    init(origins: LiquidOriginMap?, reads: LiquidReadSet?, parts: [LiquidPart]? = nil, outputByteCount: Int) {
+        self.origins = origins; self.reads = reads; self.parts = parts; self.outputByteCount = outputByteCount
     }
 }

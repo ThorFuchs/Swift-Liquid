@@ -25,7 +25,8 @@ internal struct LayoutCallerScope {
 internal struct LayoutFill {
     enum Content {
         case nodes([ASTNode])
-        case rendered(String)
+        /// Rendered default-slot content and the parts recorded while it rendered.
+        case rendered(String, parts: [PartRecorder.Entry])
     }
     let content: Content
     let origin: LayoutFillOrigin?
@@ -46,8 +47,20 @@ extension Renderer {
         switch tag.definition.builtin {
         case .layout?: return try await renderLayout(tag)
         case .embed?: return try await renderEmbed(tag)
+        case .part?: return try await renderPart(tag)
         case .block?, nil: return try await renderBlock(tag)
         }
+    }
+
+    /// `{% part %}`: renders the body in place. A report that records parts also
+    /// lists the part (LiquidParts.swift, async path only).
+    private func renderPart(_ tag: CustomTagNode) async throws -> String {
+        guard partBarrier == 0 else {
+            throw RenderError.tagError("part", underlying:
+                "a part cannot render inside capture, ifchanged, an application tag or block.super content")
+        }
+        if let recorder = partRecorder { return try await renderRecordedPart(tag, recorder) } // sync:
+        return try await renderNodeListFast(tag.body ?? [])
     }
 
     private func layoutTemplateName(_ tag: CustomTagNode) async throws -> String {
@@ -89,6 +102,7 @@ extension Renderer {
         let origin = currentFillOrigin(scope: nil)
         var fills: [String: [LayoutFill]] = [:]
         var loose = ""
+        let partMark = partRecorder?.mark // sync:
         for node in tag.body ?? [] {
             if case .customTag(let block) = node, block.definition.builtin == .block, !block.markup.isEmpty {
                 fills[block.markup] = [LayoutFill(content: .nodes(block.body ?? []), origin: origin)]
@@ -97,6 +111,7 @@ extension Renderer {
             loose += try await renderNode(node)
             try budget.output(loose)
         }
+        let looseParts = partRecorder?.detach(from: partMark) ?? [] // sync: let looseParts: [PartRecorder.Entry] = []
         // When this page is itself the layout of another template, that template's
         // fills come first. Its default slot was already consumed by the page's own
         // anonymous block, which is part of `loose`.
@@ -105,7 +120,7 @@ extension Renderer {
                 fills[blockName] = chain + (fills[blockName] ?? [])
             }
         }
-        fills[""] = [LayoutFill(content: .rendered(loose), origin: nil)]
+        fills[""] = [LayoutFill(content: .rendered(loose, parts: looseParts), origin: nil)]
         layoutFrames.append(LayoutFrame(depth: templatePathStack.count + 1, fills: fills))
         defer { layoutFrames.removeLast() }
         return try await renderInclude(template: InlineString(name), with: nil, as: nil, isRender: false,
@@ -128,6 +143,7 @@ extension Renderer {
         let savedFrames = layoutFrames
         layoutFrames = []
         defer { layoutFrames = savedFrames }
+        let partMark = partRecorder?.mark // sync:
         for node in tag.body ?? [] {
             if case .customTag(let block) = node, block.definition.builtin == .block, !block.markup.isEmpty {
                 fills[block.markup] = [LayoutFill(content: .nodes(block.body ?? []), origin: origin)]
@@ -136,7 +152,8 @@ extension Renderer {
             loose += try await renderNode(node)
             try budget.output(loose)
         }
-        fills[""] = [LayoutFill(content: .rendered(loose), origin: nil)]
+        let looseParts = partRecorder?.detach(from: partMark) ?? [] // sync: let looseParts: [PartRecorder.Entry] = []
+        fills[""] = [LayoutFill(content: .rendered(loose, parts: looseParts), origin: nil)]
         layoutFrames = savedFrames + [LayoutFrame(depth: templatePathStack.count + 1, fills: fills)]
         return try await renderInclude(template: InlineString(name), with: nil, as: nil, isRender: true,
                                        allowContextFallback: false, presetBindings: bindings)
@@ -157,13 +174,20 @@ extension Renderer {
         let fill = chain[index]
         let nodes: [ASTNode]
         switch fill.content {
-        case .rendered(let text): return text
+        case .rendered(let text, let parts):
+            _ = parts
+            try partRecorder?.splice(parts) // sync:
+            return text
         case .nodes(let content): nodes = content
         }
         // `{{ block.super }}` is the next fill, or the replaced block's own content,
         // rendered where that content was written.
         var superText: String?
         if nodesReferenceVariable(named: "block", nodes) {
+            // block.super is a value that may be output any number of times, or not
+            // at all, so parts inside it are refused.
+            partBarrier += 1
+            defer { partBarrier -= 1 }
             superText = index + 1 < chain.count
                 ? try await renderLayoutFill(chain, at: index + 1, own: own)
                 : try await renderNodeListFast(own)
@@ -211,8 +235,17 @@ extension Renderer {
         switch tag.definition.builtin {
         case .layout?: return try renderLayout(tag)
         case .embed?: return try renderEmbed(tag)
+        case .part?: return try renderPart(tag)
         case .block?, nil: return try renderBlock(tag)
         }
+    }
+
+    private func renderPart(_ tag: CustomTagNode) throws -> String {
+        guard partBarrier == 0 else {
+            throw RenderError.tagError("part", underlying:
+                "a part cannot render inside capture, ifchanged, an application tag or block.super content")
+        }
+        return try renderNodeListFast(tag.body ?? [])
     }
 
     private func layoutTemplateName(_ tag: CustomTagNode) throws -> String {
@@ -248,6 +281,7 @@ extension Renderer {
             loose += try renderNode(node)
             try budget.output(loose)
         }
+        let looseParts: [PartRecorder.Entry] = []
         // When this page is itself the layout of another template, that template's
         // fills come first. Its default slot was already consumed by the page's own
         // anonymous block, which is part of `loose`.
@@ -256,7 +290,7 @@ extension Renderer {
                 fills[blockName] = chain + (fills[blockName] ?? [])
             }
         }
-        fills[""] = [LayoutFill(content: .rendered(loose), origin: nil)]
+        fills[""] = [LayoutFill(content: .rendered(loose, parts: looseParts), origin: nil)]
         layoutFrames.append(LayoutFrame(depth: templatePathStack.count + 1, fills: fills))
         defer { layoutFrames.removeLast() }
         return try renderInclude(template: InlineString(name), with: nil, as: nil, isRender: false,
@@ -284,7 +318,8 @@ extension Renderer {
             loose += try renderNode(node)
             try budget.output(loose)
         }
-        fills[""] = [LayoutFill(content: .rendered(loose), origin: nil)]
+        let looseParts: [PartRecorder.Entry] = []
+        fills[""] = [LayoutFill(content: .rendered(loose, parts: looseParts), origin: nil)]
         layoutFrames = savedFrames + [LayoutFrame(depth: templatePathStack.count + 1, fills: fills)]
         return try renderInclude(template: InlineString(name), with: nil, as: nil, isRender: true,
                                        allowContextFallback: false, presetBindings: bindings)
@@ -304,13 +339,19 @@ extension Renderer {
         let fill = chain[index]
         let nodes: [ASTNode]
         switch fill.content {
-        case .rendered(let text): return text
+        case .rendered(let text, let parts):
+            _ = parts
+            return text
         case .nodes(let content): nodes = content
         }
         // `{{ block.super }}` is the next fill, or the replaced block's own content,
         // rendered where that content was written.
         var superText: String?
         if nodesReferenceVariable(named: "block", nodes) {
+            // block.super is a value that may be output any number of times, or not
+            // at all, so parts inside it are refused.
+            partBarrier += 1
+            defer { partBarrier -= 1 }
             superText = index + 1 < chain.count
                 ? try renderLayoutFill(chain, at: index + 1, own: own)
                 : try renderNodeListFast(own)
