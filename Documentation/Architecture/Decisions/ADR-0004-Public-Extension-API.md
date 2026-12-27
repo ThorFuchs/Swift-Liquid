@@ -125,6 +125,35 @@ Custom tags must be known at parse time, so they cannot belong to the engine.
   Update 2026-12-26: 4.2 ships layouts and typed templates without the macros; the
   `Macros` trait and `#liquid` follow in a later 4.x minor release.
 
+## Amendment: extension macros (#112, target 4.3)
+
+- Product `LiquidMacros` with `@LiquidFilter`, `@LiquidTag` and `@LiquidExtension`. The
+  module and its compiler plugin `LiquidMacroPlugin` are empty without the `Macros` trait;
+  every swift-syntax product carries `condition: .when(traits: ["Macros"])`. Checked with
+  SwiftPM 6.4.2 on Linux and macOS: a consumer without the trait, even one that imports
+  `LiquidMacros`, does not resolve swift-syntax. The repository itself pins swift-syntax in
+  its `Package.resolved` like the Jekyll packages, so a clone checks it out, but builds it
+  only with the trait. The allow-list (`Scripts/package_boundary.py`)
+  admits `SwiftSyntaxMacros` and `SwiftCompilerPlugin` for the plugin and
+  `SwiftSyntaxMacrosGenericTestSupport` for `LiquidMacroTests`, under that trait only.
+- A function's signature is the definition: the first unlabeled parameter of a filter is
+  its input, further unlabeled parameters are positional arguments, labeled ones are named
+  arguments (label in snake_case), defaults and optionals make arguments optional, and a
+  `LiquidFilterContext` or `LiquidTagCall` parameter is injected. Types map without
+  coercion to `LiquidValue`, `String`, `Int64`, `Double`, `Bool`, `[LiquidValue]`,
+  `LiquidObject` and their optionals; `Int` is a compile-time error because Liquid integers
+  are `Int64` on every platform (ADR 0003). The default Liquid name is the Swift name in
+  snake_case.
+- Generated code calls only public `Liquid` API: argument count and names are checked with
+  `rejectExtraPositional(beyond:)` and `rejectUnknownNamed(_:)`, failures throw
+  `LiquidFilterFailure`. `@LiquidExtension` adds `filters`, `tags` and
+  `profile { get throws }`.
+- Name rules (filter grammar, reserved spellings, standard filters and tags, profile names)
+  and duplicates are compile-time errors. The macro's copies of the core's tables are
+  compared with the core in `LiquidMacroTests`.
+- Generated code is plain Swift and builds wherever `Liquid` builds, including WASI; the
+  plugin itself runs on the build host only. CI runs the `macros` lane on Linux.
+
 ## Order
 
 1. #88 typed arguments and `LiquidValue` accessors.

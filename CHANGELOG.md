@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## Unreleased (4.3)
+
+- Extension macros (#112, additive, ADR 0004 amendment): the new `LiquidMacros` library
+  adds `@LiquidFilter`, `@LiquidTag` and `@LiquidExtension`, which turn a function's
+  signature into a filter or tag definition and collect them into an extension profile.
+  Wrong argument types, invalid or standard names and duplicates are compile-time errors.
+  The macros need the `Macros` package trait, which is off by default: without it,
+  swift-syntax is neither resolved nor built. See [Extension macros](Documentation/Macros.md).
 
 - Preparing for 5.0 (additive): `Error.liquidIssue` reads every Liquid error type
   as one `LiquidIssue`, which gains `jsonPointer` and `bytesWritten`. The open public
