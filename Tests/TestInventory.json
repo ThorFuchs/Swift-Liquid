@@ -665,7 +665,13 @@
     "LiquidTests.LayoutOriginTests/embedSegments()": null,
     "LiquidTests.LayoutOriginTests/superSegments()": null,
     "LiquidTests.LayoutOriginTests/readSet()": null,
-    "LiquidTests.LayoutOriginTests/exactRegistryArguments()": null
+    "LiquidTests.LayoutOriginTests/exactRegistryArguments()": null,
+    "LiquidTests.IssueProjectionTests/reportFailureKeepsItsIssue()": null,
+    "LiquidTests.IssueProjectionTests/legacyErrorCasesMapToTheirCodes()": null,
+    "LiquidTests.IssueProjectionTests/locatedRenderFailureKeepsLineAndPartial()": null,
+    "LiquidTests.IssueProjectionTests/jsonInputErrorCarriesItsPointer()": null,
+    "LiquidTests.IssueProjectionTests/callbackAndSystemFailuresMap()": null,
+    "LiquidTests.IssueProjectionTests/foreignAndCancelledErrorsAreNotIssues()": null
   },
   "quotedReviewedFunctions": [
     "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()",

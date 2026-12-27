@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "baseline": "4.2.0",
+  "products": ["Liquid"],
+  "allowedBreakages": [
+    "API breakage: enum LiquidComposition is now with @nonexhaustive",
+    "API breakage: enum LiquidDiagnosticCode is now with @nonexhaustive",
+    "API breakage: enum LiquidError is now with @nonexhaustive",
+    "API breakage: enum LiquidExecutionPolicy is now with @nonexhaustive",
+    "API breakage: enum LiquidOperationPhase is now with @nonexhaustive",
+    "API breakage: enum LiquidResource is now with @nonexhaustive",
+    "API breakage: enum LiquidSourceExtent is now with @nonexhaustive",
+    "API breakage: enum LiquidSourceID is now with @nonexhaustive",
+    "API breakage: enum LiquidSyntaxMode is now with @nonexhaustive",
+    "API breakage: enum LiquidSystemError is now with @nonexhaustive"
+  ],
+  "notes": "The digester reports @nonexhaustive(warn) like @nonexhaustive. The warn form only adds a warning to exhaustive client switches (SE-0487), so 4.3 admits these entries; every other reported change fails the lane."
+}
