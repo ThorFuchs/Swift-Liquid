@@ -48,7 +48,7 @@ LINUX_LANES = ['native', 'safety', 'installation', 'swift-json-2', 'api', 'jekyl
 LANES = MACOS_LANES + ['docs', 'reference'] + LINUX_LANES
 CI_JOBS = ['qualify', 'docs', 'archive', 'linux', 'reference', 'wasi']
 # Known consumers built against this checkout (Scripts/check_downstream.py); not a correctness gate.
-DOWNSTREAM_PACKAGES = ['content-collections', 'liquid-vapor', 'liquid-hummingbird']
+DOWNSTREAM_PACKAGES = ['content-collections', 'liquid-vapor', 'liquid-vapor4', 'liquid-hummingbird', 'diagram-engine']
 DOWNSTREAM_PATHS = ['Sources/**', 'Package.swift', 'Package.resolved', 'Scripts/check_downstream.py',
                     '.github/workflows/downstream.yml']
 # Reads the manifest as text against public tags; not a correctness gate.
@@ -102,6 +102,8 @@ LINUX_TOOLS = '''apt-get update
 apt-get install --yes --no-install-recommends python3 ruby
 git config --global --add safe.directory "$GITHUB_WORKSPACE"
 '''
+# Swift-Diagram-Engine shapes text with the system HarfBuzz and FreeType.
+DOWNSTREAM_TOOLS = LINUX_TOOLS.replace('python3 ruby', 'python3 ruby pkg-config libharfbuzz-dev libfreetype-dev')
 REFERENCE_PREPARATION = '''gem install date --version 3.5.1 --no-document
 gem install time --version 0.4.2 --no-document
 git init "$LIQUID_REFERENCE_PATH"
@@ -366,7 +368,7 @@ def validate(document, kind='ci'):
                'Every known downstream package required')
         demand(j['steps'] == [HOST_GUARD,
             {'uses': 'actions/checkout@' + PINS['actions/checkout'], 'with': {'persist-credentials': False}},
-            {'name': 'Install Linux qualification tools', 'run': LINUX_TOOLS},
+            {'name': 'Install Linux qualification tools', 'run': DOWNSTREAM_TOOLS},
             {'name': 'Build and test the downstream package', 'run': "python3 -B Scripts/check_downstream.py '${{ matrix.package }}'"},
             {'name': 'Retain downstream evidence', 'if': 'always()', 'uses': 'actions/upload-artifact@' + PINS['actions/upload-artifact'],
              'with': {'name': 'liquid-downstream-${{ matrix.package }}', 'path': 'Artifacts/downstream-${{ matrix.package }}/',
