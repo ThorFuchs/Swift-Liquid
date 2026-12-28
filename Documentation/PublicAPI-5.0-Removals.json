@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "release": "5.0.0",
   "baseline": "4.0.0",
-  "policy": "Each entry names a 4.0.0 declaration that 5.0 removes after review. The documentation lane fails when an entry is stale, does not match the published declaration, or when any other published declaration disappears. deprecatedIn records the release that deprecated the declaration.",
+  "policy": "Each entry names a 4.0.0 declaration that 5.0 removes after review. The documentation lane fails when an entry is stale, does not match the published declaration, or when any other published declaration disappears. deprecatedIn records the release that deprecated the declaration. An entry whose deprecatedIn is null was replaced in 5.0 by the declaration named in replacement.",
   "removals": [
     {
       "identifier": "s:6Liquid0A10DiagnosticV",
@@ -395,6 +395,405 @@
       "issue": "#97",
       "replacement": "renderReport(_:context:options:)",
       "deprecatedIn": "4.1"
+    },
+    {
+      "identifier": "s:6Liquid0A11HostIndexerVyAcA0A5ValueOSgAA0aB8IndexKeyOYaYbKccfc",
+      "path": [
+        "LiquidHostIndexer",
+        "init(_:)"
+      ],
+      "declaration": "init(_ body: @escaping @Sendable (LiquidHostIndexKey) async throws -> LiquidValue?)",
+      "issue": "#101",
+      "replacement": "init(_ body: nonisolated(nonsending))",
+      "deprecatedIn": null,
+      "reason": "The callback parameter is nonisolated(nonsending), which changes the declaration."
+    },
+    {
+      "identifier": "s:6Liquid0A12HostPropertyV_4bodyACSS_AA0A5ValueOyYaYbKctcfc",
+      "path": [
+        "LiquidHostProperty",
+        "init(_:body:)"
+      ],
+      "declaration": "init(_ name: String, body: @escaping @Sendable () async throws -> LiquidValue)",
+      "issue": "#101",
+      "replacement": "init(_ name: String, body: nonisolated(nonsending))",
+      "deprecatedIn": null,
+      "reason": "The callback parameter is nonisolated(nonsending), which changes the declaration."
+    },
+    {
+      "identifier": "s:6Liquid0A16HostNodePropertyVyACSS_AA0abC6ResultOyYaYbKctcfc",
+      "path": [
+        "LiquidHostNodeProperty",
+        "init(_:_:)"
+      ],
+      "declaration": "init(_ name: String, _ body: @escaping @Sendable () async throws -> LiquidHostNodeResult)",
+      "issue": "#101",
+      "replacement": "init(_ name: String, _ body: nonisolated(nonsending))",
+      "deprecatedIn": null,
+      "reason": "The callback parameter is nonisolated(nonsending), which changes the declaration."
+    },
+    {
+      "identifier": "s:6Liquid0A19HostDynamicPropertyV6prefix4bodyACSS_AA0A5ValueOSgSSYaYbKctcfc",
+      "path": [
+        "LiquidHostDynamicProperty",
+        "init(prefix:body:)"
+      ],
+      "declaration": "init(prefix: String, body: @escaping @Sendable (String) async throws -> LiquidValue?)",
+      "issue": "#101",
+      "replacement": "init(prefix: String, body: nonisolated(nonsending))",
+      "deprecatedIn": null,
+      "reason": "The callback parameter is nonisolated(nonsending), which changes the declaration."
+    },
+    {
+      "identifier": "s:6Liquid0A6FilterV_4bodyACSS_AA0A5ValueOAF_SayAFGAA0A6ObjectVtYaYbKctcfc",
+      "path": [
+        "LiquidFilter",
+        "init(_:body:)"
+      ],
+      "declaration": "init(_ name: String, body: @escaping @Sendable (LiquidValue, [LiquidValue], LiquidObject) async throws -> LiquidValue)",
+      "issue": "#101",
+      "replacement": "init(_ name: String, body: nonisolated(nonsending))",
+      "deprecatedIn": null,
+      "reason": "The callback parameter is nonisolated(nonsending), which changes the declaration."
+    },
+    {
+      "identifier": "s:6Liquid0A5ErrorO",
+      "path": [
+        "LiquidError"
+      ],
+      "declaration": "enum LiquidError",
+      "issue": "#99",
+      "replacement": "struct LiquidError",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A5ErrorO11descriptionSSvp",
+      "path": [
+        "LiquidError",
+        "description"
+      ],
+      "declaration": "var description: String { get }",
+      "issue": "#99",
+      "replacement": "var description: String { get } (on the struct)",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A5ErrorO12invalidValueyACSScACmF",
+      "path": [
+        "LiquidError",
+        "invalidValue(_:)"
+      ],
+      "declaration": "case invalidValue(String)",
+      "issue": "#99",
+      "replacement": "static func invalidValue(_ message: String) -> LiquidError",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A5ErrorO13limitExceededyACSScACmF",
+      "path": [
+        "LiquidError",
+        "limitExceeded(_:)"
+      ],
+      "declaration": "case limitExceeded(String)",
+      "issue": "#99",
+      "replacement": "static func limitExceeded(_ name: String) -> LiquidError",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A5ErrorO6syntaxyACSS_SiSgAEtcACmF",
+      "path": [
+        "LiquidError",
+        "syntax(message:line:column:)"
+      ],
+      "declaration": "case syntax(message: String, line: Int?, column: Int?)",
+      "issue": "#99",
+      "replacement": "static func syntax(message: String, line: Int?, column: Int?) -> LiquidError",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A5ErrorO9renderingyACSScACmF",
+      "path": [
+        "LiquidError",
+        "rendering(_:)"
+      ],
+      "declaration": "case rendering(String)",
+      "issue": "#99",
+      "replacement": "static func rendering(_ message: String) -> LiquidError",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemErrorO",
+      "path": [
+        "LiquidSystemError"
+      ],
+      "declaration": "enum LiquidSystemError",
+      "issue": "#99",
+      "replacement": "LiquidError with code systemUnavailable or invalidConfiguration; LiquidError.systemUnavailable(property:state:), LiquidError.incompatibleProfile, LiquidSystemAvailability",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemErrorO11unavailableyAcA0aB8PropertyO_AC12AvailabilityOtcACmF",
+      "path": [
+        "LiquidSystemError",
+        "unavailable(property:state:)"
+      ],
+      "declaration": "case unavailable(property: LiquidSystemProperty, state: Availability)",
+      "issue": "#99",
+      "replacement": "LiquidError with code systemUnavailable or invalidConfiguration; LiquidError.systemUnavailable(property:state:), LiquidError.incompatibleProfile, LiquidSystemAvailability",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemErrorO12AvailabilityO",
+      "path": [
+        "LiquidSystemError",
+        "Availability"
+      ],
+      "declaration": "enum Availability",
+      "issue": "#99",
+      "replacement": "LiquidError with code systemUnavailable or invalidConfiguration; LiquidError.systemUnavailable(property:state:), LiquidError.incompatibleProfile, LiquidSystemAvailability",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemErrorO12AvailabilityO11notAdmittedyA2EmF",
+      "path": [
+        "LiquidSystemError",
+        "Availability",
+        "notAdmitted"
+      ],
+      "declaration": "case notAdmitted",
+      "issue": "#99",
+      "replacement": "LiquidError with code systemUnavailable or invalidConfiguration; LiquidError.systemUnavailable(property:state:), LiquidError.incompatibleProfile, LiquidSystemAvailability",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemErrorO12AvailabilityO11unavailableyAESScAEmF",
+      "path": [
+        "LiquidSystemError",
+        "Availability",
+        "unavailable(_:)"
+      ],
+      "declaration": "case unavailable(String)",
+      "issue": "#99",
+      "replacement": "LiquidError with code systemUnavailable or invalidConfiguration; LiquidError.systemUnavailable(property:state:), LiquidError.incompatibleProfile, LiquidSystemAvailability",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemErrorO12AvailabilityO12notRequestedyA2EmF",
+      "path": [
+        "LiquidSystemError",
+        "Availability",
+        "notRequested"
+      ],
+      "declaration": "case notRequested",
+      "issue": "#99",
+      "replacement": "LiquidError with code systemUnavailable or invalidConfiguration; LiquidError.systemUnavailable(property:state:), LiquidError.incompatibleProfile, LiquidSystemAvailability",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemErrorO12AvailabilityO15optionalFailureyAESScAEmF",
+      "path": [
+        "LiquidSystemError",
+        "Availability",
+        "optionalFailure(_:)"
+      ],
+      "declaration": "case optionalFailure(String)",
+      "issue": "#99",
+      "replacement": "LiquidError with code systemUnavailable or invalidConfiguration; LiquidError.systemUnavailable(property:state:), LiquidError.incompatibleProfile, LiquidSystemAvailability",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A11SystemErrorO19incompatibleProfileyA2CmF",
+      "path": [
+        "LiquidSystemError",
+        "incompatibleProfile"
+      ],
+      "declaration": "case incompatibleProfile",
+      "issue": "#99",
+      "replacement": "LiquidError with code systemUnavailable or invalidConfiguration; LiquidError.systemUnavailable(property:state:), LiquidError.incompatibleProfile, LiquidSystemAvailability",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A16OperationFailureV",
+      "path": [
+        "LiquidOperationFailure"
+      ],
+      "declaration": "struct LiquidOperationFailure",
+      "issue": "#99",
+      "replacement": "LiquidError (deprecated typealias LiquidOperationFailure)",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A16OperationFailureV5issueAA0A5IssueVvp",
+      "path": [
+        "LiquidOperationFailure",
+        "issue"
+      ],
+      "declaration": "let issue: LiquidIssue",
+      "issue": "#99",
+      "replacement": "LiquidError (deprecated typealias LiquidOperationFailure)",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A9JSONErrorV",
+      "path": [
+        "LiquidJSONError"
+      ],
+      "declaration": "struct LiquidJSONError",
+      "issue": "#99",
+      "replacement": "LiquidError with code invalidJSON; jsonPointer, jsonByteOffset, line, column, message",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A9JSONErrorV10byteOffsetSivp",
+      "path": [
+        "LiquidJSONError",
+        "byteOffset"
+      ],
+      "declaration": "let byteOffset: Int",
+      "issue": "#99",
+      "replacement": "LiquidError with code invalidJSON; jsonPointer, jsonByteOffset, line, column, message",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A9JSONErrorV11descriptionSSvp",
+      "path": [
+        "LiquidJSONError",
+        "description"
+      ],
+      "declaration": "var description: String { get }",
+      "issue": "#99",
+      "replacement": "LiquidError with code invalidJSON; jsonPointer, jsonByteOffset, line, column, message",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A9JSONErrorV4lineSiSgvp",
+      "path": [
+        "LiquidJSONError",
+        "line"
+      ],
+      "declaration": "let line: Int?",
+      "issue": "#99",
+      "replacement": "LiquidError with code invalidJSON; jsonPointer, jsonByteOffset, line, column, message",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A9JSONErrorV6columnSiSgvp",
+      "path": [
+        "LiquidJSONError",
+        "column"
+      ],
+      "declaration": "let column: Int?",
+      "issue": "#99",
+      "replacement": "LiquidError with code invalidJSON; jsonPointer, jsonByteOffset, line, column, message",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A9JSONErrorV7messageSSvp",
+      "path": [
+        "LiquidJSONError",
+        "message"
+      ],
+      "declaration": "let message: String",
+      "issue": "#99",
+      "replacement": "LiquidError with code invalidJSON; jsonPointer, jsonByteOffset, line, column, message",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A9JSONErrorV7pointerSSSgvp",
+      "path": [
+        "LiquidJSONError",
+        "pointer"
+      ],
+      "declaration": "let pointer: String?",
+      "issue": "#99",
+      "replacement": "LiquidError with code invalidJSON; jsonPointer, jsonByteOffset, line, column, message",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A11HostFailureV",
+      "path": [
+        "LiquidHostFailure"
+      ],
+      "declaration": "struct LiquidHostFailure",
+      "issue": "#99",
+      "replacement": "LiquidCallbackFailure (deprecated typealias LiquidHostFailure)",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A11HostFailureV11descriptionSSvp",
+      "path": [
+        "LiquidHostFailure",
+        "description"
+      ],
+      "declaration": "var description: String { get }",
+      "issue": "#99",
+      "replacement": "LiquidCallbackFailure (deprecated typealias LiquidHostFailure)",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A11HostFailureV7messageSSvp",
+      "path": [
+        "LiquidHostFailure",
+        "message"
+      ],
+      "declaration": "let message: String",
+      "issue": "#99",
+      "replacement": "LiquidCallbackFailure (deprecated typealias LiquidHostFailure)",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A11HostFailureVyACSScfc",
+      "path": [
+        "LiquidHostFailure",
+        "init(_:)"
+      ],
+      "declaration": "init(_ message: String)",
+      "issue": "#99",
+      "replacement": "LiquidCallbackFailure (deprecated typealias LiquidHostFailure)",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A13FilterFailureV",
+      "path": [
+        "LiquidFilterFailure"
+      ],
+      "declaration": "struct LiquidFilterFailure",
+      "issue": "#99",
+      "replacement": "LiquidCallbackFailure (deprecated typealias LiquidFilterFailure)",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A13FilterFailureV11descriptionSSvp",
+      "path": [
+        "LiquidFilterFailure",
+        "description"
+      ],
+      "declaration": "var description: String { get }",
+      "issue": "#99",
+      "replacement": "LiquidCallbackFailure (deprecated typealias LiquidFilterFailure)",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A13FilterFailureV7messageSSvp",
+      "path": [
+        "LiquidFilterFailure",
+        "message"
+      ],
+      "declaration": "let message: String",
+      "issue": "#99",
+      "replacement": "LiquidCallbackFailure (deprecated typealias LiquidFilterFailure)",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A13FilterFailureVyACSScfc",
+      "path": [
+        "LiquidFilterFailure",
+        "init(_:)"
+      ],
+      "declaration": "init(_ message: String)",
+      "issue": "#99",
+      "replacement": "LiquidCallbackFailure (deprecated typealias LiquidFilterFailure)",
+      "deprecatedIn": null
     }
   ]
 }

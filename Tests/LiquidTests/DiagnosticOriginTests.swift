@@ -40,7 +40,7 @@ struct DiagnosticOriginTests {
                     default: _ = try engine.inspect(template: control.source, syntaxMode: mode)
                     }
                     Issue.record("Invalid source accepted: \(control.name), entry \(entry)")
-                } catch LiquidError.syntax(let message, let line, let column) {
+                } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                     #expect(message.utf8.elementsEqual(control.expectedMessage.utf8), "\(control.name)")
                     #expect(line == control.expectedLine && column == control.expectedSwiftColumn, "\(control.name)")
                     let reference = "Liquid syntax error (line \(control.expectedLine)): " + message
@@ -123,7 +123,7 @@ struct DiagnosticOriginTests {
     func otherFamiliesAndUnmappedLiquidKeepTheirBoundaries(mode: LiquidSyntaxMode) throws {
         for source in ["{{ 'unterminated }}", "{% liquid\n echo x &\n%}"] {
             do { _ = try LiquidTemplate(source, syntaxMode: mode); Issue.record("Expected syntax error") }
-            catch LiquidError.syntax(let message, let line, let column) {
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                 if mode == .strict2 && source.hasPrefix("{{") {
                     #expect(message == "Unexpected character ' in \"{{ 'unterminated }}\"")
                     #expect(line == 1 && column == 1)
@@ -141,14 +141,14 @@ struct DiagnosticOriginTests {
         let error = #expect(throws: LiquidError.self) {
             try LiquidTemplate(source, syntaxMode: mode, limits: .init(sourceBytes: source.utf8.count - 1))
         }
-        if case .limitExceeded("sourceBytes")? = error {} else { Issue.record("Source admission must precede diagnostics") }
+        if case let liquidError? = error, liquidError.code == .limitExceeded, liquidError.message == "sourceBytes" {} else { Issue.record("Source admission must precede diagnostics") }
         let engine = LiquidEngine()
         for recovering in [false, true] {
             do {
                 if recovering { _ = try await engine.renderWithDiagnostics(template: "root\n\n{% render 'p' %}", templates: ["p": source], syntaxMode: mode) }
                 else { _ = try await engine.render(template: "root\n\n{% render 'p' %}", templates: ["p": source], syntaxMode: mode) }
                 Issue.record("Invalid partial was admitted")
-            } catch LiquidError.syntax(let message, let line, let column) {
+            } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                 #expect(message == "Unexpected character & in \"{{ x & }}\"")
                 #expect(line == 2 && column == 1) // Partial-local, never flattened to the root.
             }
@@ -179,7 +179,7 @@ struct DiagnosticOriginTests {
                 group.addTask {
                     let prefix = String(repeating: "\n", count: index)
                     do { _ = try await engine.renderWithDiagnostics(template: prefix + "{{ x & }}"); Issue.record("Expected syntax failure") }
-                    catch LiquidError.syntax(let message, let line, let column) {
+                    catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                         #expect(message == "Unexpected character & in \"{{ x & }}\"")
                         #expect(line == index + 1 && column == 1)
                     }

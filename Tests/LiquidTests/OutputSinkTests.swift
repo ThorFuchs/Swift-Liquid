@@ -33,7 +33,7 @@ struct OutputSinkTests {
         do {
             _ = try await LiquidEngine().renderReport(template, into: sink)
             Issue.record("expected a failure")
-        } catch let failure as LiquidOperationFailure {
+        } catch let failure as LiquidError {
             #expect(failure.bytesWritten == 3)
             #expect(await sink.pieces == ["abc"])
         }

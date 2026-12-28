@@ -696,11 +696,12 @@ public struct LiquidEngine: Sendable {
             if reportMode {
                 let written = sinkWriter?.written ?? 0
                 if error is ForeignCallbackFailure || error is CancellationError { throw error }
+                if let failure = error as? LiquidError, !failure.isLegacyForm { throw failure }
                 if let renderError = error as? RenderError {
-                    throw LiquidOperationFailure(issue: renderer.firstReportIssue ?? renderer.reportIssue(renderError, location: nil, name: nil),
+                    throw LiquidError(issue: renderer.firstReportIssue ?? renderer.reportIssue(renderError, location: nil, name: nil),
                                                  bytesWritten: written)
                 }
-                if let issue = reportKnownIssue(error, phase: .rendering) { throw LiquidOperationFailure(issue: issue, bytesWritten: written) }
+                if let issue = reportKnownIssue(error, phase: .rendering) { throw LiquidError(issue: issue, bytesWritten: written) }
                 throw error
             }
             if locateFailures, error is RenderError, let diagnostic = renderer.firstFailure {
@@ -751,7 +752,7 @@ public struct LiquidEngine: Sendable {
     @concurrent public func render(_ template: LiquidTemplate, environment: LiquidSystemEnvironment,
                        registry: LiquidTemplateRegistry) async throws -> String {
         try Task.checkCancellation()
-        guard template.extensionProfile.isClosedSystem else { throw LiquidSystemError.incompatibleProfile }
+        guard template.extensionProfile.isClosedSystem else { throw LiquidError.incompatibleProfile }
         let prepared = try prepareExact(.parsed(template), registry: registry, syntaxMode: template.syntaxMode,
                                         measuring: false, extensionProfile: template.extensionProfile)
         let (filters, replaced) = try renderFilters(for: template.extensionProfile)
@@ -821,7 +822,7 @@ public struct LiquidEngine: Sendable {
             func checkProfile(_ content: LiquidTemplateRegistry.Content) throws {
                 if case .parsed(let template) = content,
                    (template.extensionProfile != profile || template.syntaxMode != syntaxMode) {
-                    throw LiquidSystemError.incompatibleProfile
+                    throw LiquidError.incompatibleProfile
                 }
             }
             try checkProfile(root)
@@ -990,7 +991,7 @@ extension LiquidEngine {
     ///   - sink: Receives the output in order.
     /// - Returns: A report whose `output` is empty and whose `outputByteCount`
     ///   counts the bytes written; diagnostics, metrics and origins as usual.
-    /// - Throws: A structured Liquid failure with ``LiquidOperationFailure/bytesWritten``,
+    /// - Throws: A structured Liquid failure with ``LiquidError/bytesWritten``,
     ///   an unchanged application or sink error, or cancellation.
     @concurrent public func renderReport(_ template: LiquidTemplate, context: LiquidObject = [:],
                              options: LiquidReportOptions = .init(),
@@ -1007,7 +1008,7 @@ extension LiquidEngine {
         // Application profiles are admitted; the closed system profile needs a
         // resident environment, which the report route does not take.
         guard !profile.contains(.closedSystemV1) else {
-            throw LiquidOperationFailure(issue: .init(code: .invalidConfiguration, phase: .admission,
+            throw LiquidError(issue: .init(code: .invalidConfiguration, phase: .admission,
                 message: "The report route does not admit the closed system extension profile", source: nil, resource: nil))
         }
         // Same rule as plain rendering: one render resolves filters once.
@@ -1015,13 +1016,13 @@ extension LiquidEngine {
             partial == profile || (!partial.hasFilters && !profile.hasFilters && !partial.contains(.closedSystemV1))
         }
         if case .exactRegistry = options.composition, !options.hostObjects.isEmpty {
-            throw LiquidOperationFailure(issue: .init(code: .invalidConfiguration, phase: .admission,
+            throw LiquidError(issue: .init(code: .invalidConfiguration, phase: .admission,
                 message: "Exact registry rendering does not admit host objects", source: nil, resource: nil))
         }
         do { try limits.validate() }
-        catch let LiquidError.invalidValue(message) {
-            throw LiquidOperationFailure(issue: .init(code: .invalidConfiguration, phase: .admission,
-                message: message, source: nil, resource: nil))
+        catch let error as LiquidError where error.code == .invalidValue {
+            throw LiquidError(issue: .init(code: .invalidConfiguration, phase: .admission,
+                message: error.message, source: nil, resource: nil))
         }
         let recovering: Bool
         switch options.policy { case .fail: recovering = false; case .recover: recovering = true }
@@ -1037,7 +1038,7 @@ extension LiquidEngine {
                 for partial in partials.values {
                     try Task.checkCancellation()
                     guard compatible(partial.extensionProfile) else {
-                        throw LiquidOperationFailure(issue: .init(code: .invalidConfiguration, phase: .admission,
+                        throw LiquidError(issue: .init(code: .invalidConfiguration, phase: .admission,
                             message: "A parsed partial has an incompatible extension profile", source: nil, resource: nil))
                     }
                 }
@@ -1052,7 +1053,7 @@ extension LiquidEngine {
                 for entry in registry.entries {
                     try Task.checkCancellation()
                     if case .parsed(let partial) = entry.content, !compatible(partial.extensionProfile) {
-                        throw LiquidOperationFailure(issue: .init(code: .invalidConfiguration, phase: .admission,
+                        throw LiquidError(issue: .init(code: .invalidConfiguration, phase: .admission,
                             message: "A registry partial has an incompatible extension profile", source: nil, resource: nil))
                     }
                 }
@@ -1067,15 +1068,15 @@ extension LiquidEngine {
                                       parts: execution.result.parts)
         } catch let parsing as ReportPartialSyntaxFailure {
             guard let issue = parsing.projectedIssue else { throw parsing.error }
-            throw LiquidOperationFailure(issue: issue)
+            throw LiquidError(issue: issue)
         } catch let foreign as ForeignCallbackFailure {
             throw foreign.underlying
         } catch is CancellationError {
             throw CancellationError()
-        } catch let failure as LiquidOperationFailure {
+        } catch let failure as LiquidError where !failure.isLegacyForm {
             throw failure
         } catch {
-            if let issue = reportKnownIssue(error, phase: .admission) { throw LiquidOperationFailure(issue: issue) }
+            if let issue = reportKnownIssue(error, phase: .admission) { throw LiquidError(issue: issue) }
             throw error
         }
     }

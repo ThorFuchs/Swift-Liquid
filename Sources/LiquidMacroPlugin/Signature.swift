@@ -316,7 +316,7 @@ struct LiquidSignature {
         let missing = "\(label) is missing; expected \(type.kind)"
         let read: (String) -> String = { value in
             guard let accessor = type.accessor else { return "\(variable) = \(value)" }
-            return "guard let __typed = \(value).\(accessor) else { throw LiquidFilterFailure(\"\(message)\") }; \(variable) = __typed"
+            return "guard let __typed = \(value).\(accessor) else { throw LiquidCallbackFailure(\"\(message)\") }; \(variable) = __typed"
         }
         if present {
             if type.isOptional {
@@ -324,7 +324,7 @@ struct LiquidSignature {
                         "if \(source).isNull { \(variable) = nil } else { \(read(source)) }"]
             }
             if type.accessor == nil { return ["let \(variable): \(swiftType) = \(source)"] }
-            return ["guard let \(variable) = \(source).\(type.accessor!) else { throw LiquidFilterFailure(\"\(message)\") }"]
+            return ["guard let \(variable) = \(source).\(type.accessor!) else { throw LiquidCallbackFailure(\"\(message)\") }"]
         }
         let fallback: String
         if let defaultValue {
@@ -332,7 +332,7 @@ struct LiquidSignature {
         } else if type.isOptional {
             fallback = "\(variable) = nil"
         } else {
-            fallback = "throw LiquidFilterFailure(\"\(missing)\")"
+            fallback = "throw LiquidCallbackFailure(\"\(missing)\")"
         }
         if type.isOptional && type.base != .value {
             return ["let \(variable): \(swiftType)",

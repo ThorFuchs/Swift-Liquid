@@ -89,7 +89,7 @@ struct FilterContextTests {
             do {
                 _ = try await context.value(at: LiquidFieldPath("books", .dynamic))
                 Issue.record("dynamic path was read")
-            } catch let failure as LiquidFilterFailure {
+            } catch let failure as LiquidCallbackFailure {
                 seen.add(.string(failure.message))
             }
             return input

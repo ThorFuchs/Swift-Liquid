@@ -13,7 +13,7 @@ The original initializer installs no filters and retains the 1.0 behavior.
 let label = LiquidFilter("label") { input, arguments, named in
     guard case .string(let text) = input,
           case .string(let prefix) = arguments.first else {
-        throw LiquidFilterFailure("Expected text and a prefix")
+        throw LiquidCallbackFailure("Expected text and a prefix")
     }
     let separator: String
     if case .string(let value) = named["separator"] { separator = value }
@@ -47,7 +47,7 @@ values pass admission before they enter another filter, assignment or output.
 
 ## Failure handling
 
-Throw ``LiquidFilterFailure`` to opt into the existing explicit diagnostic
+Throw ``LiquidCallbackFailure`` to opt into the existing explicit diagnostic
 recovery rules. The raising API exposes the failure as a rendering error.
 Unexpected callback errors, cancellation and operational failures propagate;
 they are never converted into recovered output. Cancellation is checked before

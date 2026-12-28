@@ -70,7 +70,7 @@ struct RenderMigrationTests {
         do {
             _ = try await engine.renderReport(template)
             Issue.record("Expected a failure")
-        } catch let failure as LiquidOperationFailure {
+        } catch let failure as LiquidError {
             #expect(failure.issue.source?.line == 2)
         }
     }

@@ -26,7 +26,7 @@ import Liquid
         }
         let throwing = try LiquidEngine(filters: [LiquidFilter("foreign") { _, _, _ in throw LiquidError.invalidValue("callback") }])
         do { _ = try await throwing.renderReport(try throwing.compile("{{ 'x' | foreign }}")); preconditionFailure("expected callback error") }
-        catch LiquidError.invalidValue(let message) { precondition(message == "callback") }
+        catch let liquidError as LiquidError where liquidError.code == .invalidValue { let message = liquidError.message; precondition(message == "callback") }
         print("Liquid report consumer passed")
     }
 }

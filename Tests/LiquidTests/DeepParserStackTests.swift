@@ -18,7 +18,7 @@ struct DeepParserStackTests {
 
     @Test func overLimitReportsCapacity() throws {
         let error = #expect(throws: LiquidError.self) { try LiquidTemplate(nested(200)) }
-        guard case .limitExceeded("nestingDepth")? = error else { Issue.record("Expected nesting depth error"); return }
+        guard case let liquidError? = error, liquidError.code == .limitExceeded, liquidError.message == "nestingDepth" else { Issue.record("Expected nesting depth error"); return }
     }
 
     @Test func admittedNestedFor() throws {
@@ -66,7 +66,7 @@ struct DeepParserStackTests {
         _ = try LiquidTemplate(source, limits: LiquidLimits(nestingDepth: 128))
         let tooDeep = "{% liquid\n" + String(repeating: "if true\n", count: 200) + String(repeating: "endif\n", count: 200) + "%}"
         let error = #expect(throws: LiquidError.self) { try LiquidTemplate(tooDeep) }
-        guard case .limitExceeded("nestingDepth")? = error else { Issue.record("Expected nesting depth error"); return }
+        guard case let liquidError? = error, liquidError.code == .limitExceeded, liquidError.message == "nestingDepth" else { Issue.record("Expected nesting depth error"); return }
     }
 
     @Test func unsupportedNestedCallsRejectSafely() throws {
@@ -80,7 +80,7 @@ struct DeepParserStackTests {
         #expect(try await engine.render(template: "{{ x[key].value }}", context: context, syntaxMode: .strict2) == "ok")
         let source = "{{ " + String(repeating: "x[", count: 12) + "'key'" + String(repeating: "]", count: 12) + " }}"
         let error = #expect(throws: LiquidError.self) { try LiquidTemplate(source, limits: LiquidLimits(nestingDepth: 8)) }
-        guard case .limitExceeded("nestingDepth")? = error else { Issue.record("Expected nesting depth error"); return }
+        guard case let liquidError? = error, liquidError.code == .limitExceeded, liquidError.message == "nestingDepth" else { Issue.record("Expected nesting depth error"); return }
     }
 
     @Test func nearMaximumAndBranches() async throws {

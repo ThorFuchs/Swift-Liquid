@@ -19,7 +19,7 @@ import Liquid
 /// `[LiquidValue]`, `LiquidObject` or optionals of these; a filter may also return
 /// `LiquidFilterResult` to declare origins. Types are never coerced: a value of another
 /// type, a missing required argument, an extra positional argument or an unknown named
-/// argument throws `LiquidFilterFailure`, which stays recoverable.
+/// argument throws `LiquidCallbackFailure`, which stays recoverable.
 ///
 /// ```swift
 /// @LiquidFilter
@@ -27,7 +27,9 @@ import Liquid
 /// // {{ price | money: currency: "USD" }}
 /// ```
 ///
-/// Inside a type the function must be `static`. The function may be `async` and `throws`.
+/// Inside a type the function must be `static`. The function may be `async` and `throws`;
+/// an `async` function that takes a `LiquidFilterContext` or `LiquidTagCall` must be
+/// `nonisolated(nonsending)` (or its module enables `NonisolatedNonsendingByDefault`).
 /// - Parameters:
 ///   - name: The filter name; by default the function name in snake_case.
 ///   - origin: How results relate to the input and arguments when origins are recorded.
@@ -44,7 +46,7 @@ public macro LiquidFilter(_ name: String? = nil, origin: LiquidFilterOriginBehav
 ///
 /// ```swift
 /// @LiquidTag(body: .liquid)
-/// static func box(_ style: String, call: LiquidTagCall) async throws -> String {
+/// nonisolated(nonsending) static func box(_ style: String, call: LiquidTagCall) async throws -> String {
 ///     "<div class=\"\(style)\">" + (try await call.renderBody()) + "</div>"
 /// }
 /// // {% box "note" %}…{% endbox %}

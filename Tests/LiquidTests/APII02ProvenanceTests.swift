@@ -12,7 +12,7 @@ import Testing
             do {
                 _ = try await engine.renderReport(root, options: .init(composition: .lazySources([stored: "\r\n{% if %}"], resolver: nil), policy: policy))
                 Issue.record("Expected lazy partial syntax failure")
-            } catch let failure as LiquidOperationFailure {
+            } catch let failure as LiquidError {
                 #expect(failure.issue.code == .syntax)
                 #expect(failure.issue.phase == .compilation)
                 if let source = failure.issue.source {
@@ -27,7 +27,7 @@ import Testing
         do {
             _ = try await engine.renderReport(root, options: .init(composition: .exactRegistry(exact)))
             Issue.record("Expected exact partial syntax failure")
-        } catch let failure as LiquidOperationFailure {
+        } catch let failure as LiquidError {
             if let source = failure.issue.source {
                 if case .partial(let actual) = source.sourceID { #expect(Array(actual.utf8) == Array(requested.utf8)) }
                 else { Issue.record("Expected exact partial source") }
@@ -37,17 +37,17 @@ import Testing
         do {
             _ = try await engine.render(root, partialSources: [stored: "{% if %}"])
             Issue.record("Expected legacy syntax failure")
-        } catch LiquidError.syntax {} catch { Issue.record("Legacy error changed: \(error)") }
+        } catch let liquidError as LiquidError where liquidError.code == .syntax {} catch { Issue.record("Legacy error changed: \(error)") }
         do {
             _ = try engine.inspectDependencies(template: "ok", templates: ["bad": "{% if %}"])
             Issue.record("Expected legacy dependency syntax failure")
-        } catch LiquidError.syntax {} catch { Issue.record("Legacy dependency error changed: \(error)") }
+        } catch let liquidError as LiquidError where liquidError.code == .syntax {} catch { Issue.record("Legacy dependency error changed: \(error)") }
     }
     @Test func recoveredSourceIdentityUsesStoredKey() async throws {
         let requested = "café", stored = "cafe\u{301}"
         let root = try LiquidTemplate("{% render 'alias' %}")
         let resolver = LiquidTemplateNameResolver(select: { _ in requested }, missing: { _ in "missing" })
-        let engine = try LiquidEngine(filters: [LiquidFilter("refuse") { _, _, _ in throw LiquidFilterFailure("witness") }])
+        let engine = try LiquidEngine(filters: [LiquidFilter("refuse") { _, _, _ in throw LiquidCallbackFailure("witness") }])
         let report = try await engine.renderReport(root, options: .init(composition: .lazySources([stored: "{{ 'x' | refuse }}"], resolver: resolver), policy: .recover))
         #expect(report.diagnostics.count == 1)
         if let source = report.diagnostics.first?.source {
@@ -62,7 +62,7 @@ import Testing
         let requested = "café", stored = "cafe\u{301}"
         let root = try LiquidTemplate("{% render 'café' %}")
         let partial = try LiquidTemplate("{{ 'x' | refuse }}")
-        let engine = try LiquidEngine(filters: [LiquidFilter("refuse") { _, _, _ in throw LiquidFilterFailure("witness") }])
+        let engine = try LiquidEngine(filters: [LiquidFilter("refuse") { _, _, _ in throw LiquidCallbackFailure("witness") }])
         let report = try await engine.renderReport(root, options: .init(composition: .parsed([stored: partial]), policy: .recover))
         if let source = report.diagnostics.first?.source {
             if case .partial(let actual) = source.sourceID { #expect(Array(actual.utf8) == Array(stored.utf8)) }
@@ -73,7 +73,7 @@ import Testing
 
     @Test func multilineRecoveryRetainsKnownSourceWithoutSyntheticCoordinates() async throws {
         let root = try LiquidTemplate("{% liquid\n echo 'x' | refuse\n %}")
-        let engine = try LiquidEngine(filters: [LiquidFilter("refuse") { _, _, _ in throw LiquidFilterFailure("witness") }])
+        let engine = try LiquidEngine(filters: [LiquidFilter("refuse") { _, _, _ in throw LiquidCallbackFailure("witness") }])
         let report = try await engine.renderReport(root, options: .init(policy: .recover))
         let issue = try #require(report.diagnostics.first)
         let source = try #require(issue.source)
@@ -83,7 +83,7 @@ import Testing
     }
 
     @Test func originalLinesAndNestedPartialIdentities() async throws {
-        let engine = try LiquidEngine(filters: [LiquidFilter("refuse") { _, _, _ in throw LiquidFilterFailure("witness") }])
+        let engine = try LiquidEngine(filters: [LiquidFilter("refuse") { _, _, _ in throw LiquidCallbackFailure("witness") }])
         let root = try LiquidTemplate("e\u{301}👩‍💻\r\nY\r{{ 'x' | refuse }}")
         let rootReport = try await engine.renderReport(root, options: .init(policy: .recover))
         let rootSource = try #require(rootReport.diagnostics.first?.source)

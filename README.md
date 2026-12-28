@@ -71,7 +71,7 @@ the exact version; documentation on a later branch is not part of an older tag.
 | Declared Apple minimums | macOS 15, iOS 18, tvOS 18, watchOS 11, visionOS 2 (3.0.x: macOS 14, iOS 17, tvOS 17, watchOS 10, visionOS 1) |
 | Correctness qualification | macOS ARM64, Ubuntu 24.04.5 LTS on x86_64 and ARM64, using Swift 6.4.2; four Apple simulator SDK compilation gates |
 | Package products | `Liquid` library and `liquid` executable; from 4.1 also the [`LiquidJekyll`](Documentation/Jekyll.md) library behind the `Jekyll` package trait |
-| Root package dependencies | [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON)'s `JSON` product (from 4.2 also `JSONSchema`, for typed templates), 1.14.0 up to but excluding 3.0.0 (4.0.0–4.0.1: 1.x; 3.0.x: none). Foundation comes from the platform SDK. With the `Jekyll` trait (4.1), `LiquidJekyll` adds Swift-GFM and Swift-Highlight |
+| Root package dependencies | [Swift-JSON](https://github.com/ThorFuchs/Swift-JSON)'s `JSON` product (from 4.2 also `JSONSchema`, for typed templates), 2.0.0 up to but excluding 3.0.0 since 5.0 (4.0.2–4.x: 1.14.0..<3.0.0; 4.0.0–4.0.1: 1.x; 3.0.x: none). Foundation comes from the platform SDK. With the `Jekyll` trait (4.1), `LiquidJekyll` adds Swift-GFM and Swift-Highlight |
 | WebAssembly | `wasm32-unknown-wasip1` with the Swift 6.4.2 WASM SDK; library tests and the `liquid` CLI run under wasmtime in the required `Swift 6.4 / WASI` CI job (new in 4.0) |
 | License | Apache-2.0 original code, with retained upstream notices |
 
@@ -155,7 +155,7 @@ print(report.output) // Hello, Ada!
 A report returns recovered diagnostics and optional metrics with completed output.
 Check `report.hasErrors` or `report.diagnostics` before using recovered output.
 The default policy is `.fail`; known terminal engine failures in this API use
-`LiquidOperationFailure`. Cancellation and unexpected host failures propagate
+`LiquidError`. Cancellation and unexpected host failures propagate
 unchanged. Existing rendering overloads remain supported. See the
 [report rendering guide](Documentation/ReportRendering.md).
 
@@ -209,7 +209,7 @@ if case .object(let context) = value {
     let engine = try LiquidEngine(filters: [
         LiquidFilter("greet") { value, _, _ in
             guard case .string(let name) = value else {
-                throw LiquidFilterFailure("Expected a name")
+                throw LiquidCallbackFailure("Expected a name")
             }
             return .string("Hello, " + name)
         }

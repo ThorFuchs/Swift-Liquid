@@ -16,7 +16,7 @@ import Liquid
 let label = LiquidFilter("label") { input, arguments, named in
     guard case .string(let text) = input,
           case .string(let prefix) = arguments.first else {
-        throw LiquidFilterFailure("Expected text and a prefix")
+        throw LiquidCallbackFailure("Expected text and a prefix")
     }
     let separator: String
     if case .string(let value) = named["separator"] { separator = value }
@@ -107,7 +107,7 @@ LiquidFilter("repeat_text") { input, positional, named in
 and for names (with `default:`). `double` also accepts an integer that a `Double`
 represents exactly; every other accessor accepts only its own case, so `"3"` is not an
 integer and `3` is not a string. A missing or mistyped argument throws
-`LiquidFilterFailure`, for example `argument 1 must be an integer, got a string`, which
+`LiquidCallbackFailure`, for example `argument 1 must be an integer, got a string`, which
 recovers like any other filter failure. `value(_:)` and `value(named:)` return the value
 without a check for filters that apply their own coercion. `LiquidValue` offers the same
 case checks as `stringValue`, `int64Value`, `doubleValue`, `boolValue`, `arrayValue`,
@@ -153,7 +153,7 @@ let whereExp = LiquidFilter(contextual: "where_exp") { input, arguments, context
   `prepareCondition(_:)` takes what would appear in `{% if %}` and evaluates to `.bool`.
   Both parse with the template's syntax mode and profile, once per render for each
   source text. Anything that is not exactly one expression or condition, including text
-  that would close the wrapping tag, throws `LiquidFilterFailure`.
+  that would close the wrapping tag, throws `LiquidCallbackFailure`.
 - `evaluate(_:binding:)` evaluates with the bindings shadowing scope variables for that
   evaluation only. Evaluation shares the render budget and cancellation and cannot
   change the scope. Inspection does not see these expressions.
@@ -180,9 +180,24 @@ Objects keep their key order, integers are written as integers and decimals in t
 shortest form (ADR-0003), and `indentation` (0 through 8 spaces) writes indented JSON.
 The filter takes no arguments.
 
+## Callback isolation (5.0)
+
+Since 5.0, filter, tag, host and template-source callbacks are
+`nonisolated(nonsending)` (SE-0461): they run on the caller's executor instead of
+hopping to the global concurrent executor. Closures written in place and
+`@concurrent` functions still convert. Two client patterns need a change:
+
+- A stored closure of type `@Sendable (LiquidFilterContext) async throws -> …`
+  (or another callback type with a non-Sendable parameter) no longer converts.
+  Declare the stored type as `nonisolated(nonsending) @Sendable (…) async throws -> …`.
+- Passing `LiquidFilterContext` or `LiquidTagCall` into your own plain `async`
+  helper reports "sending risks causing data races". Mark the helper
+  `nonisolated(nonsending)`, or enable the upcoming feature
+  `NonisolatedNonsendingByDefault` in your target, as Swift-Liquid does.
+
 ## Failures and cancellation
 
-Throw `LiquidFilterFailure(message)` for an application filter failure that may
+Throw `LiquidCallbackFailure(message)` for an application filter failure that may
 participate in explicit recovery. The raising API throws `LiquidError.rendering`
 with `Filter 'name' failed: message`. `renderReport` with the `.recover` policy applies the existing
 node recovery rules: assignments suppress error text in every syntax mode,

@@ -18,7 +18,7 @@ public struct LiquidFieldReadInspection: Sendable, Equatable {
 /// One place where an expression takes a value from a name.
 public struct LiquidFieldRead: Sendable, Hashable {
     /// Where the root name comes from at this point of the template.
-    public enum Binding: Sendable, Hashable {
+    @nonexhaustive public enum Binding: Sendable, Hashable {
         /// Not assigned before this read on any path: a context value or host object.
         case input
         /// Assigned before this read on every path. Several indices when different
@@ -33,7 +33,7 @@ public struct LiquidFieldRead: Sendable, Hashable {
     }
 
     /// The syntactic position of the read.
-    public enum Role: Sendable, Hashable {
+    @nonexhaustive public enum Role: Sendable, Hashable {
         /// Printed by `{{ }}` or `echo`, including the output's filter input.
         case output
         /// An `if`, `elsif`, `unless`, `case` or `when` condition.
@@ -69,7 +69,7 @@ public struct LiquidFieldRead: Sendable, Hashable {
 }
 
 /// Where a bound or passed value comes from, before any filters.
-public enum LiquidValueSource: Sendable, Equatable {
+@nonexhaustive public enum LiquidValueSource: Sendable, Equatable {
     /// A field path, such as `site.posts` or `entry.author`.
     case path(LiquidFieldPath)
     /// A literal: string, number, boolean or nil.
@@ -112,7 +112,7 @@ public struct LiquidFilterStep: Sendable, Equatable {
 /// A local name defined by the template.
 public struct LiquidLocalBinding: Sendable, Equatable {
     /// The tag that binds the name.
-    public enum Kind: Sendable, Hashable {
+    @nonexhaustive public enum Kind: Sendable, Hashable {
         /// `assign`.
         case assign
         /// `capture`.
@@ -166,14 +166,14 @@ public struct LiquidPartialArgument: Sendable, Equatable {
 /// One `render` or `include` call.
 public struct LiquidPartialCall: Sendable, Equatable {
     /// The tag that calls the partial.
-    public enum Kind: Sendable, Hashable {
+    @nonexhaustive public enum Kind: Sendable, Hashable {
         /// `render`: isolated scope.
         case render
         /// `include`: shares the caller's scope.
         case include
     }
     /// How the partial is named.
-    public enum Name: Sendable, Equatable {
+    @nonexhaustive public enum Name: Sendable, Equatable {
         /// A quoted name, such as `'card'`.
         case literal(String)
         /// A name computed by an expression.

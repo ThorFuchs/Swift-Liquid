@@ -64,7 +64,7 @@ enum JekyllFilters {
     static let slugify = LiquidFilter("slugify") { input, positional, named in
         let arguments = LiquidFilterArguments(positional, named: named)
         guard positional.count <= 1 else {
-            throw LiquidFilterFailure("wrong number of arguments (given \(positional.count + 1), expected 1..2)")
+            throw LiquidCallbackFailure("wrong number of arguments (given \(positional.count + 1), expected 1..2)")
         }
         let mode: String
         switch arguments.value(0) {
@@ -74,7 +74,7 @@ enum JekyllFilters {
         switch input {
         case .null: return .null
         case .string(let string): return .string(slug(string, mode: mode))
-        default: throw LiquidFilterFailure("undefined method `gsub' for an instance of \(RubyValues.className(input))")
+        default: throw LiquidCallbackFailure("undefined method `gsub' for an instance of \(RubyValues.className(input))")
         }
     }
 
@@ -310,9 +310,9 @@ enum JekyllFilters {
 
     static let sort = LiquidFilter("sort") { input, positional, named in
         let arguments = LiquidFilterArguments(positional, named: named)
-        guard input != .null else { throw LiquidFilterFailure("Cannot sort a null object.") }
+        guard input != .null else { throw LiquidCallbackFailure("Cannot sort a null object.") }
         guard let items = groupable(input) else {
-            throw LiquidFilterFailure("undefined method `sort' for an instance of \(RubyValues.className(input))")
+            throw LiquidCallbackFailure("undefined method `sort' for an instance of \(RubyValues.className(input))")
         }
         guard let name = arguments.value(0), name != .null else {
             return .array(try sortedPlain(items))
@@ -323,7 +323,7 @@ enum JekyllFilters {
         case "first": order = -1
         case "last": order = 1
         default:
-            throw LiquidFilterFailure("Invalid nils order: '\(nils)' is not a valid nils order. It must be 'first' or 'last'.")
+            throw LiquidCallbackFailure("Invalid nils order: '\(nils)' is not a valid nils order. It must be 'first' or 'last'.")
         }
         let path = RubyValues.toS(name)
         let keyed = items.map { (property($0, path), $0) }
@@ -340,11 +340,11 @@ enum JekyllFilters {
 
     /// `Array#sort`: fails like Ruby when two items cannot be compared.
     static func sortedPlain(_ items: [LiquidValue]) throws -> [LiquidValue] {
-        var failure: LiquidFilterFailure?
+        var failure: LiquidCallbackFailure?
         let sorted = items.sorted { a, b in
             guard failure == nil else { return false }
             guard let order = RubyValues.compare(a, b) else {
-                failure = LiquidFilterFailure("comparison of \(RubyValues.className(a)) with \(RubyValues.inspect(b)) failed")
+                failure = LiquidCallbackFailure("comparison of \(RubyValues.className(a)) with \(RubyValues.inspect(b)) failed")
                 return false
             }
             return order < 0
@@ -399,7 +399,7 @@ enum JekyllFilters {
         switch input {
         case .bool(let flag): return .integer(flag ? 1 : 0)
         case .array, .object:
-            throw LiquidFilterFailure("undefined method `to_i' for an instance of \(RubyValues.className(input))")
+            throw LiquidCallbackFailure("undefined method `to_i' for an instance of \(RubyValues.className(input))")
         default: return .integer(rubyInteger(input))
         }
     }
@@ -452,7 +452,7 @@ enum JekyllFilters {
         let seconds = try await context.evaluate(expression, binding: ["jekyll_date_input": input])
         if case .string(let text) = seconds, let value = Int64(text) { return Date(timeIntervalSince1970: TimeInterval(value)) }
         if case .integer(let value) = seconds { return Date(timeIntervalSince1970: TimeInterval(value)) }
-        throw LiquidFilterFailure("Invalid Date: '\(RubyValues.inspect(input))' is not a valid datetime.")
+        throw LiquidCallbackFailure("Invalid Date: '\(RubyValues.inspect(input))' is not a valid datetime.")
     }
 
     static let calendar: Calendar = {

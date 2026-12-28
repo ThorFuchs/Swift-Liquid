@@ -39,20 +39,20 @@ extension LiquidValue {
     /// Parses a complete UTF-8 JSON document with Swift-JSON and converts it.
     ///
     /// Object member order is preserved. Malformed syntax, duplicate keys, trailing
-    /// data and limit violations throw ``LiquidJSONError`` with a byte offset,
+    /// data and limit violations throw a ``LiquidError`` with code ``LiquidDiagnosticCode/invalidJSON`` with a byte offset,
     /// line and column; rejected numbers also name their JSON Pointer.
     /// - Parameters:
     ///   - bytes: UTF-8 JSON text.
     ///   - limits: Swift-JSON limits for parsing and number conversion.
     ///   - numbers: The number conversion policy.
-    /// - Throws: ``LiquidJSONError``, or `CancellationError`.
+    /// - Throws: A ``LiquidError`` with code ``LiquidDiagnosticCode/invalidJSON``, or `CancellationError`.
     public init<Bytes: Collection<UInt8>>(parsing bytes: Bytes, limits: JSONLimits = .balanced,
                                           numbers: LiquidJSONNumberPolicy = .standard) throws {
         let input = Array(bytes)
         let json: JSON
         do { json = try JSON.parse(input, options: .init(limits: limits)) }
-        catch let failure as JSONFailure where failure.category.rawValue == "cancellation" { throw CancellationError() }
-        catch let failure as JSONFailure { throw LiquidJSONError(failure, pointer: nil).located(in: input) }
+        catch let failure as JSONFailure where failure.category == .cancellation { throw CancellationError() }
+        catch let failure as JSONFailure { throw LiquidJSONErrors.located(LiquidJSONErrors.error(failure, pointer: nil), in: input) }
         self = try LiquidJSONConversion.value(json, limits: limits, numbers: numbers)
     }
 
@@ -62,7 +62,7 @@ extension LiquidValue {
     ///   - text: JSON text.
     ///   - limits: Swift-JSON limits for parsing and number conversion.
     ///   - numbers: The number conversion policy.
-    /// - Throws: ``LiquidJSONError``, or `CancellationError`.
+    /// - Throws: A ``LiquidError`` with code ``LiquidDiagnosticCode/invalidJSON``, or `CancellationError`.
     public init(parsing text: String, limits: JSONLimits = .balanced,
                 numbers: LiquidJSONNumberPolicy = .standard) throws {
         try self.init(parsing: text.utf8, limits: limits, numbers: numbers)
@@ -73,7 +73,7 @@ extension LiquidValue {
     /// - Parameters:
     ///   - json: The JSON value.
     ///   - numbers: The number conversion policy.
-    /// - Throws: ``LiquidJSONError`` naming the JSON Pointer of a rejected number,
+    /// - Throws: A ``LiquidError`` with code ``LiquidDiagnosticCode/invalidJSON`` naming the JSON Pointer of a rejected number,
     ///   or `CancellationError`.
     public init(_ json: JSON, numbers: LiquidJSONNumberPolicy = .standard) throws {
         self = try LiquidJSONConversion.value(json, limits: .balanced, numbers: numbers)
@@ -89,13 +89,13 @@ extension LiquidValue {
     ///   - value: The model to encode.
     ///   - options: Swift-JSON coding options, including limits and date strategy.
     ///   - numbers: The number conversion policy.
-    /// - Throws: ``LiquidJSONError``, the model's `EncodingError`, or `CancellationError`.
+    /// - Throws: A ``LiquidError`` with code ``LiquidDiagnosticCode/invalidJSON``, the model's `EncodingError`, or `CancellationError`.
     public init(encoding value: some Encodable, options: JSONCodingOptions = .init(),
                 numbers: LiquidJSONNumberPolicy = .standard) throws {
         let json: JSON
         do { json = try JSONValueEncoder(options: options).encode(value) }
-        catch let failure as JSONFailure where failure.category.rawValue == "cancellation" { throw CancellationError() }
-        catch let failure as JSONFailure { throw LiquidJSONError(failure, pointer: nil) }
+        catch let failure as JSONFailure where failure.category == .cancellation { throw CancellationError() }
+        catch let failure as JSONFailure { throw LiquidJSONErrors.error(failure, pointer: nil) }
         self = try LiquidJSONConversion.value(json, limits: options.limits, numbers: numbers)
     }
 }
@@ -108,7 +108,7 @@ extension LiquidObject {
     /// - Parameters:
     ///   - json: The JSON object.
     ///   - numbers: The number conversion policy.
-    /// - Throws: ``LiquidJSONError`` naming the JSON Pointer of a rejected number,
+    /// - Throws: A ``LiquidError`` with code ``LiquidDiagnosticCode/invalidJSON`` naming the JSON Pointer of a rejected number,
     ///   or `CancellationError`.
     public init(_ json: JSONObject, numbers: LiquidJSONNumberPolicy = .standard) throws {
         guard case .object(let object) = try LiquidJSONConversion.value(.object(json), limits: .balanced, numbers: numbers) else {
@@ -123,12 +123,12 @@ extension LiquidObject {
     ///   - value: The model to encode; it must encode as a JSON object.
     ///   - options: Swift-JSON coding options, including limits and date strategy.
     ///   - numbers: The number conversion policy.
-    /// - Throws: ``LiquidJSONError`` (also when the model does not encode as an
+    /// - Throws: A ``LiquidError`` with code ``LiquidDiagnosticCode/invalidJSON`` (also when the model does not encode as an
     ///   object), the model's `EncodingError`, or `CancellationError`.
     public init(encoding value: some Encodable, options: JSONCodingOptions = .init(),
                 numbers: LiquidJSONNumberPolicy = .standard) throws {
         guard case .object(let object) = try LiquidValue(encoding: value, options: options, numbers: numbers) else {
-            throw LiquidJSONError(byteOffset: 0, message: "Encoded value is not an object", pointer: "")
+            throw LiquidError.invalidJSON(message: "Encoded value is not an object", byteOffset: 0, pointer: "")
         }
         self = object
     }
@@ -145,7 +145,7 @@ extension LiquidSystemEnvironment {
     ///   - json: The JSON object whose members become roots.
     ///   - numbers: The number conversion policy.
     ///   - limits: Independent finite construction capacities.
-    /// - Throws: ``LiquidJSONError`` naming the JSON Pointer of a rejected number,
+    /// - Throws: A ``LiquidError`` with code ``LiquidDiagnosticCode/invalidJSON`` naming the JSON Pointer of a rejected number,
     ///   ``AdmissionError``, or `CancellationError`.
     public init(_ json: JSONObject, numbers: LiquidJSONNumberPolicy = .standard, limits: Limits = .default) throws {
         let object = try LiquidObject(json, numbers: numbers)
@@ -161,7 +161,7 @@ extension JSON {
     /// - Parameters:
     ///   - value: The Liquid value.
     ///   - limits: Swift-JSON limits for the constructed numbers and objects.
-    /// - Throws: ``LiquidJSONError`` naming the JSON Pointer of a non-finite
+    /// - Throws: A ``LiquidError`` with code ``LiquidDiagnosticCode/invalidJSON`` naming the JSON Pointer of a non-finite
     ///   `Double` or of a value that exceeds the limits.
     public init(_ value: LiquidValue, limits: JSONLimits = .balanced) throws {
         self = try LiquidJSONConversion.json(value, limits: limits)
@@ -204,8 +204,8 @@ enum LiquidJSONConversion {
                 case .string(let value): done = .string(value)
                 case .number(let number):
                     do { done = try scalar(number, limits: limits, numbers: numbers) }
-                    catch let failure as JSONFailure where failure.category.rawValue == "cancellation" { throw CancellationError() }
-                    catch let failure as JSONFailure { throw LiquidJSONError(failure, pointer: pointer(frames.map(\.token))) }
+                    catch let failure as JSONFailure where failure.category == .cancellation { throw CancellationError() }
+                    catch let failure as JSONFailure { throw LiquidJSONErrors.error(failure, pointer: pointer(frames.map(\.token))) }
                 case .array(let values):
                     try Task.checkCancellation()
                     if values.isEmpty { done = .array([]) }
@@ -236,7 +236,7 @@ enum LiquidJSONConversion {
     /// Applies the number rule. A spelling without `.`, `e` or `E` is an integer.
     static func scalar(_ number: JSONNumber, limits: JSONLimits, numbers: LiquidJSONNumberPolicy) throws -> LiquidValue {
         let isInteger = number.originalLexeme.map { !$0.utf8.contains { $0 == 46 || $0 == 101 || $0 == 69 } }
-            ?? (!floatingPointMark(number) && number.isInteger)
+            ?? (!number.isFloatingPoint && number.isInteger)
         guard isInteger else {
             // Swift-JSON keeps one zero identity; the spelling keeps the sign of -0.0, as in 3.0.
             if number.isZero, number.originalLexeme?.utf8.first == 45 { return .number(-0.0) }
@@ -278,7 +278,7 @@ enum LiquidJSONConversion {
                     case .integer(let value): done = .number(try integerNumber(value, limits: limits))
                     case .number(let value):
                         guard value.isFinite else {
-                            throw LiquidJSONError(byteOffset: 0, message: "Number is not finite", pointer: pointer(frames.map(\.token)))
+                            throw LiquidError.invalidJSON(message: "Number is not finite", byteOffset: 0, pointer: pointer(frames.map(\.token)))
                         }
                         done = .number(try JSONNumber.fromFiniteDouble(value, limits: limits))
                     case .array(let values):
@@ -305,24 +305,11 @@ enum LiquidJSONConversion {
                     if index + 1 < entries.count { frames.append(.object(entries, index + 1, built)); next = entries[index + 1].value }
                     else { done = .object(try JSONObject(members: built, limits: limits)) }
                 }
-            } catch let failure as JSONFailure where failure.category.rawValue == "cancellation" {
+            } catch let failure as JSONFailure where failure.category == .cancellation {
                 throw CancellationError()
             } catch let failure as JSONFailure {
-                throw LiquidJSONError(failure, pointer: pointer(frames.map(\.token)))
+                throw LiquidJSONErrors.error(failure, pointer: pointer(frames.map(\.token)))
             }
         }
     }
 }
-
-// Swift-JSON 2 reports cancellation as a JSONFailure whose category is
-// `cancellation`; 1.x has no such case and throws CancellationError itself. The raw
-// value compiles against both majors.
-//
-// Swift-JSON 2 encodes a Double without a lexeme and marks it with
-// `JSONNumber.isFloatingPoint`; 1.x keeps the lexeme and has no mark. The
-// protocol default answers false on 1.x, where the lexeme path decides; on 2.x
-// JSONNumber's own property is the witness, so Double 2.0 stays a float.
-protocol LiquidFloatingPointMark { var isFloatingPoint: Bool { get } }
-extension LiquidFloatingPointMark { var isFloatingPoint: Bool { false } }
-extension JSONNumber: LiquidFloatingPointMark {}
-@inline(__always) private func floatingPointMark<N: LiquidFloatingPointMark>(_ number: N) -> Bool { number.isFloatingPoint }

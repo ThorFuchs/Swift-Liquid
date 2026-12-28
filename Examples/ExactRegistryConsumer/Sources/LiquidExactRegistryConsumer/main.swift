@@ -59,10 +59,10 @@ private func hex(_ text: String) -> String {
         do {
             _ = try await report("{% include alias %}", family: 3, engine: engine, registry: capacity, context: ["alias": "p"])
             preconditionFailure("Capacity became fallback success")
-        } catch let failure as LiquidOperationFailure {
+        } catch let failure as LiquidError {
             precondition(failure.issue.code == .limitExceeded); print("ERROR\tname-capacity\tTERMINAL")
         }
-        let recover = try LiquidEngine(filters: [LiquidFilter("deny") { _, _, _ in throw LiquidFilterFailure("synthetic recoverable") }])
+        let recover = try LiquidEngine(filters: [LiquidFilter("deny") { _, _, _ in throw LiquidCallbackFailure("synthetic recoverable") }])
         let bad = try LiquidTemplateRegistry([.init("é.liquid", .raw("{{ '' | deny }}")), .init("e\u{301}", .raw("{{ '' | deny }}"))])
         let result = try await report("{% render 'é' %}{% render 'e\u{301}' %}", family: 3, engine: recover, registry: bad)
         precondition(result.diagnostics.count == 2)

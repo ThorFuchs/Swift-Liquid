@@ -46,7 +46,7 @@ struct UnclosedQuoteDiagnosticTests {
                     default: _ = try engine.inspect(template: source, syntaxMode: .strict2)
                     }
                     Issue.record("Expected rejection: \(source)")
-                } catch LiquidError.syntax(let message, let line, let column) {
+                } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                     #expect(message.contains(expected), "\(source), entry \(entry): \(message)")
                     #expect(line == expectedLine && column != nil, "\(source), entry \(entry)")
                 }
@@ -58,22 +58,22 @@ struct UnclosedQuoteDiagnosticTests {
         let engine = LiquidEngine()
         for mode in [LiquidSyntaxMode.lax, .strict] {
             do { _ = try LiquidTemplate("{{ 'unterminated }}", syntaxMode: mode); Issue.record("Expected rejection") }
-            catch LiquidError.syntax(let message, let line, let column) {
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                 #expect(message == "Unterminated string literal" && line == nil && column == nil)
             }
         }
         #expect(try await engine.render(template: "{{ '}}' }}", syntaxMode: .strict2) == "}}")
         do { _ = try LiquidTemplate("{{ 'unterminated", syntaxMode: .strict2); Issue.record("Expected rejection") }
-        catch LiquidError.syntax(let message, let line, let column) {
+        catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
             #expect(message.contains("Variable '{{' was not properly terminated"))
             #expect(line == 1 && column == 1)
         }
         do { _ = try LiquidTemplate("{% liquid\n echo 'unterminated\n%}", syntaxMode: .strict2); Issue.record("Expected rejection") }
-        catch LiquidError.syntax(let message, let line, let column) {
+        catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
             #expect(message == "Unterminated string literal" && line == nil && column == nil)
         }
         do { _ = try LiquidTemplate("é 🫧\n{{ 'unterminated }}", syntaxMode: .strict2); Issue.record("Expected rejection") }
-        catch LiquidError.syntax(let message, let line, let column) {
+        catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
             #expect(message.contains("Unexpected character '") && line == 2 && column == 1)
         }
     }

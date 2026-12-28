@@ -28,7 +28,7 @@
     "LiquidTests.APII01ReportTests/parsedSourceIsRevalidatedForExecutingEngine()": null,
     "LiquidTests.APII01ReportTests/callbackThrownSyntaxAndCancellationRemainUnchanged()": null,
     "LiquidTests.APII01ReportTests/recoveredIssueDoesNotInventSourceBytes()": null,
-    "LiquidTests.APII01ReportTests/recoverableTypesRemainBoundToTheirOwnCallbackKind()": null,
+    "LiquidTests.APII01ReportTests/oneCallbackFailureRecoversInFiltersAndHosts()": null,
     "LiquidTests.ExactScalarSortTests/mixedIntegersAndFloatsRetainOrder(mode:)": 3,
     "LiquidTests.ExactPropertySortTests/signedLimitsAndFractions(mode:)": 3,
     "LiquidTests.ExactPropertySortTests/mixedIntegerFloatKeysRetainOrder(mode:)": 3,

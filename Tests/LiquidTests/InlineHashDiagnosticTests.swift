@@ -21,7 +21,7 @@ struct InlineHashDiagnosticTests {
                     default: _ = try engine.inspect(template: source, syntaxMode: .strict2)
                     }
                     Issue.record("Expected lexical rejection: \(source)")
-                } catch LiquidError.syntax(let message, let line, let column) {
+                } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                     #expect(message.contains("Unexpected character #"), "\(source), entry \(entry)")
                     #expect(line == 1 && column != nil, "\(source), entry \(entry)")
                 }

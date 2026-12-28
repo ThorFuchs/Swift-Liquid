@@ -15,7 +15,7 @@ import Foundation
         ]
         for source in invalid {
             let issue = LiquidIssue(code: .runtime, phase: .rendering, message: "witness", source: source, resource: nil)
-            let (status, diagnostic) = CLIDiagnostics.issue(LiquidOperationFailure(issue: issue), stage: .rendering)
+            let (status, diagnostic) = CLIDiagnostics.issue(LiquidError(issue: issue), stage: .rendering)
             #expect(status == 70)
             #expect(diagnostic["code"] as? String == "cli.internal")
             #expect(diagnostic["source"] == nil)
@@ -41,7 +41,7 @@ import Foundation
         let (ambiguousStatus, ambiguous) = CLIDiagnostics.issue(LiquidError.limitExceeded("nestingDepth"), stage: .rendering)
         #expect(ambiguousStatus == 6 && ambiguous["resource"] == nil)
         let specialized = LiquidIssue(code: .limitExceeded, phase: .inspection, message: "witness", source: nil, resource: .other("specialCapacity"))
-        let (specialStatus, special) = CLIDiagnostics.issue(LiquidOperationFailure(issue: specialized), stage: .inspection)
+        let (specialStatus, special) = CLIDiagnostics.issue(LiquidError(issue: specialized), stage: .inspection)
         #expect(specialStatus == 6 && special["resource"] as? String == "specialCapacity")
         let (registryStatus, registry) = CLIDiagnostics.issue(LiquidTemplateRegistry.AdmissionError.limitExceeded(.entryCount), stage: .input)
         #expect(registryStatus == 6 && registry["resource"] as? String == "registryEntries")
@@ -94,7 +94,7 @@ import Foundation
         let name = "cafe\u{301}👩‍💻"
         let source = LiquidSourceLocation(sourceID: .partial(name), extent: .unavailable, line: nil, column: nil)
         let issue = LiquidIssue(code: .syntax, phase: .compilation, message: "witness", source: source, resource: nil)
-        let (status, diagnostic) = CLIDiagnostics.issue(LiquidOperationFailure(issue: issue), stage: .compilation)
+        let (status, diagnostic) = CLIDiagnostics.issue(LiquidError(issue: issue), stage: .compilation)
         #expect(status == 4)
         let data = CLIDiagnostics.document([diagnostic])
         let object = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
@@ -108,7 +108,7 @@ import Foundation
     @Test func oversizedPartialNameUsesBoundedOverflowDocument() throws {
         let source = LiquidSourceLocation(sourceID: .partial(String(repeating: "é", count: 40_000)), extent: .unavailable, line: nil, column: nil)
         let issue = LiquidIssue(code: .syntax, phase: .compilation, message: "witness", source: source, resource: nil)
-        let (status, diagnostic) = CLIDiagnostics.issue(LiquidOperationFailure(issue: issue), stage: .compilation)
+        let (status, diagnostic) = CLIDiagnostics.issue(LiquidError(issue: issue), stage: .compilation)
         let data = CLIDiagnostics.document([diagnostic])
         let object = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
         let items = try #require(object["diagnostics"] as? [[String: Any]])

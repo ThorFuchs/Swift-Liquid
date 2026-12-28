@@ -20,4 +20,4 @@ for offset in stride(from: 1, to: arguments.count, by: 2) {
     guard result.isValid == (expected == "valid") else { fatalError("Schema verdict mismatch for " + arguments[offset + 1]) }
     if result.isValid { positive += 1 } else { negative += 1 }
 }
-print("Swift-JSON 1.3.0 JSONSchema: \(positive) positive and \(negative) negative dependency-report cases passed.")
+print("Swift-JSON JSONSchema: \(positive) positive and \(negative) negative dependency-report cases passed.")

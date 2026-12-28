@@ -25,9 +25,8 @@ let package = Package(
         .trait(name: "Macros", description: "The LiquidMacros extension macros, built with swift-syntax.")
     ],
     dependencies: [
-        // ADR-0001: the only permitted package. 1.13.0 was the WP0 release (decision D1); 4.0.0 requires 1.14.0 with the parser performance work.
-        // 4.0.2 also admits Swift-JSON 2.x (maintainer decision 2026-12-20); CI tests both majors.
-        .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", "1.14.0"..<"3.0.0"),
+        // ADR-0001: the only core package. 4.0.2 admitted 1.14.0..<3.0.0; 5.0 requires Swift-JSON 2 (#100).
+        .package(url: "https://github.com/ThorFuchs/Swift-JSON.git", from: "2.0.0"),
         // ADR-0002: used by LiquidJekyll only, behind the Jekyll trait.
         .package(url: "https://github.com/ThorFuchs/Swift-GFM.git", from: "1.4.0"),
         .package(url: "https://github.com/ThorFuchs/Swift-Highlight.git", from: "1.16.0"),
@@ -40,16 +39,16 @@ let package = Package(
             // Typed templates (#110, maintainer decision 2026-12-26): named-type schemas are
             // compiled, navigated and validated with Swift-JSON's JSON Schema product.
             .product(name: "JSONSchema", package: "swift-json")
-        ]),
+        ], swiftSettings: [.enableUpcomingFeature("NonisolatedNonsendingByDefault")]),
         .executableTarget(name: "LiquidCLI", dependencies: [
             "Liquid", .product(name: "JSON", package: "swift-json")
-        ]),
+        ], swiftSettings: [.enableUpcomingFeature("NonisolatedNonsendingByDefault")]),
         .plugin(name: "LiquidContractCheck", capability: .buildTool(), dependencies: ["LiquidCLI"]),
         .target(name: "LiquidJekyll", dependencies: [
             "Liquid",
             .product(name: "SwiftGFM", package: "swift-gfm", condition: .when(traits: ["Jekyll"])),
             .product(name: "SwiftHighlight", package: "swift-highlight", condition: .when(traits: ["Jekyll"]))
-        ]),
+        ], swiftSettings: [.enableUpcomingFeature("NonisolatedNonsendingByDefault")]),
         .macro(name: "LiquidMacroPlugin", dependencies: [
             .product(name: "SwiftSyntaxMacros", package: "swift-syntax", condition: .when(traits: ["Macros"])),
             .product(name: "SwiftCompilerPlugin", package: "swift-syntax", condition: .when(traits: ["Macros"]))
@@ -62,8 +61,8 @@ let package = Package(
             .target(name: "LiquidMacroPlugin", condition: .when(traits: ["Macros"])),
             .product(name: "SwiftSyntaxMacrosGenericTestSupport", package: "swift-syntax", condition: .when(traits: ["Macros"]))
         ]),
-        .testTarget(name: "LiquidJekyllTests", dependencies: ["LiquidJekyll"], resources: [.copy("Fixtures")]),
-        .testTarget(name: "LiquidTests", dependencies: ["Liquid", "LiquidCLI", .product(name: "JSON", package: "swift-json")], resources: [.copy("Fixtures")])
+        .testTarget(name: "LiquidJekyllTests", dependencies: ["LiquidJekyll"], resources: [.copy("Fixtures")], swiftSettings: [.enableUpcomingFeature("NonisolatedNonsendingByDefault")]),
+        .testTarget(name: "LiquidTests", dependencies: ["Liquid", "LiquidCLI", .product(name: "JSON", package: "swift-json")], resources: [.copy("Fixtures")], swiftSettings: [.enableUpcomingFeature("NonisolatedNonsendingByDefault")])
     ],
     swiftLanguageModes: [.v6]
 )

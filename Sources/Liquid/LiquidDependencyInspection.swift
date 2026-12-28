@@ -27,7 +27,7 @@ public struct LiquidDependencyLimits: Sendable, Equatable {
 }
 
 /// An identity that keeps the root distinct from every possible supplied partial key.
-public enum LiquidDependencyNodeID: Sendable, Hashable {
+@nonexhaustive public enum LiquidDependencyNodeID: Sendable, Hashable {
     /// The explicitly supplied root template.
     case root
     /// The actual key retained in the supplied partial dictionary.
@@ -249,7 +249,7 @@ extension LiquidEngine {
     public func inspectDependencies(_ template: LiquidTemplate, registry: LiquidTemplateRegistry,
                                     extensionProfile: LiquidExtensionProfile,
                                     analysisLimits: LiquidDependencyLimits = .default) throws -> LiquidDependencyInspection {
-        guard template.extensionProfile == extensionProfile else { throw LiquidSystemError.incompatibleProfile }
+        guard template.extensionProfile == extensionProfile else { throw LiquidError.incompatibleProfile }
         let prepared = try prepareExact(.parsed(template), registry: registry, syntaxMode: template.syntaxMode,
                                         measuring: false, analysisLimits: analysisLimits, extensionProfile: extensionProfile)
         return try inspectExactDependencies(prepared, limits: limits, analysisLimits: analysisLimits)

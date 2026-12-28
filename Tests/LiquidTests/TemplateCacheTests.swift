@@ -58,7 +58,7 @@ struct TemplateCacheTests {
         let registry = try await cache.registry(for: page)
         #expect(registry.count == 1)
         await #expect(throws: (any Error).self) { try await LiquidEngine().render(page, registry: registry) }
-        await #expect(throws: LiquidTemplateCacheError.notFound("nope")) { try await cache.template(named: "nope") }
+        await #expect(throws: LiquidError.templateNotFound("nope")) { try await cache.template(named: "nope") }
     }
 
     @Test("Concurrent requests for one name share a single load")
@@ -98,7 +98,7 @@ struct TemplateCacheTests {
         let small = LiquidTemplateCache(source: LiquidMemoryTemplateSource(["a": "1", "b": "2"]),
                                         registryLimits: .init(entryCount: 1))
         _ = try await small.template(named: "a")
-        await #expect(throws: LiquidTemplateCacheError.capacityExceeded("entryCount")) {
+        await #expect(throws: LiquidError.templateCacheFull("entryCount")) {
             try await small.template(named: "b")
         }
         let tight = LiquidTemplateCache(source: LiquidMemoryTemplateSource(["big": "123456"]),
@@ -168,17 +168,17 @@ struct DirectorySourceTests {
                      "partials/.draft.liquid", "link.liquid", "linked/card.liquid", "notes.txt", "home", "a\\b.liquid"] {
             #expect(try await source.source(named: name) == nil, "\(name)")
         }
-        await #expect(throws: LiquidTemplateSourceError.invalidUTF8("broken.liquid")) {
+        await #expect(throws: LiquidError.templateFileNotUTF8("broken.liquid")) {
             try await source.source(named: "broken.liquid")
         }
         let tiny = try LiquidDirectorySource(directory: root.path, maximumFileBytes: 4)
-        await #expect(throws: LiquidTemplateSourceError.fileTooLarge("home.liquid")) {
+        await #expect(throws: LiquidError.templateFileTooLarge("home.liquid")) {
             try await tiny.source(named: "home.liquid")
         }
-        #expect(throws: LiquidTemplateSourceError.unreadableDirectory("/no/such/dir")) {
+        #expect(throws: LiquidError.unreadableTemplateDirectory("/no/such/dir")) {
             try LiquidDirectorySource(directory: "/no/such/dir")
         }
-        #expect(throws: LiquidTemplateSourceError.tooManyTemplates(2)) { try source.templateNames(limit: 2) }
+        #expect(throws: LiquidError.tooManyTemplates(2)) { try source.templateNames(limit: 2) }
         #endif
     }
 }

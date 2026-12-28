@@ -140,7 +140,7 @@ struct CustomTagTests {
 
     @Test("Tag definitions are validated")
     func validation() throws {
-        let body: @Sendable (LiquidTagCall) async throws -> String = { _ in "" }
+        let body: nonisolated(nonsending) @Sendable (LiquidTagCall) async throws -> String = { _ in "" }
         for name in ["if", "Bad", "endthing", "", "include"] {
             #expect(throws: LiquidError.self) { _ = try profile([LiquidTag.inline(name, render: body)]) }
         }

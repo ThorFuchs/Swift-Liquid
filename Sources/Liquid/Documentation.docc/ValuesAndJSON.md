@@ -24,7 +24,7 @@ truthy in Liquid. This differs from many other programming languages.
 `LiquidValue(parsing:limits:numbers:)` reads a complete
 document with Swift-JSON, preserves object order, and rejects malformed syntax,
 duplicate keys, trailing bytes, excessive depth, and numbers outside the number
-rule. Errors are ``LiquidJSONError`` values with a byte offset, line and column;
+rule. Errors are ``LiquidError`` values with code ``LiquidDiagnosticCode/invalidJSON``, a byte offset, line and column;
 a rejected number also names its JSON Pointer.
 
 ```swift

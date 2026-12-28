@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// Selects exactly one partial preparation and name-resolution policy.
-@nonexhaustive(warn)
-public enum LiquidComposition: Sendable {
+@nonexhaustive public enum LiquidComposition: Sendable {
     /// No partials are supplied.
     case none
     /// Immutable parsed partials using the existing dictionary lookup policy.
@@ -14,8 +13,7 @@ public enum LiquidComposition: Sendable {
 }
 
 /// Determines whether eligible Liquid runtime failures are recovered.
-@nonexhaustive(warn)
-public enum LiquidExecutionPolicy: Sendable {
+@nonexhaustive public enum LiquidExecutionPolicy: Sendable {
     /// Stop at the first Liquid failure.
     case fail
     /// Recover eligible failures and return explicit diagnostics.
@@ -119,8 +117,7 @@ public struct LiquidReportOptions: Sendable {
 }
 
 /// Stable identifiers for Liquid report failures and recovered diagnostics.
-@nonexhaustive(warn)
-public enum LiquidDiagnosticCode: String, Sendable {
+@nonexhaustive public enum LiquidDiagnosticCode: String, Sendable {
     /// Source does not satisfy the selected syntax policy.
     case syntax = "liquid.syntax"
     /// A Liquid runtime operation failed.
@@ -133,11 +130,14 @@ public enum LiquidDiagnosticCode: String, Sendable {
     case limitExceeded = "liquid.limit_exceeded"
     /// A host explicitly reported a recoverable failure.
     case recoverableHost = "liquid.recoverable_host"
+    /// A JSON input could not be read or a value could not be admitted (5.0).
+    case invalidJSON = "liquid.invalid_json"
+    /// A selected system property was unavailable (5.0).
+    case systemUnavailable = "liquid.system_unavailable"
 }
 
 /// The operation stage in which a known failure occurred.
-@nonexhaustive(warn)
-public enum LiquidOperationPhase: String, Sendable {
+@nonexhaustive public enum LiquidOperationPhase: String, Sendable {
     /// Inputs or configuration were being admitted.
     case admission
     /// Source was being parsed or validated.
@@ -149,8 +149,7 @@ public enum LiquidOperationPhase: String, Sendable {
 }
 
 /// The verified relationship of an issue to original UTF-8 source bytes.
-@nonexhaustive(warn)
-public enum LiquidSourceExtent: Sendable {
+@nonexhaustive public enum LiquidSourceExtent: Sendable, Equatable {
     /// The exact offending half-open byte range.
     case exact(startUTF8: Int, endUTF8: Int)
     /// A containing construct's half-open byte range.
@@ -162,8 +161,7 @@ public enum LiquidSourceExtent: Sendable {
 }
 
 /// An invocation-scoped original source identity.
-@nonexhaustive(warn)
-public enum LiquidSourceID: Sendable {
+@nonexhaustive public enum LiquidSourceID: Sendable, Equatable {
     /// The root template.
     case root
     /// The selected partial, retaining its exact UTF-8 spelling.
@@ -171,7 +169,7 @@ public enum LiquidSourceID: Sendable {
 }
 
 /// A verified original-source identity and any available coordinates.
-public struct LiquidSourceLocation: Sendable {
+public struct LiquidSourceLocation: Sendable, Equatable {
     /// The source to which the location belongs.
     public let sourceID: LiquidSourceID
     /// The extent and its precision, or unavailable.
@@ -183,8 +181,7 @@ public struct LiquidSourceLocation: Sendable {
 }
 
 /// A logical resource whose capacity may be reported by an operation.
-@nonexhaustive(warn)
-public enum LiquidResource: Sendable {
+@nonexhaustive public enum LiquidResource: Sendable, Equatable {
     /// Source UTF-8 bytes.
     case sourceBytes
     /// Output UTF-8 bytes.
@@ -233,14 +230,9 @@ public struct LiquidIssue: Sendable {
     public internal(set) var bytesWritten: Int = 0
 }
 
-/// A known terminal failure from the report API.
-public struct LiquidOperationFailure: Error, Sendable {
-    /// Structured details of the failure.
-    public let issue: LiquidIssue
-    /// Bytes an output sink had received before the failure; 0 without a sink.
-    /// See ``LiquidOutputSink``.
-    public internal(set) var bytesWritten: Int = 0
-}
+/// The former report failure type, now ``LiquidError`` (#99).
+@available(*, deprecated, renamed: "LiquidError", message: "5.0 reports known failures as LiquidError")
+public typealias LiquidOperationFailure = LiquidError
 
 /// Complete output, recovered diagnostics and optional successful metrics.
 public struct LiquidRenderReport: Sendable {
@@ -269,10 +261,7 @@ public struct LiquidRenderReport: Sendable {
 // a foreign callback can throw the same public LiquidError.
 extension LiquidError {
     package var supportsCompilationSourceProjection: Bool {
-        switch self {
-        case .syntax, .limitExceeded("parseWork"): return true
-        default: return false
-        }
+        code == .syntax || (code == .limitExceeded && message == "parseWork")
     }
 }
 
@@ -300,31 +289,14 @@ internal struct ForeignCallbackFailure: Error {
 
 internal func reportKnownIssue(_ error: any Error, phase: LiquidOperationPhase) -> LiquidIssue? {
     if let error = error as? LiquidError {
-        switch error {
-        case .syntax(let message, _, _):
-            // Legacy syntax coordinates do not identify a verified original source
-            // for every partial path. API-I02 will project richer provenance.
-            return .init(code: .syntax, phase: .compilation, message: message, source: nil, resource: nil)
-        case .rendering(let message):
-            return .init(code: .runtime, phase: phase, message: message, source: nil, resource: nil)
-        case .invalidValue(let message):
-            return .init(code: .invalidValue, phase: phase, message: message, source: nil, resource: nil)
-        case .limitExceeded(let name):
-            let resource: LiquidResource?
-            switch name {
-            case "sourceBytes": resource = .sourceBytes
-            case "outputBytes": resource = .outputBytes
-            case "loopIterations": resource = .loopIterations
-            case "renderSteps": resource = .renderSteps
-            case "parseWork": resource = .other("parseWork")
-            case "contextValues": resource = .contextValues
-            case "dependencyTemplates": resource = .dependencyTemplates
-            case "dependencyNameBytes": resource = .dependencyNameBytes
-            // Existing nestingDepth failures do not identify which depth was exhausted.
-            default: resource = nil
-            }
-            return .init(code: .limitExceeded, phase: phase, message: error.description, source: nil, resource: resource)
-        }
+        // Parser lines alone do not identify a verified original source for every
+        // partial path, so only an established `source` is projected.
+        let projected = error.issue
+        var issue = LiquidIssue(code: projected.code, phase: error.code == .syntax ? .compilation : phase,
+                                message: projected.message, source: projected.source, resource: projected.resource)
+        issue.jsonPointer = error.jsonPointer
+        issue.bytesWritten = error.bytesWritten
+        return issue
     }
     if let error = error as? LiquidTemplateRegistry.AdmissionError {
         switch error {

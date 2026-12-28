@@ -46,7 +46,7 @@ struct ParserCancellationClosureTests {
             _ = try LiquidTemplate("", limits: LiquidLimits(sourceBytes: 0))
         }
         do { try await task.value; Issue.record("Invalid limits were accepted") }
-        catch LiquidError.invalidValue { }
+        catch let liquidError as LiquidError where liquidError.code == .invalidValue { }
         catch { Issue.record("Invalid limits were replaced by \(error)") }
     }
 }

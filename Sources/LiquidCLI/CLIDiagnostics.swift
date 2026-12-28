@@ -61,7 +61,7 @@ struct CLIDiagnostics {
         if let e = error as? CLIInputError { return (3, item("cli.input.invalid", "input", e.description)) }
         if let e = error as? CLIContractFailure { return (9, item("cli.contract.failed", "inspection", e.description)) }
         if error is CancellationError { return (8, item("cli.cancelled", stage.rawValue, "Operation cancelled")) }
-        if let failure = error as? LiquidOperationFailure {
+        if let failure = error as? LiquidError, !failure.isLegacyForm {
             let issue = failure.issue
             if let source = issue.source {
                 let validCoordinates = (source.line.map { $0 > 0 } ?? true) && (source.column.map { $0 > 0 } ?? true)
@@ -106,7 +106,7 @@ struct CLIDiagnostics {
                 value["resource"] = name
             }
             let status: Int32
-            switch issue.code { case .syntax: status = 4; case .runtime, .recoverableHost: status = 5; case .invalidValue: status = 3; case .invalidConfiguration: status = 2; case .limitExceeded: status = 6 }
+            switch issue.code { case .syntax: status = 4; case .runtime, .recoverableHost, .systemUnavailable: status = 5; case .invalidValue, .invalidJSON: status = 3; case .invalidConfiguration: status = 2; case .limitExceeded: status = 6 }
             return (status, value)
         }
         if let e = error as? LiquidTemplateRegistry.AdmissionError {
@@ -124,16 +124,18 @@ struct CLIDiagnostics {
             }
         }
         if let e = error as? LiquidError {
-            switch e {
+            switch e.code {
             case .syntax: return (4, item("liquid.syntax", "compilation", e.description))
-            case .rendering: return (5, item("liquid.runtime", stage.rawValue, e.description))
+            case .runtime: return (5, item("liquid.runtime", stage.rawValue, e.description))
             case .invalidValue: return (3, item("liquid.invalid_value", stage.rawValue, e.description))
-            case .limitExceeded(let name):
+            case .limitExceeded:
                 var value = item("liquid.limit_exceeded", stage.rawValue, e.description)
-                // The typed legacy payload identifies a named limit, but nestingDepth
+                // The engine's limit name identifies the resource, but nestingDepth
                 // does not distinguish syntax/value depth from evaluator depth.
-                if name != "nestingDepth" { value["resource"] = name }
+                if e.message != "nestingDepth" { value["resource"] = e.message }
                 return (6, value)
+            case .invalidConfiguration: return (2, item(e.code.rawValue, e.phase.rawValue, e.description))
+            default: return (5, item(e.code.rawValue, e.phase.rawValue, e.description))
             }
         }
         switch stage {

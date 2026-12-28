@@ -43,7 +43,7 @@ private actor APII01Trace {
         do {
             _ = try await LiquidEngine().renderReport(root, options: .init(composition: .exactRegistry(registry), hostObjects: [host]))
             Issue.record("Expected invalid-configuration failure")
-        } catch let failure as LiquidOperationFailure {
+        } catch let failure as LiquidError {
             #expect(failure.issue.code == .invalidConfiguration)
             #expect(failure.issue.phase == .admission)
         }
@@ -51,7 +51,7 @@ private actor APII01Trace {
     }
 
     @Test func recoverableFilterCarriesOrigin() async throws {
-        let engine = try LiquidEngine(filters: [LiquidFilter("deny") { _, _, _ in throw LiquidFilterFailure("witness") }])
+        let engine = try LiquidEngine(filters: [LiquidFilter("deny") { _, _, _ in throw LiquidCallbackFailure("witness") }])
         let root = try LiquidTemplate("A{{ 'x' | deny }}B")
         let report = try await engine.renderReport(root, options: .init(policy: .recover, collectMetrics: true))
         #expect(report.hasErrors)
@@ -68,7 +68,7 @@ private actor APII01Trace {
             do {
                 _ = try await engine.renderReport(root, options: .init(policy: policy))
                 Issue.record("Expected original callback error")
-            } catch LiquidError.invalidValue(let message) {
+            } catch let liquidError as LiquidError where liquidError.code == .invalidValue { let message = liquidError.message;
                 #expect(message == "from callback")
             } catch { Issue.record("Foreign callback error changed: \(error)") }
         }
@@ -96,7 +96,7 @@ extension APII01ReportTests {
         do {
             _ = try await LiquidEngine().renderReport(root, options: .init(composition: .parsed(["unused": closed]), hostObjects: [host]))
             Issue.record("Expected incompatible parsed partial to be rejected")
-        } catch let failure as LiquidOperationFailure { #expect(failure.issue.code == .invalidConfiguration) }
+        } catch let failure as LiquidError { #expect(failure.issue.code == .invalidConfiguration) }
         #expect(await trace.snapshot().isEmpty)
     }
 
@@ -107,7 +107,7 @@ extension APII01ReportTests {
         do {
             _ = try await LiquidEngine().renderReport(root, options: .init(composition: .exactRegistry(registry)))
             Issue.record("Expected incompatible registry partial to be rejected")
-        } catch let failure as LiquidOperationFailure { #expect(failure.issue.code == .invalidConfiguration) }
+        } catch let failure as LiquidError { #expect(failure.issue.code == .invalidConfiguration) }
     }
 
     @Test func exactRegistryParsesUnusedPartialAndRespectsMode() async throws {
@@ -115,7 +115,7 @@ extension APII01ReportTests {
         let invalid = try LiquidTemplateRegistry([.init("unused", .raw("{% if %}"))])
         do { _ = try await LiquidEngine().renderReport(root, options: .init(composition: .exactRegistry(invalid)))
             Issue.record("Expected invalid unused partial")
-        } catch let failure as LiquidOperationFailure {
+        } catch let failure as LiquidError {
             #expect(failure.issue.code == .syntax)
             #expect(failure.issue.phase == .compilation)
             // API-I02 retains the declared exact-registry partial identity;
@@ -130,7 +130,7 @@ extension APII01ReportTests {
         _ = try await LiquidEngine().renderReport(root, options: .init(composition: .exactRegistry(modeSensitive, syntaxMode: .lax)))
         do { _ = try await LiquidEngine().renderReport(root, options: .init(composition: .exactRegistry(modeSensitive, syntaxMode: .strict)))
             Issue.record("Expected strict raw entry failure")
-        } catch let failure as LiquidOperationFailure { #expect(failure.issue.code == .syntax) }
+        } catch let failure as LiquidError { #expect(failure.issue.code == .syntax) }
     }
 
     @Test func reportRoutesAndMetrics() async throws {
@@ -157,14 +157,14 @@ extension APII01ReportTests {
 
     @Test func hostRecoverableAndForeignErrorsRemainDistinct() async throws {
         let root = try LiquidTemplate("{{ object.value }}")
-        let recoverable = LiquidHostObject("object", properties: [LiquidHostProperty("value") { throw LiquidHostFailure("host failure") }])
+        let recoverable = LiquidHostObject("object", properties: [LiquidHostProperty("value") { throw LiquidCallbackFailure("host failure") }])
         let recovered = try await LiquidEngine().renderReport(root, options: .init(hostObjects: [recoverable], policy: .recover))
         #expect(recovered.diagnostics.first?.code == .recoverableHost)
         #expect(recovered.output.contains("host failure"))
         let foreign = LiquidHostObject("object", properties: [LiquidHostProperty("value") { throw LiquidError.limitExceeded("callback-owned") }])
         do { _ = try await LiquidEngine().renderReport(root, options: .init(hostObjects: [foreign], policy: .recover))
             Issue.record("Expected original callback error")
-        } catch LiquidError.limitExceeded(let name) { #expect(name == "callback-owned") }
+        } catch let liquidError as LiquidError where liquidError.code == .limitExceeded { let name = liquidError.message; #expect(name == "callback-owned") }
         catch { Issue.record("Wrong callback error: \(error)") }
     }
 }
@@ -174,21 +174,21 @@ extension APII01ReportTests {
         let template = try LiquidTemplate("two bytes")
         let constrained = LiquidEngine(limits: LiquidLimits(sourceBytes: 1))
         do { _ = try await constrained.renderReport(template); Issue.record("Expected source limit") }
-        catch let failure as LiquidOperationFailure {
+        catch let failure as LiquidError {
             #expect(failure.issue.code == .limitExceeded)
             #expect(failure.issue.phase == .admission)
             if case .sourceBytes? = failure.issue.resource {} else { Issue.record("Wrong resource") }
         }
         let invalid = LiquidEngine(limits: LiquidLimits(outputBytes: 0))
         do { _ = try await invalid.renderReport(template); Issue.record("Expected invalid configuration") }
-        catch let failure as LiquidOperationFailure { #expect(failure.issue.code == .invalidConfiguration) }
+        catch let failure as LiquidError { #expect(failure.issue.code == .invalidConfiguration) }
     }
 
     @Test func strictFilterRuntimeFailureIsStructured() async throws {
         let template = try LiquidTemplate("{{ x | no_such_filter }}")
         let engine = LiquidEngine(strictFilters: true)
         do { _ = try await engine.renderReport(template); Issue.record("Expected strict filter failure") }
-        catch let failure as LiquidOperationFailure {
+        catch let failure as LiquidError {
             #expect(failure.issue.code == .runtime)
             #expect(failure.issue.phase == .rendering)
         }
@@ -198,7 +198,7 @@ extension APII01ReportTests {
         let template = try LiquidTemplate("{% render 'bad' %}")
         do { _ = try await LiquidEngine().renderReport(template, options: .init(composition: .lazySources(["bad": "{% if %}"], resolver: nil)))
             Issue.record("Expected partial syntax failure")
-        } catch let failure as LiquidOperationFailure {
+        } catch let failure as LiquidError {
             #expect(failure.issue.code == .syntax)
             #expect(failure.issue.phase == .compilation)
             // API-I02 preserves the selected partial identity. The original nil
@@ -214,7 +214,7 @@ extension APII01ReportTests {
     @Test func compileUsesEngineSourceLimits() throws {
         let engine = LiquidEngine(limits: LiquidLimits(sourceBytes: 1))
         do { _ = try engine.compile("too long"); Issue.record("Expected source limit") }
-        catch LiquidError.limitExceeded(let name) { #expect(name == "sourceBytes") }
+        catch let liquidError as LiquidError where liquidError.code == .limitExceeded { let name = liquidError.message; #expect(name == "sourceBytes") }
     }
 }
 
@@ -224,11 +224,11 @@ extension APII01ReportTests {
         let root = try LiquidTemplate(source, limits: LiquidLimits(nestingDepth: 12))
         let engine = LiquidEngine(limits: LiquidLimits(nestingDepth: 2))
         do { _ = try await engine.renderReport(root); Issue.record("Expected parsed-root nesting rejection") }
-        catch let failure as LiquidOperationFailure { #expect(failure.issue.code == .limitExceeded) }
+        catch let failure as LiquidError { #expect(failure.issue.code == .limitExceeded) }
         let shallow = try LiquidTemplate("OK")
         do { _ = try await engine.renderReport(shallow, options: .init(composition: .parsed(["unused": root])))
             Issue.record("Expected parsed-partial nesting rejection")
-        } catch let failure as LiquidOperationFailure { #expect(failure.issue.code == .limitExceeded) }
+        } catch let failure as LiquidError { #expect(failure.issue.code == .limitExceeded) }
     }
 }
 
@@ -239,7 +239,7 @@ extension APII01ReportTests {
         }])
         let root = try LiquidTemplate("{{ 'x' | foreign }}")
         do { _ = try await syntax.renderReport(root, options: .init(policy: .recover)); Issue.record("Expected callback syntax error") }
-        catch LiquidError.syntax(let message, let line, let column) {
+        catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
             #expect(message == "callback syntax")
             #expect(line == 7)
             #expect(column == 8)
@@ -250,7 +250,7 @@ extension APII01ReportTests {
     }
 
     @Test func recoveredIssueDoesNotInventSourceBytes() async throws {
-        let engine = try LiquidEngine(filters: [LiquidFilter("deny") { _, _, _ in throw LiquidFilterFailure("witness") }])
+        let engine = try LiquidEngine(filters: [LiquidFilter("deny") { _, _, _ in throw LiquidCallbackFailure("witness") }])
         let root = try LiquidTemplate("A{{ 'x' | deny }}B")
         let report = try await engine.renderReport(root, options: .init(policy: .recover))
         let issue = try #require(report.diagnostics.first)
@@ -265,17 +265,18 @@ extension APII01ReportTests {
 }
 
 extension APII01ReportTests {
-    @Test func recoverableTypesRemainBoundToTheirOwnCallbackKind() async throws {
-        let filterEngine = try LiquidEngine(filters: [LiquidFilter("foreign") { _, _, _ in throw LiquidHostFailure("filter foreign") }])
+    @Test func oneCallbackFailureRecoversInFiltersAndHosts() async throws {
+        // 5.0 (#99): filters and hosts share LiquidCallbackFailure, so both recover it.
+        let filterEngine = try LiquidEngine(filters: [LiquidFilter("foreign") { _, _, _ in throw LiquidCallbackFailure("filter foreign") }])
         let filterRoot = try LiquidTemplate("{{ 'x' | foreign }}")
-        do { _ = try await filterEngine.renderReport(filterRoot, options: .init(policy: .recover)); Issue.record("Expected foreign host error") }
-        catch let failure as LiquidHostFailure { #expect(failure.message == "filter foreign") }
-        catch { Issue.record("Unexpected filter error: \(error)") }
+        let filterReport = try await filterEngine.renderReport(filterRoot, options: .init(policy: .recover))
+        #expect(filterReport.diagnostics.map(\.message) == ["Filter 'foreign' failed: filter foreign"])
+        #expect(filterReport.diagnostics.first?.code == .recoverableHost)
 
         let hostRoot = try LiquidTemplate("{{ object.value }}")
-        let host = LiquidHostObject("object", properties: [LiquidHostProperty("value") { throw LiquidFilterFailure("host foreign") }])
-        do { _ = try await LiquidEngine().renderReport(hostRoot, options: .init(hostObjects: [host], policy: .recover)); Issue.record("Expected foreign filter error") }
-        catch let failure as LiquidFilterFailure { #expect(failure.message == "host foreign") }
-        catch { Issue.record("Unexpected host error: \(error)") }
+        let host = LiquidHostObject("object", properties: [LiquidHostProperty("value") { throw LiquidCallbackFailure("host foreign") }])
+        let hostReport = try await LiquidEngine().renderReport(hostRoot, options: .init(hostObjects: [host], policy: .recover))
+        #expect(hostReport.diagnostics.map(\.message) == ["host foreign"])
+        #expect(hostReport.diagnostics.first?.code == .recoverableHost)
     }
 }

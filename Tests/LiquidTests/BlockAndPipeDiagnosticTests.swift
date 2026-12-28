@@ -12,7 +12,7 @@ struct BlockAndPipeDiagnosticTests {
         for mode in [LiquidSyntaxMode.lax, .strict, .strict2] {
             for (source, tag, expectedLine) in cases {
                 do { _ = try LiquidTemplate(source, syntaxMode: mode); Issue.record("Expected unclosed block") }
-                catch LiquidError.syntax(let message, let line, _) {
+                catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line;
                     #expect(message == "'\(tag)' tag was never closed")
                     #expect(line == expectedLine)
                 }
@@ -61,7 +61,7 @@ struct BlockAndPipeDiagnosticTests {
                     default: _ = try engine.inspect(template: source, syntaxMode: .strict2)
                     }
                     Issue.record("Expected rejection: \(source)")
-                } catch LiquidError.syntax(let message, let line, let column) {
+                } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                     #expect(message.contains(expected), "\(source), entry \(entry): \(message)")
                     #expect(line == expectedLine && column != nil, "\(source), entry \(entry)")
                 }
@@ -86,7 +86,7 @@ struct BlockAndPipeDiagnosticTests {
         for mode in [LiquidSyntaxMode.lax, .strict, .strict2] {
             for (source, expected) in liquidErrors {
                 do { _ = try LiquidTemplate(source, syntaxMode: mode); Issue.record("Expected liquid-body rejection") }
-                catch LiquidError.syntax(let message, let line, let column) {
+                catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                     #expect(message == expected)
                     #expect(line == nil && column == nil)
                 }
@@ -95,15 +95,15 @@ struct BlockAndPipeDiagnosticTests {
         }
         for mode in [LiquidSyntaxMode.lax, .strict] {
             do { _ = try LiquidTemplate("{% raw %}text", syntaxMode: mode); Issue.record("Expected rejection") }
-            catch LiquidError.syntax(let message, _, _) { #expect(message == "Unexpected token: text()") }
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message; #expect(message == "Unexpected token: text()") }
             do { _ = try LiquidTemplate("{% doc %}text", syntaxMode: mode); Issue.record("Expected rejection") }
-            catch LiquidError.syntax(let message, _, _) { #expect(message == "Unclosed delimiter 'doc'") }
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message; #expect(message == "Unclosed delimiter 'doc'") }
         }
         // Ruby accepts markup on the closing doc tag, while an incomplete
         // nested doc boundary still receives its established rejection.
         #expect(try await engine.render(template: "{% doc %}123{% enddoc xyz %}ok", syntaxMode: .strict2) == "ok")
         do { _ = try LiquidTemplate("{% doc %}{% doc %}content", syntaxMode: .strict2); Issue.record("Expected rejection") }
-        catch LiquidError.syntax(let message, _, _) {
+        catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message;
             #expect(message == "Syntax Error in 'doc' - Nested doc tags are not allowed")
         }
         let worker = Task { () async throws -> String in

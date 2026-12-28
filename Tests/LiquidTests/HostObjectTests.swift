@@ -78,7 +78,7 @@ struct HostObjectTests {
     @Test func optedInHostWithBindingPreservesPartialRecoveryAndIsolation() async throws {
         let host = LiquidHostObject("source", partialBindingIndexer: LiquidHostIndexer { key in
             if key == .string("visible") { return "yes" }
-            if key == .string("bad") { throw LiquidHostFailure("host denied") }
+            if key == .string("bad") { throw LiquidCallbackFailure("host denied") }
             return nil
         })
         let engine = LiquidEngine()
@@ -110,7 +110,7 @@ struct HostObjectTests {
         let gate = HostReleaseGate()
         let host = LiquidHostObject("source", partialBindingIndexer: LiquidHostIndexer { _ in
             await gate.suspend()
-            throw LiquidHostFailure("late")
+            throw LiquidCallbackFailure("late")
         })
         let engine = LiquidEngine()
         let task = Task { try await engine.renderWithDiagnostics(template: "{% render 'card' with source %}", hostObjects: [host], templates: ["card": "{{ card.bad }}"]) }
@@ -141,14 +141,14 @@ struct HostObjectTests {
     }
 
     @Test func explicitHostFailuresUseRaisingAndDiagnosticPolicies() async throws {
-        let exact = LiquidHostObject("host", properties: [LiquidHostProperty("bad") { throw LiquidHostFailure("host denied") }])
-        let indexed = LiquidHostObject("host", indexer: LiquidHostIndexer { _ in throw LiquidHostFailure("host denied") })
-        let dynamic = LiquidHostObject("host", dynamicProperties: [LiquidHostDynamicProperty(prefix: "bad") { _ in throw LiquidHostFailure("host denied") }])
-        let node = LiquidHostObject("host", node: LiquidHostNode(integerValue: 1, properties: [LiquidHostNodeProperty("bad") { throw LiquidHostFailure("host denied") }]))
+        let exact = LiquidHostObject("host", properties: [LiquidHostProperty("bad") { throw LiquidCallbackFailure("host denied") }])
+        let indexed = LiquidHostObject("host", indexer: LiquidHostIndexer { _ in throw LiquidCallbackFailure("host denied") })
+        let dynamic = LiquidHostObject("host", dynamicProperties: [LiquidHostDynamicProperty(prefix: "bad") { _ in throw LiquidCallbackFailure("host denied") }])
+        let node = LiquidHostObject("host", node: LiquidHostNode(integerValue: 1, properties: [LiquidHostNodeProperty("bad") { throw LiquidCallbackFailure("host denied") }]))
         let engine = LiquidEngine()
         for host in [exact, indexed, dynamic, node] {
             let failure = await #expect(throws: LiquidError.self) { try await engine.render(template: "A{{ host.bad }}B", hostObjects: [host], syntaxMode: .strict2) }
-            guard case .rendering("host denied")? = failure else { Issue.record("Expected explicit host rendering failure"); continue }
+            guard case let liquidError? = failure, liquidError.code == .runtime, liquidError.message == "host denied" else { Issue.record("Expected explicit host rendering failure"); continue }
             let result = try await engine.renderWithDiagnostics(template: "A{{ host.bad }}B", hostObjects: [host], syntaxMode: .strict2)
             #expect(result.output == "ALiquid error (line 1): host deniedB")
             #expect(result.diagnostics.count == 1)
@@ -163,7 +163,7 @@ struct HostObjectTests {
         }
         let unexpected = LiquidHostObject("host", properties: [LiquidHostProperty("bad") { throw HostProbeError.failed }])
         await #expect(throws: HostProbeError.self) { try await engine.renderWithDiagnostics(template: "{{ host.bad }}", hostObjects: [unexpected]) }
-        let oversized = LiquidHostObject("h", properties: [LiquidHostProperty("x") { throw LiquidHostFailure(String(repeating: "a", count: 32)) }])
+        let oversized = LiquidHostObject("h", properties: [LiquidHostProperty("x") { throw LiquidCallbackFailure(String(repeating: "a", count: 32)) }])
         await #expect(throws: LiquidError.self) { try await LiquidEngine(limits: .init(outputBytes: 16)).renderWithDiagnostics(template: "{{ h.x }}", hostObjects: [oversized]) }
     }
 
@@ -171,7 +171,7 @@ struct HostObjectTests {
         let gate = HostReleaseGate()
         let host = LiquidHostObject("host", properties: [LiquidHostProperty("bad") {
             await gate.suspend()
-            throw LiquidHostFailure("late")
+            throw LiquidCallbackFailure("late")
         }])
         let engine = LiquidEngine()
         let task = Task { try await engine.renderWithDiagnostics(template: "{{ host.bad }}", hostObjects: [host]) }
@@ -791,7 +791,7 @@ struct HostObjectTests {
         let object = LiquidHostObject("host", properties: [LiquidHostProperty("value") { .array([1, 2, 3]) }])
         let engine = LiquidEngine(limits: LiquidLimits(contextValues: 2))
         let error = await #expect(throws: LiquidError.self) { try await engine.render(template: "{{ host.value }}", hostObjects: [object]) }
-        guard case .limitExceeded("contextValues")? = error else { Issue.record("Expected context capacity failure"); return }
+        guard case let liquidError? = error, liquidError.code == .limitExceeded, liquidError.message == "contextValues" else { Issue.record("Expected context capacity failure"); return }
         let invalid = LiquidHostObject("host", properties: [LiquidHostProperty("value") { .number(.infinity) }])
         await #expect(throws: LiquidError.self) { try await LiquidEngine().render(template: "{{ host.value }}", hostObjects: [invalid]) }
     }

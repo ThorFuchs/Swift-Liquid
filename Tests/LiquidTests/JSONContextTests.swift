@@ -20,8 +20,8 @@ struct JSONContextTests {
         #expect(output == "Ada by Lovelace (3, 4.5) math+poetry 3000000001 live")
         #expect(try LiquidValue(encoding: [1, 2]) == [1, 2])
         #expect(try LiquidValue(encoding: 2.0) == .number(2.0))
-        let error = #expect(throws: LiquidJSONError.self) { try LiquidObject(encoding: ["a", "b"]) }
-        #expect(error?.pointer == "")
+        let error = #expect(throws: LiquidError.self) { try LiquidObject(encoding: ["a", "b"]) }
+        #expect(error?.jsonPointer == "")
         #expect(throws: (any Error).self) { try LiquidValue(encoding: Double.nan) }
     }
 
@@ -34,17 +34,17 @@ struct JSONContextTests {
         let template = try LiquidTemplate("{{ site.title }}:{% for p in site.pages %} {{ p.t }}={{ p.n | times: 2 }}{% endfor %}")
         for _ in 0..<3 { #expect(try await engine.render(template, context: context) == "Notes: A=2 B=5.0") }
         guard case .object(let rejected) = try JSON.parse(#"{"a":{"big":99999999999999999999}}"#) else { return }
-        let error = #expect(throws: LiquidJSONError.self) { try LiquidObject(rejected) }
-        #expect(error?.pointer == "/a/big")
+        let error = #expect(throws: LiquidError.self) { try LiquidObject(rejected) }
+        #expect(error?.jsonPointer == "/a/big")
         #expect(try LiquidObject(rejected, numbers: .nearestDouble)["a"] != nil)
     }
 
     @Test func shortestRoundTripRejectsDecimalsThatADoubleCannotSpell() throws {
         #expect(try LiquidValue(parsing: "[0.1,2.5,1E2,7]", numbers: .shortestRoundTrip) == [0.1, 2.5, 100.0, 7])
-        let error = #expect(throws: LiquidJSONError.self) {
+        let error = #expect(throws: LiquidError.self) {
             try LiquidValue(parsing: #"{"x":[0.10000000000000000001]}"#, numbers: .shortestRoundTrip)
         }
-        #expect(error?.pointer == "/x/0")
+        #expect(error?.jsonPointer == "/x/0")
         #expect(try LiquidValue(parsing: "0.10000000000000000001") == .number(0.1))
         #expect(LiquidJSONNumberPolicy.shortestRoundTrip.description == "shortestRoundTrip")
     }
@@ -57,8 +57,8 @@ struct JSONContextTests {
         let output = try await LiquidEngine().render(template, environment: environment, registry: LiquidTemplateRegistry([]))
         #expect(output == "Notes/3")
         guard case .object(let rejected) = try JSON.parse(#"{"site":{"n":[1,123456789012345678901]}}"#) else { return }
-        let error = #expect(throws: LiquidJSONError.self) { try LiquidSystemEnvironment(rejected) }
-        #expect(error?.pointer == "/site/n/1")
+        let error = #expect(throws: LiquidError.self) { try LiquidSystemEnvironment(rejected) }
+        #expect(error?.jsonPointer == "/site/n/1")
         #expect(throws: LiquidSystemEnvironment.AdmissionError.limitExceeded("systemNodes")) {
             try LiquidSystemEnvironment(json, limits: .init(nodes: 1))
         }

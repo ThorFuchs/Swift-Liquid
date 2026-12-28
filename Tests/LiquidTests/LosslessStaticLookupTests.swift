@@ -103,7 +103,7 @@ struct LosslessStaticLookupTests {
         do {
             _ = try await LiquidEngine(limits: .init(renderSteps: steps - 1)).render(template, context: context)
             Issue.record("Lookup succeeded after render-step exhaustion")
-        } catch LiquidError.limitExceeded(let name) {
+        } catch let liquidError as LiquidError where liquidError.code == .limitExceeded { let name = liquidError.message;
             #expect(name == "renderSteps")
         }
     }
@@ -121,7 +121,7 @@ struct LosslessStaticLookupTests {
         })
         let error = LiquidHostObject("failure", indexer: LiquidHostIndexer { key in
             await calls.hit(key == .string("") ? "failure.empty" : "unexpected")
-            throw LiquidHostFailure("empty key failed")
+            throw LiquidCallbackFailure("empty key failed")
         })
         let boxed = LiquidHostObject("boxed", stringValue: "box")
         let engine = LiquidEngine()

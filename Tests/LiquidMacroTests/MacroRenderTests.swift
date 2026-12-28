@@ -25,7 +25,7 @@ enum Shop {
 
     /// The context, async and throws.
     @LiquidFilter
-    static func lookup(_ key: String, context: LiquidFilterContext) async throws -> LiquidValue {
+    nonisolated(nonsending) static func lookup(_ key: String, context: LiquidFilterContext) async throws -> LiquidValue {
         try await context.value(at: ["data", key])
     }
 
@@ -43,7 +43,7 @@ enum Shop {
 
     /// A block tag with a Liquid body.
     @LiquidTag(body: .liquid)
-    static func shout(call: LiquidTagCall) async throws -> String {
+    nonisolated(nonsending) static func shout(call: LiquidTagCall) async throws -> String {
         try await call.renderBody().uppercased()
     }
 

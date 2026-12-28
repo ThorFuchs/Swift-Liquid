@@ -42,7 +42,7 @@ struct CancellationMaintenanceTests {
         try healthy.output(""); try healthy.output("x")
         do { try healthy.output("xx"); Issue.record("Oversized output was admitted") }
         catch {
-            guard case LiquidError.limitExceeded(let name) = error else { throw error }
+            guard case let liquidError as LiquidError = error, liquidError.code == .limitExceeded, case let name = liquidError.message else { throw error }
             #expect(name == "outputBytes")
         }
         #expect(healthy.remainingSteps == steps)
@@ -58,7 +58,7 @@ struct CancellationMaintenanceTests {
         let engine = try LiquidEngine(filters: [
             LiquidFilter("host_pause") { value, _, _ in
                 await gate.enter()
-                if throwsFailure { throw LiquidFilterFailure("Cancellation must take precedence") }
+                if throwsFailure { throw LiquidCallbackFailure("Cancellation must take precedence") }
                 return value
             },
             LiquidFilter("after_pause") { value, _, _ in await gate.later(); return value }

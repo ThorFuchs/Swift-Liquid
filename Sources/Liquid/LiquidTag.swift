@@ -3,7 +3,7 @@
 // Application-defined tags (ADR 0004, issue #86).
 
 /// How the core parses the markup after a custom tag's name.
-public enum LiquidTagMarkup: Sendable, Hashable {
+@nonexhaustive public enum LiquidTagMarkup: Sendable, Hashable {
     /// No markup; anything after the name is a syntax error.
     case none
     /// Filter-style arguments: positional expressions, then `name: value` pairs,
@@ -18,7 +18,7 @@ public enum LiquidTagMarkup: Sendable, Hashable {
 }
 
 /// How the core treats a block tag's body.
-public enum LiquidTagBody: Sendable, Hashable {
+@nonexhaustive public enum LiquidTagBody: Sendable, Hashable {
     /// Liquid, parsed with the template's syntax mode and profile.
     case liquid
     /// Text up to the closing tag, not parsed as Liquid. It must still be
@@ -27,7 +27,7 @@ public enum LiquidTagBody: Sendable, Hashable {
 }
 
 /// How a partial rendered by a custom tag sees variables.
-public enum LiquidPartialScope: Sendable, Hashable {
+@nonexhaustive public enum LiquidPartialScope: Sendable, Hashable {
     /// Like `render`: only the assigned variables are visible, and nothing leaks out.
     case isolated
     /// Like the standard `include`: the partial sees the scope, and its `assign`s
@@ -43,7 +43,7 @@ public struct LiquidTagDefinition: Sendable {
     public let markup: LiquidTagMarkup
     /// The body treatment for a block tag; nil for an inline tag.
     public let body: LiquidTagBody?
-    internal let render: @Sendable (LiquidTagCall) async throws -> String
+    internal let render: nonisolated(nonsending) @Sendable (LiquidTagCall) async throws -> String
     /// Set for the core tags of the `layouts` and `parts` profiles, which the renderer runs itself.
     internal var builtin: CoreTagKind? = nil
 }
@@ -58,7 +58,7 @@ public enum LiquidTag {
     ///     recoverable failure.
     /// - Returns: The tag definition.
     public static func inline(_ name: String, markup: LiquidTagMarkup = .none,
-                              render: @escaping @Sendable (LiquidTagCall) async throws -> String) -> LiquidTagDefinition {
+                              render: nonisolated(nonsending) @escaping @Sendable (LiquidTagCall) async throws -> String) -> LiquidTagDefinition {
         LiquidTagDefinition(name: name, markup: markup, body: nil, render: render)
     }
 
@@ -72,7 +72,7 @@ public enum LiquidTag {
     ///     Throw `LiquidTagFailure` for an explicitly recoverable failure.
     /// - Returns: The tag definition.
     public static func block(_ name: String, markup: LiquidTagMarkup = .none, body: LiquidTagBody = .liquid,
-                             render: @escaping @Sendable (LiquidTagCall) async throws -> String) -> LiquidTagDefinition {
+                             render: nonisolated(nonsending) @escaping @Sendable (LiquidTagCall) async throws -> String) -> LiquidTagDefinition {
         LiquidTagDefinition(name: name, markup: markup, body: body, render: render)
     }
 
@@ -170,7 +170,7 @@ public final class LiquidTagCall {
     /// May be called more than once.
     /// - Returns: The rendered body.
     /// - Throws: Rendering, limit and cancellation errors.
-    public func renderBody() async throws -> String {
+    nonisolated(nonsending) public func renderBody() async throws -> String {
         let renderer = try activeRenderer()
         guard let body else { return "" }
         return try await renderer.renderCustomTagBody(body)

@@ -10,7 +10,7 @@ struct IssueProjectionTests {
         do {
             _ = try await LiquidEngine().renderReport(root)
             Issue.record("Expected a report failure")
-        } catch let failure as LiquidOperationFailure {
+        } catch let failure as LiquidError {
             let issue = try #require((failure as any Error).liquidIssue)
             #expect(issue.code == failure.issue.code)
             #expect(issue.message == failure.issue.message)
@@ -58,7 +58,7 @@ struct IssueProjectionTests {
             Issue.record("Expected a JSON error")
         } catch {
             let issue = try #require(error.liquidIssue)
-            #expect(issue.code == .invalidValue)
+            #expect(issue.code == .invalidJSON)
             #expect(issue.phase == .admission)
             #expect(issue.jsonPointer == "")
             #expect(issue.source == nil)
@@ -66,11 +66,14 @@ struct IssueProjectionTests {
     }
 
     @Test func callbackAndSystemFailuresMap() {
-        #expect(LiquidFilterFailure("no").liquidIssue?.code == .recoverableHost)
-        #expect(LiquidHostFailure("no").liquidIssue?.message == "no")
-        #expect(LiquidSystemError.incompatibleProfile.liquidIssue?.code == .invalidConfiguration)
-        #expect(LiquidTemplateCacheError.notFound("page").liquidIssue?.message == "Template not found: page")
-        #expect(LiquidTemplateCacheError.capacityExceeded("maximumTemplates").liquidIssue?.code == .limitExceeded)
+        #expect(LiquidCallbackFailure("no").liquidIssue?.code == .recoverableHost)
+        #expect(LiquidCallbackFailure("no").liquidIssue?.message == "no")
+        #expect(LiquidError.incompatibleProfile.liquidIssue?.code == .invalidConfiguration)
+        let unavailable = LiquidError.systemUnavailable(property: .descriptor, state: .notAdmitted)
+        #expect(unavailable.liquidIssue?.code == .systemUnavailable)
+        #expect(unavailable.systemProperty == .descriptor)
+        #expect(LiquidError.templateNotFound("page").liquidIssue?.message == "Template not found: page")
+        #expect(LiquidError.templateCacheFull("maximumTemplates").liquidIssue?.code == .limitExceeded)
     }
 
     @Test func foreignAndCancelledErrorsAreNotIssues() {

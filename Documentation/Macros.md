@@ -35,7 +35,7 @@ enum Shop {
 
     // {% box "note" %}…{% endbox %}
     @LiquidTag(body: .liquid)
-    static func box(_ style: String, call: LiquidTagCall) async throws -> String {
+    nonisolated(nonsending) static func box(_ style: String, call: LiquidTagCall) async throws -> String {
         "<div class=\"\(style)\">" + (try await call.renderBody()) + "</div>"
     }
 }
@@ -63,11 +63,14 @@ Parameters and results are `LiquidValue`, `String`, `Int64`, `Double`, `Bool`,
 `[LiquidValue]`, `LiquidObject` or optionals of these. A filter may return
 `LiquidFilterResult` to declare origins; a tag returns `String`. Liquid integers are
 `Int64` on every platform (ADR 0003), so `Int` is rejected with a fix-it. Functions may be
-`async` and `throws`.
+`async` and `throws`. Since 5.0 the callbacks run `nonisolated(nonsending)` (#101): an
+`async` function that takes a `LiquidFilterContext` or `LiquidTagCall` must be
+`nonisolated(nonsending)` too, or its module enables the `NonisolatedNonsendingByDefault`
+upcoming feature. See "Callback isolation (5.0)" in [CustomFilters.md](CustomFilters.md).
 
 Values are never coerced, as with `LiquidFilterArguments`. A value of another type, a
 missing required argument, an extra positional argument or an unknown named argument
-throws `LiquidFilterFailure`, which diagnostic rendering recovers like any filter failure.
+throws `LiquidCallbackFailure`, which diagnostic rendering recovers like any filter failure.
 
 | Attribute argument | Effect |
 | --- | --- |

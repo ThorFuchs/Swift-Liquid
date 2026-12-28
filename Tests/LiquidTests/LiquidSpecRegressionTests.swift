@@ -116,7 +116,7 @@ struct LiquidSpecRegressionTests {
             try await LiquidEngine(limits: .init(outputBytes: 2)).renderWithDiagnostics(parsed,
                 context: ["text": "hello", "length": 0, "ending": "..."])
         }
-        if case .limitExceeded("outputBytes")? = error { } else { Issue.record("Truncation must retain output admission") }
+        if case let liquidError? = error, liquidError.code == .limitExceeded, liquidError.message == "outputBytes" { } else { Issue.record("Truncation must retain output admission") }
     }
     // Provenance: liquid-spec 84bf25e, parser_errors/assign.yml:314 and
     // liquid_ruby/bare_bracket_access.yml; Ruby parser.rb#expression.
@@ -126,7 +126,7 @@ struct LiquidSpecRegressionTests {
         let source = "é\n{{ ['x'] }}"
         if mode == .strict2 {
             let error = #expect(throws: LiquidError.self) { try LiquidTemplate(source, syntaxMode: mode) }
-            if case .syntax(let message, let line, let column)? = error {
+            if case let liquidError? = error, liquidError.code == .syntax, case let (message, line, column) = (liquidError.message, liquidError.line, liquidError.column) {
                 #expect(message.contains("Bare bracket access is not allowed"))
                 #expect(line == 2 && column == 4)
             } else { Issue.record("Bare brackets must fail during parsing") }
@@ -170,7 +170,7 @@ struct LiquidSpecRegressionTests {
                 #expect(recovered.output == laxOutput && recovered.diagnostics.isEmpty)
             } else {
                 let error = #expect(throws: LiquidError.self) { try LiquidTemplate(source, syntaxMode: mode) }
-                if case .syntax(let message, let line, _)? = error {
+                if case let liquidError? = error, liquidError.code == .syntax, case let (message, line) = (liquidError.message, liquidError.line) {
                     #expect(message.contains("Invalid attribute in for loop")); #expect(line == 1)
                 } else { Issue.record("Invalid attribute order must fail while parsing") }
                 await #expect(throws: LiquidError.self) {

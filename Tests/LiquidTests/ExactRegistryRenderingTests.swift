@@ -35,7 +35,7 @@ private func exactCall(_ root: ExactRoot, registry: ExactRegistry, family: Int =
 }
 private func expectExactLimit(_ expected: String, _ operation: () async throws -> Void) async {
     do { try await operation(); Issue.record("Expected terminal \(expected)") }
-    catch LiquidError.limitExceeded(let actual) { #expect(actual == expected) }
+    catch let liquidError as LiquidError where liquidError.code == .limitExceeded { let actual = liquidError.message; #expect(actual == expected) }
     catch { Issue.record("Wrong limit error: \(error)") }
 }
 private actor ExactCallbackCount {
@@ -201,7 +201,7 @@ struct ExactRegistryRenderingTests {
     }
 
     @Test func recoveryRetainsActualStoredNameForIdenticalSources() async throws {
-        let engine = try LiquidEngine(filters: [LiquidFilter("host_deny") { _, _, _ in throw LiquidFilterFailure("explicit synthetic failure") }])
+        let engine = try LiquidEngine(filters: [LiquidFilter("host_deny") { _, _, _ in throw LiquidCallbackFailure("explicit synthetic failure") }])
         let names = ["é", "e\u{301}", "K", "K", "only.liquid"]
         let registry = try ExactRegistry(names.map { .init($0, .raw("{{ '' | host_deny }}")) })
         let source = "{% include 'é' %}{% render 'e\u{301}' %}{% include 'K' %}{% render 'K' %}{% include 'only' %}"

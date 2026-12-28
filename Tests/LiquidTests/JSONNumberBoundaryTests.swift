@@ -25,8 +25,8 @@ struct JSONNumberBoundaryTests {
         }
         for text in ["9223372036854775808", "-9223372036854775809", "18446744073709551616"] {
             for policy in [LiquidJSONNumberPolicy.standard, .shortestRoundTrip] {
-                let error = #expect(throws: LiquidJSONError.self) { try value("[\(text)]", policy) }
-                #expect(error?.pointer == "/0")
+                let error = #expect(throws: LiquidError.self) { try value("[\(text)]", policy) }
+                #expect(error?.jsonPointer == "/0")
             }
             #expect(try value(text, .nearestDouble) == .number(Double(text)!))
         }
@@ -55,13 +55,13 @@ struct JSONNumberBoundaryTests {
             #expect(try value(text, .nearestDouble) == .number(expected), "\(text)")
         }
         for text in ["1e309", "-1e309", "1.8e308"] {
-            for policy in policies { #expect(throws: LiquidJSONError.self) { try value(text, policy) } }
+            for policy in policies { #expect(throws: LiquidError.self) { try value(text, policy) } }
         }
         // shortestRoundTrip accepts only decimals that a Double spells exactly.
         #expect(try value("0.1", .shortestRoundTrip) == .number(0.1))
         #expect(try value("5e-324", .shortestRoundTrip) == .number(.leastNonzeroMagnitude))
         for text in ["0.10000000000000001", "1e-400", "4.9e-324"] {
-            #expect(throws: LiquidJSONError.self) { try value(text, .shortestRoundTrip) }
+            #expect(throws: LiquidError.self) { try value(text, .shortestRoundTrip) }
         }
     }
 
@@ -81,7 +81,7 @@ struct JSONNumberBoundaryTests {
         let object = try value(#"{"é":1,"é":2}"#)
         guard case .object(let members) = object else { Issue.record("Expected object"); return }
         #expect(members.entries.map(\.key) == ["\u{e9}", "e\u{301}"])
-        let duplicate = #expect(throws: LiquidJSONError.self) { try value(#"{"é":1,"é":2}"#) }
+        let duplicate = #expect(throws: LiquidError.self) { try value(#"{"é":1,"é":2}"#) }
         #expect(duplicate?.message == "Duplicate object key")
     }
 
@@ -89,18 +89,18 @@ struct JSONNumberBoundaryTests {
         var limits = JSONLimits.balanced
         limits[.maxDepth] = 3
         #expect(throws: Never.self) { try LiquidValue(parsing: "[[[1]]]", limits: limits) }
-        let deep = #expect(throws: LiquidJSONError.self) { try LiquidValue(parsing: "[[[[1]]]]", limits: limits) }
+        let deep = #expect(throws: LiquidError.self) { try LiquidValue(parsing: "[[[[1]]]]", limits: limits) }
         #expect(deep?.message.contains("maxDepth") == true)
 
         limits = .balanced
         limits[.inputBytes] = 16
         #expect(throws: Never.self) { try LiquidValue(parsing: #"{"a":"01234567"}"#, limits: limits) } // 16 bytes
-        let large = #expect(throws: LiquidJSONError.self) { try LiquidValue(parsing: #"{"a":"012345678"}"#, limits: limits) }
+        let large = #expect(throws: LiquidError.self) { try LiquidValue(parsing: #"{"a":"012345678"}"#, limits: limits) }
         #expect(large?.message.contains("inputBytes") == true)
 
         limits = .balanced
         limits[.stringBytes] = 4
-        #expect(throws: LiquidJSONError.self) { try LiquidValue(parsing: #"["12345"]"#, limits: limits) }
+        #expect(throws: LiquidError.self) { try LiquidValue(parsing: #"["12345"]"#, limits: limits) }
         #expect(try LiquidValue(parsing: #"["1234"]"#, limits: limits) == ["1234"])
     }
 

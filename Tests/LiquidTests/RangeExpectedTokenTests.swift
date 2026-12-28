@@ -22,7 +22,7 @@ struct RangeExpectedTokenTests {
         do {
             _ = try LiquidTemplate(source, syntaxMode: .strict2)
             Issue.record("Expected a strict range syntax failure")
-        } catch LiquidError.syntax(let message, let line, _) {
+        } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line;
             #expect(message.contains("Expected dotdot but found pipe"))
             #expect(line == 1)
         }
@@ -34,7 +34,7 @@ struct RangeExpectedTokenTests {
                 do {
                     _ = try await engine.render(template: source, context: ["value": 2.5], syntaxMode: mode)
                     Issue.record("Expected invalid integer")
-                } catch LiquidError.rendering(let message) { #expect(message == "invalid integer") }
+                } catch let liquidError as LiquidError where liquidError.code == .runtime { let message = liquidError.message; #expect(message == "invalid integer") }
                 let result = try await engine.renderWithDiagnostics(template: source, context: ["value": 2.5], syntaxMode: mode)
                 #expect(result.diagnostics.map(\.message) == ["invalid integer"])
                 #expect(result.output.contains("invalid integer"))
@@ -68,7 +68,7 @@ struct RangeExpectedTokenTests {
                     default: _ = try engine.inspect(template: source, syntaxMode: .strict2)
                     }
                     Issue.record("Expected rejection: \(source)")
-                } catch LiquidError.syntax(let message, let line, let column) {
+                } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                     #expect(message.contains(reason), "\(source), entry \(entry)")
                     #expect(line == 1 && column != nil, "\(source), entry \(entry)")
                 }
@@ -79,14 +79,14 @@ struct RangeExpectedTokenTests {
     @Test func sourceOriginsModesAndValidRangesRemainBounded() async throws {
         for mode in [LiquidSyntaxMode.lax, .strict] {
             do { _ = try LiquidTemplate("{{ (1, 5) }}", syntaxMode: mode); Issue.record("Expected rejection") }
-            catch LiquidError.syntax(let message, _, _) { #expect(message == "Unexpected token: ,") }
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message; #expect(message == "Unexpected token: ,") }
         }
         let engine = LiquidEngine()
         #expect(try await engine.render(template: "{% for x in (1..3) %}{{ x }}{% endfor %}", syntaxMode: .strict2) == "123")
         do {
             _ = try await engine.render(template: "{% render 'p' %}", templates: ["p": "é\n{{ (1, 5) }}"], syntaxMode: .strict2)
             Issue.record("Expected partial rejection")
-        } catch LiquidError.syntax(let message, let line, let column) {
+        } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
             #expect(message.contains("Expected dotdot but found comma"))
             #expect(line == 2 && column == 1)
         }

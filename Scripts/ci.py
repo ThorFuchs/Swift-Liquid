@@ -59,7 +59,7 @@ def source_revision(archive_provenance=None):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--lane', choices=['native', 'safety', 'docs', 'release-docs', 'performance', 'reference', 'jekyll-reference', 'development', 'platforms', 'archive', 'matched-performance', 'installation', 'swift-json-2', 'api', 'jekyll', 'macros', 'wasi', 'liquid-spec', 'liquid-spec-reviewed', 'conformance-console', 'fixture-inventory', 'quoted-literal-reviewed', 'quoted-literal-raw', 'method-drop', 'index-drop', 'boolean-drop', 'number-drop', 'string-drop', 'sequence-drop', 'nested-drop', 'nil-drop', 'opaque-drop', 'error-drop', 'error-drop-inline'], default='native')
+    parser.add_argument('--lane', choices=['native', 'safety', 'docs', 'release-docs', 'performance', 'reference', 'jekyll-reference', 'development', 'platforms', 'archive', 'matched-performance', 'installation', 'api', 'jekyll', 'macros', 'wasi', 'liquid-spec', 'liquid-spec-reviewed', 'conformance-console', 'fixture-inventory', 'quoted-literal-reviewed', 'quoted-literal-raw', 'method-drop', 'index-drop', 'boolean-drop', 'number-drop', 'string-drop', 'sequence-drop', 'nested-drop', 'nil-drop', 'opaque-drop', 'error-drop', 'error-drop-inline'], default='native')
     parser.add_argument('--output-root', type=Path,
                         help='External artifacts root for isolated liquid-spec or conformance-console runs')
     parser.add_argument('--bundle-path', type=Path, help='Bundler install directory outside the repository (jekyll-reference lane)')
@@ -160,8 +160,6 @@ def main():
             run([sys.executable, '-B', 'Scripts/check_dependencies.py', str(Path(binary_path) / 'liquid')], 'dependency-cli-schema')
         elif args.lane == 'installation':
             run([sys.executable, '-B', 'Scripts/check_installation.py'], 'published-installation')
-        elif args.lane == 'swift-json-2':
-            run([sys.executable, '-B', 'Scripts/check_swift_json_major.py'], 'swift-json-2')
         elif args.lane == 'api':
             # Keeps a minor release additive: the public API is compared with the
             # baseline release in Documentation/APICompatibility.json.

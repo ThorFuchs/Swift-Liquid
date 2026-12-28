@@ -15,7 +15,7 @@ struct ZeroDivisionDiagnosticTests {
                         if parseFirst { _ = try await engine.render(parsed) }
                         else { _ = try await engine.render(template: source, syntaxMode: mode) }
                         Issue.record("Expected zero division")
-                    } catch LiquidError.rendering(let message) { #expect(message == "divided by 0") }
+                    } catch let liquidError as LiquidError where liquidError.code == .runtime { let message = liquidError.message; #expect(message == "divided by 0") }
                     let result = try await parseFirst ? engine.renderWithDiagnostics(parsed) : engine.renderWithDiagnostics(template: source, syntaxMode: mode)
                     #expect(result.output == "before Liquid error (line 1): divided by 0 after")
                     #expect(result.diagnostics.count == 1 && result.diagnostics.first?.message == "divided by 0")

@@ -67,16 +67,16 @@ public final class LiquidFilterContext {
     /// Reads a value from the template scope, as `{{ path }}` would.
     /// - Parameter path: A path without dynamic steps.
     /// - Returns: The value, or `.null` when nothing is there.
-    /// - Throws: `LiquidFilterFailure` for a dynamic step; limit and
+    /// - Throws: `LiquidCallbackFailure` for a dynamic step; limit and
     ///   cancellation errors.
-    public func value(at path: LiquidFieldPath) async throws -> LiquidValue {
+    nonisolated(nonsending) public func value(at path: LiquidFieldPath) async throws -> LiquidValue {
         let renderer = try activeRenderer()
         var expression = LiquidExpression.variable(InlineString(path.root))
         for step in path.steps {
             switch step {
             case .key(let key): expression = .access(expr: expression, key: .literal(.string(InlineString(key))))
             case .index(let index): expression = .access(expr: expression, key: .literal(.integer(index)))
-            case .dynamic: throw LiquidFilterFailure("cannot read '\(path)': it has a dynamic step")
+            case .dynamic: throw LiquidCallbackFailure("cannot read '\(path)': it has a dynamic step")
             }
         }
         return try await renderer.evaluateForFilterContext(expression, binding: [:], condition: false)
@@ -85,9 +85,9 @@ public final class LiquidFilterContext {
     /// Reads a value from the template scope by root name and keys.
     /// - Parameter path: The root name followed by object keys.
     /// - Returns: The value, or `.null` when nothing is there.
-    /// - Throws: `LiquidFilterFailure` for an empty path; limit and cancellation errors.
-    public func value(at path: [String]) async throws -> LiquidValue {
-        guard let root = path.first else { throw LiquidFilterFailure("cannot read an empty path") }
+    /// - Throws: `LiquidCallbackFailure` for an empty path; limit and cancellation errors.
+    nonisolated(nonsending) public func value(at path: [String]) async throws -> LiquidValue {
+        guard let root = path.first else { throw LiquidCallbackFailure("cannot read an empty path") }
         return try await value(at: LiquidFieldPath(root, steps: path.dropFirst().map { .key($0) }))
     }
 
@@ -97,7 +97,7 @@ public final class LiquidFilterContext {
     /// per render for each source text.
     /// - Parameter source: The expression, as it would appear inside `{{ }}`.
     /// - Returns: The prepared expression.
-    /// - Throws: `LiquidFilterFailure` when the source is not one expression.
+    /// - Throws: `LiquidCallbackFailure` when the source is not one expression.
     public func prepareExpression(_ source: String) throws -> LiquidPreparedExpression {
         try activeRenderer().prepareFilterExpression(source, condition: false)
     }
@@ -105,7 +105,7 @@ public final class LiquidFilterContext {
     /// Prepares a condition, such as `item.year > 2000 and item.draft != true`.
     /// - Parameter source: The condition, as it would appear in `{% if %}`.
     /// - Returns: The prepared condition; evaluating it yields `.bool`.
-    /// - Throws: `LiquidFilterFailure` when the source is not one condition.
+    /// - Throws: `LiquidCallbackFailure` when the source is not one condition.
     public func prepareCondition(_ source: String) throws -> LiquidPreparedExpression {
         try activeRenderer().prepareFilterExpression(source, condition: true)
     }
@@ -119,7 +119,7 @@ public final class LiquidFilterContext {
     ///   - binding: Extra variables, such as the current item.
     /// - Returns: The value; `.bool` for a condition.
     /// - Throws: Rendering, limit and cancellation errors.
-    public func evaluate(_ expression: LiquidPreparedExpression, binding: LiquidObject = [:]) async throws -> LiquidValue {
+    nonisolated(nonsending) public func evaluate(_ expression: LiquidPreparedExpression, binding: LiquidObject = [:]) async throws -> LiquidValue {
         let renderer = try activeRenderer()
         return try await renderer.evaluateForFilterContext(expression.expression, binding: binding,
                                                             condition: expression.isCondition)
@@ -161,7 +161,7 @@ extension Renderer {
             template = try LiquidTemplate(wrapped, syntaxMode: filterSyntaxMode, extensionProfile: filterProfile,
                                           limits: budget.limits)
         } catch let error as LiquidError {
-            if case .syntax(let message, _, _) = error { throw LiquidFilterFailure("invalid \(kind) '\(source)': \(message)") }
+            if error.code == .syntax { throw LiquidCallbackFailure("invalid \(kind) '\(source)': \(error.message)") }
             throw error
         }
         // The source must stay one expression: anything that closes the
@@ -177,7 +177,7 @@ extension Renderer {
             }
         default: expression = nil
         }
-        guard let expression else { throw LiquidFilterFailure("invalid \(kind) '\(source)': not a single \(kind)") }
+        guard let expression else { throw LiquidCallbackFailure("invalid \(kind) '\(source)': not a single \(kind)") }
         preparedFilterExpressions[key] = expression
         return LiquidPreparedExpression(source: source, isCondition: condition, expression: expression)
     }

@@ -13,7 +13,7 @@ public protocol LiquidTemplateSource: Sendable {
     /// - Parameter name: The exact requested name, such as `"home"` or `"partials/card.liquid"`.
     /// - Returns: The source text, or nil when the source has no template with this name.
     /// - Throws: Any host error; the cache passes it on unchanged and caches nothing.
-    func source(named name: String) async throws -> String?
+    nonisolated(nonsending) func source(named name: String) async throws -> String?
 }
 
 /// A template source backed by a dictionary, for tests, previews and bundled templates.
@@ -96,10 +96,10 @@ public actor LiquidTemplateCache {
     /// Returns a parsed template, loading and parsing it on first use.
     /// - Parameter name: The name as requested; `.liquid` is appended when the exact name is missing.
     /// - Returns: The parsed template.
-    /// - Throws: ``LiquidTemplateCacheError/notFound(_:)``, a Liquid syntax or limit error,
-    ///   ``LiquidTemplateCacheError/capacityExceeded(_:)``, the source's own error, or `CancellationError`.
+    /// - Throws: ``LiquidError/templateNotFound(_:)``, a Liquid syntax or limit error,
+    ///   ``LiquidError/templateCacheFull(_:)``, the source's own error, or `CancellationError`.
     public func template(named name: String) async throws -> LiquidTemplate {
-        guard let template = try await load(name) else { throw LiquidTemplateCacheError.notFound(name) }
+        guard let template = try await load(name) else { throw LiquidError.templateNotFound(name) }
         return template
     }
 
@@ -109,7 +109,7 @@ public actor LiquidTemplateCache {
     /// - Returns: A registry with every cached template, in load order. Names the source
     ///   does not have stay missing and fail the render the usual way.
     /// - Throws: A Liquid syntax or limit error of a loaded partial,
-    ///   ``LiquidTemplateCacheError/capacityExceeded(_:)``, the source's own error, or `CancellationError`.
+    ///   ``LiquidError/templateCacheFull(_:)``, the source's own error, or `CancellationError`.
     public func registry(for root: LiquidTemplate) async throws -> LiquidTemplateRegistry {
         var attempted: Set<String> = []
         while true {
@@ -142,7 +142,7 @@ public actor LiquidTemplateCache {
         do {
             return try LiquidTemplateRegistry(order.map { .init($0, .parsed(entries[$0]!)) }, limits: registryLimits)
         } catch is LiquidTemplateRegistry.AdmissionError {
-            throw LiquidTemplateCacheError.capacityExceeded("registryLimits")
+            throw LiquidError.templateCacheFull("registryLimits")
         }
     }
 
@@ -161,7 +161,7 @@ public actor LiquidTemplateCache {
         if let template = entries[name] { return template }
         if let pending = loading[name] { return try await pending.value }
         guard name.utf8.count <= registryLimits.nameUTF8Bytes else {
-            throw LiquidTemplateCacheError.capacityExceeded("nameUTF8Bytes")
+            throw LiquidError.templateCacheFull("nameUTF8Bytes")
         }
         let source = self.source, syntaxMode = self.syntaxMode, profile = extensionProfile, limits = self.limits
         let task = Task<LiquidTemplate?, any Error> {
@@ -174,24 +174,16 @@ public actor LiquidTemplateCache {
         if let raced = entries[name] { return raced }
         let bytes = template.source.utf8.count
         guard entries.count < registryLimits.entryCount else {
-            throw LiquidTemplateCacheError.capacityExceeded("entryCount")
+            throw LiquidError.templateCacheFull("entryCount")
         }
         guard bytes <= limits.sourceBytes - cachedBytes else {
-            throw LiquidTemplateCacheError.capacityExceeded("sourceBytes")
+            throw LiquidError.templateCacheFull("sourceBytes")
         }
         entries[name] = template
         order.append(name)
         cachedBytes += bytes
         return template
     }
-}
-
-/// Failures of ``LiquidTemplateCache`` that are not Liquid syntax or source errors.
-public enum LiquidTemplateCacheError: Error, Sendable, Equatable {
-    /// The source has no template with this name, with or without `.liquid`.
-    case notFound(String)
-    /// Caching another template would exceed the named limit.
-    case capacityExceeded(String)
 }
 
 #if !os(WASI)
@@ -219,13 +211,13 @@ public struct LiquidDirectorySource: LiquidTemplateSource {
     /// - Parameters:
     ///   - directory: The template directory.
     ///   - maximumFileBytes: The largest file to read. Defaults to 1 MiB.
-    /// - Throws: ``LiquidTemplateSourceError/unreadableDirectory(_:)`` when the path is not a directory.
+    /// - Throws: ``LiquidError/unreadableTemplateDirectory(_:)`` when the path is not a directory.
     public init(directory: String, maximumFileBytes: Int = 1 << 20) throws {
         let root = URL(fileURLWithPath: directory, isDirectory: true).standardizedFileURL
         var isDirectory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: root.path, isDirectory: &isDirectory), isDirectory.boolValue,
               root.resolvingSymlinksInPath().path == root.path else {
-            throw LiquidTemplateSourceError.unreadableDirectory(directory)
+            throw LiquidError.unreadableTemplateDirectory(directory)
         }
         self.directory = root
         self.maximumFileBytes = maximumFileBytes
@@ -234,7 +226,7 @@ public struct LiquidDirectorySource: LiquidTemplateSource {
     /// Reads one template file.
     /// - Parameter name: A relative path such as `home.liquid` or `partials/card.liquid`.
     /// - Returns: The file's text, or nil when no such regular `.liquid` file exists or the name is not admissible.
-    /// - Throws: ``LiquidTemplateSourceError`` for oversized files and invalid UTF-8, or a file system error.
+    /// - Throws: ``LiquidError/templateFileTooLarge(_:)`` or ``LiquidError/templateFileNotUTF8(_:)``, or a file system error.
     public func source(named name: String) async throws -> String? {
         try Task.checkCancellation()
         guard name.hasSuffix(".liquid"), Self.admissible(name) else { return nil }
@@ -243,10 +235,10 @@ public struct LiquidDirectorySource: LiquidTemplateSource {
               url.path.hasPrefix(directory.path + "/") else { return nil }
         let values = try? url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey])
         guard let values, values.isRegularFile == true, values.isSymbolicLink != true else { return nil }
-        guard (values.fileSize ?? 0) <= maximumFileBytes else { throw LiquidTemplateSourceError.fileTooLarge(name) }
+        guard (values.fileSize ?? 0) <= maximumFileBytes else { throw LiquidError.templateFileTooLarge(name) }
         let data = try Data(contentsOf: url)
-        guard data.count <= maximumFileBytes else { throw LiquidTemplateSourceError.fileTooLarge(name) }
-        guard let text = String(validating: data, as: UTF8.self) else { throw LiquidTemplateSourceError.invalidUTF8(name) }
+        guard data.count <= maximumFileBytes else { throw LiquidError.templateFileTooLarge(name) }
+        guard let text = String(validating: data, as: UTF8.self) else { throw LiquidError.templateFileNotUTF8(name) }
         return text
     }
 
@@ -256,12 +248,12 @@ public struct LiquidDirectorySource: LiquidTemplateSource {
     /// before the first request.
     /// - Parameter limit: The most names to return before failing. Defaults to 4,096, the registry's default entry count.
     /// - Returns: Relative names with the `.liquid` suffix.
-    /// - Throws: ``LiquidTemplateSourceError`` when the directory cannot be listed or holds more names than `limit`.
+    /// - Throws: ``LiquidError/unreadableTemplateDirectory(_:)`` or ``LiquidError/tooManyTemplates(_:)``.
     public func templateNames(limit: Int = 4_096) throws -> [String] {
         let keys: [URLResourceKey] = [.isRegularFileKey, .isSymbolicLinkKey]
         guard let walker = FileManager.default.enumerator(at: directory, includingPropertiesForKeys: keys,
                                                           options: [.skipsHiddenFiles]) else {
-            throw LiquidTemplateSourceError.unreadableDirectory(directory.path)
+            throw LiquidError.unreadableTemplateDirectory(directory.path)
         }
         let prefix = directory.path + "/"
         var names: [String] = []
@@ -275,7 +267,7 @@ public struct LiquidDirectorySource: LiquidTemplateSource {
             let name = String(path.dropFirst(prefix.count))
             guard Self.admissible(name) else { continue }
             names.append(name)
-            guard names.count <= limit else { throw LiquidTemplateSourceError.tooManyTemplates(limit) }
+            guard names.count <= limit else { throw LiquidError.tooManyTemplates(limit) }
         }
         return names.sorted { $0.utf8.lexicographicallyPrecedes($1.utf8) }
     }
@@ -288,15 +280,4 @@ public struct LiquidDirectorySource: LiquidTemplateSource {
     }
 }
 
-/// Failures of ``LiquidDirectorySource``.
-public enum LiquidTemplateSourceError: Error, Sendable, Equatable {
-    /// The path is missing, not a directory, a symbolic link, or cannot be listed.
-    case unreadableDirectory(String)
-    /// The named file is larger than the source's `maximumFileBytes`.
-    case fileTooLarge(String)
-    /// The named file is not valid UTF-8.
-    case invalidUTF8(String)
-    /// The directory holds more templates than the requested limit.
-    case tooManyTemplates(Int)
-}
 #endif

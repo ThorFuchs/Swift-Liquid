@@ -40,7 +40,7 @@ struct R6ExpectedTokenTests {
                 default: _ = try engine.inspect(template: c.source, syntaxMode: .strict2)
                 }
                 Issue.record("Original rejection lost: \(c.caseID), entry \(entry)")
-            } catch LiquidError.syntax(let message, let line, let column) {
+            } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                 #expect(message.utf8.elementsEqual(c.expectedNativeMessage.utf8), "\(c.caseID), entry \(entry)")
                 #expect(line == c.expectedSwiftLine && column == c.expectedSwiftColumn, "\(c.caseID)")
             }
@@ -57,7 +57,7 @@ struct R6ExpectedTokenTests {
                     if recovering { _ = try await engine.renderWithDiagnostics(template: c.source, syntaxMode: mode) }
                     else { _ = try await engine.render(template: c.source, syntaxMode: mode) }
                     Issue.record("Existing rejection became recovery: \(c.caseID)")
-                } catch LiquidError.syntax(let message, let line, let column) {
+                } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                     #expect(message.utf8.elementsEqual(c.expectedNativeMessage.utf8))
                     #expect(line == c.expectedSwiftLine && column == c.expectedSwiftColumn)
                 }
@@ -65,7 +65,7 @@ struct R6ExpectedTokenTests {
         }
         // Omitted mode keeps the existing default, independently of Ruby lax acceptance.
         do { _ = try LiquidTemplate("{{ x[0 }}"); Issue.record("Default acceptance changed") }
-        catch LiquidError.syntax(let message, _, _) {
+        catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message;
             #expect(message == "Expected close_square but found end_of_string in \"{{ x[0 }}\"")
         }
     }
@@ -85,7 +85,7 @@ struct R6ExpectedTokenTests {
         ]
         for (source, context, line, column) in controls {
             do { _ = try LiquidTemplate(source, syntaxMode: .strict2); Issue.record("Expected rejection") }
-            catch LiquidError.syntax(let message, let actualLine, let actualColumn) {
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, actualLine = liquidError.line, actualColumn = liquidError.column;
                 #expect(message.utf8.elementsEqual(("Expected close_square but found end_of_string in \"" + context + "\"").utf8), "\(source)")
                 #expect(actualLine == line && actualColumn == column, "\(source)")
             }
@@ -97,7 +97,7 @@ struct R6ExpectedTokenTests {
                        "{% liquid\n assign x = x[0\n%}"]
         for source in sources {
             do { _ = try LiquidTemplate(source, syntaxMode: .strict2); Issue.record("Expected rejection") }
-            catch LiquidError.syntax(let message, let line, let column) {
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                 #expect(message == (source.hasPrefix("{{") ? "Expected ] but found }}" : "Expected ] but found %}"))
                 #expect(line == nil && column == nil)
             }
@@ -107,7 +107,7 @@ struct R6ExpectedTokenTests {
         for (source, expected) in [("{{ x[0 = }}", "Expected ] but found =="),
                                    ("{{ x[0 'bad' }}", "Expected ] but found string(bad)")] {
             do { _ = try LiquidTemplate(source, syntaxMode: .strict2); Issue.record("Expected rejection") }
-            catch LiquidError.syntax(let message, let line, let column) {
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                 #expect(message == expected && line == nil && column == nil)
             }
         }
@@ -137,17 +137,17 @@ struct R6ExpectedTokenTests {
         for (source, reason) in [("{{ x[0 foo }}", "Expected close_square but found id"),
                                  ("{{ x[0) }}", "Expected close_square but found close_round")] {
             do { _ = try LiquidTemplate(source, syntaxMode: .strict2); Issue.record("Expected rejection") }
-            catch LiquidError.syntax(let message, let line, let column) {
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                 #expect(message == reason + " in \"" + source + "\"")
                 #expect(line == 1 && column == 1)
             }
         }
         // The lexer still rejects first, before the parser presentation helper.
         do { _ = try LiquidTemplate("{{ x[0 & }}"); Issue.record("Expected lexical rejection") }
-        catch LiquidError.syntax(let message, _, _) { #expect(message == "Unexpected character & in \"{{ x[0 & }}\"") }
+        catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message; #expect(message == "Unexpected character & in \"{{ x[0 & }}\"") }
         // The pinned Ruby reference presents the missing identifier at the same rejection point.
         do { _ = try LiquidTemplate("{{ x. }}", syntaxMode: .strict2); Issue.record("Expected rejection") }
-        catch LiquidError.syntax(let message, let line, let column) {
+        catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
             #expect(message == "Expected id but found end_of_string" && line == 1 && column == 7)
         }
         #expect(TokenType.rightBracket.description == "]" && TokenType.variableEnd.description == "}}")
@@ -159,11 +159,11 @@ struct R6ExpectedTokenTests {
         let error = #expect(throws: LiquidError.self) {
             try LiquidTemplate(source, syntaxMode: mode, limits: .init(sourceBytes: source.utf8.count - 1))
         }
-        if case .limitExceeded("sourceBytes")? = error {} else { Issue.record("Byte admission must precede diagnostics") }
+        if case let liquidError? = error, liquidError.code == .limitExceeded, liquidError.message == "sourceBytes" {} else { Issue.record("Byte admission must precede diagnostics") }
         let depth = #expect(throws: LiquidError.self) {
             try LiquidTemplate("{% if true %}{{ x[0 }}{% endif %}", syntaxMode: mode, limits: .init(nestingDepth: 1))
         }
-        if case .limitExceeded("nestingDepth")? = depth {} else { Issue.record("Depth rejection must stay operational") }
+        if case let liquidError? = depth, liquidError.code == .limitExceeded, liquidError.message == "nestingDepth" {} else { Issue.record("Depth rejection must stay operational") }
         let engine = LiquidEngine()
         for recovering in [false, true] {
             let healthy = try await engine.render(template: "root\n\nhealthy", templates: ["unused": "partial\n" + source], syntaxMode: mode)
@@ -172,7 +172,7 @@ struct R6ExpectedTokenTests {
                 if recovering { _ = try await engine.renderWithDiagnostics(template: "{% include 'unused' %}", templates: ["unused": "partial\n" + source], syntaxMode: mode) }
                 else { _ = try await engine.render(template: "{% include 'unused' %}", templates: ["unused": "partial\n" + source], syntaxMode: mode) }
                 Issue.record("Selected partial must retain its syntax rejection")
-            } catch LiquidError.syntax(let message, let line, let column) {
+            } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                 #expect(message == "Expected close_square but found end_of_string in \"{{ x[0 }}\"")
                 #expect(line == 2 && column == 1) // Partial-local, with no invented template name.
             }
@@ -203,7 +203,7 @@ struct R6ExpectedTokenTests {
                 let c = cases[i % cases.count]
                 group.addTask {
                     do { _ = try await engine.renderWithDiagnostics(template: c.source, syntaxMode: .strict2); return false }
-                    catch LiquidError.syntax(let message, let line, let column) {
+                    catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                         guard message.utf8.elementsEqual(c.expectedNativeMessage.utf8), line == c.expectedSwiftLine, column == c.expectedSwiftColumn else { return false }
                     }
                     return try await engine.render(healthy, context: ["value": "healthy"]) == "healthy"
@@ -224,7 +224,7 @@ struct R6ExpectedTokenTests {
             ("{% case x %}{% when & %}{% endcase %}", "Unexpected character &")
         ] {
             do { _ = try LiquidTemplate(source, syntaxMode: mode); Issue.record("Expected rejection") }
-            catch LiquidError.syntax(let actual, _, _) { #expect(actual == message) }
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let actual = liquidError.message; #expect(actual == message) }
         }
     }
 }

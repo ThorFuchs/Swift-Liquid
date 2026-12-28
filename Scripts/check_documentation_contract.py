@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from documentation_catalog import api_diff, canonical_identifier, public_symbols, verify_comments, verify_public_baseline, readme_examples
+from documentation_catalog import api_diff, canonical_identifier, same_declaration, public_symbols, verify_comments, verify_public_baseline, readme_examples
 from build_documentation_site import (Landing, SiteError, label_context, render_template, verify_labels, verify_site,
                                       verify_docc_routes, prepare_navigation_index)
 from build_release_documentation import resolve_release
@@ -57,6 +57,13 @@ class DocumentationContractTests(unittest.TestCase):
         with self.assertRaises(ValueError): verify_public_baseline([], dict(baseline, declarations=[]))
         duplicate = copy.deepcopy(baseline); duplicate['declarations'] *= 2
         with self.assertRaises(ValueError): verify_public_baseline([symbol()], duplicate)
+
+    def test_nonexhaustive_admits_only_the_unchanged_enum(self):
+        published = 'enum LiquidSyntaxMode : String'
+        self.assertTrue(same_declaration('x', published, '@nonexhaustive ' + published))
+        self.assertTrue(same_declaration('x', published, '@nonexhaustive(warn) ' + published))
+        self.assertFalse(same_declaration('x', published, '@nonexhaustive enum LiquidSyntaxMode : Int'))
+        self.assertFalse(same_declaration('x', 'struct S', '@nonexhaustive struct S'))
 
     def test_reviewed_removal_admits_only_its_exact_declaration(self):
         baseline = {'release': '4.0.0', 'commit': 'published', 'declarations': [
@@ -109,6 +116,10 @@ class DocumentationContractTests(unittest.TestCase):
         self.assertEqual(report['errors'], [])
         self.assertEqual([a['path'] for a in report['additions']], ['Example.init(text:)'])
         self.assertEqual([(d['path'], d['renamed']) for d in report['deprecations']], [('Example.init(value:)', 'init(text:)')])
+        # A declaration that 4.0 added and 5.0 removed stays in the frozen 4.0 additions.
+        gone = {'gone': {'identifier': 'gone', 'path': ['Example', 'old'], 'declaration': 'var old: Int', 'deprecatedIn': None}}
+        report = api_diff([deprecated, added], historical, {}, removed=gone)
+        self.assertEqual([a['path'] for a in report['additions']], ['Example.init(text:)', 'Example.old'])
 
     def test_linux_date_mangling_matches_the_published_spelling(self):
         linux = 's:6Liquid0A6EngineV13referenceTime20FoundationEssentials4DateVSgvp'

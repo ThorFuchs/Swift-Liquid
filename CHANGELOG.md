@@ -2,6 +2,52 @@
 
 ## Unreleased (5.0)
 
+- Breaking (#99, step 3): filters, tags and host callbacks report a recoverable failure
+  with one type, `LiquidCallbackFailure`. `LiquidFilterFailure` and `LiquidHostFailure`
+  remain as deprecated aliases. A callback failure now recovers in every callback kind;
+  in 4.x a host failure thrown from a filter (or the reverse) propagated unchanged.
+
+- Breaking (#99, step 2): every known Liquid failure is a `LiquidError`. The report API
+  throws `LiquidError` (`LiquidOperationFailure` remains as a deprecated alias).
+  `LiquidJSONError` becomes code `invalidJSON` with `jsonPointer`, `jsonByteOffset`,
+  `line` and `column`; `LiquidSystemError` becomes code `systemUnavailable` (with
+  `systemProperty`) or `LiquidError.incompatibleProfile`; the template source and cache
+  errors become `templateNotFound`, `templateCacheFull`, `unreadableTemplateDirectory`,
+  `templateFileTooLarge`, `templateFileNotUTF8` and `tooManyTemplates`. New diagnostic
+  codes `invalidJSON` and `systemUnavailable`. Only Swift-Liquid creates errors with a
+  source, resource, JSON Pointer or byte count; the memberwise initializer is no longer
+  public, so a callback cannot claim a location.
+
+- Breaking (#99, step 1): `LiquidError` is a struct with `code`, `phase`, `message`,
+  `source`, `resource`, `jsonPointer`, `bytesWritten`, `line` and `column`, and
+  `issue` returns it as a `LiquidIssue`. The 4.x cases stay as static constructors,
+  so throwing and equality checks compile unchanged; `catch LiquidError.syntax(...)`
+  becomes `catch let error as LiquidError where error.code == .syntax`. Parser lines
+  are never turned into a verified `source`. See [Errors](Documentation/Errors.md).
+
+- Breaking (#101): filter, tag, host and template-source callbacks are
+  `nonisolated(nonsending)` (SE-0461), and the Swift-Liquid targets build with
+  `NonisolatedNonsendingByDefault`. Callbacks no longer hop to the global executor.
+  Closures and `@concurrent` functions still convert; a stored `@Sendable` closure
+  whose parameter is not Sendable, or a client helper that receives the filter context,
+  needs `nonisolated(nonsending)`. See [Custom filters](Documentation/CustomFilters.md).
+  The five changed 4.0.0 initializers are recorded in
+  `Documentation/PublicAPI-5.0-Removals.json`.
+
+- Breaking (#98): the public enums that will gain cases are marked with SE-0487
+  `@nonexhaustive`, among them `LiquidDiagnosticCode`, `LiquidSyntaxMode`,
+  `LiquidResource`, `LiquidOperationPhase`, `LiquidSourceID`, `LiquidComposition`,
+  `LiquidExecutionPolicy`, `LiquidSystemError`, the tag and origin enums
+  and the kinds in field-read inspection. A `switch` over them outside Swift-Liquid
+  needs `@unknown default`; new cases then no longer break clients. Data enums whose
+  completeness clients rely on stay exhaustive: `LiquidValue`, `LiquidSystemValue`,
+  `LiquidHostIndexKey`, `LiquidHostNodeResult`, `LiquidHostArrayElement`,
+  `LiquidFieldPath.Step` and `LiquidContractCheck.Severity`.
+
+- Breaking (#100): Swift-Liquid requires Swift-JSON 2 (`from: "2.0.0"`). The 4.x range
+  `1.14.0..<3.0.0` and its compatibility shims are gone, and so is the separate
+  `swift-json-2` CI lane, because every lane now resolves Swift-JSON 2.
+
 - Breaking (#97): the 22 render overloads deprecated in 4.1 are removed from the public
   API: `renderWithDiagnostics`, `renderWithMetrics`, `renderWithDiagnosticsAndMetrics`,
   `renderLocatingFailures`, and the `render` overloads taking `hostObjects:`,

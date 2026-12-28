@@ -23,7 +23,7 @@ struct NumericTagDiagnosticTests {
                     default: _ = try engine.inspect(template: source, syntaxMode: .strict2)
                     }
                     Issue.record("Expected rejection: \(source)")
-                } catch LiquidError.syntax(let message, let line, let column) {
+                } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                     #expect(message == expected, "\(source), entry \(entry)")
                     #expect(line == 1 && column != nil, "\(source), entry \(entry)")
                 }
@@ -34,7 +34,7 @@ struct NumericTagDiagnosticTests {
         for (suffix, kind) in tails {
             for source in ["{% include x \(suffix) %}", "{% render 'snippet' \(suffix) %}"] {
                 do { _ = try LiquidTemplate(source, syntaxMode: .strict2); Issue.record("Expected rejection") }
-                catch LiquidError.syntax(let message, let line, let column) {
+                catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                     #expect(message == "Expected end_of_string but found \(kind)", "\(source)")
                     #expect(line == 1 && column != nil)
                 }
@@ -48,7 +48,7 @@ struct NumericTagDiagnosticTests {
         }
         for mode in [LiquidSyntaxMode.lax, .strict] {
             do { _ = try LiquidTemplate("{% render 'snippet' 42 %}", syntaxMode: mode); Issue.record("Expected rejection") }
-            catch LiquidError.syntax(let message, _, _) { #expect(message == "Unexpected token: number(42.0)") }
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message; #expect(message == "Unexpected token: number(42.0)") }
         }
     }
 }

@@ -174,9 +174,9 @@ Callbacks are trusted application code and may suspend. Captured state must be
 Sendable; the host must synchronize any state shared between concurrent renders.
 The engine checks cancellation around each callback and charges the invocation's
 existing work and value budgets. A callback that does not cooperate cannot be
-preempted. A callback may explicitly throw `LiquidHostFailure` to produce a recoverable
+preempted. A callback may explicitly throw `LiquidCallbackFailure` to produce a recoverable
 Liquid runtime failure. A report with the default `.fail` policy throws it as
-`LiquidOperationFailure`; with `.recover` it keeps its message and source
+`LiquidError`; with `.recover` it keeps its message and source
 location as a diagnostic. This applies to exact properties, dynamic
 families, indexers and node properties. Cancellation takes precedence, and
 quota errors and unexpected callback errors still propagate unchanged.

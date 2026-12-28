@@ -179,7 +179,7 @@ private func admitEnvironment(_ input: LiquidObject) throws -> (LiquidObject, [L
             case "ErrorDrop":
                 guard parameters.entries.isEmpty else { throw WireFailure.invalid("Unsupported ErrorDrop parameters") }
                 hosts.append(LiquidHostObject(entry.key, partialBindingIndexer: LiquidHostIndexer { _ in
-                    throw LiquidHostFailure("ErrorDrop: access triggered an error")
+                    throw LiquidCallbackFailure("ErrorDrop: access triggered an error")
                 }))
             case "OpaqueDrop":
                 guard parameters.entries.isEmpty else { throw WireFailure.invalid("Unsupported OpaqueDrop parameters") }
@@ -231,13 +231,16 @@ private func problem(_ error: Error) -> LiquidValue {
         fields = [.init("type", "render_error"), .init("message", .string(prefix + diagnostic.message))]
         if let line = diagnostic.line { fields.append(.init("line", .integer(Int64(line)))) }
         if let name = diagnostic.templateName { fields.append(.init("template_name", .string(name))) }
-    case LiquidError.syntax(let message, let line, let column):
-        fields = [.init("type", "syntax_error"), .init("message", .string(message))]
-        if let line { fields.append(.init("line", .integer(Int64(line)))) }
-        if let column { fields.append(.init("column", .integer(Int64(column)))) }
-    case LiquidError.rendering(let message): fields = [.init("type", "render_error"), .init("message", .string(message))]
-    case LiquidError.invalidValue(let message): fields = [.init("type", "domain_error"), .init("message", .string(message))]
-    case LiquidError.limitExceeded(let name): fields = [.init("type", "operational_error"), .init("message", .string("Limit exceeded: " + name))]
+    case let failure as LiquidError where failure.code == .syntax:
+        fields = [.init("type", "syntax_error"), .init("message", .string(failure.message))]
+        if let line = failure.line { fields.append(.init("line", .integer(Int64(line)))) }
+        if let column = failure.column { fields.append(.init("column", .integer(Int64(column)))) }
+    case let failure as LiquidError where failure.code == .runtime:
+        fields = [.init("type", "render_error"), .init("message", .string(failure.message))]
+    case let failure as LiquidError where failure.code == .invalidValue:
+        fields = [.init("type", "domain_error"), .init("message", .string(failure.message))]
+    case let failure as LiquidError where failure.code == .limitExceeded:
+        fields = [.init("type", "operational_error"), .init("message", .string("Limit exceeded: " + failure.message))]
     default: fields = [.init("type", "operational_error"), .init("message", .string(String(describing: error)))]
     }
     return .object(.init(fields))
@@ -267,7 +270,7 @@ private struct Server {
             guard case .object(let value) = try LiquidValue(parsing: text) else { return rpcError(-32600, "Expected JSON-RPC object") }
             request = value
             // JSON syntax is admitted first, so malformed numbers remain parse errors.
-        } catch let failure as LiquidJSONError where failure.pointer != nil {
+        } catch let failure as LiquidError where failure.jsonPointer != nil {
             // Well-formed JSON whose value lies outside the Liquid domain (ADR-0003 Int64,
             // finite Double) is an unsupported parameter, as before the 4.0 JSON bridge.
             return rpcError(-32602, "Unsupported value outside the Liquid value domain")
