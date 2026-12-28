@@ -160,6 +160,12 @@ public struct LiquidReportOptions: Sendable {
     case contractUnknownField = "liquid.contract.unknown_field"
     /// Template contract (5.0): a use does not fit the declared type.
     case contractTypeMisuse = "liquid.contract.type_misuse"
+    /// Template contract (5.0): a `layout` or `embed` call fills a block the called template does not declare.
+    case contractUnknownSlot = "liquid.contract.unknown_slot"
+    /// Template contract (5.0): a `part` tag names a part that is not declared with `@part`.
+    case contractUndeclaredPart = "liquid.contract.undeclared_part"
+    /// Template contract (5.0): a declared `@part` is never produced.
+    case contractUnusedPart = "liquid.contract.unused_part"
 }
 
 /// The operation stage in which a known failure occurred.

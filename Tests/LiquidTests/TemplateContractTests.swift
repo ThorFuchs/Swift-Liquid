@@ -200,11 +200,24 @@ struct TemplateContractTests {
         #expect(embedded[1].message == "'base' declares no slot 'footer'.")
 
         let reads = try LiquidEngine().inspectFieldReads(LiquidTemplate(page, extensionProfile: profile))
-        #expect(reads.partialCalls.isEmpty)
-        let call = try #require(reads.layoutCalls.first)
+        #expect(reads.partialCalls.count == 1)
+        let call = try #require(reads.partialCalls.first)
         #expect(call.kind == .layout && call.name == .literal("base"))
         #expect(call.arguments.map(\.name) == ["width", "heading"])
         #expect(call.filledSlots == ["header", "sidebar"])
+        #expect(call.with == nil && call.for == nil)
+    }
+
+    @available(*, deprecated)
+    @Test func layoutAndEmbedCallsJoinPartialCallsInSourceOrder() throws {
+        let profile = try LiquidExtensionProfile.combining([.layouts])
+        let source = "{% render 'a' %}{% embed 'box', x: 1 %}{% block body %}{% render 'b' %}{% endblock %}{% endembed %}"
+        let reads = try LiquidEngine().inspectFieldReads(LiquidTemplate(source, extensionProfile: profile))
+        #expect(reads.partialCalls.map(\.kind) == [.render, .embed, .render])
+        #expect(reads.partialCalls.map(\.filledSlots) == [[], ["body"], []])
+        let legacy = reads.layoutCalls
+        #expect(legacy.count == 1 && legacy.first?.kind == .embed && legacy.first?.filledSlots == ["body"])
+        #expect(legacy.first?.arguments == reads.partialCalls[1].arguments)
     }
 
     @Test func partsAreDeclaredInTheContract() throws {

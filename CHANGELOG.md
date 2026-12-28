@@ -2,9 +2,17 @@
 
 ## Unreleased (5.0)
 
+- Breaking (#103): field-read inspection lists `layout` and `embed` calls in
+  `partialCalls`, in source order with the other calls. `LiquidPartialCall.Kind` gains
+  `.layout` and `.embed`, and `LiquidPartialCall.filledSlots` names the blocks such a
+  call fills (empty for `render` and `include`). `layoutCalls` and `LiquidLayoutCall`
+  remain as deprecated views. Code that treats every partial call as `render` or
+  `include` now also sees layout and embed calls.
+
 - Template contracts in reports (#103): `LiquidDiagnosticCode` gains one case per
   contract rule (`contractMissingArgument` = `liquid.contract.missing_argument`, and so
-  on for all 13 rules). `LiquidContractFinding.Rule.diagnosticCode` names the code, and
+  on for all 16 rules, including `unknown_slot`, `undeclared_part` and `unused_part`).
+  `LiquidContractFinding.Rule.diagnosticCode` names the code, and
   `LiquidContractFinding.issue` returns the finding as a `LiquidIssue` in the
   `inspection` phase with its exact range, so contract findings and render diagnostics
   can be listed together. A rule created from another identifier has no code. A

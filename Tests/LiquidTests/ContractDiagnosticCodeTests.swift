@@ -12,6 +12,8 @@ struct ContractDiagnosticCodeTests {
         (.argumentType, .contractArgumentType), (.duplicateArgument, .contractDuplicateArgument),
         (.undeclaredInput, .contractUndeclaredInput), (.unknownField, .contractUnknownField),
         (.typeMisuse, .contractTypeMisuse),
+        (.unknownSlot, .contractUnknownSlot), (.undeclaredPart, .contractUndeclaredPart),
+        (.unusedPart, .contractUnusedPart),
     ]
 
     @Test func everyRuleHasItsOwnCode() {

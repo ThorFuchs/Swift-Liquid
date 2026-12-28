@@ -683,7 +683,8 @@
     "LiquidTests.IssueProjectionTests/foreignAndCancelledErrorsAreNotIssues()": null,
     "LiquidTests.ContractDiagnosticCodeTests/everyRuleHasItsOwnCode()": null,
     "LiquidTests.ContractDiagnosticCodeTests/findingBecomesAnInspectionIssueWithItsExactRange()": null,
-    "LiquidTests.ContractDiagnosticCodeTests/findingWithoutRangeOrCodeKeepsNothingInvented()": null
+    "LiquidTests.ContractDiagnosticCodeTests/findingWithoutRangeOrCodeKeepsNothingInvented()": null,
+    "LiquidTests.TemplateContractTests/layoutAndEmbedCallsJoinPartialCallsInSourceOrder()": null
   },
   "quotedReviewedFunctions": [
     "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()",

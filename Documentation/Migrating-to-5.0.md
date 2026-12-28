@@ -17,6 +17,7 @@ changes can be made while still on 4.3: code that follows this guide builds with
 | `throw LiquidFilterFailure(...)`, `throw LiquidHostFailure(...)` | `throw LiquidCallbackFailure(...)`; the old names stay as deprecated aliases, and either one now recovers in filters, tags and hosts | not needed |
 | A callback stored with an explicit closure type whose parameter is not `Sendable`, such as `@Sendable (LiquidTagCall) async throws -> String` | drop the type annotation | yes |
 | A filter or tag that passes `LiquidFilterContext` or `LiquidTagCall` to its own `async` function | mark that function `nonisolated(nonsending)`, or enable `NonisolatedNonsendingByDefault` | yes |
+| `inspection.layoutCalls` (`LiquidLayoutCall`) | `inspection.partialCalls` with kind `.layout` or `.embed` and `filledSlots`; the old property stays as a deprecated view | no |
 | Swift-JSON 1.x in the same package graph | Swift-JSON 2 | yes |
 
 Packages that declare `.package(url: ..., from: "4.x")` never resolve 5.0 by

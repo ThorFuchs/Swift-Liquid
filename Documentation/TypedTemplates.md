@@ -54,7 +54,7 @@ let findings = try engine.checkContract(template, in: LiquidContractEnvironment(
 ```
 
 `LiquidContractFinding.Rule` is an open set of identifiers; later releases may add rules.
-Each rule below has its own report code, `liquid.` followed by the rule, such as
+Each rule has its own report code, `liquid.` followed by the rule, such as
 `liquid.contract.missing_argument` (`LiquidDiagnosticCode.contractMissingArgument`).
 `finding.issue` returns a finding as a `LiquidIssue` in the `inspection` phase with its
 exact range, to list it beside render diagnostics; read the severity from the finding.
@@ -86,8 +86,8 @@ called template declares at least one slot; content outside named blocks is not
 checked. Parts are checked only when the contract has `@part` lines. A declared part
 counts as unused only when the template has no computed part names and calls no
 partial, layout or embed that could produce it. Field-read inspection lists
-`layout` and `embed` calls in `layoutCalls`, with their arguments and filled slots;
-`partialCalls` keeps `render` and `include`.
+`layout` and `embed` calls in `partialCalls` with kind `.layout` or `.embed`, their
+arguments and `filledSlots`.
 
 Types flow through loops, plain `assign` and `render` arguments: in
 `{% for p in posts %}{% render 'card', entry: p %}` the element type of `posts`

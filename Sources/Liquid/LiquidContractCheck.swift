@@ -120,6 +120,9 @@ extension LiquidContractFinding.Rule {
         case .undeclaredInput: .contractUndeclaredInput
         case .unknownField: .contractUnknownField
         case .typeMisuse: .contractTypeMisuse
+        case .unknownSlot: .contractUnknownSlot
+        case .undeclaredPart: .contractUndeclaredPart
+        case .unusedPart: .contractUnusedPart
         default: nil
         }
     }
@@ -286,7 +289,7 @@ internal struct ContractChecker {
             report(.undeclaredPart, .warning, "Part '\(tag.name)' is not declared with @part.",
                    tag.range.map { LiquidSourceRange(template: .root, utf8: $0) })
         }
-        guard !partTags.dynamic, inspection.partialCalls.isEmpty, inspection.layoutCalls.isEmpty else { return }
+        guard !partTags.dynamic, inspection.partialCalls.isEmpty else { return }
         let produced = Set(partTags.literal.map(\.name))
         for part in contract.parts where !produced.contains(part.name) {
             report(.unusedPart, .warning, "Part '\(part.name)' is declared but never produced.", part.range)
@@ -432,7 +435,7 @@ internal struct ContractChecker {
     /// variables, so its required parameters may come from there and are not
     /// reported as missing.
     private mutating func checkLayoutCalls() throws {
-        for call in inspection.layoutCalls {
+        for call in inspection.partialCalls where call.kind == .layout || call.kind == .embed {
             try Task.checkCancellation()
             guard case .literal(let name) = call.name, let callee = calleeContract(name) else { continue }
             let seen = checkArguments(call.arguments.map { ($0, false) }, to: name, contract: callee, range: call.range)

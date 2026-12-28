@@ -11,11 +11,24 @@ public struct LiquidFieldReadInspection: Sendable, Equatable {
     public let reads: [LiquidFieldRead]
     /// `assign`, `capture`, `for`, `tablerow`, `increment` and `decrement` definitions, in source order.
     public let bindings: [LiquidLocalBinding]
-    /// `render` and `include` calls, in source order.
+    /// `render`, `include`, `layout` and `embed` calls, in source order.
+    /// Layout and embed calls appear only for templates with the `layouts` profile.
     public let partialCalls: [LiquidPartialCall]
-    /// `layout` and `embed` calls of the `layouts` profile, in source order;
-    /// empty for templates without that profile.
-    public let layoutCalls: [LiquidLayoutCall]
+
+    /// The `layout` and `embed` calls of ``partialCalls``, in the 4.3 form.
+    @available(*, deprecated, message: "Read partialCalls; layout and embed calls have kind .layout and .embed")
+    public var layoutCalls: [LiquidLayoutCall] {
+        partialCalls.compactMap { call in
+            let kind: LiquidLayoutCall.Kind
+            switch call.kind {
+            case .layout: kind = .layout
+            case .embed: kind = .embed
+            default: return nil
+            }
+            return LiquidLayoutCall(kind: kind, name: call.name, range: call.range, arguments: call.arguments,
+                                    filledSlots: call.filledSlots)
+        }
+    }
 }
 
 /// One place where an expression takes a value from a name.
@@ -166,7 +179,7 @@ public struct LiquidPartialArgument: Sendable, Equatable {
     }
 }
 
-/// One `render` or `include` call.
+/// One `render`, `include`, `layout` or `embed` call.
 public struct LiquidPartialCall: Sendable, Equatable {
     /// The tag that calls the partial.
     @nonexhaustive public enum Kind: Sendable, Hashable {
@@ -174,6 +187,10 @@ public struct LiquidPartialCall: Sendable, Equatable {
         case render
         /// `include`: shares the caller's scope.
         case include
+        /// `layout` of the `layouts` profile: the layout also sees the page's variables.
+        case layout
+        /// `embed` of the `layouts` profile: isolated scope, like `render`.
+        case embed
     }
     /// How the partial is named.
     @nonexhaustive public enum Name: Sendable, Equatable {
@@ -194,9 +211,15 @@ public struct LiquidPartialCall: Sendable, Equatable {
     public let with: LiquidPartialArgument?
     /// `for values as alias`: the partial runs once per element under that name.
     public let `for`: LiquidPartialArgument?
+    /// Names of the blocks a `layout` or `embed` call fills, in source order: the
+    /// page's top-level blocks for `layout`, the embed body's top-level blocks for
+    /// `embed`. Content outside named blocks is not listed. Empty for `render` and
+    /// `include`.
+    public let filledSlots: [String]
 }
 
-/// One `layout` or `embed` call of the `layouts` profile.
+/// One `layout` or `embed` call of the `layouts` profile, as 4.3 listed it.
+@available(*, deprecated, message: "Read LiquidPartialCall with kind .layout or .embed")
 public struct LiquidLayoutCall: Sendable, Equatable {
     /// The tag that calls the template. New kinds may follow in a minor release,
     /// so a `switch` over it needs `@unknown default:`.
@@ -285,14 +308,7 @@ internal struct FieldReadAnalysis {
         let arguments: [PendingArgument]
         let with: PendingArgument?
         let forArgument: PendingArgument?
-    }
-
-    private struct PendingLayoutCall {
-        let range: Range<Int>?
-        let kind: LiquidLayoutCall.Kind
-        let name: LiquidPartialCall.Name
-        let arguments: [PendingArgument]
-        let filledSlots: [String]
+        var filledSlots: [String] = []
     }
 
     private struct State {
@@ -303,7 +319,6 @@ internal struct FieldReadAnalysis {
     private var reads: [PendingRead] = []
     private var bindings: [PendingBinding] = []
     private var calls: [PendingCall] = []
-    private var layoutCalls: [PendingLayoutCall] = []
     private var state = State()
     private var loopVariables: [(String, Int)] = []
     private var forDepth = 0
@@ -378,15 +393,10 @@ internal struct FieldReadAnalysis {
         let partialCalls = calls.map { call in
             LiquidPartialCall(kind: call.kind, name: call.name, range: range(call.range),
                               arguments: call.arguments.map { $0.resolved(index) }, with: call.with?.resolved(index),
-                              for: call.forArgument?.resolved(index))
-        }
-        let layouts = layoutCalls.map { call in
-            LiquidLayoutCall(kind: call.kind, name: call.name, range: range(call.range),
-                             arguments: call.arguments.map { $0.resolved(index) }, filledSlots: call.filledSlots)
+                              for: call.forArgument?.resolved(index), filledSlots: call.filledSlots)
         }
         try Task.checkCancellation()
-        return LiquidFieldReadInspection(reads: sortedReads, bindings: localBindings, partialCalls: partialCalls,
-                                         layoutCalls: layouts)
+        return LiquidFieldReadInspection(reads: sortedReads, bindings: localBindings, partialCalls: partialCalls)
     }
 
     private func range(_ utf8: Range<Int>?) -> LiquidSourceRange? {
@@ -632,7 +642,7 @@ internal struct FieldReadAnalysis {
                                  with: with, forArgument: forArgument))
     }
 
-    private mutating func layoutCall(_ tag: CustomTagNode, kind: LiquidLayoutCall.Kind,
+    private mutating func layoutCall(_ tag: CustomTagNode, kind: LiquidPartialCall.Kind,
                                      reference: LiquidExpression) throws {
         let name: LiquidPartialCall.Name
         if case .literal(.string(let literal)) = reference {
@@ -657,8 +667,8 @@ internal struct FieldReadAnalysis {
                 filled.append(block.markup)
             }
         }
-        layoutCalls.append(PendingLayoutCall(range: tag.location?.span.range, kind: kind, name: name,
-                                             arguments: arguments, filledSlots: filled))
+        calls.append(PendingCall(range: tag.location?.span.range, kind: kind, name: name, arguments: arguments,
+                                 with: nil, forArgument: nil, filledSlots: filled))
     }
 
     private mutating func beginTag(_ span: SourceSpan?) {
