@@ -15,6 +15,12 @@ Rendering writes template bytes to stdout or an explicit `--output` file. Diagno
 go to stderr. A template path of `-` reads stdin. Build with the supported Swift 6.4
 compiler; SwiftPM chooses the binary output directory for that toolchain.
 
+## Choose extension profiles
+
+`--profile layouts,parts` parses templates and partials with the opt-in layouts and
+parts profiles. `render --parts` prints the recorded parts as a JSON array instead of
+the output, adding the parts profile when needed.
+
 ## Keep reports separate from output
 
 `render --metrics PATH` writes an independent JSON metrics file, preserving rendered
