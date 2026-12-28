@@ -134,6 +134,32 @@ public struct LiquidReportOptions: Sendable {
     case invalidJSON = "liquid.invalid_json"
     /// A selected system property was unavailable (5.0).
     case systemUnavailable = "liquid.system_unavailable"
+    /// Template contract (5.0): an `@param` or `@slot` line cannot be read.
+    case contractMalformedParameter = "liquid.contract.malformed_parameter"
+    /// Template contract (5.0): a parameter or slot is declared twice.
+    case contractDuplicateParameter = "liquid.contract.duplicate_parameter"
+    /// Template contract (5.0): a parameter type is malformed or names no known schema.
+    case contractInvalidType = "liquid.contract.invalid_type"
+    /// Template contract (5.0): a default value does not match the declared type.
+    case contractInvalidDefault = "liquid.contract.invalid_default"
+    /// Template contract (5.0): a second `doc` block declares nothing.
+    case contractDuplicateDoc = "liquid.contract.duplicate_doc"
+    /// Template contract (5.0): a declared parameter is never read.
+    case contractUnusedParameter = "liquid.contract.unused_parameter"
+    /// Template contract (5.0): a `render` call lacks a required argument.
+    case contractMissingArgument = "liquid.contract.missing_argument"
+    /// Template contract (5.0): a `render` argument is not declared by the partial.
+    case contractUnrecognizedArgument = "liquid.contract.unrecognized_argument"
+    /// Template contract (5.0): a `render` argument does not match the declared type.
+    case contractArgumentType = "liquid.contract.argument_type"
+    /// Template contract (5.0): a `render` argument is passed twice.
+    case contractDuplicateArgument = "liquid.contract.duplicate_argument"
+    /// Template contract (5.0): an input is read that is neither declared nor global.
+    case contractUndeclaredInput = "liquid.contract.undeclared_input"
+    /// Template contract (5.0): a field is not in the parameter's schema.
+    case contractUnknownField = "liquid.contract.unknown_field"
+    /// Template contract (5.0): a use does not fit the declared type.
+    case contractTypeMisuse = "liquid.contract.type_misuse"
 }
 
 /// The operation stage in which a known failure occurred.

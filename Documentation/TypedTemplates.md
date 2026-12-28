@@ -53,6 +53,10 @@ let findings = try engine.checkContract(template, in: LiquidContractEnvironment(
 ```
 
 `LiquidContractFinding.Rule` is an open set of identifiers; later releases may add rules.
+Each rule below has its own report code, `liquid.` followed by the rule, such as
+`liquid.contract.missing_argument` (`LiquidDiagnosticCode.contractMissingArgument`).
+`finding.issue` returns a finding as a `LiquidIssue` in the `inspection` phase with its
+exact range, to list it beside render diagnostics; read the severity from the finding.
 
 | Rule | Severity | Finds |
 | --- | --- | --- |
