@@ -8,6 +8,15 @@
   Wrong argument types, invalid or standard names and duplicates are compile-time errors.
   The macros need the `Macros` package trait, which is off by default: without it,
   swift-syntax is neither resolved nor built. See [Extension macros](Documentation/Macros.md).
+## [4.2.1](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.2.1) — 2026-12-27
+
+- Fix output origins with the `layouts` profile (#142): a page with `{% layout %}`, an
+  `{% embed %}` call and `{{ block.super }}` each collapsed to one segment of unknown
+  origin. Segments now point to the layout, page or embed template they come from,
+  layout and embed arguments keep their value origins, and each segment carries the
+  call site. `LiquidReadSet.layouts` now lists the layouts a render used. Output is
+  unchanged. Released without controlled timing runs; see the
+  [4.2.1 release notes](Documentation/Releases/4.2.1.md).
 
 - Preparing for 5.0 (additive): `Error.liquidIssue` reads every Liquid error type
   as one `LiquidIssue`, which gains `jsonPointer` and `bytesWritten`. The open public
