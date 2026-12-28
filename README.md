@@ -155,7 +155,7 @@ print(report.output) // Hello, Ada!
 A report returns recovered diagnostics and optional metrics with completed output.
 Check `report.hasErrors` or `report.diagnostics` before using recovered output.
 The default policy is `.fail`; known terminal engine failures in this API use
-`LiquidOperationFailure`. Cancellation and unexpected host failures propagate
+`LiquidError`. Cancellation and unexpected host failures propagate
 unchanged. Existing rendering overloads remain supported. See the
 [report rendering guide](Documentation/ReportRendering.md).
 
