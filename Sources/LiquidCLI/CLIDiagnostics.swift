@@ -61,7 +61,7 @@ struct CLIDiagnostics {
         if let e = error as? CLIInputError { return (3, item("cli.input.invalid", "input", e.description)) }
         if let e = error as? CLIContractFailure { return (9, item("cli.contract.failed", "inspection", e.description)) }
         if error is CancellationError { return (8, item("cli.cancelled", stage.rawValue, "Operation cancelled")) }
-        if let failure = error as? LiquidOperationFailure {
+        if let failure = error as? LiquidError, !failure.isLegacyForm {
             let issue = failure.issue
             if let source = issue.source {
                 let validCoordinates = (source.line.map { $0 > 0 } ?? true) && (source.column.map { $0 > 0 } ?? true)
@@ -106,7 +106,7 @@ struct CLIDiagnostics {
                 value["resource"] = name
             }
             let status: Int32
-            switch issue.code { case .syntax: status = 4; case .runtime, .recoverableHost: status = 5; case .invalidValue: status = 3; case .invalidConfiguration: status = 2; case .limitExceeded: status = 6 }
+            switch issue.code { case .syntax: status = 4; case .runtime, .recoverableHost, .systemUnavailable: status = 5; case .invalidValue, .invalidJSON: status = 3; case .invalidConfiguration: status = 2; case .limitExceeded: status = 6 }
             return (status, value)
         }
         if let e = error as? LiquidTemplateRegistry.AdmissionError {

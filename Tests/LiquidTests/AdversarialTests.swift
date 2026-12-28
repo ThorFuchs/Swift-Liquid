@@ -54,12 +54,12 @@ struct AdversarialTests {
             // Every proper scalar prefix is an incomplete outer container, never a success.
             for end in document.indices {
                 let prefix = String(document[..<end])
-                let error = #expect(throws: LiquidJSONError.self) { try LiquidValue(parsing: prefix) }
-                if let error { #expect((0...prefix.utf8.count).contains(error.byteOffset)) }
+                let error = #expect(throws: LiquidError.self) { try LiquidValue(parsing: prefix) }
+                if let error { #expect((0...prefix.utf8.count).contains(error.jsonByteOffset ?? -1)) }
             }
         }
         for malformed in [#""\uDC00""#, #""\uD800x""#, #""\uD800\u0041""#, #"{"é":0,"\u00e9":1}"#, "[1e+]", "[00]", "[NaN]", "[\"\u{1}\"]"] {
-            #expect(throws: LiquidJSONError.self) { try LiquidValue(parsing: malformed) }
+            #expect(throws: LiquidError.self) { try LiquidValue(parsing: malformed) }
         }
     }
 
@@ -79,7 +79,7 @@ struct AdversarialTests {
                 } else { Issue.record("Unexpected nested JSON shape"); break }
             }
             #expect(value == 0)
-            #expect(throws: LiquidJSONError.self) { try LiquidValue(parsing: "[" + admitted + "]") }
+            #expect(throws: LiquidError.self) { try LiquidValue(parsing: "[" + admitted + "]") }
         }
     }
 

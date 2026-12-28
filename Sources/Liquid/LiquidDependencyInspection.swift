@@ -249,7 +249,7 @@ extension LiquidEngine {
     public func inspectDependencies(_ template: LiquidTemplate, registry: LiquidTemplateRegistry,
                                     extensionProfile: LiquidExtensionProfile,
                                     analysisLimits: LiquidDependencyLimits = .default) throws -> LiquidDependencyInspection {
-        guard template.extensionProfile == extensionProfile else { throw LiquidSystemError.incompatibleProfile }
+        guard template.extensionProfile == extensionProfile else { throw LiquidError.incompatibleProfile }
         let prepared = try prepareExact(.parsed(template), registry: registry, syntaxMode: template.syntaxMode,
                                         measuring: false, analysisLimits: analysisLimits, extensionProfile: extensionProfile)
         return try inspectExactDependencies(prepared, limits: limits, analysisLimits: analysisLimits)

@@ -218,8 +218,9 @@ def verify_public_baseline(symbols, baseline, removals=None):
 def api_diff(symbols, historical, reviewed=REVIEWED_BREAKS, removed=None):
     """The 4.0 API relative to 3.0.0: additions, deprecations and reviewed breaks.
     `removed` holds the reviewed removals of a later major release; the frozen 4.0 record
-    skips them instead of reporting them as unreviewed 4.0 breaks, and keeps listing a
-    removed declaration that 4.0 itself deprecated (`deprecatedIn: 4.0`)."""
+    skips them instead of reporting them as unreviewed 4.0 breaks, keeps listing a
+    removed declaration that 4.0 itself deprecated (`deprecatedIn: 4.0`), and keeps a
+    removed declaration that 4.0 added among the additions."""
     removed = removed or {}
     current = {s['identifier']['precise']: s for s in symbols}
     published = {s['identifier']: s for s in historical['declarations']}
@@ -250,6 +251,9 @@ def api_diff(symbols, historical, reviewed=REVIEWED_BREAKS, removed=None):
                        'decision': entry['decision']})
     additions = [{'path': '.'.join(s['pathComponents']), 'declaration': declaration_text(s)}
                  for i, s in current.items() if i not in published and i not in replacements]
+    # A declaration that 4.0 added and a later major release removed stays a 4.0 addition.
+    additions += [{'path': '.'.join(r['path']), 'declaration': r['declaration']}
+                  for i, r in removed.items() if i not in current and i not in published and i not in replacements]
     # The 4.0 record is frozen. Deprecations made after 4.0.0 carry the 5.0 removal note in
     # their message (#90) and are reported separately as laterDeprecations.
     later = lambda s: any(LATER_DEPRECATION in (a.get('message') or '') for a in s.get('availability', []))

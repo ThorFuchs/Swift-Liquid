@@ -2,6 +2,17 @@
 
 ## Unreleased (5.0)
 
+- Breaking (#99, step 2): every known Liquid failure is a `LiquidError`. The report API
+  throws `LiquidError` (`LiquidOperationFailure` remains as a deprecated alias).
+  `LiquidJSONError` becomes code `invalidJSON` with `jsonPointer`, `jsonByteOffset`,
+  `line` and `column`; `LiquidSystemError` becomes code `systemUnavailable` (with
+  `systemProperty`) or `LiquidError.incompatibleProfile`; the template source and cache
+  errors become `templateNotFound`, `templateCacheFull`, `unreadableTemplateDirectory`,
+  `templateFileTooLarge`, `templateFileNotUTF8` and `tooManyTemplates`. New diagnostic
+  codes `invalidJSON` and `systemUnavailable`. Only Swift-Liquid creates errors with a
+  source, resource, JSON Pointer or byte count; the memberwise initializer is no longer
+  public, so a callback cannot claim a location.
+
 - Breaking (#99, step 1): `LiquidError` is a struct with `code`, `phase`, `message`,
   `source`, `resource`, `jsonPointer`, `bytesWritten`, `line` and `column`, and
   `issue` returns it as a `LiquidIssue`. The 4.x cases stay as static constructors,

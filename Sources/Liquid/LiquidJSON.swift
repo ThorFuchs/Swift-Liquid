@@ -2,46 +2,25 @@
 import Foundation
 import JSON
 
-/// A JSON input error with its source location and, for values, a JSON Pointer.
-public struct LiquidJSONError: Error, Sendable, CustomStringConvertible {
-    /// The UTF-8 byte offset where reading failed, or 0 when the error concerns a value.
-    public let byteOffset: Int
-    /// A human-readable explanation.
-    public let message: String
-    /// The one-based line where reading failed, when known.
-    public let line: Int?
-    /// The one-based column, in Unicode scalars, where reading failed, when known.
-    public let column: Int?
-    /// The RFC 6901 JSON Pointer of the rejected value, when known.
-    public let pointer: String?
-    /// A formatted error message.
-    public var description: String {
-        if let pointer { return "JSON at \(pointer.isEmpty ? "root" : pointer): \(message)" }
-        if let line, let column { return "JSON at byte \(byteOffset) (line \(line), column \(column)): \(message)" }
-        return "JSON at byte \(byteOffset): \(message)"
-    }
-
-    init(byteOffset: Int, message: String, line: Int? = nil, column: Int? = nil, pointer: String? = nil) {
-        self.byteOffset = byteOffset; self.message = message
-        self.line = line; self.column = column; self.pointer = pointer
-    }
-
-    init(_ failure: JSONFailure, pointer: String?) {
+// Reads a Swift-JSON failure as a Liquid JSON input error (#99: one LiquidError).
+enum LiquidJSONErrors {
+    static func error(_ failure: JSONFailure, pointer: String?) -> LiquidError {
         let location = failure.location
         func integer(_ value: UInt64?) -> Int? { value.flatMap { Int(exactly: $0) } }
-        self.init(byteOffset: integer(location?.byteOffset) ?? 0, message: Self.message(failure),
-                  line: integer(location?.line), column: integer(location?.column), pointer: pointer)
+        return .invalidJSON(message: message(failure), byteOffset: integer(location?.byteOffset) ?? 0,
+                            line: integer(location?.line), column: integer(location?.column), pointer: pointer)
     }
 
     /// Adds the one-based line and Unicode scalar column of the byte offset.
-    func located(in input: [UInt8]) -> Self {
-        guard line == nil, byteOffset <= input.count else { return self }
+    static func located(_ error: LiquidError, in input: [UInt8]) -> LiquidError {
+        guard error.line == nil, let byteOffset = error.jsonByteOffset, byteOffset <= input.count else { return error }
         var line = 1, column = 1
         for byte in input[..<byteOffset] {
             if byte == 10 { line += 1; column = 1 }
             else if byte & 0xC0 != 0x80 { column += 1 }
         }
-        return .init(byteOffset: byteOffset, message: message, line: line, column: column, pointer: pointer)
+        return .invalidJSON(message: error.message, byteOffset: byteOffset, line: line, column: column,
+                            pointer: error.jsonPointer)
     }
 
     private static func message(_ failure: JSONFailure) -> String {

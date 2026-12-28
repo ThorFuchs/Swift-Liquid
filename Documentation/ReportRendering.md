@@ -15,7 +15,7 @@ let report = try await engine.renderReport(
 
 A composition is exactly one of no partials, parsed dictionary, lazy sources, or exact registry. Lazy sources are admitted with the root and parsed on selection; an invalid unused source is not parsed. They inherit the root's syntax mode. Exact registries prepare all entries before rendering, including unused entries, and have a separate syntax mode for raw entries. Parsed inputs may use application extension profiles (custom filters and tags); parsed partials must share the root's profile when either carries filters, as in plain rendering. The closed system profile is rejected. Exact registries reject nonempty host roots before callbacks; other routes permit registered host roots. The closed system environment remains a separate API.
 
-The report method throws `LiquidOperationFailure` for known engine failures. `CancellationError` and unexpected callback errors, including callback-thrown `LiquidError` values, propagate unchanged. `LiquidFilterFailure` and `LiquidHostFailure` are explicitly recoverable under `.recover` and produce `LiquidIssue` diagnostics; an error-free output has an empty diagnostics array. Error text is included or suppressed according to existing Liquid recovery behavior. Compatibility methods retain their existing errors and results.
+The report method throws `LiquidError` for known engine failures. `CancellationError` and unexpected callback errors, including callback-thrown `LiquidError` values, propagate unchanged. `LiquidFilterFailure` and `LiquidHostFailure` are explicitly recoverable under `.recover` and produce `LiquidIssue` diagnostics; an error-free output has an empty diagnostics array. Error text is included or suppressed according to existing Liquid recovery behavior. Compatibility methods retain their existing errors and results.
 
 A `LiquidIssue` contains a stable code, phase, message and optional verified source/resource. For this increment, source byte extents are unavailable; an original line and partial name are included only when the existing renderer establishes them. A `nestingDepth` limit error does not identify which depth was exhausted and therefore has no resource identity. Messages may include callback-provided data.
 
@@ -99,7 +99,7 @@ let html = await sink.output
 ```
 
 **When a render fails after writing.** The sink may already hold the start of the
-output; the engine does not take bytes back. A `LiquidOperationFailure` reports in
+output; the engine does not take bytes back. A `LiquidError` reports in
 `bytesWritten` how many bytes reached the sink. Cancellation and errors thrown by
 application callbacks or by the sink itself propagate unchanged. A host that
 forwards bytes directly to a client must be able to abandon a response that has

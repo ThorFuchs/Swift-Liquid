@@ -130,6 +130,10 @@ public struct LiquidReportOptions: Sendable {
     case limitExceeded = "liquid.limit_exceeded"
     /// A host explicitly reported a recoverable failure.
     case recoverableHost = "liquid.recoverable_host"
+    /// A JSON input could not be read or a value could not be admitted (5.0).
+    case invalidJSON = "liquid.invalid_json"
+    /// A selected system property was unavailable (5.0).
+    case systemUnavailable = "liquid.system_unavailable"
 }
 
 /// The operation stage in which a known failure occurred.
@@ -226,14 +230,9 @@ public struct LiquidIssue: Sendable {
     public internal(set) var bytesWritten: Int = 0
 }
 
-/// A known terminal failure from the report API.
-public struct LiquidOperationFailure: Error, Sendable {
-    /// Structured details of the failure.
-    public let issue: LiquidIssue
-    /// Bytes an output sink had received before the failure; 0 without a sink.
-    /// See ``LiquidOutputSink``.
-    public internal(set) var bytesWritten: Int = 0
-}
+/// The former report failure type, now ``LiquidError`` (#99).
+@available(*, deprecated, renamed: "LiquidError", message: "5.0 reports known failures as LiquidError")
+public typealias LiquidOperationFailure = LiquidError
 
 /// Complete output, recovered diagnostics and optional successful metrics.
 public struct LiquidRenderReport: Sendable {
@@ -292,9 +291,9 @@ internal func reportKnownIssue(_ error: any Error, phase: LiquidOperationPhase) 
     if let error = error as? LiquidError {
         // Parser lines alone do not identify a verified original source for every
         // partial path, so only an established `source` is projected.
-        var issue = LiquidIssue(code: error.code, phase: error.code == .syntax ? .compilation : phase,
-                                message: error.code == .limitExceeded ? error.description : error.message,
-                                source: error.source, resource: error.resource)
+        let projected = error.issue
+        var issue = LiquidIssue(code: projected.code, phase: error.code == .syntax ? .compilation : phase,
+                                message: projected.message, source: projected.source, resource: projected.resource)
         issue.jsonPointer = error.jsonPointer
         issue.bytesWritten = error.bytesWritten
         return issue

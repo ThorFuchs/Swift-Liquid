@@ -39,7 +39,7 @@ struct SystemRenderingTests {
         #expect(try await engine.render(keep, environment: environment(), registry: registry) == "Child|Child")
         let strip = try LiquidTemplate("{{ article.$value.child.$descriptor.title }}", syntaxMode: mode, extensionProfile: .closedSystemV1)
         do { _ = try await engine.render(strip, environment: environment(), registry: registry); Issue.record("Decorations survived value extraction") }
-        catch let error as LiquidSystemError { #expect(error == .unavailable(property: .descriptor, state: .notAdmitted)) }
+        catch let error as LiquidError { #expect(error == .systemUnavailable(property: .descriptor, state: .notAdmitted)) }
     }
 
     @Test func typedUnavailableAndRegistryProfileAdmission() async throws {
@@ -49,15 +49,15 @@ struct SystemRenderingTests {
         let root = try LiquidTemplate("{{ article.$descriptor }}", syntaxMode: .strict2, extensionProfile: .closedSystemV1)
         let empty = try LiquidTemplateRegistry([])
         do { _ = try await engine.render(root, environment: env, registry: empty); Issue.record("Unadmitted descriptor succeeded") }
-        catch let error as LiquidSystemError { #expect(error == .unavailable(property: .descriptor, state: .notAdmitted)) }
+        catch let error as LiquidError { #expect(error == .systemUnavailable(property: .descriptor, state: .notAdmitted)) }
         let plain = try LiquidTemplate("{{ article.$plain }}", syntaxMode: .strict2, extensionProfile: .closedSystemV1)
         do { _ = try await engine.render(plain, environment: env, registry: empty); Issue.record("Unrequested plain representation succeeded") }
-        catch let error as LiquidSystemError { #expect(error == .unavailable(property: .plain, state: .notRequested)) }
+        catch let error as LiquidError { #expect(error == .systemUnavailable(property: .plain, state: .notRequested)) }
         let standard = try LiquidTemplate("unrelated", syntaxMode: .strict2)
         let mixed = try LiquidTemplateRegistry([.init("unused", .parsed(standard))])
         do { _ = try await engine.render(root, environment: env, registry: mixed); Issue.record("Mixed profiles succeeded") }
-        catch let error as LiquidSystemError { #expect(error == .incompatibleProfile) }
-        #expect(throws: LiquidSystemError.incompatibleProfile) {
+        catch let error as LiquidError { #expect(error == .incompatibleProfile) }
+        #expect(throws: LiquidError.incompatibleProfile) {
             try engine.inspectDependencies(root, registry: mixed, extensionProfile: .closedSystemV1)
         }
     }
@@ -73,7 +73,7 @@ struct SystemRenderingTests {
         #expect(graph.nodes.count == 2)
         let stripped = try LiquidTemplate("{% assign result = article.child | identity %}{{ result.$descriptor }}", syntaxMode: .strict2, extensionProfile: .closedSystemV1)
         do { _ = try await engine.render(stripped, environment: environment(), registry: registry); Issue.record("Custom filter result acquired decoration") }
-        catch let error as LiquidSystemError { #expect(error == .unavailable(property: .descriptor, state: .notAdmitted)) }
+        catch let error as LiquidError { #expect(error == .systemUnavailable(property: .descriptor, state: .notAdmitted)) }
         let explicitEscape = try LiquidTemplate("{{ article.$htmlText | escape }}", syntaxMode: .strict2, extensionProfile: .closedSystemV1)
         #expect(try await engine.render(explicitEscape, environment: environment(), registry: registry) == "A &amp;amp; B")
     }
@@ -86,10 +86,10 @@ struct SystemRenderingTests {
         #expect(try await engine.render(test, environment: env, registry: registry) == "no")
         let plain = try LiquidTemplate("{{ flag.$plain }}", extensionProfile: .closedSystemV1)
         do { _ = try await engine.render(plain, environment: env, registry: registry); Issue.record("Unavailable plain output succeeded") }
-        catch let error as LiquidSystemError { #expect(error == .unavailable(property: .plain, state: .unavailable("not ready"))) }
+        catch let error as LiquidError { #expect(error == .systemUnavailable(property: .plain, state: .unavailable("not ready"))) }
         let html = try LiquidTemplate("{{ flag.$htmlText }}", extensionProfile: .closedSystemV1)
         do { _ = try await engine.render(html, environment: env, registry: registry); Issue.record("Optional failure output succeeded") }
-        catch let error as LiquidSystemError { #expect(error == .unavailable(property: .htmlText, state: .optionalFailure("failed"))) }
+        catch let error as LiquidError { #expect(error == .systemUnavailable(property: .htmlText, state: .optionalFailure("failed"))) }
     }
 
     @Test func selectingFiltersRetainChildrenAndNewContainersLoseDecoration() async throws {
@@ -118,7 +118,7 @@ struct SystemRenderingTests {
         #expect(output.replacingOccurrences(of: "\n", with: "") == "B|B|A|A|A|B|A|B|Container")
         let produced = try LiquidTemplate("{% assign v = items | reverse %}{{ v.$descriptor }}", extensionProfile: .closedSystemV1)
         do { _ = try await engine.render(produced, environment: env, registry: registry); Issue.record("New container inherited a descriptor") }
-        catch let error as LiquidSystemError { #expect(error == .unavailable(property: .descriptor, state: .notAdmitted)) }
+        catch let error as LiquidError { #expect(error == .systemUnavailable(property: .descriptor, state: .notAdmitted)) }
     }
 
     @Test func systemLookupsChargeTheInvocationValueBudget() async throws {
@@ -143,7 +143,7 @@ struct SystemRenderingTests {
         #expect(try await engine.render(template, environment: env, registry: registry) == "Selected|Selected")
         let changed = try LiquidTemplate("{% assign result = fallback | append: '' %}{{ result.$descriptor }}", extensionProfile: .closedSystemV1)
         do { _ = try await engine.render(changed, environment: env, registry: registry); Issue.record("Changed value acquired decoration") }
-        catch let error as LiquidSystemError { #expect(error == .unavailable(property: .descriptor, state: .notAdmitted)) }
+        catch let error as LiquidError { #expect(error == .systemUnavailable(property: .descriptor, state: .notAdmitted)) }
     }
 
     @Test func descriptorProjectionChargesElementsAndCancellationDoesNotPoisonReuse() async throws {

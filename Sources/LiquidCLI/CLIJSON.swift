@@ -42,7 +42,7 @@ enum CLIJSON {
         let label = path == "-" ? "<stdin>" : path
         let root: LiquidValue
         do { root = try LiquidValue(parsing: text, limits: dataLimits) }
-        catch let error as LiquidJSONError { throw CLIInputError("\(label): \(error)") }
+        catch let error as LiquidError where error.code == .invalidJSON { throw CLIInputError("\(label): \(error)") }
         var value = root
         if let pointer {
             let parsed = try JSONPointer(parsing: pointer)

@@ -11,6 +11,9 @@ changes can be made while still on 4.3: code that follows this guide builds with
 | `LiquidRenderResult`, `LiquidMeasuredRenderResult`, `LiquidDiagnostic` | `LiquidRenderReport`, with `diagnostics: [LiquidIssue]` and `metrics` | yes |
 | An exhaustive `switch` over a Liquid enum | add `@unknown default:`; 4.3 warns at each such switch | yes |
 | `catch LiquidError.syntax(let message, let line, let column)` and the other error types | `catch let error as LiquidError where error.code == .syntax` and read `error.message`, `error.line`, `error.column`; or read `error.liquidIssue` (code, phase, message, source, resource), which works on 4.3 too | `liquidIssue` yes |
+| `catch let failure as LiquidOperationFailure` | `catch let error as LiquidError`; the old name stays as a deprecated alias | `liquidIssue` yes |
+| `LiquidJSONError` (`pointer`, `byteOffset`) | `LiquidError` with code `invalidJSON` (`jsonPointer`, `jsonByteOffset`) | `liquidIssue` yes |
+| `LiquidSystemError`, `LiquidTemplateCacheError`, `LiquidTemplateSourceError` | `LiquidError` and its constructors, such as `.systemUnavailable(property:state:)` or `.templateNotFound(_:)` | `liquidIssue` yes |
 | `throw LiquidFilterFailure(...)`, `throw LiquidHostFailure(...)` | unchanged; one new name for both, the old names stay as deprecated aliases | not needed |
 | A callback stored with an explicit closure type whose parameter is not `Sendable`, such as `@Sendable (LiquidTagCall) async throws -> String` | drop the type annotation | yes |
 | A filter or tag that passes `LiquidFilterContext` or `LiquidTagCall` to its own `async` function | mark that function `nonisolated(nonsending)`, or enable `NonisolatedNonsendingByDefault` | yes |

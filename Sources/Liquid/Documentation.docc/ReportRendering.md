@@ -41,7 +41,7 @@ remains a separate API.
 The default ``LiquidExecutionPolicy`` is `.fail`. Use `.recover` only when your
 application intentionally accepts eligible recovered output. Inspect
 ``LiquidRenderReport/hasErrors`` or its diagnostics before publishing that output.
-Known terminal engine failures in this API throw ``LiquidOperationFailure``.
+Known terminal engine failures in this API throw ``LiquidError``.
 Cancellation and unexpected callback failures propagate unchanged.
 
 A ``LiquidIssue`` has a stable code, operation phase, message and optional verified

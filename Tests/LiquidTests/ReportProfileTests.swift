@@ -59,6 +59,6 @@ struct ReportProfileTests {
         do {
             _ = try await LiquidEngine().renderReport(root, options: .init(composition: .parsed(["p": partial])))
             Issue.record("Expected the partial's filter profile to be rejected")
-        } catch let failure as LiquidOperationFailure { #expect(failure.issue.code == .invalidConfiguration) }
+        } catch let failure as LiquidError { #expect(failure.issue.code == .invalidConfiguration) }
     }
 }

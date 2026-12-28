@@ -140,7 +140,7 @@ func platformExtensionsAreRejected(source: String) {
 
 @Test(arguments: ["{\"a\":1,\"a\":2}", "[1,]", "01", "true false", "1e9999", "\"\\uD800\""])
 func malformedJSONIsRejected(source: String) {
-    #expect(throws: LiquidJSONError.self) { try LiquidValue(parsing: source) }
+    #expect(throws: LiquidError.self) { try LiquidValue(parsing: source) }
 }
 
 @Test func JSONNumbersKeepIntegersAndBooleansDistinct() throws {

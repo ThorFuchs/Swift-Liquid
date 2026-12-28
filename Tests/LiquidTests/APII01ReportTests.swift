@@ -43,7 +43,7 @@ private actor APII01Trace {
         do {
             _ = try await LiquidEngine().renderReport(root, options: .init(composition: .exactRegistry(registry), hostObjects: [host]))
             Issue.record("Expected invalid-configuration failure")
-        } catch let failure as LiquidOperationFailure {
+        } catch let failure as LiquidError {
             #expect(failure.issue.code == .invalidConfiguration)
             #expect(failure.issue.phase == .admission)
         }
@@ -96,7 +96,7 @@ extension APII01ReportTests {
         do {
             _ = try await LiquidEngine().renderReport(root, options: .init(composition: .parsed(["unused": closed]), hostObjects: [host]))
             Issue.record("Expected incompatible parsed partial to be rejected")
-        } catch let failure as LiquidOperationFailure { #expect(failure.issue.code == .invalidConfiguration) }
+        } catch let failure as LiquidError { #expect(failure.issue.code == .invalidConfiguration) }
         #expect(await trace.snapshot().isEmpty)
     }
 
@@ -107,7 +107,7 @@ extension APII01ReportTests {
         do {
             _ = try await LiquidEngine().renderReport(root, options: .init(composition: .exactRegistry(registry)))
             Issue.record("Expected incompatible registry partial to be rejected")
-        } catch let failure as LiquidOperationFailure { #expect(failure.issue.code == .invalidConfiguration) }
+        } catch let failure as LiquidError { #expect(failure.issue.code == .invalidConfiguration) }
     }
 
     @Test func exactRegistryParsesUnusedPartialAndRespectsMode() async throws {
@@ -115,7 +115,7 @@ extension APII01ReportTests {
         let invalid = try LiquidTemplateRegistry([.init("unused", .raw("{% if %}"))])
         do { _ = try await LiquidEngine().renderReport(root, options: .init(composition: .exactRegistry(invalid)))
             Issue.record("Expected invalid unused partial")
-        } catch let failure as LiquidOperationFailure {
+        } catch let failure as LiquidError {
             #expect(failure.issue.code == .syntax)
             #expect(failure.issue.phase == .compilation)
             // API-I02 retains the declared exact-registry partial identity;
@@ -130,7 +130,7 @@ extension APII01ReportTests {
         _ = try await LiquidEngine().renderReport(root, options: .init(composition: .exactRegistry(modeSensitive, syntaxMode: .lax)))
         do { _ = try await LiquidEngine().renderReport(root, options: .init(composition: .exactRegistry(modeSensitive, syntaxMode: .strict)))
             Issue.record("Expected strict raw entry failure")
-        } catch let failure as LiquidOperationFailure { #expect(failure.issue.code == .syntax) }
+        } catch let failure as LiquidError { #expect(failure.issue.code == .syntax) }
     }
 
     @Test func reportRoutesAndMetrics() async throws {
@@ -174,21 +174,21 @@ extension APII01ReportTests {
         let template = try LiquidTemplate("two bytes")
         let constrained = LiquidEngine(limits: LiquidLimits(sourceBytes: 1))
         do { _ = try await constrained.renderReport(template); Issue.record("Expected source limit") }
-        catch let failure as LiquidOperationFailure {
+        catch let failure as LiquidError {
             #expect(failure.issue.code == .limitExceeded)
             #expect(failure.issue.phase == .admission)
             if case .sourceBytes? = failure.issue.resource {} else { Issue.record("Wrong resource") }
         }
         let invalid = LiquidEngine(limits: LiquidLimits(outputBytes: 0))
         do { _ = try await invalid.renderReport(template); Issue.record("Expected invalid configuration") }
-        catch let failure as LiquidOperationFailure { #expect(failure.issue.code == .invalidConfiguration) }
+        catch let failure as LiquidError { #expect(failure.issue.code == .invalidConfiguration) }
     }
 
     @Test func strictFilterRuntimeFailureIsStructured() async throws {
         let template = try LiquidTemplate("{{ x | no_such_filter }}")
         let engine = LiquidEngine(strictFilters: true)
         do { _ = try await engine.renderReport(template); Issue.record("Expected strict filter failure") }
-        catch let failure as LiquidOperationFailure {
+        catch let failure as LiquidError {
             #expect(failure.issue.code == .runtime)
             #expect(failure.issue.phase == .rendering)
         }
@@ -198,7 +198,7 @@ extension APII01ReportTests {
         let template = try LiquidTemplate("{% render 'bad' %}")
         do { _ = try await LiquidEngine().renderReport(template, options: .init(composition: .lazySources(["bad": "{% if %}"], resolver: nil)))
             Issue.record("Expected partial syntax failure")
-        } catch let failure as LiquidOperationFailure {
+        } catch let failure as LiquidError {
             #expect(failure.issue.code == .syntax)
             #expect(failure.issue.phase == .compilation)
             // API-I02 preserves the selected partial identity. The original nil
@@ -224,11 +224,11 @@ extension APII01ReportTests {
         let root = try LiquidTemplate(source, limits: LiquidLimits(nestingDepth: 12))
         let engine = LiquidEngine(limits: LiquidLimits(nestingDepth: 2))
         do { _ = try await engine.renderReport(root); Issue.record("Expected parsed-root nesting rejection") }
-        catch let failure as LiquidOperationFailure { #expect(failure.issue.code == .limitExceeded) }
+        catch let failure as LiquidError { #expect(failure.issue.code == .limitExceeded) }
         let shallow = try LiquidTemplate("OK")
         do { _ = try await engine.renderReport(shallow, options: .init(composition: .parsed(["unused": root])))
             Issue.record("Expected parsed-partial nesting rejection")
-        } catch let failure as LiquidOperationFailure { #expect(failure.issue.code == .limitExceeded) }
+        } catch let failure as LiquidError { #expect(failure.issue.code == .limitExceeded) }
     }
 }
 

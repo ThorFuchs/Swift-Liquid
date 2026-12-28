@@ -120,7 +120,7 @@ extension LiquidPart {
     /// pass `.array(try parts.map { try $0.json })` on unchanged. Source locations are
     /// not included.
     ///
-    /// - Throws: ``LiquidJSONError`` for an attribute that has no JSON form, or
+    /// - Throws: A ``LiquidError`` with code ``LiquidDiagnosticCode/invalidJSON`` for an attribute that has no JSON form, or
     ///   `JSONFailure` when the object exceeds Swift-JSON's balanced limits.
     public var json: JSON {
         get throws {

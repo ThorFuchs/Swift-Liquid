@@ -12,7 +12,7 @@ import Testing
             do {
                 _ = try await engine.renderReport(root, options: .init(composition: .lazySources([stored: "\r\n{% if %}"], resolver: nil), policy: policy))
                 Issue.record("Expected lazy partial syntax failure")
-            } catch let failure as LiquidOperationFailure {
+            } catch let failure as LiquidError {
                 #expect(failure.issue.code == .syntax)
                 #expect(failure.issue.phase == .compilation)
                 if let source = failure.issue.source {
@@ -27,7 +27,7 @@ import Testing
         do {
             _ = try await engine.renderReport(root, options: .init(composition: .exactRegistry(exact)))
             Issue.record("Expected exact partial syntax failure")
-        } catch let failure as LiquidOperationFailure {
+        } catch let failure as LiquidError {
             if let source = failure.issue.source {
                 if case .partial(let actual) = source.sourceID { #expect(Array(actual.utf8) == Array(requested.utf8)) }
                 else { Issue.record("Expected exact partial source") }

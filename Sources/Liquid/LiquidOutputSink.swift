@@ -8,8 +8,8 @@
 ///
 /// **When a render fails after writing.** The sink may already hold the start
 /// of the output. The engine does not take bytes back: a
-/// ``LiquidOperationFailure`` reports how many bytes reached the sink in
-/// ``LiquidOperationFailure/bytesWritten``; cancellation and errors thrown by
+/// ``LiquidError`` reports how many bytes reached the sink in
+/// ``LiquidError/bytesWritten``; cancellation and errors thrown by
 /// application callbacks or by the sink itself propagate unchanged. A host that
 /// forwards bytes directly to a client must be able to abandon a response that
 /// has already started, for example by closing the connection, or should buffer
