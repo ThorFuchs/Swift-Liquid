@@ -120,9 +120,9 @@ private func renderGoldenFixture(_ fixture: GoldenCase) async throws {
         } catch is CancellationError {
             throw CancellationError()
         } catch let error as LiquidError {
-            switch error {
-            case .syntax, .rendering: break
-            case .limitExceeded, .invalidValue:
+            switch error.code {
+            case .syntax, .runtime: break
+            default:
                 Issue.record("Operational failure cannot qualify an invalid fixture: \(error)")
             }
         } catch {
@@ -155,7 +155,7 @@ private func renderGoldenFixture(_ fixture: GoldenCase) async throws {
             let failure = await #expect(throws: LiquidError.self) {
                 try await LiquidEngine().render(template: source, context: context, templates: templates, syntaxMode: syntaxMode)
             }
-            guard case .rendering? = failure else { Issue.record("Expected a runtime failure from the raising API"); return }
+            guard case let liquidError? = failure, liquidError.code == .runtime else { Issue.record("Expected a runtime failure from the raising API"); return }
         }
         try await expectOriginRecordingKeepsOutput(source, context: context, templates: templates, syntaxMode: syntaxMode,
                                                    fixture: fixture.testDescription)

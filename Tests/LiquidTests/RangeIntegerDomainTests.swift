@@ -13,7 +13,7 @@ struct RangeIntegerDomainTests {
                 do {
                     let rendered = try await engine.render(template: source, context: ["n": .string(text)], syntaxMode: mode)
                     Issue.record("Expected integer-domain error for \(text), got \(rendered)")
-                } catch LiquidError.rendering(let message) {
+                } catch let liquidError as LiquidError where liquidError.code == .runtime { let message = liquidError.message;
                     #expect(message == "Range bound exceeds integer range")
                 } catch {
                     Issue.record("Wrong error for \(text): \(error)")

@@ -22,7 +22,7 @@ struct LoopAttributeDiagnosticTests {
                     default: _ = try engine.inspect(template: source, syntaxMode: .strict2)
                     }
                     Issue.record("Expected rejection: \(source)")
-                } catch LiquidError.syntax(let message, let line, let column) {
+                } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                     #expect(message == expected, "\(source), entry \(entry)")
                     #expect(line == 1 && column != nil, "\(source), entry \(entry)")
                 }
@@ -35,7 +35,7 @@ struct LoopAttributeDiagnosticTests {
         #expect(try await engine.render(template: "{% for x in (1..3) limit: 2 %}{{ x }}{% endfor %}", syntaxMode: .strict2) == "12")
         for mode in [LiquidSyntaxMode.lax, .strict] {
             do { _ = try LiquidTemplate("{% for x in x extra %}{% endfor %}", syntaxMode: mode); Issue.record("Expected rejection") }
-            catch LiquidError.syntax(let message, _, _) { #expect(message == "Unexpected token: identifier(extra)") }
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message; #expect(message == "Unexpected token: identifier(extra)") }
         }
     }
 }

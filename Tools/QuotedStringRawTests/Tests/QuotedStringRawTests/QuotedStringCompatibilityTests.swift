@@ -51,7 +51,7 @@ struct QuotedStringCompatibilityTests {
             let parsed: LiquidTemplate
             do {
                 parsed = try LiquidTemplate(source, syntaxMode: mode)
-            } catch LiquidError.syntax(let message, let line, let column) {
+            } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                 print("QUOTED-STRING \(mode.rawValue) \(item.name) parse-error line=\(String(describing: line)) column=\(String(describing: column)) message=\(message)")
                 #expect(item.outcome == "parse-error", "\(item.name): unexpected syntax error")
                 continue

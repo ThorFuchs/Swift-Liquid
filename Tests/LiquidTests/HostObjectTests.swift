@@ -148,7 +148,7 @@ struct HostObjectTests {
         let engine = LiquidEngine()
         for host in [exact, indexed, dynamic, node] {
             let failure = await #expect(throws: LiquidError.self) { try await engine.render(template: "A{{ host.bad }}B", hostObjects: [host], syntaxMode: .strict2) }
-            guard case .rendering("host denied")? = failure else { Issue.record("Expected explicit host rendering failure"); continue }
+            guard case let liquidError? = failure, liquidError.code == .runtime, liquidError.message == "host denied" else { Issue.record("Expected explicit host rendering failure"); continue }
             let result = try await engine.renderWithDiagnostics(template: "A{{ host.bad }}B", hostObjects: [host], syntaxMode: .strict2)
             #expect(result.output == "ALiquid error (line 1): host deniedB")
             #expect(result.diagnostics.count == 1)
@@ -791,7 +791,7 @@ struct HostObjectTests {
         let object = LiquidHostObject("host", properties: [LiquidHostProperty("value") { .array([1, 2, 3]) }])
         let engine = LiquidEngine(limits: LiquidLimits(contextValues: 2))
         let error = await #expect(throws: LiquidError.self) { try await engine.render(template: "{{ host.value }}", hostObjects: [object]) }
-        guard case .limitExceeded("contextValues")? = error else { Issue.record("Expected context capacity failure"); return }
+        guard case let liquidError? = error, liquidError.code == .limitExceeded, liquidError.message == "contextValues" else { Issue.record("Expected context capacity failure"); return }
         let invalid = LiquidHostObject("host", properties: [LiquidHostProperty("value") { .number(.infinity) }])
         await #expect(throws: LiquidError.self) { try await LiquidEngine().render(template: "{{ host.value }}", hostObjects: [invalid]) }
     }

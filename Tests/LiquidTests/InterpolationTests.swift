@@ -65,7 +65,7 @@ struct InterpolationTests {
                     _ = try await render(LiquidEngine(limits: .init(outputBytes: byteCount - 1)))
                     Issue.record("Interpolation exceeded its exact UTF-8 output capacity")
                 } catch {
-                    guard case LiquidError.limitExceeded(let name) = error else { throw error }
+                    guard case let liquidError as LiquidError = error, liquidError.code == .limitExceeded, case let name = liquidError.message else { throw error }
                     #expect(name == "outputBytes")
                 }
             }

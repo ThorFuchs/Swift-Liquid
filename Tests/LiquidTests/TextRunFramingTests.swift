@@ -20,7 +20,7 @@ struct TextRunFramingTests {
                 do {
                     _ = try LiquidTemplate(source)
                     Issue.record("expected a syntax error for \(scalar) \(lines)x\(width)")
-                } catch let LiquidError.syntax(message, line, column) {
+                } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                     #expect(message == "'if' tag was never closed")
                     #expect(line == lines, "\(scalar) \(lines)x\(width)")
                     #expect(column == tail.unicodeScalars.count + 1, "\(scalar) \(lines)x\(width)")

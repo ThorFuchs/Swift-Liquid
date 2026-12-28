@@ -22,7 +22,7 @@ struct Strict2PunctuationTests {
                     default: _ = try engine.inspect(template: source, syntaxMode: .strict2)
                     }
                     Issue.record("Expected rejection: \(source)")
-                } catch LiquidError.syntax(let message, let line, let column) {
+                } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                     #expect(message == "[:comma, \",\"] is not a valid expression", "\(source), entry \(entry)")
                     #expect(line == 1 && column != nil, "\(source), entry \(entry)")
                 }
@@ -31,14 +31,14 @@ struct Strict2PunctuationTests {
         for op in ["!=", "<", ">", "<=", ">="] {
             for source in ["{{ x | x : x , , \(op) }}", "{{ x | x : x , , x : \(op) }}"] {
                 do { _ = try LiquidTemplate(source, syntaxMode: .strict2); Issue.record("Expected rejection") }
-                catch LiquidError.syntax(let message, let line, let column) {
+                catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                     #expect(message == "[:comma, \",\"] is not a valid expression")
                     #expect(line == 1 && column != nil)
                 }
             }
             for source in ["{{ \(op) }}", "{{ x | x : \(op) }}"] {
                 do { _ = try LiquidTemplate(source, syntaxMode: .strict2); Issue.record("Expected rejection") }
-                catch LiquidError.syntax(let message, let line, let column) {
+                catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                     #expect(message == "[:comparison, \"\(op)\"] is not a valid expression")
                     #expect(line == 1 && column != nil)
                 }
@@ -55,18 +55,18 @@ struct Strict2PunctuationTests {
         ]
         for (source, expected) in cases {
             do { _ = try LiquidTemplate(source, syntaxMode: .strict2); Issue.record("Expected rejection") }
-            catch LiquidError.syntax(let message, _, _) { #expect(message == expected, "\(source)") }
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message; #expect(message == expected, "\(source)") }
         }
     }
 
     @Test func lexicalErrorsAndOtherModesRetainBoundaries() async throws {
         do { _ = try LiquidTemplate("{{ x | x: x,, ? $ }}", syntaxMode: .strict2); Issue.record("Expected lexical rejection") }
-        catch LiquidError.syntax(let message, _, _) { #expect(message.contains("Unexpected character $")) }
+        catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message; #expect(message.contains("Unexpected character $")) }
         for mode in [LiquidSyntaxMode.lax, .strict] {
             do { _ = try LiquidTemplate("{{ ? }}", syntaxMode: mode); Issue.record("Expected rejection") }
-            catch LiquidError.syntax(let message, _, _) { #expect(message.contains("Unexpected character")) }
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message; #expect(message.contains("Unexpected character")) }
             do { _ = try LiquidTemplate("{{ < }}", syntaxMode: mode); Issue.record("Expected rejection") }
-            catch LiquidError.syntax(let message, _, _) { #expect(message.contains("Unexpected character")) }
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message; #expect(message.contains("Unexpected character")) }
         }
         #expect(try await LiquidEngine().render(template: "{{ 'a?' }}|{{ -5 }}", syntaxMode: .strict2) == "a?|-5")
         #expect(try await LiquidEngine().render(template: "{{- 'a' -}}", syntaxMode: .strict2) == "a")

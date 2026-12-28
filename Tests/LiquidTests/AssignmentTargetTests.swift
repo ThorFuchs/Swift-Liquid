@@ -30,7 +30,7 @@ struct AssignmentTargetTests {
         do {
             _ = try LiquidTemplate(row.source, syntaxMode: mode)
             Issue.record("Accepted original assignment: \(row.name)")
-        } catch LiquidError.syntax(let message, _, _) {
+        } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message;
             #expect(message.contains("Syntax Error in 'assign'"))
         }
         for recovering in [false, true] {
@@ -39,7 +39,7 @@ struct AssignmentTargetTests {
                 if recovering { _ = try await engine.renderWithDiagnostics(template: row.source, syntaxMode: mode) }
                 else { _ = try await engine.render(template: row.source, syntaxMode: mode) }
                 Issue.record("Rendering accepted malformed assignment: \(row.name)")
-            } catch LiquidError.syntax { }
+            } catch let liquidError as LiquidError where liquidError.code == .syntax { }
         }
     }
 
@@ -61,7 +61,7 @@ struct AssignmentTargetTests {
             do {
                 _ = try LiquidTemplate(row.source, syntaxMode: mode)
                 Issue.record("Accepted reference rejection: \(row.name) / \(row.mode)")
-            } catch LiquidError.syntax { }
+            } catch let liquidError as LiquidError where liquidError.code == .syntax { }
         }
     }
 
@@ -87,7 +87,7 @@ struct AssignmentTargetTests {
         let error = await #expect(throws: LiquidError.self) {
             try await bounded.renderWithDiagnostics(template: source, syntaxMode: .strict2)
         }
-        if case .limitExceeded("sourceBytes")? = error { }
+        if case let liquidError? = error, liquidError.code == .limitExceeded, liquidError.message == "sourceBytes" { }
         else { Issue.record("Source limit must remain operational") }
         let cancelled = Task {
             withUnsafeCurrentTask { $0?.cancel() }

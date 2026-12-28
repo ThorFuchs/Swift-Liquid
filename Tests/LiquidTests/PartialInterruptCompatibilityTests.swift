@@ -28,7 +28,7 @@ struct PartialInterruptCompatibilityTests {
             let parsed = try LiquidTemplate(source, syntaxMode: mode)
             let templates = ["p": try LiquidTemplate(partial, syntaxMode: mode), "ok": try LiquidTemplate("OK", syntaxMode: mode)]
             do { _ = try await engine.render(parsed, templates: templates); Issue.record("Expected forbidden include") }
-            catch LiquidError.rendering(let message) { #expect(message == reason) }
+            catch let liquidError as LiquidError where liquidError.code == .runtime { let message = liquidError.message; #expect(message == reason) }
             let recovered = try await engine.renderWithDiagnostics(parsed, templates: templates)
             #expect(recovered.output == "P\nLiquid error (p line 2): \(reason)\nQ|OK")
             #expect(recovered.diagnostics.count == 1)

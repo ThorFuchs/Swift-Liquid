@@ -55,7 +55,7 @@ struct PartialArgumentCompatibilityTests {
             #expect(try await engine.render(template: "{% include tpl %}", context: context, templates: ["tpl": "literal", "product": "dynamic"], syntaxMode: mode) == "dynamic")
             for invalid in ["{% include missing %}", "{% include 1 %}", "{% include nil %}"] {
                 do { _ = try await engine.render(template: invalid, syntaxMode: mode); Issue.record("Expected illegal include name") }
-                catch LiquidError.rendering(let message) { #expect(message.contains("Illegal template name")) }
+                catch let liquidError as LiquidError where liquidError.code == .runtime { let message = liquidError.message; #expect(message.contains("Illegal template name")) }
                 let recovered = try await engine.renderWithDiagnostics(template: invalid, syntaxMode: mode)
                 #expect(recovered.diagnostics.first?.message.contains("Illegal template name") == true)
             }

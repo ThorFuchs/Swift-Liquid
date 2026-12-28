@@ -145,7 +145,7 @@ public struct LiquidReportOptions: Sendable {
 }
 
 /// The verified relationship of an issue to original UTF-8 source bytes.
-@nonexhaustive public enum LiquidSourceExtent: Sendable {
+@nonexhaustive public enum LiquidSourceExtent: Sendable, Equatable {
     /// The exact offending half-open byte range.
     case exact(startUTF8: Int, endUTF8: Int)
     /// A containing construct's half-open byte range.
@@ -157,7 +157,7 @@ public struct LiquidReportOptions: Sendable {
 }
 
 /// An invocation-scoped original source identity.
-@nonexhaustive public enum LiquidSourceID: Sendable {
+@nonexhaustive public enum LiquidSourceID: Sendable, Equatable {
     /// The root template.
     case root
     /// The selected partial, retaining its exact UTF-8 spelling.
@@ -165,7 +165,7 @@ public struct LiquidReportOptions: Sendable {
 }
 
 /// A verified original-source identity and any available coordinates.
-public struct LiquidSourceLocation: Sendable {
+public struct LiquidSourceLocation: Sendable, Equatable {
     /// The source to which the location belongs.
     public let sourceID: LiquidSourceID
     /// The extent and its precision, or unavailable.
@@ -177,7 +177,7 @@ public struct LiquidSourceLocation: Sendable {
 }
 
 /// A logical resource whose capacity may be reported by an operation.
-@nonexhaustive public enum LiquidResource: Sendable {
+@nonexhaustive public enum LiquidResource: Sendable, Equatable {
     /// Source UTF-8 bytes.
     case sourceBytes
     /// Output UTF-8 bytes.
@@ -262,10 +262,7 @@ public struct LiquidRenderReport: Sendable {
 // a foreign callback can throw the same public LiquidError.
 extension LiquidError {
     package var supportsCompilationSourceProjection: Bool {
-        switch self {
-        case .syntax, .limitExceeded("parseWork"): return true
-        default: return false
-        }
+        code == .syntax || (code == .limitExceeded && message == "parseWork")
     }
 }
 
@@ -293,31 +290,14 @@ internal struct ForeignCallbackFailure: Error {
 
 internal func reportKnownIssue(_ error: any Error, phase: LiquidOperationPhase) -> LiquidIssue? {
     if let error = error as? LiquidError {
-        switch error {
-        case .syntax(let message, _, _):
-            // Legacy syntax coordinates do not identify a verified original source
-            // for every partial path. API-I02 will project richer provenance.
-            return .init(code: .syntax, phase: .compilation, message: message, source: nil, resource: nil)
-        case .rendering(let message):
-            return .init(code: .runtime, phase: phase, message: message, source: nil, resource: nil)
-        case .invalidValue(let message):
-            return .init(code: .invalidValue, phase: phase, message: message, source: nil, resource: nil)
-        case .limitExceeded(let name):
-            let resource: LiquidResource?
-            switch name {
-            case "sourceBytes": resource = .sourceBytes
-            case "outputBytes": resource = .outputBytes
-            case "loopIterations": resource = .loopIterations
-            case "renderSteps": resource = .renderSteps
-            case "parseWork": resource = .other("parseWork")
-            case "contextValues": resource = .contextValues
-            case "dependencyTemplates": resource = .dependencyTemplates
-            case "dependencyNameBytes": resource = .dependencyNameBytes
-            // Existing nestingDepth failures do not identify which depth was exhausted.
-            default: resource = nil
-            }
-            return .init(code: .limitExceeded, phase: phase, message: error.description, source: nil, resource: resource)
-        }
+        // Parser lines alone do not identify a verified original source for every
+        // partial path, so only an established `source` is projected.
+        var issue = LiquidIssue(code: error.code, phase: error.code == .syntax ? .compilation : phase,
+                                message: error.code == .limitExceeded ? error.description : error.message,
+                                source: error.source, resource: error.resource)
+        issue.jsonPointer = error.jsonPointer
+        issue.bytesWritten = error.bytesWritten
+        return issue
     }
     if let error = error as? LiquidTemplateRegistry.AdmissionError {
         switch error {

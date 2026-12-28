@@ -2,6 +2,13 @@
 
 ## Unreleased (5.0)
 
+- Breaking (#99, step 1): `LiquidError` is a struct with `code`, `phase`, `message`,
+  `source`, `resource`, `jsonPointer`, `bytesWritten`, `line` and `column`, and
+  `issue` returns it as a `LiquidIssue`. The 4.x cases stay as static constructors,
+  so throwing and equality checks compile unchanged; `catch LiquidError.syntax(...)`
+  becomes `catch let error as LiquidError where error.code == .syntax`. Parser lines
+  are never turned into a verified `source`. See [Errors](Documentation/Errors.md).
+
 - Breaking (#101): filter, tag, host and template-source callbacks are
   `nonisolated(nonsending)` (SE-0461), and the Swift-Liquid targets build with
   `NonisolatedNonsendingByDefault`. Callbacks no longer hop to the global executor.
@@ -11,10 +18,10 @@
   The five changed 4.0.0 initializers are recorded in
   `Documentation/PublicAPI-5.0-Removals.json`.
 
-- Breaking (#98): 26 public enums that will gain cases are marked with SE-0487
+- Breaking (#98): the public enums that will gain cases are marked with SE-0487
   `@nonexhaustive`, among them `LiquidDiagnosticCode`, `LiquidSyntaxMode`,
   `LiquidResource`, `LiquidOperationPhase`, `LiquidSourceID`, `LiquidComposition`,
-  `LiquidExecutionPolicy`, `LiquidError`, `LiquidSystemError`, the tag and origin enums
+  `LiquidExecutionPolicy`, `LiquidSystemError`, the tag and origin enums
   and the kinds in field-read inspection. A `switch` over them outside Swift-Liquid
   needs `@unknown default`; new cases then no longer break clients. Data enums whose
   completeness clients rely on stay exhaustive: `LiquidValue`, `LiquidSystemValue`,

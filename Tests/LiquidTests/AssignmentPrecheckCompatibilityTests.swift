@@ -21,14 +21,14 @@ struct AssignmentPrecheckCompatibilityTests {
                     default: _ = try engine.inspect(template: source, syntaxMode: .strict2)
                     }
                     Issue.record("Expected rejection: \(source)")
-                } catch LiquidError.syntax(let message, let line, let column) {
+                } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                     #expect(message.contains("Syntax Error in 'assign'"), "\(source)")
                     #expect(line == 1 && column != nil, "\(source)")
                 }
             }
         }
         do { _ = try LiquidTemplate("{% assign 42 = x %}", syntaxMode: .strict2); Issue.record("Expected rejection") }
-        catch LiquidError.syntax(let message, let line, _) {
+        catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line;
             #expect(message == "Expected id but found number")
             #expect(line == 1)
         }

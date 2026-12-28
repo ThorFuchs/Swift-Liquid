@@ -35,7 +35,7 @@ private func exactCall(_ root: ExactRoot, registry: ExactRegistry, family: Int =
 }
 private func expectExactLimit(_ expected: String, _ operation: () async throws -> Void) async {
     do { try await operation(); Issue.record("Expected terminal \(expected)") }
-    catch LiquidError.limitExceeded(let actual) { #expect(actual == expected) }
+    catch let liquidError as LiquidError where liquidError.code == .limitExceeded { let actual = liquidError.message; #expect(actual == expected) }
     catch { Issue.record("Wrong limit error: \(error)") }
 }
 private actor ExactCallbackCount {

@@ -59,7 +59,7 @@ import Testing
             let (status, diagnostic) = CLIDiagnostics.issue(
                 CLIParsingFailure(underlying: error, partialName: "p"), stage: .rendering)
             #expect(diagnostic["source"] == nil)
-            if case .limitExceeded("nestingDepth") = error {
+            if case let liquidError = error, liquidError.code == .limitExceeded, liquidError.message == "nestingDepth" {
                 #expect(status == 6 && diagnostic["resource"] == nil)
             }
         }
@@ -128,14 +128,14 @@ import Testing
             do {
                 _ = try await engine.renderReport(filterTemplate, options: .init(policy: policy))
                 Issue.record("Foreign filter failure was recovered")
-            } catch LiquidError.limitExceeded(let name) {
+            } catch let liquidError as LiquidError where liquidError.code == .limitExceeded { let name = liquidError.message;
                 #expect(name == "parseWork")
             } catch { Issue.record("Foreign filter failure was reclassified: \(error)") }
             do {
                 _ = try await LiquidEngine().renderReport(hostTemplate,
                     options: .init(hostObjects: [host], policy: policy))
                 Issue.record("Foreign host failure was recovered")
-            } catch LiquidError.limitExceeded(let name) {
+            } catch let liquidError as LiquidError where liquidError.code == .limitExceeded { let name = liquidError.message;
                 #expect(name == "parseWork")
             } catch { Issue.record("Foreign host failure was reclassified: \(error)") }
         }

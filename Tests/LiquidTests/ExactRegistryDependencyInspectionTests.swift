@@ -10,9 +10,9 @@ private func graphID(_ id: LiquidDependencyNodeID) -> String {
 }
 private func graphError(_ work: () throws -> Void) -> String {
     do { try work(); Issue.record("Expected terminal error"); return "NO_ERROR" }
-    catch LiquidError.limitExceeded(let kind) { return kind }
-    catch LiquidError.invalidValue { return "invalidValue" }
-    catch LiquidError.syntax(let message, _, _) { return "syntax:" + message }
+    catch let liquidError as LiquidError where liquidError.code == .limitExceeded { let kind = liquidError.message; return kind }
+    catch let liquidError as LiquidError where liquidError.code == .invalidValue { return "invalidValue" }
+    catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message; return "syntax:" + message }
     catch GraphRegistry.AdmissionError.limitExceeded(let capacity) { return "registry:" + capacity.rawValue }
     catch is CancellationError { return "cancelled" }
     catch { Issue.record("Unexpected error: \(error)"); return "OTHER" }
@@ -254,7 +254,7 @@ struct ExactRegistryDependencyInspectionTests {
         }
         let invalid = try GraphRegistry([.init("unused", .raw("{% bad %}"))])
         do { _ = try await LiquidEngine(limits: .init(sourceBytes: 1)).render(template: "xx", registry: invalid); Issue.record("Expected U2 quota") }
-        catch LiquidError.limitExceeded(let kind) { #expect(kind == "sourceBytes") }
+        catch let liquidError as LiquidError where liquidError.code == .limitExceeded { let kind = liquidError.message; #expect(kind == "sourceBytes") }
     }
 
     @Test func cancellationAtEntryPrecedesInvalidLimitsAndKeepsSiblingHealthy() async throws {

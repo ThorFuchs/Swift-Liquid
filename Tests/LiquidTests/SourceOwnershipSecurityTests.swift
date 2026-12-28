@@ -98,7 +98,7 @@ struct SourceOwnershipSecurityTests {
                 let parsed = try LiquidTemplate(source, syntaxMode: mode)
                 Issue.record("Expected ambiguous source to fail during parsing")
                 _ = try await engine.renderWithDiagnostics(parsed, hostObjects: [host], partialSources: ["p": "P"], resolver: resolver)
-            } catch LiquidError.syntax { }
+            } catch let liquidError as LiquidError where liquidError.code == .syntax { }
             #expect(counts.snapshot().isEmpty)
         }
     }
@@ -106,7 +106,7 @@ struct SourceOwnershipSecurityTests {
     @Test func sourceLimitsAndCancellationRemainTerminal() async throws {
         let source = "{{ '" + String(repeating: "a", count: 32_768) + " }}"
         do { _ = try LiquidTemplate(source, limits: .init(sourceBytes: 32)); Issue.record("Expected source limit") }
-        catch LiquidError.limitExceeded(let name) { #expect(name == "sourceBytes") }
+        catch let liquidError as LiquidError where liquidError.code == .limitExceeded { let name = liquidError.message; #expect(name == "sourceBytes") }
         let task = Task { () throws -> LiquidTemplate in
             withUnsafeCurrentTask { $0?.cancel() }
             return try LiquidTemplate(source, syntaxMode: .lax)
@@ -120,7 +120,7 @@ struct SourceOwnershipSecurityTests {
             let source = "{{ '" + String(repeating: "a", count: size) + " }}"
             let start = clock.now
             do { _ = try LiquidTemplate(source, syntaxMode: .lax); Issue.record("Expected syntax rejection") }
-            catch LiquidError.syntax { }
+            catch let liquidError as LiquidError where liquidError.code == .syntax { }
             print("OWNERSHIP_SCAN bytes=\(source.utf8.count) duration=\(start.duration(to: clock.now))")
         }
     }
@@ -136,10 +136,10 @@ struct SourceOwnershipSecurityTests {
             let actual = try await LiquidEngine(limits: .init(sourceBytes: bytes)).render(parsed)
             #expect(actual == String(repeating: #"a\n"#, count: repetitions))
             do { _ = try LiquidTemplate(source, limits: .init(sourceBytes: bytes - 1)); Issue.record("Expected source limit") }
-            catch LiquidError.limitExceeded(let name) { #expect(name == "sourceBytes") }
+            catch let liquidError as LiquidError where liquidError.code == .limitExceeded { let name = liquidError.message; #expect(name == "sourceBytes") }
             let malformed = source + "{{ 'unterminated"
             do { _ = try LiquidTemplate(malformed); Issue.record("Expected syntax rejection") }
-            catch LiquidError.syntax { }
+            catch let liquidError as LiquidError where liquidError.code == .syntax { }
             print("QUOTED_BOUNDARIES repetitions=\(repetitions) bytes=\(bytes) duration=\(start.duration(to: clock.now))")
         }
     }

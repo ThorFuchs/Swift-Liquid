@@ -70,7 +70,7 @@ func platformExtensionsAreRejected(source: String) {
         _ = try LiquidTemplate("{% if %}")
         Issue.record("Expected syntax error")
     } catch let error as LiquidError {
-        guard case .syntax = error else { Issue.record("Expected public syntax error"); return }
+        guard case let liquidError = error, liquidError.code == .syntax else { Issue.record("Expected public syntax error"); return }
     } catch { Issue.record("Unexpected error type") }
     await #expect(throws: LiquidError.self) { try await LiquidEngine().render(template: "{% render 'missing' %}") }
     let engine = LiquidEngine()
@@ -102,7 +102,7 @@ func platformExtensionsAreRejected(source: String) {
     let limited = LiquidEngine(limits: .init(outputBytes: 1))
     let oversized = try LiquidTemplate("long")
     let limit = await #expect(throws: LiquidError.self) { try await limited.renderLocatingFailures(oversized) }
-    if case .limitExceeded? = limit {} else { Issue.record("Expected terminal limit failure") }
+    if case let liquidError? = limit, liquidError.code == .limitExceeded {} else { Issue.record("Expected terminal limit failure") }
     enum HostFailure: Error { case unexpected }
     let host = try LiquidEngine(filters: [LiquidFilter("host_fail") { _, _, _ in throw HostFailure.unexpected }])
     let hostTemplate = try LiquidTemplate("{{ '' | host_fail }}")
@@ -124,9 +124,9 @@ func platformExtensionsAreRejected(source: String) {
         var normalLimited = false
         var locatedLimited = false
         do { normal = try await engine.render(bounded) }
-        catch LiquidError.limitExceeded { normalLimited = true }
+        catch let liquidError as LiquidError where liquidError.code == .limitExceeded { normalLimited = true }
         do { located = try await engine.renderLocatingFailures(bounded) }
-        catch LiquidError.limitExceeded { locatedLimited = true }
+        catch let liquidError as LiquidError where liquidError.code == .limitExceeded { locatedLimited = true }
         #expect(normal == located && normalLimited == locatedLimited, "renderSteps: \(steps)")
     }
     for tag in ["for", "tablerow"] {
@@ -224,12 +224,12 @@ func cancellationStopsAnEnteredLoopAndPreservesSiblingRender(parsedInput: Bool) 
             _ = try await engine.render(template: "{{ value | date: '%F' }}", context: ["value": value])
             Issue.record("Expected a date range error")
         } catch let error as LiquidError {
-            guard case .invalidValue = error else { Issue.record("Expected invalidValue, received \(error)"); continue }
+            guard case let liquidError = error, liquidError.code == .invalidValue else { Issue.record("Expected invalidValue, received \(error)"); continue }
         }
     }
     func expectLimit(_ expected: String, operation: () async throws -> String) async {
         let error = await #expect(throws: LiquidError.self) { try await operation() }
-        if case .limitExceeded(let name)? = error { #expect(name == expected) }
+        if case let liquidError? = error, liquidError.code == .limitExceeded, case let name = liquidError.message { #expect(name == expected) }
         else { Issue.record("Expected limitExceeded(\(expected))") }
     }
     for format in ["%1025Y", "%999999999999999999999N"] {

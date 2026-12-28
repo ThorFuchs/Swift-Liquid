@@ -28,7 +28,7 @@ struct ExpressionTokenDiagnosticTests {
                     default: _ = try engine.inspect(template: source, syntaxMode: .strict2)
                     }
                     Issue.record("Expected rejection: \(source)")
-                } catch LiquidError.syntax(let message, let line, let column) {
+                } catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line, column = liquidError.column;
                     #expect(message == expected, "\(source), entry \(entry)")
                     #expect(line == 1 && column != nil, "\(source), entry \(entry)")
                 }
@@ -39,7 +39,7 @@ struct ExpressionTokenDiagnosticTests {
     @Test func otherModesAndValidOperatorsRemainUnchanged() async throws {
         for mode in [LiquidSyntaxMode.lax, .strict] {
             do { _ = try LiquidTemplate("{{ : }}", syntaxMode: mode); Issue.record("Expected rejection") }
-            catch LiquidError.syntax(let message, _, _) { #expect(message == "Unexpected token: :") }
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message; #expect(message == "Unexpected token: :") }
         }
         #expect(try await LiquidEngine().render(template: "{% if 1 < 2 %}yes{% endif %}", syntaxMode: .strict2) == "yes")
         #expect(try await LiquidEngine().render(template: "{{ 'ab' | upcase }}", syntaxMode: .strict2) == "AB")

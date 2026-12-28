@@ -16,7 +16,7 @@ struct BlockRecoveryCompatibilityTests {
             // Ruby Liquid 5.14.1 hides the error text of a blank tag in every mode, strict2 included.
             #expect(recovered.output == "before\nafter")
             do { _ = try await engine.render(template: source, syntaxMode: mode); Issue.record("Expected error") }
-            catch LiquidError.rendering(let message) { #expect(message == reason) }
+            catch let liquidError as LiquidError where liquidError.code == .runtime { let message = liquidError.message; #expect(message == reason) }
             let visible = "{% unless 5 > 'x' %}shown{% endunless %}"
             #expect(try await engine.renderWithDiagnostics(template: visible, syntaxMode: mode).output == "Liquid error (line 1): \(reason)")
             #expect(try await engine.render(template: "{% if 5 > false %}Y{% else %}N{% endif %}", syntaxMode: mode) == "N")

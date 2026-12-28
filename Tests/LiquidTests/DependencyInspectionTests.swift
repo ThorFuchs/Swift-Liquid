@@ -92,7 +92,7 @@ struct DependencyInspectionTests {
         #expect(try engine.inspectDependencies(template: "x", templates: ["a": "x"], analysisLimits: .init(templates: 2, nameBytes: 1, edges: 0)).nodes.count == 1)
         func expectLimit(_ expected: String, _ work: () throws -> Void) {
             do { try work(); Issue.record("Expected \(expected)") }
-            catch LiquidError.limitExceeded(let actual) { #expect(actual == expected) }
+            catch let liquidError as LiquidError where liquidError.code == .limitExceeded { let actual = liquidError.message; #expect(actual == expected) }
             catch { Issue.record("Unexpected error: \(error)") }
         }
         expectLimit("sourceBytes") { _ = try engine.inspectDependencies(template: "x", templates: ["a": "xx"]) }

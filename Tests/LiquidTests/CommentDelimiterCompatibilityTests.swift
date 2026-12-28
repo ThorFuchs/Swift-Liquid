@@ -55,7 +55,7 @@ struct CommentDelimiterCompatibilityTests {
         }
         for source in ["{% comment extra %}hello", "{% comment %}this is {{{ not }}} valid{{ liquid{% endcomment %}"] {
             do { _ = try LiquidTemplate(source, syntaxMode: .strict2); Issue.record("Expected rejection") }
-            catch LiquidError.syntax(let message, let line, _) {
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line;
                 #expect(message.contains("'comment' tag was never closed"), "\(source): \(message)")
                 #expect(line == 1)
             }

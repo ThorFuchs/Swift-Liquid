@@ -128,7 +128,7 @@ struct SystemRenderingTests {
         let registry = try LiquidTemplateRegistry([])
         #expect(try await LiquidEngine(limits: .init(contextValues: 4)).render(template, environment: env, registry: registry) == "okok")
         do { _ = try await LiquidEngine(limits: .init(contextValues: 3)).render(template, environment: env, registry: registry); Issue.record("Lookup budget was not enforced") }
-        catch let error as LiquidError { if case .limitExceeded("contextValues") = error { } else { Issue.record("Wrong limit failure: \(error)") } }
+        catch let error as LiquidError { if case let liquidError = error, liquidError.code == .limitExceeded, liquidError.message == "contextValues" { } else { Issue.record("Wrong limit failure: \(error)") } }
     }
 
     @Test func mapDefaultAndChangedValuesDoNotInventQualification() async throws {
@@ -154,7 +154,7 @@ struct SystemRenderingTests {
         let registry = try LiquidTemplateRegistry([])
         #expect(try await LiquidEngine(limits: .init(contextValues: 6)).render(template, environment: env, registry: registry) == "2")
         do { _ = try await LiquidEngine(limits: .init(contextValues: 5)).render(template, environment: env, registry: registry); Issue.record("Descriptor elements escaped the invocation budget") }
-        catch let error as LiquidError { if case .limitExceeded("contextValues") = error { } else { Issue.record("Wrong limit failure: \(error)") } }
+        catch let error as LiquidError { if case let liquidError = error, liquidError.code == .limitExceeded, liquidError.message == "contextValues" { } else { Issue.record("Wrong limit failure: \(error)") } }
         let engine = LiquidEngine()
         let cancelled = Task { () throws -> String in
             withUnsafeCurrentTask { $0?.cancel() }
@@ -221,7 +221,7 @@ struct SystemRenderingTests {
         for source in ["{{ 1 | plus: max }}", "{{ 0 | minus: min }}", "{{ 2 | times: max }}", "{{ min | divided_by: neg }}"] {
             let overflow = try LiquidTemplate(source, extensionProfile: .closedSystemV1)
             do { _ = try await engine.render(overflow, environment: env, registry: registry); Issue.record("Decorated integer overflow succeeded: \(source)") }
-            catch let error as LiquidError { if case .invalidValue = error { } else { Issue.record("Wrong overflow error: \(error)") } }
+            catch let error as LiquidError { if case let liquidError = error, liquidError.code == .invalidValue { } else { Issue.record("Wrong overflow error: \(error)") } }
         }
         let remainder = try LiquidTemplate("{{ min | modulo: neg }}", extensionProfile: .closedSystemV1)
         #expect(try await engine.render(remainder, environment: env, registry: registry) == "0")

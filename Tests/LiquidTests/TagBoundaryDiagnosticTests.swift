@@ -19,7 +19,7 @@ struct TagBoundaryDiagnosticTests {
         ]
         for (source, expected) in examples {
             do { _ = try LiquidTemplate(source, syntaxMode: .strict2); Issue.record("Expected rejection: \(source)") }
-            catch LiquidError.syntax(let message, let line, _) {
+            catch let liquidError as LiquidError where liquidError.code == .syntax { let message = liquidError.message, line = liquidError.line;
                 #expect(message.contains(expected), "\(source): \(message)")
                 #expect(line == 1)
             }
