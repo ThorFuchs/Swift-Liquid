@@ -62,12 +62,14 @@ an actual hosted run before branch protection requires it. Local semantic tests
 are evidence about the policy; they do not install repository protection.
 
 The separate `Downstream packages` workflow builds and tests the known consumers
-(Swift-Content-Collections, Swift-Liquid-Vapor and Swift-Liquid-Hummingbird) at
-reviewed commits against this checkout, in the same pinned Linux image, through
+(Swift-Content-Collections, both Swift-Liquid-Vapor lines, Swift-Liquid-Hummingbird
+and Swift-Diagram-Engine) at reviewed commits against this checkout, in the same pinned Linux image, through
 `Scripts/check_downstream.py`. It runs on main and on pull requests that touch the
 sources or manifest. It is not part of `Repository correctness`: a red downstream
 job blocks the release checklist, not the pull request. Move a pin forward in its
-own change once that consumer's main is green.
+own change once that consumer's branch is green, and keep the replaced commit as
+`previous`: `check_downstream.py <name> --previous` reproduces the earlier run, and
+each receipt records the branch, commit and pin it checked.
 
 The separate `Release graph` workflow checks that `Package.swift` accepts the newest
 releases of the other platform packages. It runs one action from

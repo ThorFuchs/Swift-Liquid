@@ -37,6 +37,7 @@ templates written for Shopify need no change.
 | any other name, such as `post` | A named type; the host maps it to a JSON Schema |
 | no type | Any value |
 | `@slot name - text` | A slot a layout offers (Swift Liquid extension, for the layouts profile) |
+| `@part name - text` | A part the template produces (Swift Liquid extension, for the parts profile; 4.3) |
 | `@description`, free text | The summary |
 | `@example` | A usage example |
 
@@ -60,8 +61,8 @@ exact range, to list it beside render diagnostics; read the severity from the fi
 
 | Rule | Severity | Finds |
 | --- | --- | --- |
-| `contract.malformed_parameter` | error | an `@param` or `@slot` line that cannot be read |
-| `contract.duplicate_parameter` | error | a parameter or slot declared twice |
+| `contract.malformed_parameter` | error | an `@param`, `@slot` or `@part` line that cannot be read |
+| `contract.duplicate_parameter` | error | a parameter, slot or part declared twice |
 | `contract.invalid_type` | error / warning | `T[][]`; a named type without schema (warning) |
 | `contract.invalid_default` | error | a default that does not match its type |
 | `contract.duplicate_doc` | warning | a second `doc` block |
@@ -69,10 +70,24 @@ exact range, to list it beside render diagnostics; read the severity from the fi
 | `contract.undeclared_input` | warning | an input read without `@param` that is not global |
 | `contract.unknown_field` | error / warning | a field the schema lacks; warning when the schema does not set `additionalProperties: false` |
 | `contract.type_misuse` | warning | a field read on a scalar, a loop over a scalar |
-| `contract.missing_argument` | error | a `render` call without a required argument |
-| `contract.unrecognized_argument` | error | a `render` argument the partial does not declare |
+| `contract.missing_argument` | error | a `render` or `embed` call without a required argument |
+| `contract.unrecognized_argument` | error | a `render`, `layout` or `embed` argument the template does not declare |
 | `contract.argument_type` | error | a literal or typed value that does not match the declared type |
-| `contract.duplicate_argument` | error | a `render` argument passed twice |
+| `contract.duplicate_argument` | error | an argument passed twice |
+| `contract.unknown_slot` | warning | a `layout` or `embed` block the called template does not declare with `@slot` (4.3) |
+| `contract.undeclared_part` | warning | a `part` the template does not declare with `@part` (4.3) |
+| `contract.unused_part` | warning | an `@part` the template never produces (4.3) |
+
+`layout` and `embed` arguments (layouts profile, 4.3) are checked like `render`
+arguments against the called template's contract. A layout also sees the page's
+variables, so its required parameters are not reported as missing; an `embed` is
+isolated, so they are. Blocks a call fills are checked against `@slot` only when the
+called template declares at least one slot; content outside named blocks is not
+checked. Parts are checked only when the contract has `@part` lines. A declared part
+counts as unused only when the template has no computed part names and calls no
+partial, layout or embed that could produce it. Field-read inspection lists
+`layout` and `embed` calls in `layoutCalls`, with their arguments and filled slots;
+`partialCalls` keeps `render` and `include`.
 
 Types flow through loops, plain `assign` and `render` arguments: in
 `{% for p in posts %}{% render 'card', entry: p %}` the element type of `posts`
