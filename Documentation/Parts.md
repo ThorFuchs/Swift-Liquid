@@ -96,6 +96,6 @@ its parts.
 
 ## Not included
 
-Part boundaries in an output sink, byte ranges of parts within the output, and a `liquid`
-CLI switch. Prompt-specific features (token budgets, model adapters) belong in a separate
+Part boundaries in an output sink and byte ranges of parts within the output. From 4.3,
+`liquid render --parts` prints the parts as JSON (see the [CLI reference](CLI.md)). Prompt-specific features (token budgets, model adapters) belong in a separate
 consumer package.

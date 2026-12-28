@@ -38,6 +38,24 @@ liquid inspect dependencies greeting.liquid --partials ./partials --format json
 
 All commands accept `--syntax-mode lax|strict|strict2` and `--diagnostics text|json`; defaults are lax and text. Render also accepts `--data PATH`, `--data-pointer POINTER`, `--partials DIR`, `--output PATH`, `--metrics PATH` and `--strict-filters`. Inspection accepts `--format text|json`, defaulting to text; dependency inspection also accepts `--partials DIR`. The `analyze` forms preserve the existing schema-1 output. Missing, dynamic and cyclic dependencies are findings and exit successfully. `check` and `inspect contract` are described in [typed templates](TypedTemplates.md).
 
+### Extension profiles and parts
+
+From 4.3, `render`, `validate`, `check`, `inspect template` and `inspect contract`
+accept `--profile layouts`, `--profile parts` or `--profile layouts,parts` and parse the
+template and its partials with those opt-in profiles ([layouts and slots](Layouts.md),
+[structured rendering](Parts.md)). Without `--profile`, templates use the standard
+profile as before. Dependency inspection does not take a profile.
+
+`render --parts` prints the parts the render produced as a JSON array instead of the
+output, to stdout or `--output`, and adds the `parts` profile when `--profile` does not
+name it. Each element has `name`, `attributes`, `text` and, for a nested part,
+`parent` (the index of the enclosing part), in output order:
+
+```sh
+liquid render mail.liquid --data mail.json --parts
+# [{"attributes": {}, "name": "subject", "text": "Welcome, Ada"}, …]
+```
+
 `--data` must hold a JSON object of at most 8 MiB, read with Swift-JSON's balanced limits. Integers must fit `Int64`; decimals become the nearest finite `Double`. `--data-pointer` selects the context object inside it by JSON Pointer (RFC 6901), for example `--data-pointer /site`; it requires `--data`. Input errors name the file (`<stdin>` for `-`) and give the byte, line and column, or the JSON Pointer of the offending value. JSON documents on stdout and in metrics files are indented by two spaces in Swift-JSON's style (`"key": value`, `{}`); compact JSON is unchanged from 3.0.
 
 Rendering writes only rendered bytes to stdout or atomically replaces `--output` after a successful complete render. Input and output roles may not alias by resolved path or existing file identity, including partials and metrics. If volume case-sensitivity metadata is unavailable, distinct existing file identities or an existing entry and a definitely absent case-variant entry can establish separation; unresolved case-equivalent destinations remain conservatively rejected. The CLI checks at preflight and again before delivery, but concurrent filesystem changes can race those checks; this is not race-free confinement. The metrics file is written independently after output, so a late metrics failure can follow delivered output. Metrics schema 1 excludes CLI read and parse time, and parsed-root calls report a null parse duration.

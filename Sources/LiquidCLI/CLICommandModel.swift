@@ -12,6 +12,20 @@ struct CLICommandModel {
     var optionPositions: [String: Int]
     let strictFilters: Bool
     var strict = false
+    /// `render --parts`: print the recorded parts as JSON instead of the output.
+    var parts = false
+    /// Built-in profile names from `--profile`, plus `parts` for `render --parts`.
+    var profileNames: [String] {
+        var names = options["--profile"].map { $0.split(separator: ",").map(String.init) } ?? []
+        if parts, !names.contains("parts") { names.append("parts") }
+        return names
+    }
+    /// The extension profile selected with `--profile`; `.standard` without it.
+    func extensionProfile() throws -> LiquidExtensionProfile {
+        let profiles = profileNames.compactMap { Self.profiles[$0] }
+        return profiles.isEmpty ? .standard : try LiquidExtensionProfile.combining(profiles)
+    }
+    static let profiles: [String: LiquidExtensionProfile] = ["layouts": .layouts, "parts": .parts]
     var syntaxMode: LiquidSyntaxMode { LiquidSyntaxMode(rawValue: options["--syntax-mode"] ?? "lax")! }
     var format: String { options["--format"] ?? "text" }
 
@@ -33,16 +47,18 @@ struct CLICommandModel {
         "--strict-filters": "fail on unknown filters; default off",
         "--format": "text|json; default text",
         "--contract-config": "PATH to JSON with types, globals and strict",
-        "--strict": "report warnings as errors; default off"
+        "--strict": "report warnings as errors; default off",
+        "--profile": "layouts,parts: opt-in extension profiles; default none",
+        "--parts": "print the parts as a JSON array instead of the output; adds the parts profile"
     ]
     static func definition(_ op: Operation) -> Definition {
         switch op {
-        case .render: return .init(title: "Render a template", syntax: "render TEMPLATE", options: common + ["--data", "--data-pointer", "--partials", "--output", "--metrics", "--strict-filters"], example: "liquid render page.liquid --data context.json")
-        case .validate: return .init(title: "Validate template syntax", syntax: "validate TEMPLATE", options: common, example: "liquid validate page.liquid --syntax-mode strict")
-        case .inspectTemplate: return .init(title: "Inspect a template", syntax: "inspect template TEMPLATE", options: common + ["--format"], example: "liquid inspect template page.liquid --format json")
+        case .render: return .init(title: "Render a template", syntax: "render TEMPLATE", options: common + ["--profile", "--data", "--data-pointer", "--partials", "--output", "--metrics", "--strict-filters", "--parts"], example: "liquid render page.liquid --data context.json")
+        case .validate: return .init(title: "Validate template syntax", syntax: "validate TEMPLATE", options: common + ["--profile"], example: "liquid validate page.liquid --syntax-mode strict")
+        case .inspectTemplate: return .init(title: "Inspect a template", syntax: "inspect template TEMPLATE", options: common + ["--profile", "--format"], example: "liquid inspect template page.liquid --format json")
         case .inspectDependencies: return .init(title: "Inspect partial dependencies", syntax: "inspect dependencies TEMPLATE", options: common + ["--format", "--partials"], example: "liquid inspect dependencies page.liquid --partials snippets")
-        case .inspectContract: return .init(title: "Inspect the doc-block contract", syntax: "inspect contract TEMPLATE", options: common + ["--format", "--contract-config"], example: "liquid inspect contract card.liquid --format schema")
-        case .check: return .init(title: "Check a template against doc-block contracts", syntax: "check TEMPLATE", options: common + ["--format", "--partials", "--contract-config", "--output", "--strict"], example: "liquid check page.liquid --partials snippets --contract-config liquid-contract.json")
+        case .inspectContract: return .init(title: "Inspect the doc-block contract", syntax: "inspect contract TEMPLATE", options: common + ["--profile", "--format", "--contract-config"], example: "liquid inspect contract card.liquid --format schema")
+        case .check: return .init(title: "Check a template against doc-block contracts", syntax: "check TEMPLATE", options: common + ["--profile", "--format", "--partials", "--contract-config", "--output", "--strict"], example: "liquid check page.liquid --partials snippets --contract-config liquid-contract.json")
         }
     }
     static let rootHelp = """
@@ -101,7 +117,7 @@ struct CLICommandModel {
         default: throw CLIError("Invalid help invocation")
         }
     }
-    static let valueOptions: Set<String> = ["--data", "--data-pointer", "--partials", "--output", "--syntax-mode", "--format", "--metrics", "--diagnostics", "--contract-config"]
+    static let valueOptions: Set<String> = ["--data", "--data-pointer", "--partials", "--output", "--syntax-mode", "--format", "--metrics", "--diagnostics", "--contract-config", "--profile"]
 
     static func parse(_ args: [String]) throws -> CLICommandModel {
         guard let command = args.first else { throw CLIError("Missing command") }
@@ -120,7 +136,7 @@ struct CLICommandModel {
         default: throw CLIError("Expected render, validate, check, inspect, or analyze")
         }
         var path: String?; var options: [String: String] = [:]; var positions: [String: Int] = [:]
-        var strict = false; var strictContract = false; var deps = false; var end = false
+        var strict = false; var strictContract = false; var deps = false; var parts = false; var end = false
         while index < args.count {
             let arg = args[index]
             if !end && arg == "--" { end = true }
@@ -133,6 +149,11 @@ struct CLICommandModel {
                 guard !strictContract else { throw CLIError("Duplicate --strict") }
                 guard operation == .check else { throw CLIError("Option not supported for this command") }
                 strictContract = true
+            }
+            else if !end && arg == "--parts" {
+                guard !parts else { throw CLIError("Duplicate --parts") }
+                guard operation == .render else { throw CLIError("Option not supported for this command") }
+                parts = true
             }
             else if !end && arg == "--dependencies" {
                 guard !deps else { throw CLIError("Duplicate --dependencies") }
@@ -151,6 +172,12 @@ struct CLICommandModel {
                 if arg == "--format", !formats(operation).contains(value) { throw CLIError(operation == .inspectContract ? "Format must be text, json, or schema" : "Format must be text or json") }
                 if arg == "--diagnostics", !["text", "json"].contains(value) { throw CLIError("Diagnostics must be text or json") }
                 if arg == "--metrics", value == "-" { throw CLIError("--metrics requires a file path") }
+                if arg == "--profile" {
+                    let names = value.split(separator: ",", omittingEmptySubsequences: false).map(String.init)
+                    guard names.allSatisfy({ profiles[$0] != nil }), Set(names).count == names.count else {
+                        throw CLIError("Profile must be layouts, parts, or both separated by a comma")
+                    }
+                }
                 if arg == "--data-pointer", (try? JSONPointer(parsing: value)) == nil { throw CLIError("--data-pointer must be a JSON Pointer such as /site") }
                 if arg == "--data", value == "-", path == "-" { throw CLIError("Only one input may read stdin", code: "cli.usage.stdin_conflict") }
                 options[arg] = value; positions[arg] = position
@@ -167,13 +194,14 @@ struct CLICommandModel {
         guard formats(operation).contains(options["--format"] ?? "text") else { throw CLIError("Format must be text or json") }
         guard ["text", "json"].contains(options["--diagnostics"] ?? "text") else { throw CLIError("Diagnostics must be text or json") }
         if deps { guard compatibility else { throw CLIError("--dependencies requires analyze") }; operation = .inspectDependencies }
-        let allowed = Set(definition(operation).options.filter { $0 != "--strict-filters" && $0 != "--strict" })
+        let allowed = Set(definition(operation).options.filter { $0 != "--strict-filters" && $0 != "--strict" && $0 != "--parts" })
         guard options.keys.allSatisfy({ allowed.contains($0) }), (!strict || operation == .render) else { throw CLIError("Option not supported for this command") }
         if options["--metrics"] == "-" { throw CLIError("--metrics requires a file path") }
         if options["--data-pointer"] != nil, options["--data"] == nil { throw CLIError("--data-pointer requires --data") }
         if path == "-" && options["--data"] == "-" { throw CLIError("Only one input may read stdin", code: "cli.usage.stdin_conflict") }
         var model = CLICommandModel(operation: operation, path: path, options: options, optionPositions: positions, strictFilters: strict)
         model.strict = strictContract
+        model.parts = parts
         return model
     }
 

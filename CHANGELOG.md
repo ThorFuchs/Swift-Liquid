@@ -43,6 +43,12 @@
   `partialCalls` is unchanged. `liquid inspect contract` lists parts. `@part` lines
   were plain annotations before.
 
+- CLI profile selection and parts (additive): `render`, `validate`, `check`,
+  `inspect template` and `inspect contract` accept `--profile layouts,parts` for the
+  opt-in layouts and parts profiles; `render --parts` prints the parts as a JSON array
+  instead of the output and adds the parts profile. See
+  [CLI reference](Documentation/CLI.md#extension-profiles-and-parts).
+
 - Fixed: with an exact registry composition, read sets and output origins lost the
   paths of `render` and `include` arguments, so reads inside such partials were
   missing and their output reported an unknown origin. The other compositions were
