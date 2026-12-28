@@ -2,9 +2,17 @@
 
 ## Unreleased (5.0)
 
+- Breaking (#103): field-read inspection lists `layout` and `embed` calls in
+  `partialCalls`, in source order with the other calls. `LiquidPartialCall.Kind` gains
+  `.layout` and `.embed`, and `LiquidPartialCall.filledSlots` names the blocks such a
+  call fills (empty for `render` and `include`). `layoutCalls` and `LiquidLayoutCall`
+  remain as deprecated views. Code that treats every partial call as `render` or
+  `include` now also sees layout and embed calls.
+
 - Template contracts in reports (#103): `LiquidDiagnosticCode` gains one case per
   contract rule (`contractMissingArgument` = `liquid.contract.missing_argument`, and so
-  on for all 13 rules). `LiquidContractFinding.Rule.diagnosticCode` names the code, and
+  on for all 16 rules, including `unknown_slot`, `undeclared_part` and `unused_part`).
+  `LiquidContractFinding.Rule.diagnosticCode` names the code, and
   `LiquidContractFinding.issue` returns the finding as a `LiquidIssue` in the
   `inspection` phase with its exact range, so contract findings and render diagnostics
   can be listed together. A rule created from another identifier has no code. A
@@ -80,6 +88,12 @@
   The macros need the `Macros` package trait, which is off by default: without it,
   swift-syntax is neither resolved nor built. See [Extension macros](Documentation/Macros.md).
 
+- Downstream check (CI only): the known consumers are pinned at their current heads, and
+  the second Swift-Liquid-Vapor line (`vapor4`) and Swift-Diagram-Engine join the matrix
+  (the job installs `pkg-config`, `libharfbuzz-dev` and `libfreetype-dev` for the latter).
+  Each pin keeps the commit it replaced; `check_downstream.py <name> --previous` reproduces
+  an earlier run, and every receipt records the branch, commit and pin it checked.
+
 - Preparing for 5.0 (additive): `Error.liquidIssue` reads every Liquid error type
   as one `LiquidIssue`, which gains `jsonPointer` and `bytesWritten`. The open public
   enums (`LiquidError`, `LiquidSystemError`, `LiquidDiagnosticCode`, `LiquidSyntaxMode`,
@@ -97,6 +111,16 @@
   metrics, output origins, read sets, parts and output sinks. The registry is the
   composition; other compositions and host objects are refused. See
   [Report rendering](Documentation/ReportRendering.md#closed-system-templates).
+
+- Typed-template contracts know layouts and parts (#110 follow-up, additive):
+  `checkContract` checks `layout` and `embed` arguments like `render` arguments
+  (an `embed` also reports missing required arguments), reports blocks a call fills
+  that the called template does not declare with `@slot` (`contract.unknown_slot`), and
+  reads `@part name - text` into `LiquidTemplateContract.parts` with the rules
+  `contract.undeclared_part` and `contract.unused_part`. Field-read inspection gains
+  `layoutCalls` (`LiquidLayoutCall`: kind, name, arguments, filled slots);
+  `partialCalls` is unchanged. `liquid inspect contract` lists parts. `@part` lines
+  were plain annotations before.
 
 - Fixed: with an exact registry composition, read sets and output origins lost the
   paths of `render` and `include` arguments, so reads inside such partials were

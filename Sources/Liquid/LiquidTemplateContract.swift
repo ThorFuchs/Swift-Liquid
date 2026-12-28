@@ -5,7 +5,8 @@
 /// The syntax follows Shopify LiquidDoc: free text or `@description` for the
 /// summary, `@param {type} name - description` for inputs, `[name]` for optional
 /// inputs and `@example` for usage. Swift Liquid adds `[name=literal]` for a
-/// default value and `@slot name - description` for the slots a layout offers.
+/// default value, `@slot name - description` for the slots a layout offers and
+/// `@part name - description` for the parts (`parts` profile) a template produces.
 /// Other annotations are kept as written in ``annotations``.
 ///
 /// Reading a contract is syntactic and on demand: it never renders, and parsing
@@ -37,6 +38,16 @@ public struct LiquidTemplateContract: Sendable, Equatable {
         public let range: LiquidSourceRange?
     }
 
+    /// A named part the template produces, declared with `@part name - description`.
+    public struct Part: Sendable, Equatable {
+        /// The part name, as in `{% part 'name' %}`.
+        public let name: String
+        /// The text after ` - `; nil when empty.
+        public let summary: String?
+        /// The `@part` line in the template source.
+        public let range: LiquidSourceRange?
+    }
+
     /// An annotation this version does not interpret, such as `@deprecated`.
     public struct Annotation: Sendable, Equatable {
         /// The annotation name without `@`.
@@ -53,6 +64,8 @@ public struct LiquidTemplateContract: Sendable, Equatable {
     public let parameters: [Parameter]
     /// Declared slots in source order.
     public let slots: [Slot]
+    /// Declared parts in source order.
+    public let parts: [Part]
     /// The text of each `@example`, with common indentation removed.
     public let examples: [String]
     /// Annotations this version does not interpret, in source order.
@@ -236,6 +249,7 @@ internal enum ContractReader {
         var summary = paragraph(leading)
         var parameters: [LiquidTemplateContract.Parameter] = []
         var slots: [LiquidTemplateContract.Slot] = []
+        var parts: [LiquidTemplateContract.Part] = []
         var examples: [String] = []
         var annotations: [LiquidTemplateContract.Annotation] = []
         for entry in entries {
@@ -254,22 +268,25 @@ internal enum ContractReader {
                 case .failure(let finding):
                     problems.append(finding)
                 }
-            case "slot":
+            case "slot", "part":
                 let text = entry.lines[0].drop { $0 == " " || $0 == "\t" }
                 let nameEnd = text.firstIndex { !isIdentifierCharacter($0) } ?? text.endIndex
                 let name = String(text[..<nameEnd])
+                let isSlot = entry.name == "slot"
                 guard !name.isEmpty else {
+                    let example = isSlot ? "'@slot header - Page header'" : "'@part hero - Opening section'"
                     problems.append(.init(rule: .malformedParameter, severity: .error,
-                                          message: "@slot needs a name, as in '@slot header - Page header'.", range: where_))
+                                          message: "@\(entry.name) needs a name, as in \(example).", range: where_))
                     continue
                 }
-                if slots.contains(where: { $0.name == name }) {
+                if isSlot ? slots.contains(where: { $0.name == name }) : parts.contains(where: { $0.name == name }) {
                     problems.append(.init(rule: .duplicateParameter, severity: .error,
-                                          message: "Slot '\(name)' is declared more than once.", range: where_))
+                                          message: "\(isSlot ? "Slot" : "Part") '\(name)' is declared more than once.", range: where_))
                     continue
                 }
-                slots.append(.init(name: name, summary: description(text[nameEnd...], continuation: entry.lines.dropFirst()),
-                                   range: where_))
+                let summary = description(text[nameEnd...], continuation: entry.lines.dropFirst())
+                if isSlot { slots.append(.init(name: name, summary: summary, range: where_)) }
+                else { parts.append(.init(name: name, summary: summary, range: where_)) }
             case "example":
                 examples.append(dedent(Array(entry.lines.dropFirst()), first: entry.lines[0]))
             case "description":
@@ -278,7 +295,7 @@ internal enum ContractReader {
                 annotations.append(.init(name: entry.name, text: paragraph(entry.lines) ?? "", range: where_))
             }
         }
-        return LiquidTemplateContract(summary: summary, parameters: parameters, slots: slots, examples: examples,
+        return LiquidTemplateContract(summary: summary, parameters: parameters, slots: slots, parts: parts, examples: examples,
                                       annotations: annotations, range: range(first.block), problems: problems)
     }
 

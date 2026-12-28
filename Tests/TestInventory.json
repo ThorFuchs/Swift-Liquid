@@ -662,6 +662,8 @@
     "LiquidTests.TemplateContractTests/openSchemasWarnAndUnknownTypesAreReportedOnce()": null,
     "LiquidTests.TemplateContractTests/loopsOverScalarsAreMisuse()": null,
     "LiquidTests.TemplateContractTests/renderCallsAreCheckedAgainstThePartialContract()": null,
+    "LiquidTests.TemplateContractTests/layoutAndEmbedCallsAreCheckedLikeRender()": null,
+    "LiquidTests.TemplateContractTests/partsAreDeclaredInTheContract()": null,
     "LiquidTests.TemplateContractTests/schemaExport()": null,
     "LiquidTests.CLIContractTests/parsesCheckAndInspectContract()": null,
     "LiquidTests.CLIContractTests/readsTheConfigurationRelativeToItsFile()": null,
@@ -681,7 +683,8 @@
     "LiquidTests.IssueProjectionTests/foreignAndCancelledErrorsAreNotIssues()": null,
     "LiquidTests.ContractDiagnosticCodeTests/everyRuleHasItsOwnCode()": null,
     "LiquidTests.ContractDiagnosticCodeTests/findingBecomesAnInspectionIssueWithItsExactRange()": null,
-    "LiquidTests.ContractDiagnosticCodeTests/findingWithoutRangeOrCodeKeepsNothingInvented()": null
+    "LiquidTests.ContractDiagnosticCodeTests/findingWithoutRangeOrCodeKeepsNothingInvented()": null,
+    "LiquidTests.TemplateContractTests/layoutAndEmbedCallsJoinPartialCallsInSourceOrder()": null
   },
   "quotedReviewedFunctions": [
     "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()",

@@ -95,8 +95,11 @@ binding that names the iterated expression) or `.loopObject` (`forloop`,
 
 `bindings` lists `assign`, `capture`, loop and counter bindings in source order,
 with their value source, filter chain, the paths they read and `valueRead`, an
-index into `reads`. `partialCalls` lists `render` and `include` calls with each
-parameter mapped to its value source and filter chain.
+index into `reads`. `partialCalls` lists `render`, `include`, `layout` and `embed`
+calls in source order, with each parameter mapped to its value source and filter
+chain; `layout` and `embed` calls (layouts profile) also name the blocks they fill in
+`filledSlots`. In 4.3 layout and embed calls had their own list, `layoutCalls`; since
+5.0 it is a deprecated view of `partialCalls`.
 
 Source ranges are recorded by the parser. Content the parser discards, such as an
 `elsif` after `else` or text before the first `when`, claims no range. When a read

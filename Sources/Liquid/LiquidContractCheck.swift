@@ -64,6 +64,12 @@ public struct LiquidContractFinding: Sendable, Equatable {
         public static let unknownField = Rule(rawValue: "contract.unknown_field")
         /// A use that does not fit the declared type, such as a loop over a string.
         public static let typeMisuse = Rule(rawValue: "contract.type_misuse")
+        /// A `layout` or `embed` call fills a block that the called template does not declare with `@slot`.
+        public static let unknownSlot = Rule(rawValue: "contract.unknown_slot")
+        /// A `part` tag names a part that the template's `@part` lines do not declare.
+        public static let undeclaredPart = Rule(rawValue: "contract.undeclared_part")
+        /// A declared `@part` that the template never produces.
+        public static let unusedPart = Rule(rawValue: "contract.unused_part")
     }
 
     /// How serious a finding is.
@@ -114,6 +120,9 @@ extension LiquidContractFinding.Rule {
         case .undeclaredInput: .contractUndeclaredInput
         case .unknownField: .contractUnknownField
         case .typeMisuse: .contractTypeMisuse
+        case .unknownSlot: .contractUnknownSlot
+        case .undeclaredPart: .contractUndeclaredPart
+        case .unusedPart: .contractUnusedPart
         default: nil
         }
     }
@@ -154,6 +163,7 @@ extension LiquidEngine {
         let reads = try inspectFieldReads(template)
         let contract = ContractReader.read(template.source, sourceID: .root)
         var checker = ContractChecker(contract: contract, reads: reads, environment: environment, source: Array(template.source.utf8))
+        checker.partTags = try ContractChecker.partTags(in: template.ast, limits: limits)
         try checker.run()
         return checker.findings
             .map { environment.strict && $0.severity == .warning
@@ -177,6 +187,9 @@ internal struct ContractChecker {
     /// Named-type schemas compiled once per check by Swift-JSON's JSON Schema compiler.
     private let compiled: [String: CompiledJSONSchema]
     private let invalidSchemas: Set<String>
+    /// `part` tags of the template: literal names with their tag bytes, and
+    /// whether any name is computed.
+    var partTags: (literal: [(name: String, range: Range<Int>?)], dynamic: Bool) = ([], false)
 
     init(contract: LiquidTemplateContract?, reads: LiquidFieldReadInspection, environment: LiquidContractEnvironment,
          source: [UInt8]) {
@@ -241,8 +254,46 @@ internal struct ContractChecker {
                 }
             }
             try checkReads(contract)
+            checkParts(contract)
         }
         try checkCalls()
+        try checkLayoutCalls()
+    }
+
+    // MARK: Parts
+
+    static func partTags(in ast: ASTNode, limits: LiquidLimits) throws
+        -> (literal: [(name: String, range: Range<Int>?)], dynamic: Bool) {
+        var literal: [(name: String, range: Range<Int>?)] = [], dynamic = false
+        var stack = [(ast, 0)]
+        while let (node, depth) = stack.popLast() {
+            try Task.checkCancellation()
+            guard depth < limits.nestingDepth else { throw LiquidError.limitExceeded("nestingDepth") }
+            if case .customTag(let tag) = node, tag.definition.builtin == .part, let name = tag.arguments.first {
+                if case .literal(.string(let value)) = name { literal.append((value.string, tag.location?.span.range)) }
+                else { dynamic = true }
+            }
+            for child in node.children.reversed() { stack.append((child, depth + 1)) }
+        }
+        return (literal, dynamic)
+    }
+
+    /// Checked only when the contract declares parts. A declared part counts as
+    /// unused only when the template could not produce it elsewhere: no computed
+    /// part names and no partial, layout or embed calls.
+    private mutating func checkParts(_ contract: LiquidTemplateContract) {
+        guard !contract.parts.isEmpty else { return }
+        let declared = Set(contract.parts.map(\.name))
+        var reported: Set<String> = []
+        for tag in partTags.literal where !declared.contains(tag.name) && reported.insert(tag.name).inserted {
+            report(.undeclaredPart, .warning, "Part '\(tag.name)' is not declared with @part.",
+                   tag.range.map { LiquidSourceRange(template: .root, utf8: $0) })
+        }
+        guard !partTags.dynamic, inspection.partialCalls.isEmpty else { return }
+        let produced = Set(partTags.literal.map(\.name))
+        for part in contract.parts where !produced.contains(part.name) {
+            report(.unusedPart, .warning, "Part '\(part.name)' is declared but never produced.", part.range)
+        }
     }
 
     // MARK: Types
@@ -375,43 +426,71 @@ internal struct ContractChecker {
             var passed: [(argument: LiquidPartialArgument, each: Bool)] = call.arguments.map { ($0, false) }
             if let with = call.with { passed.append((with, false)) }
             if let each = call.for { passed.append((each, true)) }
-            for repeated in repeatedNames(in: call.range) {
-                report(.duplicateArgument, .error, "Argument '\(repeated)' is passed to '\(name)' more than once.", call.range)
-            }
-            var seen: Set<String> = []
-            for (argument, each) in passed {
-                guard seen.insert(argument.name).inserted else { continue }
-                guard let parameter = callee.parameter(named: argument.name) else {
-                    report(.unrecognizedArgument, .error, "'\(name)' declares no parameter '\(argument.name)'.", call.range)
-                    continue
-                }
-                guard let expected = parameter.type else { continue }
-                var actual: ContractShape
-                switch argument.value {
-                case .literal(let value):
-                    guard argument.filters.isEmpty else { continue }
-                    if !each, validate(value, against: expected) == false {
-                        report(.argumentType, .error,
-                               "Argument '\(argument.name)' of '\(name)' is not valid for schema '\(expected)'.", call.range)
-                        continue
-                    }
-                    actual = ContractShape.of(value)
-                case .path:
-                    guard argument.filters.isEmpty, let index = argument.valueRead else { continue }
-                    actual = shape(of: inspection.reads[index])
-                case .expression:
-                    continue
-                }
-                if each { actual = actual.element }
-                if !actual.fits(shape(of: expected)) {
-                    report(.argumentType, .error,
-                           "Argument '\(argument.name)' of '\(name)' must be \(expected), not \(actual.summary).", call.range)
-                }
-            }
-            for parameter in callee.parameters where parameter.isRequired && !seen.contains(parameter.name) {
-                report(.missingArgument, .error, "'\(name)' requires the argument '\(parameter.name)'.", call.range)
+            let seen = checkArguments(passed, to: name, contract: callee, range: call.range)
+            reportMissing(callee, of: name, seen: seen, range: call.range)
+        }
+    }
+
+    /// `embed` is isolated like `render`; a layout also sees the page's
+    /// variables, so its required parameters may come from there and are not
+    /// reported as missing.
+    private mutating func checkLayoutCalls() throws {
+        for call in inspection.partialCalls where call.kind == .layout || call.kind == .embed {
+            try Task.checkCancellation()
+            guard case .literal(let name) = call.name, let callee = calleeContract(name) else { continue }
+            let seen = checkArguments(call.arguments.map { ($0, false) }, to: name, contract: callee, range: call.range)
+            if call.kind == .embed { reportMissing(callee, of: name, seen: seen, range: call.range) }
+            guard !callee.slots.isEmpty else { continue }
+            for slot in call.filledSlots where !callee.slots.contains(where: { $0.name == slot }) {
+                report(.unknownSlot, .warning, "'\(name)' declares no slot '\(slot)'.", call.range)
             }
         }
+    }
+
+    private mutating func reportMissing(_ callee: LiquidTemplateContract, of name: String, seen: Set<String>,
+                                        range: LiquidSourceRange?) {
+        for parameter in callee.parameters where parameter.isRequired && !seen.contains(parameter.name) {
+            report(.missingArgument, .error, "'\(name)' requires the argument '\(parameter.name)'.", range)
+        }
+    }
+
+    /// Checks names and types of passed arguments; returns the names passed.
+    private mutating func checkArguments(_ passed: [(argument: LiquidPartialArgument, each: Bool)], to name: String,
+                                         contract callee: LiquidTemplateContract, range: LiquidSourceRange?) -> Set<String> {
+        for repeated in repeatedNames(in: range) {
+            report(.duplicateArgument, .error, "Argument '\(repeated)' is passed to '\(name)' more than once.", range)
+        }
+        var seen: Set<String> = []
+        for (argument, each) in passed {
+            guard seen.insert(argument.name).inserted else { continue }
+            guard let parameter = callee.parameter(named: argument.name) else {
+                report(.unrecognizedArgument, .error, "'\(name)' declares no parameter '\(argument.name)'.", range)
+                continue
+            }
+            guard let expected = parameter.type else { continue }
+            var actual: ContractShape
+            switch argument.value {
+            case .literal(let value):
+                guard argument.filters.isEmpty else { continue }
+                if !each, validate(value, against: expected) == false {
+                    report(.argumentType, .error,
+                           "Argument '\(argument.name)' of '\(name)' is not valid for schema '\(expected)'.", range)
+                    continue
+                }
+                actual = ContractShape.of(value)
+            case .path:
+                guard argument.filters.isEmpty, let index = argument.valueRead else { continue }
+                actual = shape(of: inspection.reads[index])
+            case .expression:
+                continue
+            }
+            if each { actual = actual.element }
+            if !actual.fits(shape(of: expected)) {
+                report(.argumentType, .error,
+                       "Argument '\(argument.name)' of '\(name)' must be \(expected), not \(actual.summary).", range)
+            }
+        }
+        return seen
     }
 }
 
