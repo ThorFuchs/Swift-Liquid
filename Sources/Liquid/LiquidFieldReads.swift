@@ -198,7 +198,9 @@ public struct LiquidPartialCall: Sendable, Equatable {
 
 /// One `layout` or `embed` call of the `layouts` profile.
 public struct LiquidLayoutCall: Sendable, Equatable {
-    /// The tag that calls the template.
+    /// The tag that calls the template. New kinds may follow in a minor release,
+    /// so a `switch` over it needs `@unknown default:`.
+    @nonexhaustive
     public enum Kind: Sendable, Hashable {
         /// `layout`: the layout also sees the page's variables.
         case layout
