@@ -668,7 +668,13 @@
     "LiquidTests.CLIContractTests/readsTheConfigurationRelativeToItsFile()": null,
     "LiquidTests.CLIContractTests/findingsUseCompilerStyleLocations()": null,
     "LiquidTests.TemplateContractTests/namedSchemasValidateDefaultsAndLiteralArguments()": null,
-    "LiquidTests.TemplateContractTests/invalidSchemasAreReported()": null
+    "LiquidTests.TemplateContractTests/invalidSchemasAreReported()": null,
+    "LiquidTests.IssueProjectionTests/reportFailureKeepsItsIssue()": null,
+    "LiquidTests.IssueProjectionTests/legacyErrorCasesMapToTheirCodes()": null,
+    "LiquidTests.IssueProjectionTests/locatedRenderFailureKeepsLineAndPartial()": null,
+    "LiquidTests.IssueProjectionTests/jsonInputErrorCarriesItsPointer()": null,
+    "LiquidTests.IssueProjectionTests/callbackAndSystemFailuresMap()": null,
+    "LiquidTests.IssueProjectionTests/foreignAndCancelledErrorsAreNotIssues()": null
   },
   "quotedReviewedFunctions": [
     "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()",

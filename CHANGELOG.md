@@ -9,6 +9,16 @@
   The macros need the `Macros` package trait, which is off by default: without it,
   swift-syntax is neither resolved nor built. See [Extension macros](Documentation/Macros.md).
 
+- Preparing for 5.0 (additive): `Error.liquidIssue` reads every Liquid error type
+  as one `LiquidIssue`, which gains `jsonPointer` and `bytesWritten`. The open public
+  enums (`LiquidError`, `LiquidSystemError`, `LiquidDiagnosticCode`, `LiquidSyntaxMode`,
+  `LiquidOperationPhase`, `LiquidResource`, `LiquidSourceID`, `LiquidSourceExtent`,
+  `LiquidComposition`, `LiquidExecutionPolicy`) are marked `@nonexhaustive(warn)`
+  (SE-0487): an exhaustive `switch` in a client package now warns; add
+  `@unknown default:`. Builds that treat warnings as errors see this as an error.
+  A new CI lane compares the public API with 4.2.0. See
+  [Migrating to 5.0](Documentation/Migrating-to-5.0.md).
+
 - Report rendering for closed system templates (#129, additive):
   `LiquidEngine.renderReport(_:environment:registry:options:)` and its `into:` sink
   variant render a `closedSystemV1` template with a resident environment and an exact
