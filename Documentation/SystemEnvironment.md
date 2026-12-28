@@ -11,7 +11,10 @@ parse the root with the extension profile, and render it with an exact
 `LiquidTemplateRegistry`. Raw registry entries use the root's syntax and
 extension profiles; parsed entries must already match both profiles. Admission
 checks the complete registry before evaluation. Dependency inspection has a
-matching profile-aware overload.
+matching profile-aware overload. From 4.3,
+`renderReport(_:environment:registry:options:)` renders the same way with a report:
+diagnostics, metrics, output origins, read sets, parts and output sinks (see
+[Report rendering](ReportRendering.md#closed-system-templates)).
 
 Ordinary selection retains a selected child's own decoration. `.$value`
 recursively projects the ordinary value and strips all decorations. Custom
