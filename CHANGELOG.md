@@ -11,7 +11,7 @@
 
 - Downstream check (CI only): the known consumers are pinned at their current heads, and
   the second Swift-Liquid-Vapor line (`vapor4`) and Swift-Diagram-Engine join the matrix
-  (the job installs `libharfbuzz-dev` for the latter).
+  (the job installs `pkg-config`, `libharfbuzz-dev` and `libfreetype-dev` for the latter).
   Each pin keeps the commit it replaced; `check_downstream.py <name> --previous` reproduces
   an earlier run, and every receipt records the branch, commit and pin it checked.
 

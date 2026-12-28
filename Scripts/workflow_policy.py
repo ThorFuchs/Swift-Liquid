@@ -102,8 +102,8 @@ LINUX_TOOLS = '''apt-get update
 apt-get install --yes --no-install-recommends python3 ruby
 git config --global --add safe.directory "$GITHUB_WORKSPACE"
 '''
-# Swift-Diagram-Engine shapes text with the system HarfBuzz.
-DOWNSTREAM_TOOLS = LINUX_TOOLS.replace('python3 ruby', 'python3 ruby libharfbuzz-dev')
+# Swift-Diagram-Engine shapes text with the system HarfBuzz and FreeType.
+DOWNSTREAM_TOOLS = LINUX_TOOLS.replace('python3 ruby', 'python3 ruby pkg-config libharfbuzz-dev libfreetype-dev')
 REFERENCE_PREPARATION = '''gem install date --version 3.5.1 --no-document
 gem install time --version 0.4.2 --no-document
 git init "$LIQUID_REFERENCE_PATH"

@@ -50,7 +50,7 @@ jobs:
       - name: Install Linux qualification tools
         run: |
           apt-get update
-          apt-get install --yes --no-install-recommends python3 ruby libharfbuzz-dev
+          apt-get install --yes --no-install-recommends python3 ruby pkg-config libharfbuzz-dev libfreetype-dev
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Build and test the downstream package
         run: python3 -B Scripts/check_downstream.py '${{ matrix.package }}'
