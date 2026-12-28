@@ -209,7 +209,7 @@ if case .object(let context) = value {
     let engine = try LiquidEngine(filters: [
         LiquidFilter("greet") { value, _, _ in
             guard case .string(let name) = value else {
-                throw LiquidFilterFailure("Expected a name")
+                throw LiquidCallbackFailure("Expected a name")
             }
             return .string("Hello, " + name)
         }

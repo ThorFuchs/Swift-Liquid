@@ -51,7 +51,7 @@ private actor APII01Trace {
     }
 
     @Test func recoverableFilterCarriesOrigin() async throws {
-        let engine = try LiquidEngine(filters: [LiquidFilter("deny") { _, _, _ in throw LiquidFilterFailure("witness") }])
+        let engine = try LiquidEngine(filters: [LiquidFilter("deny") { _, _, _ in throw LiquidCallbackFailure("witness") }])
         let root = try LiquidTemplate("A{{ 'x' | deny }}B")
         let report = try await engine.renderReport(root, options: .init(policy: .recover, collectMetrics: true))
         #expect(report.hasErrors)
@@ -157,7 +157,7 @@ extension APII01ReportTests {
 
     @Test func hostRecoverableAndForeignErrorsRemainDistinct() async throws {
         let root = try LiquidTemplate("{{ object.value }}")
-        let recoverable = LiquidHostObject("object", properties: [LiquidHostProperty("value") { throw LiquidHostFailure("host failure") }])
+        let recoverable = LiquidHostObject("object", properties: [LiquidHostProperty("value") { throw LiquidCallbackFailure("host failure") }])
         let recovered = try await LiquidEngine().renderReport(root, options: .init(hostObjects: [recoverable], policy: .recover))
         #expect(recovered.diagnostics.first?.code == .recoverableHost)
         #expect(recovered.output.contains("host failure"))
@@ -250,7 +250,7 @@ extension APII01ReportTests {
     }
 
     @Test func recoveredIssueDoesNotInventSourceBytes() async throws {
-        let engine = try LiquidEngine(filters: [LiquidFilter("deny") { _, _, _ in throw LiquidFilterFailure("witness") }])
+        let engine = try LiquidEngine(filters: [LiquidFilter("deny") { _, _, _ in throw LiquidCallbackFailure("witness") }])
         let root = try LiquidTemplate("A{{ 'x' | deny }}B")
         let report = try await engine.renderReport(root, options: .init(policy: .recover))
         let issue = try #require(report.diagnostics.first)
@@ -265,17 +265,18 @@ extension APII01ReportTests {
 }
 
 extension APII01ReportTests {
-    @Test func recoverableTypesRemainBoundToTheirOwnCallbackKind() async throws {
-        let filterEngine = try LiquidEngine(filters: [LiquidFilter("foreign") { _, _, _ in throw LiquidHostFailure("filter foreign") }])
+    @Test func oneCallbackFailureRecoversInFiltersAndHosts() async throws {
+        // 5.0 (#99): filters and hosts share LiquidCallbackFailure, so both recover it.
+        let filterEngine = try LiquidEngine(filters: [LiquidFilter("foreign") { _, _, _ in throw LiquidCallbackFailure("filter foreign") }])
         let filterRoot = try LiquidTemplate("{{ 'x' | foreign }}")
-        do { _ = try await filterEngine.renderReport(filterRoot, options: .init(policy: .recover)); Issue.record("Expected foreign host error") }
-        catch let failure as LiquidHostFailure { #expect(failure.message == "filter foreign") }
-        catch { Issue.record("Unexpected filter error: \(error)") }
+        let filterReport = try await filterEngine.renderReport(filterRoot, options: .init(policy: .recover))
+        #expect(filterReport.diagnostics.map(\.message) == ["Filter 'foreign' failed: filter foreign"])
+        #expect(filterReport.diagnostics.first?.code == .recoverableHost)
 
         let hostRoot = try LiquidTemplate("{{ object.value }}")
-        let host = LiquidHostObject("object", properties: [LiquidHostProperty("value") { throw LiquidFilterFailure("host foreign") }])
-        do { _ = try await LiquidEngine().renderReport(hostRoot, options: .init(hostObjects: [host], policy: .recover)); Issue.record("Expected foreign filter error") }
-        catch let failure as LiquidFilterFailure { #expect(failure.message == "host foreign") }
-        catch { Issue.record("Unexpected host error: \(error)") }
+        let host = LiquidHostObject("object", properties: [LiquidHostProperty("value") { throw LiquidCallbackFailure("host foreign") }])
+        let hostReport = try await LiquidEngine().renderReport(hostRoot, options: .init(hostObjects: [host], policy: .recover))
+        #expect(hostReport.diagnostics.map(\.message) == ["host foreign"])
+        #expect(hostReport.diagnostics.first?.code == .recoverableHost)
     }
 }

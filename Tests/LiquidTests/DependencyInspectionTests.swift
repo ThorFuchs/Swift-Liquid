@@ -61,7 +61,7 @@ struct DependencyInspectionTests {
     @Test func retainedSyntaxFindingsWithoutEvaluation() throws {
         let engine = try LiquidEngine(filters: [LiquidFilter("explode") { _, _, _ in
             Issue.record("Dependency inspection invoked a callback")
-            throw LiquidFilterFailure("must not execute")
+            throw LiquidCallbackFailure("must not execute")
         }], strictFilters: true)
         let root = "{% if false %}{% include 'missing' %}{% endif %}{% include selected %}{% raw %}{% include 'ignored' %}{% endraw %}{% comment %}{% include 'hidden' %}{% endcomment %}{% capture local %}{% for item in items %}{% render 'card' %}{% endfor %}{% endcapture %}{{ value | explode | unknown }}"
         let result = try engine.inspectDependencies(template: root, templates: ["card": "{% liquid\ninclude chosen\ninclude 'nested'\n%}"])

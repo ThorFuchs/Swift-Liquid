@@ -42,7 +42,7 @@ public struct LiquidError: Error, Sendable, Equatable, CustomStringConvertible {
 
     // Only Swift-Liquid creates errors with a source, resource, JSON Pointer or byte
     // count, so these fields are never guessed by a callback. Hosts throw the
-    // constructors below, ``LiquidFilterFailure`` or ``LiquidHostFailure``.
+    // constructors below or ``LiquidCallbackFailure``.
     package init(code: LiquidDiagnosticCode, phase: LiquidOperationPhase, message: String,
                  source: LiquidSourceLocation? = nil, resource: LiquidResource? = nil,
                  jsonPointer: String? = nil, jsonByteOffset: Int? = nil,

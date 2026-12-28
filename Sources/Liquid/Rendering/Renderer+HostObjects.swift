@@ -91,7 +91,7 @@ extension Renderer {
         do { result = try await found.body() } // sync: do { result = try synchronousPathReachedSuspension(found) }
         catch {
             try Task.checkCancellation()
-            if let failure = error as? LiquidHostFailure {
+            if let failure = error as? LiquidCallbackFailure {
                 try budget.output(failure.message)
                 if reportMode { throw RenderError.reportHostFailure(failure.message) }
                 throw RenderError.custom(failure.message)
@@ -188,7 +188,7 @@ extension Renderer {
             else { return .null }
         } catch {
             try Task.checkCancellation()
-            if let failure = error as? LiquidHostFailure {
+            if let failure = error as? LiquidCallbackFailure {
                 try budget.output(failure.message)
                 if reportMode { throw RenderError.reportHostFailure(failure.message) }
                 throw RenderError.custom(failure.message)
@@ -217,7 +217,7 @@ extension Renderer {
         do { result = try await indexer.body(key) } // sync: do { result = try synchronousPathReachedSuspension(indexer, key) }
         catch {
             try Task.checkCancellation()
-            if let failure = error as? LiquidHostFailure {
+            if let failure = error as? LiquidCallbackFailure {
                 try budget.output(failure.message)
                 if reportMode { throw RenderError.reportHostFailure(failure.message) }
                 throw RenderError.custom(failure.message)
@@ -253,7 +253,7 @@ extension Renderer {
         do { result = try synchronousPathReachedSuspension(found) }
         catch {
             try Task.checkCancellation()
-            if let failure = error as? LiquidHostFailure {
+            if let failure = error as? LiquidCallbackFailure {
                 try budget.output(failure.message)
                 if reportMode { throw RenderError.reportHostFailure(failure.message) }
                 throw RenderError.custom(failure.message)
@@ -306,7 +306,7 @@ extension Renderer {
             else { return .null }
         } catch {
             try Task.checkCancellation()
-            if let failure = error as? LiquidHostFailure {
+            if let failure = error as? LiquidCallbackFailure {
                 try budget.output(failure.message)
                 if reportMode { throw RenderError.reportHostFailure(failure.message) }
                 throw RenderError.custom(failure.message)
@@ -335,7 +335,7 @@ extension Renderer {
         do { result = try synchronousPathReachedSuspension(indexer, key) }
         catch {
             try Task.checkCancellation()
-            if let failure = error as? LiquidHostFailure {
+            if let failure = error as? LiquidCallbackFailure {
                 try budget.output(failure.message)
                 if reportMode { throw RenderError.reportHostFailure(failure.message) }
                 throw RenderError.custom(failure.message)

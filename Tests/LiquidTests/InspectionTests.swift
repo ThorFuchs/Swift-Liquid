@@ -57,7 +57,7 @@ struct InspectionTests {
     @Test func inspectionDoesNotEvaluateCallbacksOrLoadPartials() throws {
         let engine = try LiquidEngine(filters: [LiquidFilter("explode") { _, _, _ in
             Issue.record("Inspection invoked a host callback")
-            throw LiquidFilterFailure("Must remain unevaluated")
+            throw LiquidCallbackFailure("Must remain unevaluated")
         }], strictFilters: true)
         let source = "{{ input | explode | unknown }}{% include missing %}{% render 'absent' %}"
         let result = try engine.inspect(template: source)

@@ -84,7 +84,7 @@ struct MetricsTests {
 
     @Test(arguments: [LiquidSyntaxMode.lax, .strict, .strict2])
     func recoveryRemainsExplicit(mode: LiquidSyntaxMode) async throws {
-        let engine = try LiquidEngine(filters: [LiquidFilter("fail") { _, _, _ in throw LiquidFilterFailure("bad input") }])
+        let engine = try LiquidEngine(filters: [LiquidFilter("fail") { _, _, _ in throw LiquidCallbackFailure("bad input") }])
         let source = "A{% assign x = '' | fail %}{% render 'card' %}B"
         let partials = ["card": "{{ '' | fail }}"]
         let ordinary = try await engine.renderWithDiagnostics(template: source, templates: partials, syntaxMode: mode)
@@ -157,7 +157,7 @@ struct MetricsTests {
     func cancellationSurvivesSuspendingHostCode(recovering: Bool) async throws {
         let gate = TestSuspensionGate()
         let engine = try LiquidEngine(filters: [LiquidFilter("wait") { _, _, _ in
-            await gate.enter(); throw LiquidFilterFailure("must not recover cancellation")
+            await gate.enter(); throw LiquidCallbackFailure("must not recover cancellation")
         }])
         let parsed = try LiquidTemplate("{{ '' | wait }}")
         let task = Task {

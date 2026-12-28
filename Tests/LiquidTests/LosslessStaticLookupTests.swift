@@ -121,7 +121,7 @@ struct LosslessStaticLookupTests {
         })
         let error = LiquidHostObject("failure", indexer: LiquidHostIndexer { key in
             await calls.hit(key == .string("") ? "failure.empty" : "unexpected")
-            throw LiquidHostFailure("empty key failed")
+            throw LiquidCallbackFailure("empty key failed")
         })
         let boxed = LiquidHostObject("boxed", stringValue: "box")
         let engine = LiquidEngine()

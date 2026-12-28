@@ -5,7 +5,7 @@ extension Error {
     ///
     /// Since 5.0 every known Liquid failure is a ``LiquidError``, whose
     /// ``LiquidError/issue`` gives the same view. This property also reads the
-    /// recoverable ``LiquidFilterFailure`` and ``LiquidHostFailure``, registry
+    /// recoverable ``LiquidCallbackFailure``, registry
     /// and system admission errors, and works the same on 4.3.
     ///
     /// `nil` for cancellation and for errors that Liquid does not define.
@@ -27,10 +27,7 @@ internal func liquidIssueProjection(_ error: any Error) -> LiquidIssue? {
         }
         return LiquidIssue(code: .runtime, phase: .rendering, message: diagnostic.message,
                            source: source, resource: nil)
-    case let failure as LiquidFilterFailure:
-        return LiquidIssue(code: .recoverableHost, phase: .rendering, message: failure.message,
-                           source: nil, resource: nil)
-    case let failure as LiquidHostFailure:
+    case let failure as LiquidCallbackFailure:
         return LiquidIssue(code: .recoverableHost, phase: .rendering, message: failure.message,
                            source: nil, resource: nil)
     case is LiquidSystemDescriptor.AdmissionError, is LiquidSystemPolicyIdentity.AdmissionError,

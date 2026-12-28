@@ -70,7 +70,7 @@ upcoming feature. See "Callback isolation (5.0)" in [CustomFilters.md](CustomFil
 
 Values are never coerced, as with `LiquidFilterArguments`. A value of another type, a
 missing required argument, an extra positional argument or an unknown named argument
-throws `LiquidFilterFailure`, which diagnostic rendering recovers like any filter failure.
+throws `LiquidCallbackFailure`, which diagnostic rendering recovers like any filter failure.
 
 | Attribute argument | Effect |
 | --- | --- |

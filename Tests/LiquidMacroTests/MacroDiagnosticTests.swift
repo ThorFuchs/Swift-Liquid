@@ -46,12 +46,12 @@ struct MacroDiagnosticTests {
                     try arguments.rejectExtraPositional(beyond: 0)
                     try arguments.rejectUnknownNamed(["times"])
                     guard let __liquid0 = input.stringValue else {
-                        throw LiquidFilterFailure("input must be a string")
+                        throw LiquidCallbackFailure("input must be a string")
                     }
                     let __liquid1: Int64
                     if let __value = arguments.value(named: "times") {
                         guard let __typed = __value.int64Value else {
-                            throw LiquidFilterFailure("argument 'times' must be an integer")
+                            throw LiquidCallbackFailure("argument 'times' must be an integer")
                         };
                         __liquid1 = __typed
                     } else {

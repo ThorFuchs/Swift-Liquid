@@ -34,10 +34,10 @@ struct FilterArgumentAccessorTests {
         #expect(try arguments.bool(3))
         #expect(try arguments.string(4, default: "d") == "d")
         #expect(arguments.value(9) == nil)
-        #expect(throws: LiquidFilterFailure("argument 2 must be a string, got an integer")) { try arguments.string(1) }
-        #expect(throws: LiquidFilterFailure("argument 5 is missing; expected an integer")) { try arguments.int(4) }
-        #expect(throws: LiquidFilterFailure("argument 1 must be an integer, got a string")) { try arguments.int(0, default: 1) }
-        #expect(throws: LiquidFilterFailure("argument 3 must be an integer, got a number")) { try arguments.int(2) }
+        #expect(throws: LiquidCallbackFailure("argument 2 must be a string, got an integer")) { try arguments.string(1) }
+        #expect(throws: LiquidCallbackFailure("argument 5 is missing; expected an integer")) { try arguments.int(4) }
+        #expect(throws: LiquidCallbackFailure("argument 1 must be an integer, got a string")) { try arguments.int(0, default: 1) }
+        #expect(throws: LiquidCallbackFailure("argument 3 must be an integer, got a number")) { try arguments.int(2) }
     }
 
     @Test("Named accessors use defaults and reject other types")
@@ -45,12 +45,12 @@ struct FilterArgumentAccessorTests {
         let arguments = LiquidFilterArguments(named: ["limit": 5, "label": .null])
         #expect(try arguments.int(named: "limit", default: 10) == 5)
         #expect(try arguments.int(named: "offset", default: 0) == 0)
-        #expect(throws: LiquidFilterFailure("argument 'label' must be a string, got nil")) {
+        #expect(throws: LiquidCallbackFailure("argument 'label' must be a string, got nil")) {
             try arguments.string(named: "label", default: "")
         }
-        #expect(throws: LiquidFilterFailure("unknown named argument 'label'")) { try arguments.rejectUnknownNamed(["limit"]) }
+        #expect(throws: LiquidCallbackFailure("unknown named argument 'label'")) { try arguments.rejectUnknownNamed(["limit"]) }
         try arguments.rejectUnknownNamed(["limit", "label"])
-        #expect(throws: LiquidFilterFailure("expected at most 0 positional arguments, got 1")) {
+        #expect(throws: LiquidCallbackFailure("expected at most 0 positional arguments, got 1")) {
             try LiquidFilterArguments(["a"]).rejectExtraPositional(beyond: 0)
         }
     }

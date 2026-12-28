@@ -16,7 +16,7 @@ struct MetricsConsumer {
         let metrics = checked(try measured.metrics ?? { preconditionFailure("Expected metrics") }())
         precondition(metrics.parseDuration == nil && metrics.totalDuration > .zero)
         precondition(metrics.outputBytes == 7 && metrics.loopIterations == 2 && metrics.admittedValues == 1)
-        let host = try LiquidEngine(filters: [LiquidFilter("fail") { _, _, _ in throw LiquidFilterFailure("expected") }])
+        let host = try LiquidEngine(filters: [LiquidFilter("fail") { _, _, _ in throw LiquidCallbackFailure("expected") }])
         let parsedFailure = try LiquidTemplate("{% assign x = '' | fail %}")
         let recovered = try await host.renderReport(parsedFailure,
             options: LiquidReportOptions(policy: .recover, collectMetrics: true))

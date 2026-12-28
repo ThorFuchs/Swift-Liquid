@@ -2,6 +2,11 @@
 
 ## Unreleased (5.0)
 
+- Breaking (#99, step 3): filters, tags and host callbacks report a recoverable failure
+  with one type, `LiquidCallbackFailure`. `LiquidFilterFailure` and `LiquidHostFailure`
+  remain as deprecated aliases. A callback failure now recovers in every callback kind;
+  in 4.x a host failure thrown from a filter (or the reverse) propagated unchanged.
+
 - Breaking (#99, step 2): every known Liquid failure is a `LiquidError`. The report API
   throws `LiquidError` (`LiquidOperationFailure` remains as a deprecated alias).
   `LiquidJSONError` becomes code `invalidJSON` with `jsonPointer`, `jsonByteOffset`,
