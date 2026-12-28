@@ -81,6 +81,29 @@
   A new CI lane compares the public API with 4.2.0. See
   [Migrating to 5.0](Documentation/Migrating-to-5.0.md).
 
+- Report rendering for closed system templates (#129, additive):
+  `LiquidEngine.renderReport(_:environment:registry:options:)` and its `into:` sink
+  variant render a `closedSystemV1` template with a resident environment and an exact
+  registry, with the report options of the other routes: diagnostics and recovery,
+  metrics, output origins, read sets, parts and output sinks. The registry is the
+  composition; other compositions and host objects are refused. See
+  [Report rendering](Documentation/ReportRendering.md#closed-system-templates).
+
+- Fixed: with an exact registry composition, read sets and output origins lost the
+  paths of `render` and `include` arguments, so reads inside such partials were
+  missing and their output reported an unknown origin. The other compositions were
+  not affected.
+
+## [4.2.1](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.2.1) — 2026-12-27
+
+- Fix output origins with the `layouts` profile (#142): a page with `{% layout %}`, an
+  `{% embed %}` call and `{{ block.super }}` each collapsed to one segment of unknown
+  origin. Segments now point to the layout, page or embed template they come from,
+  layout and embed arguments keep their value origins, and each segment carries the
+  call site. `LiquidReadSet.layouts` now lists the layouts a render used. Output is
+  unchanged. Released without controlled timing runs; see the
+  [4.2.1 release notes](Documentation/Releases/4.2.1.md).
+
 ## [4.2.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.2.0) — 2026-12-27
 
 - Structured rendering with parts (ADR 0006, #104, additive): the opt-in profile

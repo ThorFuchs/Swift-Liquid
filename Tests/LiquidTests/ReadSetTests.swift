@@ -63,6 +63,32 @@ struct ReadSetTests {
         #expect(set.values.isEmpty && set.partials.isEmpty)
     }
 
+    @Test(arguments: [LiquidSyntaxMode.lax, .strict2])
+    func exactRegistryPartialArgumentsKeepTheirPaths(mode: LiquidSyntaxMode) async throws {
+        // Exact registries bind partial arguments before loading the partial.
+        let source = "{% for post in collections.posts %}{% render 'card', post: post %}{% endfor %}{% include 'head', title: page.title %}"
+        let partials = ["card": "[{{ post.title }}]", "head": "<{{ title }}>"]
+        let template = try LiquidTemplate(source, syntaxMode: mode)
+        let registry = try LiquidTemplateRegistry(partials.map { .init($0.key, .raw($0.value)) })
+        let exact = try await LiquidEngine().renderReport(template, context: site, options: .init(
+            composition: .exactRegistry(registry, syntaxMode: mode),
+            recordOrigins: LiquidOriginRecording(), recordReads: LiquidReadRecording()))
+        let lazy = try await LiquidEngine().renderReport(template, context: site, options: .init(
+            composition: .lazySources(partials, resolver: nil), recordReads: LiquidReadRecording()))
+        #expect(exact.output == "[A][B]<Home>")
+        #expect(exact.reads?.values == [p("collections", .key("posts"), .index(0), .key("title")),
+                                        p("collections", .key("posts"), .index(1), .key("title")),
+                                        p("page", .key("title"))])
+        #expect(exact.reads?.values == lazy.reads?.values)
+        let named = exact.origins?.segments.compactMap { segment -> LiquidFieldPath? in
+            if case .value(let path) = segment.inputs { return path }
+            return nil
+        }
+        #expect(named == [p("collections", .key("posts"), .index(0), .key("title")),
+                          p("collections", .key("posts"), .index(1), .key("title")),
+                          p("page", .key("title"))])
+    }
+
     @Test func referenceTimeAndOpaqueFiltersAreFlagged() async throws {
         let shout = LiquidFilter("shout") { input, _, _ in input }
         let declared = LiquidFilter("same", origin: .passthrough) { input, _, _ in input }
