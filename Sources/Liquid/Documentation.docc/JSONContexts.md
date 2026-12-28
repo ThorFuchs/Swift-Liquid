@@ -22,7 +22,7 @@ let page = try await LiquidEngine().render(template: source, context: context)
 `LiquidValue(parsing:limits:numbers:)` accepts a `String` or any collection of UTF-8
 bytes. It keeps member order and rejects duplicate keys, trailing data and documents
 beyond the Swift-JSON limits you pass (`.balanced` by default). A failure is a
-``LiquidJSONError`` with the byte offset, line and column, or the JSON Pointer of a
+``LiquidError`` with code ``LiquidDiagnosticCode/invalidJSON`` and the byte offset, line and column, or the JSON Pointer of a
 rejected number.
 
 ## From Swift-JSON values
@@ -80,5 +80,4 @@ See <doc:CommandLine>.
 ## See also
 
 - <doc:ValuesAndJSON>
-- ``LiquidJSONError``
 - ``LiquidJSONNumberPolicy``

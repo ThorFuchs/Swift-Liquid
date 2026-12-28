@@ -6,8 +6,8 @@ import Testing
 
 @Suite("WP2 JSON bridge and number rule")
 struct JSONBridgeTests {
-    private func rejection(_ text: String, numbers: LiquidJSONNumberPolicy = .standard) -> LiquidJSONError? {
-        #expect(throws: LiquidJSONError.self) { try LiquidValue(parsing: text, numbers: numbers) }
+    private func rejection(_ text: String, numbers: LiquidJSONNumberPolicy = .standard) -> LiquidError? {
+        #expect(throws: LiquidError.self) { try LiquidValue(parsing: text, numbers: numbers) }
     }
 
     @Test func integersMustFitInt64Exactly() throws {
@@ -16,7 +16,7 @@ struct JSONBridgeTests {
         #expect(try LiquidValue(parsing: "-0") == .integer(0))
         for text in ["9223372036854775808", "-9223372036854775809", "12345678901234567890"] {
             let error = rejection(text)
-            #expect(error?.pointer == "")
+            #expect(error?.jsonPointer == "")
             #expect(try LiquidValue(parsing: text, numbers: .nearestDouble) == .number(Double(text)!))
         }
     }
@@ -30,15 +30,15 @@ struct JSONBridgeTests {
         guard case .number(let negativeZero) = try LiquidValue(parsing: "-0.0") else { Issue.record("Expected Double"); return }
         #expect(negativeZero == 0 && negativeZero.sign == .minus)
         for policy in [LiquidJSONNumberPolicy.standard, .nearestDouble] {
-            #expect(rejection("1e309", numbers: policy)?.pointer == "")
-            #expect(rejection("[-1e309]", numbers: policy)?.pointer == "/0")
+            #expect(rejection("1e309", numbers: policy)?.jsonPointer == "")
+            #expect(rejection("[-1e309]", numbers: policy)?.jsonPointer == "/0")
         }
     }
 
     @Test func rejectedNumbersNameAnEscapedJSONPointer() {
         let text = #"{"a":[1,{"b/c":{"~x":[0,123456789012345678901]}}]}"#
         let error = rejection(text)
-        #expect(error?.pointer == "/a/1/b~1c/~0x/1")
+        #expect(error?.jsonPointer == "/a/1/b~1c/~0x/1")
         #expect(error?.description == "JSON at /a/1/b~1c/~0x/1: Number is outside the Liquid integer or finite Double range")
         #expect(throws: Never.self) { try LiquidValue(parsing: text, numbers: .nearestDouble) }
     }
@@ -46,8 +46,8 @@ struct JSONBridgeTests {
     @Test func syntaxErrorsCarryOffsetLineAndColumn() {
         let duplicate = rejection("{\n  \"a\": 1,\n  \"a\": 2\n}")
         #expect(duplicate?.message == "Duplicate object key")
-        #expect(duplicate?.line == 3 && duplicate?.pointer == nil)
-        #expect(duplicate.map { $0.byteOffset > 0 && $0.column != nil } == true)
+        #expect(duplicate?.line == 3 && duplicate?.jsonPointer == nil)
+        #expect(duplicate.map { ($0.jsonByteOffset ?? 0) > 0 && $0.column != nil } == true)
         #expect(rejection("[1] 2")?.message == "Trailing data")
         #expect(rejection("[1,")?.message == "Unexpected end of input")
         let nested = String(repeating: "[", count: 128) + String(repeating: "]", count: 128)
@@ -77,8 +77,8 @@ struct JSONBridgeTests {
 
     @Test func nonFiniteDoublesCannotBecomeJSON() {
         for number in [Double.nan, .infinity, -.infinity] {
-            let error = #expect(throws: LiquidJSONError.self) { try JSON(["a": [1, .number(number)]]) }
-            #expect(error?.pointer == "/a/1")
+            let error = #expect(throws: LiquidError.self) { try JSON(["a": [1, .number(number)]]) }
+            #expect(error?.jsonPointer == "/a/1")
         }
     }
 
@@ -94,8 +94,8 @@ struct JSONBridgeTests {
             return value
         }
         #expect(try LiquidValue(JSON(nested(120))) == nested(120))
-        let error = #expect(throws: LiquidJSONError.self) { try JSON(nested(1_000)) }
-        #expect(error?.message.hasPrefix("Exceeds the JSON limit") == true && error?.pointer?.isEmpty == false)
+        let error = #expect(throws: LiquidError.self) { try JSON(nested(1_000)) }
+        #expect(error?.message.hasPrefix("Exceeds the JSON limit") == true && error?.jsonPointer?.isEmpty == false)
     }
 
     /// Every input the 3.0 reader accepted converts identically, except integers
@@ -119,8 +119,8 @@ struct JSONBridgeTests {
             do {
                 let new = try LiquidValue(parsing: text)
                 #expect(new == old, "\(text.prefix(80))")
-            } catch let error as LiquidJSONError {
-                #expect(error.pointer != nil, "\(text.prefix(80))")
+            } catch let error as LiquidError {
+                #expect(error.jsonPointer != nil, "\(text.prefix(80))")
                 #expect(old != nil && (try? LiquidValue(parsing: text, numbers: .nearestDouble)) == old)
             }
             checked += 1

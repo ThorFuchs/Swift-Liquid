@@ -45,7 +45,7 @@ or `escape_once` when inserting text into HTML.
 - ``LiquidReportOptions``
 - ``LiquidComposition``
 - ``LiquidExecutionPolicy``
-- ``LiquidOperationFailure``
+- ``LiquidError``
 - ``LiquidIssue``
 - ``LiquidDiagnosticCode``
 - ``LiquidOperationPhase``
@@ -97,8 +97,6 @@ or `escape_once` when inserting text into HTML.
 - ``LiquidMemoryTemplateSource``
 - ``LiquidDirectorySource``
 - ``LiquidTemplateCache``
-- ``LiquidTemplateCacheError``
-- ``LiquidTemplateSourceError``
 
 ### Partial dependencies
 
@@ -118,7 +116,6 @@ or `escape_once` when inserting text into HTML.
 
 - ``LiquidValue``
 - ``LiquidObject``
-- ``LiquidJSONError``
 - ``LiquidJSONNumberPolicy``
 - <doc:ValuesAndJSON>
 - <doc:JSONContexts>
@@ -127,5 +124,5 @@ or `escape_once` when inserting text into HTML.
 
 - ``LiquidSyntaxMode``
 - ``LiquidLimits``
-- ``LiquidError``
+- ``LiquidSystemAvailability``
 - <doc:LimitsAndConcurrency>

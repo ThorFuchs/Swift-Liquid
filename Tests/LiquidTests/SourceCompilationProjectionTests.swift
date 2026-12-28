@@ -79,7 +79,7 @@ import Testing
             (CLIParsingFailure(underlying: error, partialName: name), name),
             (LiquidDependencySyntaxFailure(error: error, sourceID: .root), nil),
             (LiquidDependencySyntaxFailure(error: error, sourceID: .partial(name)), name),
-            (LiquidOperationFailure(issue: try #require(
+            (LiquidError(issue: try #require(
                 ReportPartialSyntaxFailure(name: name, error: error).projectedIssue)), name)
         ]
         for (failure, partial) in cases {

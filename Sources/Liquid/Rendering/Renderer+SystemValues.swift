@@ -69,7 +69,7 @@ extension Renderer {
         // System lookups share the invocation's finite context-visit budget.
         try budget.filterValue(depth: 1)
         guard let value = value.systemValue else {
-            throw LiquidSystemError.unavailable(property: property, state: .notAdmitted)
+            throw LiquidError.systemUnavailable(property: property, state: .notAdmitted)
         }
         switch property {
         case .value:
@@ -78,7 +78,7 @@ extension Renderer {
             return try systemOrdinaryRuntime(ordinary)
         case .descriptor:
             guard let descriptor = value.descriptor else {
-                throw LiquidSystemError.unavailable(property: .descriptor, state: .notAdmitted)
+                throw LiquidError.systemUnavailable(property: .descriptor, state: .notAdmitted)
             }
             guard descriptor.entries.count <= budget.remainingValues else { throw LiquidError.limitExceeded("contextValues") }
             var pairs: [(String, RuntimeValue)] = []
@@ -99,17 +99,17 @@ extension Renderer {
         case .plain:
             switch value.plain {
             case .qualified(let text): return .string(text)
-            case .notRequested: throw LiquidSystemError.unavailable(property: property, state: .notRequested)
-            case .unavailable(let reason): throw LiquidSystemError.unavailable(property: property, state: .unavailable(reason))
-            case .optionalFailure(let reason): throw LiquidSystemError.unavailable(property: property, state: .optionalFailure(reason))
+            case .notRequested: throw LiquidError.systemUnavailable(property: property, state: .notRequested)
+            case .unavailable(let reason): throw LiquidError.systemUnavailable(property: property, state: .unavailable(reason))
+            case .optionalFailure(let reason): throw LiquidError.systemUnavailable(property: property, state: .optionalFailure(reason))
             }
         case .htmlText, .html:
             let slot = property == .htmlText ? value.htmlText : value.html
             switch slot {
             case .qualified(let text, _): return .safeHTML(SafeHTML(text))
-            case .notRequested: throw LiquidSystemError.unavailable(property: property, state: .notRequested)
-            case .unavailable(let reason): throw LiquidSystemError.unavailable(property: property, state: .unavailable(reason))
-            case .optionalFailure(let reason): throw LiquidSystemError.unavailable(property: property, state: .optionalFailure(reason))
+            case .notRequested: throw LiquidError.systemUnavailable(property: property, state: .notRequested)
+            case .unavailable(let reason): throw LiquidError.systemUnavailable(property: property, state: .unavailable(reason))
+            case .optionalFailure(let reason): throw LiquidError.systemUnavailable(property: property, state: .optionalFailure(reason))
             }
         }
     }

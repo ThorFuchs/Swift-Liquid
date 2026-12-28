@@ -29,5 +29,5 @@ For new integrations needing stable issue codes, phases, optional source/resourc
 identity and a single explicit composition policy, see <doc:ReportRendering>.
 Since 4.1 the report API is the one complete entry point. The older
 `renderWithDiagnostics` methods were deprecated in 4.1 and removed in 5.0.
-A known terminal report failure is a ``LiquidOperationFailure``; an unexpected
+A known terminal report failure is a ``LiquidError``; an unexpected
 callback error or cancellation propagates unchanged.

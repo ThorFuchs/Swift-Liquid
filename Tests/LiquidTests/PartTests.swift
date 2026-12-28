@@ -122,7 +122,7 @@ struct PartTests {
             ? ["base": "{% block x %}{% part 'old' %}O{% endpart %}{% endblock %}"]
             : ["p": "{% part 'x' %}X{% endpart %}"]
         for recording in [LiquidPartRecording?.some(.init()), nil] {
-            await #expect(throws: LiquidOperationFailure.self) {
+            await #expect(throws: LiquidError.self) {
                 _ = try await report(source, partials: partials, recording: recording)
             }
         }
@@ -152,10 +152,10 @@ struct PartTests {
     func namesAndLimits() async throws {
         let recorded = try await report("{% for m in history %}{% part m.role %}.{% endpart %}{% endfor %}", context: chat)
         #expect(summary(recorded.parts) == ["user:.", "assistant:."])
-        await #expect(throws: LiquidOperationFailure.self) {
+        await #expect(throws: LiquidError.self) {
             _ = try await report("{% part 1 %}x{% endpart %}")
         }
-        await #expect(throws: LiquidOperationFailure.self) {
+        await #expect(throws: LiquidError.self) {
             _ = try await report("{% for i in (1..3) %}{% part 'p' %}x{% endpart %}{% endfor %}",
                                  recording: .init(maxParts: 2))
         }

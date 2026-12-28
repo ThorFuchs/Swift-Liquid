@@ -19,7 +19,7 @@ filters receive ordinary inputs and arguments, and their results have no
 inherited decoration. Operations that construct a new container do not attach
 the original container's descriptor; retained children keep their own. An
 unadmitted descriptor is distinct from an admitted empty descriptor. Access to
-an unavailable product throws a typed `LiquidSystemError`.
+an unavailable product throws a `LiquidError` with code `systemUnavailable`.
 
 The host supplies resident plain and HTML representations and policy identities.
 A context-specific identity is an opaque bounded assertion; Liquid does not
@@ -49,4 +49,4 @@ template.
 From JSON, `LiquidSystemEnvironment(_:numbers:limits:)` admits each member of a
 `JSONObject` as one ordinary root. Each value is converted once under the JSON
 number rule and counted once, without decoration wrappers. A rejected number
-throws `LiquidJSONError` with its JSON Pointer.
+throws a `LiquidError` with code `invalidJSON` and its JSON Pointer.

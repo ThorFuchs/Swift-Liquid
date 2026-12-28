@@ -68,7 +68,13 @@
     "API breakage: enumelement LiquidError.invalidValue has been removed",
     "API breakage: enumelement LiquidError.limitExceeded has been removed",
     "API breakage: enumelement LiquidError.rendering has been removed",
-    "API breakage: enumelement LiquidError.syntax has been removed"
+    "API breakage: enumelement LiquidError.syntax has been removed",
+    "API breakage: enum LiquidSystemError has been removed",
+    "API breakage: enum LiquidTemplateCacheError has been removed",
+    "API breakage: enum LiquidTemplateSourceError has been removed",
+    "API breakage: enumelement LiquidDiagnosticCode.invalidJSON has been added as a new enum case",
+    "API breakage: enumelement LiquidDiagnosticCode.systemUnavailable has been added as a new enum case",
+    "API breakage: struct LiquidJSONError has been removed"
   ],
-  "notes": "The digester reports @nonexhaustive(warn) like @nonexhaustive. The warn form only adds a warning to exhaustive client switches (SE-0487), so 4.3 admits these entries; every other reported change fails the lane. 5.0 (next/5.0) also admits the #97 removals: the deprecated render overloads and result types now behind @_spi(LiquidTools), and LiquidValue.init(json:). Each is recorded in Documentation/PublicAPI-5.0-Removals.json. It also admits #98 (every open public enum strictly @nonexhaustive) and #101 (async callback and source requirements nonisolated(nonsending); existing conformers still compile). #99 turns LiquidError into a struct; its former cases remain as static constructors."
+  "notes": "The digester reports @nonexhaustive(warn) like @nonexhaustive. The warn form only adds a warning to exhaustive client switches (SE-0487), so 4.3 admits these entries; every other reported change fails the lane. 5.0 (next/5.0) also admits the #97 removals: the deprecated render overloads and result types now behind @_spi(LiquidTools), and LiquidValue.init(json:). Each is recorded in Documentation/PublicAPI-5.0-Removals.json. It also admits #98 (every open public enum strictly @nonexhaustive) and #101 (async callback and source requirements nonisolated(nonsending); existing conformers still compile). #99 turns LiquidError into a struct; its former cases remain as static constructors. #99 step 2 folds LiquidOperationFailure (now a deprecated alias), LiquidJSONError, LiquidSystemError and the template source and cache errors into LiquidError and adds the codes invalidJSON and systemUnavailable."
 }

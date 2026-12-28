@@ -27,7 +27,7 @@ template does not carry errors into later renders.
 
 For a raising render that also needs source information, use `renderReport`
 with its default `.fail` policy. It stops at the first recoverable Liquid runtime
-failure and throws `LiquidOperationFailure`, whose issue carries the line and
+failure and throws `LiquidError`, whose issue carries the line and
 partial name only when available. This does not recover output; ordinary
 `render` retains its existing error type and behavior. Cancellation,
 quota, security and unexpected host failures remain terminal.
@@ -96,11 +96,27 @@ do {
 `line` and `column` come from the parser and do not say which template they
 belong to. `source` is set only when that template is verified.
 
+The report API, JSON input, system values, `LiquidTemplateCache` and
+`LiquidDirectorySource` throw the same type:
+
+| Failure | `code` | Constructor or field |
+| --- | --- | --- |
+| report failure (was `LiquidOperationFailure`) | any | `issue`, `bytesWritten` |
+| JSON input (was `LiquidJSONError`) | `invalidJSON` | `jsonPointer`, `jsonByteOffset`, `line`, `column` |
+| unavailable system property | `systemUnavailable` | `systemUnavailable(property:state:)`, `systemProperty` |
+| incompatible system profile | `invalidConfiguration` | `incompatibleProfile` |
+| template cache | `invalidConfiguration`, `limitExceeded` | `templateNotFound(_:)`, `templateCacheFull(_:)` |
+| directory source | `invalidConfiguration`, `limitExceeded`, `invalidValue` | `unreadableTemplateDirectory(_:)`, `templateFileTooLarge(_:)`, `templateFileNotUTF8(_:)`, `tooManyTemplates(_:)` |
+
+Only Swift-Liquid creates an error with a source, resource, JSON Pointer or
+byte count: the memberwise initializer is not public, so a callback cannot claim
+a location it did not establish.
+
 ## Reading any Liquid error as an issue
 
 `error.liquidIssue` reads every Liquid error type as one `LiquidIssue`: report
-failures, the `LiquidError` cases, `LiquidRenderFailure`, `LiquidJSONError`,
-`LiquidSystemError`, template source and cache errors, registry admission errors,
+failures and every other `LiquidError` (since 5.0 also JSON input, system-value,
+template source and cache failures), `LiquidRenderFailure`, registry admission errors,
 and the recoverable `LiquidFilterFailure` and `LiquidHostFailure`. It is `nil` for
 cancellation and for errors Liquid does not define.
 
