@@ -33,8 +33,10 @@ Use ``LiquidReportOptions`` to select ``LiquidComposition``:
 | `.exactRegistry` | Prepare every registry entry eagerly with its explicit mode. |
 
 The registry route rejects nonempty ordinary host roots before callbacks.
-Parsed inputs must use the standard extension profile. Closed-system rendering
-remains a separate API.
+Parsed inputs may use application extension profiles. Closed system templates
+use ``LiquidEngine/renderReport(_:environment:registry:options:)`` with a resident
+environment and an exact registry; the same options apply, except that the
+registry is the composition and host objects are refused.
 
 ## Handle failures explicitly
 
