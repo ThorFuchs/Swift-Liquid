@@ -94,6 +94,49 @@ public struct LiquidContractFinding: Sendable, Equatable {
     }
 }
 
+extension LiquidContractFinding.Rule {
+    /// The report code of this rule, or nil for a rule without one.
+    ///
+    /// Every rule Liquid defines has a code; a rule created from another
+    /// identifier has none.
+    public var diagnosticCode: LiquidDiagnosticCode? {
+        switch self {
+        case .malformedParameter: .contractMalformedParameter
+        case .duplicateParameter: .contractDuplicateParameter
+        case .invalidType: .contractInvalidType
+        case .invalidDefault: .contractInvalidDefault
+        case .duplicateDoc: .contractDuplicateDoc
+        case .unusedParameter: .contractUnusedParameter
+        case .missingArgument: .contractMissingArgument
+        case .unrecognizedArgument: .contractUnrecognizedArgument
+        case .argumentType: .contractArgumentType
+        case .duplicateArgument: .contractDuplicateArgument
+        case .undeclaredInput: .contractUndeclaredInput
+        case .unknownField: .contractUnknownField
+        case .typeMisuse: .contractTypeMisuse
+        default: nil
+        }
+    }
+}
+
+extension LiquidContractFinding {
+    /// The finding as a report issue in the ``LiquidOperationPhase/inspection``
+    /// phase, so contract findings and report diagnostics can be shown together.
+    ///
+    /// The issue's source is the finding's range as an exact extent in the
+    /// template the check read; line and column are not set. The issue has no
+    /// severity: read ``severity`` from the finding. Nil when the rule has no
+    /// ``Rule/diagnosticCode``.
+    public var issue: LiquidIssue? {
+        guard let code = rule.diagnosticCode else { return nil }
+        let source = range.map {
+            LiquidSourceLocation(sourceID: $0.template, extent: .exact(startUTF8: $0.utf8.lowerBound, endUTF8: $0.utf8.upperBound),
+                                 line: nil, column: nil)
+        }
+        return LiquidIssue(code: code, phase: .inspection, message: message, source: source, resource: nil)
+    }
+}
+
 extension LiquidEngine {
     /// Checks a template against its own contract and its `render` calls against
     /// the contracts of the partials they name.

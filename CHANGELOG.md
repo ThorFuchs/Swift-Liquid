@@ -2,6 +2,15 @@
 
 ## Unreleased (5.0)
 
+- Template contracts in reports (#103): `LiquidDiagnosticCode` gains one case per
+  contract rule (`contractMissingArgument` = `liquid.contract.missing_argument`, and so
+  on for all 13 rules). `LiquidContractFinding.Rule.diagnosticCode` names the code, and
+  `LiquidContractFinding.issue` returns the finding as a `LiquidIssue` in the
+  `inspection` phase with its exact range, so contract findings and render diagnostics
+  can be listed together. A rule created from another identifier has no code. A
+  `switch` over `LiquidDiagnosticCode` outside Swift-Liquid already needs
+  `@unknown default` (#98).
+
 - Breaking (#99, step 3): filters, tags and host callbacks report a recoverable failure
   with one type, `LiquidCallbackFailure`. `LiquidFilterFailure` and `LiquidHostFailure`
   remain as deprecated aliases. A callback failure now recovers in every callback kind;

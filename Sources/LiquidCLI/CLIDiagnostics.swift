@@ -106,7 +106,15 @@ struct CLIDiagnostics {
                 value["resource"] = name
             }
             let status: Int32
-            switch issue.code { case .syntax: status = 4; case .runtime, .recoverableHost, .systemUnavailable: status = 5; case .invalidValue, .invalidJSON: status = 3; case .invalidConfiguration: status = 2; case .limitExceeded: status = 6 }
+            switch issue.code {
+            case .syntax: status = 4
+            case .invalidValue, .invalidJSON: status = 3
+            case .invalidConfiguration: status = 2
+            case .limitExceeded: status = 6
+            case .runtime, .recoverableHost, .systemUnavailable: status = 5
+            // Contract findings are not thrown; a check reports them with status 9.
+            default: status = 5
+            }
             return (status, value)
         }
         if let e = error as? LiquidTemplateRegistry.AdmissionError {

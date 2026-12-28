@@ -678,7 +678,10 @@
     "LiquidTests.IssueProjectionTests/locatedRenderFailureKeepsLineAndPartial()": null,
     "LiquidTests.IssueProjectionTests/jsonInputErrorCarriesItsPointer()": null,
     "LiquidTests.IssueProjectionTests/callbackAndSystemFailuresMap()": null,
-    "LiquidTests.IssueProjectionTests/foreignAndCancelledErrorsAreNotIssues()": null
+    "LiquidTests.IssueProjectionTests/foreignAndCancelledErrorsAreNotIssues()": null,
+    "LiquidTests.ContractDiagnosticCodeTests/everyRuleHasItsOwnCode()": null,
+    "LiquidTests.ContractDiagnosticCodeTests/findingBecomesAnInspectionIssueWithItsExactRange()": null,
+    "LiquidTests.ContractDiagnosticCodeTests/findingWithoutRangeOrCodeKeepsNothingInvented()": null
   },
   "quotedReviewedFunctions": [
     "LiquidTests.SourceOwnershipSecurityTests/repeatedQuotedBoundariesRespectExactSourceLimits()",
