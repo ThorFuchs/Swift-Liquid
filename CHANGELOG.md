@@ -9,6 +9,12 @@
   The macros need the `Macros` package trait, which is off by default: without it,
   swift-syntax is neither resolved nor built. See [Extension macros](Documentation/Macros.md).
 
+- Downstream check (CI only): the known consumers are pinned at their current heads, and
+  the second Swift-Liquid-Vapor line (`vapor4`) and Swift-Diagram-Engine join the matrix
+  (the job installs `libharfbuzz-dev` for the latter).
+  Each pin keeps the commit it replaced; `check_downstream.py <name> --previous` reproduces
+  an earlier run, and every receipt records the branch, commit and pin it checked.
+
 - Preparing for 5.0 (additive): `Error.liquidIssue` reads every Liquid error type
   as one `LiquidIssue`, which gains `jsonPointer` and `bytesWritten`. The open public
   enums (`LiquidError`, `LiquidSystemError`, `LiquidDiagnosticCode`, `LiquidSyntaxMode`,

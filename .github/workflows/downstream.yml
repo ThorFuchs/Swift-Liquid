@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        package: [content-collections, liquid-vapor, liquid-hummingbird]
+        package: [content-collections, liquid-vapor, liquid-vapor4, liquid-hummingbird, diagram-engine]
     container:
       image: swift:6.4.2-noble@sha256:97b9d09f1e922ee794067ea8eec4874083c97d2d5027a6a409e398d82ebca016
     env:
@@ -50,7 +50,7 @@ jobs:
       - name: Install Linux qualification tools
         run: |
           apt-get update
-          apt-get install --yes --no-install-recommends python3 ruby
+          apt-get install --yes --no-install-recommends python3 ruby libharfbuzz-dev
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Build and test the downstream package
         run: python3 -B Scripts/check_downstream.py '${{ matrix.package }}'
