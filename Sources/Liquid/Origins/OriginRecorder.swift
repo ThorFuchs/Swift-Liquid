@@ -291,6 +291,22 @@ internal final class OriginRecorder {
         emit(count, source: node.originSpan, inputs: .unknown(known: known), in: renderer)
     }
 
+    /// Removes and returns the entries logged since `mark`, for output that is
+    /// placed later (layout default slots, `block.super`).
+    func detach(from mark: Int?) -> [Entry] {
+        guard let mark, mark < log.count else { return [] }
+        let entries = Array(log[mark...])
+        discard(from: mark)
+        return entries
+    }
+
+    /// Logs detached entries where their output lands. When they do not add up to
+    /// the output's bytes, one segment with unknown inputs stands for it.
+    func splice(_ entries: [Entry], byteCount: Int, in renderer: Renderer) {
+        guard byteCount > 0 else { return }
+        emitValue(byteCount, source: nil, origin: .captured(entries), in: renderer)
+    }
+
     private func discard(from mark: Int) {
         guard mark < log.count else { return }
         for index in mark..<log.count where log[index].inputs != .unrecorded { precise -= 1 }
@@ -788,7 +804,11 @@ internal final class ReadCollector {
     private var enumerations: Set<LiquidFieldPath> = []
     private var missing: Set<LiquidFieldPath> = []
     private var partials: Set<String> = []
+    private var layouts: Set<String> = []
     private var opaque: Set<LiquidOpaqueRead> = []
+    /// Set by `{% layout %}` just before it loads its layout: the next partial
+    /// loaded is that layout.
+    var expectsLayout = false
     var readsReferenceTime = false
     /// Names bound by a filter context evaluation: reads of them are not
     /// reads of the render's input.
@@ -806,12 +826,15 @@ internal final class ReadCollector {
     func value(_ path: LiquidFieldPath) { if !shadowed.contains(path.root) { admit(path, into: &values) } }
     func enumeration(_ path: LiquidFieldPath) { if !shadowed.contains(path.root) { admit(path, into: &enumerations) } }
     func missing(_ path: LiquidFieldPath) { if !shadowed.contains(path.root) { admit(path, into: &missing) } }
-    func partial(_ name: String) { admit(name, into: &partials) }
+    func partial(_ name: String) {
+        admit(name, into: &partials)
+        if expectsLayout { expectsLayout = false; admit(name, into: &layouts) }
+    }
     func opaque(_ read: LiquidOpaqueRead) { admit(read, into: &opaque) }
 
     var result: LiquidReadSet {
         LiquidReadSet(values: values, enumerations: enumerations, missing: missing, partials: partials,
-                      readsReferenceTime: readsReferenceTime, opaque: opaque, isTruncated: truncated)
+                      layouts: layouts, readsReferenceTime: readsReferenceTime, opaque: opaque, isTruncated: truncated)
     }
 }
 
@@ -972,5 +995,29 @@ extension Renderer {
 
     private func pureValueForReads(_ expression: LiquidExpression) -> RuntimeValue? {
         pureValue(expression, depth: 0)
+    }
+}
+
+// MARK: - Layouts and embeds (async path only)
+
+extension Renderer {
+    /// A layout or embed call site, like an `include`, with its arguments' origins
+    /// staged for the scope the partial renders in.
+    func enterObservedLayoutCall(_ tag: CustomTagNode) {
+        guard let recorder = origins else { return }
+        recorder.callSites.append(LiquidSourceRange(template: currentOriginTemplate,
+                                                    utf8: tag.location?.span.range ?? 0..<0))
+        recorder.beginBindings(with: nil, for: nil, in: self)
+        for argument in tag.namedArguments {
+            recorder.stageBinding(argument.name, argument.value, share: false, in: self)
+        }
+    }
+
+    func leaveObservedLayoutCall() {
+        guard let recorder = origins else { return }
+        recorder.callSites.removeLast()
+        recorder.resetBindings()
+        recorder.reads?.expectsLayout = false
+        context.pendingScopeOrigins = nil
     }
 }

@@ -32,6 +32,16 @@
   missing and their output reported an unknown origin. The other compositions were
   not affected.
 
+## [4.2.1](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.2.1) — 2026-12-27
+
+- Fix output origins with the `layouts` profile (#142): a page with `{% layout %}`, an
+  `{% embed %}` call and `{{ block.super }}` each collapsed to one segment of unknown
+  origin. Segments now point to the layout, page or embed template they come from,
+  layout and embed arguments keep their value origins, and each segment carries the
+  call site. `LiquidReadSet.layouts` now lists the layouts a render used. Output is
+  unchanged. Released without controlled timing runs; see the
+  [4.2.1 release notes](Documentation/Releases/4.2.1.md).
+
 ## [4.2.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.2.0) — 2026-12-27
 
 - Structured rendering with parts (ADR 0006, #104, additive): the opt-in profile
