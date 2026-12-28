@@ -19,7 +19,7 @@ import Liquid
 /// `[LiquidValue]`, `LiquidObject` or optionals of these; a filter may also return
 /// `LiquidFilterResult` to declare origins. Types are never coerced: a value of another
 /// type, a missing required argument, an extra positional argument or an unknown named
-/// argument throws `LiquidFilterFailure`, which stays recoverable.
+/// argument throws `LiquidCallbackFailure`, which stays recoverable.
 ///
 /// ```swift
 /// @LiquidFilter

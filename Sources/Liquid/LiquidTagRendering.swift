@@ -45,7 +45,7 @@ extension Renderer {
             if let failure = error as? LiquidTagFailure {
                 throw RenderError.tagError(tag.definition.name, underlying: failure.message)
             }
-            if let failure = error as? LiquidFilterFailure {
+            if let failure = error as? LiquidCallbackFailure {
                 throw RenderError.tagError(tag.definition.name, underlying: failure.message)
             }
             if error is CancellationError || error is RenderError || error is LoopControlSignal { throw error }

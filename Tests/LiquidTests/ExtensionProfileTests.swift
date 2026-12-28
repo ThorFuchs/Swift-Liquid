@@ -117,7 +117,7 @@ struct ComposableExtensionProfileTests {
         let profile = try LiquidExtensionProfile(name: "rev", filters: [reverseWords], replacingStandardFilters: ["sort"])
         let template = try LiquidTemplate("{{ list | sort | join: ',' }}", extensionProfile: profile)
         #expect(try await LiquidEngine().render(template, context: ["list": [1, 2, 3]]) == "3,2,1")
-        let recovering = LiquidFilter("sort") { _, _, _ in throw LiquidFilterFailure("no sorting today") }
+        let recovering = LiquidFilter("sort") { _, _, _ in throw LiquidCallbackFailure("no sorting today") }
         let failing = try LiquidEngine(filters: [recovering], replacingStandardFilters: ["sort"])
         let result = try await failing.renderWithDiagnostics(template: "[{{ list | sort }}]", context: ["list": [1]])
         #expect(result.diagnostics.first?.message.contains("no sorting today") == true)

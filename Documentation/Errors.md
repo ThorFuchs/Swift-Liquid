@@ -60,7 +60,7 @@ syntax failures, unsupported numeric/date values, security failures, or resource
 exhaustion into successful output. An application must inspect diagnostics
 before treating a recovered result as error-free.
 
-Application filters opt into this recovery only by throwing `LiquidFilterFailure`.
+Application filters opt into this recovery only by throwing `LiquidCallbackFailure`.
 Unexpected host errors propagate unchanged, and cancellation is checked again
 after awaiting a callback. See [custom filters](CustomFilters.md) for value
 admission, shared budgets and the 1.1 extension contract.
@@ -117,7 +117,7 @@ a location it did not establish.
 `error.liquidIssue` reads every Liquid error type as one `LiquidIssue`: report
 failures and every other `LiquidError` (since 5.0 also JSON input, system-value,
 template source and cache failures), `LiquidRenderFailure`, registry admission errors,
-and the recoverable `LiquidFilterFailure` and `LiquidHostFailure`. It is `nil` for
+and the recoverable `LiquidCallbackFailure`. It is `nil` for
 cancellation and for errors Liquid does not define.
 
 ```swift

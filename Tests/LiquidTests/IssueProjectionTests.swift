@@ -66,8 +66,8 @@ struct IssueProjectionTests {
     }
 
     @Test func callbackAndSystemFailuresMap() {
-        #expect(LiquidFilterFailure("no").liquidIssue?.code == .recoverableHost)
-        #expect(LiquidHostFailure("no").liquidIssue?.message == "no")
+        #expect(LiquidCallbackFailure("no").liquidIssue?.code == .recoverableHost)
+        #expect(LiquidCallbackFailure("no").liquidIssue?.message == "no")
         #expect(LiquidError.incompatibleProfile.liquidIssue?.code == .invalidConfiguration)
         let unavailable = LiquidError.systemUnavailable(property: .descriptor, state: .notAdmitted)
         #expect(unavailable.liquidIssue?.code == .systemUnavailable)

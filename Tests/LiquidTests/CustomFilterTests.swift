@@ -51,7 +51,7 @@ private func hostFilters() -> [LiquidFilter] {
                 switch value {
                 case .null: return ""
                 case .string(let text): return text
-                default: throw LiquidFilterFailure("Expected string or nil")
+                default: throw LiquidCallbackFailure("Expected string or nil")
                 }
             }
             var parts = try ([value] + arguments).map(text)
@@ -151,7 +151,7 @@ struct CustomFilterTests {
     }
 
     @Test func explicitFailureUsesExistingDiagnosticBoundaries() async throws {
-        let engine = try LiquidEngine(filters: [LiquidFilter("fail") { _, _, _ in throw LiquidFilterFailure("bad input") }])
+        let engine = try LiquidEngine(filters: [LiquidFilter("fail") { _, _, _ in throw LiquidCallbackFailure("bad input") }])
         let source = "A\n{% assign value = 'kept' %}{% assign value = '' | fail %}B{{ value }}"
         let failure = await #expect(throws: LiquidError.self) { try await engine.render(template: source) }
         guard case let liquidError? = failure, liquidError.code == .runtime, case let message = liquidError.message else { Issue.record("Expected rendering failure"); return }
@@ -243,7 +243,7 @@ struct CustomFilterTests {
         let gate = TestSuspensionGate()
         let engine = try LiquidEngine(filters: [LiquidFilter("wait") { _, _, _ in
             await gate.enter()
-            if throwsFailure { throw LiquidFilterFailure("Must not recover cancellation") }
+            if throwsFailure { throw LiquidCallbackFailure("Must not recover cancellation") }
             return "Must not return output after cancellation"
         }])
         let task = Task { try await engine.renderWithDiagnostics(template: "{{ '' | wait }}") }

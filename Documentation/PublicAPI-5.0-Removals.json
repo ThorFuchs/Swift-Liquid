@@ -708,6 +708,92 @@
       "issue": "#99",
       "replacement": "LiquidError with code invalidJSON; jsonPointer, jsonByteOffset, line, column, message",
       "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A11HostFailureV",
+      "path": [
+        "LiquidHostFailure"
+      ],
+      "declaration": "struct LiquidHostFailure",
+      "issue": "#99",
+      "replacement": "LiquidCallbackFailure (deprecated typealias LiquidHostFailure)",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A11HostFailureV11descriptionSSvp",
+      "path": [
+        "LiquidHostFailure",
+        "description"
+      ],
+      "declaration": "var description: String { get }",
+      "issue": "#99",
+      "replacement": "LiquidCallbackFailure (deprecated typealias LiquidHostFailure)",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A11HostFailureV7messageSSvp",
+      "path": [
+        "LiquidHostFailure",
+        "message"
+      ],
+      "declaration": "let message: String",
+      "issue": "#99",
+      "replacement": "LiquidCallbackFailure (deprecated typealias LiquidHostFailure)",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A11HostFailureVyACSScfc",
+      "path": [
+        "LiquidHostFailure",
+        "init(_:)"
+      ],
+      "declaration": "init(_ message: String)",
+      "issue": "#99",
+      "replacement": "LiquidCallbackFailure (deprecated typealias LiquidHostFailure)",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A13FilterFailureV",
+      "path": [
+        "LiquidFilterFailure"
+      ],
+      "declaration": "struct LiquidFilterFailure",
+      "issue": "#99",
+      "replacement": "LiquidCallbackFailure (deprecated typealias LiquidFilterFailure)",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A13FilterFailureV11descriptionSSvp",
+      "path": [
+        "LiquidFilterFailure",
+        "description"
+      ],
+      "declaration": "var description: String { get }",
+      "issue": "#99",
+      "replacement": "LiquidCallbackFailure (deprecated typealias LiquidFilterFailure)",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A13FilterFailureV7messageSSvp",
+      "path": [
+        "LiquidFilterFailure",
+        "message"
+      ],
+      "declaration": "let message: String",
+      "issue": "#99",
+      "replacement": "LiquidCallbackFailure (deprecated typealias LiquidFilterFailure)",
+      "deprecatedIn": null
+    },
+    {
+      "identifier": "s:6Liquid0A13FilterFailureVyACSScfc",
+      "path": [
+        "LiquidFilterFailure",
+        "init(_:)"
+      ],
+      "declaration": "init(_ message: String)",
+      "issue": "#99",
+      "replacement": "LiquidCallbackFailure (deprecated typealias LiquidFilterFailure)",
+      "deprecatedIn": null
     }
   ]
 }

@@ -201,7 +201,7 @@ struct ExactRegistryRenderingTests {
     }
 
     @Test func recoveryRetainsActualStoredNameForIdenticalSources() async throws {
-        let engine = try LiquidEngine(filters: [LiquidFilter("host_deny") { _, _, _ in throw LiquidFilterFailure("explicit synthetic failure") }])
+        let engine = try LiquidEngine(filters: [LiquidFilter("host_deny") { _, _, _ in throw LiquidCallbackFailure("explicit synthetic failure") }])
         let names = ["é", "e\u{301}", "K", "K", "only.liquid"]
         let registry = try ExactRegistry(names.map { .init($0, .raw("{{ '' | host_deny }}")) })
         let source = "{% include 'é' %}{% render 'e\u{301}' %}{% include 'K' %}{% render 'K' %}{% include 'only' %}"

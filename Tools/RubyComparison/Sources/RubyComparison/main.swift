@@ -37,7 +37,7 @@ func data(_ entry: [String: Any]) throws -> LiquidObject {
 // Same contract as the Ruby runner's HostLabel filter.
 let hostLabel = LiquidFilter("host_label") { value, positional, named in
     guard case .string(let input) = value, case .string(let prefix) = positional.first,
-          case .string(let suffix) = named["suffix"] else { throw LiquidFilterFailure("host_label expects strings") }
+          case .string(let suffix) = named["suffix"] else { throw LiquidCallbackFailure("host_label expects strings") }
     return .string(prefix + input + suffix)
 }
 let limits = LiquidLimits.site

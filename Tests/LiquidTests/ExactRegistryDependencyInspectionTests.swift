@@ -141,7 +141,7 @@ struct ExactRegistryDependencyInspectionTests {
 
     @Test func syntacticFindingsNeverEvaluateConditionsOrHostFilters() throws {
         let engine = try LiquidEngine(filters: [LiquidFilter("graph_bomb") { _, _, _ in
-            Issue.record("Graph evaluated a host callback"); throw LiquidFilterFailure("must not execute")
+            Issue.record("Graph evaluated a host callback"); throw LiquidCallbackFailure("must not execute")
         }], strictFilters: true)
         let root = "{% if false %}{% include 'missing' %}{% endif %}{% include selected %}{% render 'p' %}{{ value | graph_bomb | unknown }}{% raw %}{% include 'hidden' %}{% endraw %}{% comment %}{% render 'hidden2' %}{% endcomment %}"
         let registry = try GraphRegistry([.init("p", .raw("{% liquid\ninclude other\ninclude 'nested'\n%}")),

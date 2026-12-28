@@ -179,7 +179,7 @@ private func admitEnvironment(_ input: LiquidObject) throws -> (LiquidObject, [L
             case "ErrorDrop":
                 guard parameters.entries.isEmpty else { throw WireFailure.invalid("Unsupported ErrorDrop parameters") }
                 hosts.append(LiquidHostObject(entry.key, partialBindingIndexer: LiquidHostIndexer { _ in
-                    throw LiquidHostFailure("ErrorDrop: access triggered an error")
+                    throw LiquidCallbackFailure("ErrorDrop: access triggered an error")
                 }))
             case "OpaqueDrop":
                 guard parameters.entries.isEmpty else { throw WireFailure.invalid("Unsupported OpaqueDrop parameters") }

@@ -22,7 +22,7 @@ public struct LiquidFilter: Sendable {
     /// - Parameters:
     ///   - name: One filter identifier; standard names and aliases are protected.
     ///   - body: Input, positional arguments, and named arguments in source order.
-    ///     Throw `LiquidFilterFailure` for an explicitly recoverable filter failure.
+    ///     Throw `LiquidCallbackFailure` for an explicitly recoverable filter failure.
     public init(_ name: String,
                 body: nonisolated(nonsending) @escaping @Sendable (LiquidValue, [LiquidValue], LiquidObject) async throws -> LiquidValue) {
         self.init(name, origin: .unknown, body: body)
@@ -34,7 +34,7 @@ public struct LiquidFilter: Sendable {
     ///   - origin: How results relate to the input and arguments when output
     ///     origins are recorded.
     ///   - body: Input, positional arguments, and named arguments in source order.
-    ///     Throw `LiquidFilterFailure` for an explicitly recoverable filter failure.
+    ///     Throw `LiquidCallbackFailure` for an explicitly recoverable filter failure.
     public init(_ name: String, origin: LiquidFilterOriginBehavior,
                 body: nonisolated(nonsending) @escaping @Sendable (LiquidValue, [LiquidValue], LiquidObject) async throws -> LiquidValue) {
         self.name = name
@@ -54,7 +54,7 @@ public struct LiquidFilter: Sendable {
     ///   - origin: How results relate to the input and arguments when output
     ///     origins are recorded.
     ///   - body: Input, typed arguments and the context of this call.
-    ///     Throw `LiquidFilterFailure` for an explicitly recoverable filter failure.
+    ///     Throw `LiquidCallbackFailure` for an explicitly recoverable filter failure.
     public init(contextual name: String, origin: LiquidFilterOriginBehavior = .unknown,
                 body: nonisolated(nonsending) @escaping @Sendable (LiquidValue, LiquidFilterArguments, LiquidFilterContext) async throws -> LiquidValue) {
         self.name = name
@@ -72,7 +72,7 @@ public struct LiquidFilter: Sendable {
     /// - Parameters:
     ///   - name: One filter identifier; standard names and aliases are protected.
     ///   - body: Input, positional arguments, and named arguments in source
-    ///     order; returns the value and its origin. Throw `LiquidFilterFailure`
+    ///     order; returns the value and its origin. Throw `LiquidCallbackFailure`
     ///     for an explicitly recoverable filter failure.
     public static func resolving(_ name: String,
                                  body: nonisolated(nonsending) @escaping @Sendable (LiquidValue, [LiquidValue], LiquidObject) async throws -> LiquidFilterResult) -> LiquidFilter {
@@ -84,7 +84,7 @@ public struct LiquidFilter: Sendable {
     /// - Parameters:
     ///   - name: One filter identifier; standard names and aliases are protected.
     ///   - body: Input, typed arguments and the context of this call; returns
-    ///     the value and its origin. Throw `LiquidFilterFailure` for an
+    ///     the value and its origin. Throw `LiquidCallbackFailure` for an
     ///     explicitly recoverable filter failure.
     public static func resolving(contextual name: String,
                                  body: nonisolated(nonsending) @escaping @Sendable (LiquidValue, LiquidFilterArguments, LiquidFilterContext) async throws -> LiquidFilterResult) -> LiquidFilter {
@@ -132,19 +132,25 @@ public struct LiquidFilter: Sendable {
     }
 }
 
-/// An application filter failure that explicit diagnostic rendering may recover.
+/// A failure a filter, tag or host callback reports on purpose (#99).
 ///
-/// Other callback errors propagate unchanged. Cancellation, invalid values and
-/// exhausted limits never become recovered filter failures.
-public struct LiquidFilterFailure: Error, Sendable, Equatable, CustomStringConvertible {
+/// Throwing it opts into the explicit diagnostic: the raising API throws a runtime
+/// ``LiquidError`` with this message, and diagnostic rendering recovers it. Any other
+/// error a callback throws propagates unchanged. Cancellation, invalid values and
+/// exhausted limits never become recovered callback failures.
+public struct LiquidCallbackFailure: Error, Sendable, Equatable, CustomStringConvertible {
     /// The explanation included in the rendering error or recovered diagnostic.
     public let message: String
-    /// Creates an explicitly recoverable filter failure.
+    /// Creates an explicitly recoverable callback failure.
     /// - Parameter message: Explanation retained in the rendering error and recovered diagnostic.
     public init(_ message: String) { self.message = message }
-    /// The filter's explanation.
+    /// The callback's explanation.
     public var description: String { message }
 }
+
+/// The former filter failure, now ``LiquidCallbackFailure``.
+@available(*, deprecated, renamed: "LiquidCallbackFailure", message: "5.0 uses one callback failure for filters, tags and hosts")
+public typealias LiquidFilterFailure = LiquidCallbackFailure
 
 extension LiquidFilter {
     /// An opt-in filter that writes its input as JSON, for consumers that would otherwise
@@ -161,7 +167,7 @@ extension LiquidFilter {
             try LiquidFilterArguments(positional, named: named).rejectExtraPositional(beyond: 0)
             try LiquidFilterArguments(positional, named: named).rejectUnknownNamed([])
             let json: JSON
-            do { json = try JSON(input) } catch { throw LiquidFilterFailure("cannot write the value as JSON: \(error)") }
+            do { json = try JSON(input) } catch { throw LiquidCallbackFailure("cannot write the value as JSON: \(error)") }
             let writer = JSONWriter(options: .init(indentation: indentation, keyOrder: .insertion, numberStyle: .preserved))
             return .string(try writer.writeString(json))
         }

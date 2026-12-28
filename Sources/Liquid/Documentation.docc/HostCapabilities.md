@@ -38,7 +38,7 @@ reflection is involved.
 Callbacks are trusted application code and may suspend. The host is responsible
 for its authorization, Sendable captures, synchronization and cooperative
 cancellation. Logical engine limits are not a process sandbox or a deadline.
-Callbacks can opt into eligible recovery with ``LiquidHostFailure``;
+Callbacks can opt into eligible recovery with ``LiquidCallbackFailure``;
 unexpected errors and cancellation remain terminal. The engine does not
 automatically escape HTML output.
 

@@ -58,7 +58,7 @@ struct CancellationMaintenanceTests {
         let engine = try LiquidEngine(filters: [
             LiquidFilter("host_pause") { value, _, _ in
                 await gate.enter()
-                if throwsFailure { throw LiquidFilterFailure("Cancellation must take precedence") }
+                if throwsFailure { throw LiquidCallbackFailure("Cancellation must take precedence") }
                 return value
             },
             LiquidFilter("after_pause") { value, _, _ in await gate.later(); return value }

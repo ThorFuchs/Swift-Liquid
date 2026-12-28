@@ -75,7 +75,7 @@ let profile = try LiquidExtensionProfile(name: "jekyll", tags: [include],
 - Arguments, tag output and partials are charged to the render budget; bodies and
   partials count toward nesting and partial depth. Cancellation is checked before every
   tag call and after it.
-- Throw `LiquidTagFailure` (or `LiquidFilterFailure`) for a failure that diagnostic
+- Throw `LiquidTagFailure` (or `LiquidCallbackFailure`) for a failure that diagnostic
   rendering recovers, reported as `Tag 'name' failed: …`. Other errors propagate.
 - Inspection reports `customTagNames`, variables read by markup, literal partial
   references in `literalPartialNames` and interpolated ones through `hasDynamicPartials`.

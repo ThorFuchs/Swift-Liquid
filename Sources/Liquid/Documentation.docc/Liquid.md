@@ -62,7 +62,6 @@ or `escape_once` when inserting text into HTML.
 - ``LiquidHostDynamicProperty``
 - ``LiquidHostIndexer``
 - ``LiquidHostIndexKey``
-- ``LiquidHostFailure``
 - ``LiquidHostNode``
 - ``LiquidHostNodeProperty``
 - ``LiquidHostNodeResult``
@@ -72,7 +71,7 @@ or `escape_once` when inserting text into HTML.
 
 - <doc:CustomFilters>
 - ``LiquidFilter``
-- ``LiquidFilterFailure``
+- ``LiquidCallbackFailure``
 
 ### Template inspection
 

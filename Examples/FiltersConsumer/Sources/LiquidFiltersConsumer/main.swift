@@ -6,10 +6,10 @@ import Liquid
 struct Consumer {
     static func main() async throws {
         let label = LiquidFilter("label") { input, arguments, named in
-            guard case .string(let text) = input else { throw LiquidFilterFailure("Expected text") }
+            guard case .string(let text) = input else { throw LiquidCallbackFailure("Expected text") }
             let separator: String
             if case .string(let value) = named["separator"] { separator = value } else { separator = ": " }
-            guard case .string(let prefix) = arguments.first else { throw LiquidFilterFailure("Expected a prefix") }
+            guard case .string(let prefix) = arguments.first else { throw LiquidCallbackFailure("Expected a prefix") }
             return .string(prefix + separator + text)
         }
         let engine = try LiquidEngine(filters: [label], strictFilters: true)

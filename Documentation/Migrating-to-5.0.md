@@ -14,7 +14,7 @@ changes can be made while still on 4.3: code that follows this guide builds with
 | `catch let failure as LiquidOperationFailure` | `catch let error as LiquidError`; the old name stays as a deprecated alias | `liquidIssue` yes |
 | `LiquidJSONError` (`pointer`, `byteOffset`) | `LiquidError` with code `invalidJSON` (`jsonPointer`, `jsonByteOffset`) | `liquidIssue` yes |
 | `LiquidSystemError`, `LiquidTemplateCacheError`, `LiquidTemplateSourceError` | `LiquidError` and its constructors, such as `.systemUnavailable(property:state:)` or `.templateNotFound(_:)` | `liquidIssue` yes |
-| `throw LiquidFilterFailure(...)`, `throw LiquidHostFailure(...)` | unchanged; one new name for both, the old names stay as deprecated aliases | not needed |
+| `throw LiquidFilterFailure(...)`, `throw LiquidHostFailure(...)` | `throw LiquidCallbackFailure(...)`; the old names stay as deprecated aliases, and either one now recovers in filters, tags and hosts | not needed |
 | A callback stored with an explicit closure type whose parameter is not `Sendable`, such as `@Sendable (LiquidTagCall) async throws -> String` | drop the type annotation | yes |
 | A filter or tag that passes `LiquidFilterContext` or `LiquidTagCall` to its own `async` function | mark that function `nonisolated(nonsending)`, or enable `NonisolatedNonsendingByDefault` | yes |
 | Swift-JSON 1.x in the same package graph | Swift-JSON 2 | yes |

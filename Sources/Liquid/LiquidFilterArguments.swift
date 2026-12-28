@@ -4,7 +4,7 @@
 ///
 /// Accessors never coerce between Liquid types: `string(0)` accepts only a string,
 /// `int(0)` only an integer. A missing argument or a value of another type throws
-/// ``LiquidFilterFailure``, which diagnostic rendering may recover like any other
+/// ``LiquidCallbackFailure``, which diagnostic rendering may recover like any other
 /// filter failure. Use ``value(_:)`` or ``value(named:)`` to apply your own coercion.
 /// Positions are zero-based; messages count arguments from 1, as written in a template.
 public struct LiquidFilterArguments: Sendable, Equatable {
@@ -42,7 +42,7 @@ public struct LiquidFilterArguments: Sendable, Equatable {
 
     /// A required string argument.
     /// - Parameter index: Zero-based position.
-    /// - Throws: ``LiquidFilterFailure`` when the argument is missing or not a string.
+    /// - Throws: ``LiquidCallbackFailure`` when the argument is missing or not a string.
     public func string(_ index: Int) throws -> String {
         try required(index, "a string", \.stringValue)
     }
@@ -51,14 +51,14 @@ public struct LiquidFilterArguments: Sendable, Equatable {
     /// - Parameters:
     ///   - index: Zero-based position.
     ///   - defaultValue: Result when the template passed fewer arguments.
-    /// - Throws: ``LiquidFilterFailure`` when the argument is present but not a string.
+    /// - Throws: ``LiquidCallbackFailure`` when the argument is present but not a string.
     public func string(_ index: Int, default defaultValue: String) throws -> String {
         try optional(index, defaultValue, "a string", \.stringValue)
     }
 
     /// A required integer argument.
     /// - Parameter index: Zero-based position.
-    /// - Throws: ``LiquidFilterFailure`` when the argument is missing or not an integer.
+    /// - Throws: ``LiquidCallbackFailure`` when the argument is missing or not an integer.
     public func int(_ index: Int) throws -> Int64 {
         try required(index, "an integer", \.int64Value)
     }
@@ -67,14 +67,14 @@ public struct LiquidFilterArguments: Sendable, Equatable {
     /// - Parameters:
     ///   - index: Zero-based position.
     ///   - defaultValue: Result when the template passed fewer arguments.
-    /// - Throws: ``LiquidFilterFailure`` when the argument is present but not an integer.
+    /// - Throws: ``LiquidCallbackFailure`` when the argument is present but not an integer.
     public func int(_ index: Int, default defaultValue: Int64) throws -> Int64 {
         try optional(index, defaultValue, "an integer", \.int64Value)
     }
 
     /// A required number argument; integers that a `Double` represents exactly are accepted.
     /// - Parameter index: Zero-based position.
-    /// - Throws: ``LiquidFilterFailure`` when the argument is missing or not a number.
+    /// - Throws: ``LiquidCallbackFailure`` when the argument is missing or not a number.
     public func double(_ index: Int) throws -> Double {
         try required(index, "a number", \.doubleValue)
     }
@@ -83,14 +83,14 @@ public struct LiquidFilterArguments: Sendable, Equatable {
     /// - Parameters:
     ///   - index: Zero-based position.
     ///   - defaultValue: Result when the template passed fewer arguments.
-    /// - Throws: ``LiquidFilterFailure`` when the argument is present but not a number.
+    /// - Throws: ``LiquidCallbackFailure`` when the argument is present but not a number.
     public func double(_ index: Int, default defaultValue: Double) throws -> Double {
         try optional(index, defaultValue, "a number", \.doubleValue)
     }
 
     /// A required Boolean argument.
     /// - Parameter index: Zero-based position.
-    /// - Throws: ``LiquidFilterFailure`` when the argument is missing or not a Boolean.
+    /// - Throws: ``LiquidCallbackFailure`` when the argument is missing or not a Boolean.
     public func bool(_ index: Int) throws -> Bool {
         try required(index, "a boolean", \.boolValue)
     }
@@ -99,7 +99,7 @@ public struct LiquidFilterArguments: Sendable, Equatable {
     /// - Parameters:
     ///   - index: Zero-based position.
     ///   - defaultValue: Result when the template passed fewer arguments.
-    /// - Throws: ``LiquidFilterFailure`` when the argument is present but not a Boolean.
+    /// - Throws: ``LiquidCallbackFailure`` when the argument is present but not a Boolean.
     public func bool(_ index: Int, default defaultValue: Bool) throws -> Bool {
         try optional(index, defaultValue, "a boolean", \.boolValue)
     }
@@ -108,7 +108,7 @@ public struct LiquidFilterArguments: Sendable, Equatable {
     /// - Parameters:
     ///   - name: Exact argument name.
     ///   - defaultValue: Result when the template did not pass the argument.
-    /// - Throws: ``LiquidFilterFailure`` when the argument is present but not a string.
+    /// - Throws: ``LiquidCallbackFailure`` when the argument is present but not a string.
     public func string(named name: String, default defaultValue: String) throws -> String {
         try optional(named: name, defaultValue, "a string", \.stringValue)
     }
@@ -117,7 +117,7 @@ public struct LiquidFilterArguments: Sendable, Equatable {
     /// - Parameters:
     ///   - name: Exact argument name.
     ///   - defaultValue: Result when the template did not pass the argument.
-    /// - Throws: ``LiquidFilterFailure`` when the argument is present but not an integer.
+    /// - Throws: ``LiquidCallbackFailure`` when the argument is present but not an integer.
     public func int(named name: String, default defaultValue: Int64) throws -> Int64 {
         try optional(named: name, defaultValue, "an integer", \.int64Value)
     }
@@ -126,7 +126,7 @@ public struct LiquidFilterArguments: Sendable, Equatable {
     /// - Parameters:
     ///   - name: Exact argument name.
     ///   - defaultValue: Result when the template did not pass the argument.
-    /// - Throws: ``LiquidFilterFailure`` when the argument is present but not a number.
+    /// - Throws: ``LiquidCallbackFailure`` when the argument is present but not a number.
     public func double(named name: String, default defaultValue: Double) throws -> Double {
         try optional(named: name, defaultValue, "a number", \.doubleValue)
     }
@@ -135,35 +135,35 @@ public struct LiquidFilterArguments: Sendable, Equatable {
     /// - Parameters:
     ///   - name: Exact argument name.
     ///   - defaultValue: Result when the template did not pass the argument.
-    /// - Throws: ``LiquidFilterFailure`` when the argument is present but not a Boolean.
+    /// - Throws: ``LiquidCallbackFailure`` when the argument is present but not a Boolean.
     public func bool(named name: String, default defaultValue: Bool) throws -> Bool {
         try optional(named: name, defaultValue, "a boolean", \.boolValue)
     }
 
     /// Rejects positional arguments beyond a maximum count.
     /// - Parameter maximum: The largest accepted number of positional arguments.
-    /// - Throws: ``LiquidFilterFailure`` when the template passed more.
+    /// - Throws: ``LiquidCallbackFailure`` when the template passed more.
     public func rejectExtraPositional(beyond maximum: Int) throws {
         guard positional.count <= maximum else {
-            throw LiquidFilterFailure("expected at most \(maximum) positional argument\(maximum == 1 ? "" : "s"), got \(positional.count)")
+            throw LiquidCallbackFailure("expected at most \(maximum) positional argument\(maximum == 1 ? "" : "s"), got \(positional.count)")
         }
     }
 
     /// Rejects named arguments outside an allowed set.
     /// - Parameter allowed: Accepted exact argument names.
-    /// - Throws: ``LiquidFilterFailure`` naming the first unknown argument in source order.
+    /// - Throws: ``LiquidCallbackFailure`` naming the first unknown argument in source order.
     public func rejectUnknownNamed(_ allowed: Set<String>) throws {
         if let unknown = named.entries.first(where: { !allowed.contains($0.key) }) {
-            throw LiquidFilterFailure("unknown named argument '\(unknown.key)'")
+            throw LiquidCallbackFailure("unknown named argument '\(unknown.key)'")
         }
     }
 
     private func required<T>(_ index: Int, _ kind: String, _ read: (LiquidValue) -> T?) throws -> T {
         guard let value = value(index) else {
-            throw LiquidFilterFailure("argument \(Self.ordinal(index)) is missing; expected \(kind)")
+            throw LiquidCallbackFailure("argument \(Self.ordinal(index)) is missing; expected \(kind)")
         }
         guard let typed = read(value) else {
-            throw LiquidFilterFailure("argument \(Self.ordinal(index)) must be \(kind), got \(value.kindName)")
+            throw LiquidCallbackFailure("argument \(Self.ordinal(index)) must be \(kind), got \(value.kindName)")
         }
         return typed
     }
@@ -171,7 +171,7 @@ public struct LiquidFilterArguments: Sendable, Equatable {
     private func optional<T>(_ index: Int, _ defaultValue: T, _ kind: String, _ read: (LiquidValue) -> T?) throws -> T {
         guard let value = value(index) else { return defaultValue }
         guard let typed = read(value) else {
-            throw LiquidFilterFailure("argument \(Self.ordinal(index)) must be \(kind), got \(value.kindName)")
+            throw LiquidCallbackFailure("argument \(Self.ordinal(index)) must be \(kind), got \(value.kindName)")
         }
         return typed
     }
@@ -179,7 +179,7 @@ public struct LiquidFilterArguments: Sendable, Equatable {
     private func optional<T>(named name: String, _ defaultValue: T, _ kind: String, _ read: (LiquidValue) -> T?) throws -> T {
         guard let value = named[name] else { return defaultValue }
         guard let typed = read(value) else {
-            throw LiquidFilterFailure("argument '\(name)' must be \(kind), got \(value.kindName)")
+            throw LiquidCallbackFailure("argument '\(name)' must be \(kind), got \(value.kindName)")
         }
         return typed
     }

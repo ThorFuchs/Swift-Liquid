@@ -78,7 +78,7 @@ struct ExactRangeTests {
             try await bounded.render(template: loop, context: context, syntaxMode: mode)
         }
         let failure = LiquidHostObject("host", properties: [LiquidHostProperty("end") {
-            throw LiquidHostFailure("endpoint failure")
+            throw LiquidCallbackFailure("endpoint failure")
         }])
         let failing = try LiquidTemplate("{{ (lower..host.end) }}", syntaxMode: mode)
         await #expect(throws: LiquidError.self) {

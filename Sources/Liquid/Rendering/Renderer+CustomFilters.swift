@@ -23,7 +23,7 @@ extension Renderer {
             origins?.customFilterOrigin = filter.declaresOrigins ? resolved.origin : nil // sync:
         } catch {
             try Task.checkCancellation()
-            if let failure = error as? LiquidFilterFailure {
+            if let failure = error as? LiquidCallbackFailure {
                 let renderError = RenderError.filterError(filter.name, underlying: failure.message)
                 try budget.output(renderError.message)
                 if reportMode { throw RenderError.reportHostFilter(filter.name, underlying: failure.message) }
@@ -175,7 +175,7 @@ extension Renderer {
             result = resolved.value
         } catch {
             try Task.checkCancellation()
-            if let failure = error as? LiquidFilterFailure {
+            if let failure = error as? LiquidCallbackFailure {
                 let renderError = RenderError.filterError(filter.name, underlying: failure.message)
                 try budget.output(renderError.message)
                 if reportMode { throw RenderError.reportHostFilter(filter.name, underlying: failure.message) }
