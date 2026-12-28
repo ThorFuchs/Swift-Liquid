@@ -83,6 +83,7 @@ extension LiquidCommand {
                 lines.append(line)
             }
             for slot in contract.slots { lines.append("@slot \(slot.name)" + (slot.summary.map { " - " + $0 } ?? "")) }
+            for part in contract.parts { lines.append("@part \(part.name)" + (part.summary.map { " - " + $0 } ?? "")) }
             output = lines.joined(separator: "\n")
         }
         try FileHandle.standardOutput.write(contentsOf: Data((output + "\n").utf8))
@@ -103,6 +104,7 @@ extension LiquidCommand {
                             ("summary", optional(parameter.summary))])
             })),
             ("slots", .array(try contract.slots.map { try object([("name", .string($0.name)), ("summary", optional($0.summary))]) })),
+            ("parts", .array(try contract.parts.map { try object([("name", .string($0.name)), ("summary", optional($0.summary))]) })),
             ("examples", CLIJSON.strings(contract.examples)),
             ("annotations", .array(try contract.annotations.map { try object([("name", .string($0.name)), ("text", .string($0.text))]) }))
         ])
