@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import Testing
-@testable import Liquid
+@_spi(LiquidTools) @testable import Liquid
 
 /// `Error.liquidIssue` reads every Liquid error type as one `LiquidIssue` (5.0 migration path).
 @Suite("Error.liquidIssue")

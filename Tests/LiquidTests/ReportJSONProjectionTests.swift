@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
 import JSON
-import Liquid
+@_spi(LiquidTools) import Liquid
 import Testing
 
 /// Frozen copies of the 3.0 CLI document builders (Sources/LiquidCLI before WP4/WP5),

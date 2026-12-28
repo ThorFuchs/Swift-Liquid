@@ -58,6 +58,25 @@ class DocumentationContractTests(unittest.TestCase):
         duplicate = copy.deepcopy(baseline); duplicate['declarations'] *= 2
         with self.assertRaises(ValueError): verify_public_baseline([symbol()], duplicate)
 
+    def test_reviewed_removal_admits_only_its_exact_declaration(self):
+        baseline = {'release': '4.0.0', 'commit': 'published', 'declarations': [
+            {'identifier': 'example', 'path': ['Example'], 'declaration': 'init(value: Int)'}]}
+        removal = {'example': {'identifier': 'example', 'path': ['Example'], 'declaration': 'init(value: Int)', 'issue': '#97'}}
+        report = verify_public_baseline([], baseline, removal)
+        self.assertEqual(report['errors'], []); self.assertEqual(report['reviewedRemovals'], ['Example: init(value: Int)'])
+        self.assertTrue(verify_public_baseline([symbol()], baseline, removal)['errors'])
+        wrong = {'example': dict(removal['example'], declaration='init(value: String)')}
+        self.assertTrue(verify_public_baseline([], baseline, wrong)['errors'])
+        foreign = {'other': {'identifier': 'other', 'declaration': 'init(value: Int)', 'issue': '#97'}}
+        self.assertTrue(verify_public_baseline([symbol()], baseline, foreign)['errors'])
+        historical = {'release': '3.0.0', 'commit': 'published', 'declarations': baseline['declarations']}
+        self.assertTrue(api_diff([], historical, {})['errors'])
+        self.assertEqual(api_diff([], historical, {}, removal)['errors'], [])
+        self.assertEqual(api_diff([], historical, {}, removal)['deprecations'], [])
+        deprecated = {'example': dict(removal['example'], deprecatedIn='4.0', replacement='init(other:)')}
+        self.assertEqual(api_diff([], historical, {}, deprecated)['deprecations'],
+                         [{'path': 'Example', 'declaration': 'init(value: Int)', 'renamed': 'init(other:)'}])
+
     def test_reviewed_break_admits_only_its_exact_replacement(self):
         historical = {'release': '3.0.0', 'commit': 'published', 'declarations': [
             {'identifier': 'old', 'path': ['Example', 'integer(_:)'], 'declaration': 'case integer(Int)'}]}

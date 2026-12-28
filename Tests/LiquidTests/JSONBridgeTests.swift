@@ -127,12 +127,4 @@ struct JSONBridgeTests {
         }
         #expect(checked == corpus.count)
     }
-
-    @available(*, deprecated)
-    @Test func deprecatedJSONInitializerForwardsToTheParser() throws {
-        for text in [#"{"name":"Ada","roles":["author"]}"#, "[0.5,1,null]"] {
-            #expect(try LiquidValue(json: text) == LiquidValue(parsing: text))
-        }
-        #expect(throws: LiquidJSONError.self) { try LiquidValue(json: "12345678901234567890") }
-    }
 }

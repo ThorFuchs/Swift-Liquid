@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
-@testable import Liquid
+@_spi(LiquidTools) @testable import Liquid
 import Testing
 
 private typealias GraphRegistry = LiquidTemplateRegistry

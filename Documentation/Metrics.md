@@ -1,24 +1,22 @@
 # Opt-in render metrics
 
-Swift-Liquid 1.2 API. `renderWithMetrics` has the same throwing
-behavior as `render`. `renderWithDiagnosticsAndMetrics` has the same explicit
-recovery behavior as `renderWithDiagnostics`. Both accept source or a parsed
-template and return a checked Sendable `LiquidMeasuredRenderResult`, containing
-`output`, `diagnostics` and `metrics`. Throwing renders return empty diagnostics.
-Recovered diagnostics still mean the output is not error-free.
+Ask `renderReport` for metrics with `LiquidReportOptions(collectMetrics: true)`.
+The report's `metrics` is then set after a successful render; it is nil when
+metrics were not requested. The policy decides between throwing and explicit
+recovery as usual. Recovered diagnostics still mean the output is not error-free.
+The 1.2 methods `renderWithMetrics` and `renderWithDiagnosticsAndMetrics` were
+deprecated in 4.1 and removed in 5.0.
 
 ```swift
 let engine = LiquidEngine()
-let result = try await engine.renderWithMetrics(
-    template: "Hello, {{ name }}!", context: ["name": "Swift"]
+let parsed = try engine.compile("Hello, {{ name }}!")
+let report = try await engine.renderReport(
+    parsed, context: ["name": "Swift"],
+    options: .init(policy: .recover, collectMetrics: true)
 )
-print(result.output)
-print(result.metrics.outputBytes)
-let parsed = try LiquidTemplate("{{ name }}")
-let reused = try await engine.renderWithDiagnosticsAndMetrics(
-    parsed, context: ["name": "Swift"]
-)
-assert(reused.metrics.parseDuration == nil)
+print(report.output)
+print(report.metrics!.outputBytes)
+assert(report.metrics!.parseDuration == nil)
 ```
 
 ## Observations

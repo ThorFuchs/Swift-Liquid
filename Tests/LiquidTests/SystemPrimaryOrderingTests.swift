@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
 import Testing
-@testable import Liquid
+@_spi(LiquidTools) @testable import Liquid
 
 private actor OrderingVisits {
     private var names: [String] = []

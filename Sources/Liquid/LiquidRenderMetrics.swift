@@ -29,7 +29,7 @@ public struct LiquidRenderMetrics: Sendable, Equatable {
 }
 
 /// Complete output, explicit recovered diagnostics and metrics from one invocation.
-public struct LiquidMeasuredRenderResult: Sendable {
+@_spi(LiquidTools) public struct LiquidMeasuredRenderResult: Sendable {
     /// Complete rendered output, including any explicitly recovered error text.
     public let output: String
     /// Recovered errors in encounter order; empty for throwing renders.

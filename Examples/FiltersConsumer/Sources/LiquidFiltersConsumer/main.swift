@@ -16,7 +16,8 @@ struct Consumer {
         let template = try LiquidTemplate("{{ title | label: 'Topic', separator: ' — ' | escape }}")
         let output = try await engine.render(template, context: ["title": "Swift & Liquid"])
         precondition(output == "Topic — Swift &amp; Liquid")
-        let invalid = try await engine.renderWithDiagnostics(template: "{% assign title = 1 | label: 'Topic' %}")
+        let invalid = try await engine.renderReport(LiquidTemplate("{% assign title = 1 | label: 'Topic' %}"),
+                                                    options: LiquidReportOptions(policy: .recover))
         precondition(invalid.output.isEmpty && invalid.diagnostics.count == 1)
         precondition(invalid.diagnostics.first?.message == "Filter 'label' failed: Expected text")
         // Keep parsed roots/partials in the application; map domain values explicitly.

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
-import Liquid
+@_spi(LiquidTools) import Liquid
 import Testing
 
 @Suite("Opt-in render metrics", .liquidTimeLimit(.minutes(1)))

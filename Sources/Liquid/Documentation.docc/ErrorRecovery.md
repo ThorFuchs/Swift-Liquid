@@ -28,7 +28,6 @@ unsupported values, cancellation and syntax errors still throw.
 For new integrations needing stable issue codes, phases, optional source/resource
 identity and a single explicit composition policy, see <doc:ReportRendering>.
 Since 4.1 the report API is the one complete entry point. The older
-`renderWithDiagnostics` methods, which return ``LiquidRenderResult``, are deprecated
-and removed in 5.0.
+`renderWithDiagnostics` methods were deprecated in 4.1 and removed in 5.0.
 A known terminal report failure is a ``LiquidOperationFailure``; an unexpected
 callback error or cancellation propagates unchanged.

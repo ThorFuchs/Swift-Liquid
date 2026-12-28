@@ -2,7 +2,7 @@
 // Fixture data is MIT licensed; see Fixtures/LICENSE.
 import Foundation
 import Testing
-import Liquid
+@_spi(LiquidTools) import Liquid
 
 private struct GoldenCase: Sendable, CustomTestStringConvertible {
     let object: LiquidObject

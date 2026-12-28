@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased (5.0)
+
+- Breaking (#97): the 22 render overloads deprecated in 4.1 are removed from the public
+  API: `renderWithDiagnostics`, `renderWithMetrics`, `renderWithDiagnosticsAndMetrics`,
+  `renderLocatingFailures`, and the `render` overloads taking `hostObjects:`,
+  `partialSources:` or a raw root with `registry:`. Their result types
+  `LiquidRenderResult`, `LiquidMeasuredRenderResult`, `LiquidRenderFailure` and
+  `LiquidDiagnostic` are removed with them. Use `renderReport(_:context:options:)`:
+  `.recover` for diagnostics, `collectMetrics: true` for metrics, `hostObjects:` and
+  `composition:` for host roots and partials. `LiquidValue(json:)`, deprecated since 4.0,
+  is removed; use `LiquidValue(parsing:)`. The three render shortcuts stay. The removed
+  overloads remain as `@_spi(LiquidTools)` for the repository's own tests, conformance
+  adapter and benchmarks; they are not public API and not documented. Each
+  removal is recorded in `Documentation/PublicAPI-5.0-Removals.json`, which the
+  documentation lane checks against the 4.0.0 baseline.
+
 ## Unreleased (4.3)
 
 - Extension macros (#112, additive, ADR 0004 amendment): the new `LiquidMacros` library

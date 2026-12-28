@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import Foundation
 import JSON
-import Liquid
+@_spi(LiquidTools) import Liquid
 import Testing
 
 private struct Author: Encodable { let name: String; let books: Int; let rating: Double; let tags: [String] }

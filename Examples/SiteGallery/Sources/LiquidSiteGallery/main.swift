@@ -89,10 +89,10 @@ case "missing-partial":
     let product = try context("product.json")
 
     // Lax rendering keeps going, like Shopify Liquid, and reports what failed.
-    let recovered = try await engine.renderWithDiagnostics(page, context: product)
+    let recovered = try await engine.renderReport(page, context: product, options: .init(policy: .recover))
     print(recovered.output)
-    for diagnostic in recovered.diagnostics {
-        print("diagnostic:", diagnostic.message)
+    for issue in recovered.diagnostics {
+        print("diagnostic:", issue.message)
     }
 
     // Plain rendering stops at the first failure instead.
@@ -110,9 +110,9 @@ case "limits-and-metrics":
 
     // Every render is bounded; these are deliberately small limits.
     let roomy = LiquidEngine(limits: LiquidLimits(outputBytes: 4_096, loopIterations: 100))
-    let measured = try await roomy.renderWithMetrics(report, context: rows)
+    let measured = try await roomy.renderReport(report, context: rows, options: .init(collectMetrics: true))
     print(measured.output, terminator: "")
-    let metrics = measured.metrics
+    let metrics = measured.metrics!
     print("output bytes: \(metrics.outputBytes), loop iterations: \(metrics.loopIterations),",
           "render steps: \(metrics.renderSteps), admitted values: \(metrics.admittedValues)")
 

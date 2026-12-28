@@ -7,27 +7,29 @@ when rendering fails.
 
 Ruby's non-raising renderer can recover an error and continue. Output alone is
 insufficient to distinguish that behavior from an error-free render. Use
-`renderWithDiagnostics` when recovery is part of your application:
+`renderReport` with the `.recover` policy when recovery is part of your
+application:
 
 ```swift
-let result = try await LiquidEngine().renderWithDiagnostics(
-    template: "A{% assign b = items | reject: missing %}B",
-    context: ["items": ["x"]]
+let engine = LiquidEngine()
+let template = try engine.compile("A{% assign b = items | reject: missing %}B")
+let report = try await engine.renderReport(
+    template, context: ["items": ["x"]], options: .init(policy: .recover)
 )
-// result.output == "AB"
-// result.diagnostics[0].message == "cannot select the property ''"
-// result.diagnostics[0].line == 1
+// report.output == "AB"
+// report.diagnostics[0].message == "cannot select the property ''"
+// report.diagnostics[0].source?.line == 1
 ```
 
 Diagnostics retain encounter order, line numbers where available, and partial
 names. Each invocation owns its diagnostic array. Reusing an engine or parsed
 template does not carry errors into later renders.
 
-For a raising render that also needs source information, use
-`renderLocatingFailures` with parsed templates. It stops at the first recoverable
-Liquid runtime failure and throws `LiquidRenderFailure` with a diagnostic. A line
-or partial name is included only when available. This does not recover output;
-ordinary `render` retains its existing error type and behavior. Cancellation,
+For a raising render that also needs source information, use `renderReport`
+with its default `.fail` policy. It stops at the first recoverable Liquid runtime
+failure and throws `LiquidOperationFailure`, whose issue carries the line and
+partial name only when available. This does not recover output; ordinary
+`render` retains its existing error type and behavior. Cancellation,
 quota, security and unexpected host failures remain terminal.
 Rewritten `{% liquid %}` bodies do not yet have a verified original source map,
 so their raising diagnostics omit the line rather than reporting a derived one.
@@ -63,10 +65,10 @@ Unexpected host errors propagate unchanged, and cancellation is checked again
 after awaiting a callback. See [custom filters](CustomFilters.md) for value
 admission, shared budgets and the 1.1 extension contract.
 
-The 1.2 APIs `renderWithMetrics` and
-`renderWithDiagnosticsAndMetrics` preserve these respective throwing/recovering
-policies. Failed invocations return no metrics or wrapped error. See
-[metrics](Metrics.md).
+Report metrics follow the same policies. Failed invocations return no metrics.
+See [metrics](Metrics.md). The 4.x methods `renderWithDiagnostics`,
+`renderWithMetrics`, `renderWithDiagnosticsAndMetrics` and
+`renderLocatingFailures` were removed in 5.0.
 
 The independent corpus's unchanged `reject: missing` case is qualified against
 both its empty output and its recorded error. Its sidecar annotation is pinned

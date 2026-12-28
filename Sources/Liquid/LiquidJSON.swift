@@ -2,20 +2,6 @@
 import Foundation
 import JSON
 
-extension LiquidValue {
-    /// Reads a complete JSON document and preserves object member order.
-    ///
-    /// Forwards to `init(parsing:limits:numbers:)` with the standard number rule:
-    /// integers outside `Int64` now throw instead of becoming `Double`. Nesting is
-    /// capped at 128 levels by the balanced Swift-JSON limits.
-    /// - Parameter json: UTF-8 JSON text.
-    /// - Throws: ``LiquidJSONError`` for malformed or unsupported JSON.
-    @available(*, deprecated, renamed: "init(parsing:)")
-    public init(json: String) throws {
-        try self.init(parsing: json)
-    }
-}
-
 /// A JSON input error with its source location and, for values, a JSON Pointer.
 public struct LiquidJSONError: Error, Sendable, CustomStringConvertible {
     /// The UTF-8 byte offset where reading failed, or 0 when the error concerns a value.

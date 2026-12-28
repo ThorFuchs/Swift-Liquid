@@ -1,11 +1,10 @@
 # Exact registry rendering
 
-The eight additive `registry:` render APIs use the existing evaluator and one
-invocation-owned budget. Each family accepts a raw or parsed root: `render`,
-`renderWithDiagnostics`, `renderWithMetrics`, and
-`renderWithDiagnosticsAndMetrics`. The registry argument is required; calls using
-the older `templates:` dictionaries retain their signatures and canonical Swift
-String key identity. Their current partial-selection behavior is documented in
+Exact registries render through `render(_:context:registry:)` or through
+`renderReport` with `LiquidReportOptions(composition: .exactRegistry(registry))`,
+which adds recovery and metrics. Both use the existing evaluator and one
+invocation-owned budget. Calls using `templates:` dictionaries keep canonical
+Swift String key identity. Their current partial-selection behavior is documented in
 the [language contract](Language.md).
 
 ```swift
@@ -16,12 +15,12 @@ let registry = try LiquidTemplateRegistry([
     .init("e\u{301}", .parsed(try LiquidTemplate("second")))
 ])
 let output = try await LiquidEngine().render(
-    template: "{% include 'é' %}|{% render 'e\u{301}' %}", registry: registry)
+    LiquidTemplate("{% include 'é' %}|{% render 'e\u{301}' %}"), registry: registry)
 // first|second
 ```
 
-The [executable public consumer](../Examples/ExactRegistryConsumer) exercises all
-eight APIs, mixed source, function references, original-byte identities, typed
+The [executable public consumer](../Examples/ExactRegistryConsumer) exercises the
+plain and report routes, mixed source, function references, original-byte identities, typed
 failures and timing presence. Dictionary consumers use their own explicit APIs.
 
 ## Atomic preparation and lookup

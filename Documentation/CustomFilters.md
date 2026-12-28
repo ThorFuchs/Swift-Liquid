@@ -184,7 +184,7 @@ The filter takes no arguments.
 
 Throw `LiquidFilterFailure(message)` for an application filter failure that may
 participate in explicit recovery. The raising API throws `LiquidError.rendering`
-with `Filter 'name' failed: message`. `renderWithDiagnostics` applies the existing
+with `Filter 'name' failed: message`. `renderReport` with the `.recover` policy applies the existing
 node recovery rules: assignments suppress error text in every syntax mode,
 output/echo emit it, and failed assignments retain the old
 value. Diagnostics include the available line and partial name. Error messages

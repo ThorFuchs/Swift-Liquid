@@ -532,7 +532,6 @@
     "LiquidTests.IntegerDomainTests/sizesAndIndicesNarrowWithoutTrapping()": null,
     "LiquidTests.JSONBridgeTests/bytesDataAndStringInputsAgree()": null,
     "LiquidTests.JSONBridgeTests/conversionToJSONAppliesTheDepthLimit()": null,
-    "LiquidTests.JSONBridgeTests/deprecatedJSONInitializerForwardsToTheParser()": null,
     "LiquidTests.JSONBridgeTests/everyLiquidValueCaseRoundTripsThroughJSON()": null,
     "LiquidTests.JSONBridgeTests/fractionsAndExponentsBecomeTheNearestFiniteDouble()": null,
     "LiquidTests.JSONBridgeTests/integersMustFitInt64Exactly()": null,
