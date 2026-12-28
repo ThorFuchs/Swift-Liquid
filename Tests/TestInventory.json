@@ -663,6 +663,8 @@
     "LiquidTests.TemplateContractTests/openSchemasWarnAndUnknownTypesAreReportedOnce()": null,
     "LiquidTests.TemplateContractTests/loopsOverScalarsAreMisuse()": null,
     "LiquidTests.TemplateContractTests/renderCallsAreCheckedAgainstThePartialContract()": null,
+    "LiquidTests.TemplateContractTests/layoutAndEmbedCallsAreCheckedLikeRender()": null,
+    "LiquidTests.TemplateContractTests/partsAreDeclaredInTheContract()": null,
     "LiquidTests.TemplateContractTests/schemaExport()": null,
     "LiquidTests.CLIContractTests/parsesCheckAndInspectContract()": null,
     "LiquidTests.CLIContractTests/readsTheConfigurationRelativeToItsFile()": null,
