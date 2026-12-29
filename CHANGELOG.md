@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (4.3)
+## [4.3.0](https://github.com/ThorFuchs/Swift-Liquid/releases/tag/4.3.0) — 2026-12-29
 
 - Extension macros (#112, additive, ADR 0004 amendment): the new `LiquidMacros` library
   adds `@LiquidFilter`, `@LiquidTag` and `@LiquidExtension`, which turn a function's
