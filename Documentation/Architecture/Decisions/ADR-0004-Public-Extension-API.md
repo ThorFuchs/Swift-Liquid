@@ -125,7 +125,7 @@ Custom tags must be known at parse time, so they cannot belong to the engine.
   Update 2026-12-26: 4.2 ships layouts and typed templates without the macros; the
   `Macros` trait and `#liquid` follow in a later 4.x minor release.
 
-## Amendment: extension macros (#112, target 4.3)
+## Amendment: extension macros (#112, released in 4.3)
 
 - Product `LiquidMacros` with `@LiquidFilter`, `@LiquidTag` and `@LiquidExtension`. The
   module and its compiler plugin `LiquidMacroPlugin` are empty without the `Macros` trait;
