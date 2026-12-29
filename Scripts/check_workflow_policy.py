@@ -30,6 +30,19 @@ class WorkflowPolicyTests(unittest.TestCase):
     def setUp(self):
         self.document = load_yaml((ROOT / '.github/workflows/ci.yml').read_text())
 
+    def test_apple_waits_for_every_portable_lane(self):
+        for kind, job in [('ci', 'qualify'), ('cli-programs', 'macos-arm64')]:
+            original = load_yaml((ROOT / f'.github/workflows/{kind}.yml').read_text())
+            for key in original['jobs'][job]['needs']:
+                changed = copy.deepcopy(original)
+                changed['jobs'][job]['needs'].remove(key)
+                with self.subTest(kind=kind, missing=key), self.assertRaises(RuntimeError):
+                    validate(changed, kind)
+            changed = copy.deepcopy(original)
+            changed['concurrency']['cancel-in-progress'] = True
+            with self.subTest(kind=kind, main=True), self.assertRaises(RuntimeError):
+                validate(changed, kind)
+
     def test_reviewed_workflow_passes(self):
         self.assertEqual(validate(self.document)['runnerLabels'], ['xcode-27', 'ubuntu-latest', 'ubuntu-24.04'])
         self.assertEqual(set(audit(ROOT / '.github/workflows/ci.yml')),
